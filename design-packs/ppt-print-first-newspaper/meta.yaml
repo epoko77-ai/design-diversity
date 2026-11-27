@@ -2,11 +2,29 @@ slug: ppt-print-first-newspaper
 display_name: 프린트-퍼스트 뉴스페이퍼
 track: ppt
 family: newspaper-print
-summary: 다단 칼럼·세리프 마스트헤드 헤드라인·룰 라인 구획·뉴스프린트 크림 톤의 신문 1면형 슬라이드 스타일.
+summary: >-
+  가상 일간지의 탐사보도 특별판을 슬라이드로 옮긴 네이티브 템플릿(21장). 뉴스프린트 크림 지면에 잉크 단색,
+  빨강 한 점. 제호·귀·이중 괘선·다단 칼럼·드롭캡·바이라인·캡션·정정 지면 같은 신문 활자 부속을 그대로 쓰고,
+  모든 '사진'과 큰 그래픽은 네이티브 자유형 도형의 망점(halftone) 스크린으로 그린다.
 axes: { color: mono, type: serif-editorial, layout: block-grid, space: dense, motion: none }
 sources:
   - { title: "How to Design a Magazine Layout — Publitas", url: "https://www.publitas.com/blog/how-to-design-a-magazine-layout/", type: article }
   - { title: "Bloomberg Businessweek — Commercial Type", url: "https://commercialtype.com/custom/bloomberg_businessweek", type: official }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
+license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰·템플릿이며 원자산 사본이 아님. 템플릿의 언론사·기관·인물·수치는 모두 가상."
 source_depth: full
+spec_version: v5
 status: pass
+template: template.pptx
+template_slides: 21
+template_scenario: "가상 일간지 The Haesol Ledger(해솔일보)의 탐사보도 특별판 — 가상 도시 해솔시 데이터센터 전력과 허가 특혜 의혹(3파트: 수요·허가·대가)"
+signature_motif: "망점(halftone) 스크린 — 표지 역망점 야경, 섹션 1면 망점 숫자, 르포 사진면, 1면 사진, 타일 지도 농도, 차트 전망 구간, 비교 막대, 인용 역광, 뒤표지 새벽"
+fonts:
+  - { name: "Playfair Display", weights: [400, 900], role: "제호·큰 숫자·쪽 번호(올드스타일 숫자)", license: "SIL OFL 1.1", url: "https://fonts.google.com/specimen/Playfair+Display" }
+  - { name: "Noto Serif KR", weights: [300, 400, 500, 600, 700, 800, 900], role: "헤드라인·데크·본문·표 이름(한글·라틴)", license: "SIL OFL 1.1", url: "https://fonts.google.com/noto/specimen/Noto+Serif+KR" }
+  - { name: "Pretendard", weights: [400, 500, 600, 700], role: "킥커·바이라인·데이트라인·캡션·아게이트 표 숫자", license: "SIL OFL 1.1", url: "https://github.com/orioncactus/pretendard" }
+font_substitutions:
+  - { original: "Inter", replaced_by: "Pretendard", reason: "v5 설치 폰트 규칙(Inter → Pretendard)" }
+  - { original: "Playfair Display Italic (데크)", replaced_by: "Noto Serif KR Light", reason: "이탤릭 서체 미설치 — 가짜 기울임 대신 라이트 굵기로 데크 위계" }
+  - { original: "Noto Serif KR ExtraBold (헤드라인 폴백)", replaced_by: "Noto Serif KR Black/ExtraBold", reason: "한글 헤드라인은 Noto Serif KR이 주 서체" }
+layouts: ["NP 1면 표지", "NP 기사면", "NP 섹션 1면", "NP 전면"]
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

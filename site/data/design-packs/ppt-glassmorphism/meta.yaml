@@ -2,11 +2,22 @@ slug: ppt-glassmorphism
 display_name: 글래스모피즘
 track: ppt
 family: glassmorphism
-summary: 반투명 프로스티드 글래스 패널이 4색 메시 그라디언트 위에 부유, 하이라이트 보더로 깊이감을 만드는 슬라이드 스타일.
+summary: 4색 메시 오브 위에 투명도 그라디언트 유리 패널과 하이라이트 테두리를 질서 있게 겹친 소비자 디바이스 제품 비전 발표 템플릿. 시그니처는 겹쳐진 유리 원판 '렌즈 스택', 다크·라이트·메시 세 무대를 교차한다.
 axes: { color: gradient, type: minimal-sans, layout: centered, space: airy, motion: subtle }
 sources:
   - { title: "Wikipedia — Liquid Glass", url: "https://en.wikipedia.org/wiki/Liquid_Glass", type: article }
   - { title: "LogRocket — What is Glassmorphism", url: "https://blog.logrocket.com/ux-design/what-is-glassmorphism/", type: article }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
+license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰·네이티브 템플릿이며 원자산 사본이 아님. 템플릿의 회사·제품·인물·수치는 모두 가상."
 source_depth: full
+spec_version: v5
 status: pass
+template: template.pptx
+template_slides: 20
+genre: "소비자 디바이스·앱 브랜드의 제품 비전 발표(키노트형)"
+scenario: "가상 브랜드 '엘리라(ELYRA)'가 38g 스마트 안경 '엘리라 렌즈'와 '엘리라 OS'를 공개하는 ELYRA VISION 2027 (2027.03.18)"
+fonts:
+  - { name: "Pretendard", weights: [100, 300, 400, 500, 600], license: "SIL Open Font License 1.1", url: "https://github.com/orioncactus/pretendard" }
+font_substitution:
+  - { original: "SF Pro Display", replacement: "Pretendard", reason: "v5 대체 규칙(SF Pro → Pretendard), 라틴·한글 단일 패밀리" }
+  - { original: "Inter (fallback)", replacement: "Pretendard", reason: "v5 대체 규칙" }
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

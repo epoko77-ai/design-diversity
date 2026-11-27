@@ -2,7 +2,7 @@ slug: ppt-mckinsey-ghost-deck
 display_name: MBB Ghost Deck Framework
 track: ppt
 family: mbb-ghost
-summary: 순백 캔버스 위 완결 문장 액션 타이틀 + 무채색 슬레이트 본문, 워터폴·메코·2×2 매트릭스를 기본 어휘로 하는 컨설팅 다이어그램 키트형 PPT 팩. 강조는 색이 아닌 굵기·잉크 네이비 채움 1칸.
+summary: 스토리라인·가설을 먼저 세우는 문제 해결 '고스트 덱' — 순백 캔버스, 완결 문장 액션 타이틀, 무채색 슬레이트 + 잉크 네이비 한 칸. 시그니처 모티프는 '고스트 프레임'(흰 바탕 + 45° 헤어라인 빗금 + 점선 외곽선 = 데이터 도착 전 자리)으로 표지 막대·간지 네이비 필드·차트 가설 막대(네이티브 패턴)·고스트 버블·점선 외곽선 숫자·고스트 장표 레이아웃에 변주. 지배 메시지·스토리라인 맵·가설 판정표·데이터 요청 체크리스트·판정 기준 포함 네이티브 .pptx 템플릿 20장.
 axes: { color: mono, type: minimal-sans, layout: asymmetric, space: balanced, motion: none }
 sources:
   - { title: "The Analyst Academy — Consulting Slide Structure", url: "https://www.theanalystacademy.com/consulting-slide-structure/", type: article }
@@ -12,3 +12,18 @@ sources:
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 클라이언트 실명·MBB 로고는 복제하지 않음."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 20
+fonts:
+  - { name: Pretendard (Light · Regular · Medium · SemiBold), license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: IBM Plex Mono (Regular · Bold), license: OFL-1.1, url: "https://github.com/IBM/plex" }
+font_substitutions:
+  - { original: Inter, used: Pretendard, reason: "v5 대체 규칙(Inter → Pretendard), 한글 짝 통일" }
+  - { original: "Arial / Noto Sans KR (폴백)", used: Pretendard, reason: "설치 폰트 단일화" }
+  - { original: "(없음 — 신규)", used: "IBM Plex Mono", reason: "가설·데이터 ID·키커 라벨용 초안 문서 모노 서체" }
+scenario: "가상 소비재 기업 '하람생활'의 2029년 매출 1조 원 성장 전략 — 성장전략 TF 고스트 덱 v0.3(2026.11.30, 1차 스티어링 커미티 배포본). 가설 6개·데이터 요청 10건·6주 검증 스프린트"
+design_decisions:
+  - "원본의 그라디언트·둥근 모서리·그림자 금지와 '전 장 순백 배경'을 유지. v5 리듬(어두운 장)은 배경색이 아니라 '네이비 채움 1칸' 원칙을 포스터 스케일로 키운 레이아웃 고정 네이비 필드(간지 60%, 마무리 67%)로 해결"
+  - "빗금은 원본 토큰 decrease_hatch(45° 0.75pt #7A828F)에서 확장 — 의미를 '데이터 대기'로 고정하고 장식으로 쓰지 않음"
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

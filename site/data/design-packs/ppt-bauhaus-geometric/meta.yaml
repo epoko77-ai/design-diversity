@@ -2,7 +2,7 @@ slug: ppt-bauhaus-geometric
 display_name: 바우하우스 지오메트릭
 track: ppt
 family: bauhaus-geometric
-summary: 원·삼각형·사각형 기본 도형과 빨강·노랑·파랑 삼원색만으로 비대칭 균형·대각 구성하는 기하 추상 슬라이드 스타일.
+summary: 건축·디자인 학교의 전시 기획안·프로그램 소개용 기하 추상 덱 — 원(파랑)·삼각(노랑)·사각(빨강) 세 기본형과 삼원색만으로 구성하고, 도형 자체가 차트·다이어그램이 된다(원 면적 = 비중, 막대 길이 = 기간, 방 = 기본형 평면). 시그니처 모티프는 '작도된 3원소' — 겹친 면을 남은 원색으로 칠하고 0.75pt 작도선(중심 십자·내접원·45° 축)을 얹은 구성으로, 표지·세 간지·차트·마무리에 변주된다. 도형으로 쓴 숫자 100, 동심원 커리큘럼, 평면도 동선, 색-형 설문 히어로 차트 포함 네이티브 .pptx 템플릿 21장.
 axes: { color: vivid-primary, type: heavy-display, layout: asymmetric, space: balanced, motion: none }
 sources:
   - { title: "Bauhaus Design — Linearity", url: "https://www.linearity.io/blog/bauhaus-design/", type: article }
@@ -10,3 +10,21 @@ sources:
 license: "1920년대 디자인 운동의 공개 조형 원리(도형·삼원색·그리드). 원작 포스터·작품 복제 없음. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 21
+fonts:
+  - { name: "Poppins (Black · ExtraBold · Bold · SemiBold · Medium)", license: OFL-1.1, url: "https://github.com/itfoundry/Poppins" }
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+font_substitutions:
+  - { original: Futura, used: Poppins, reason: "v5 대체 규칙(Futura → Montserrat·Poppins). 원형 볼(O·0)과 1층 a가 Futura에 더 가깝고, 숫자 0이 원 모티프와 겹친다" }
+  - { original: "Archivo Black", used: "Poppins Black", reason: "원본의 헤드라인 대안 서체 — 한 덱 한 디스플레이 서체 원칙으로 Poppins에 통일" }
+  - { original: Inter, used: Pretendard, reason: "v5 대체 규칙(Inter → Pretendard), 한글 짝 통일" }
+  - { original: "Pretendard ExtraBold (한글 폴백)", used: "Pretendard Black(거대·간지·한 문장) / Pretendard ExtraBold(26pt 제목)", reason: "Poppins Black·Bold와 획 무게를 맞추기 위해 크기별 분리" }
+scenario: "가상 '원방각 조형학교'(1927년 개교)의 100주년 기념전 「형태의 문법」 전시 기획안 — 2027.04.09–08.29, 123일, 관람객 86,000명, 예산 24억 원, 출품작 120점, 2026년 12월 이사회 심의용"
+design_decisions:
+  - "원본 팩이 그라디언트·중간색·파스텔을 금지하므로 v5 9절 5번(다층 그라디언트·투명도)은 쓰지 않는다. 대신 겹침면(볼록 다각형 교집합, 남은 원색), 0.75pt 작도선, 7.5×6m 구조 격자, 0.2in 모듈 격자, 다이얼 눈금으로 '정밀한 기하 패턴'을 만든다."
+  - "원본의 '번호 원 배지'는 v5 AI 티 금지 목록과 충돌해 쓰지 않는다. 정류 번호는 0.24in 정사각형, 단계는 도형 자체와 색으로 구분한다."
+  - "원본의 3열 비교 레이아웃(열마다 큰 도형)은 '아이콘+제목+설명 3열' 금지와 충돌해 전시실 사양 표(첫 열 도형 기호)로 바꿨다."
+  - "도형-색 대응을 고정한다: 원 = 파랑, 삼각 = 노랑, 사각 = 빨강. 차트의 강조는 원본대로 빨강 1개."
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

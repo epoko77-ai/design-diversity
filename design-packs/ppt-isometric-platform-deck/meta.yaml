@@ -2,7 +2,7 @@ slug: ppt-isometric-platform-deck
 display_name: Isometric Platform Deck
 track: ppt
 family: isometric-platform
-summary: 라이트 쿨그레이 캔버스 위 30°/-30° 정사 아이소메트릭 입체 플랫폼·큐브·계단이 콘텐츠를 떠받치고, 단일 코발트 명도 3단계로 입체면을 칠하는 다이어그램 키트형 PPT 팩.
+summary: B2B 클라우드·물류 플랫폼의 제품 아키텍처·고객 제안서용 아이소메트릭 다이어그램 덱 — 라이트 쿨그레이 캔버스, 30° 정사 아이소 투영, 코발트 명도 3단계(윗면·좌면·우면), 평면 텍스트와 입체 오브제 분리, 0.6pt 리더선 라벨. 시그니처 모티프는 '솔리드(실재)·와이어프레임(전망·계획·제거분)·코발트 한 점'으로 표지 도시·3단 계단 간지·히어로 차트·계단 프로세스·마무리 도시에 변주. 분해 적층도·시스템 지도·네트워크 평면·아이소 바닥 매트릭스·레일 타임라인·적층 피라미드와 30° 캡을 얹은 네이티브 차트 4종을 담은 .pptx 템플릿 20장.
 axes: { color: mono, type: minimal-sans, layout: centered, space: airy, motion: subtle }
 sources:
   - { title: "Slidesgo — Isometric Infographics", url: "https://slidesgo.com/isometric-infographics", type: official }
@@ -11,3 +11,14 @@ sources:
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 20
+fonts:
+  - { name: Pretendard (Light · Regular · Medium · SemiBold · Bold), license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Geist Mono (Medium · SemiBold), license: OFL-1.1, url: "https://github.com/vercel/geist-font" }
+font_substitutions:
+  - { original: Inter, used: Pretendard, reason: "v5 대체 규칙(Inter → Pretendard), 라틴·한글 한 패밀리로 통일" }
+  - { original: "(원본에 모노 없음)", used: "Geist Mono", reason: "코드·날짜·좌표·쪽 번호 전용 보조 서체로 추가 — 도면 라벨의 정밀감. 한글이 섞인 런은 ea=Pretendard" }
+scenario: "가상 물류 클라우드 '스택포트(STACKPORT)'가 가상 옴니채널 유통사 '온새유통'에 내는 풀필먼트 통합 제안서 — 7개 시스템을 하나의 운영 플랫폼으로, 리드타임 31.5→18.0시간, 건당 원가 −270원, 3년 순효과 121.8억 원"
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

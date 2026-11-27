@@ -2,11 +2,23 @@ slug: ppt-heritage-luxury-deck
 display_name: 헤리티지 럭셔리
 track: ppt
 family: heritage-luxury
-summary: 따뜻한 세피아-샴페인 톤에 옅은 골드 헤어라인으로 격을 내고, 디돈 세리프 디스플레이와 중앙 정렬 축·광활한 여백으로 구성한 헤리티지·럭셔리 브랜드 IR 덱.
+summary: 100년 넘은 하우스의 헤리티지 아카이브 겸 파트너 프레젠테이션 — 샴페인 세피아 지면과 다크 세피아 장의 교차, 골드 헤어라인 이중 액자, 중앙 축 대칭, Playfair Display 올드스타일 숫자·Spectral·Noto Serif KR 세리프 위계, 시그니처 모티프 '기요셰 인장'(물결 고리를 겹친 골드 로제트 + 원형 각인 글자), 연도로 매기는 장(1891·1958·2026·2031)과 외곽선으로 각인한 거대 연도, 비례 연대기·가계도·135년 히어로 차트. 네이티브 .pptx 템플릿 20장 포함.
 axes: { color: earth, type: serif-editorial, layout: centered, space: balanced, motion: subtle }
 sources:
   - { title: "25 Best Pitch Deck Examples 2025 — Deckez (heritage/sepia section)", url: "https://deckez.com/blogs/pitch-deck/25-best-pitch-deck-examples-in-2025/", type: article, inspiration: "헤리티지/럭셔리 덱 — 세피아 톤·장인정신 미감 원리 (영감 출처)" }
   - { title: "The branding style guidelines archive — Branding Style Guides", url: "https://brandingstyleguides.com/", type: article, inspiration: "공개 브랜드 가이드 아카이브 — 럭셔리 브랜드의 세리프·골드 헤어라인·여백 원리 (영감 출처)" }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 시각 원리(세피아 팔레트·디돈 세리프 위계·골드 헤어라인·중앙 정렬 여백·차트 스타일) 명세이며 특정 럭셔리 브랜드의 로고·모노그램·패턴·독점 자산 사본이 아니다. 폰트는 오픈 라이선스 대체(Playfair Display / EB Garamond)를 지정한다."
+license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 시각 원리(세피아 팔레트·디돈 세리프 위계·골드 헤어라인·중앙 정렬 여백·기요셰 기하 패턴·차트 스타일) 명세이며 특정 럭셔리 브랜드의 로고·모노그램·패턴·독점 자산 사본이 아니다. 템플릿의 하우스·인물·지명(메종 베랑주, 콩브오린)은 모두 가상이다. 폰트는 오픈 라이선스를 쓴다."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 20
+fonts:
+  - { name: Playfair Display, license: OFL-1.1, url: "https://github.com/clauseggers/Playfair" }
+  - { name: Spectral, license: OFL-1.1, url: "https://github.com/productiontype/Spectral" }
+  - { name: Noto Serif KR, license: OFL-1.1, url: "https://github.com/notofonts/noto-cjk" }
+font_substitutions:
+  - { original: "Bodoni Moda / Didot (display fallback)", replaced_by: "Playfair Display 단일", reason: "원본 1순위 유지. 1웨이브 ppt-luxury-editorial-serif(Bodoni Moda)와 구별, 올드스타일 숫자로 연대기 맛" }
+  - { original: "EB Garamond (본문 1순위) / Cormorant / Georgia", replaced_by: "Spectral", reason: "v5 PowerPoint 렌더에서 검증된 세리프로 고정(EB Garamond는 파이프라인 미검증). 가라몽 계열 휴머니스트 세리프, 라이닝 숫자라 표·차트 값에 적합" }
+  - { original: "Italic (캡션·출처 10pt 이탤릭)", replaced_by: "EB Garamond Regular 7.5pt + SemiBold 머리말, 대문자 자간 라벨", reason: "이탤릭 서체 파일 미번들 — 합성 이탤릭 방지" }
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

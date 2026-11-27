@@ -2,11 +2,20 @@ slug: ppt-cinematic-keynote-deck
 display_name: 시네마틱 키노트
 track: ppt
 family: cinematic-keynote
-summary: 순흑 무대 위 거대한 키 비주얼 한 점과 최소화된 라이트 산세리프 텍스트, 끝에 KPI 서머리 슬라이드를 두는 시네마틱 키노트 덱.
+summary: 순흑 무대를 2.39:1 레터박스로 자르고, 그 틈으로 새어 나오는 수평 광선('조리개')을 시그니처로 삼은 비전 키노트 — 타이틀 카드·3막 간지·자막 인용·편집 타임라인·엔드 크레딧의 영화 문법, 앰버 한 점. 네이티브 .pptx 템플릿 20장 포함.
 axes: { color: dark, type: minimal-sans, layout: full-bleed, space: balanced, motion: subtle }
 sources:
   - { title: "What we can learn about presentation design from Apple's Keynote — Medium", url: "https://medium.com/@adriennestiles/what-we-can-learn-about-great-presentation-design-from-apples-september-2019-keynote-816ea544bb63", type: article, inspiration: "Apple Keynote — 시네마틱 다크 무대·텍스트 최소화·서머리 슬라이드 원리 (영감 출처)" }
   - { title: "All Apple Event Summary Slides 2019-2025 — Figma Community", url: "https://www.figma.com/community/file/1150817983915754582/all-apple-event-summary-slides-2019-2025", type: article, inspiration: "Apple 이벤트 — 요약 슬라이드 레이아웃·풀블리드 비주얼 구성 (영감 출처)" }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 시각 연출 원리(다크 무대·풀블리드 비주얼·서머리 그리드·차트 스타일) 명세이며 Apple의 로고·제품 이미지·SF Pro 폰트·독점 자산 사본이 아니다. 폰트는 오픈 라이선스 대체(Inter)를 지정한다."
+license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 시각 연출 원리(다크 무대·레터박스·풀블리드 비주얼·서머리 그리드·차트 스타일) 명세이며 Apple의 로고·제품 이미지·SF Pro 폰트·독점 자산 사본이 아니다. 템플릿의 회사·제품·인물(이오스필드, LUMARA, DUSKWELL, ARKEN 등)과 수치는 모두 가상이다."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 20
+fonts:
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard", role: "한글·본문·헤드라인 (원본 Inter 대체)" }
+  - { name: Manrope, license: OFL-1.1, url: "https://github.com/sharanda/manrope", role: "거대 숫자·넓게 띄운 영문 라벨 (원본 지정 대체 폰트)" }
+  - { name: IBM Plex Mono, license: OFL-1.1, url: "https://github.com/IBM/plex", role: "타임코드·장면 번호·계산식" }
+font_substitution: "Inter → Pretendard(한글 포함 전체), Inter 숫자·라틴 디스플레이 → Manrope(원본 fallback 1순위). Helvetica Neue 미사용. 타임코드용 IBM Plex Mono 추가."
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

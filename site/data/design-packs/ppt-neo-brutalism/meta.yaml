@@ -2,7 +2,7 @@ slug: ppt-neo-brutalism
 display_name: 네오브루탈리즘
 track: ppt
 family: neo-brutalism
-summary: 두꺼운 검정 보더, 100% 불투명 하드 섀도, 원색 평면 블록의 거친 충돌과 의도적 비대칭의 반(反)미니멀 슬라이드 스타일.
+summary: 크리에이티브 에이전시 캠페인 제안서 — 3pt 검정 보더와 도형 하드 섀도, 원색 평면 블록, 시그니처 '오프셋 에코'(계단처럼 밀린 거대 타이포), 포스터형 표지·간지와 빽빽한 본문의 교차. 정밀 그리드 위의 의도된 거침. 네이티브 .pptx 템플릿 21장 포함.
 axes: { color: vivid-primary, type: heavy-display, layout: block-grid, space: dense, motion: snappy }
 sources:
   - { title: "NN/g — Neobrutalism", url: "https://www.nngroup.com/articles/neobrutalism/", type: article }
@@ -10,3 +10,20 @@ sources:
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 21
+scenario: "가상 에이전시 '블록파티'가 바삭제과(가상)의 쌀과자 브랜드 '오독' 2027 리런치 캠페인 'CHEW LOUD'(12주·18억 원)를 경쟁 PT로 제안"
+fonts:
+  - { name: Archivo, weights: "500/600/800/900 (Black)", license: OFL-1.1, url: "https://github.com/Omnibus-Type/Archivo" }
+  - { name: Pretendard, weights: "500/600/800/900", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: IBM Plex Mono, license: OFL-1.1, url: "https://github.com/IBM/plex" }
+font_substitutions:
+  - { original: "Archivo Black (디스플레이)", used: "Archivo Black", note: "원본 그대로" }
+  - { original: "Arial Bold / Helvetica (본문 700)", used: "Archivo SemiBold + Pretendard SemiBold (600)", note: "라틴·한글 짝을 맞추고 한글 가독성을 위해 한 단계 낮춤" }
+  - { original: "Pretendard Black (한글 디스플레이)", used: "Pretendard Black", note: "원본 그대로" }
+  - { original: "(없음)", used: "IBM Plex Mono", note: "문서 번호·캡션·날짜 메타데이터용으로 추가" }
+notes:
+  - "그라디언트·반투명은 원본 팩 금지 사항이라 v5 WOW 기준의 추상 비주얼은 도트 그리드·오프셋 에코·파형 막대 같은 평면 기하 패턴으로 대체"
+  - "누적 막대의 네이티브 데이터 라벨은 Mac PowerPoint PDF 내보내기를 멈추게 하므로 도형 라벨 사용"
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

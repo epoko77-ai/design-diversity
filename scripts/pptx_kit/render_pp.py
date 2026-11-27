@@ -13,22 +13,50 @@ CONT = os.path.expanduser("~/Library/Containers/com.microsoft.Powerpoint/Data/dd
 LOCK = os.path.join(HERE, ".pp.lock")
 
 
+def _pp_running():
+    return subprocess.run(["pgrep", "-x", "Microsoft PowerPoint"], capture_output=True).returncode == 0
+
+
 def _kill_pp():
-    subprocess.run(["pkill", "-x", "Microsoft PowerPoint"])
-    time.sleep(3)
+    subprocess.run(["osascript", "-e", 'tell application "Microsoft PowerPoint" to quit saving no'], capture_output=True, timeout=30)
+    for _ in range(10):
+        if not _pp_running():
+            break
+        time.sleep(1)
+    if _pp_running():
+        subprocess.run(["pkill", "-9", "-x", "Microsoft PowerPoint"])
+        time.sleep(3)
+    for f in glob.glob(os.path.join(CONT, "~$*")):   # 강제 종료로 남은 잠금 파일
+        try:
+            os.remove(f)
+        except OSError:
+            pass
+
+
+def _ensure_pp_ready(limit=120):
+    """PowerPoint를 띄우고 AppleScript에 응답할 때까지 대기(열기 제한시간과 분리)."""
+    if not _pp_running():
+        subprocess.run(["open", "-g", "-a", "Microsoft PowerPoint"])
+    t0 = time.time()
+    while time.time() - t0 < limit:
+        r = subprocess.run(["osascript", "-e", 'with timeout of 10 seconds\ntell application "Microsoft PowerPoint" to count presentations\nend timeout'],
+                           capture_output=True, text=True)
+        if r.returncode == 0:
+            return True
+        time.sleep(3)
+    return False
 
 
 def export_pdf(pptx, slug):
     """PowerPoint로 PDF 내보내기.
-    - 열기 단계가 40초 안에 끝나지 않으면 = '복구' 대화상자(파일 XML 결함)로 판단 → PowerPoint 정리 후 즉시 실패(재시도 안 함).
-    - 그 밖의 오류(-9074 등)는 PowerPoint 재시작 후 1회 재시도.
+    - 매 렌더 고유 파일명(잠금 파일 충돌 방지), PowerPoint 기동 대기 후 열기 40초 제한.
+    - 열기 시간 초과 → 깨끗이 재시작 후 1회 재시도 → 또 초과면 '복구 대화상자(XML 결함)'로 판정.
     """
     os.makedirs(CONT, exist_ok=True)
-    src = os.path.join(CONT, f"{slug}.pptx")
-    out = os.path.join(CONT, f"{slug}.pdf")
+    tag = f"{slug}-{int(time.time())}"
+    src = os.path.join(CONT, f"{tag}.pptx")
+    out = os.path.join(CONT, f"{tag}.pdf")
     shutil.copy(pptx, src)
-    if os.path.exists(out):
-        os.remove(out)
     script = f'''
 tell application "Microsoft PowerPoint"
   with timeout of 40 seconds
@@ -38,36 +66,55 @@ end tell
 delay 2
 with timeout of 200 seconds
 tell application "Microsoft PowerPoint"
-  set p to active presentation
-  save p in (POSIX file "{out}") as save as PDF
-  close p saving no
+  save active presentation in (POSIX file "{out}") as save as PDF
 end tell
 end timeout'''
+    close_script = 'with timeout of 60 seconds\ntell application "Microsoft PowerPoint" to close active presentation saving no\nend timeout'
+
+    def _wait_pdf(limit=75):
+        """무거운 덱은 PDF 내보내기가 비동기로 늦게 끝난다 → 파일 크기가 안정될 때까지 대기 후 닫기."""
+        t0, last = time.time(), -1
+        while time.time() - t0 < limit:
+            if os.path.exists(out):
+                sz = os.path.getsize(out)
+                if sz > 0 and sz == last:
+                    return True
+                last = sz
+            time.sleep(2)
+        return os.path.exists(out)
+
     with open(LOCK, "w") as lk:
         t0 = time.time()
         fcntl.flock(lk, fcntl.LOCK_EX)
         waited = time.time() - t0
         try:
-            err = ""
-            for attempt in range(2):
+            err, timeouts = "", 0
+            for attempt in range(3):
+                if not _ensure_pp_ready():
+                    _kill_pp()
+                    continue
                 try:
                     r = subprocess.run(["osascript", "-e", script], capture_output=True, text=True, timeout=280)
                     err = r.stderr.strip()
                 except subprocess.TimeoutExpired:
                     err = "osascript timeout"
-                if os.path.exists(out):
+                ok = _wait_pdf() if not err else os.path.exists(out)
+                subprocess.run(["osascript", "-e", close_script], capture_output=True, text=True, timeout=90)
+                if ok and os.path.exists(out):
                     break
-                if "-1712" in err or "timed out" in err or "시간 초과" in err:
-                    _kill_pp()
-                    sys.exit("REPAIR DIALOG: PowerPoint가 이 파일을 '내용 문제(복구 필요)'로 판단했다 — pptx XML 결함. "
-                             "최근 추가한 커스텀 XML(자유형 도형·효과·전환·차트 dLbl·요소 순서)을 점검하라. 재시도하지 않음.")
-                print(f"render attempt {attempt+1} failed: {err[:120]} → restarting PowerPoint")
-                subprocess.run(["osascript", "-e", 'tell application "Microsoft PowerPoint" to quit'], capture_output=True, timeout=60)
-                time.sleep(2)
-                if subprocess.run(["pgrep", "-x", "Microsoft PowerPoint"], capture_output=True).returncode == 0:
-                    _kill_pp()
-                subprocess.run(["open", "-g", "-a", "Microsoft PowerPoint"])
-                time.sleep(12)
+                if not err:
+                    timeouts += 1   # 저장은 '성공'인데 PDF 없음 = 열린 뒤 복구 경고가 뜬 경우
+                    if timeouts >= 2:
+                        _kill_pp()
+                        sys.exit("REPAIR DIALOG(비동기): 파일은 열렸지만 PDF가 생성되지 않았다 — 열린 직후 '복구' 경고가 뜨는 XML 결함. 큐를 막지 않도록 중단한다.")
+                is_to = ("-1712" in err) or ("timed out" in err) or ("시간 초과" in err) or (err == "osascript timeout")
+                print(f"render attempt {attempt+1} failed: {err[:120]} → clean restart")
+                _kill_pp()
+                if is_to:
+                    timeouts += 1
+                    if timeouts >= 2:
+                        sys.exit("REPAIR DIALOG: 깨끗한 재시작 후에도 열기가 40초를 넘겼다 — PowerPoint '복구' 대화상자(pptx XML 결함) 가능성이 높다. "
+                                 "커스텀 XML(자유형·효과·전환·차트 dLbl·요소 순서)을 정적으로 점검하라.")
         finally:
             fcntl.flock(lk, fcntl.LOCK_UN)
     if not os.path.exists(out):
@@ -102,7 +149,7 @@ def main():
         sheet = Image.new("RGB", (cols * w + (cols + 1) * pad, rows * h + (rows + 1) * pad), (214, 217, 222))
         for i, im in enumerate(ims):
             sheet.paste(im, (pad + (i % cols) * (w + pad), pad + (i // cols) * (h + pad)))
-        sheet.thumbnail((2400, 2400))
+        sheet.thumbnail((1500, 1500))   # 검수용은 작게 — 이미지 토큰 절약
         sheet.save(os.path.join(pp, "contact.png"))
         print(f"{len(fs)} pages -> {pp}/p-NN.png, contact.png")
         return

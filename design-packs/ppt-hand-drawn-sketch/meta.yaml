@@ -2,7 +2,7 @@ slug: ppt-hand-drawn-sketch
 display_name: 핸드드로운 스케치
 track: ppt
 family: hand-drawn
-summary: 손그림 흔들림 테두리, 거친 펜 스트로크 화살표·말풍선·해칭 채움이 크림색 종이 위에 놓인 워크숍 보드 스타일.
+summary: 워크숍 플레이북·서비스 디자인 리서치 공유용 스케치노트 — 크림 종이와 점 격자 위에 흔들리는 펜 선, 사선 해칭, 머스터드 형광펜, 나눔펜 손글씨 주석을 얹고 본문은 Pretendard로 정돈한다. 시그니처 모티프 '한 번 더 감은 동그라미'(코랄 마커 루프)가 표지·간지·차트·마무리에 변주되고, 종이·칠판·색면 장이 리듬을 만든다. 네이티브 .pptx 템플릿 21장 포함(차트 4종, 다이어그램 9종, 표).
 axes: { color: earth, type: mixed, layout: asymmetric, space: balanced, motion: playful }
 sources:
   - { title: "Envato — Organic Graphic Design Trends", url: "https://elements.envato.com/learn/back-to-basics-organic-graphic-design-trends", type: article }
@@ -10,4 +10,16 @@ sources:
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: partial
 status: pass
-notes: "sources_confidence low — 단일 1차 정전 부족. 손그림 질감·말풍선 원리만 추출하고 절차적 손그림 효과(흔들림 ±1.5px, 회전 ±2.5°, 해칭 30°, 스트로크 테이퍼)를 prompt.md에 구체값으로 명시해 임의 일러스트 자산 의존을 차단함."
+spec_version: v5
+template: template.pptx
+template_slides: 21
+fonts:
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Nanum Pen, license: OFL-1.1, url: "https://fonts.google.com/specimen/Nanum+Pen+Script" }
+  - { name: IBM Plex Mono, license: OFL-1.1, url: "https://github.com/IBM/plex" }
+font_substitutions:
+  - { original: "Caveat (헤드라인·라벨)", replaced_by: "Nanum Pen (손글씨 주석만) + Pretendard Black/ExtraBold (헤드라인)", reason: "v5 규칙 — Caveat 금지(Office 클라우드 글꼴 이름 충돌). 유치함을 피하려 제목은 정자, 손글씨는 주석으로 한정" }
+  - { original: "Comic Sans MS (대체)", replaced_by: "Nanum Pen", reason: "v5 폰트 대체 규칙" }
+  - { original: "Noto Sans KR (본문 대체)", replaced_by: "Pretendard", reason: "v5 폰트 대체 규칙" }
+notes: "v5: 가상 워크숍 기획사 '밑그림랩' × 가상 생활가전 기업 '하루온'의 '첫 90일 온보딩' 공동설계 플레이북 시나리오. 손그림 효과는 전부 네이티브 자유형(흔들리는 경로·마커 테이퍼 획·해칭·형광펜)으로 구현하고 이미지 자산을 쓰지 않는다. 차트 막대는 네이티브 패턴 채움(사선)이라 데이터 편집 후에도 해칭이 유지된다. 원본의 박스 회전 ±2.5°는 메모지·말풍선·주석에만 적용하고 본문 블록은 그리드에 정렬해 '정돈된 스케치노트'로 조정했다."
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

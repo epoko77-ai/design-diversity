@@ -2,7 +2,7 @@ slug: ppt-memphis-retro-90s
 display_name: 90s 멤피스 레트로
 track: ppt
 family: memphis-retro
-summary: 원색 충돌·지그재그/도트/테라조 패턴·비정형 기하 도형이 비대칭으로 부유하는 포스트모던 키치 슬라이드 스타일.
+summary: 팝업 페스티벌·컬처 브랜드의 시즌 런칭·파트너 제안용 멤피스 덱 — 크림·잉크 위 원색 5색 충돌, 잉크 외곽선과 블러 0 하드 오프셋 섀도, 지그재그·도트·사선·테라조 조각, 오프셋 이중 인쇄 거대 숫자. 장식은 여백에서 놀고 정보는 12열 그리드에 정확히 붙는다. 시그니처 모티프는 '스퀴글 리본'(표지·간지 3종·조닝 맵 터널·마무리에 변주). 히어로 막대·도넛·누적 막대·가로 막대 네이티브 차트, 조닝 맵·타임라인·퍼널·매트릭스·계단 절차 다이어그램, 등급표 포함 네이티브 .pptx 템플릿 19장.
 axes: { color: vivid-primary, type: heavy-display, layout: asymmetric, space: dense, motion: playful }
 sources:
   - { title: "Memphis Group — Wikipedia", url: "https://en.wikipedia.org/wiki/Memphis_Group", type: article }
@@ -10,3 +10,16 @@ sources:
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 19
+fonts:
+  - { name: Archivo Black, license: OFL-1.1, url: "https://github.com/Omnibus-Type/Archivo" }
+  - { name: "Poppins (Regular · Medium · SemiBold · Bold)", license: OFL-1.1, url: "https://github.com/itfoundry/Poppins" }
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+font_substitutions:
+  - { original: "Archivo Black", used: "Archivo Black", reason: "원본 지정 서체 그대로(레지스트리 설치본)" }
+  - { original: "Poppins SemiBold / Poppins", used: "Poppins 4굵기", reason: "원본 지정 서체 그대로. 한글은 같은 굵기의 Pretendard로 짝" }
+  - { original: "Pretendard ExtraBold (한글 폴백)", used: "Pretendard Black(거대 활자) / Pretendard ExtraBold(제목)", reason: "Archivo Black과 획 무게를 크기별로 맞춤" }
+scenario: "가상 팝업 컬처 페스티벌 '스퀴글 서울'(운영사 ㈜놀이도시) 2027 시즌 3 런칭 & 파트너 제안 — 시즌 2 18.6만 명 실적, 6,800㎡ 다섯 존, 세 등급 12개사 21억 원 모집"
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

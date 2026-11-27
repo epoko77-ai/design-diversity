@@ -59,6 +59,11 @@ for sn in slides:
             if ch.tag == "{%s}endParaRPr" % A and k != len(kids) - 1:
                 hard.append(f"s{i:02d} endParaRPr not last in a:p (PowerPoint 복구 경고 유발)")
                 break
+    for e in x.iter("{%s}pPr" % A):
+        al = e.get("algn")
+        if al is not None and al not in ("l", "ctr", "r", "just", "dist", "thaiDist", "justLow"):
+            hard.append(f"s{i:02d} invalid algn='{al}' (복구 경고 유발)")
+            break
     ids = [e.get("id") for e in x.iter("{%s}cNvPr" % P)]
     dup = {d for d in ids if ids.count(d) > 1}
     if dup:
@@ -69,9 +74,25 @@ for sn in slides:
     rels = z.read(sn.replace("slides/", "slides/_rels/") + ".rels").decode()
     if "notesSlide" not in rels:
         hard.append(f"s{i:02d} no speaker notes")
+# 차트 축 무결성 (축 삭제 = PowerPoint 복구 경고)
+for cn in sorted(n for n in names if re.match(r"ppt/charts/chart\d+\.xml$", n)):
+    t = z.read(cn).decode()
+    for kind, body in re.findall(r"<c:(barChart|lineChart|areaChart|scatterChart|bar3DChart|line3DChart)>(.*?)</c:\1>", t, re.S):
+        pids = re.findall(r'<c:axId val="(-?\d+)"/>', body)
+        axes = re.findall(r"<c:(?:catAx|valAx|dateAx|serAx)>\s*<c:axId val=\"(-?\d+)\"/>", t)
+        if len(pids) < 2 or not set(pids) <= set(axes):
+            hard.append(f"{cn.split('/')[-1]} {kind}: 축(axId/catAx/valAx) 누락·불일치 — 축은 지우지 말고 axis_style(visible=False)로 숨길 것")
+for ln_ in sorted(n for n in names if re.match(r"ppt/(slideLayouts/slideLayout|slideMasters/slideMaster)\d+\.xml$", n)):
+    for al in re.findall(r'algn="([A-Za-z]+)"', z.read(ln_).decode()):
+        if al not in ("l", "ctr", "r", "just", "dist", "thaiDist", "justLow"):
+            hard.append(f"{ln_.split('/')[-1]} invalid algn='{al}' (복구 경고 유발)")
+            break
 bad = sorted(f for f in used_fonts if f not in ALLOWED)
 if bad:
-    hard.append(f"fonts not installed/registered: {bad}")
+    if os.path.exists(os.path.join(HERE, "fonts", "fonts.json")):
+        hard.append(f"fonts not installed/registered: {bad}")
+    else:  # 레포에는 fonts.json 이 없음 — 레지스트리 폰트는 검증 불가이므로 경고만
+        warn.append(f"fonts.json 없음 — 레지스트리 폰트 검증 생략: {bad}")
 theme = [n for n in names if n.startswith("ppt/theme/theme")]
 th = z.read(theme[0]).decode()
 if "<a:accent1><a:srgbClr" not in th:

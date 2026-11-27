@@ -272,7 +272,7 @@ def _check_fit(paras, w, h, inset_lr=0.0, inset_tb=0.0, label=""):
         # 혼합 런의 폭: 런별 실측 합 → 대표 스타일 줄바꿈 근사
         indent_pt = (para["indent"] + (para["lvl_indent"] if para["bullet"] else 0)) * 72
         n = wrap_lines(text, st, max(10, width_pt - indent_pt))
-        lh = st["s"] * 1.2 * para["ls"]
+        lh = para["lsp"] if para.get("lsp") else st["s"] * 1.2 * para["ls"]
         total += n * lh + para["sb"] + para["sa"]
     avail = (h - 2 * inset_tb) * 72
     if total > avail + 1.5:
@@ -688,7 +688,8 @@ def slide_number_field(paras_style, align="r"):
     st = paras_style
     face, bold, _, eak = FACE[st["f"]]
     ea = FACE[st.get("ea", eak)][0]
-    return (f'<a:p xmlns:a="{A_NS}"><a:pPr algn="{align}"/><a:fld id="{{B6F15528-21DE-4FAA-801E-634DDDAF4B2B}}" type="slidenum">'
+    algn = {"l": "l", "c": "ctr", "r": "r", "ctr": "ctr"}.get(align, "r")   # OOXML 정렬값(“c”는 무효 → 복구 경고)
+    return (f'<a:p xmlns:a="{A_NS}"><a:pPr algn="{algn}"/><a:fld id="{{B6F15528-21DE-4FAA-801E-634DDDAF4B2B}}" type="slidenum">'
             f'<a:rPr lang="en-US" sz="{int(st["s"]*100)}" b="{1 if bold else 0}" spc="{int(st.get("spc",0)*100)}">'
             f'<a:solidFill><a:srgbClr val="{st["c"]}"/></a:solidFill><a:latin typeface="{face}"/><a:ea typeface="{ea}"/></a:rPr>'
             f'<a:t>‹#›</a:t></a:fld></a:p>')
