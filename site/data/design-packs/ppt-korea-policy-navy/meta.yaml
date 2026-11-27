@@ -2,7 +2,7 @@ slug: ppt-korea-policy-navy
 display_name: 한국 정책보고서 네이비
 track: ppt
 family: korea-policy
-summary: 정부·공공기관 정책 추진계획 브리핑 — 12% 네이비 헤더바와 장 번호 칩, □ ○ - ※ 개조식, 비전 체계도·과제 소관·예산 표·분기 로드맵·스윔레인·거버넌스, 레드·그린은 방향 의미로만. 네이티브 .pptx 템플릿 20장 포함.
+summary: 정부·공공기관 정책 추진계획 브리핑 — 12% 네이비 헤더바와 □ ○ - ※ 개조식 위계는 그대로 두고, 시그니처 '추진 체계 격자'(4대 전략 × 12대 과제 4×3 칸, 대표 과제만 블루)를 표지·간지·목표·과제 정의서·거버넌스·뒤표지에 변주한다. 전면 네이비 표지·뒤표지, 60% 네이비 간지, Thin 거대 숫자 쇼피스 3장(30%·9,800억 원·3.4조 원), 네이비 장과 흰 장의 교차 리듬. 레드·그린은 방향 의미로만. 네이티브 .pptx 템플릿 20장 포함.
 axes: { color: navy-krds-signal, type: numbered-hierarchy, layout: strict-grid, space: balanced, motion: none }
 sources:
   - { title: "KRDS — 디지털플랫폼정부 디자인시스템", url: "https://www.krds.go.kr/", type: official }

@@ -2,7 +2,7 @@ slug: ppt-dark-tech
 display_name: 다크모드 테크
 track: ppt
 family: dark-tech
-summary: AI 인프라·개발자 플랫폼 기술 발표 — 차콜 마스터 배경, 시안·바이올렛 두 강조색, Geist Mono 라벨, 코드 블록·diff·트레이스 워터폴·아키텍처 다이어그램·벤치마크 차트의 엔지니어링 딥다이브 문법. 글로우는 슬라이드당 한 곳. 네이티브 .pptx 템플릿 20장 포함.
+summary: AI 인프라·개발자 플랫폼 기술 발표 — 차콜 마스터, 시안·바이올렛 두 강조색, Geist Mono 라벨. 시그니처 '트레이스 스팬 레일'(실척 스팬 계단)이 표지·TL;DR·간지(발표 전체 트레이스)·인용·마무리(GA 선 수렴)에 변주된다. 250pt 숫자·320pt 간지 번호의 포스터급 장, 시안 색면 간지와 라이트 인용으로 리듬을 준다. 코드 블록·diff·트레이스 워터폴·아키텍처·벤치마크 차트 문법. 네이티브 .pptx 템플릿 20장 포함.
 axes: { color: dark, type: mono, layout: asymmetric, space: balanced, motion: snappy }
 sources:
   - { title: "Material 3 — Styles", url: "https://m3.material.io/styles", type: official }
