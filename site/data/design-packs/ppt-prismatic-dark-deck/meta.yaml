@@ -2,13 +2,24 @@ slug: ppt-prismatic-dark-deck
 display_name: 프리즈매틱 다크 다이어그램
 track: ppt
 family: prismatic-dark
-summary: 잉크 네이비-블랙 배경 위 다이어그램 노드·라인이 시안→마젠타→앰버 프리즘 그라디언트로 발광하는, 빛으로 그린 윤곽선 다이어그램 키트.
+summary: 잉크 네이비-블랙 위에서 백색광이 프리즘을 지나 시안·마젠타·앰버로 갈라지는 '분광 팬'을 시그니처로 쓰는 광학·딥테크 기술 쇼케이스 겸 투자 덱. 굴절각 주석, 스펙트럼 라인, 발광 그라디언트 차트. 네이티브 .pptx 템플릿 19장 포함.
 axes: { color: gradient, type: minimal-sans, layout: full-bleed, space: balanced, motion: snappy }
-diagram_kit: "프로세스=투명 채움 캡슐 + 발광 그라디언트 라인 커넥터 + 끝 빛 점 / 타임라인=수평 그라디언트 빔 + 발광 노드 마일스톤 / 비교=다크 글래스 패널(추천만 보더 글로우) / 매트릭스=1px 그라디언트 십자 + 발광 도트(밝기=값) / 계층·퍼널=적층 투명 캡슐(그라디언트 위치 이동) / KPI=다크 글래스 카드 + 프리즘 그라디언트 텍스트 수치 + 도넛 링 / 차트=발광 그라디언트 폴리라인·페이드 면적·윗면 글로우 막대"
+diagram_kit: "분광 팬=백색 입사광+프리즘+3밴드+헤어라인 광선+굴절각(θ·δ 각도계) / 광경로 단면=도파관 판+파장별 지그재그 전반사+출력 광선 / 분해도=등각 평행사변형 6층+지시선 두께표 / 조리개=√비례 동심원+베젤 눈금 / 조리개 퍼널=슬릿 높이∝고객 수 / 타임라인=프리즘 그라디언트 빔+링 노드+지표 띠 / 간지 모티프 3종(프리즘·전반사·렌즈 집광) / 차트=시안 페이드 막대+윗면 캡, 그라디언트 라인+드롭 라인, 산점도 목표 글로우, 3조각 도넛, 워터폴"
+scenario: "가상 AR 광학 기업 '베일라 옵틱스'의 3층 회절 도파관 광학 엔진 VX-3 기술 설명과 시리즈 B 450억 원 투자 제안(2026.12)"
 sources:
   - { title: "Slidesgo — KPI Dashboard Software Pitch Deck", url: "https://slidesgo.com/theme/kpi-dashboard-software-pitch-deck", type: article }
   - { title: "SlideGeeks — KPI Deck", url: "https://www.slidegeeks.com/powerpoint/Kpi-Deck", type: article }
   - { title: "SlideBazaar — Gradient VC Pitch Deck", url: "https://slidebazaar.com/templates/gradient-vc-pitch-deck-powerpoint-google-slides/", type: article }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
+license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰·자체 제작 템플릿이며 원자산 사본이 아님. 회사·인물·수치는 모두 가상."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 19
+fonts:
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Geist Mono, license: OFL-1.1, url: "https://github.com/vercel/geist-font" }
+font_substitution:
+  - { original: Inter, replaced_by: Pretendard, reason: "v5 폰트 규칙(설치 폰트만, 한글 ea 일치)" }
+  - { original: JetBrains Mono, replaced_by: Geist Mono, reason: "JetBrains Mono 금지(Office 클라우드 글꼴 이름 충돌). Geist Mono에 없는 θ·δ는 Pretendard 런으로 조판" }
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

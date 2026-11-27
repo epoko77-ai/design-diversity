@@ -2,12 +2,28 @@ slug: ppt-blueprint-schematic-deck
 display_name: Blueprint Schematic Deck
 track: ppt
 family: blueprint-schematic
-summary: 딥 인디고-블루 배경에 1px 시안 도트 그리드, 채움 없는 0.75pt 라인 드로잉과 치수선·해치·인출선·타이틀 블록을 차용한 엔지니어링 도면 미감의 PPT 다이어그램 키트 팩.
+summary: 딥 인디고 도면 시트(이중 테두리·구역 눈금·하단 표제란·0.4in 도트 그리드) 위에 0.75pt 시안 선화로 부지 평면·단면·계통도·단계 평면을 그리는 도시·건축 설계 제안서 템플릿. 시그니처는 구조 그리드 축선과 원형 축 버블이고, 건축식 치수선·레벨 기호·리비전 구름으로 논증한다. 네이티브 차트 5종과 표 4개를 담은 19장 편집 가능 .pptx.
 axes: { color: dark, type: mono, layout: strict-grid, space: dense, motion: none }
 sources:
   - { title: "SlideMembers — Architecture Blueprints PowerPoint Templates", url: "https://www.slidemembers.com/en_US/view/PPT-Templates/architecture-blueprints-powerpoint-templates-5097", type: official }
   - { title: "Bizzdesign — Technical Architecture Diagrams", url: "https://bizzdesign.com/blog/technical-architecture-diagrams", type: article }
   - { title: "ProjectManager — Types of Architectural Drawings", url: "https://www.projectmanager.com/blog/types-of-architectural-drawings", type: article }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
+license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰·자체 제작 템플릿이며 원자산 사본이 아님. 시나리오의 회사·기관·지명(솔마루 어반엔지니어링, 새솔시, 새솔강 등)은 모두 가상."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 19
+scenario: "솔마루 어반엔지니어링 컨소시엄 → 새솔시 도시개발공사, 「새솔 수변 스마트지구 1단계 기본설계 제안서」(124 ha, 9,800세대, 2조 1,600억 원, 2027–2035)"
+signature_motif: "구조 그리드 축선(일점쇄선) + 원형 축 버블 — 표지 평면, 간지 거대 버블, 단면 축, 히어로 차트·간트 단계 경계, 본문 분야 버블, 마무리 A·B 축"
+fonts:
+  - { name: "Pretendard", weights: [300, 400, 500, 600], license: "SIL OFL 1.1", url: "https://github.com/orioncactus/pretendard" }
+  - { name: "Geist Mono", weights: [300, 400, 500], license: "SIL OFL 1.1", url: "https://github.com/vercel/geist-font" }
+font_substitutions:
+  - { original: "Inter", replaced_by: "Pretendard" }
+  - { original: "JetBrains Mono", replaced_by: "Geist Mono", reason: "브리프 금지 폰트 + 거대 숫자용 Light 굵기 필요" }
+decisions:
+  - "원본이 그라디언트·솔리드 면을 금지하므로 WOW 5번(다층 그라디언트)은 해치 밀도·도트 그리드·등고선·5° 눈금 링·투명 시안 면으로 대체"
+  - "원본이 배경 전 장 동일을 요구하므로 명암 교차 대신 밀도 리듬(빽빽한 도면 ↔ 빈 포스터 장)"
+  - "원본의 코너 크롭 마크는 건축 도면의 구역 눈금(1–8 / A–D) 이중 테두리로 정교화"
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

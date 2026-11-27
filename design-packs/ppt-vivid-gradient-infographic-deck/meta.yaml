@@ -2,7 +2,7 @@ slug: ppt-vivid-gradient-infographic-deck
 display_name: Vivid Gradient Infographic Deck
 track: ppt
 family: gradient-infographic
-summary: 라이트 캔버스 위 채도 높은 바이올렛→코랄 듀오톤 그라디언트가 둥근 노드·아이콘 칩·KPI 링·차트 데이터를 한 스케일로 채우는 PPT 다이어그램 키트 팩. 배경은 항상 라이트.
+summary: 밝은 라일락 화이트 캔버스 위 바이올렛→코랄 듀오톤 그라디언트 한 스케일로 그린 연간 트렌드 리포트 — 잘려 나가는 거대 캡슐과 리플(시그니처), 과거 틴트·기준점 그라디언트·전망 틴트의 데이터 인코딩, 레이더·퍼널·사이클 링·캡슐 캘린더 인포그래픽. 네이티브 .pptx 템플릿 20장 포함.
 axes: { color: gradient, type: heavy-display, layout: block-grid, space: balanced, motion: playful }
 sources:
   - { title: "SlideBazaar — Gradient VC Pitch Deck", url: "https://slidebazaar.com/templates/gradient-vc-pitch-deck-powerpoint-google-slides/", type: official }
@@ -11,3 +11,17 @@ sources:
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 20
+genre: "가상 크리에이터 마케팅 플랫폼(티노바 인사이트랩)의 국내 크리에이터 경제 연간 트렌드 리포트 2027"
+fonts:
+  - { name: Poppins, license: OFL-1.1, url: "https://github.com/itfoundry/Poppins" }
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+font_substitutions:
+  - "Noto Sans KR(원본 한글 대체 폰트) → Pretendard"
+  - "Plus Jakarta Sans·Arial(원본 라틴 대체 폰트) → 미사용, Poppins 원본 그대로"
+v5_decisions:
+  - "원본의 배경 그라디언트 금지 유지 — 색면 리듬은 거대 캡슐과 #F4EFFD 틴트 패널로 대신"
+  - "원본의 소프트 섀도·KPI 카드·원형 번호 배지 제외(AI 티 목록) — 흰 방사형 하이라이트·표·큰 숫자 1개로 대체"
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

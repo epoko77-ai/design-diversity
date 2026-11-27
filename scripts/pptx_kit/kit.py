@@ -204,6 +204,32 @@ def _set_run(r, text, st):
         rPr.set("u", "sng")
 
 
+
+def _split_bold_hangul(runs):
+    """라틴 폰트가 bold 플래그 없이 굵은 면(예: 'Archivo Bold')이고 한글 짝이 Pretendard Bold(=플래그 필요)이면
+    한글 구간만 별도 런('bold' 면)으로 분리 — 한글이 Regular로 렌더되는 문제 방지."""
+    out = []
+    for text, st in runs:
+        _, lbold, _, eak = FACE[st["f"]]
+        eak = st.get("ea", eak)
+        if lbold or not FACE[eak][1] or not any(_is_hangul(c) for c in text):
+            out.append((text, st))
+            continue
+        cur, mode = "", None
+        for ch in text:
+            m = "h" if _is_hangul(ch) else ("s" if ch == " " else "l")
+            if m == "s":
+                m = mode or "l"
+            if mode is not None and m != mode:
+                out.append((cur, dict(st, f=eak) if mode == "h" else st))
+                cur = ""
+            cur += ch
+            mode = m
+        if cur:
+            out.append((cur, dict(st, f=eak) if mode == "h" else st))
+    return out
+
+
 def fill_tf(tf, paras):
     paras = _norm(paras)
     # 기존 문단 제거(첫 문단은 비움)
@@ -236,7 +262,7 @@ def fill_tf(tf, paras):
             etree.SubElement(pPr, qn("a:buChar")).set("char", para["bullet"])
         elif para["indent"]:
             pPr.set("marL", str(int(E(para["indent"]))))
-        for text, st in para["runs"]:
+        for text, st in _split_bold_hangul(para["runs"]):
             parts = text.split("\n")
             for j, part in enumerate(parts):
                 if j > 0:

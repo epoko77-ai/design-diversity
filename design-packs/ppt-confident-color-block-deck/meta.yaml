@@ -2,11 +2,21 @@ slug: ppt-confident-color-block-deck
 display_name: 컨피던트 컬러블록
 track: ppt
 family: confident-color-block
-summary: 흰 바탕에 솔리드 컬러 블록을 비대칭으로 대담하게 깔고 화이트 텍스트와 굵은 그로테스크 산세리프를 얹는 자신감 있는 모던 피치 덱.
+summary: 흰 바탕을 오렌지·코발트·딥그린 솔리드 색면으로 비대칭 분할하고 색면 자체를 정보 구획으로 쓰는 브랜드 전략·캠페인 플랜 템플릿(21장). Archivo Black 250~380pt 쇼피스 숫자, 블록이 정사각형으로 풀리는 픽셀 엣지 모티프, 네이티브 차트 6종·다이어그램 5종·표 3종.
 axes: { color: vivid-primary, type: heavy-display, layout: asymmetric, space: airy, motion: snappy }
 sources:
   - { title: "34 Inspiring Pitch Deck Examples + Templates — Figma", url: "https://www.figma.com/resource-library/pitch-deck-examples/", type: article, inspiration: "Figma — 대담한 컬러 블록·기하학적 모던 피치 덱 원리 (영감 출처)" }
   - { title: "25 Best Pitch Deck Examples 2025 — Deckez", url: "https://deckez.com/blogs/pitch-deck/25-best-pitch-deck-examples-in-2025/", type: article, inspiration: "현대 피치 덱 — 솔리드 컬러 블록 + 큰 수치 데이터 시각화 (영감 출처)" }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 시각 원리(컬러 블록 비율·비대칭 배치·차트 스타일) 명세이며 특정 피치 덱 템플릿이나 Figma 브랜드 자산·로고 사본이 아니다. 폰트는 오픈 라이선스 대체(Archivo / Space Grotesk)를 지정한다."
+license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 시각 원리(컬러 블록 비율·비대칭 배치·차트 스타일) 명세이며 특정 피치 덱 템플릿이나 Figma 브랜드 자산·로고 사본이 아니다. 폰트는 오픈 라이선스(Archivo / Pretendard)를 지정한다. 템플릿의 회사·인물·수치는 모두 가상이다."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 21
+fonts:
+  - { name: Archivo, weights: [400, 500, 600, 700, 800, 900], role: "라틴 전체(헤드라인·본문·숫자)", license: "SIL OFL 1.1", url: "https://fonts.google.com/specimen/Archivo" }
+  - { name: Pretendard, weights: [400, 500, 600, 800, 900], role: "한글(ea) 짝", license: "SIL OFL 1.1", url: "https://github.com/orioncactus/pretendard" }
+font_substitution: "원본 대체 지정 Space Grotesk·Helvetica 제거(Space Grotesk는 Office 클라우드 글꼴 이름 충돌로 금지). 한글 병기 Pretendard 유지. Archivo는 원본 그대로."
+signature_motif: "픽셀 엣지 — 블록의 한 변이 0.30/0.22/0.14/0.07in 정사각형 4열로 풀린다(표지·간지·마무리), 와플·픽셀 바·정사각 표식으로 변주"
+scenario: "가상 패션 브랜드 모드폼(MODEFORM) 2027 브랜드 전략·캠페인 플랜"
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

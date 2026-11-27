@@ -2,9 +2,9 @@ slug: ppt-bold-block-infographic-deck
 display_name: 볼드 블록 인포그래픽
 track: ppt
 family: bold-block-infographic
-summary: 흰 바탕에 차콜·앰버·틸 솔리드 색블록이 노드·구간·셀 그 자체를 이루는, 보더·그림자 없는 각진 평면 모더니즘 인포그래픽 키트.
+summary: 공공기관·재단 연차 임팩트 리포트 — 흰 바탕에 차콜·앰버·틸 솔리드 색블록이 단위 그리드·퍼널·타일 지도·노치 프로세스의 칸 그 자체가 되는 각진 평면 인포그래픽. 셰브론 노치 인터록이 시그니처. 네이티브 .pptx 템플릿 20장 포함.
 axes: { color: vivid-primary, type: heavy-display, layout: block-grid, space: dense, motion: none }
-diagram_kit: "프로세스=셰브론 노치 맞물림 풀하이트 색블록 + 64pt 화이트 번호 / 타임라인=색블록 띠 이어붙임 + 각진 화이트 핀 / 비교=풀하이트 색블록 칼럼 + 반전 헤더 띠 / 매트릭스=4 솔리드 색블록 사분면 + 화이트 원 / 계층·퍼널=폭 비례 적층 색블록 / KPI=솔리드 색블록 카드 + 54pt 화이트 수치 + 각진 델타 태그 / 차트=두꺼운 평면 색블록 막대(폭:간격 5:2)·100% 누적 색블록 막대"
+diagram_kit: "단위 그리드=15×15 계단형 색블록 + 흰 격자선 / 프로세스=노치 인터록 풀하이트 블록 / 퍼널=폭 비례 왼쪽 정렬 블록 + 90° 노치 화살 / 타임라인=분기 노치 띠 + 날짜 비례 핀 + 정렬 라인 / 타일 지도=17개 시·도 정사각 카토그램 틸 4단계 / 비교=실적 틴트 vs 목표 앰버 풀하이트 칼럼 / 미터=달성률 블록 바 + 100% 눈금 / 차트=두꺼운 평면 막대(폭:간격 5:2)·100% 누적 띠·투명 기준 워터폴"
 sources:
   - { title: "SlideEgg — Process PowerPoint Templates", url: "https://www.slideegg.com/powerpoint/process-powerpoint-templates", type: article }
   - { title: "SlideUpLift — Workflow PowerPoint Templates", url: "https://slideuplift.com/powerpoint-templates/tag/workflow/", type: article }
@@ -12,3 +12,12 @@ sources:
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 20
+scenario: "가상 공익재단 '가온길재단' 2025 연차 임팩트 리포트 — 3개 사업 수혜자 38,200명, 수입 200.0억·집행 186.0억, 17개 시·도"
+fonts:
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Archivo, license: OFL-1.1, url: "https://github.com/Omnibus-Type/Archivo" }
+font_substitution: "Inter → Pretendard (본문·라벨 한글), Arial Black 폴백 → Archivo 800 (레지스트리 설치본)"
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

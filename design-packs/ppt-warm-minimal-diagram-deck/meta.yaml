@@ -2,13 +2,22 @@ slug: ppt-warm-minimal-diagram-deck
 display_name: 웜 미니멀 다이어그램
 track: ppt
 family: warm-minimal-diagram
-summary: 따뜻한 샌드-아이보리 캔버스에 잉크 브라운 본문, 단일 테라코타 강조, 가는 1pt 라인 다이어그램과 넉넉한 여백의 절제된 따뜻한 미니멀 다이어그램 키트.
+summary: 조직 진단·변화 관리 제안서 스타일. 샌드 캔버스에 잉크 브라운 1pt 라인 다이어그램(네트워크·사이클·사다리·궤도형 체계)이 주인공이고, 테라코타는 결론 한 점에만 쓴다. 시그니처는 '궤도 노드'(동심 헤어라인 + 속 빈 원 + 테라코타 점). 네이티브 .pptx 템플릿 20장 포함.
 axes: { color: earth, type: minimal-sans, layout: centered, space: airy, motion: none }
-diagram_kit: "프로세스=라운드 무채움 노드 + 1pt 곡선 커넥터 + 테라코타 원 번호 배지 / 타임라인=가는 수평선 + 속 빈 원 마커(현재만 테라코타 솔리드)·상하 교대 라벨 / 비교=2~3열 헤어라인 룰 + 라인 체크 아이콘 / 매트릭스=1pt 십자 축 + 속 빈 원(강조만 테라코타 솔리드) / 계층·퍼널=가는 윤곽선 적층 사다리꼴 + 라인 리더 / KPI=1pt 보더 라운드 카드 + 52pt 라이트 수치 + 테라코타 라인 화살표 델타 / 차트=1pt 헤어라인 라인 차트·가는 윤곽 막대(강조 1개 테라코타 채움)"
+diagram_kit: "궤도 노드 모티프 / 원인→비용 연쇄 원 / 협업 네트워크 지도(√인원 노드, 허브 경유 테라코타) / 2×2 버블(1pt 십자 축) / 계층 사다리(점선 유령 층) / 헤어라인 비교 행 / 궤도 사이클(개월 비례 각도) / 다크 알약 로드맵 / 궤도형 실행 체계 / 100% 슬로프 / 네이티브 라인·가로 막대·세로 막대·도넛 + 과제 표"
 sources:
   - { title: "24slides — Consulting Presentation Templates", url: "https://24slides.com/presentbetter/consulting-presentation-templates", type: article }
   - { title: "PresentationGO — Charts & Diagrams", url: "https://www.presentationgo.com/presentation/category/charts-diagrams/", type: article }
   - { title: "SlideModel — Isometric Templates", url: "https://slidemodel.com/templates/tag/isometric/", type: article }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
+license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 템플릿 속 회사·기관·인물(결 피플랩, 윤슬로지스)과 수치는 모두 가상."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 20
+fonts:
+  - { name: Work Sans, license: OFL-1.1, url: "https://github.com/weiweihuanghuang/Work-Sans", note: "원본 지정 폰트 유지(300/400/500/600)" }
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard", note: "한글 ea 짝(원본과 동일)" }
+  - { name: Georgia, license: "시스템 폰트(Windows·macOS 기본 탑재)", url: "https://learn.microsoft.com/typography/font-list/georgia", note: "인용 부호 “ 한 글자 전용" }
+font_substitution: "없음 — Work Sans·Pretendard 원본 그대로. 원본 대체 폰트 Arial은 쓰지 않음. 인용 부호만 Georgia(Pretendard 따옴표가 사선으로 렌더되는 문제)."
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

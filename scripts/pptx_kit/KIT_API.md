@@ -28,6 +28,7 @@ from pptx.util import Pt
   - 넘침을 자동 검사한다(WARN 출력).
   - `ls`는 `P()` 안에 넣는다.
 - `text_fit_w(paras)`: 한 줄 폭(in). 배치 계산용.
+- 굵은 레지스트리 면(예: `face('archivo',700)`)에 한글이 섞이면 kit이 한글 구간을 자동으로 Pretendard Bold 런으로 분리한다(한글 Regular 렌더 버그 해결됨, 수동 패치 불필요).
 - 폰트 키:
   - Pretendard: `thin light reg med semi bold xbold black`(= `pretendard-300`…)
   - IBM Plex Mono: `mono monob`

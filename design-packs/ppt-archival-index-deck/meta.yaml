@@ -2,13 +2,24 @@ slug: ppt-archival-index-deck
 display_name: 아카이벌 인덱스
 track: ppt
 family: archival-index
-summary: 종이빛 베이지 캔버스에 세리프 + 등폭 혼합, 도서관 카드·아카이브 대장처럼 모든 다이어그램이 번호·라벨·룰 라인으로 색인되는 빽빽한 카탈로그 미감.
+summary: 국립 기록원 디지털화 사업 보고 — 종이빛 베이지와 잉크 브라운 한 색, 세리프 + 타자기풍 등폭, 색인 탭 카드 서랍 모티프, 청구기호·FOL.·FIG. 번호와 솔리드·빗금·윤곽 질감 인코딩의 대장 문법. 네이티브 .pptx 템플릿 21장 포함.
 axes: { color: mono, type: mixed, layout: strict-grid, space: dense, motion: none }
-diagram_kit: "프로세스=번호 매겨진 대장 행 셀 + 등폭 인덱스 번호(화살표 없이 룰 연속성) / 타임라인=수직 인덱스 타임라인(등폭 연도 컬럼 + 세로 룰) / 비교=카탈로그 다열 표(소형 대문자 헤더·등폭 우정렬 수치) / 매트릭스=표 형식 2×2 + 인덱스 코드 A1~B2 / 계층=들여쓰기 인덱스 트리(목차식 번호) / KPI=대장 행 카드 + 등폭 코드 + 44pt 등폭 수치 / 차트=윤곽·해치 막대(텍스처 인코딩)·도판 번호·세리프 출처 각주"
+diagram_kit: "청구기호 해부(고정 슬롯 + 대괄호 룰) / 들여쓰기 인덱스 트리(1 · 1.1 · 1.1.1) / 공정 대장(병목 잉크 바 + 처리 상한선) / 너비 비례 깔때기 / 로그 2×2 산점도(A1–B2) / 수직 인덱스 타임라인 / 서고 배치도 / 100칸 진척 지도 / 차트=질감 인코딩(솔리드·빗금·윤곽·점선) + FIG 탭 + 주·출처"
 sources:
   - { title: "StrategyU — Consulting Slide Layouts", url: "https://strategyu.co/slide-layouts/", type: article }
   - { title: "PresentationGO — Charts & Diagrams", url: "https://www.presentationgo.com/presentation/category/charts-diagrams/", type: article }
   - { title: "24slides — Consulting Presentation Templates", url: "https://24slides.com/presentbetter/consulting-presentation-templates", type: article }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
+license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰·가상 콘텐츠 템플릿이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 21
+fonts:
+  - { name: Source Serif 4, license: OFL-1.1, url: "https://github.com/adobe-fonts/source-serif" }
+  - { name: Noto Serif KR, license: OFL-1.1, url: "https://github.com/notofonts/noto-cjk" }
+  - { name: IBM Plex Mono, license: OFL-1.1, url: "https://github.com/IBM/plex" }
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+font_substitution: "원본의 한글 Pretendard(세리프 자리) → Noto Serif KR(세리프 한글 통일). 등폭 런의 한글만 Pretendard. 폴백 Georgia·Courier New는 사용하지 않음. Source Serif 4 이탤릭 미설치 → 인용은 Light 300으로 대체."
+scenario: "가상 기관 '국립청람기록원'의 소장 기록물 디지털 전환 2차 사업(2024–2028) 중간보고 — 486만 건, 진척 53.9%, 병목 공정, 공개·이용, 필름 보존 계획"
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

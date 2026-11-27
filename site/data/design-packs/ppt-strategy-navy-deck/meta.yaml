@@ -2,7 +2,7 @@ slug: ppt-strategy-navy-deck
 display_name: 스트래티지 네이비
 track: ppt
 family: strategy-navy
-summary: 흰 바탕에 다크 네이비 + 비비드 블루 2색 시스템, 세리프 액션 타이틀 + 산세리프 본문, 12열 그리드에 근거 모듈을 정렬한 맥킨지·BCG식 전략 컨설팅 덱.
+summary: 그룹 지주사 이사회 보고용 중장기 전략 문서 — 흰 바탕에 네이비·비비드 블루 2색, 세리프 결론 문장, 네이비 풀블리드 간지와 우하단 '호라이즌 아크' 모티프, 경제적 이익·자본 배분·의안 문법. 네이티브 .pptx 템플릿 21장 포함.
 axes: { color: vivid-primary, type: mixed, layout: strict-grid, space: dense, motion: none }
 sources:
   - { title: "Decoding McKinsey's new visual identity and PowerPoint template — Slideworks", url: "https://slideworks.io/resources/decoding-mckinseys-visual-identity-and-powerpoint-template", type: article, inspiration: "McKinsey — 다층 블루 팔레트·세리프 타이틀 + 산세리프 본문 원리 (영감 출처)" }
@@ -10,3 +10,18 @@ sources:
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 업계 공통 시각 규범(액션 타이틀·12열 그리드·데이터잉크 최소화 차트) 명세이며 McKinsey/BCG의 로고·고유 색 코드·독점 PowerPoint 템플릿 자산 사본이 아니다. 폰트는 오픈 라이선스 대체(PT Serif / Inter)를 지정한다."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 21
+fonts:
+  - { name: PT Serif, license: OFL-1.1, url: "https://fonts.google.com/specimen/PT+Serif", role: "헤드라인 라틴" }
+  - { name: Noto Serif KR, license: OFL-1.1, url: "https://fonts.google.com/noto/specimen/Noto+Serif+KR", role: "헤드라인 한글(ea)" }
+  - { name: Source Serif 4, license: OFL-1.1, url: "https://github.com/adobe-fonts/source-serif", role: "디스플레이 숫자" }
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard", role: "본문·라벨·차트" }
+font_substitutions:
+  - { original: Inter, replacement: Pretendard }
+  - { original: "Georgia (디스플레이 숫자)", replacement: Source Serif 4 Light }
+scenario: "가상 '청람그룹' 지주사 2026–2030 중장기 전략 — 8개 계열사 경제적 이익 진단, 역할 재배정, 5개년 재원 12.6조 원 배분, M&A 4건, 투자심의위원회 신설 의안"
+signature_motif: "호라이즌 아크 — 우하단 모서리 동심 헤어라인 호 + H1/H2/H3 강조 링(현재 링만 블루)"
+identity_decision: "원본의 그라디언트·글로우·그림자 금지를 유지. WOW는 단색 네이비 풀블리드, 헤어라인 기하 패턴, 거대 세리프 숫자 크롭으로 대체"
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

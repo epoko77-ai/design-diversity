@@ -2,9 +2,9 @@ slug: ppt-soft-pastel-system-deck
 display_name: 소프트 파스텔 시스템
 track: ppt
 family: soft-pastel-system
-summary: 포근한 오프화이트 캔버스에 라일락·민트·피치 파스텔 3색, 부드러운 멀티 섀도가 통통한 라운드 카드·노드를 살짝 띄우는 촉각적 소프트 UI 다이어그램 키트.
+summary: 헬스케어·육아 앱 사용자 리서치 보고 — 오프화이트 캔버스에 라일락·민트·피치를 반투명하게 겹친 '버블 블룸' 시그니처, 통통한 라운드와 컬러 섀도, Quicksand 큰 숫자와 결론형 제목으로 세운 단단한 위계. 페르소나·24시간 스트립·여정 곡선·퍼널·워터폴·스윔레인 로드맵을 담은 네이티브 .pptx 템플릿 21장 포함.
 axes: { color: pastel, type: minimal-sans, layout: centered, space: balanced, motion: snappy }
-diagram_kit: "프로세스=통통한 라운드 사각 노드 + 떠 있는 흰 원 번호 배지 / 타임라인=라운드 베이스 라인 + 부푼 원형 도트(현재만 펄스 링) / 비교=라운드 카드(추천만 들어 올림) / 매트릭스=4 라운드 존 + 부푼 원형 버블 / 계층·퍼널=라운드 적층 단(파스텔 명도 단계) / KPI=부푼 라운드 카드 + 파스텔 원 칩 아이콘 + 도넛 링 / 차트=라운드캡 막대·곡선 보간 라인·라운드 아크 도넛"
+diagram_kit: "벤=버블 블룸 3원 + 교집합 흰 알약 / 페르소나=24시간 기록 스트립 + 펄스 링 / 여정=단계 알약 + 스플라인 감정 곡선 + 최저점 밴드 / 매트릭스=4 라운드 존 + √사용률 버블 / 퍼널=폭 비례 라운드 단(라일락 명도 단계) / 프로세스=전·후 알약 + 점선 유령 단계 / 로드맵=스윔레인 3×분기 4 + 마일스톤 펄스 / 차트=네이티브 막대·곡선 라인·도넛·가로 막대·워터폴"
 sources:
   - { title: "Slidesgo — KPI Measurement Tool Pitch Deck", url: "https://slidesgo.com/theme/kpi-measurement-tool-pitch-deck", type: article }
   - { title: "GraphicRiver — KPI and Dashboard Graphics", url: "https://graphicriver.net/kpi-and-dashboard-graphics", type: article }
@@ -12,3 +12,14 @@ sources:
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 21
+fonts:
+  - { name: Quicksand, license: OFL-1.1, url: "https://github.com/andrew-paglinawan/QuicksandFamily" }
+  - { name: Nunito Sans, license: OFL-1.1, url: "https://github.com/googlefonts/NunitoSans" }
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Georgia, license: "시스템 글꼴(Windows·macOS 기본 탑재) — 인용 부호 1글자만", url: "https://learn.microsoft.com/typography/font-list/georgia" }
+font_substitution: "원본 지정(Quicksand·Nunito Sans) 그대로 사용, 원본 대체 글꼴 Verdana·Arial은 미사용. 한글은 Pretendard(ea). 인용 부호만 Georgia Bold — Pretendard·Nunito 따옴표가 쐐기형이라 둥근 정체성과 충돌."
+scenario: "가상 육아·헬스케어 앱 '하루곁'(곁랩스)의 2026 H2 사용자 리서치 — 설문 1,240명·인터뷰 24명·다이어리 18가구, 새벽 기록과 100일 리텐션 절벽 → 2027 개선 과제 6개"
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}
