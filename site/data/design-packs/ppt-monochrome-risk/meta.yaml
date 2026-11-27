@@ -2,7 +2,7 @@ slug: ppt-monochrome-risk
 display_name: 모노크롬 리스크
 track: ppt
 family: monochrome-serious
-summary: 색 전무 흑백/회색 5단계, 굵은 산세리프 경고 헤드라인, 두꺼운 룰 라인 구획의 엄숙한 위험·감사 보고서 스타일.
+summary: 금융그룹 리스크위원회 보고 — 색 0개(잉크·회색 4단계·흰색), 24pt 경고 헤드라인과 두꺼운 룰, 흑백 반전 강조, 경고 태그 체계, '한도선 + 45° 해치' 시그니처. 네이티브 .pptx 템플릿 22장 포함.
 axes: { color: mono, type: heavy-display, layout: strict-grid, space: balanced, motion: none }
 sources:
   - { title: "PRINT — Swiss Style Principles", url: "https://www.printmag.com/featured/swiss-style-principles-typefaces-designers/", type: article }
@@ -10,3 +10,10 @@ sources:
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 22
+fonts:
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+font_substitution: "Helvetica Neue → Pretendard (Bold/ExtraBold/Black), Arial Black(대체) → Pretendard Black"
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

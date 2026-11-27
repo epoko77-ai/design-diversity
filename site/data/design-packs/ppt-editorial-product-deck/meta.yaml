@@ -2,11 +2,21 @@ slug: ppt-editorial-product-deck
 display_name: 에디토리얼 프로덕트
 track: ppt
 family: editorial-product
-summary: 따뜻한 크림 면 위 잉크 블랙 텍스트, 세리프 헤딩 + 산세리프 본문으로 위계를 가르는 12열 엄격 그리드의 따뜻한 미니멀리즘 프로덕트 덱.
+summary: 크림 바탕에 세리프 헤딩과 테라코타 한 색을 쓰는 단일 제품 런칭 브리핑 템플릿(21장). 네이티브 도형 제품 정물, 도면 치수선 모티프, 콜아웃 해부·분해도·공정 곡선, 편집 가능한 네이티브 차트 4종으로 구성한다.
 axes: { color: earth, type: serif-editorial, layout: strict-grid, space: balanced, motion: none }
+spec_version: v5
+template: template.pptx
+template_slides: 21
+fonts:
+  - { name: "Source Serif 4", license: "SIL OFL 1.1", url: "https://fonts.google.com/specimen/Source+Serif+4", role: "헤딩·숫자·치수 라벨" }
+  - { name: "Noto Serif KR", license: "SIL OFL 1.1", url: "https://fonts.google.com/noto/specimen/Noto+Serif+KR", role: "세리프 런의 한글 ea" }
+  - { name: "Pretendard", license: "SIL OFL 1.1", url: "https://github.com/orioncactus/pretendard", role: "본문·라벨·캡션 (원본 Inter 대체)" }
+font_substitution: "Inter → Pretendard. Source Serif 4·Noto Serif KR는 원본 지정 그대로."
+scenario: "가상 기업 '온새 사운드'의 세라믹 데스크 라디오 스피커 R1, 리테일 파트너 대상 런칭 브리핑(2027.01). 모든 회사·인물·수치는 가상이다."
 sources:
   - { title: "Design System Inspired by Notion — getdesign.md", url: "https://getdesign.md/notion/design-md", type: article, inspiration: "Notion — 따뜻한 미니멀리즘·세리프 헤딩·soft surface 원리 (영감 출처)" }
   - { title: "What Font Does Notion Use — designyourway", url: "https://www.designyourway.net/blog/what-font-does-notion-use/", type: article, inspiration: "Notion — 세리프 헤딩 + 산세리프 본문 위계 (영감 출처)" }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 시각 원리(크림 팔레트·세리프/산세리프 위계·카드·차트 스타일) 명세이며 Notion의 로고·일러스트·아이콘셋·독점 자산 사본이 아니다. 폰트는 오픈 라이선스 대체(Source Serif 4 / Inter)를 지정한다."
+license: "원자산은 각 출처 라이선스를 따른다. 이 팩이 배포하는 것은 시각 원리(크림 팔레트, 세리프/산세리프 위계, 도면 치수선, 차트 스타일) 명세와 네이티브 템플릿이며, Notion의 로고·일러스트·아이콘셋·독점 자산 사본이 아니다. 폰트는 오픈 라이선스(Source Serif 4 / Noto Serif KR / Pretendard)다."
 source_depth: full
 status: pass
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

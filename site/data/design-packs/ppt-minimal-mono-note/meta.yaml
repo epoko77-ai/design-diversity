@@ -2,7 +2,7 @@ slug: ppt-minimal-mono-note
 display_name: 미니멀 모노 노트
 track: ppt
 family: minimal-mono-note
-summary: 순백 지면·모노스페이스 단일 폰트·잉크 블랙 하나·헤어라인 디바이더만 쓰는 극절제 노트형 슬라이드 스타일.
+summary: 에디터에 열린 RFC 문서 — 순백 지면, 잉크 하나, 행 번호 거터·## 헤딩·// 주석·+/- diff·[x] 체크박스 문법, 거대 모노 숫자와 커서 모티프. 네이티브 .pptx 템플릿 21장 포함.
 axes: { color: mono, type: mono, layout: centered, space: airy, motion: none }
 sources:
   - { title: "Brutalist Design Principles — nat.io", url: "https://nat.io/blog/brutalist-design-principles", type: article }
@@ -10,3 +10,12 @@ sources:
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 21
+fonts:
+  - { name: Geist Mono, license: OFL-1.1, url: "https://github.com/vercel/geist-font" }
+  - { name: IBM Plex Mono, license: OFL-1.1, url: "https://github.com/IBM/plex" }
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+font_substitution: "JetBrains Mono → IBM Plex Mono(본문·코드)·Geist Mono(표시) / D2Coding·Sarasa Mono K(한글 모노) → Pretendard(ea)"
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

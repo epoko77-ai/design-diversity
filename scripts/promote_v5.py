@@ -27,6 +27,9 @@ SYSPATH_NEW = ('sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(
                '"..", "..", "scripts", "pptx_kit"))')
 SYSPATH_RE = re.compile(r'sys\.path\.insert\(0,\s*os\.path\.join\(os\.path\.dirname\(os\.path\.abspath\(__file__\)\),\s*"\.\."\)\)')
 
+SYSPATH_HERE_NEW = 'sys.path.insert(0, os.path.join(HERE, "..", "..", "scripts", "pptx_kit"))'
+SYSPATH_HERE_RE = re.compile(r'sys\.path\.insert\(0,\s*os\.path\.join\(HERE,\s*"\.\."\)\)')
+
 
 def label_of(stem):
     return re.sub(r"^\d+-", "", stem).replace("-", " ")
@@ -63,6 +66,8 @@ def promote(slug, src_root, dry):
     # build.py: sys.path 치환
     b = open(os.path.join(src, "build.py"), encoding="utf-8").read()
     b, n = SYSPATH_RE.subn(SYSPATH_NEW, b)
+    if n == 0:  # HERE 변수를 쓰는 변형
+        b, n = SYSPATH_HERE_RE.subn(SYSPATH_HERE_NEW, b)
     if n != 1:
         raise SystemExit(f"[{slug}] build.py sys.path 줄을 찾지 못함")
     open(os.path.join(dst, "build.py"), "w", encoding="utf-8").write(b)

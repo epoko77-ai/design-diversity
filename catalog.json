@@ -1121,7 +1121,7 @@
       "track": "ppt",
       "family": "monochrome-serious",
       "display_name": "모노크롬 리스크",
-      "summary": "순수 흑백 단계만, 굵은 경고 헤드라인과 두꺼운 룰 라인 구획의 의도적으로 엄숙한 리스크 보고 톤.",
+      "summary": "금융그룹 리스크위원회 보고 — 색 0개(잉크·회색 4단계·흰색), 24pt 경고 헤드라인과 두꺼운 룰, 흑백 반전 강조, 경고 태그 체계, '한도선 + 45° 해치' 시그니처. 네이티브 .pptx 템플릿 22장 포함.",
       "axes": {
         "color": "mono",
         "type": "heavy-display",
@@ -1129,9 +1129,124 @@
         "space": "balanced",
         "motion": "none"
       },
-      "preview": "design-packs/ppt-monochrome-risk/preview.png",
+      "preview": "design-packs/ppt-monochrome-risk/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-monochrome-risk/template.pptx",
+      "slide_count": 22,
+      "pages": [
+        {
+          "id": "cover",
+          "label": "cover",
+          "img": "design-packs/ppt-monochrome-risk/pages/01-cover.webp"
+        },
+        {
+          "id": "agenda",
+          "label": "agenda",
+          "img": "design-packs/ppt-monochrome-risk/pages/02-agenda.webp"
+        },
+        {
+          "id": "executive-summary",
+          "label": "executive summary",
+          "img": "design-packs/ppt-monochrome-risk/pages/03-executive-summary.webp"
+        },
+        {
+          "id": "section-01",
+          "label": "section 01",
+          "img": "design-packs/ppt-monochrome-risk/pages/04-section-01.webp"
+        },
+        {
+          "id": "scenario-table",
+          "label": "scenario table",
+          "img": "design-packs/ppt-monochrome-risk/pages/05-scenario-table.webp"
+        },
+        {
+          "id": "impact-number",
+          "label": "impact number",
+          "img": "design-packs/ppt-monochrome-risk/pages/06-impact-number.webp"
+        },
+        {
+          "id": "hero-line-chart",
+          "label": "hero line chart",
+          "img": "design-packs/ppt-monochrome-risk/pages/07-hero-line-chart.webp"
+        },
+        {
+          "id": "waterfall",
+          "label": "waterfall",
+          "img": "design-packs/ppt-monochrome-risk/pages/08-waterfall.webp"
+        },
+        {
+          "id": "section-02",
+          "label": "section 02",
+          "img": "design-packs/ppt-monochrome-risk/pages/09-section-02.webp"
+        },
+        {
+          "id": "risk-heatmap",
+          "label": "risk heatmap",
+          "img": "design-packs/ppt-monochrome-risk/pages/10-risk-heatmap.webp"
+        },
+        {
+          "id": "loss-distribution",
+          "label": "loss distribution",
+          "img": "design-packs/ppt-monochrome-risk/pages/11-loss-distribution.webp"
+        },
+        {
+          "id": "contagion-path",
+          "label": "contagion path",
+          "img": "design-packs/ppt-monochrome-risk/pages/12-contagion-path.webp"
+        },
+        {
+          "id": "section-03",
+          "label": "section 03",
+          "img": "design-packs/ppt-monochrome-risk/pages/13-section-03.webp"
+        },
+        {
+          "id": "limit-gauge",
+          "label": "limit gauge",
+          "img": "design-packs/ppt-monochrome-risk/pages/14-limit-gauge.webp"
+        },
+        {
+          "id": "limit-bars",
+          "label": "limit bars",
+          "img": "design-packs/ppt-monochrome-risk/pages/15-limit-bars.webp"
+        },
+        {
+          "id": "early-warning-table",
+          "label": "early warning table",
+          "img": "design-packs/ppt-monochrome-risk/pages/16-early-warning-table.webp"
+        },
+        {
+          "id": "section-04",
+          "label": "section 04",
+          "img": "design-packs/ppt-monochrome-risk/pages/17-section-04.webp"
+        },
+        {
+          "id": "escalation-ladder",
+          "label": "escalation ladder",
+          "img": "design-packs/ppt-monochrome-risk/pages/18-escalation-ladder.webp"
+        },
+        {
+          "id": "before-after",
+          "label": "before after",
+          "img": "design-packs/ppt-monochrome-risk/pages/19-before-after.webp"
+        },
+        {
+          "id": "roadmap-timeline",
+          "label": "roadmap timeline",
+          "img": "design-packs/ppt-monochrome-risk/pages/20-roadmap-timeline.webp"
+        },
+        {
+          "id": "decision-table",
+          "label": "decision table",
+          "img": "design-packs/ppt-monochrome-risk/pages/21-decision-table.webp"
+        },
+        {
+          "id": "back-cover",
+          "label": "back cover",
+          "img": "design-packs/ppt-monochrome-risk/pages/22-back-cover.webp"
+        }
+      ]
     },
     {
       "slug": "ppt-memphis-retro-90s",
@@ -1255,7 +1370,7 @@
       "track": "ppt",
       "family": "minimal-mono-note",
       "display_name": "미니멀 모노 노트",
-      "summary": "넓은 여백의 화이트 지면에 모노스페이스 폰트만, 잉크 블랙 하나의 정적인 타자기 노트 미감.",
+      "summary": "에디터에 열린 RFC 문서 — 순백 지면, 잉크 하나, 행 번호 거터·## 헤딩·// 주석·+/- diff·[x] 체크박스 문법, 거대 모노 숫자와 커서 모티프. 네이티브 .pptx 템플릿 21장 포함.",
       "axes": {
         "color": "mono",
         "type": "mono",
@@ -1263,9 +1378,119 @@
         "space": "airy",
         "motion": "none"
       },
-      "preview": "design-packs/ppt-minimal-mono-note/preview.png",
+      "preview": "design-packs/ppt-minimal-mono-note/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-minimal-mono-note/template.pptx",
+      "slide_count": 21,
+      "pages": [
+        {
+          "id": "cover",
+          "label": "cover",
+          "img": "design-packs/ppt-minimal-mono-note/pages/01-cover.webp"
+        },
+        {
+          "id": "contents",
+          "label": "contents",
+          "img": "design-packs/ppt-minimal-mono-note/pages/02-contents.webp"
+        },
+        {
+          "id": "tldr",
+          "label": "tldr",
+          "img": "design-packs/ppt-minimal-mono-note/pages/03-tldr.webp"
+        },
+        {
+          "id": "section-divider",
+          "label": "section divider",
+          "img": "design-packs/ppt-minimal-mono-note/pages/04-section-divider.webp"
+        },
+        {
+          "id": "big-number",
+          "label": "big number",
+          "img": "design-packs/ppt-minimal-mono-note/pages/05-big-number.webp"
+        },
+        {
+          "id": "hero-line-chart",
+          "label": "hero line chart",
+          "img": "design-packs/ppt-minimal-mono-note/pages/06-hero-line-chart.webp"
+        },
+        {
+          "id": "goals-non-goals",
+          "label": "goals non goals",
+          "img": "design-packs/ppt-minimal-mono-note/pages/07-goals-non-goals.webp"
+        },
+        {
+          "id": "section-divider",
+          "label": "section divider",
+          "img": "design-packs/ppt-minimal-mono-note/pages/08-section-divider.webp"
+        },
+        {
+          "id": "one-sentence",
+          "label": "one sentence",
+          "img": "design-packs/ppt-minimal-mono-note/pages/09-one-sentence.webp"
+        },
+        {
+          "id": "architecture",
+          "label": "architecture",
+          "img": "design-packs/ppt-minimal-mono-note/pages/10-architecture.webp"
+        },
+        {
+          "id": "code-listing",
+          "label": "code listing",
+          "img": "design-packs/ppt-minimal-mono-note/pages/11-code-listing.webp"
+        },
+        {
+          "id": "stacked-breakdown",
+          "label": "stacked breakdown",
+          "img": "design-packs/ppt-minimal-mono-note/pages/12-stacked-breakdown.webp"
+        },
+        {
+          "id": "section-divider",
+          "label": "section divider",
+          "img": "design-packs/ppt-minimal-mono-note/pages/13-section-divider.webp"
+        },
+        {
+          "id": "options-table",
+          "label": "options table",
+          "img": "design-packs/ppt-minimal-mono-note/pages/14-options-table.webp"
+        },
+        {
+          "id": "capacity-bars",
+          "label": "capacity bars",
+          "img": "design-packs/ppt-minimal-mono-note/pages/15-capacity-bars.webp"
+        },
+        {
+          "id": "tradeoff-matrix",
+          "label": "tradeoff matrix",
+          "img": "design-packs/ppt-minimal-mono-note/pages/16-tradeoff-matrix.webp"
+        },
+        {
+          "id": "section-divider",
+          "label": "section divider",
+          "img": "design-packs/ppt-minimal-mono-note/pages/17-section-divider.webp"
+        },
+        {
+          "id": "migration-gantt",
+          "label": "migration gantt",
+          "img": "design-packs/ppt-minimal-mono-note/pages/18-migration-gantt.webp"
+        },
+        {
+          "id": "sequence-diagram",
+          "label": "sequence diagram",
+          "img": "design-packs/ppt-minimal-mono-note/pages/19-sequence-diagram.webp"
+        },
+        {
+          "id": "decision-record",
+          "label": "decision record",
+          "img": "design-packs/ppt-minimal-mono-note/pages/20-decision-record.webp"
+        },
+        {
+          "id": "closing-eof",
+          "label": "closing eof",
+          "img": "design-packs/ppt-minimal-mono-note/pages/21-closing-eof.webp"
+        }
+      ]
     },
     {
       "slug": "ppt-botanical-organic",
@@ -1399,7 +1624,7 @@
       "track": "ppt",
       "family": "vivid-gradient-future",
       "display_name": "비비드 그라디언트 퓨처",
-      "summary": "채도 높은 다색 메시 그라디언트가 배경을 채우고 발광 곡선·추상 3D가 부유하는 미래 비전 톤.",
+      "summary": "4정점 스펙트럼(바이올렛·마젠타·블루·시안)을 정보의 강도로 쓰는 AI·바이오 스타트업 미래 비전·기술 로드맵 템플릿. 시그니처는 지수 곡선을 따라 굵어지는 '스펙트럼 궤적' 리본이고, 블러·유리 대신 경계가 또렷한 평면 그라디언트 색면과 450pt 이상 거대 숫자로 딥 메시·비비드 무대를 교차한다.",
       "axes": {
         "color": "gradient",
         "type": "heavy-display",
@@ -1407,9 +1632,104 @@
         "space": "balanced",
         "motion": "snappy"
       },
-      "preview": "design-packs/ppt-vivid-gradient-future/preview.png",
+      "preview": "design-packs/ppt-vivid-gradient-future/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-vivid-gradient-future/template.pptx",
+      "slide_count": 18,
+      "pages": [
+        {
+          "id": "cover",
+          "label": "cover",
+          "img": "design-packs/ppt-vivid-gradient-future/pages/01-cover.webp"
+        },
+        {
+          "id": "agenda-spectrum",
+          "label": "agenda spectrum",
+          "img": "design-packs/ppt-vivid-gradient-future/pages/02-agenda-spectrum.webp"
+        },
+        {
+          "id": "big-number",
+          "label": "big number",
+          "img": "design-packs/ppt-vivid-gradient-future/pages/03-big-number.webp"
+        },
+        {
+          "id": "section-divider-01",
+          "label": "section divider 01",
+          "img": "design-packs/ppt-vivid-gradient-future/pages/04-section-divider-01.webp"
+        },
+        {
+          "id": "annotated-line",
+          "label": "annotated line",
+          "img": "design-packs/ppt-vivid-gradient-future/pages/05-annotated-line.webp"
+        },
+        {
+          "id": "time-funnel",
+          "label": "time funnel",
+          "img": "design-packs/ppt-vivid-gradient-future/pages/06-time-funnel.webp"
+        },
+        {
+          "id": "section-divider-02",
+          "label": "section divider 02",
+          "img": "design-packs/ppt-vivid-gradient-future/pages/07-section-divider-02.webp"
+        },
+        {
+          "id": "gantt-compare",
+          "label": "gantt compare",
+          "img": "design-packs/ppt-vivid-gradient-future/pages/08-gantt-compare.webp"
+        },
+        {
+          "id": "statement",
+          "label": "statement",
+          "img": "design-packs/ppt-vivid-gradient-future/pages/09-statement.webp"
+        },
+        {
+          "id": "cycle-ring",
+          "label": "cycle ring",
+          "img": "design-packs/ppt-vivid-gradient-future/pages/10-cycle-ring.webp"
+        },
+        {
+          "id": "split-benchmark",
+          "label": "split benchmark",
+          "img": "design-packs/ppt-vivid-gradient-future/pages/11-split-benchmark.webp"
+        },
+        {
+          "id": "hero-column-trajectory",
+          "label": "hero column trajectory",
+          "img": "design-packs/ppt-vivid-gradient-future/pages/12-hero-column-trajectory.webp"
+        },
+        {
+          "id": "section-divider-03",
+          "label": "section divider 03",
+          "img": "design-packs/ppt-vivid-gradient-future/pages/13-section-divider-03.webp"
+        },
+        {
+          "id": "roadmap-3track",
+          "label": "roadmap 3track",
+          "img": "design-packs/ppt-vivid-gradient-future/pages/14-roadmap-3track.webp"
+        },
+        {
+          "id": "pipeline-table",
+          "label": "pipeline table",
+          "img": "design-packs/ppt-vivid-gradient-future/pages/15-pipeline-table.webp"
+        },
+        {
+          "id": "section-divider-04",
+          "label": "section divider 04",
+          "img": "design-packs/ppt-vivid-gradient-future/pages/16-section-divider-04.webp"
+        },
+        {
+          "id": "stacked-revenue-doughnut",
+          "label": "stacked revenue doughnut",
+          "img": "design-packs/ppt-vivid-gradient-future/pages/17-stacked-revenue-doughnut.webp"
+        },
+        {
+          "id": "closing",
+          "label": "closing",
+          "img": "design-packs/ppt-vivid-gradient-future/pages/18-closing.webp"
+        }
+      ]
     },
     {
       "slug": "ppt-print-first-newspaper",
@@ -1797,7 +2117,7 @@
       "track": "ppt",
       "family": "expressive-material",
       "display_name": "익스프레시브 머티리얼",
-      "summary": "Material 3 Expressive의 대담한 색과 가변 폰트 변주, 큰 둥근 형태와 명랑한 모션의 5단계 타입 스케일.",
+      "summary": "디자인 시스템 런칭 발표 — Material 3 Expressive 토널 4색, 꼭짓점이 장마다 4→6→9→12로 모핑하는 몽글 쿠키 시그니처, 데이터에 비례하는 둥근 기둥·라운드캡 호·웨이브 타임라인. 네이티브 .pptx 템플릿 20장 포함.",
       "axes": {
         "color": "vivid-primary",
         "type": "mixed",
@@ -1805,9 +2125,114 @@
         "space": "balanced",
         "motion": "playful"
       },
-      "preview": "design-packs/ppt-expressive-material/preview.png",
+      "preview": "design-packs/ppt-expressive-material/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-expressive-material/template.pptx",
+      "slide_count": 20,
+      "pages": [
+        {
+          "id": "cover",
+          "label": "cover",
+          "img": "design-packs/ppt-expressive-material/pages/01-cover.webp"
+        },
+        {
+          "id": "agenda",
+          "label": "agenda",
+          "img": "design-packs/ppt-expressive-material/pages/02-agenda.webp"
+        },
+        {
+          "id": "big-number-before",
+          "label": "big number before",
+          "img": "design-packs/ppt-expressive-material/pages/03-big-number-before.webp"
+        },
+        {
+          "id": "section-principles",
+          "label": "section principles",
+          "img": "design-packs/ppt-expressive-material/pages/04-section-principles.webp"
+        },
+        {
+          "id": "principles-asymmetric",
+          "label": "principles asymmetric",
+          "img": "design-packs/ppt-expressive-material/pages/05-principles-asymmetric.webp"
+        },
+        {
+          "id": "statement-radius",
+          "label": "statement radius",
+          "img": "design-packs/ppt-expressive-material/pages/06-statement-radius.webp"
+        },
+        {
+          "id": "section-shape-color",
+          "label": "section shape color",
+          "img": "design-packs/ppt-expressive-material/pages/07-section-shape-color.webp"
+        },
+        {
+          "id": "shape-tokens",
+          "label": "shape tokens",
+          "img": "design-packs/ppt-expressive-material/pages/08-shape-tokens.webp"
+        },
+        {
+          "id": "tonal-palette",
+          "label": "tonal palette",
+          "img": "design-packs/ppt-expressive-material/pages/09-tonal-palette.webp"
+        },
+        {
+          "id": "token-architecture",
+          "label": "token architecture",
+          "img": "design-packs/ppt-expressive-material/pages/10-token-architecture.webp"
+        },
+        {
+          "id": "section-components",
+          "label": "section components",
+          "img": "design-packs/ppt-expressive-material/pages/11-section-components.webp"
+        },
+        {
+          "id": "button-consolidation",
+          "label": "button consolidation",
+          "img": "design-packs/ppt-expressive-material/pages/12-button-consolidation.webp"
+        },
+        {
+          "id": "component-inventory",
+          "label": "component inventory",
+          "img": "design-packs/ppt-expressive-material/pages/13-component-inventory.webp"
+        },
+        {
+          "id": "section-adoption",
+          "label": "section adoption",
+          "img": "design-packs/ppt-expressive-material/pages/14-section-adoption.webp"
+        },
+        {
+          "id": "hero-adoption-chart",
+          "label": "hero adoption chart",
+          "img": "design-packs/ppt-expressive-material/pages/15-hero-adoption-chart.webp"
+        },
+        {
+          "id": "app-adoption-bars",
+          "label": "app adoption bars",
+          "img": "design-packs/ppt-expressive-material/pages/16-app-adoption-bars.webp"
+        },
+        {
+          "id": "big-number-time",
+          "label": "big number time",
+          "img": "design-packs/ppt-expressive-material/pages/17-big-number-time.webp"
+        },
+        {
+          "id": "roadmap-wave",
+          "label": "roadmap wave",
+          "img": "design-packs/ppt-expressive-material/pages/18-roadmap-wave.webp"
+        },
+        {
+          "id": "contribution-cycle",
+          "label": "contribution cycle",
+          "img": "design-packs/ppt-expressive-material/pages/19-contribution-cycle.webp"
+        },
+        {
+          "id": "closing-ripple",
+          "label": "closing ripple",
+          "img": "design-packs/ppt-expressive-material/pages/20-closing-ripple.webp"
+        }
+      ]
     },
     {
       "slug": "ppt-luxury-editorial-serif",
@@ -2403,7 +2828,7 @@
       "track": "ppt",
       "family": "precision-fintech",
       "display_name": "Precision Fintech Deck",
-      "summary": "푸른 회색 면 위 단일 인디고-바이올렛 강조색이 CTA·핵심 수치·차트를 모두 책임지는 절제된 핀테크 덱. 헤어라인 그리드와 면적 그래프의 에디토리얼 밀도.",
+      "summary": "순백 캔버스와 푸른 회색 면 단차, 단일 인디고 강조 위에 240pt 숫자 타이포와 '트레이스 라인 + 끝점 링' 모티프를 얹은 결제·송금 인프라 분기 실적·제품 업데이트 네이티브 템플릿(20장).",
       "axes": {
         "color": "pastel",
         "type": "minimal-sans",
@@ -2411,16 +2836,121 @@
         "space": "airy",
         "motion": "subtle"
       },
-      "preview": "design-packs/ppt-precision-fintech-deck/preview.png",
+      "preview": "design-packs/ppt-precision-fintech-deck/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-precision-fintech-deck/template.pptx",
+      "slide_count": 20,
+      "pages": [
+        {
+          "id": "cover",
+          "label": "cover",
+          "img": "design-packs/ppt-precision-fintech-deck/pages/01-cover.webp"
+        },
+        {
+          "id": "agenda-deck-map",
+          "label": "agenda deck map",
+          "img": "design-packs/ppt-precision-fintech-deck/pages/02-agenda-deck-map.webp"
+        },
+        {
+          "id": "at-a-glance-big-number",
+          "label": "at a glance big number",
+          "img": "design-packs/ppt-precision-fintech-deck/pages/03-at-a-glance-big-number.webp"
+        },
+        {
+          "id": "section-divider",
+          "label": "section divider",
+          "img": "design-packs/ppt-precision-fintech-deck/pages/04-section-divider.webp"
+        },
+        {
+          "id": "hero-area-line-chart",
+          "label": "hero area line chart",
+          "img": "design-packs/ppt-precision-fintech-deck/pages/05-hero-area-line-chart.webp"
+        },
+        {
+          "id": "waterfall-bridge",
+          "label": "waterfall bridge",
+          "img": "design-packs/ppt-precision-fintech-deck/pages/06-waterfall-bridge.webp"
+        },
+        {
+          "id": "donut-mix-panel",
+          "label": "donut mix panel",
+          "img": "design-packs/ppt-precision-fintech-deck/pages/07-donut-mix-panel.webp"
+        },
+        {
+          "id": "kpi-scorecard-sparklines",
+          "label": "kpi scorecard sparklines",
+          "img": "design-packs/ppt-precision-fintech-deck/pages/08-kpi-scorecard-sparklines.webp"
+        },
+        {
+          "id": "color-field-statement",
+          "label": "color field statement",
+          "img": "design-packs/ppt-precision-fintech-deck/pages/09-color-field-statement.webp"
+        },
+        {
+          "id": "section-divider-2",
+          "label": "section divider 2",
+          "img": "design-packs/ppt-precision-fintech-deck/pages/10-section-divider-2.webp"
+        },
+        {
+          "id": "payment-flow-diagram",
+          "label": "payment flow diagram",
+          "img": "design-packs/ppt-precision-fintech-deck/pages/11-payment-flow-diagram.webp"
+        },
+        {
+          "id": "monthly-column-annotated",
+          "label": "monthly column annotated",
+          "img": "design-packs/ppt-precision-fintech-deck/pages/12-monthly-column-annotated.webp"
+        },
+        {
+          "id": "funnel-ghost-bars",
+          "label": "funnel ghost bars",
+          "img": "design-packs/ppt-precision-fintech-deck/pages/13-funnel-ghost-bars.webp"
+        },
+        {
+          "id": "cohort-heatmap-table",
+          "label": "cohort heatmap table",
+          "img": "design-packs/ppt-precision-fintech-deck/pages/14-cohort-heatmap-table.webp"
+        },
+        {
+          "id": "quote-time-scale",
+          "label": "quote time scale",
+          "img": "design-packs/ppt-precision-fintech-deck/pages/15-quote-time-scale.webp"
+        },
+        {
+          "id": "section-divider-3",
+          "label": "section divider 3",
+          "img": "design-packs/ppt-precision-fintech-deck/pages/16-section-divider-3.webp"
+        },
+        {
+          "id": "corridor-map",
+          "label": "corridor map",
+          "img": "design-packs/ppt-precision-fintech-deck/pages/17-corridor-map.webp"
+        },
+        {
+          "id": "roadmap-timeline-gantt",
+          "label": "roadmap timeline gantt",
+          "img": "design-packs/ppt-precision-fintech-deck/pages/18-roadmap-timeline-gantt.webp"
+        },
+        {
+          "id": "guidance-range-panel",
+          "label": "guidance range panel",
+          "img": "design-packs/ppt-precision-fintech-deck/pages/19-guidance-range-panel.webp"
+        },
+        {
+          "id": "closing-guidance-cone",
+          "label": "closing guidance cone",
+          "img": "design-packs/ppt-precision-fintech-deck/pages/20-closing-guidance-cone.webp"
+        }
+      ]
     },
     {
       "slug": "ppt-engineered-dark-deck",
       "track": "ppt",
       "family": "engineered-dark",
       "display_name": "Engineered Dark Deck",
-      "summary": "차콜 배경에 미세 라디얼 글로우 한 점, 중립 산세리프와 헤어라인 보더, 120~180ms 마이크로 모션의 정밀한 다크 SaaS 덱.",
+      "summary": "거의 검정 차콜 위 코너 글로우 한 점과 헤어라인에 도면·계측 문법(치수선·눈금자·단면 해치·중심선·표제란)을 얹은 하드웨어 엔지니어링 리뷰 덱. 웨이퍼 맵·다이 플로어플랜·패키지 단면·효율 곡선·게이트 판정 게이지까지 20장 네이티브 템플릿.",
       "axes": {
         "color": "dark",
         "type": "minimal-sans",
@@ -2428,16 +2958,121 @@
         "space": "airy",
         "motion": "snappy"
       },
-      "preview": "design-packs/ppt-engineered-dark-deck/preview.png",
+      "preview": "design-packs/ppt-engineered-dark-deck/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-engineered-dark-deck/template.pptx",
+      "slide_count": 20,
+      "pages": [
+        {
+          "id": "cover",
+          "label": "cover",
+          "img": "design-packs/ppt-engineered-dark-deck/pages/01-cover.webp"
+        },
+        {
+          "id": "sheet-index",
+          "label": "sheet index",
+          "img": "design-packs/ppt-engineered-dark-deck/pages/02-sheet-index.webp"
+        },
+        {
+          "id": "gate-verdict",
+          "label": "gate verdict",
+          "img": "design-packs/ppt-engineered-dark-deck/pages/03-gate-verdict.webp"
+        },
+        {
+          "id": "section-01",
+          "label": "section 01",
+          "img": "design-packs/ppt-engineered-dark-deck/pages/04-section-01.webp"
+        },
+        {
+          "id": "die-floorplan",
+          "label": "die floorplan",
+          "img": "design-packs/ppt-engineered-dark-deck/pages/05-die-floorplan.webp"
+        },
+        {
+          "id": "loop-timing-budget",
+          "label": "loop timing budget",
+          "img": "design-packs/ppt-engineered-dark-deck/pages/06-loop-timing-budget.webp"
+        },
+        {
+          "id": "package-cross-section",
+          "label": "package cross section",
+          "img": "design-packs/ppt-engineered-dark-deck/pages/07-package-cross-section.webp"
+        },
+        {
+          "id": "hero-efficiency-curve",
+          "label": "hero efficiency curve",
+          "img": "design-packs/ppt-engineered-dark-deck/pages/08-hero-efficiency-curve.webp"
+        },
+        {
+          "id": "spec-compliance-table",
+          "label": "spec compliance table",
+          "img": "design-packs/ppt-engineered-dark-deck/pages/09-spec-compliance-table.webp"
+        },
+        {
+          "id": "impact-loop-period",
+          "label": "impact loop period",
+          "img": "design-packs/ppt-engineered-dark-deck/pages/10-impact-loop-period.webp"
+        },
+        {
+          "id": "section-02",
+          "label": "section 02",
+          "img": "design-packs/ppt-engineered-dark-deck/pages/11-section-02.webp"
+        },
+        {
+          "id": "wafer-yield-map",
+          "label": "wafer yield map",
+          "img": "design-packs/ppt-engineered-dark-deck/pages/12-wafer-yield-map.webp"
+        },
+        {
+          "id": "lot-yield-trend",
+          "label": "lot yield trend",
+          "img": "design-packs/ppt-engineered-dark-deck/pages/13-lot-yield-trend.webp"
+        },
+        {
+          "id": "defect-pareto",
+          "label": "defect pareto",
+          "img": "design-packs/ppt-engineered-dark-deck/pages/14-defect-pareto.webp"
+        },
+        {
+          "id": "reliability-matrix",
+          "label": "reliability matrix",
+          "img": "design-packs/ppt-engineered-dark-deck/pages/15-reliability-matrix.webp"
+        },
+        {
+          "id": "section-03",
+          "label": "section 03",
+          "img": "design-packs/ppt-engineered-dark-deck/pages/16-section-03.webp"
+        },
+        {
+          "id": "cost-waterfall",
+          "label": "cost waterfall",
+          "img": "design-packs/ppt-engineered-dark-deck/pages/17-cost-waterfall.webp"
+        },
+        {
+          "id": "mp-schedule",
+          "label": "mp schedule",
+          "img": "design-packs/ppt-engineered-dark-deck/pages/18-mp-schedule.webp"
+        },
+        {
+          "id": "decision-signoff",
+          "label": "decision signoff",
+          "img": "design-packs/ppt-engineered-dark-deck/pages/19-decision-signoff.webp"
+        },
+        {
+          "id": "closing",
+          "label": "closing",
+          "img": "design-packs/ppt-engineered-dark-deck/pages/20-closing.webp"
+        }
+      ]
     },
     {
       "slug": "ppt-warm-hospitality-deck",
       "track": "ppt",
       "family": "warm-hospitality",
       "display_name": "Warm Hospitality Deck",
-      "summary": "흰 캔버스에 단일 산호-레드 강조와 둥근 터미널 휴머니스트 산세리프, 풀블리드 라운드 코너 사진의 환대 미감 덱.",
+      "summary": "부티크 리조트 개관·투자 제안서 — 흰 캔버스에 산호 한 색, '아치와 해' 이미지 슬롯과 아치 리플, 아치 막대·반원 권역 링·감정 곡선으로 환대의 미감과 정확한 호텔 수치(ADR·점유율·RevPAR)를 함께 낸다. 네이티브 .pptx 템플릿 20장 포함.",
       "axes": {
         "color": "earth",
         "type": "minimal-sans",
@@ -2445,16 +3080,121 @@
         "space": "airy",
         "motion": "playful"
       },
-      "preview": "design-packs/ppt-warm-hospitality-deck/preview.png",
+      "preview": "design-packs/ppt-warm-hospitality-deck/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-warm-hospitality-deck/template.pptx",
+      "slide_count": 20,
+      "pages": [
+        {
+          "id": "cover",
+          "label": "cover",
+          "img": "design-packs/ppt-warm-hospitality-deck/pages/01-cover.webp"
+        },
+        {
+          "id": "contents",
+          "label": "contents",
+          "img": "design-packs/ppt-warm-hospitality-deck/pages/02-contents.webp"
+        },
+        {
+          "id": "market-gap-number",
+          "label": "market gap number",
+          "img": "design-packs/ppt-warm-hospitality-deck/pages/03-market-gap-number.webp"
+        },
+        {
+          "id": "chapter-day-01",
+          "label": "chapter day 01",
+          "img": "design-packs/ppt-warm-hospitality-deck/pages/04-chapter-day-01.webp"
+        },
+        {
+          "id": "catchment-arches",
+          "label": "catchment arches",
+          "img": "design-packs/ppt-warm-hospitality-deck/pages/05-catchment-arches.webp"
+        },
+        {
+          "id": "seasonality-line",
+          "label": "seasonality line",
+          "img": "design-packs/ppt-warm-hospitality-deck/pages/06-seasonality-line.webp"
+        },
+        {
+          "id": "chapter-night-02",
+          "label": "chapter night 02",
+          "img": "design-packs/ppt-warm-hospitality-deck/pages/07-chapter-night-02.webp"
+        },
+        {
+          "id": "room-mix-donut",
+          "label": "room mix donut",
+          "img": "design-packs/ppt-warm-hospitality-deck/pages/08-room-mix-donut.webp"
+        },
+        {
+          "id": "comp-set-table",
+          "label": "comp set table",
+          "img": "design-packs/ppt-warm-hospitality-deck/pages/09-comp-set-table.webp"
+        },
+        {
+          "id": "guest-journey-curve",
+          "label": "guest journey curve",
+          "img": "design-packs/ppt-warm-hospitality-deck/pages/10-guest-journey-curve.webp"
+        },
+        {
+          "id": "signature-moment",
+          "label": "signature moment",
+          "img": "design-packs/ppt-warm-hospitality-deck/pages/11-signature-moment.webp"
+        },
+        {
+          "id": "chapter-day-03",
+          "label": "chapter day 03",
+          "img": "design-packs/ppt-warm-hospitality-deck/pages/12-chapter-day-03.webp"
+        },
+        {
+          "id": "revpar-hero-arches",
+          "label": "revpar hero arches",
+          "img": "design-packs/ppt-warm-hospitality-deck/pages/13-revpar-hero-arches.webp"
+        },
+        {
+          "id": "pnl-five-year",
+          "label": "pnl five year",
+          "img": "design-packs/ppt-warm-hospitality-deck/pages/14-pnl-five-year.webp"
+        },
+        {
+          "id": "sources-uses-pills",
+          "label": "sources uses pills",
+          "img": "design-packs/ppt-warm-hospitality-deck/pages/15-sources-uses-pills.webp"
+        },
+        {
+          "id": "chapter-night-04",
+          "label": "chapter night 04",
+          "img": "design-packs/ppt-warm-hospitality-deck/pages/16-chapter-night-04.webp"
+        },
+        {
+          "id": "deal-structure",
+          "label": "deal structure",
+          "img": "design-packs/ppt-warm-hospitality-deck/pages/17-deal-structure.webp"
+        },
+        {
+          "id": "opening-roadmap",
+          "label": "opening roadmap",
+          "img": "design-packs/ppt-warm-hospitality-deck/pages/18-opening-roadmap.webp"
+        },
+        {
+          "id": "investment-ask",
+          "label": "investment ask",
+          "img": "design-packs/ppt-warm-hospitality-deck/pages/19-investment-ask.webp"
+        },
+        {
+          "id": "back-cover",
+          "label": "back cover",
+          "img": "design-packs/ppt-warm-hospitality-deck/pages/20-back-cover.webp"
+        }
+      ]
     },
     {
       "slug": "ppt-monochrome-infrastructure-deck",
       "track": "ppt",
       "family": "mono-infrastructure",
       "display_name": "Monochrome Infrastructure Deck",
-      "summary": "순백·순흑만으로 환원한 인프라 덱 — 산세리프+모노 혼합, 1px 헤어라인 보더, 색이 아닌 굵기 대비로만 강조하는 도면 같은 정밀함.",
+      "summary": "인프라 펀드 투자자 총회용 모노크롬 네이티브 템플릿(21장) — 순백·순흑·회색 2단계, Geist+Geist Mono, 1pt 도면 헤어라인과 표제란, 데이터를 높이로 쓴 계단 프로파일(표지 스카이라인·히어로 계단 차트), 60% 블랙 슬래브 간지.",
       "axes": {
         "color": "mono",
         "type": "mixed",
@@ -2462,16 +3202,126 @@
         "space": "balanced",
         "motion": "subtle"
       },
-      "preview": "design-packs/ppt-monochrome-infrastructure-deck/preview.png",
+      "preview": "design-packs/ppt-monochrome-infrastructure-deck/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-monochrome-infrastructure-deck/template.pptx",
+      "slide_count": 21,
+      "pages": [
+        {
+          "id": "cover",
+          "label": "cover",
+          "img": "design-packs/ppt-monochrome-infrastructure-deck/pages/01-cover.webp"
+        },
+        {
+          "id": "agenda-sheet-index",
+          "label": "agenda sheet index",
+          "img": "design-packs/ppt-monochrome-infrastructure-deck/pages/02-agenda-sheet-index.webp"
+        },
+        {
+          "id": "key-figure",
+          "label": "key figure",
+          "img": "design-packs/ppt-monochrome-infrastructure-deck/pages/03-key-figure.webp"
+        },
+        {
+          "id": "fund-datasheet",
+          "label": "fund datasheet",
+          "img": "design-packs/ppt-monochrome-infrastructure-deck/pages/04-fund-datasheet.webp"
+        },
+        {
+          "id": "section-divider-portfolio",
+          "label": "section divider portfolio",
+          "img": "design-packs/ppt-monochrome-infrastructure-deck/pages/05-section-divider-portfolio.webp"
+        },
+        {
+          "id": "fund-structure",
+          "label": "fund structure",
+          "img": "design-packs/ppt-monochrome-infrastructure-deck/pages/06-fund-structure.webp"
+        },
+        {
+          "id": "asset-ledger-table",
+          "label": "asset ledger table",
+          "img": "design-packs/ppt-monochrome-infrastructure-deck/pages/07-asset-ledger-table.webp"
+        },
+        {
+          "id": "contract-mix-donut",
+          "label": "contract mix donut",
+          "img": "design-packs/ppt-monochrome-infrastructure-deck/pages/08-contract-mix-donut.webp"
+        },
+        {
+          "id": "section-divider-operations",
+          "label": "section divider operations",
+          "img": "design-packs/ppt-monochrome-infrastructure-deck/pages/09-section-divider-operations.webp"
+        },
+        {
+          "id": "availability-bars",
+          "label": "availability bars",
+          "img": "design-packs/ppt-monochrome-infrastructure-deck/pages/10-availability-bars.webp"
+        },
+        {
+          "id": "operations-loop",
+          "label": "operations loop",
+          "img": "design-packs/ppt-monochrome-infrastructure-deck/pages/11-operations-loop.webp"
+        },
+        {
+          "id": "hero-step-chart",
+          "label": "hero step chart",
+          "img": "design-packs/ppt-monochrome-infrastructure-deck/pages/12-hero-step-chart.webp"
+        },
+        {
+          "id": "cashflow-waterfall",
+          "label": "cashflow waterfall",
+          "img": "design-packs/ppt-monochrome-infrastructure-deck/pages/13-cashflow-waterfall.webp"
+        },
+        {
+          "id": "quote",
+          "label": "quote",
+          "img": "design-packs/ppt-monochrome-infrastructure-deck/pages/14-quote.webp"
+        },
+        {
+          "id": "section-divider-risk",
+          "label": "section divider risk",
+          "img": "design-packs/ppt-monochrome-infrastructure-deck/pages/15-section-divider-risk.webp"
+        },
+        {
+          "id": "risk-matrix",
+          "label": "risk matrix",
+          "img": "design-packs/ppt-monochrome-infrastructure-deck/pages/16-risk-matrix.webp"
+        },
+        {
+          "id": "sensitivity-tornado",
+          "label": "sensitivity tornado",
+          "img": "design-packs/ppt-monochrome-infrastructure-deck/pages/17-sensitivity-tornado.webp"
+        },
+        {
+          "id": "statement-next-3-years",
+          "label": "statement next 3 years",
+          "img": "design-packs/ppt-monochrome-infrastructure-deck/pages/18-statement-next-3-years.webp"
+        },
+        {
+          "id": "pipeline-funnel",
+          "label": "pipeline funnel",
+          "img": "design-packs/ppt-monochrome-infrastructure-deck/pages/19-pipeline-funnel.webp"
+        },
+        {
+          "id": "roadmap-timeline",
+          "label": "roadmap timeline",
+          "img": "design-packs/ppt-monochrome-infrastructure-deck/pages/20-roadmap-timeline.webp"
+        },
+        {
+          "id": "closing",
+          "label": "closing",
+          "img": "design-packs/ppt-monochrome-infrastructure-deck/pages/21-closing.webp"
+        }
+      ]
     },
     {
       "slug": "ppt-expressive-soundwave-deck",
       "track": "ppt",
       "family": "expressive-soundwave",
       "display_name": "Expressive Soundwave Deck",
-      "summary": "다크 캔버스에 활기찬 듀오톤 그라디언트를 면적으로 깔고 초대형 와이드 디스플레이로 한 슬라이드 한 메시지를 외치는 표현적 덱.",
+      "summary": "음악·오디오 기업의 아티스트·파트너 연간 리포트 — 거의 검정 캔버스 위 듀오톤 색면, 화면을 넘치는 Anton 디스플레이, 데이터로 그린 파형(52주 미러 막대·24시간 라디얼·파형 로드맵)이 시그니처. 네이티브 .pptx 템플릿 20장 포함.",
       "axes": {
         "color": "gradient",
         "type": "heavy-display",
@@ -2479,16 +3329,121 @@
         "space": "balanced",
         "motion": "playful"
       },
-      "preview": "design-packs/ppt-expressive-soundwave-deck/preview.png",
+      "preview": "design-packs/ppt-expressive-soundwave-deck/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-expressive-soundwave-deck/template.pptx",
+      "slide_count": 20,
+      "pages": [
+        {
+          "id": "cover",
+          "label": "cover",
+          "img": "design-packs/ppt-expressive-soundwave-deck/pages/01-cover.webp"
+        },
+        {
+          "id": "tracklist",
+          "label": "tracklist",
+          "img": "design-packs/ppt-expressive-soundwave-deck/pages/02-tracklist.webp"
+        },
+        {
+          "id": "big-number",
+          "label": "big number",
+          "img": "design-packs/ppt-expressive-soundwave-deck/pages/03-big-number.webp"
+        },
+        {
+          "id": "divider-listening",
+          "label": "divider listening",
+          "img": "design-packs/ppt-expressive-soundwave-deck/pages/04-divider-listening.webp"
+        },
+        {
+          "id": "hero-waveform-chart",
+          "label": "hero waveform chart",
+          "img": "design-packs/ppt-expressive-soundwave-deck/pages/05-hero-waveform-chart.webp"
+        },
+        {
+          "id": "top10-ranking",
+          "label": "top10 ranking",
+          "img": "design-packs/ppt-expressive-soundwave-deck/pages/06-top10-ranking.webp"
+        },
+        {
+          "id": "radial-clock",
+          "label": "radial clock",
+          "img": "design-packs/ppt-expressive-soundwave-deck/pages/07-radial-clock.webp"
+        },
+        {
+          "id": "genre-line-chart",
+          "label": "genre line chart",
+          "img": "design-packs/ppt-expressive-soundwave-deck/pages/08-genre-line-chart.webp"
+        },
+        {
+          "id": "divider-audio-tech",
+          "label": "divider audio tech",
+          "img": "design-packs/ppt-expressive-soundwave-deck/pages/09-divider-audio-tech.webp"
+        },
+        {
+          "id": "latency-signal-chain",
+          "label": "latency signal chain",
+          "img": "design-packs/ppt-expressive-soundwave-deck/pages/10-latency-signal-chain.webp"
+        },
+        {
+          "id": "spatial-column-chart",
+          "label": "spatial column chart",
+          "img": "design-packs/ppt-expressive-soundwave-deck/pages/11-spatial-column-chart.webp"
+        },
+        {
+          "id": "divider-artists",
+          "label": "divider artists",
+          "img": "design-packs/ppt-expressive-soundwave-deck/pages/12-divider-artists.webp"
+        },
+        {
+          "id": "revenue-donut",
+          "label": "revenue donut",
+          "img": "design-packs/ppt-expressive-soundwave-deck/pages/13-revenue-donut.webp"
+        },
+        {
+          "id": "payout-table",
+          "label": "payout table",
+          "img": "design-packs/ppt-expressive-soundwave-deck/pages/14-payout-table.webp"
+        },
+        {
+          "id": "fan-funnel",
+          "label": "fan funnel",
+          "img": "design-packs/ppt-expressive-soundwave-deck/pages/15-fan-funnel.webp"
+        },
+        {
+          "id": "artist-quote",
+          "label": "artist quote",
+          "img": "design-packs/ppt-expressive-soundwave-deck/pages/16-artist-quote.webp"
+        },
+        {
+          "id": "divider-partners",
+          "label": "divider partners",
+          "img": "design-packs/ppt-expressive-soundwave-deck/pages/17-divider-partners.webp"
+        },
+        {
+          "id": "partner-matrix",
+          "label": "partner matrix",
+          "img": "design-packs/ppt-expressive-soundwave-deck/pages/18-partner-matrix.webp"
+        },
+        {
+          "id": "roadmap-wave-timeline",
+          "label": "roadmap wave timeline",
+          "img": "design-packs/ppt-expressive-soundwave-deck/pages/19-roadmap-wave-timeline.webp"
+        },
+        {
+          "id": "closing",
+          "label": "closing",
+          "img": "design-packs/ppt-expressive-soundwave-deck/pages/20-closing.webp"
+        }
+      ]
     },
     {
       "slug": "ppt-editorial-product-deck",
       "track": "ppt",
       "family": "editorial-product",
       "display_name": "Editorial Product Deck",
-      "summary": "크림-아이보리 면에 잉크 블랙, 세리프 헤딩+산세리프 본문, 12열 엄격 그리드의 따뜻한 미니멀리즘 프로덕트 덱.",
+      "summary": "크림 바탕에 세리프 헤딩과 테라코타 한 색을 쓰는 단일 제품 런칭 브리핑 템플릿(21장). 네이티브 도형 제품 정물, 도면 치수선 모티프, 콜아웃 해부·분해도·공정 곡선, 편집 가능한 네이티브 차트 4종으로 구성한다.",
       "axes": {
         "color": "earth",
         "type": "serif-editorial",
@@ -2496,9 +3451,119 @@
         "space": "balanced",
         "motion": "none"
       },
-      "preview": "design-packs/ppt-editorial-product-deck/preview.png",
+      "preview": "design-packs/ppt-editorial-product-deck/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-editorial-product-deck/template.pptx",
+      "slide_count": 21,
+      "pages": [
+        {
+          "id": "cover",
+          "label": "cover",
+          "img": "design-packs/ppt-editorial-product-deck/pages/01-cover.webp"
+        },
+        {
+          "id": "contents",
+          "label": "contents",
+          "img": "design-packs/ppt-editorial-product-deck/pages/02-contents.webp"
+        },
+        {
+          "id": "manifesto",
+          "label": "manifesto",
+          "img": "design-packs/ppt-editorial-product-deck/pages/03-manifesto.webp"
+        },
+        {
+          "id": "chapter-01",
+          "label": "chapter 01",
+          "img": "design-packs/ppt-editorial-product-deck/pages/04-chapter-01.webp"
+        },
+        {
+          "id": "subtraction-compare",
+          "label": "subtraction compare",
+          "img": "design-packs/ppt-editorial-product-deck/pages/05-subtraction-compare.webp"
+        },
+        {
+          "id": "big-number",
+          "label": "big number",
+          "img": "design-packs/ppt-editorial-product-deck/pages/06-big-number.webp"
+        },
+        {
+          "id": "chapter-02",
+          "label": "chapter 02",
+          "img": "design-packs/ppt-editorial-product-deck/pages/07-chapter-02.webp"
+        },
+        {
+          "id": "anatomy-callout",
+          "label": "anatomy callout",
+          "img": "design-packs/ppt-editorial-product-deck/pages/08-anatomy-callout.webp"
+        },
+        {
+          "id": "exploded-view",
+          "label": "exploded view",
+          "img": "design-packs/ppt-editorial-product-deck/pages/09-exploded-view.webp"
+        },
+        {
+          "id": "firing-process",
+          "label": "firing process",
+          "img": "design-packs/ppt-editorial-product-deck/pages/10-firing-process.webp"
+        },
+        {
+          "id": "response-chart",
+          "label": "response chart",
+          "img": "design-packs/ppt-editorial-product-deck/pages/11-response-chart.webp"
+        },
+        {
+          "id": "spec-table",
+          "label": "spec table",
+          "img": "design-packs/ppt-editorial-product-deck/pages/12-spec-table.webp"
+        },
+        {
+          "id": "chapter-03",
+          "label": "chapter 03",
+          "img": "design-packs/ppt-editorial-product-deck/pages/13-chapter-03.webp"
+        },
+        {
+          "id": "day-timeline",
+          "label": "day timeline",
+          "img": "design-packs/ppt-editorial-product-deck/pages/14-day-timeline.webp"
+        },
+        {
+          "id": "dial-crop",
+          "label": "dial crop",
+          "img": "design-packs/ppt-editorial-product-deck/pages/15-dial-crop.webp"
+        },
+        {
+          "id": "chapter-04",
+          "label": "chapter 04",
+          "img": "design-packs/ppt-editorial-product-deck/pages/16-chapter-04.webp"
+        },
+        {
+          "id": "lineup-price",
+          "label": "lineup price",
+          "img": "design-packs/ppt-editorial-product-deck/pages/17-lineup-price.webp"
+        },
+        {
+          "id": "hero-preorder-chart",
+          "label": "hero preorder chart",
+          "img": "design-packs/ppt-editorial-product-deck/pages/18-hero-preorder-chart.webp"
+        },
+        {
+          "id": "sales-plan-donut",
+          "label": "sales plan donut",
+          "img": "design-packs/ppt-editorial-product-deck/pages/19-sales-plan-donut.webp"
+        },
+        {
+          "id": "launch-roadmap",
+          "label": "launch roadmap",
+          "img": "design-packs/ppt-editorial-product-deck/pages/20-launch-roadmap.webp"
+        },
+        {
+          "id": "closing",
+          "label": "closing",
+          "img": "design-packs/ppt-editorial-product-deck/pages/21-closing.webp"
+        }
+      ]
     },
     {
       "slug": "ppt-cinematic-keynote-deck",

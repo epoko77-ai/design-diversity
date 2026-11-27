@@ -2,7 +2,7 @@ slug: ppt-expressive-material
 display_name: 익스프레시브 머티리얼
 track: ppt
 family: expressive-material
-summary: Material 3 Expressive 기반 — 토널 색 시스템·5단계 타입 스케일·큰 둥근 모핑 셰이프·스프링 모션의 표현적 슬라이드 스타일.
+summary: 디자인 시스템 런칭 발표 — Material 3 Expressive 토널 4색, 꼭짓점이 장마다 4→6→9→12로 모핑하는 몽글 쿠키 시그니처, 데이터에 비례하는 둥근 기둥·라운드캡 호·웨이브 타임라인. 네이티브 .pptx 템플릿 20장 포함.
 axes: { color: vivid-primary, type: mixed, layout: block-grid, space: balanced, motion: playful }
 sources:
   - { title: "Material 3 — Applying Type", url: "https://m3.material.io/styles/typography/applying-type", type: official }
@@ -10,3 +10,12 @@ sources:
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 20
+fonts:
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: IBM Plex Mono, license: OFL-1.1, url: "https://github.com/IBM/plex" }
+font_substitution: "Roboto Flex → Pretendard (v5 폰트 규칙). 토큰명용 IBM Plex Mono 추가. Material Symbols 아이콘은 쓰지 않음(텍스트 '+' 글리프)."
+v5_decisions: "원본의 그라디언트 금지를 유지 — 깊이는 동심 톤 리플·윤곽 링·도트 매트릭스로 표현. 원본 elevation 그림자는 v5 금지 목록에 따라 제거하고 서피스 톤 차이로 대체."
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

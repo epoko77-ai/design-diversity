@@ -2,11 +2,35 @@ slug: ppt-warm-hospitality-deck
 display_name: Warm Hospitality Deck
 track: ppt
 family: warm-hospitality
-summary: 흰 캔버스에 단일 산호-레드 강조, 풀블리드 라운드 코너 사진과 둥근 지오메트릭 산세리프, 둥근 끝 막대 차트로 여행 매거진 같은 환대 미감을 내는 덱.
-axes: { color: earth, type: minimal-sans, layout: full-bleed, space: airy, motion: playful }
+summary: 부티크 리조트 개관·투자 제안서 — 흰 캔버스에 산호 한 색, '아치와 해' 이미지 슬롯과 아치 리플, 아치 막대·반원 권역 링·감정 곡선으로 환대의 미감과 정확한 호텔 수치(ADR·점유율·RevPAR)를 함께 낸다. 네이티브 .pptx 템플릿 20장 포함.
+axes:
+  color: earth
+  type: minimal-sans
+  layout: full-bleed
+  space: airy
+  motion: playful
 sources:
-  - { title: "Airbnb Cereal — Introduction (Airbnb Design)", url: "https://airbnb.design/wp-content/themes/airbnbdesign/microsites/cereal/introduction/", type: official, inspiration: "둥근 터미널 지오메트릭 휴머니스트 타이포 원리" }
-  - { title: "Working Type — Airbnb Design / Medium", url: "https://medium.com/airbnb-design/working-type-81294544608b", type: article, inspiration: "단일 따뜻한 강조색·사진 우선·라운드 코너 미감 원리" }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩은 시각 원리만 명세하며 영감 브랜드의 독점 폰트·로고·독점 자산을 복제하지 않는다. 폰트는 오픈 라이선스 Poppins."
+- title: Airbnb Cereal — Introduction (Airbnb Design)
+  url: https://airbnb.design/wp-content/themes/airbnbdesign/microsites/cereal/introduction/
+  type: official
+  inspiration: 둥근 터미널 지오메트릭 휴머니스트 타이포 원리
+- title: Working Type — Airbnb Design / Medium
+  url: https://medium.com/airbnb-design/working-type-81294544608b
+  type: article
+  inspiration: 단일 따뜻한 강조색·사진 우선·라운드 코너 미감 원리
+license: 원자산은 각 출처 라이선스를 따름. 본 팩은 시각 원리만 명세하며 영감 브랜드의 독점 폰트·로고·독점 자산을 복제하지 않는다. 폰트는 오픈 라이선스 Poppins.
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 20
+fonts:
+- name: Poppins
+  license: OFL-1.1
+  url: https://fonts.google.com/specimen/Poppins
+- name: Pretendard
+  license: OFL-1.1
+  url: https://github.com/orioncactus/pretendard
+font_substitution: 원본 Poppins 유지(라틴·숫자). 한글은 Pretendard(ea). 원본 대체 후보 Quicksand·Nunito Sans는 쓰지 않음.
+design_decisions: 원본의 그라디언트 금지는 카드·막대·텍스트에 유지. 사진 없는 '풀블리드 라운드 사진'을 재현하려고 이미지 슬롯 안에서만 산호 계열 그라디언트·투명도 허용.
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

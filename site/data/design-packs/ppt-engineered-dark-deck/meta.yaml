@@ -2,11 +2,23 @@ slug: ppt-engineered-dark-deck
 display_name: Engineered Dark Deck
 track: ppt
 family: engineered-dark
-summary: 거의 검정 차콜 배경에 미세한 라디얼 글로우 한 점과 헤어라인 보더, 발광 라인 차트와 빠른 마이크로 모션으로 정밀함을 연출하는 다크 SaaS 덱.
+summary: 거의 검정 차콜 위 코너 글로우 한 점과 헤어라인에 도면·계측 문법(치수선·눈금자·단면 해치·중심선·표제란)을 얹은 하드웨어 엔지니어링 리뷰 덱. 웨이퍼 맵·다이 플로어플랜·패키지 단면·효율 곡선·게이트 판정 게이지까지 20장 네이티브 템플릿.
 axes: { color: dark, type: minimal-sans, layout: centered, space: airy, motion: snappy }
 sources:
   - { title: "Brand Guidelines — Linear", url: "https://linear.app/brand", type: official, inspiration: "다크 배경 + 절제된 글로우 + 중립 산세리프 타이포 원리" }
   - { title: "The rise of Linear style design — Bootcamp/Medium", url: "https://medium.com/design-bootcamp/the-rise-of-linear-style-design-origins-trends-and-techniques-4fd96aab7646", type: article, inspiration: "다크 배경·라디얼 글로우·마이크로 모션 원리" }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩은 시각 원리만 명세하며 영감 브랜드의 로고·구체 그라디언트 마크·독점 자산을 복제하지 않는다. 폰트는 오픈 라이선스 Inter / JetBrains Mono."
+license: "원자산은 각 출처 라이선스를 따름. 본 팩은 시각 원리만 명세하며 영감 브랜드의 로고·구체 그라디언트 마크·독점 자산을 복제하지 않는다. 템플릿의 회사·제품·인물은 모두 가상."
 source_depth: full
+spec_version: v5
 status: pass
+template: template.pptx
+template_slides: 20
+template_genre: "하드웨어 엔지니어링 리뷰(반도체·로보틱스 PRR)"
+signature_motif: "치수선(dimension line)"
+fonts:
+  - { name: Pretendard, license: "SIL OFL 1.1", url: "https://github.com/orioncactus/pretendard", role: "한글·라틴 본문·제목·거대 숫자(0 포함)" }
+  - { name: Geist Mono, license: "SIL OFL 1.1", url: "https://github.com/vercel/geist-font", role: "수치·라벨·키커·계측 판독" }
+font_substitutions:
+  - { from: Inter, to: Pretendard }
+  - { from: JetBrains Mono, to: Geist Mono }
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

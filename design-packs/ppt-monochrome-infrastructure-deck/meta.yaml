@@ -2,7 +2,7 @@ slug: ppt-monochrome-infrastructure-deck
 display_name: Monochrome Infrastructure Deck
 track: ppt
 family: mono-infrastructure
-summary: 순백·순흑만으로 환원한 개발자 인프라 덱 — 산세리프+모노스페이스 혼합, 1px 순흑 헤어라인 도면 그리드, 컬러 없이 굵기 대비로 강조하는 채움 없는 스텝 차트.
+summary: 인프라 펀드 투자자 총회용 모노크롬 네이티브 템플릿(21장) — 순백·순흑·회색 2단계, Geist+Geist Mono, 1pt 도면 헤어라인과 표제란, 데이터를 높이로 쓴 계단 프로파일(표지 스카이라인·히어로 계단 차트), 60% 블랙 슬래브 간지.
 axes: { color: mono, type: mixed, layout: strict-grid, space: balanced, motion: subtle }
 sources:
   - { title: "Geist — Introduction (Vercel)", url: "https://vercel.com/geist/introduction", type: official, inspiration: "순흑백 + 산세리프/모노 혼합, 공격적 환원 원리" }
@@ -10,3 +10,19 @@ sources:
 license: "원자산은 각 출처 라이선스를 따름. 본 팩은 시각 원리만 명세한다. Geist는 오픈 라이선스 폰트로 사용 권장만 하며 팩이 폰트 파일을 재배포하지 않는다(대체: Inter / IBM Plex Mono). 영감 브랜드의 로고·마크는 복제하지 않는다."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 21
+template_layouts: ["IF 01 표지 · 스카이라인", "IF 02 본문 · 결론 제목", "IF 03 간지 · 블랙 슬래브", "IF 04 쇼피스 · 빈 도면"]
+scenario: "가상 운용사 세로인프라자산운용의 'SIP 코어인프라 II' 2026 연례 투자자 총회 — 6개 자산(도로·항만·데이터센터·태양광·ESS·하수처리), 투자 1조 원, 분배수익률 6.8%"
+fonts:
+  - { name: "Geist", license: "SIL Open Font License 1.1", url: "https://github.com/vercel/geist-font", use: "제목·본문 라틴" }
+  - { name: "Geist Mono", license: "SIL Open Font License 1.1", url: "https://github.com/vercel/geist-font", use: "라벨·숫자·캡션" }
+  - { name: "Pretendard", license: "SIL Open Font License 1.1", url: "https://github.com/orioncactus/pretendard", use: "한글(ea)·테마 폰트" }
+font_substitution: "원본 fallback Inter·Helvetica → 한글은 Pretendard. IBM Plex Mono/JetBrains Mono 대체 불필요 — Geist Mono 설치본 사용."
+v5_decisions:
+  - "원본의 그라디언트·텍스처 금지를 유지 — WOW는 60% 블랙 슬래브, 정합 표식 필드, 260~380pt 모노 숫자 스케일 대비로 대체"
+  - "배경은 항상 #FFFFFF, 검정 면은 도형(표지 블록·간지 슬래브·마무리 슬래브)"
+  - "추가 틴트 #CCCCCC(간트 분기선), #333333(테마 accent6 슬롯)만 허용"
+  - "바닥글을 도면 표제란으로 재설계(원본: 좌하단 쪽 번호·우하단 출처 → 좌하단 출처·우하단 표제란)"
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

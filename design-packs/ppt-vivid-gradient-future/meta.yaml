@@ -2,11 +2,28 @@ slug: ppt-vivid-gradient-future
 display_name: 비비드 그라디언트 퓨처
 track: ppt
 family: vivid-gradient-future
-summary: 4정점 메시 그라디언트 풀블리드 배경·발광 3D 형태·굵은 기하 산세리프의 미래지향 AI/테크 키노트 스타일.
+summary: 4정점 스펙트럼(바이올렛·마젠타·블루·시안)을 정보의 강도로 쓰는 AI·바이오 스타트업 미래 비전·기술 로드맵 템플릿. 시그니처는 지수 곡선을 따라 굵어지는 '스펙트럼 궤적' 리본이고, 블러·유리 대신 경계가 또렷한 평면 그라디언트 색면과 450pt 이상 거대 숫자로 딥 메시·비비드 무대를 교차한다.
 axes: { color: gradient, type: heavy-display, layout: full-bleed, space: balanced, motion: snappy }
 sources:
   - { title: "Material 3 — Styles", url: "https://m3.material.io/styles", type: official }
   - { title: "Material 3 Expressive", url: "https://supercharge.design/blog/material-3-expressive", type: article }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
+license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰·네이티브 템플릿이며 원자산 사본이 아님. 템플릿의 회사·제품·인물·수치는 모두 가상."
 source_depth: full
+spec_version: v5
 status: pass
+template: template.pptx
+template_slides: 18
+genre: "AI·바이오 딥테크 스타트업의 미래 비전·기술 로드맵 발표(테크 데이·키노트형)"
+scenario: "가상 AI 신약 스타트업 '헬리오라(HELIORA)'가 FRONTIER DAY 2027(2027.04.15)에서 HX-3 모델과 자동화 웻랩 폐루프로 후보 도출을 54개월에서 9개월로 줄인 성과와 2030 로드맵을 발표"
+fonts:
+  - { name: "Archivo", weights: [600, 700, 800, 900], license: "SIL Open Font License 1.1", url: "https://github.com/Omnibus-Type/Archivo" }
+  - { name: "Pretendard", weights: [400, 500, 600, 700, 800, 900], license: "SIL Open Font License 1.1", url: "https://github.com/orioncactus/pretendard" }
+font_substitution:
+  - { original: "Space Grotesk", replacement: "Archivo", reason: "v5 대체 규칙(Space Grotesk 금지 → Archivo·Geist·Manrope). 굵은 그로테스크 숫자와 넓은 대문자 라벨이 가장 가깝다" }
+  - { original: "Inter", replacement: "Pretendard", reason: "v5 대체 규칙, 한글·라틴 단일 패밀리" }
+design_decisions:
+  - "원본 외곽 글로우·컬러 섀도 제거 — 그림자 금지와 '평면 색면' 차별화(1웨이브 ppt-glassmorphism과 분리). 깊이는 명도·그라디언트 강도로"
+  - "원본 유리 카드(반경 20pt) 제거 — 표·행 목록·주석 차트로 대체, 직각 카드도 쓰지 않음"
+  - "원본 3D 구·블롭 → 네이티브 자유형 리본·동심원·라인 필드"
+  - "Morph 전환은 템플릿에 넣지 않음(복구 경고 위험 회피), 사용자 선택 적용"
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

@@ -2,11 +2,26 @@ slug: ppt-expressive-soundwave-deck
 display_name: Expressive Soundwave Deck
 track: ppt
 family: expressive-soundwave
-summary: 거의 검정 캔버스에 듀오톤 그라디언트 컬러 블록과 초대형 헤비 디스플레이 타이포, 그라디언트 막대 차트로 한 슬라이드 한 메시지를 외치는 표현적 덱.
+summary: 음악·오디오 기업의 아티스트·파트너 연간 리포트 — 거의 검정 캔버스 위 듀오톤 색면, 화면을 넘치는 Anton 디스플레이, 데이터로 그린 파형(52주 미러 막대·24시간 라디얼·파형 로드맵)이 시그니처. 네이티브 .pptx 템플릿 20장 포함.
 axes: { color: gradient, type: heavy-display, layout: block-grid, space: balanced, motion: playful }
 sources:
   - { title: "Spotify Mix — Dinamo Typefaces", url: "https://abcdinamo.com/news/spotify", type: official, inspiration: "그로테스크/휴머니스트 혼합 와이드 디스플레이 타이포 원리" }
   - { title: "Spotify: Color, Emotion, and Design at Scale — Blake Crosley", url: "https://blakecrosley.com/guides/design/spotify", type: article, inspiration: "다크 우선 + 아트워크 추출 듀오톤 그라디언트 색 시스템 원리" }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩은 시각 원리만 명세하며 영감 브랜드의 독점 폰트·로고·시그니처 그린 등 독점색을 복제하지 않는다. 폰트는 오픈 라이선스 Archivo."
+license: "원자산은 각 출처 라이선스를 따름. 본 팩은 시각 원리만 명세하며 영감 브랜드의 독점 폰트·로고·시그니처 그린 등 독점색을 복제하지 않는다. 템플릿의 회사(오실라)·아티스트·곡·수치는 모두 가상."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 20
+fonts:
+  - { name: Anton, license: OFL-1.1, url: "https://fonts.google.com/specimen/Anton" }
+  - { name: Archivo, license: OFL-1.1, url: "https://fonts.google.com/specimen/Archivo" }
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+font_substitutions:
+  - { original: "Archivo Black(900) 디스플레이", replaced_with: "Anton", reason: "원본 대체 목록의 콘덴스드 헤비 디스플레이로 승격 — 화면을 넘치는 초대형 숫자·헤드라인" }
+  - { original: "Archivo 본문(한글 병기)", replaced_with: "Pretendard", reason: "한글은 Pretendard로 렌더(ea). Archivo는 라틴 라벨·표 숫자로 유지" }
+  - { original: "Inter(본문 대체)", replaced_with: "Pretendard", reason: "v5 대체 규칙" }
+decisions:
+  - "원본의 '음파·플레이리스트 UI 직접 모사 금지'를 유지 — 파형은 실제 값을 그린 기하 막대로만 쓰고 재생 버튼·진행 바·앨범 카드는 쓰지 않는다."
+  - "그라디언트는 2스톱 듀오톤 A·B만, 슬라이드당 최대 2쌍(원본 규칙)."
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

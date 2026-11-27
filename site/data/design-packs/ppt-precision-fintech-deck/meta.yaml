@@ -2,11 +2,27 @@ slug: ppt-precision-fintech-deck
 display_name: Precision Fintech Deck
 track: ppt
 family: precision-fintech
-summary: 순백 캔버스 위 푸른 회색 면 단차와 단일 인디고-바이올렛 강조, 음수 자간 디스플레이와 부드러운 면적 차트의 절제된 핀테크 프로덕트 덱.
+summary: 순백 캔버스와 푸른 회색 면 단차, 단일 인디고 강조 위에 240pt 숫자 타이포와 '트레이스 라인 + 끝점 링' 모티프를 얹은 결제·송금 인프라 분기 실적·제품 업데이트 네이티브 템플릿(20장).
 axes: { color: pastel, type: minimal-sans, layout: asymmetric, space: airy, motion: subtle }
 sources:
   - { title: "Designing accessible color systems — Stripe Blog", url: "https://stripe.com/blog/accessible-color-systems", type: official, inspiration: "단일 바이올렛 강조 + 푸른 회색 면, 접근성 기반 색 시스템 원리" }
   - { title: "Stripe Brand Color Palette — Mobbin", url: "https://mobbin.com/colors/brand/stripe", type: article, inspiration: "푸른 회색 면과 인디고 강조의 색 관계 원리" }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 시각 원리(색 관계·그리드·차트 스타일) 명세이며 영감 브랜드의 상표·로고·독점 폰트·독점색을 포함하지 않는다. 폰트는 오픈 라이선스 Inter."
+license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 시각 원리(색 관계·그리드·차트 스타일) 명세와 가상 콘텐츠의 네이티브 템플릿이며 영감 브랜드의 상표·로고·독점 폰트를 포함하지 않는다. 폰트는 오픈 라이선스(SIL OFL)."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 20
+scenario: "가상 결제·송금 인프라 기업 '결 페이먼츠(GYEOL)' 2026년 3분기 주주 서한형 실적·제품 업데이트 — TPV, 테이크레이트, 순매출 브리지, 결제 실패율, 온보딩 퍼널, 코호트, 지역 코리도, 2027 가이던스"
+fonts:
+  - { name: "Pretendard", license: "SIL OFL 1.1", url: "https://github.com/orioncactus/pretendard", role: "한글·라틴 전부(Thin·Light·Regular·Medium·SemiBold)" }
+  - { name: "Geist Mono", license: "SIL OFL 1.1", url: "https://github.com/vercel/geist-font", role: "키커·표 헤더·눈금·라벨(라틴)" }
+font_substitutions:
+  - { original: "Inter", replaced_by: "Pretendard", reason: "v5 규칙 — Inter는 Pretendard로 대체" }
+  - { original: "(없음)", replaced_by: "Geist Mono", reason: "정밀 숫자·눈금 라벨용 모노 추가(원본 팔레트·정체성 범위 안)" }
+v5_decisions:
+  - "본문 장은 순백 고정, 표지·간지·마무리만 텍스트 색 #0A2540을 면으로 쓴 네이비 색면"
+  - "그라디언트는 #5A55E0→#7C78F0 동일 색상 2스톱(색면 1장)과 인디고 단일 색 투명도 변화만"
+  - "원본 다이어그램의 번호 원 배지는 AI 티 금지 목록에 따라 모노 STEP 라벨로 대체"
+  - "원본 KPI 카드 3열은 헤어라인 원장·스코어카드 표·큰 숫자 1개로 대체"
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}
