@@ -25,7 +25,20 @@ export type CatalogPack = {
   status: string;
   category?: string;
   pages?: PackPage[];
+  /** v5 packs ship an editable native .pptx template */
+  spec_version?: string;
+  template?: string;
+  slide_count?: number;
 };
+
+export const isV5 = (p: { spec_version?: string; template?: string }): boolean =>
+  p.spec_version === "v5" && !!p.template;
+
+/** Site-served preview path; follows the catalog's preview extension (png or webp). */
+export function previewSrc(p: { slug: string; preview?: string }): string {
+  const ext = p.preview?.endsWith(".webp") ? "webp" : "png";
+  return `/previews/${p.slug}.${ext}`;
+}
 
 export type Catalog = {
   version: number;

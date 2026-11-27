@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { CatalogPack, Axes } from "@/lib/types";
-import { AXIS_LABELS, TRACK_LABELS } from "@/lib/types";
+import { AXIS_LABELS, TRACK_LABELS, isV5, previewSrc } from "@/lib/types";
 
 const AXIS_ORDER: (keyof Axes)[] = [
   "color",
@@ -45,11 +45,12 @@ function PackCard({ p }: { p: CatalogPack }) {
       <div className="card-thumb">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={`/previews/${p.slug}.png`}
+          src={previewSrc(p)}
           alt={`${p.display_name} 미리보기`}
           loading="lazy"
         />
         {isPremium && <span className="premium-badge">PREMIUM</span>}
+        {isV5(p) && <span className="v5-badge">v5 · 네이티브 템플릿</span>}
       </div>
       <div className="card-body">
         <div className="card-top">

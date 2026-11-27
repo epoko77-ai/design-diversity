@@ -2,7 +2,7 @@ slug: ppt-startup-pitch-colorful
 display_name: 스타트업 피치 컬러풀
 track: ppt
 family: startup-pitch
-summary: 밝은 화이트 배경·채도 높은 5색 팔레트·둥근 알약 배지/카드·거대 숫자 메트릭의 에너지 넘치는 투자 피치 덱 스타일.
+summary: 시리즈 A 투자 피치덱 — 흰 바탕에 5색 팔레트를 챕터 색 체계로 배정하고, 거대 Poppins 숫자·알약 라벨·24시간 다이얼 모티프로 끌고 간다. 인디고 밤 표지와 앰버 아침 마무리, 풀블리드 챕터 간지, 히어로 차트. 네이티브 .pptx 템플릿 21장 포함.
 axes: { color: vivid-primary, type: mixed, layout: centered, space: balanced, motion: playful }
 sources:
   - { title: "Material 3 — Applying Type", url: "https://m3.material.io/styles/typography/applying-type", type: official }
@@ -10,3 +10,16 @@ sources:
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 21
+fonts:
+  - { name: Poppins, license: OFL-1.1, url: "https://github.com/itfoundry/Poppins" }
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+font_substitutions:
+  - { original: Inter, replaced_by: Pretendard, reason: "v5 폰트 대체 규칙 (Inter → Pretendard)" }
+v5_changes:
+  - "원본의 컬러 틴트 그림자·균등 둥근 카드 3개·KPI 카드를 제거(v5 AI 티 금지 목록). 둥근 형태는 알약 라벨·원 노드·사분면으로 유지"
+  - "원본 본문 23pt를 읽는 덱 기준 10.5–13pt로 조정하고, 거대 숫자는 96pt에서 120–360pt로 확대"
+  - "네이티브 차트는 막대 상단 라운드를 지원하지 않아 각진 막대 + 네이티브 알약 데이터 레이블로 대체"
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

@@ -74,6 +74,20 @@ Claude.ai 가 `.pptx`/HTML 파일을 직접 생성해 다운로드로 줍니다.
 이 규칙은 `skills/design-pick/SKILL.md` 와 각 팩의 `prompt.md` 양쪽에 명시돼 있어,
 스킬을 통해서든 Claude.ai 에 명세를 붙여 쓰든 동일하게 적용됩니다.
 
+## v5 — 편집 가능한 네이티브 .pptx 템플릿
+
+v5로 리뉴얼된 PPT 팩은 `prompt.md`·`tokens.json`에 더해 **`template.pptx`(20장 내외)**를 함께 제공합니다. 텍스트·도형·차트가 모두 PowerPoint 객체라, 열어서 글만 바꾸면 됩니다. 팩 카드에 `v5 · 네이티브 템플릿` 배지가 붙습니다.
+
+- **쓰는 법**: `design-packs/{slug}/template.pptx`(또는 사이트의 `.pptx 템플릿 다운로드`)를 PowerPoint에서 열어 글만 교체 · 차트는 우클릭 → 데이터 편집 · 새 슬라이드는 이 팩의 레이아웃에서 선택.
+- **폰트 설치(필수)**: Pretendard, IBM Plex Mono와 팩별 폰트(`meta.yaml`의 `fonts:` 목록, 모두 OFL)를 먼저 설치하세요. 없으면 대체 글꼴로 바뀌어 레이아웃이 어긋납니다. 폰트 바이너리는 레포에 포함하지 않습니다.
+- **템플릿 재생성**: 각 팩의 `build.py`가 `scripts/pptx_kit/`(`kit.py` 엔진)를 불러와 `template.pptx`를 만듭니다.
+  ```bash
+  python3 design-packs/ppt-dark-tech/build.py      # -> template.pptx
+  python3 scripts/pptx_kit/check_pack.py design-packs/ppt-dark-tech   # 구조 검사
+  ```
+  폰트 레지스트리(`scripts/pptx_kit/fonts/fonts.json`)는 `make_fonts.py`로 로컬에서 생성하며 커밋하지 않습니다. 레지스트리가 없으면 `check_pack.py`가 팩별 폰트를 미등록으로 보고합니다.
+- **팩 발행(관리자)**: `python3 scripts/promote_v5.py <slug...>` — 작업 폴더의 완성본을 `design-packs/`로 반영하고 `catalog.json`을 갱신합니다(멱등). 페이지는 1600x900 WebP로 변환됩니다.
+
 ## 저장소 구성
 
 | 경로 | 내용 |

@@ -2,7 +2,7 @@ slug: ppt-editorial-magazine
 display_name: 에디토리얼 매거진
 track: ppt
 family: editorial-magazine
-summary: 다단 비대칭 칼럼 그리드, 큰 세리프 헤드라인과 드롭캡, 풀컷 사진이 교차하는 고급 잡지 스프레드 스타일.
+summary: 라이프스타일 브랜드 연간 매거진 — 종이색 지면과 잉크·버밀리언 색면 장의 명암 리듬, 12열 폭 마스트헤드 포스터 표지, Playfair Display·Source Serif 4·Noto Serif KR 세리프 위계와 드롭캡, 시그니처 모티프 '볕과 물결'(버밀리언 해 + 동심원 헤어라인), 히어로 차트, 풀쿼트·캡션·크레디트·폴리오의 잡지 문법. 네이티브 .pptx 템플릿 20장 포함.
 axes: { color: mono, type: serif-editorial, layout: asymmetric, space: balanced, motion: none }
 sources:
   - { title: "Publitas — How to Design a Magazine Layout", url: "https://www.publitas.com/blog/how-to-design-a-magazine-layout/", type: article }
@@ -10,3 +10,18 @@ sources:
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 20
+fonts:
+  - { name: Playfair Display, license: OFL-1.1, url: "https://github.com/clauseggers/Playfair" }
+  - { name: Source Serif 4, license: OFL-1.1, url: "https://github.com/adobe-fonts/source-serif" }
+  - { name: Noto Serif KR, license: OFL-1.1, url: "https://github.com/notofonts/noto-cjk" }
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Nanum Pen, license: OFL-1.1, url: "https://fonts.google.com/specimen/Nanum+Pen+Script" }
+  - { name: Arial, license: system, url: "https://learn.microsoft.com/typography/font-list/arial" }
+font_substitutions:
+  - { original: "Source Serif Pro", replaced_by: "Source Serif 4", reason: "v5 폰트 레지스트리 규칙" }
+  - { original: "Georgia / Helvetica (fallback)", replaced_by: "Playfair Display·Source Serif 4 / Arial", reason: "설치된 레지스트리 폰트로 고정" }
+  - { original: "Italic (부제·캡션)", replaced_by: "Light 굵기·Arial Regular", reason: "이탤릭 서체 파일 미번들 — 합성 이탤릭 방지" }
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

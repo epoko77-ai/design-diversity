@@ -13,6 +13,7 @@ const SRC_PACKS = path.join(REPO_ROOT, "design-packs");
 const DATA_DIR = path.join(SITE_DIR, "data");
 const DATA_PACKS = path.join(DATA_DIR, "design-packs");
 const PREVIEWS = path.join(SITE_DIR, "public", "previews");
+const TEMPLATES = path.join(SITE_DIR, "public", "templates");
 
 if (!fs.existsSync(SRC_CATALOG) || !fs.existsSync(SRC_PACKS)) {
   console.log("[sync-data] repo root data not found — using existing site/data bundle");
@@ -21,12 +22,18 @@ if (!fs.existsSync(SRC_CATALOG) || !fs.existsSync(SRC_PACKS)) {
 
 fs.mkdirSync(DATA_PACKS, { recursive: true });
 fs.mkdirSync(PREVIEWS, { recursive: true });
+fs.mkdirSync(TEMPLATES, { recursive: true });
 
 fs.copyFileSync(SRC_CATALOG, path.join(DATA_DIR, "catalog.json"));
 
+// Publish gate: only packs listed in catalog.json are synced (needs_review packs
+// that exist in design-packs/ but are not in the catalog must never ship).
+const catalogSlugs = new Set(
+  JSON.parse(fs.readFileSync(SRC_CATALOG, "utf8")).packs.map((p) => p.slug)
+);
 const slugs = fs
   .readdirSync(SRC_PACKS, { withFileTypes: true })
-  .filter((d) => d.isDirectory())
+  .filter((d) => d.isDirectory() && catalogSlugs.has(d.name))
   .map((d) => d.name);
 
 const slugSet = new Set(slugs);
@@ -50,13 +57,21 @@ if (fs.existsSync(PREVIEWS)) {
         fs.rmSync(path.join(PREVIEWS, name), { recursive: true, force: true });
         console.log(`[sync-data] pruned previews/${name}/`);
       }
-    } else if (entry.isFile() && name.endsWith(".png")) {
-      const slug = name.slice(0, -4);
+    } else if (entry.isFile() && /\.(png|webp)$/.test(name)) {
+      const slug = name.replace(/\.(png|webp)$/, "");
       if (!slugSet.has(slug)) {
         fs.rmSync(path.join(PREVIEWS, name), { force: true });
         console.log(`[sync-data] pruned previews/${name}`);
       }
     }
+  }
+}
+
+// 3) site/public/templates/{slug}.pptx
+for (const entry of fs.readdirSync(TEMPLATES, { withFileTypes: true })) {
+  if (entry.isFile() && entry.name.endsWith(".pptx") && !slugSet.has(entry.name.slice(0, -5))) {
+    fs.rmSync(path.join(TEMPLATES, entry.name), { force: true });
+    console.log(`[sync-data] pruned templates/${entry.name}`);
   }
 }
 
@@ -68,17 +83,24 @@ for (const slug of slugs) {
     const src = path.join(srcDir, file);
     if (fs.existsSync(src)) fs.copyFileSync(src, path.join(dstDir, file));
   }
-  const preview = path.join(srcDir, "preview.png");
-  if (fs.existsSync(preview)) {
-    fs.copyFileSync(preview, path.join(PREVIEWS, `${slug}.png`));
+  // preview: png (legacy) or webp (v5). Keep only the extension the pack ships.
+  for (const ext of ["png", "webp"]) {
+    const preview = path.join(srcDir, `preview.${ext}`);
+    const out = path.join(PREVIEWS, `${slug}.${ext}`);
+    if (fs.existsSync(preview)) fs.copyFileSync(preview, out);
+    else fs.rmSync(out, { force: true });
   }
+  // v5: editable native template, served for direct download
+  const tpl = path.join(srcDir, "template.pptx");
+  if (fs.existsSync(tpl)) fs.copyFileSync(tpl, path.join(TEMPLATES, `${slug}.pptx`));
   // premium packs: copy detail-page renders into public/previews/{slug}/NN-id.png
   const pagesSrc = path.join(srcDir, "pages");
   if (fs.existsSync(pagesSrc) && fs.statSync(pagesSrc).isDirectory()) {
     const pagesDst = path.join(PREVIEWS, slug);
+    fs.rmSync(pagesDst, { recursive: true, force: true }); // drop stale renders (e.g. png -> webp)
     fs.mkdirSync(pagesDst, { recursive: true });
     for (const file of fs.readdirSync(pagesSrc)) {
-      if (file.endsWith(".png")) {
+      if (/\.(png|webp)$/.test(file)) {
         fs.copyFileSync(path.join(pagesSrc, file), path.join(pagesDst, file));
       }
     }

@@ -2,11 +2,20 @@ slug: ppt-keynote-minimal-fullbleed
 display_name: Keynote 미니멀 풀블리드
 track: ppt
 family: keynote-minimal
-summary: 한 슬라이드 한 메시지, 압도적 여백, 풀블리드 사진이 색을 담당하는 애플 키노트식 극단적 미니멀.
+summary: 제품 런칭 키노트 — 검정·흰 무대 교대, 한 장 한 메시지, 220pt 빅 넘버와 한 문장, 사진 대신 네이티브 그라디언트로 만든 지평선·칩·금속 띠·동심원, 블루 한 점. 네이티브 .pptx 템플릿 20장 포함.
 axes: { color: mono, type: minimal-sans, layout: full-bleed, space: airy, motion: subtle }
 sources:
   - { title: "Apple HIG — Presentation", url: "https://developer.apple.com/design/human-interface-guidelines/presentation", type: official }
   - { title: "Apple Design Resources", url: "https://developer.apple.com/design/resources/", type: official }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
+license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 템플릿의 회사·제품(솔렌, S3, 필드)은 모두 가상."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 20
+fonts:
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+font_substitutions:
+  - { original: "Helvetica Neue", replaced_by: Pretendard, reason: "v5 규칙 — Helvetica(Neue)·SF Pro → Pretendard" }
+  - { original: "Arial / Inter (원본 폴백)", replaced_by: Pretendard, reason: "한글·라틴 단일 패밀리로 통일" }
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

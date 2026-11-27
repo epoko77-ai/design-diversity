@@ -2,7 +2,7 @@ slug: ppt-data-infographic-heavy
 display_name: 데이터 인포그래픽 헤비
 track: ppt
 family: data-infographic
-summary: 차트·KPI 카드·아이콘 통계가 빽빽이 채워진 대시보드형 슬라이드, 색이 데이터 인코딩에 종속되는 고밀도 인포그래픽 스타일.
+summary: 리서치 기관 산업 리포트 — 색이 데이터 인코딩에만 쓰이는 고밀도 인포그래픽. 범주 4색 고정·순서형 블루 명도·전망 해칭, 그림마다 FIG 번호·단위·출처, 점+지시선 주석 체계. 시그니처 '유닛 타일'(와플·카토그램·히트맵·타일 막대)이 표지부터 뒤표지까지 변주된다. 네이티브 .pptx 템플릿 21장(네이티브 차트 7종·20개, 밝은 장·어두운 장 교차).
 axes: { color: vivid-primary, type: minimal-sans, layout: block-grid, space: dense, motion: subtle }
 sources:
   - { title: "DataCamp — Dashboard Design Tutorial", url: "https://www.datacamp.com/tutorial/dashboard-design-tutorial", type: article }
@@ -10,3 +10,15 @@ sources:
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 21
+fonts:
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Geist Mono, license: OFL-1.1, url: "https://github.com/vercel/geist-font" }
+font_substitution:
+  - { original: Inter, replaced_by: Pretendard, reason: "v5 폰트 규칙 — Inter → Pretendard(한글 포함 단일 패밀리)" }
+  - { original: "Arial (fallback)", replaced_by: Pretendard, reason: "시스템 폴백 대신 설치 폰트로 고정" }
+  - { original: "(없음 — 라벨용 모노 신규)", replaced_by: Geist Mono, reason: "FIG 번호·필터 칩·축 보조 라벨의 표 형식 숫자" }
+scenario: "가상 리서치 기관 '윤슬산업데이터연구소'의 연간 리포트 「전기차 충전 산업 모니터 2026」(YS-IM-2026-07) — 시장 규모, 사업자 범주별 구조, 시도별 인프라, 충전 성공률, 순위 변화, 이익 풀, 2030 시나리오. 회사·기관·사업자명은 모두 가상."
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

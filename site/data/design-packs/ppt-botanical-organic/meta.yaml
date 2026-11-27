@@ -2,7 +2,7 @@ slug: ppt-botanical-organic
 display_name: 보태니컬 오가닉
 track: ppt
 family: botanical-organic
-summary: 베이지·테라코타·모스그린 어스 톤·손그림 식물 일러스트·유기 곡선·종이 질감의 따뜻한 자연주의 슬라이드 스타일.
+summary: 웰니스·친환경 브랜드의 지속가능성(ESG) 보고서 겸 브랜드 소개 — 린넨 베이지·테라코타·모스 어스 톤, 페블·나이테·줄기·아치로 만든 유기 곡선 도형, 한글 세리프 헤드라인과 차분한 데이터(탄소·원료·공급망). 네이티브 .pptx 템플릿 21장 포함.
 axes: { color: earth, type: serif-editorial, layout: asymmetric, space: airy, motion: subtle }
 sources:
   - { title: "New Naturalism — Earth Tones and Organic Shapes", url: "https://www.japanprint.com/new-naturalism-designs-with-earth-tones-and-organic-shapes/", type: article }
@@ -10,3 +10,17 @@ sources:
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 21
+fonts:
+  - { name: Noto Serif KR, license: OFL-1.1, url: "https://fonts.google.com/noto/specimen/Noto+Serif+KR", role: "헤드라인 국문·라틴, 차트 텍스트" }
+  - { name: Cormorant Garamond, license: OFL-1.1, url: "https://fonts.google.com/specimen/Cormorant+Garamond", role: "라틴 단어 라벨·워드마크 (숫자 제외)" }
+  - { name: Spectral, license: OFL-1.1, url: "https://fonts.google.com/specimen/Spectral", role: "모든 표시용 숫자 (라이닝 숫자)" }
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard", role: "본문·표·각주" }
+font_substitutions:
+  - "Noto Sans KR (원본 본문) → Pretendard"
+  - "Cormorant Garamond (원본 헤드라인) → 국문 헤드라인은 Noto Serif KR. Cormorant 올드스타일 숫자가 한글 옆에서 작아 보이고 '1'이 대문자 I처럼 읽혀, 헤드라인 라틴·숫자도 Noto Serif KR로 통일"
+  - "Cormorant Garamond 숫자 → Spectral Light/ExtraLight (라이닝 숫자)"
+  - "Cormorant Garamond Italic (원본 캡션) → 미설치. 정체 Cormorant / Noto Serif KR Light로 대체(가짜 이탤릭 금지)"
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

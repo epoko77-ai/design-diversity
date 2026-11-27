@@ -2,7 +2,7 @@ slug: ppt-swiss-editorial-bold
 display_name: 스위스 에디토리얼 볼드
 track: ppt
 family: swiss-editorial-bold
-summary: 정밀 12열 그리드 위 거대 압축 디스플레이 활자를 타이포그래픽 일러스트로 쓰는 흑백+스팟 컬러 에디토리얼 스타일.
+summary: 디자인 컨퍼런스 기조·디자인 리서치 발표용 국제주의 타이포그래피 덱 — 12열 모듈 그리드, 화면 밖으로 잘리는 Archivo Black 거대 활자, 웜 화이트·잉크 위 슬라이드당 원색 하나, 장·절 번호 체계와 3pt/1pt 룰. 시그니처 모티프는 '모듈 격자 위 직각 사인 화살표'(포스터 표지·간지·히어로 차트·블루 마무리에 변주). 사인 해부도·계층 단·잉크 서체 견본·날짜 비례 타임라인 포함 네이티브 .pptx 템플릿 21장.
 axes: { color: vivid-primary, type: heavy-display, layout: strict-grid, space: balanced, motion: snappy }
 sources:
   - { title: "Bloomberg Businessweek — Commercial Type", url: "https://commercialtype.com/custom/bloomberg_businessweek", type: official }
@@ -10,3 +10,15 @@ sources:
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 21
+fonts:
+  - { name: Archivo (Black · Bold · SemiBold · Medium), license: OFL-1.1, url: "https://github.com/Omnibus-Type/Archivo" }
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+font_substitutions:
+  - { original: Inter, used: Pretendard, reason: "v5 대체 규칙(Inter → Pretendard), 한글 짝 통일" }
+  - { original: "Archivo Black", used: "Archivo Black", reason: "원본 지정 서체 그대로 사용(레지스트리 설치본)" }
+  - { original: "Pretendard ExtraBold (한글 디스플레이 폴백)", used: "Pretendard Black(거대 활자) / Pretendard ExtraBold(30pt 제목)", reason: "Archivo Black과 획 무게를 맞추기 위해 크기별 분리" }
+scenario: "가상 디자인 컨퍼런스 TYPE/GRID SEOUL 2027 기조 발표 — 가상 스튜디오 '아틀리에 직각'의 가람 도시철도(가상) 사인 시스템 리디자인 3년 리서치"
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

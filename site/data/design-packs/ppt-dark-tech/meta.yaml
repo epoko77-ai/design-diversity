@@ -2,7 +2,7 @@ slug: ppt-dark-tech
 display_name: 다크모드 테크
 track: ppt
 family: dark-tech
-summary: 차콜 배경에 네온 시안·바이올렛 발광 라인, 모노스페이스 라벨, 코드 블록형 표면의 사이버 테크 슬라이드 스타일.
+summary: AI 인프라·개발자 플랫폼 기술 발표 — 차콜 마스터 배경, 시안·바이올렛 두 강조색, Geist Mono 라벨, 코드 블록·diff·트레이스 워터폴·아키텍처 다이어그램·벤치마크 차트의 엔지니어링 딥다이브 문법. 글로우는 슬라이드당 한 곳. 네이티브 .pptx 템플릿 20장 포함.
 axes: { color: dark, type: mono, layout: asymmetric, space: balanced, motion: snappy }
 sources:
   - { title: "Material 3 — Styles", url: "https://m3.material.io/styles", type: official }
@@ -10,3 +10,11 @@ sources:
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 20
+fonts:
+  - { name: Geist, license: OFL-1.1, url: "https://github.com/vercel/geist-font", replaces: "Space Grotesk" }
+  - { name: Geist Mono, license: OFL-1.1, url: "https://github.com/vercel/geist-font", replaces: "JetBrains Mono" }
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard", role: "한글(ea) 전 런" }
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

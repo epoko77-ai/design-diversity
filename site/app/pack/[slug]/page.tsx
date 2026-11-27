@@ -5,6 +5,7 @@ import { getPacks, getPackDetail, AXIS_LABELS, TRACK_LABELS } from "@/lib/packs"
 import type { Axes } from "@/lib/packs";
 import CopyButton from "@/components/CopyButton";
 import PageGallery from "@/components/PageGallery";
+import { isV5, previewSrc } from "@/lib/types";
 
 const AXIS_ORDER: (keyof Axes)[] = [
   "color",
@@ -75,6 +76,14 @@ export default async function PackPage({
     | Record<string, unknown>
     | undefined;
   const sources = pack.meta?.sources ?? [];
+  const v5 = isV5(pack);
+  const fonts = (pack.meta?.fonts ?? []) as {
+    name: string;
+    license?: string;
+    url?: string;
+    role?: string;
+    use?: string;
+  }[];
 
   return (
     <>
@@ -90,6 +99,7 @@ export default async function PackPage({
             {pack.status !== "pass" && (
               <span className="badge badge-draft">{pack.status}</span>
             )}
+            {v5 && <span className="v5-badge v5-inline">v5 · 네이티브 템플릿</span>}
             <span className="slug">{pack.slug}</span>
           </div>
           <h1>
@@ -109,12 +119,14 @@ export default async function PackPage({
           {/* LEFT — preview + token details */}
           <div>
             <div className="section detail-preview">
-              {pack.category === "premium" && pack.pages?.length ? (
+              {(pack.category === "premium" || v5) && pack.pages?.length ? (
                 <>
                   <h2>
                     상세 페이지 미리보기
                     <span className="h2-sub">
-                      {pack.pages.length}개 활용 장면
+                      {v5
+                        ? `${pack.pages.length}장 템플릿`
+                        : `${pack.pages.length}개 활용 장면`}
                     </span>
                   </h2>
                   <PageGallery
@@ -128,7 +140,7 @@ export default async function PackPage({
                   <h2>미리보기</h2>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={`/previews/${pack.slug}.png`}
+                    src={previewSrc(pack)}
                     alt={`${pack.display_name} 샘플 렌더`}
                   />
                 </>
@@ -231,6 +243,59 @@ export default async function PackPage({
 
           {/* RIGHT — design-pick skill (primary) + prompt.md (fallback) */}
           <div>
+            {v5 && (
+              <div className="tpl-box">
+                <h2>.pptx 템플릿 다운로드</h2>
+                <p className="tpl-lead">
+                  PowerPoint에서 바로 열어 쓰는 편집 가능한 네이티브 템플릿입니다
+                  (텍스트·도형·차트 모두 객체, 슬라이드 {pack.slide_count ?? pack.pages?.length}장).
+                </p>
+                <a
+                  className="tpl-dl"
+                  href={`/templates/${pack.slug}.pptx`}
+                  download={`${pack.slug}.pptx`}
+                >
+                  .pptx 템플릿 다운로드
+                </a>
+                <span className="tpl-dl-meta">{pack.slug}.pptx</span>
+                <ol className="tpl-steps">
+                  <li>
+                    <b>폰트를 먼저 설치</b>한 뒤 PowerPoint에서 파일을 엽니다.
+                  </li>
+                  <li>
+                    <b>글만 교체</b>하세요. 서식·위치는 이미 맞춰져 있습니다.
+                  </li>
+                  <li>
+                    차트는 <b>우클릭 → 데이터 편집</b>으로 값을 바꿉니다.
+                  </li>
+                  <li>
+                    새 슬라이드는 <b>홈 → 새 슬라이드</b>에서 이 팩의 레이아웃을 고릅니다.
+                  </li>
+                </ol>
+                <div className="tpl-fonts">
+                  <b>필요한 무료 폰트</b> — Pretendard · IBM Plex Mono 및 아래
+                  팩별 폰트(모두 OFL). 설치하지 않으면 다른 글꼴로 대체돼
+                  레이아웃이 어긋날 수 있습니다.
+                  {fonts.length > 0 && (
+                    <ul>
+                      {fonts.map((f) => (
+                        <li key={f.name}>
+                          {f.url ? (
+                            <a href={f.url} target="_blank" rel="noreferrer">
+                              {f.name}
+                            </a>
+                          ) : (
+                            f.name
+                          )}
+                          {f.license ? ` · ${f.license}` : ""}
+                          {f.role ? ` · ${f.role}` : ""}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
+            )}
             <div className="section skill-apply">
               <h2>이 팩 적용하기 — design-pick 스킬</h2>
               <p className="skill-lead">

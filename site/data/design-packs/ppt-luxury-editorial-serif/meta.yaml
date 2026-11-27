@@ -2,7 +2,7 @@ slug: ppt-luxury-editorial-serif
 display_name: 럭셔리 에디토리얼 세리프
 track: ppt
 family: luxury-serif
-summary: 광활한 여백·가는 하이콘트라스트 디드로 세리프·넓은 자간 캡션·무채색+골드 한 점의 절제된 럭셔리 슬라이드 스타일.
+summary: 하이엔드 하우스의 컬렉션 브랜드 북 겸 파트너 프레젠테이션 — 오프화이트 지면, 가는 디돈(Bodoni Moda)과 한글 명조, 0.5pt 헤어라인, 골드 한 점, 로마 숫자 챕터·플레이트 번호·프랑스어 캡션·라인시트·콜로폰의 브랜드 북 문법. 니들 막대·링 도넛·헤어라인 꺾은선·로그 산점도까지 네이티브 .pptx 템플릿 20장 포함.
 axes: { color: mono, type: serif-editorial, layout: centered, space: airy, motion: subtle }
 sources:
   - { title: "Editorial Design Principles — Better Design", url: "https://www.betterdesign.space/2025/06/editorial-design-principles-for.html", type: article }
@@ -10,3 +10,19 @@ sources:
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 20
+fonts:
+  - { name: Bodoni Moda, license: OFL-1.1, url: "https://github.com/indestructible-type/Bodoni" }
+  - { name: Noto Serif KR, license: OFL-1.1, url: "https://github.com/notofonts/noto-cjk" }
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+font_substitutions:
+  - { original: Playfair Display, replaced_by: Bodoni Moda, reason: "원본이 병기한 대안. 라이닝 숫자라 표·수치 정렬에 유리" }
+  - { original: Inter, replaced_by: Pretendard, reason: "v5 대체 규칙 (캡션·라벨)" }
+v5_changes:
+  - "차트 허용 범위 확장: 원본은 라인·거대 수치만 허용 → 니들 누적 막대(간격 400%)·링 도넛(구멍 88%, 4조각 이하)·로그 산점도 추가. 모두 헤어라인 문법으로 제한"
+  - "지면: 단일 오프화이트 → 차콜 인버스 2장(선언·뒤표지) + 이미지 슬롯 톤·소재 스와치(팔레트 명도 단계만)"
+  - "정렬: 중앙 기본 → 표지·선언·뒤표지·대칭 비교만 중앙, 데이터 장은 12열 좌측 정렬"
+  - "크기: 제목 34pt·본문 22pt → 헤드라인 26pt·본문 10–12pt (실사용 밀도)"
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

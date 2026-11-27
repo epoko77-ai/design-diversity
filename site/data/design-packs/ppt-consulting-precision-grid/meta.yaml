@@ -2,7 +2,7 @@ slug: ppt-consulting-precision-grid
 display_name: 컨설팅 정밀그리드
 track: ppt
 family: consulting-grid
-summary: 12열 모듈러 그리드 위 무채색 본문 + 단일 코발트 강조, 헤어라인 보더로 구획한 액션 타이틀 전략 보고서 스타일.
+summary: 이사회 사전 배포용 전략 보고서 — 12열 그리드, 무채색 본문 위 코발트 한 점, 트래커·익스히빗·각주·워터폴·간트의 컨설팅 문법. 네이티브 .pptx 템플릿 20장 포함.
 axes: { color: mono, type: minimal-sans, layout: strict-grid, space: dense, motion: none }
 sources:
   - { title: "Carbon Design System — 2x Grid", url: "https://carbondesignsystem.com/elements/2x-grid/overview/", type: official }
@@ -10,3 +10,10 @@ sources:
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 20
+fonts:
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: IBM Plex Mono, license: OFL-1.1, url: "https://github.com/IBM/plex" }
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}
