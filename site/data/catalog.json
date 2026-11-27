@@ -623,7 +623,7 @@
       "track": "ppt",
       "family": "korea-policy",
       "display_name": "한국 정책보고서 네이비",
-      "summary": "정부·공공기관 정책 추진계획 브리핑 — 12% 네이비 헤더바와 장 번호 칩, □ ○ - ※ 개조식, 비전 체계도·과제 소관·예산 표·분기 로드맵·스윔레인·거버넌스, 레드·그린은 방향 의미로만. 네이티브 .pptx 템플릿 20장 포함.",
+      "summary": "정부·공공기관 정책 추진계획 브리핑 — 12% 네이비 헤더바와 □ ○ - ※ 개조식 위계는 그대로 두고, 시그니처 '추진 체계 격자'(4대 전략 × 12대 과제 4×3 칸, 대표 과제만 블루)를 표지·간지·목표·과제 정의서·거버넌스·뒤표지에 변주한다. 전면 네이비 표지·뒤표지, 60% 네이비 간지, Thin 거대 숫자 쇼피스 3장(30%·9,800억 원·3.4조 원), 네이비 장과 흰 장의 교차 리듬. 레드·그린은 방향 의미로만. 네이티브 .pptx 템플릿 20장 포함.",
       "axes": {
         "color": "dark",
         "type": "minimal-sans",
@@ -745,7 +745,7 @@
       "track": "ppt",
       "family": "dark-tech",
       "display_name": "다크모드 테크",
-      "summary": "AI 인프라·개발자 플랫폼 기술 발표 — 차콜 마스터 배경, 시안·바이올렛 두 강조색, Geist Mono 라벨, 코드 블록·diff·트레이스 워터폴·아키텍처 다이어그램·벤치마크 차트의 엔지니어링 딥다이브 문법. 글로우는 슬라이드당 한 곳. 네이티브 .pptx 템플릿 20장 포함.",
+      "summary": "AI 인프라·개발자 플랫폼 기술 발표 — 차콜 마스터, 시안·바이올렛 두 강조색, Geist Mono 라벨. 시그니처 '트레이스 스팬 레일'(실척 스팬 계단)이 표지·TL;DR·간지(발표 전체 트레이스)·인용·마무리(GA 선 수렴)에 변주된다. 250pt 숫자·320pt 간지 번호의 포스터급 장, 시안 색면 간지와 라이트 인용으로 리듬을 준다. 코드 블록·diff·트레이스 워터폴·아키텍처·벤치마크 차트 문법. 네이티브 .pptx 템플릿 20장 포함.",
       "axes": {
         "color": "dark",
         "type": "mono",
@@ -2239,7 +2239,7 @@
       "track": "ppt",
       "family": "luxury-serif",
       "display_name": "럭셔리 에디토리얼 세리프",
-      "summary": "하이엔드 하우스의 컬렉션 브랜드 북 겸 파트너 프레젠테이션 — 오프화이트 지면, 가는 디돈(Bodoni Moda)과 한글 명조, 0.5pt 헤어라인, 골드 한 점, 로마 숫자 챕터·플레이트 번호·프랑스어 캡션·라인시트·콜로폰의 브랜드 북 문법. 니들 막대·링 도넛·헤어라인 꺾은선·로그 산점도까지 네이티브 .pptx 템플릿 20장 포함.",
+      "summary": "하이엔드 하우스의 컬렉션 브랜드 북 겸 파트너 프레젠테이션 — 가는 디돈(Bodoni Moda)과 한글 명조를 포스터 스케일(표지 168pt·챕터 로마 숫자 380pt·쇼피스 숫자 360pt)로 쓰고, 높은 창에서 비스듬히 떨어지는 빛줄기를 시그니처로 표지·간지(빛의 개수 = 장 번호)·차트 결론 지점·뒤표지에 변주한다. 차콜 7장과 오프화이트 13장이 교차하고, 0.5pt 헤어라인·골드 한 점·프랑스어 캡션·라인시트·콜로폰의 브랜드 북 문법을 지킨다. 니들 막대 히어로 차트·링 도넛·헤어라인 꺾은선·로그 산점도까지 네이티브 .pptx 템플릿 20장 포함.",
       "axes": {
         "color": "mono",
         "type": "serif-editorial",
@@ -7403,7 +7403,7 @@
       "family": "skt-interactive-report",
       "category": "premium",
       "display_name": "SKT 인터랙티브 AI 피라미드",
-      "summary": "SK텔레콤 2024 연간보고서처럼 별빛 표지에 큰 영문 슬로건과 입체 피라미드 다이어그램이 시그니처. 짙은 보라색 한 가지로 통일하고 위에 PDF 탭 메뉴가 떠있는 인터랙티브 보고서 미감 — AI·테크 기업의 비전 발표, 통합보고서, 전략 키노트에 어울립니다.",
+      "summary": "통신사 AI 연차보고서(인터랙티브 PDF) 미러 — 상단 4탭 네비, 인디고 #0023C3 단색 사다리, 래디얼 버스트 엠블럼 표지, 3D 3단 피라미드, 6자본 미러 행, 3트랙 깔때기 비전. 가상 기업 온결텔레콤 시나리오의 네이티브 .pptx 템플릿 21장(차트 3종·다이어그램 7종·네이티브 표 12개).",
       "axes": {
         "color": "monochrome-blue",
         "type": "thin-display",
@@ -7411,60 +7411,118 @@
         "space": "balanced-with-whitespace",
         "motion": "subtle"
       },
-      "preview": "design-packs/ppt-skt-interactive-ai-pyramid/preview.png",
+      "preview": "design-packs/ppt-skt-interactive-ai-pyramid/preview.webp",
       "pages": [
         {
           "id": "cover",
-          "label": "표지 — DO THE GOOD AI lettermark + radial burst emblem",
-          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/01-cover.png"
+          "label": "cover",
+          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/01-cover.webp"
         },
         {
-          "id": "agenda",
-          "label": "목차 — 4-track CONTENTS + 4 ✦ sparkle + Interactive PDF 가이드 박스",
-          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/02-agenda.png"
+          "id": "contents",
+          "label": "contents",
+          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/02-contents.webp"
         },
         {
-          "id": "section",
-          "label": "섹션 표지",
-          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/03-section.png"
+          "id": "chapter-slate",
+          "label": "chapter slate",
+          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/03-chapter-slate.webp"
         },
         {
-          "id": "key-message",
-          "label": "핵심 메시지",
-          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/04-key-message.png"
+          "id": "ceo-message",
+          "label": "ceo message",
+          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/04-ceo-message.webp"
         },
         {
-          "id": "chart",
-          "label": "데이터 차트 — 4 그룹 막대 3톤 사다리 (회색·미디엄 블루·SKT 인디고)",
-          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/05-chart.png"
+          "id": "financial-small-multiples",
+          "label": "financial small multiples",
+          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/05-financial-small-multiples.webp"
         },
         {
-          "id": "diagram",
-          "label": "시그니처 다이어그램 — AI 피라미드 2.0 3D isometric 3단 + 우측 정원 배지 + 자강과 협력 캡슐",
-          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/06-diagram.png"
+          "id": "ai-stack-pyramid",
+          "label": "ai stack pyramid",
+          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/06-ai-stack-pyramid.webp"
         },
         {
-          "id": "cards",
-          "label": "카드 그리드 — 이사 프로필 2×4 (헤더 띠 + 4-row 본문, 헤어라인 분리)",
-          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/07-cards.png"
+          "id": "six-capital-mirror",
+          "label": "six capital mirror",
+          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/07-six-capital-mirror.webp"
         },
         {
-          "id": "comparison",
-          "label": "좌↔우 비교 — 6-Capital Input ↔ Output 가로 미러 행 테이블",
-          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/08-comparison.png"
+          "id": "special-report",
+          "label": "special report",
+          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/08-special-report.webp"
         },
         {
-          "id": "narrative",
-          "label": "본문 narrative — CEO 메시지 5-컬럼 신문풍 paragraph",
-          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/09-narrative.png"
+          "id": "chapter-slate-2",
+          "label": "chapter slate 2",
+          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/09-chapter-slate-2.webp"
         },
         {
-          "id": "closing",
-          "label": "closing — ESG Vision 3-track 깔때기 → 거대 DO THE GOOD AI 캡슐 (표지 호응)",
-          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/10-closing.png"
+          "id": "director-profiles",
+          "label": "director profiles",
+          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/10-director-profiles.webp"
+        },
+        {
+          "id": "board-pies-process",
+          "label": "board pies process",
+          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/11-board-pies-process.webp"
+        },
+        {
+          "id": "risk-process",
+          "label": "risk process",
+          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/12-risk-process.webp"
+        },
+        {
+          "id": "governance-stack",
+          "label": "governance stack",
+          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/13-governance-stack.webp"
+        },
+        {
+          "id": "ethics-table-years",
+          "label": "ethics table years",
+          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/14-ethics-table-years.webp"
+        },
+        {
+          "id": "principle-badges",
+          "label": "principle badges",
+          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/15-principle-badges.webp"
+        },
+        {
+          "id": "chapter-slate-3",
+          "label": "chapter slate 3",
+          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/16-chapter-slate-3.webp"
+        },
+        {
+          "id": "energy-hbar",
+          "label": "energy hbar",
+          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/17-energy-hbar.webp"
+        },
+        {
+          "id": "pdca-cycle",
+          "label": "pdca cycle",
+          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/18-pdca-cycle.webp"
+        },
+        {
+          "id": "vision-funnel",
+          "label": "vision funnel",
+          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/19-vision-funnel.webp"
+        },
+        {
+          "id": "about-report-table",
+          "label": "about report table",
+          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/20-about-report-table.webp"
+        },
+        {
+          "id": "back-cover",
+          "label": "back cover",
+          "img": "design-packs/ppt-skt-interactive-ai-pyramid/pages/21-back-cover.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-skt-interactive-ai-pyramid/template.pptx",
+      "slide_count": 21
     },
     {
       "slug": "ppt-hyundai-cinematic-investor-day",
@@ -7541,7 +7599,7 @@
       "family": "naver-communication-design",
       "category": "premium",
       "display_name": "네이버 통합보고서 어워드",
-      "summary": "네이버 2024 통합보고서(iF Design Award 수상작) 스타일. 페이지 가득 채우는 큰 영문 디스플레이 글씨, 부드러운 그린 안개 그라디언트, 5개 사업부문이 각자 색을 갖는 카드, 한국식 숫자+단위 표기('4천 8백만 명') — 어워드급 디자인이 필요한 통합보고서·ESG 리포트·연간 리뷰에 어울립니다.",
+      "summary": "어워드 수상 IT 플랫폼 통합보고서(ESG·지속가능경영) 원본 50쪽을 실측해 옮긴 미러 팩. 거대 영문 표지와 그린 메쉬 페이드 패널, 상단 네비 크롬, 부문 컬러 2x2 데이터 카드, '3천 9백만 명' 식 Mixed-size 숫자. 가상 회사 '누리웨이'로 채운 네이티브 .pptx 템플릿 18장 포함.",
       "axes": {
         "color": "multi-segment-signature",
         "type": "giant-display-sans",
@@ -7549,60 +7607,103 @@
         "space": "dual-mode-breath",
         "motion": "subtle"
       },
-      "preview": "design-packs/ppt-naver-integrated-report-award/preview.png",
+      "preview": "design-packs/ppt-naver-integrated-report-award/preview.webp",
       "pages": [
         {
           "id": "cover",
-          "label": "표지 (s1 ← p1, L1 거대 영문 + 우측 그린 메쉬 페이드)",
-          "img": "design-packs/ppt-naver-integrated-report-award/pages/01-cover.png"
+          "label": "cover",
+          "img": "design-packs/ppt-naver-integrated-report-award/pages/01-cover.webp"
         },
         {
-          "id": "agenda",
-          "label": "목차",
-          "img": "design-packs/ppt-naver-integrated-report-award/pages/02-agenda.png"
+          "id": "contents",
+          "label": "contents",
+          "img": "design-packs/ppt-naver-integrated-report-award/pages/02-contents.webp"
         },
         {
-          "id": "section",
-          "label": "섹션 표지",
-          "img": "design-packs/ppt-naver-integrated-report-award/pages/03-section.png"
+          "id": "ceo-letter",
+          "label": "ceo letter",
+          "img": "design-packs/ppt-naver-integrated-report-award/pages/03-ceo-letter.webp"
         },
         {
-          "id": "key-message",
-          "label": "핵심 메시지",
-          "img": "design-packs/ppt-naver-integrated-report-award/pages/04-key-message.png"
+          "id": "overview",
+          "label": "overview",
+          "img": "design-packs/ppt-naver-integrated-report-award/pages/04-overview.webp"
         },
         {
-          "id": "chart",
-          "label": "데이터 차트",
-          "img": "design-packs/ppt-naver-integrated-report-award/pages/05-chart.png"
+          "id": "key-milestones",
+          "label": "key milestones",
+          "img": "design-packs/ppt-naver-integrated-report-award/pages/05-key-milestones.webp"
         },
         {
-          "id": "diagram",
-          "label": "다이어그램",
-          "img": "design-packs/ppt-naver-integrated-report-award/pages/06-diagram.png"
+          "id": "ai-node-network",
+          "label": "ai node network",
+          "img": "design-packs/ppt-naver-integrated-report-award/pages/06-ai-node-network.webp"
         },
         {
-          "id": "cards",
-          "label": "인포그래픽 카드",
-          "img": "design-packs/ppt-naver-integrated-report-award/pages/07-cards.png"
+          "id": "segment-ai-intro",
+          "label": "segment ai intro",
+          "img": "design-packs/ppt-naver-integrated-report-award/pages/07-segment-ai-intro.webp"
         },
         {
-          "id": "comparison",
-          "label": "비교 표",
-          "img": "design-packs/ppt-naver-integrated-report-award/pages/08-comparison.png"
+          "id": "ecosystem-infinity-loop",
+          "label": "ecosystem infinity loop",
+          "img": "design-packs/ppt-naver-integrated-report-award/pages/08-ecosystem-infinity-loop.webp"
         },
         {
-          "id": "narrative",
-          "label": "인용·서술",
-          "img": "design-packs/ppt-naver-integrated-report-award/pages/09-narrative.png"
+          "id": "section-slate-panel",
+          "label": "section slate panel",
+          "img": "design-packs/ppt-naver-integrated-report-award/pages/09-section-slate-panel.webp"
         },
         {
-          "id": "closing",
-          "label": "결론·CTA",
-          "img": "design-packs/ppt-naver-integrated-report-award/pages/10-closing.png"
+          "id": "business-highlights",
+          "label": "business highlights",
+          "img": "design-packs/ppt-naver-integrated-report-award/pages/10-business-highlights.webp"
+        },
+        {
+          "id": "business-model-wheel",
+          "label": "business model wheel",
+          "img": "design-packs/ppt-naver-integrated-report-award/pages/11-business-model-wheel.webp"
+        },
+        {
+          "id": "section-slate-edge",
+          "label": "section slate edge",
+          "img": "design-packs/ppt-naver-integrated-report-award/pages/12-section-slate-edge.webp"
+        },
+        {
+          "id": "data-card-2x2-search",
+          "label": "data card 2x2 search",
+          "img": "design-packs/ppt-naver-integrated-report-award/pages/13-data-card-2x2-search.webp"
+        },
+        {
+          "id": "data-card-2x2-commerce",
+          "label": "data card 2x2 commerce",
+          "img": "design-packs/ppt-naver-integrated-report-award/pages/14-data-card-2x2-commerce.webp"
+        },
+        {
+          "id": "segment-practice-photo-quotes",
+          "label": "segment practice photo quotes",
+          "img": "design-packs/ppt-naver-integrated-report-award/pages/15-segment-practice-photo-quotes.webp"
+        },
+        {
+          "id": "section-slate-esg",
+          "label": "section slate esg",
+          "img": "design-packs/ppt-naver-integrated-report-award/pages/16-section-slate-esg.webp"
+        },
+        {
+          "id": "esg-highlights",
+          "label": "esg highlights",
+          "img": "design-packs/ppt-naver-integrated-report-award/pages/17-esg-highlights.webp"
+        },
+        {
+          "id": "back-cover",
+          "label": "back cover",
+          "img": "design-packs/ppt-naver-integrated-report-award/pages/18-back-cover.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-naver-integrated-report-award/template.pptx",
+      "slide_count": 18
     },
     {
       "slug": "ppt-kakao-friendly-card-news",
@@ -7748,7 +7849,7 @@
       "family": "korea-gov-navy-ribbon",
       "category": "premium",
       "display_name": "과기정통부 정통 정부 라이트",
-      "summary": "한국 정부 부처 업무보고의 정통 라이트 톤. 옅은 하늘색 배경에 진한 네이비 글씨, 페이지 하단에 네이비 띠로 핵심 키워드 노출, 중앙 부처를 둘러싼 위성 노드의 거버넌스 다이어그램이 클라이맥스 — 정부·공공 정책 보고, 부처 업무계획, 행정 발표에 어울립니다.",
+      "summary": "과학기술 부처 AI 국가전략 업무계획 발표자료를 그대로 옮긴 미러 템플릿. 옅은 하늘색 배경, 네이비 2줄 '~하겠습니다' 제목, 하단 네이비 '상반기 핵심과제' 리본, 블루→퍼플로 이어진 3대 전략 원, 방사형 거버넌스 다이어그램까지 원본 문법을 가상 기관 '디지털과학부'로 바꿔 담았다. 네이티브 .pptx 템플릿 19장 포함.",
       "axes": {
         "color": "light-navy-pale-blue",
         "type": "pretendard-balanced",
@@ -7756,60 +7857,108 @@
         "space": "balanced",
         "motion": "none"
       },
-      "preview": "design-packs/ppt-msit-ai-three-powers/preview.png",
+      "preview": "design-packs/ppt-msit-ai-three-powers/preview.webp",
       "pages": [
         {
           "id": "cover",
-          "label": "표지 — 옅은 블루 그라디언트 + 인디고 타이틀 + 우측 구체 글로우",
-          "img": "design-packs/ppt-msit-ai-three-powers/pages/01-cover.png"
+          "label": "cover",
+          "img": "design-packs/ppt-msit-ai-three-powers/pages/01-cover.webp"
         },
         {
-          "id": "agenda",
-          "label": "회고 3컬럼 — 캡슐 + 색띠 헤더 + ✓ 4행 + 흰띠 요약",
-          "img": "design-packs/ppt-msit-ai-three-powers/pages/02-agenda.png"
+          "id": "contents",
+          "label": "contents",
+          "img": "design-packs/ppt-msit-ai-three-powers/pages/02-contents.webp"
         },
         {
-          "id": "section",
-          "label": "3대 전략 알약 카드 — 블루→퍼플 병렬 3장 (순위 아님)",
-          "img": "design-packs/ppt-msit-ai-three-powers/pages/03-section.png"
+          "id": "review-3col",
+          "label": "review 3col",
+          "img": "design-packs/ppt-msit-ai-three-powers/pages/03-review-3col.webp"
         },
         {
-          "id": "key-message",
-          "label": "AI 3강 비대칭 다분할 — 좌 'AI'박스 + 우 카드 3적층 + 하 박스 안 3컬럼",
-          "img": "design-packs/ppt-msit-ai-three-powers/pages/04-key-message.png"
+          "id": "statement",
+          "label": "statement",
+          "img": "design-packs/ppt-msit-ai-three-powers/pages/04-statement.webp"
         },
         {
-          "id": "chart",
-          "label": "AI 대전환 4+4 적층 + 우 보조 + 좌→우 화살표 (실제 차트 없음)",
-          "img": "design-packs/ppt-msit-ai-three-powers/pages/05-chart.png"
+          "id": "three-strategies",
+          "label": "three strategies",
+          "img": "design-packs/ppt-msit-ai-three-powers/pages/05-three-strategies.webp"
         },
         {
-          "id": "diagram",
-          "label": "K-문샷 좌 2×2 + 우 3컬럼 + 하 2카드 (출연연 개편)",
-          "img": "design-packs/ppt-msit-ai-three-powers/pages/06-diagram.png"
+          "id": "divider-strategy-01",
+          "label": "divider strategy 01",
+          "img": "design-packs/ppt-msit-ai-three-powers/pages/06-divider-strategy-01.webp"
         },
         {
-          "id": "cards",
-          "label": "누리호 좌 2×2 + 우 2카드 + 우 끝 로켓 일러스트",
-          "img": "design-packs/ppt-msit-ai-three-powers/pages/07-cards.png"
+          "id": "asym-ai-focus",
+          "label": "asym ai focus",
+          "img": "design-packs/ppt-msit-ai-three-powers/pages/07-asym-ai-focus.webp"
         },
         {
-          "id": "comparison",
-          "label": "R&D 2×3 행헤더 매트릭스 + 자력 R&D 카드 내 2-막대 미니차트",
-          "img": "design-packs/ppt-msit-ai-three-powers/pages/08-comparison.png"
+          "id": "stacked-boxes-flow",
+          "label": "stacked boxes flow",
+          "img": "design-packs/ppt-msit-ai-three-powers/pages/08-stacked-boxes-flow.webp"
         },
         {
-          "id": "narrative",
-          "label": "방사형 거버넌스 다이어그램 — 중앙 부처 + 8~12 위성 + 상하 보조 박스 (시그니처 클라이맥스)",
-          "img": "design-packs/ppt-msit-ai-three-powers/pages/09-narrative.png"
+          "id": "hero-bar-chart",
+          "label": "hero bar chart",
+          "img": "design-packs/ppt-msit-ai-three-powers/pages/09-hero-bar-chart.webp"
         },
         {
-          "id": "closing",
-          "label": "결의 슬로건 + 1Q→4Q 가로 타임라인 + 우 미니 3 알약 strip (v3 확장)",
-          "img": "design-packs/ppt-msit-ai-three-powers/pages/10-closing.png"
+          "id": "divider-strategy-02",
+          "label": "divider strategy 02",
+          "img": "design-packs/ppt-msit-ai-three-powers/pages/10-divider-strategy-02.webp"
+        },
+        {
+          "id": "grid-2x2-3col",
+          "label": "grid 2x2 3col",
+          "img": "design-packs/ppt-msit-ai-three-powers/pages/11-grid-2x2-3col.webp"
+        },
+        {
+          "id": "split-image-slot",
+          "label": "split image slot",
+          "img": "design-packs/ppt-msit-ai-three-powers/pages/12-split-image-slot.webp"
+        },
+        {
+          "id": "row-header-matrix",
+          "label": "row header matrix",
+          "img": "design-packs/ppt-msit-ai-three-powers/pages/13-row-header-matrix.webp"
+        },
+        {
+          "id": "divider-strategy-03",
+          "label": "divider strategy 03",
+          "img": "design-packs/ppt-msit-ai-three-powers/pages/14-divider-strategy-03.webp"
+        },
+        {
+          "id": "radial-governance",
+          "label": "radial governance",
+          "img": "design-packs/ppt-msit-ai-three-powers/pages/15-radial-governance.webp"
+        },
+        {
+          "id": "task-table",
+          "label": "task table",
+          "img": "design-packs/ppt-msit-ai-three-powers/pages/16-task-table.webp"
+        },
+        {
+          "id": "investment-bars",
+          "label": "investment bars",
+          "img": "design-packs/ppt-msit-ai-three-powers/pages/17-investment-bars.webp"
+        },
+        {
+          "id": "closing-roadmap",
+          "label": "closing roadmap",
+          "img": "design-packs/ppt-msit-ai-three-powers/pages/18-closing-roadmap.webp"
+        },
+        {
+          "id": "back-cover",
+          "label": "back cover",
+          "img": "design-packs/ppt-msit-ai-three-powers/pages/19-back-cover.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-msit-ai-three-powers/template.pptx",
+      "slide_count": 19
     },
     {
       "slug": "ppt-moef-fiscal-blue",
@@ -7886,7 +8035,7 @@
       "family": "korea-gov-kculture-lavender",
       "category": "premium",
       "display_name": "문체부 K-컬처 라벤더",
-      "summary": "한국 문화체육관광부 K-컬처 업무보고 톤. 옅은 라벤더 강조점과 한지·한복 갈색 라벨, 풀-블리드 라벤더 베일이 깔린 섹션 표지, ▶▶ 갈매기 화살표 불릿이 시그니처 — 문화·예술·관광 정책 발표, K-콘텐츠 비전, 문화 산업 보고에 어울립니다.",
+      "summary": "문화 부처 K-컬처 업무보고 원본을 미러링한 네이티브 .pptx 템플릿 19장. 블루-라벤더 배경의 스윕 곡면·모서리 도트, 라벤더 태그 + 네이비 바 헤더, 네이비·브라운·그레이 탭 카드, 라벤더 베일 간지, 2×2 과제 매트릭스·산업 재정의 트리·미래 음영 라인차트(원본 유일 차트 문법)가 시그니처. 가상 기관 '문화창의부'와 가상 체계명·수치로 채웠다.",
       "axes": {
         "color": "pastel-accent",
         "type": "mixed",
@@ -7894,60 +8043,108 @@
         "space": "medium",
         "motion": "static"
       },
-      "preview": "design-packs/ppt-mcst-k-culture/preview.png",
+      "preview": "design-packs/ppt-mcst-k-culture/preview.webp",
       "pages": [
         {
           "id": "cover",
-          "label": "표지 (좌우 sweep 그라데이션 + 중앙 navy 제목 + 정부 엠블럼)",
-          "img": "design-packs/ppt-mcst-k-culture/pages/01-cover.png"
+          "label": "cover",
+          "img": "design-packs/ppt-mcst-k-culture/pages/01-cover.webp"
         },
         {
-          "id": "agenda",
-          "label": "목차 (2×2 매트릭스 + ①~⑩ 리스트)",
-          "img": "design-packs/ppt-mcst-k-culture/pages/02-agenda.png"
+          "id": "key-message-split",
+          "label": "key message split",
+          "img": "design-packs/ppt-mcst-k-culture/pages/02-key-message-split.webp"
         },
         {
-          "id": "section",
-          "label": "섹션 디바이더 (풀-블리드 K-컬처 사진 + 라벤더 베일)",
-          "img": "design-packs/ppt-mcst-k-culture/pages/03-section.png"
+          "id": "achievements-3up",
+          "label": "achievements 3up",
+          "img": "design-packs/ppt-mcst-k-culture/pages/03-achievements-3up.webp"
         },
         {
-          "id": "key-message",
-          "label": "핵심 메시지 (좌 텍스트 + 우 실사 split-photo)",
-          "img": "design-packs/ppt-mcst-k-culture/pages/04-key-message.png"
+          "id": "achievements-2up-dual-headline",
+          "label": "achievements 2up dual headline",
+          "img": "design-packs/ppt-mcst-k-culture/pages/04-achievements-2up-dual-headline.webp"
         },
         {
-          "id": "chart",
-          "label": "K-관광 3천만 라인차트 + KPI + 빨강 CTA (시그니처)",
-          "img": "design-packs/ppt-mcst-k-culture/pages/05-chart.png"
+          "id": "agenda-task-matrix",
+          "label": "agenda task matrix",
+          "img": "design-packs/ppt-mcst-k-culture/pages/05-agenda-task-matrix.webp"
         },
         {
-          "id": "diagram",
-          "label": "K-컬처 산업 재정의 트리 (브라운 pill + navy 3열 + 일러스트, 시그니처)",
-          "img": "design-packs/ppt-mcst-k-culture/pages/06-diagram.png"
+          "id": "budget-cards-3up",
+          "label": "budget cards 3up",
+          "img": "design-packs/ppt-mcst-k-culture/pages/06-budget-cards-3up.webp"
         },
         {
-          "id": "cards",
-          "label": "navy pill 헤더 카드 3-up",
-          "img": "design-packs/ppt-mcst-k-culture/pages/07-cards.png"
+          "id": "section-divider-1",
+          "label": "section divider 1",
+          "img": "design-packs/ppt-mcst-k-culture/pages/07-section-divider-1.webp"
         },
         {
-          "id": "comparison",
-          "label": "navy pill 헤더 카드 2-up 비교",
-          "img": "design-packs/ppt-mcst-k-culture/pages/08-comparison.png"
+          "id": "numbered-tasks",
+          "label": "numbered tasks",
+          "img": "design-packs/ppt-mcst-k-culture/pages/08-numbered-tasks.webp"
         },
         {
-          "id": "narrative",
-          "label": "▶▶ 갈매기 화살표 내러티브 + 우측 비주얼",
-          "img": "design-packs/ppt-mcst-k-culture/pages/09-narrative.png"
+          "id": "transition-3up",
+          "label": "transition 3up",
+          "img": "design-packs/ppt-mcst-k-culture/pages/09-transition-3up.webp"
+        },
+        {
+          "id": "section-divider-2",
+          "label": "section divider 2",
+          "img": "design-packs/ppt-mcst-k-culture/pages/10-section-divider-2.webp"
+        },
+        {
+          "id": "industry-tree",
+          "label": "industry tree",
+          "img": "design-packs/ppt-mcst-k-culture/pages/11-industry-tree.webp"
+        },
+        {
+          "id": "twin-cards-photo",
+          "label": "twin cards photo",
+          "img": "design-packs/ppt-mcst-k-culture/pages/12-twin-cards-photo.webp"
+        },
+        {
+          "id": "photo-cluster-3up",
+          "label": "photo cluster 3up",
+          "img": "design-packs/ppt-mcst-k-culture/pages/13-photo-cluster-3up.webp"
+        },
+        {
+          "id": "section-divider-3",
+          "label": "section divider 3",
+          "img": "design-packs/ppt-mcst-k-culture/pages/14-section-divider-3.webp"
+        },
+        {
+          "id": "narrative-globe",
+          "label": "narrative globe",
+          "img": "design-packs/ppt-mcst-k-culture/pages/15-narrative-globe.webp"
+        },
+        {
+          "id": "tourism-line-kpi",
+          "label": "tourism line kpi",
+          "img": "design-packs/ppt-mcst-k-culture/pages/16-tourism-line-kpi.webp"
+        },
+        {
+          "id": "chevron-list-photo",
+          "label": "chevron list photo",
+          "img": "design-packs/ppt-mcst-k-culture/pages/17-chevron-list-photo.webp"
+        },
+        {
+          "id": "program-cards-4up",
+          "label": "program cards 4up",
+          "img": "design-packs/ppt-mcst-k-culture/pages/18-program-cards-4up.webp"
         },
         {
           "id": "closing",
-          "label": "종결 (좌 마감 카피 + 우 실사 풀브리드 + 좌하단 엠블럼)",
-          "img": "design-packs/ppt-mcst-k-culture/pages/10-closing.png"
+          "label": "closing",
+          "img": "design-packs/ppt-mcst-k-culture/pages/19-closing.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-mcst-k-culture/template.pptx",
+      "slide_count": 19
     },
     {
       "slug": "ppt-unikorea-peace-coexistence",

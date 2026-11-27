@@ -203,11 +203,12 @@ def footer_statics(lname):
     D.move_to_layout(D.field_box(sc.shapes, CR - 0.6, 7.09, 0.6, 0.2, mo(8, TXT, spc=0.4)), lname)
 
 
-def grid_statics(lname, color=SUR):
+def grid_statics(lname, color=SUR2):
+    """0.5in 격자(#1F2228) + 2in마다 진한 선(#2A2D35). v5.1: 표지 격자가 안 보이던 문제 수정."""
     for i in range(1, 27):
-        D.move_to_layout(line(sc, i * 0.5, 0, i * 0.5, H, color, 0.75), lname)
+        D.move_to_layout(line(sc, i * 0.5, 0, i * 0.5, H, BOR if i % 4 == 0 else color, 0.75), lname)
     for j in range(1, 15):
-        D.move_to_layout(line(sc, 0, j * 0.5, W, j * 0.5, color, 0.75), lname)
+        D.move_to_layout(line(sc, 0, j * 0.5, W, j * 0.5, BOR if j % 4 == 0 else color, 0.75), lname)
 
 
 # ── 레이아웃 구성 ─────────────────────────────────────────────────────
@@ -217,17 +218,17 @@ def _ph(lo, *types):
 
 L_COVER, L_BODY, L_DIV, L_BLANK = "01 표지 · 그리드", "02 본문 · 모노 키커", "03 간지 · 섹션 번호", "04 빈 화면 · 임팩트"
 lo = D.layouts[L_COVER]
-style_placeholder(_ph(lo, PP_PLACEHOLDER.CENTER_TITLE, PP_PLACEHOLDER.TITLE)[0], ML, 2.25, span(7) + 0.3, 1.75,
-                  46, G6, WHT, spc=-1.2, ls=1.05, prompt="발표 제목 (2줄 이내)")
-style_placeholder(_ph(lo, PP_PLACEHOLDER.SUBTITLE, PP_PLACEHOLDER.BODY)[0], ML, 4.25, span(7), 0.8,
-                  13, G4, MUT, ls=1.4, prompt="부제 — 무엇을 바꿨고 결과가 무엇인지 한두 줄")
+style_placeholder(_ph(lo, PP_PLACEHOLDER.CENTER_TITLE, PP_PLACEHOLDER.TITLE)[0], ML, 3.68, span(8), 1.65,
+                  54, G6, WHT, spc=-1.6, ls=1.04, prompt="발표 제목 (2줄 이내)")
+style_placeholder(_ph(lo, PP_PLACEHOLDER.SUBTITLE, PP_PLACEHOLDER.BODY)[0], ML, 5.5, span(7), 0.62,
+                  12.5, G4, MUT, ls=1.4, prompt="부제 — 무엇을 바꿨고 결과가 무엇인지 한두 줄")
 lo = D.layouts[L_BODY]
 style_placeholder(_ph(lo, PP_PLACEHOLDER.TITLE)[0], ML, 0.68, CW, 0.95, 24, G6, WHT, spc=-0.3, ls=1.12,
                   prompt="결론을 한 문장으로 쓴 헤드라인 (최대 2줄, 수치 포함)")
 lo = D.layouts[L_DIV]
-style_placeholder(_ph(lo, PP_PLACEHOLDER.TITLE)[0], cx(5), 2.8, span(7), 0.75, 40, G6, WHT, spc=-1.0, ls=1.0,
+style_placeholder(_ph(lo, PP_PLACEHOLDER.TITLE)[0], 6.7, 2.05, CR - 6.7, 0.75, 40, G6, WHT, spc=-1.0, ls=1.0,
                   prompt="섹션 제목")
-style_placeholder(_ph(lo, PP_PLACEHOLDER.BODY)[0], cx(5), 3.65, span(6), 0.75, 13, G4, MUT, ls=1.45,
+style_placeholder(_ph(lo, PP_PLACEHOLDER.BODY)[0], 6.7, 2.85, CR - 6.7, 0.6, 12.5, G4, MUT, ls=1.45,
                   prompt="이 섹션에서 보여줄 것 1~2문장")
 
 sc = D.scratch()
@@ -280,6 +281,66 @@ def readout_head(s, x, y, w, label="// READOUT"):
 
 def hair(s, x1, y, x2, color=BOR, w=0.5):
     return line(s, x1, y, x2, y, color, w)
+
+
+# ── 시그니처 모티프: 트레이스 스팬 레일 ─────────────────────────────────
+# 가는 가로 막대(스팬)가 계단식으로 밀려 내려가는 트레이스 워터폴을 추상화한 장치.
+# 표지(요청 1건 크리티컬 패스) · TL;DR(412 vs 198 실척) · 간지(발표 30분 전체 트레이스)
+# · 인용(고객 실척) · 마무리(모든 스팬이 GA 선에서 끝남)에 변주해 반복한다.
+DECK_T = [(0, .5), (.5, 1), (1.5, 1.5), (3, .5), (3.5, 2), (5.5, 2), (7.5, 2), (9.5, 2), (11.5, 2),
+          (13.5, .5), (14, 2), (16, 1.5), (17.5, 1.5), (19, 2), (21, .5), (21.5, 2), (23.5, 2), (25.5, 1),
+          (26.5, .5), (27, 3)]   # 장별 (시작 분, 길이 분) — 목차의 시간 배분과 같다
+assert len(DECK_T) == 20 and DECK_T[-1][0] + DECK_T[-1][1] == 30
+assert all(abs(a + d - DECK_T[i + 1][0]) < 1e-9 for i, (a, d) in enumerate(DECK_T[:-1]))
+
+
+class _Rng:
+    def __init__(self, seed):
+        self.v = seed
+
+    def __call__(self):
+        self.v = (self.v * 1103515245 + 12345) & 0x7FFFFFFF
+        return self.v / 0x7FFFFFFF
+
+
+def rail(s, x, y, w, h, color, alpha=None):
+    b = box(s, x, y, max(w, 0.03), h, fill=color, line=None)
+    if alpha is not None and alpha < 0.999:
+        set_fill(b, color, alpha=alpha)
+    return b
+
+
+def ghost_field(s, x0, x1, y0, y1, pitch, seed, h=0.045, a=(0.15, 0.6), color=NEU, avoid=(),
+                gap=(0.3, 2.0), wl=(0.2, 2.6)):
+    """배경 스팬 필드 — 행마다 간격·길이가 다른 가는 스팬. avoid=[(x0,y0,x1,y1)] 영역은 비운다."""
+    r = _Rng(seed)
+    y = y0
+    while y + h <= y1 + 1e-6:
+        t = x0 - r() * 1.2
+        while True:
+            t += gap[0] + r() * (gap[1] - gap[0])
+            w_ = wl[0] + (r() ** 2) * (wl[1] - wl[0])
+            if t >= x1:
+                break
+            xa, xb = max(t, x0), min(t + w_, x1)
+            t += w_
+            if xb - xa < 0.08 or any(xa < q[2] and xb > q[0] and y < q[3] and y + h > q[1] for q in avoid):
+                continue
+            f = ((xa + xb) / 2 - x0) / (x1 - x0)
+            rail(s, xa, y, xb - xa, h, color, a[0] + (a[1] - a[0]) * f ** 1.5)
+        y += pitch
+
+
+def hide_master(s):
+    """레이아웃 격자·푸터 숨김 — 색면·라이트 리듬 장 전용."""
+    s._element.set("showMasterSp", "0")
+
+
+def own_footer(s, line_c, txt_c, sub_c, num_c):
+    line(s, ML, 7.0, CR, 7.0, line_c, 0.5)
+    text(s, ML, 7.1, 6, 0.2, P([("MIRAFOLD DEV SUMMIT 2026", mo(7, txt_c, spc=0.6)),
+                                ("   ·   T-07   ·   SERVE 3.0", mo(7, sub_c, spc=0.6))]), wrap=False, check=False)
+    D.field_box(s.shapes, CR - 0.6, 7.09, 0.6, 0.2, mo(8, num_c, spc=0.4))
 
 
 # 코드 하이라이트 ─────────────────────────────────────────────────────────
@@ -363,28 +424,48 @@ def dark_table_head(tb, cols, labels, aligns):
 # ════════════════════════════════════════════════════════════════════
 # 01 표지 — 지연 곡선 데이터 모티프
 # ════════════════════════════════════════════════════════════════════
-s = D.slide(L_COVER, notes="[레이아웃 01 표지 · 그리드] 0.5in 격자는 레이아웃에 들어 있어 모든 표지·간지에 자동으로 깔립니다. 우측 꺾은선은 덱의 핵심 수치(동시성별 TTFT p99, v2.4 회색 / v3.0 시안)를 그린 데이터 모티프이므로, 주제에 맞는 곡선으로 점 좌표를 바꾸거나 통째로 지우세요. 하단 메타 4칸은 발표자·일시·장소·빌드 버전.")
-fill_tf(s.shapes.title.text_frame, P("추론 지연을 절반으로,\nServe 3.0 아키텍처", S(G6, 46, WHT, spc=-1.2), ls=1.05))
-fill_tf(s.placeholders[1].text_frame, P("prefill·decode 분리, KV 캐시 3계층, SLO 스케줄러로\n같은 GPU 64장에서 첫 토큰 p99를 412ms에서 198ms로 줄인 과정", S(G4, 13, MUT), ls=1.4))
-lab(s, ML, 1.86, 6, [("// ", mo(9, CY)), ("SESSION T-07  ·  INFRA TRACK", mo(9, CY, spc=1.0))])
-# 데이터 모티프
-mx0, mx1, mb, mtop = 8.5, 12.5, 5.5, 1.75
-vx = lambda i: mx0 + (mx1 - mx0) * i / 5
-vy = lambda v: mb - (mb - mtop) * v / 1600
-line(s, mx0 - 0.1, mb, mx1 + 0.1, mb, MUT, 0.75)
-slo_y = vy(300)
-line(s, mx0 - 0.1, slo_y, mx1 + 0.1, slo_y, VI, 0.75, dash="dash")
-lab(s, mx0 - 0.1, slo_y - 0.24, 2, "SLO 300ms", mo(7.5, VI, spc=0.6))
-polyline(s, [(vx(i), vy(v)) for i, v in enumerate(LAT_V24)], MUT, 1.25)
-p30 = polyline(s, [(vx(i), vy(v)) for i, v in enumerate(LAT_V30)], CY, 2.0)
-glow(p30, CY, 5, 0.3)
-dot(s, vx(5), vy(LAT_V24[5]), 0.09, MUT)
-dot(s, vx(5), vy(LAT_V30[5]), 0.11, CY)
-lab(s, mx1 - 2.6, vy(1540) - 0.08, 2.45, [("v2.4  ", mo(8, MUT)), ("1,540ms", mo(8, TXT))], a="r")
-lab(s, mx1 - 2.6, vy(520) - 0.3, 2.45, [("v3.0  ", mo(8, CY)), ("520ms", mo(8, CY))], a="r")
-for i in (0, 5):
-    lab(s, vx(i) - 0.5, mb + 0.08, 1.0, CONC[i], mo(7, MUT), a="c")
-lab(s, mx0 - 0.1, mb + 0.32, 4.3, "TTFT p99 (ms)  ×  동시 요청 8–256  ·  MF-70B", mo(7, MUT, spc=0.4))
+s = D.slide(L_COVER, notes="[레이아웃 01 표지 · 그리드] 시그니처 '트레이스 스팬 레일'의 표지 변주입니다. 위쪽 계단 두 줄은 요청 1건의 크리티컬 패스(회색 v2.4 412ms / 시안 v3.0 198ms, 같은 ms 눈금 실척)이고, 뒤의 가는 스팬 필드는 동시에 흐르는 다른 요청들입니다. 주제가 바뀌면 TRACE 표의 구간 값만 바꾸면 계단 길이가 따라 바뀝니다. 제목·부제는 플레이스홀더, 하단 메타 4칸은 발표자·일시·장소·빌드 버전. 격자(0.5in, 2in마다 진한 선)는 레이아웃에 들어 있습니다.")
+fill_tf(s.shapes.title.text_frame, P("추론 지연을 절반으로,\nServe 3.0 아키텍처", S(G6, 54, WHT, spc=-1.6), ls=1.04))
+fill_tf(s.placeholders[1].text_frame, P("prefill·decode 분리, KV 캐시 3계층, SLO 스케줄러로\n같은 GPU 64장에서 첫 토큰 p99를 412ms에서 198ms로 줄인 과정", S(G4, 12.5, MUT), ls=1.4))
+lab(s, ML, 3.36, 6, [("// ", mo(9, CY)), ("SESSION T-07  ·  INFRA TRACK", mo(9, CY, spc=1.0))])
+# 시그니처: 크리티컬 패스 계단 2줄(실척) + 배경 스팬 필드
+KX = 11.2 / 412
+xs = lambda ms: ML + KX * ms
+RY, RP, RH, CO, ry = 1.28, 0.34, 0.13, 0.15, 1.08   # 행 시작·간격·막대 두께·시안 오프셋·눈금 y
+avoid = [(0, 3.28, 8.4, 6.2), (0, 0, W, ry + 0.08)]
+line(s, ML, ry, xs(420), ry, NEU, 0.75)
+for ms in range(0, 421, 50):
+    line(s, xs(ms), ry - (0.08 if ms % 100 == 0 else 0.045), xs(ms), ry, MUT, 0.5)
+    if ms % 100 == 0 and min(abs(ms - 198), abs(ms - 412)) > 30:
+        lab(s, xs(ms) - (0 if ms == 0 else 0.3), ry - 0.29, 0.6, "0 ms" if ms == 0 else str(ms), mo(7, MUT),
+            a="l" if ms == 0 else "c")
+y_end = RY + 5 * RP + CO + RH
+for ms, c_, st in ((198, CY, mo(9, CY, spc=0.2)), (412, MUT, mo(9, TXT, spc=0.2))):
+    line(s, xs(ms), ry, xs(ms), y_end, c_, 0.75, dash="dash")
+    lab(s, xs(ms) - 0.5, ry - 0.31, 1.0, str(ms), st, a="c")
+    avoid.append((xs(ms) - 0.07, ry, xs(ms) + 0.07, y_end + 0.1))
+t24 = t30 = 0
+for r_, (key, _, v) in enumerate(TRACE_V24):
+    v3 = TRACE_V30[key]
+    y = RY + r_ * RP
+    rail(s, xs(t24), y, v * KX, RH, MUT, 0.6)
+    c_ = rail(s, xs(t30), y + CO, v3 * KX, RH, CY)
+    if key == "prefill.forward":
+        glow(c_, CY, 6, 0.4)
+    avoid += [(xs(t24) - 0.12, y - 0.05, xs(t24 + v) + 0.12, y + RH + 0.01),
+              (xs(t30) - 0.12, y + CO - 0.01, xs(t30 + v3) + 0.12, y + CO + RH + 0.05)]
+    if r_ < len(TRACE_V24) - 1:
+        line(s, xs(t24 + v), y + RH, xs(t24 + v), y + RP, NEU, 0.5)
+        line(s, xs(t30 + v3), y + CO + RH, xs(t30 + v3), y + RP + CO, CY3, 0.5)
+    if key in ("scheduler.queue", "prefill.forward"):
+        nm = "queue" if key == "scheduler.queue" else "prefill"
+        lab(s, xs(t24 + v) + 0.08, y + RH / 2 - 0.1, 1.0, f"{nm} {v}ms", mo(7, MUT))
+        lab(s, xs(t30 + v3) + 0.08, y + CO + RH / 2 - 0.1, 1.0, f"{nm} {v3}ms", mo(7, CY))
+        avoid += [(xs(t24 + v), y - 0.06, xs(t24 + v) + 1.05, y + RH + 0.01),
+                  (xs(t30 + v3), y + CO - 0.02, xs(t30 + v3) + 1.05, y + CO + RH + 0.05)]
+    t24 += v
+    t30 += v3
+ghost_field(s, 0, W, 1.2, 6.0, 0.135, 7, h=0.05, a=(0.22, 0.9), avoid=avoid)
 meta = [("// SPEAKER", "한지운 · 추론 플랫폼 팀 리드"), ("// DATE", "2026.12.09  14:20"),
         ("// ROOM", "Hall B · 30분"), ("// BUILD", "serve 3.0.0-rc2")]
 for i, (k, v) in enumerate(meta):
@@ -429,55 +510,105 @@ s.shapes[-1]  # noqa
 # ════════════════════════════════════════════════════════════════════
 # 03 TL;DR — 큰 숫자 1개 + 판독 표
 # ════════════════════════════════════════════════════════════════════
-s = D.slide(L_BLANK, notes="[레이아웃 04 빈 화면 · 임팩트 — TL;DR] 결과 숫자 하나를 160pt로 먼저 보여 주는 장입니다. 숫자 글로우는 덱 전체에서 이 장 하나에만 씁니다. 우측 판독 표는 네이티브 표이며, 지표 키는 모노 소문자(코드에서 쓰는 이름 그대로)로 둡니다.")
+s = D.slide(L_BLANK, notes="[레이아웃 04 빈 화면 · 쇼피스 — TL;DR] 결과 숫자 하나를 250pt로 먼저 보여 주는 장입니다(숫자 글로우는 덱 전체에서 이 장 하나). 아래 레일 두 줄은 시그니처 '트레이스 스팬 레일'의 실척 변주 — 막대 길이가 곧 ms이고 구간 경계는 p.05 트레이스의 스팬과 같습니다. 점선 상자는 줄어든 214ms. 하단 한 줄 판독은 지표 키(모노 소문자)–값–변화이며, 카드로 쪼개지 않습니다.")
 lab(s, ML, 0.62, 4, [("// ", mo(9, CY)), ("TL;DR", mo(9, CY, spc=1.0))])
-big = text(s, ML - 0.08, 1.4, span(7), 2.35, P("−52%", S(G6, 160, CY, spc=-4)), wrap=False, check=False)
+BIG = S(G6, 250, CY, spc=-8)
+big = text(s, ML - 0.16, 0.78, 7.4, 3.6, P("198", BIG, ls=0.9), wrap=False, check=False)
 tglow(big, CY, 6, 0.14)
-text(s, ML, 4.05, span(7), 0.5, P([("첫 토큰 p99 지연  ", S(G5, 24, WHT, spc=-0.4)), ("412 → 198ms", S(M4, 22, WHT, spc=-0.5))]), check=False)
-lab(s, ML, 4.68, span(7), "같은 GPU 64장  ·  MF-70B  ·  동시 요청 64  ·  프롬프트 2,048 / 출력 256 토큰", mo(8.5, MUT, spc=0.3))
-text(s, ML, 5.55, span(6), 0.7, P("API는 하위 호환이라 업그레이드만으로 효과가 난다. 요청에 cache_key를 지정하면 프리픽스 재사용이 더해진다(p.08).",
-                                 S(G4, 12, TXT), ls=1.45))
-rx, rw = cx(7) + 0.3, CR - cx(7) - 0.3
-readout_head(s, rx, 1.72, rw, "// ALSO")
-tb = Table(s, rx, 2.02, [rw - 2.55, 0.85, 0.85, 0.85], [0.36, 0.5, 0.5, 0.5])
-dark_table_head(tb, 4, ["metric", "v2.4", "v3.0", "Δ"], ["l", "r", "r", "r"])
-for r, (k, a, b, dlt) in enumerate([("throughput_tok_s_gpu", "820", "1,510", "+84%"),
-                                    ("slo_max_concurrency", "32", "128", "×4"),
-                                    ("cost_per_1m_tok_krw", "860", "467", "−46%")], 1):
-    tb.cell(r, 0, P(k, mo(8.5, TXT, spc=0)))
-    tb.cell(r, 1, P(a, mo(10, MUT, spc=0), a="r"))
-    tb.cell(r, 2, P(b, mo(10, WHT, spc=0), a="r"))
-    tb.cell(r, 3, P(dlt, mo(10, CY, spc=0), a="r"))
-    tb.hline(r, BOR, 0.5)
-tb.finalize()
-lab(s, rx, 4.02, rw, "MF-70B · c=64 · 비용은 GPU 1장 시간당 2,540원 가정", mo(7.5, MUT, spc=0.2))
+wb = text_fit_w([P("198", BIG)])
+lab(s, ML - 0.16 + wb + 0.08, 3.14, 1.4, "ms", S(G5, 44, CY, spc=-1), h=0.75)
+rx = 8.35
+lab(s, rx, 1.12, CR - rx, "ttft_p99  ·  MF-70B  ·  c=64", mo(8, MUT, spc=0.4))
+text(s, rx, 1.36, CR - rx, 1.0, P([("412", S(G6, 60, MUT, spc=-2, strike=True)), (" ms", S(G5, 20, MUT))], ls=1.0),
+     wrap=False, check=False)
+text(s, rx, 2.42, CR - rx, 1.0, P([("−52", S(G6, 60, WHT, spc=-2)), ("%", S(G5, 30, WHT))], ls=1.0),
+     wrap=False, check=False)
+text(s, rx, 3.55, CR - rx, 0.5, P("API 하위 호환 — 업그레이드만으로 효과가 난다. 요청에 cache_key를 지정하면 프리픽스 재사용이 더해진다(p.08).",
+                                  S(G4, 10, TXT), ls=1.4))
+# 시그니처 변주: 실척 레일 2줄
+X0 = ML + 0.72
+KR = (CR - X0) / 412
+xr = lambda ms: X0 + KR * ms
+R1, R2, RHH = 4.62, 5.04, 0.3
+lab(s, ML, R1 + 0.05, 0.7, "v2.4", mo(8, MUT))
+lab(s, ML, R2 + 0.05, 0.7, "v3.0", mo(8, CY))
+t24 = t30 = 0
+for key, _, v in TRACE_V24:
+    v3 = TRACE_V30[key]
+    rail(s, xr(t24), R1, v * KR - 0.02, RHH, NEU)
+    rail(s, xr(t30), R2, v3 * KR - 0.02, RHH, CY)
+    if key in ("scheduler.queue", "prefill.forward"):
+        nm = "queue" if key == "scheduler.queue" else "prefill"
+        lab(s, xr(t24), R1 - 0.22, 2, f"{nm}  {v}", mo(7, MUT))
+        lab(s, xr(t30), R2 + RHH + 0.04, 2, f"{nm}  {v3}", mo(7, CY))
+    t24 += v
+    t30 += v3
+lab(s, CR - 1.2, R1 + 0.05, 1.12, "412 ms", mo(9, TXT), a="r")
+box(s, xr(198), R2, xr(412) - xr(198), RHH, line=MUT, lw=0.75, dash="dash",
+    paras=P("−214 ms  ·  −52%", mo(8.5, TXT, spc=0.2), a="c"), anchor="m", check=False)
+lab(s, xr(186) - 1.28, R2 + 0.05, 1.2, "198 ms", mo(9, BG), a="r")
+lab(s, ML, 5.66, CW, "막대 길이 = 지연 실척(ms)  ·  구간 = p.05 트레이스 스팬  ·  같은 GPU 64장 · MF-70B · 동시 요청 64 · 프롬프트 2,048 / 출력 256 토큰",
+    mo(7.5, MUT, spc=0.2))
+hair(s, ML, 6.02, CR)
+runs = []
+for i, (k, a_, b_, d_) in enumerate([("throughput_tok_s_gpu", "820", "1,510", "+84%"),
+                                     ("slo_max_concurrency", "32", "128", "×4"),
+                                     ("cost_per_1m_tok_krw", "860", "467", "−46%")]):
+    if i:
+        runs.append(("     //     ", mo(8.5, NEU)))
+    runs += [(k + "  ", mo(8.5, MUT, spc=0)), (f"{a_} → {b_}  ", mo(8.5, TXT, spc=0)), (d_, mo(8.5, WHT, spc=0))]
+lab(s, ML, 6.16, CW, runs, h=0.24)
+lab(s, ML, 6.44, CW, "MF-70B · c=64 · 비용은 GPU 1장 시간당 2,540원 가정", mo(7, MUT, spc=0.2))
 
 # ════════════════════════════════════════════════════════════════════
 # 간지 공용
 # ════════════════════════════════════════════════════════════════════
-def divider(num, title, desc, items, notes):
+def divider(num, title, desc, items, notes, cyan=False):
+    """간지 = 280pt 번호 + 발표 전체 트레이스(20행, DECK_T 실척). 이 섹션 장은 시안, 지금 장은 [ NOW ]."""
     s = D.slide(L_DIV, notes)
-    text(s, 0.3, 0.95, 5.0, 4.4, P(num, S(G3, 260, BOR, spc=-10)), wrap=False, check=False)
-    lab(s, cx(5), 2.3, 4, [("// SECTION ", mo(8.5, CY, spc=1.0)), (f"{num} / 03", mo(8.5, CY, spc=1.0))])
-    glow(line(s, cx(5), 2.62, cx(5) + 0.9, 2.62, CY, 2.0), CY, 5, 0.35)
-    fill_tf(s.shapes.title.text_frame, P(title, S(G6, 40, WHT, spc=-1.0)))
-    fill_tf(s.placeholders[1].text_frame, P(desc, S(G4, 13, MUT), ls=1.45))
-    ty = 4.75
-    tx0 = cx(5) + 0.06
-    rh = 0.34
-    line(s, tx0, ty - 0.12, tx0, ty + (len(items) - 1) * rh + rh / 2, BOR, 0.75)
-    for i, (pg, t) in enumerate(items):
-        yy = ty + i * rh
-        line(s, tx0, yy + rh / 2, tx0 + 0.22, yy + rh / 2, BOR, 0.75)
-        lab(s, tx0 + 0.32, yy + 0.07, 0.5, pg, mo(9, CY))
-        text(s, tx0 + 0.8, yy + 0.05, span(6) - 0.8, 0.26, P(t, S(G4, 11, TXT)), check=False)
+    pages = dict(items)
+    now = int(items[0][0]) - 1
+    if cyan:   # 색면 리듬 장
+        bg(s, color=CY)
+        hide_master(s)
+        own_footer(s, NEU, BG, NEU, BG)
+        c_off, a_off, c_on, c_now, c_pg, c_lab, c_num, c_k, c_t, c_d = BG, 0.16, BG, BG, BG, NEU, BG, BG, BG, NEU
+    else:
+        c_off, a_off, c_on, c_now, c_pg, c_lab, c_num, c_k, c_t, c_d = NEU, None, CY, VI, CY, TXT, WHT, CY, WHT, MUT
+    X = lambda t: ML + CW * t / 30
+    y0, p, h = 1.62, 0.245, 0.12
+    lab(s, ML, 0.95, 4, [("// SECTION ", mo(8.5, c_k, spc=1.0)), (f"{num} / 03", mo(8.5, c_k, spc=1.0))])
+    lab(s, ML, y0 - 0.25, 4, "trace  t-07.serve_v3", mo(7, c_lab if cyan else MUT, spc=0.3))
+    lab(s, CR - 2, y0 - 0.25, 2, "00:00 → 30:00", mo(7, c_lab if cyan else MUT, spc=0.3), a="r")
+    rail(s, ML, y0, CW, h, c_off, a_off)
+    for i, (t0, d) in enumerate(DECK_T, 1):
+        y = y0 + i * p
+        pg = f"{i:02d}"
+        on = pg in pages or i == now
+        rail(s, X(t0) + 0.015, y, CW * d / 30 - 0.03, h, c_now if i == now else (c_on if on else c_off),
+             None if on else a_off)
+        if not on:
+            continue
+        runs = [("[ NOW ]", mo(7.5, c_now, spc=0.4))] if i == now else \
+            [(f"p.{pg}  ", mo(7.5, c_pg, spc=0.2)), (pages[pg], S(G4, 8.5, c_lab))]
+        lw_ = text_fit_w([P(runs)]) + 0.06
+        if X(t0 + d) + 0.1 + lw_ <= CR:
+            lab(s, X(t0 + d) + 0.08, y - 0.04, lw_, runs)
+        else:
+            lab(s, X(t0) - 0.08 - lw_, y - 0.04, lw_, runs, a="r")
+    text(s, 0.3, 3.42, 6.0, 3.6, P(num, S(G3, 320, c_num, spc=-12), ls=0.85), wrap=False, check=False)
+    ln_ = line(s, 6.7, 1.92, 7.6, 1.92, c_k, 2.0)
+    if not cyan:
+        glow(ln_, CY, 5, 0.35)
+    fill_tf(s.shapes.title.text_frame, P(title, S(G6, 40, c_t, spc=-1.0)))
+    fill_tf(s.placeholders[1].text_frame, P(desc, S(G4, 12.5, c_d), ls=1.45))
     return s
 
 
 s = divider("01", "아키텍처", "412ms가 어디서 생기는지 먼저 쪼개고, 그 구간마다 v3.0이 무엇을 바꿨는지 본다.",
             [("05", "요청 1건의 412ms 분해"), ("06", "v3.0 시스템 구성"), ("07", "KV 캐시 3계층"),
              ("08", "SDK 호출 예시"), ("09", "serve.yaml 변경 diff")],
-            "[레이아웃 03 간지 · 섹션 번호] 좌측 260pt 모노 숫자는 테두리색(#2A2D35) 워터마크라 배경처럼 가라앉습니다. 제목·설명은 플레이스홀더, 우측 하단 트리는 이 섹션의 페이지 목록 — 연결선은 도형이므로 항목 수가 바뀌면 세로선 길이를 맞추세요.")
+            "[레이아웃 03 간지 · 섹션 번호] 280pt 섹션 번호 + 시그니처 '발표 전체 트레이스' — 20행 스팬이 각 장의 발표 시각(DECK_T, 분 단위 실척)을 그리고, 이 섹션의 장만 시안, 지금 장은 바이올렛 [ NOW ]로 표시합니다. 라벨은 쪽 번호와 내용(목차 역할). 장을 더하거나 빼면 DECK_T와 items를 함께 고치세요.")
 
 # ════════════════════════════════════════════════════════════════════
 # 05 트레이스 워터폴 — 지연 분해
@@ -622,25 +753,29 @@ for x_, t in zip(cols_x, ("용량", "로드", "토큰 비중")):
     lab(s, x_ - 1.0, 1.98, 1.0, t, mo(7.5, MUT, spc=0.6), a="r")
 hair(s, ML, 2.24, cols_x[-1], MUT, 0.75)
 tiers2 = [("L1", "HBM", 1.8, "0.3", 24, CY, BG), ("L2", "호스트 DRAM", 6.1, "2.1", 10, CY2, BG), ("L3", "NVMe 풀", 256, "9.8", 4, CY3, TXT)]
-WMAXB = 3.75
+WMAXB, RP7 = 3.75, 0.78
 for i, (code, nm, tb_, ms, pct, c, tc) in enumerate(tiers2):
-    y = 2.42 + i * 0.86
+    y = 2.42 + i * RP7
     wbar = WMAXB * math.log10(tb_ * 10) / math.log10(2560)
-    box(s, ML, y, wbar, 0.62, fill=c, anchor="m", inset=0.12,
+    box(s, ML, y, wbar, 0.56, fill=c, anchor="m", inset=0.12,
         paras=P([(code + "  ", S(M5, 9, tc, spc=0)), (nm, S(G5, 10, tc))]), check=False)
-    lab(s, cols_x[0] - 1.0, y + 0.18, 1.0, f"{tb_:g} TB", mo(10, TXT, spc=0), a="r", h=0.26)
-    lab(s, cols_x[1] - 1.0, y + 0.18, 1.0, f"{ms} ms", mo(10, TXT, spc=0), a="r", h=0.26)
-    lab(s, cols_x[2] - 1.0, y + 0.18, 1.0, f"{pct}%", mo(10, c if c != CY3 else CY2, spc=0), a="r", h=0.26)
-y = 2.42 + 3 * 0.86
-box(s, ML, y, WMAXB, 0.62, line=MUT, lw=0.75, dash="dash", anchor="m", inset=0.12,
+    lab(s, cols_x[0] - 1.0, y + 0.15, 1.0, f"{tb_:g} TB", mo(10, TXT, spc=0), a="r", h=0.26)
+    lab(s, cols_x[1] - 1.0, y + 0.15, 1.0, f"{ms} ms", mo(10, TXT, spc=0), a="r", h=0.26)
+    lab(s, cols_x[2] - 1.0, y + 0.15, 1.0, f"{pct}%", mo(10, c if c != CY3 else CY2, spc=0), a="r", h=0.26)
+y = 2.42 + 3 * RP7
+box(s, ML, y, WMAXB, 0.56, line=MUT, lw=0.75, dash="dash", anchor="m", inset=0.12,
     paras=P([("MISS  ", S(M5, 9, MUT, spc=0)), ("재계산", S(G5, 10, TXT))]), check=False)
-lab(s, cols_x[0] - 1.0, y + 0.18, 1.0, "—", mo(10, MUT, spc=0), a="r", h=0.26)
-lab(s, cols_x[1] - 1.0, y + 0.18, 1.0, "214 ms", mo(10, TXT, spc=0), a="r", h=0.26)
-lab(s, cols_x[2] - 1.0, y + 0.18, 1.0, "62%", mo(10, MUT, spc=0), a="r", h=0.26)
-hair(s, ML, 5.98, cols_x[-1])
-lab(s, ML, 6.08, 7, "막대 너비 = 클러스터 용량(로그 눈금)  ·  L3 로드 9.8ms도 재계산 214ms의 1/22", mo(7.5, MUT, spc=0.2))
-# 도넛
-dx, dy, dd = cx(8) + 0.1, 2.0, 2.75
+lab(s, cols_x[0] - 1.0, y + 0.15, 1.0, "—", mo(10, MUT, spc=0), a="r", h=0.26)
+lab(s, cols_x[1] - 1.0, y + 0.15, 1.0, "214 ms", mo(10, TXT, spc=0), a="r", h=0.26)
+lab(s, cols_x[2] - 1.0, y + 0.15, 1.0, "62%", mo(10, MUT, spc=0), a="r", h=0.26)
+hair(s, ML, 5.52, cols_x[-1])
+text(s, ML, 5.62, cols_x[-1] - ML, 0.3, P([("겹치는 프리픽스 41% 중 38%p 적중", S(G5, 10.5, WHT)),
+                                          ("  —  3%p는 24시간 축출 정책으로 놓쳤다.", S(G4, 9.5, MUT))]), check=False)
+lab(s, ML, 5.98, 7.2, "막대 너비 = 클러스터 용량(로그 눈금)  ·  L3 로드 9.8ms도 재계산 214ms의 1/22", mo(7.5, MUT, spc=0.2))
+lab(s, ML, 6.2, 7.2, "prefill 137ms = 214 × 0.62 + 전송 4ms", mo(7.5, MUT, spc=0.2))
+# 도넛 — 히어로(지름 4.35in), 범례 대신 좌측 계층 표가 색·비중을 직접 읽어 준다
+dd = 4.35
+dx, dy = CR - dd, 1.98
 cd = CategoryChartData()
 cd.categories = [t[0] for t in TOKSRC]
 cd.add_series("프롬프트 토큰 출처", [t[1] for t in TOKSRC], number_format='0"%"')
@@ -650,28 +785,17 @@ chart_dark(ch, 8, pl=(0.02, 0.02, 0.96, 0.96))
 ser = ch.plots[0].series[0]
 for i, (_, _, c) in enumerate(TOKSRC):
     pt = ser.points[i]
-    fill_of(pt.format, c, line=BG, lw=2.0)
+    fill_of(pt.format, c, line=BG, lw=2.5)
 for el in ch._chartSpace.iter(qn("c:holeSize")):
-    el.set("val", "70")
+    el.set("val", "72")
 for el in ch._chartSpace.iter(qn("c:firstSliceAng")):
     el.set("val", "0")
 vary = ch._chartSpace.find(".//" + qn("c:varyColors"))
 if vary is not None:
     vary.set("val", "1")
 chart_fonts(ch, ea="Pretendard", latin="Geist Mono")
-text(s, dx, dy + dd / 2 - 0.42, dd, 0.55, P("38%", S(G6, 34, CY, spc=-1.0), a="c"), wrap=False, check=False)
-text(s, dx, dy + dd / 2 + 0.12, dd, 0.36, [P("캐시에서 읽은", S(G4, 9, MUT), a="c"), P("프롬프트 토큰", S(G4, 9, MUT), a="c")], check=False)
-lgx, lgy = dx + dd + 0.25, 2.35
-for i, (nm, v, c) in enumerate(TOKSRC):
-    yy_ = lgy + i * 0.5
-    box(s, lgx, yy_ + 0.05, 0.1, 0.1, fill=c if c != NEU else NEU, line=None)
-    lab(s, lgx + 0.18, yy_, 1.0, nm, mo(8, TXT, spc=0))
-    lab(s, lgx + 0.18, yy_ + 0.2, 1.0, f"{v}%", mo(8, MUT, spc=0))
-rx = cx(8) + 0.1
-hair(s, rx, 5.0, CR)
-text(s, rx, 5.12, CR - rx, 0.36, P([("겹치는 프리픽스 41% 중 38%p 적중", S(G5, 10.5, WHT))]), check=False)
-text(s, rx, 5.42, CR - rx, 0.45, [P("3%p는 24시간 축출 정책으로 놓쳤다.", S(G4, 9.5, MUT), ls=1.35),
-                                  P("prefill 137ms = 214 × 0.62 + 전송 4ms", mo(8, MUT, spc=0), ls=1.35)], check=False)
+text(s, dx, dy + dd / 2 - 0.86, dd, 1.25, P("38%", S(G6, 84, CY, spc=-3), a="c"), wrap=False, check=False)
+text(s, dx, dy + dd / 2 + 0.42, dd, 0.4, [P("캐시에서 읽은", S(G4, 9.5, MUT), a="c"), P("프롬프트 토큰", S(G4, 9.5, MUT), a="c")], check=False)
 
 # ════════════════════════════════════════════════════════════════════
 # 08 코드 블록 — SDK 호출
@@ -779,7 +903,7 @@ text(s, rx, 5.98, rw, 0.42, P("TTFT에 영향이 없는 B·C 일부는 처리량
 # ════════════════════════════════════════════════════════════════════
 s = divider("02", "벤치마크", "v2.4와 v3.0을 같은 GPU 64장, 같은 워크로드로 동시 요청 8~256 구간에서 비교했다.",
             [("11", "동시성별 TTFT p99 곡선"), ("12", "모델별 GPU당 처리량"), ("13", "결과 요약 표"), ("14", "100만 토큰당 비용 분해")],
-            "[레이아웃 03 간지 · 섹션 번호] 두 번째 섹션 간지. 번호 워터마크·키커(// SECTION 02 / 03)·트리 목록만 바꿉니다. 시안 라인 글로우는 간지마다 같은 위치(제목 위 0.9in)에 둡니다.")
+            "[색면 리듬 장 · 간지] 두 번째 간지는 시안 풀블리드로 다크 장의 연속을 끊습니다. 레이아웃 격자·푸터는 숨기고(showMasterSp=0) 슬라이드 자체 푸터를 씁니다. 색면 위에서는 모든 요소를 #0C0D10 한 색으로, 비활성 스팬은 16% 불투명도. 색면 간지는 덱당 1장만.", cyan=True)
 
 # ════════════════════════════════════════════════════════════════════
 # 11 지연 곡선 — 네이티브 라인 차트
@@ -852,7 +976,7 @@ for t in items:
 # ════════════════════════════════════════════════════════════════════
 s = body("GPU당 처리량은 모델이 클수록 더 크게 늘었다 — 8B는 1.69배, 70B는 1.84배, MoE 141B는 2.02배",
          ("02", "BENCHMARK"),
-         "[레이아웃 스몰 멀티플] 모델마다 축이 다른 네이티브 막대 차트 4개를 나란히 둡니다(규모가 달라도 비율 비교가 됩니다). v2.4 중립 회색, v3.0 시안, 레퍼런스 모델(MF-70B)의 배율만 시안. 차트를 늘리거나 줄일 때는 4개 크기를 같게 유지하세요.",
+         "[레이아웃 스몰 멀티플] 모델마다 축이 다른 네이티브 막대 차트 4개를 나란히 둡니다(규모가 달라도 비율 비교가 됩니다). v2.4 중립 회색(#3A3D45), v3.0 밝은 회색(#8A8F9A), 레퍼런스 모델(MF-70B)의 v3.0 막대·배율만 시안 — 시안은 한 모델에만 씁니다. 차트를 늘리거나 줄일 때는 4개 크기를 같게 유지하세요.",
          "src: mfbench rag-v2, 동시 요청 64, 출력 토큰 기준 (2026.11)  //  unit: tokens/s per GPU  //  차트마다 세로축 범위가 다름")
 lab(s, ML, 1.98, 7, [("GPU당 출력 처리량", S(G6, 12, WHT)), ("   tokens/s, 동시 요청 64", S(G4, 10, MUT))], h=0.26)
 sm_x0, sm_w, sm_gap = ML, 1.92, 0.2
@@ -874,7 +998,7 @@ for k, (nm, a, b) in enumerate(THRU):
     pl.gap_width = 60
     sr = pl.series[0]
     fill_of(sr.format, NEU)
-    fill_of(sr.points[1].format, CY)
+    fill_of(sr.points[1].format, CY if ref else MUT)
     dl = sr.data_labels
     dl.show_value = True
     dl.number_format, dl.number_format_is_linked = "#,##0", False
@@ -1123,24 +1247,32 @@ for ly_, m, t, sub, stt, above in EV:
 # ════════════════════════════════════════════════════════════════════
 # 18 인용 — 베타 고객
 # ════════════════════════════════════════════════════════════════════
-s = D.slide(L_BLANK, notes="[레이아웃 04 빈 화면 · 인용] 좌측 1.5pt 시안 세로선(글로우)이 인용의 표지입니다. 인용문은 28pt, 3줄 이내로 실제 발언을 짧게. 하단 판독 줄은 그 고객의 실측 수치 — 키는 모노 소문자, 값은 흰색, 변화는 시안.")
-lab(s, ML, 0.62, 4, [("// ", mo(9, CY)), ("FROM THE BETA", mo(9, CY, spc=1.0))])
-glow(line(s, ML, 1.55, ML, 3.62, CY, 1.5), CY, 4, 0.35)
-text(s, ML + 0.45, 1.5, span(9), 2.0, P("cache_key 한 줄, slo 한 줄을 넣었을 뿐인데 p99가 절반이 됐습니다. GPU는 한 장도 늘리지 않았습니다.",
-                                        S(G5, 28, WHT, spc=-0.6), ls=1.32))
-lab(s, ML + 0.45, 3.3, span(8), [("— 오세린", S(G6, 11, TXT)), ("   파인버치 검색팀 스태프 엔지니어  ·  v3.0 베타 고객", S(G4, 10, MUT))], h=0.26)
-QX = ML + 0.45
-hair(s, QX, 4.6, CR)
-qrows = [("workload", "RAG 검색 답변 · 프롬프트 평균 3,100 토큰 · 일 1,900만 요청", None),
-         ("ttft_p99", "640ms  →  305ms", "−52%"),
-         ("gpu_count", "변동 없음 (24장)", None)]
-for i, (k, v, dlt) in enumerate(qrows):
-    y = 4.74 + i * 0.44
-    lab(s, QX, y, 2.0, k, mo(9, MUT, spc=0))
-    lab(s, QX + 2.0, y, 7.0, v, mo(9.5, WHT, spc=0) if re.match(r"[\d]", v) else S(G4, 10.5, TXT), h=0.24)
-    if dlt:
-        lab(s, CR - 1.0, y, 1.0, dlt, mo(9.5, CY, spc=0), a="r")
-    hair(s, QX, y + 0.37, CR)
+s = D.slide(L_BLANK, notes="[라이트 리듬 장 · 인용] 덱에서 유일한 밝은 장(#E4E6EB)으로, 다크 장이 이어진 뒤 호흡을 바꿉니다. 레이아웃 푸터를 숨기고(showMasterSp=0) 슬라이드 자체 푸터를 씁니다. 인용문 40pt 3줄 이내, 아래 레일 두 줄은 시그니처 스팬 레일의 고객 실측 변주(640→305ms 실척, 점선 = 줄어든 몫). 밝은 장의 글자 강조는 진한 시안 #1E7A70, 순수 시안은 검정 막대 안에서만.")
+bg(s, color=TXT)
+hide_master(s)
+own_footer(s, MUT, BG, MUT, BG)
+lab(s, ML, 0.62, 4, [("// ", mo(9, CY3)), ("FROM THE BETA", mo(9, CY3, spc=1.0))])
+text(s, ML - 0.03, 1.02, 11.9, 2.45, P("cache_key 한 줄, slo 한 줄을 넣었을 뿐인데\np99가 절반이 됐습니다.\nGPU는 한 장도 늘리지 않았습니다.",
+                                       S(G5, 40, BG, spc=-1.4), ls=1.18))
+lab(s, ML, 3.6, span(9), [("— 오세린", S(G6, 11, BG)), ("   파인버치 검색팀 스태프 엔지니어  ·  v3.0 베타 고객", S(G4, 10, NEU))], h=0.26)
+QX0 = ML + 0.72
+KQ = (CR - QX0) / 640
+lab(s, ML, 4.2, 6, "ttft_p99  ·  막대 길이 = 지연 실척", mo(7.5, NEU, spc=0.3))
+lab(s, ML, 4.54, 0.7, "v2.4", mo(8, NEU))
+lab(s, ML, 4.98, 0.7, "v3.0", mo(8, BG))
+rail(s, QX0, 4.48, 640 * KQ, 0.32, MUT, 0.45)
+lab(s, CR - 1.2, 4.54, 1.1, "640 ms", mo(9, BG), a="r")
+rail(s, QX0, 4.92, 305 * KQ, 0.32, BG)
+lab(s, QX0 + 305 * KQ - 1.3, 4.98, 1.2, "305 ms", mo(9, CY), a="r")
+box(s, QX0 + 305 * KQ, 4.92, 335 * KQ, 0.32, line=NEU, lw=0.75, dash="dash",
+    paras=P("−335 ms  ·  −52%", mo(8.5, CY3, spc=0.2), a="c"), anchor="m", check=False)
+hair(s, ML, 5.52, CR, MUT, 0.5)
+for i, (k, v) in enumerate([("workload", "RAG 검색 답변 · 프롬프트 평균 3,100 토큰 · 일 1,900만 요청"),
+                            ("gpu_count", "변동 없음 (24장)")]):
+    y = 5.64 + i * 0.4
+    lab(s, ML, y, 2.0, k, mo(9, NEU, spc=0))
+    lab(s, ML + 2.0, y, 8, v, S(G4, 10.5, BG), h=0.24)
+    hair(s, ML, y + 0.34, CR, MUT, 0.5)
 
 # ════════════════════════════════════════════════════════════════════
 # 19 부록 — 벤치마크 조건과 재현
@@ -1194,20 +1326,31 @@ code_panel(s, rx, 1.98, CR - rx, 4.0, "reproduce.sh", "shell  ·  출력 예시 
 # ════════════════════════════════════════════════════════════════════
 # 20 마무리 — GA 날짜 + 리소스
 # ════════════════════════════════════════════════════════════════════
-s = D.slide(L_COVER, notes="[마무리 · 표지 레이아웃 재사용] 제목·부제 플레이스홀더를 지우고 GA 날짜 한 문장과 리소스 목록만 남깁니다. 리소스는 키(모노 시안)–값(모노 흰색) 줄로, 실제 URL·명령어를 그대로 적습니다. 질문 채널은 마지막 줄에.")
+s = D.slide(L_COVER, notes="[마무리 · 표지 레이아웃 재사용] 시그니처 스팬 레일의 마무리 변주 — 길이가 제각각인 스팬이 모두 시안 GA 선에서 끝납니다(지금까지의 작업이 한 날짜로 수렴). 날짜는 200pt, 오른쪽은 리소스 목록(키 모노 시안 – 값 모노 흰색, 실제 URL·명령어). 제목·부제 플레이스홀더는 지웠습니다. GA 선의 x좌표(XG)를 옮기면 스팬 필드가 따라 맞춰집니다.")
 for ph in list(s.placeholders):
     ph._element.getparent().remove(ph._element)
-lab(s, ML, 1.86, 6, [("// ", mo(9, CY)), ("Q&A", mo(9, CY, spc=1.0))])
-text(s, ML, 2.25, span(8), 1.75, P("Serve 3.0 GA,\n2027년 1월 12일", S(G6, 46, WHT, spc=-1.2), ls=1.05), check=False)
-glow(line(s, ML, 4.25, ML + 0.9, 4.25, CY, 2.0), CY, 5, 0.35)
+XG = 8.45
+rg = _Rng(29)
+yy = 1.0
+while yy < 5.95:
+    L_ = 0.35 + (rg() ** 1.35) * (XG - ML - 0.35)
+    rail(s, XG - L_, yy, L_, 0.05, NEU, 0.22 + 0.5 * rg())
+    yy += 0.125
+gl = line(s, XG, 0.92, XG, 6.02, CY, 1.5)
+glow(gl, CY, 6, 0.4)
+lab(s, XG + 0.12, 0.92, 2.5, [("GA", mo(9, CY, spc=0.8)), ("   2027.01.12", mo(9, MUT, spc=0.4))])
+lab(s, ML, 3.3, 6, [("// ", mo(9, CY)), ("Q&A  ·  GENERAL AVAILABILITY", mo(9, CY, spc=1.0))])
+text(s, ML - 0.12, 3.53, 7.9, 3.0, P("01.12", S(G6, 200, WHT, spc=-6), ls=0.9), wrap=False, check=False)
 RES = [("docs", "docs.mirafold.example/serve/v3"), ("sdk", "pip install mirafold==3.0.0rc2"),
        ("bench", "git.mirafold.example/mfbench"), ("ask", "#serve-v3  ·  세션 후 Hall B 부스")]
-rx = cx(7) + 0.3
+rx = XG + 0.4
+text(s, rx, 1.32, CR - rx, 1.0, P("Serve 3.0 GA,\n2027년 1월 12일", S(G6, 26, WHT, spc=-0.6), ls=1.1))
+lab(s, rx, 2.62, 3, "// RESOURCES", mo(8, CY, spc=0.8))
 for i, (k, v) in enumerate(RES):
-    y = 2.4 + i * 0.5
-    lab(s, rx, y, 1.0, k, mo(9.5, CY, spc=0.2))
-    lab(s, rx + 1.0, y, CR - rx - 1.0, v, mo(10, WHT, spc=0) if i < 3 else S(G4, 11, WHT), h=0.24)
-    hair(s, rx, y + 0.38, CR)
+    y = 2.95 + i * 0.5
+    lab(s, rx, y, 0.75, k, mo(9.5, CY, spc=0.2))
+    lab(s, rx + 0.75, y, CR - rx - 0.75, v, mo(9.5, WHT, spc=0) if i < 3 else S(G4, 10.5, WHT), h=0.24)
+    hair(s, rx, y + 0.36, CR)
 meta = [("// SPEAKER", "한지운 · 추론 플랫폼 팀 리드"), ("// CONTACT", "jiwoon.han@mirafold.example"),
         ("// SLIDES", "summit.mirafold.example/t-07"), ("// BUILD", "serve 3.0.0-rc2")]
 for i, (k, v) in enumerate(meta):

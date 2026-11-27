@@ -2,7 +2,7 @@ slug: ppt-luxury-editorial-serif
 display_name: 럭셔리 에디토리얼 세리프
 track: ppt
 family: luxury-serif
-summary: 하이엔드 하우스의 컬렉션 브랜드 북 겸 파트너 프레젠테이션 — 오프화이트 지면, 가는 디돈(Bodoni Moda)과 한글 명조, 0.5pt 헤어라인, 골드 한 점, 로마 숫자 챕터·플레이트 번호·프랑스어 캡션·라인시트·콜로폰의 브랜드 북 문법. 니들 막대·링 도넛·헤어라인 꺾은선·로그 산점도까지 네이티브 .pptx 템플릿 20장 포함.
+summary: 하이엔드 하우스의 컬렉션 브랜드 북 겸 파트너 프레젠테이션 — 가는 디돈(Bodoni Moda)과 한글 명조를 포스터 스케일(표지 168pt·챕터 로마 숫자 380pt·쇼피스 숫자 360pt)로 쓰고, 높은 창에서 비스듬히 떨어지는 빛줄기를 시그니처로 표지·간지(빛의 개수 = 장 번호)·차트 결론 지점·뒤표지에 변주한다. 차콜 7장과 오프화이트 13장이 교차하고, 0.5pt 헤어라인·골드 한 점·프랑스어 캡션·라인시트·콜로폰의 브랜드 북 문법을 지킨다. 니들 막대 히어로 차트·링 도넛·헤어라인 꺾은선·로그 산점도까지 네이티브 .pptx 템플릿 20장 포함.
 axes: { color: mono, type: serif-editorial, layout: centered, space: airy, motion: subtle }
 sources:
   - { title: "Editorial Design Principles — Better Design", url: "https://www.betterdesign.space/2025/06/editorial-design-principles-for.html", type: article }
@@ -21,6 +21,7 @@ font_substitutions:
   - { original: Playfair Display, replaced_by: Bodoni Moda, reason: "원본이 병기한 대안. 라이닝 숫자라 표·수치 정렬에 유리" }
   - { original: Inter, replaced_by: Pretendard, reason: "v5 대체 규칙 (캡션·라벨)" }
 v5_changes:
+  - "WOW 보강: 표지·챕터 간지·뒤표지를 차콜 포스터로(거대 디돈 + 빛줄기, 화면 60% 이상), 시그니처 빛줄기 변주, 쇼피스(선언 창빛·62시간·히어로 매출·차콜 산점도), 차콜 2장 → 7장으로 리듬 확보. 산점도 세로축 50–100%로 아래 절반 공백 해소"
   - "차트 허용 범위 확장: 원본은 라인·거대 수치만 허용 → 니들 누적 막대(간격 400%)·링 도넛(구멍 88%, 4조각 이하)·로그 산점도 추가. 모두 헤어라인 문법으로 제한"
   - "지면: 단일 오프화이트 → 차콜 인버스 2장(선언·뒤표지) + 이미지 슬롯 톤·소재 스와치(팔레트 명도 단계만)"
   - "정렬: 중앙 기본 → 표지·선언·뒤표지·대칭 비교만 중앙, 데이터 장은 12열 좌측 정렬"

@@ -35,7 +35,20 @@ def label_of(stem):
     return re.sub(r"^\d+-", "", stem).replace("-", " ")
 
 
-def promote(slug, src_root, dry):
+def fidelity_record(slug, verdicts_path):
+    """verdicts.json 에서 slug 의 verdict==pass 근거를 찾아 qa 블록 문자열 반환. pass 가 아니면 SystemExit."""
+    if not verdicts_path or not os.path.exists(verdicts_path):
+        raise SystemExit(f"[{slug}] exact_document 발행에는 --verdicts 필요")
+    d = json.load(open(verdicts_path, encoding="utf-8"))
+    p = next((v for v in d["packs"].values() if v.get("slug") == slug), None)
+    if p is None or p.get("verdict") != "pass":
+        raise SystemExit(f"[{slug}] fidelity verdict != pass — 발행 불가")
+    ref = os.path.relpath(verdicts_path, ROOT)
+    return ("qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass, fidelity: pass, "
+            f"fidelity_score: {p['total_adopted']}, verdicts_ref: \"{ref}\"}}\n")
+
+
+def promote(slug, src_root, dry, verdicts=None):
     src = os.path.join(src_root, slug)
     dst = os.path.join(PACKS, slug)
     if not os.path.isdir(src):
@@ -43,8 +56,9 @@ def promote(slug, src_root, dry):
     meta_text = open(os.path.join(src, "meta.yaml"), encoding="utf-8").read()
     meta = yaml.safe_load(meta_text)
     if meta.get("reference_mode") == "exact_document":
-        print(f"[{slug}] SKIP — reference_mode: exact_document (needs_review 유지, 발행 제외)")
-        return None
+        qa_block = fidelity_record(slug, verdicts)
+    else:
+        qa_block = QA_BLOCK
     for f in ("template.pptx", "prompt.md", "tokens.json", "meta.yaml", "build.py"):
         if not os.path.exists(os.path.join(src, f)):
             raise SystemExit(f"[{slug}] 필수 파일 없음: {f}")
@@ -76,7 +90,7 @@ def promote(slug, src_root, dry):
     m = re.sub(r"(?m)^qa:.*\n", "", m)
     if not m.endswith("\n"):
         m += "\n"
-    open(os.path.join(dst, "meta.yaml"), "w", encoding="utf-8").write(m + QA_BLOCK)
+    open(os.path.join(dst, "meta.yaml"), "w", encoding="utf-8").write(m + qa_block)
     # pages
     pd = os.path.join(dst, "pages")
     shutil.rmtree(pd, ignore_errors=True)
@@ -108,11 +122,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("slugs", nargs="+")
     ap.add_argument("--src", default=os.path.join(ROOT, "_workspace", "renewal_v5"))
+    ap.add_argument("--verdicts", default=None, help="fidelity verdicts.json (exact_document 팩 발행 근거)")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
     done = []
     for s in a.slugs:
-        cat = promote(s, a.src, a.dry_run)
+        cat = promote(s, a.src, a.dry_run, a.verdicts)
         if cat is not None:
             cat["updated"] = datetime.date.today().isoformat()
             with open(CATALOG, "w", encoding="utf-8") as fh:

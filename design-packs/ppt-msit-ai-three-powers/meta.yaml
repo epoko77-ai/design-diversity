@@ -3,77 +3,62 @@ display_name: 과기정통부 정통 정부 라이트
 track: ppt
 family: korea-gov-navy-ribbon
 category: premium
-spec_version: v3.1-2026-08-16
-version: v3
-based_on: v2 (+ 9p PNG 1:1 mirror 재정독, +p-10 closing 자연 확장)
-summary: "한국 정부 부처 업무보고의 정통 라이트 톤. 옅은 하늘색 배경에 진한 네이비 글씨, 페이지 하단에 네이비 띠로 핵심 키워드 노출, 중앙 부처를 둘러싼 위성 노드의 거버넌스 다이어그램이 클라이맥스 — 정부·공공 정책 보고, 부처 업무계획, 행정 발표에 어울립니다."
+reference_mode: exact_document
+source_pdf: _workspace/premium10v2/pdf/msit.pdf
+source_sha256: 5dfd70e1c370c0c2fa3a4ef364d17c38b6f074f61bceed83a987efa31ad67a3f
+source_pages: 9
+spec_version: v5
+version: v5
+based_on: v3 mirror (원본 9p PNG 정독 + p-10 확장) → v5 네이티브 템플릿 19장
+summary: "과학기술 부처 AI 국가전략 업무계획 발표자료를 그대로 옮긴 미러 템플릿. 옅은 하늘색 배경, 네이비 2줄 '~하겠습니다' 제목, 하단 네이비 '상반기 핵심과제' 리본, 블루→퍼플로 이어진 3대 전략 원, 방사형 거버넌스 다이어그램까지 원본 문법을 가상 기관 '디지털과학부'로 바꿔 담았다. 네이티브 .pptx 템플릿 19장 포함."
 axes:
   color: light-navy-pale-blue
   type: pretendard-balanced
   layout: asymmetric-2col-with-ribbon
   space: balanced
   motion: none
-diagram_kit: "색띠 3컬럼 체크리스트(상단 캡슐 '국가 최대 위기를 극복' + #1A4BC6 헤더 + ✓ 4행 + 하단 흰띠 요약, 02-agenda) /
-  병렬 3-전략 알약 카드(블루→퍼플 #2366D9→#4369EE→#4857D6 단색 채움, 03-section) /
-  비대칭 상2+하 박스 안 3컬럼(좌 'AI' 그라디언트 박스 + 우 카드 3적층 + 하 풀폭 카드 안 3 서브컬럼, 04-key-message) /
-  4+4 적층 그리드 + 우측 보조 + 좌→우 단색 화살표(05-chart, 실제 차트 없음 — 차트는 08) /
-  좌 2×2 아이콘 + 우 3컬럼 원형 아이콘 + 하 가로 2카드(06-diagram K-문샷·바이오·양자·핵융합 + 출연연 개편) /
-  좌 2×2 + 우 2카드 + 우 끝 누리호 로켓 사실적 일러스트(07-cards) /
-  2×3 행 헤더 매트릭스(세로 알약 행 헤더 #0F41BD + 3카드 ×2행, '자력 R&D' 카드에 미니 2-막대 막대차트 임베드, 08-comparison) /
-  방사형 허브-스포크 거버넌스 다이어그램(중앙 부처 + 8~12 위성 노드 + 0.75pt #C5D3E2 직선 + 상단 '부처 AX·혁신 지원' 칩 + 하단 'R&D 예산 전략적 배분·조정' 칩 + 배경 ~20% 글로우, 09-narrative — 클라이맥스) /
-  가로 1Q→4Q 분기 타임라인(4 노드 + 1.5pt #002060 화살표, 10-closing 좌) /
-  미니 알약 strip(p-3 1/3 미니, 단색 #2366D9/#4369EE/#4857D6, 10-closing 우) /
-  차트=단순 평면 2-막대 1개(축선·격자선 없음, 화살표 증가, 단색 네이비/하이라이트 블루).
-  모두 SVG 정밀 렌더, div 블록·3D·그림자·글로우·이모지 아이콘 금지. 사이언/청록 사용 금지(그라디언트는 03·10 우측 미니 + 표지 + 04 'AI' 박스 한정).
-  v3 신규: #C5D3E2 연결선 색 / 05 좌→우 화살표 / 04 우측 카드 적층 정정 / 10-closing 분기 타임라인."
+template: template.pptx
+template_slides: 19
+fonts:
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+substitutions:
+  institution: "과학기술정보통신부 → 가상 기관 '디지털과학부'(정부 상징·엠블럼·로고 미사용, 일반 원형 표식으로 대체)"
+  ministries: "방사형 협업 부처 8곳 → 가상 명칭(재정기획처·중소혁신처·국가안보처·기후에너지처·국토인프라처·산업통상처·우주항공원·교육인재처)"
+  programs: "원본 사업명 전부 미사용 — 가상 사업(공공 AI 모델 3종, 4개 권역 AI 거점, 난제 도전 과제, 소형 발사체 한빛호, 공동 연구단 등)으로 새로 구성"
+  slogans: "공식 슬로건과 그 문형('X로 여는 Y') 미사용 — 표지 '연구의 발견이 / 매일의 기술이 되도록', 3대 전략 '발견이 일상이 되는 해'"
+  sentences: "원본 정책 문장 전부 새 가상 문장으로 재작성('~하겠습니다' 2줄 형식·길이만 유지, fidelity F7 수리 2026-11-28)"
+  photos: "p-7 발사체 사진 → 하늘색 그라디언트 이미지 슬롯 + 캡션 칩 / p-9 인물 실루엣 사진 → 옅은 원형 글로우"
+  fonts: "원본 정부 고딕 계열 제목체 → Pretendard Black·ExtraBold, 본문 → Pretendard"
+  numbers: "모든 수치는 가상 데이터(원본 수치 미사용)"
+chart_policy: "원본 차트 문법(평면 막대, 축·격자 없음, 옅은 블루 + 강조 1개, 증가 화살표)만 사용. 원본 팩이 금지한 적층·도넛·라인은 쓰지 않아 차트 유형은 세로·가로 막대 2종(인스턴스 6개)."
+page_mirror_plan_summary: "v3 미러 슬롯 10개 = s01 cover(p-1) · s03 review-3col(p-2) · s05 three-strategies(p-3) · s07 asym-ai-focus(p-4) · s08 stacked-boxes-flow(p-5) · s11 grid-2x2-3col(p-6) · s12 split-image-slot(p-7) · s13 row-header-matrix(p-8) · s15 radial-governance(p-9) · s18 closing-roadmap(v3 p-10). 같은 문법 확장 9장 = 목차·약속 문장·전략 간지 3·AI 예산 히어로 막대·협업 과제표·재원 투자 막대·뒤표지."
 pages:
-- id: cover
-  label: 표지 — 옅은 블루 그라디언트 + 인디고 타이틀 + 우측 구체 글로우
-  kind: cover
-  mirrors: p-1
-- id: agenda
-  label: 회고 3컬럼 — 캡슐 + 색띠 헤더 + ✓ 4행 + 흰띠 요약
-  kind: agenda
-  mirrors: p-2
-- id: section
-  label: 3대 전략 알약 카드 — 블루→퍼플 병렬 3장 (순위 아님)
-  kind: section
-  mirrors: p-3
-- id: key-message
-  label: AI 3강 비대칭 다분할 — 좌 'AI'박스 + 우 카드 3적층 + 하 박스 안 3컬럼
-  kind: key-message
-  mirrors: p-4
-- id: chart
-  label: AI 대전환 4+4 적층 + 우 보조 + 좌→우 화살표 (실제 차트 없음)
-  kind: chart
-  mirrors: p-5
-- id: diagram
-  label: K-문샷 좌 2×2 + 우 3컬럼 + 하 2카드 (출연연 개편)
-  kind: diagram
-  mirrors: p-6
-- id: cards
-  label: 누리호 좌 2×2 + 우 2카드 + 우 끝 로켓 일러스트
-  kind: cards
-  mirrors: p-7
-- id: comparison
-  label: R&D 2×3 행헤더 매트릭스 + 자력 R&D 카드 내 2-막대 미니차트
-  kind: comparison
-  mirrors: p-8
-- id: narrative
-  label: 방사형 거버넌스 다이어그램 — 중앙 부처 + 8~12 위성 + 상하 보조 박스 (시그니처 클라이맥스)
-  kind: narrative
-  mirrors: p-9
-- id: closing
-  label: 결의 슬로건 + 1Q→4Q 가로 타임라인 + 우 미니 3 알약 strip (v3 확장)
-  kind: closing
-  mirrors: (v3 확장)
+- { id: cover, kind: cover, mirrors: p-1 }
+- { id: contents, kind: agenda, mirrors: extension }
+- { id: review-3col, kind: agenda, mirrors: p-2 }
+- { id: statement, kind: key-message, mirrors: extension }
+- { id: three-strategies, kind: section, mirrors: p-3 }
+- { id: divider-strategy-01, kind: section, mirrors: extension }
+- { id: asym-ai-focus, kind: key-message, mirrors: p-4 }
+- { id: stacked-boxes-flow, kind: diagram, mirrors: p-5 }
+- { id: hero-bar-chart, kind: chart, mirrors: extension }
+- { id: divider-strategy-02, kind: section, mirrors: extension }
+- { id: grid-2x2-3col, kind: diagram, mirrors: p-6 }
+- { id: split-image-slot, kind: cards, mirrors: p-7 }
+- { id: row-header-matrix, kind: comparison, mirrors: p-8 }
+- { id: divider-strategy-03, kind: section, mirrors: extension }
+- { id: radial-governance, kind: narrative, mirrors: p-9 }
+- { id: task-table, kind: table, mirrors: extension }
+- { id: investment-bars, kind: chart, mirrors: extension }
+- { id: closing-roadmap, kind: closing, mirrors: "v3 p-10" }
+- { id: back-cover, kind: closing, mirrors: extension }
 signature_motifs:
-- 하단 네이비 #002060 리본 + '상반기 핵심과제' 흰 라벨 + 콤마 키워드 3~4개 (04~10 = 7페이지)
-- 상단 좌측 'NN ─ 섹션명' 네이비 인디케이터 (04~10 = 7페이지)
-- 비대칭 2-컬럼 (좌 와이드 60~70% + 우 좁은 30~40%) — 05, 06, 07, 09, 10
-- 체크리스트 ✓ + 굵은 핵심어 + 본문 — 02
-- 그라디언트 블루→퍼플 알약 카드 (3대 전략 병렬 번호) — 03, 10 우측 미니
-- 방사형 거버넌스 허브-스포크 다이어그램 (중앙 부처 + 8~12 위성 + 0.75pt #C5D3E2 직선 + 상하 보조 박스) — 09 only, 클라이맥스
+- 하단 네이비 #002060 리본 + '상반기 핵심과제' 흰 라벨 + 핵심과제 3개
+- 좌상단 'NN ─ 섹션명' 인디케이터(#4F99F1)
+- 로열 #0F41BD 사각 탭 + 오른쪽 0.75pt 브래킷 선
+- 블루→퍼플(#2366D9·#4369EE·#4857D6)로 목이 이어진 3대 전략 원
+- 방사형 허브-스포크 거버넌스(중앙 하단 반원 + 허브 2 + 위성 10 + 0.75pt #C5D3E2 직선)
+- 비대칭 2-컬럼(좌 60~70% + 우 30~40%)
 sources:
 - title: 과학기술정보통신부 2026년도 업무계획 (별첨2 발표자료)
   url: https://www.korea.kr/common/download.do?fileId=198298096
@@ -84,7 +69,7 @@ sources:
 - title: KRDS — 디지털플랫폼정부 디자인시스템 (한글 폰트·접근성 기준)
   url: https://www.krds.go.kr/
   type: official
-license: 원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 부처 로고·심볼·엠블럼은 사용하지
-  않으며 색·타이포·레이아웃 원리만 증류한다. 방사형 다이어그램 중앙과 위성의 부처 엠블럼은 일반 원형 플레이스홀더로 대체한다.
+license: 원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰·가상 콘텐츠 템플릿이며 원자산 사본이 아님. 부처 로고·심볼·엠블럼·사진·공식 슬로건은 사용하지 않는다.
 source_depth: full
 status: pass
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass, fidelity: pass, fidelity_score: 26, verdicts_ref: "_workspace/renewal_v5/_fidelity/verdicts.json"}

@@ -170,16 +170,44 @@ def chrome(s, chip, label):
     text(s, ML + 0.62, 0.135, 7, 0.2, P(label, S("med", 9, SUB, spc=0.2)), wrap=False, check=False)
 
 
-def source(s, src, y=6.6):
+def source(s, src, y=6.6, w=None, dark=False):
     paras = []
+    a_, b_ = (S("reg", 8, N_DIM), S("semi", 8, N_DIM)) if dark else (T_SRC, T_SRCB)
     for ln in src.split("\n"):
         for key in ("주:", "자료:", "※"):
             if ln.startswith(key):
-                paras.append(P([(key, T_SRCB), (ln[len(key):], T_SRC)], ls=1.2))
+                paras.append(P([(key, b_), (ln[len(key):], a_)], ls=1.2))
                 break
         else:
-            paras.append(P(ln, T_SRC, ls=1.2))
-    text(s, ML, y, span(9), 0.36, paras)
+            paras.append(P(ln, a_, ls=1.2))
+    text(s, ML, y, w or span(9), 0.36, paras)
+
+
+# ── 시그니처: 추진 체계 격자(4대 전략 × 12대 과제) ─────────────────────
+def grid_xy(x0, y0, c, g, rows=4, cols=3):
+    """격자 칸 좌상단 좌표 (i=행, j=열)."""
+    return [(i, j, x0 + j * (c + g), y0 + i * (c + g)) for i in range(rows) for j in range(cols)]
+
+
+def line_field(s, x0, y0, c, g, rows, cols, hx=(0, None), vy=(0, None), alpha=0.85):
+    """격자 칸 경계를 화면 끝까지 연장한 헤어라인 — 추진 체계의 '작도선'."""
+    hx1 = W if hx[1] is None else hx[1]
+    vy1 = H if vy[1] is None else vy[1]
+    for j in range(cols):
+        for d in (0, c):
+            ln_ = line(s, x0 + j * (c + g) + d, vy[0], x0 + j * (c + g) + d, vy1, N_LINE, 0.5)
+            line_alpha(ln_, alpha)
+    for i in range(rows):
+        for d in (0, c):
+            ln_ = line(s, hx[0], y0 + i * (c + g) + d, hx1, y0 + i * (c + g) + d, N_LINE, 0.5)
+            line_alpha(ln_, alpha)
+
+
+def ghost(s, x, y, w, h, a=0.3):
+    """네이비 위 반투명 칸(헤어라인 색 30%) — 그라디언트 대신 쓰는 투명 겹침."""
+    b = box(s, x, y, w, h, fill=N_LINE)
+    set_fill(b, N_LINE, alpha=a)
+    return b
 
 
 def _title(s, title):
@@ -239,9 +267,9 @@ N0 = lambda v: f"{v:,.0f}"
 # ════════════════════════════════════════════════════════════════════
 lo_cover = D.layouts[L_COVER]
 style_placeholder(_ph(lo_cover, PP_PLACEHOLDER.CENTER_TITLE, PP_PLACEHOLDER.TITLE)[0],
-                  ML, 1.6, 8.0, 1.5, 36, "bold", WHT, spc=-1.0, ls=1.18, prompt="보고서 제목 (2줄 이내)")
+                  ML, 1.5, 6.3, 1.5, 40, "bold", WHT, spc=-1.2, ls=1.15, prompt="보고서 제목 (2줄 이내)")
 style_placeholder(_ph(lo_cover, PP_PLACEHOLDER.SUBTITLE, PP_PLACEHOLDER.BODY)[0],
-                  ML, 3.56, 8.0, 0.66, 13.5, "reg", N_TXT, ls=1.4, prompt="기간 · 전략 체계 · 총사업비 한 줄")
+                  ML, 3.42, 6.3, 0.66, 13.5, "reg", N_TXT, ls=1.4, prompt="기간 · 전략 체계 · 총사업비 한 줄")
 lo_body = D.layouts[L_BODY]
 style_placeholder(_ph(lo_body, PP_PLACEHOLDER.TITLE)[0], ML + 0.62, 0.35, 9.05, 0.46, 22, "bold", WHT,
                   spc=-0.4, ls=1.0, prompt="짧은 결론형 헤드라인 (한 줄)")
@@ -251,10 +279,10 @@ lo_dense = D.layouts[L_DENSE]
 style_placeholder(_ph(lo_dense, PP_PLACEHOLDER.TITLE)[0], ML + 0.62, 0.35, 9.05, 0.46, 22, "bold", WHT,
                   spc=-0.4, ls=1.0, prompt="짧은 결론형 헤드라인 (한 줄)")
 lo_div = D.layouts[L_DIV]
-style_placeholder(_ph(lo_div, PP_PLACEHOLDER.TITLE)[0], 5.5, 1.95, 7.1, 0.72, 34, "bold", NAVY,
-                  spc=-1.0, ls=1.0, prompt="장 제목")
-style_placeholder(_ph(lo_div, PP_PLACEHOLDER.BODY)[0], 5.5, 2.85, 6.6, 0.95, 13.5, "reg", MUT,
-                  ls=1.45, prompt="이 장의 결론 1~2문장")
+style_placeholder(_ph(lo_div, PP_PLACEHOLDER.TITLE)[0], 2.6, 4.2, 5.1, 0.8, 40, "bold", WHT,
+                  spc=-1.2, ls=1.0, prompt="장 제목")
+style_placeholder(_ph(lo_div, PP_PLACEHOLDER.BODY)[0], 2.6, 5.42, 4.8, 1.0, 13, "reg", N_TXT,
+                  ls=1.5, prompt="이 장의 결론 1~2문장")
 bg(D.layouts[L_FULL], NAVY)
 
 sc = D.scratch()
@@ -272,12 +300,12 @@ for lname in (L_BODY, L_DENSE):
 # 헤드 메시지 아래 룰(레이아웃 02만): 회색 헤어라인 + 네이비 짧은 굵은 선
 D.move_to_layout(line(sc, ML, 1.86, CR, 1.86, RUL, 0.75), L_BODY)
 D.move_to_layout(box(sc, ML, 1.845, 0.62, 0.03, fill=NAVY), L_BODY)
-# 표지: 상단 네이비 블록
-D.move_to_layout(box(sc, 0, 0, W, 4.72, fill=NAVY, name="표지 블록"), L_COVER)
-D.move_to_layout(box(sc, ML, 3.27, 0.9, 0.06, fill=BLUE, name="표지 키라인"), L_COVER)
-# 간지: 좌측 네이비 패널
-D.move_to_layout(box(sc, 0, 0, 4.6, H, fill=NAVY, name="간지 패널"), L_DIV)
-D.move_to_layout(box(sc, 5.5, 1.66, 0.6, 0.05, fill=BLUE), L_DIV)
+# 표지: 전면 네이비 색면
+D.move_to_layout(box(sc, 0, 0, W, H, fill=NAVY, name="표지 색면"), L_COVER)
+D.move_to_layout(box(sc, ML, 3.18, 0.9, 0.06, fill=BLUE, name="표지 키라인"), L_COVER)
+# 간지: 좌측 60% 네이비 패널
+D.move_to_layout(box(sc, 0, 0, 8.0, H, fill=NAVY, name="간지 패널"), L_DIV)
+D.move_to_layout(box(sc, 2.6, 5.2, 0.6, 0.05, fill=BLUE), L_DIV)
 
 # ════════════════════════════════════════════════════════════════════
 # 숫자 SSOT (모든 장이 이 값을 공유)
@@ -315,34 +343,39 @@ FIRMS = [round(POP * r / 100, -2) for r in (9.8, 16.0, 23.0, 30.0)]   # 6,100 / 
 # ════════════════════════════════════════════════════════════════════
 # 01 표지
 # ════════════════════════════════════════════════════════════════════
-s = D.slide(L_COVER, notes="[레이아웃 01 표지] 제목·부제는 플레이스홀더입니다. 우측 12칸 격자는 '4대 전략 × 12대 과제' 체계를 추상화한 도형이고, 블루 칸 1개는 과제 정의서로 상세히 다룬 대표 과제입니다. 전략·과제 수가 바뀌면 칸 수와 코드만 고치세요. 하단 4칸은 보고 기관·일자·안건 번호·공개 구분입니다.")
-fill_tf(s.shapes.title.text_frame, P("중소 제조 AI 전환(AX)\n가속화 3개년 추진계획", S("bold", 36, WHT, spc=-1.0), ls=1.18))
+s = D.slide(L_COVER, notes="[레이아웃 01 표지 — 시그니처 '추진 체계 격자'] 전면 네이비 색면 위 우측 4×3 격자가 '4대 전략 × 12대 과제'입니다(행 = 전략, 칸 = 과제 코드·과제명). 블루 칸 1개는 과제 정의서로 상세히 다룬 대표 과제입니다. 칸 경계를 화면 끝까지 연장한 헤어라인(작도선)은 격자와 함께 움직이세요. 전략·과제 수가 바뀌면 TASKS 표와 칸 수만 고칩니다. 좌하단 2×2는 보고 기관·일자·안건 번호·공개 구분입니다.")
+fill_tf(s.shapes.title.text_frame, P("중소 제조 AI 전환(AX)\n가속화 3개년 추진계획", S("bold", 40, WHT, spc=-1.2), ls=1.15))
 fill_tf(s.placeholders[1].text_frame, P("2027~2029  |  4대 전략 · 12대 과제 · 총사업비 9,800억 원", S("reg", 13.5, N_TXT), ls=1.4))
 text(s, ML, 0.62, 7, 0.24, P([("제3차 제조AX전략회의", S("semi", 10, N_TXT)), ("   ·   안건 제1호", S("reg", 10, N_DIM))]),
      wrap=False, check=False)
-box(s, CR - 1.02, 0.58, 1.02, 0.3, line=N_DIM, lw=0.75, paras=P("의결 안건", S("med", 9, WHT), a="c"), inset=0, inset_tb=0)
-# 4대 전략 × 12대 과제 격자 모티프
-gq, gg = 0.42, 0.1
-gx0 = CR - (3 * gq + 2 * gg)
-gy0 = 1.66
+GC, GG = 1.22, 0.12
+GW, GH = 3 * GC + 2 * GG, 4 * GC + 3 * GG
+gx0, gy0 = CR - GW, 1.12
+line_field(s, gx0, gy0, GC, GG, 4, 3, hx=(gx0 - 1.78, W))
+box(s, CR - 1.02, 0.5, 1.02, 0.3, fill=NAVY, line=N_DIM, lw=0.75, paras=P("의결 안건", S("med", 9, WHT), a="c"), inset=0, inset_tb=0)
+for i, j, x, y in grid_xy(gx0, gy0, GC, GG):
+    code, tname = TASKS[i * 3 + j][0], TASKS[i * 3 + j][1]
+    on = code == "2-1"
+    if on:
+        box(s, x, y, GC, GC, fill=BLUE)
+    else:
+        ghost(s, x, y, GC, GC, 0.26)
+    text(s, x + 0.11, y + 0.06, GC - 0.2, 0.46, P(code, S("light" if on else "thin", 26, WHT if on else N_TXT, spc=-0.6)), wrap=False, check=False)
+    text(s, x + 0.12, y + GC - 0.44, GC - 0.2, 0.36, P(tname, S("reg", 8, TINT if on else N_DIM), ls=1.15), anchor="b", check=False)
 for i, (sn, sname) in enumerate(STRATS):
-    yy = gy0 + i * (gq + gg)
-    text(s, gx0 - 1.62, yy + 0.1, 1.5, 0.22, P([(f"전략 {sn}  ", S("semi", 8.5, N_TXT)), (sname, S("reg", 8.5, N_DIM))], a="r"),
-         wrap=False, check=False)
-    for j in range(3):
-        on = (i, j) == (1, 0)
-        box(s, gx0 + j * (gq + gg), yy, gq, gq, fill=BLUE if on else None, line=BLUE if on else N_DIM, lw=0.75,
-            paras=P(f"{sn}-{j+1}", S("med", 8, WHT if on else N_TXT), a="c"), inset=0, inset_tb=0, check=False)
-text(s, gx0, gy0 + 4 * (gq + gg) + 0.02, 3 * gq + 2 * gg, 0.2, P("12대 과제", S("reg", 8, N_DIM), a="c"), wrap=False, check=False)
+    y = gy0 + i * (GC + GG)
+    text(s, gx0 - 1.78, y + GC / 2 - 0.22, 1.6, 0.44, [P(f"전략 {sn}", S("semi", 9, N_TXT), a="r", ls=1.2),
+                                                       P(sname, S("reg", 9, N_DIM), a="r", ls=1.2)], check=False)
+text(s, gx0 - 1.78, gy0 + GH + 0.12, 1.6, 0.2, P("4대 전략 × 12대 과제", S("med", 8.5, N_DIM, spc=0.4), a="r"), wrap=False, check=False)
 meta = [("보고 기관", "디지털산업진흥청 제조AX정책국"), ("보고 일자", "2026. 12. 9.(수)"),
         ("안건 번호", "제2026-3-1호"), ("공개 구분", "공개 — 회의 후 배포")]
-line(s, ML, 5.2, CR, 5.2, NAVY, 0.75)
-for i, (k, v) in enumerate(meta):
-    text(s, cx(i * 3), 5.36, span(3), 0.2, P(k, T_LBL), wrap=False, check=False)
-    text(s, cx(i * 3), 5.6, span(3), 0.3, P(v, S("semi", 12, INK)), check=False)
-line(s, ML, 6.18, CR, 6.18, RUL, 0.5)
-wordmark(s, None, 6.72, 13, dark=False, u=0.1, xl=ML)
-text(s, CR - 4, 6.63, 4, 0.2, P("DIGITAL INDUSTRY PROMOTION AGENCY", S("med", 8, MUT, spc=1.2), a="r"), wrap=False, check=False)
+line(s, ML, 4.42, 6.6, 4.42, N_LINE, 0.75)
+for k, (lab, v) in enumerate(meta):
+    xx, yy = ML + (k % 2) * 3.05, 4.6 + (k // 2) * 0.72
+    text(s, xx, yy, 2.9, 0.2, P(lab, S("med", 9, N_DIM)), wrap=False, check=False)
+    text(s, xx, yy + 0.23, 2.95, 0.3, P(v, S("semi", 12, WHT)), check=False)
+wordmark(s, None, 6.72, 13, dark=True, u=0.1, xl=ML)
+text(s, ML + 2.45, 6.64, 4, 0.2, P("DIGITAL INDUSTRY PROMOTION AGENCY", S("med", 8, N_DIM, spc=1.2)), wrap=False, check=False)
 
 # ════════════════════════════════════════════════════════════════════
 # 02 순서
@@ -419,27 +452,35 @@ for i, (v, k, sub) in enumerate(figs):
 # ════════════════════════════════════════════════════════════════════
 # 04 간지 Ⅰ
 # ════════════════════════════════════════════════════════════════════
-s = D.slide(L_DIV, notes="[레이아웃 03 간지] 좌측 네이비 패널의 로마숫자(Pretendard Thin)와 하단 장 목록은 슬라이드 도형, 장 제목·결론은 플레이스홀더입니다. 다른 장 간지를 만들 때는 숫자·현재 장 표시(블루 사각+흰 글씨)·우측 포함 쪽 목록만 바꾸세요.")
-fill_tf(s.shapes.title.text_frame, P("추진 배경 및 현황", S("bold", 34, NAVY, spc=-1.0)))
+s = D.slide(L_DIV, notes="[레이아웃 03 간지] 좌측 60% 네이비 패널: 세리프 로마숫자 320pt, 장 타일 2×3(현재 장만 블루 채움 — 추진 체계 격자의 변주), 타일 위로 화면 끝까지 오르는 작도선, CHAPTER 표기, 장 제목·결론(플레이스홀더). 우측 흰 면: 이 장의 구성(쪽 번호 + 제목). 다른 장 간지는 로마숫자·블루 타일 위치·CHAPTER n / 6·구성 목록만 바꾸세요.")
+fill_tf(s.shapes.title.text_frame, P("추진 배경 및 현황", S("bold", 40, WHT, spc=-1.2)))
 fill_tf(s.placeholders[1].text_frame, P("중소 제조기업의 AI 도입률은 대기업의 3분의 1이고, 격차는 5년 새 두 배 가까이 벌어졌다. 비용과 인력이 가장 큰 장벽이다.",
-                                        S("reg", 13.5, MUT), ls=1.45))
-text(s, ML - 0.06, 0.55, 3.8, 3.4, P("I", S(ROMAN, 200, WHT)), wrap=False, check=False)
-text(s, ML, 4.55, 3.4, 0.2, P("CHAPTER 1 / 6", S("med", 8.5, N_DIM, spc=1.0)), wrap=False, check=False)
-line(s, ML, 4.85, 3.9, 4.85, N_LINE, 0.75)
-for i, (rn, rt) in enumerate(CHAPTERS):
-    y = 4.98 + i * 0.3
-    on = i == 0
+                                        S("reg", 13, N_TXT), ls=1.5))
+text(s, 0.36, 0.0, 2.0, 5.0, P("I", S(ROMAN, 320, WHT)), wrap=False, check=False)   # 글리프 윗선 = 타일 윗선(1.35in)
+TX0, TY0, TGp, THt = 2.6, 1.35, 0.1, 0.92
+TWd = (4.8 - 2 * TGp) / 3
+line(s, TX0, 3.62, 8.0, 3.62, N_LINE, 0.5)
+text(s, 8.6, 0.62, CR - 8.6, 0.2, P(DOC, S("reg", 8, MUT)), wrap=False, check=False)
+line(s, 8.6, 0.9, CR, 0.9, RUL, 0.5)
+for k, (rn, rt) in enumerate(CHAPTERS):
+    x, y = TX0 + (k % 3) * (TWd + TGp), TY0 + (k // 3) * (THt + TGp)
+    on = k == 0
     if on:
-        box(s, ML, y + 0.07, 0.09, 0.09, fill=BLUE)
-    text(s, ML + 0.2, y - 0.01, 0.4, 0.24, P(LATIN_ROMAN[rn], S(ROMAN, 10.5, WHT if on else N_DIM)), wrap=False, check=False)
-    text(s, ML + 0.6, y, 3.0, 0.24, P(rt, S("semi" if on else "reg", 10, WHT if on else N_DIM)), wrap=False, check=False)
-line(s, 5.5, 4.25, CR, 4.25, NAVY, 1.0)
+        box(s, x, y, TWd, THt, fill=BLUE)
+    else:
+        ghost(s, x, y, TWd, THt, 0.3)
+    text(s, x + 0.13, y + 0.08, 0.9, 0.32, P(LATIN_ROMAN[rn], S(ROMAN, 15, WHT if on else N_TXT)), wrap=False, check=False)
+    text(s, x + 0.13, y + THt - 0.44, TWd - 0.22, 0.36, P(rt, S("semi" if on else "reg", 9.5, WHT if on else N_DIM), ls=1.15),
+         anchor="b", check=False)
+text(s, TX0, 3.86, 4, 0.2, P("CHAPTER 1 / 6", S("med", 8.5, N_DIM, spc=1.6)), wrap=False, check=False)
+text(s, 8.6, 4.06, 3.9, 0.22, P("이 장의 구성", S("bold", 10, NAVY)), wrap=False, check=False)
+line(s, 8.6, 4.36, CR, 4.36, NAVY, 1.0)
 for i, (pg, t) in enumerate([("05", "대·중소 AI 도입률 격차와 2029년 목표 경로"), ("06", "중소 제조기업이 AI를 도입하지 않는 이유"),
                              ("07", "현황·문제점·정책 방향 진단")]):
-    y = 4.25 + i * 0.52
-    text(s, 5.5, y + 0.15, 0.5, 0.24, P(pg, S("bold", 11, BLUE)), wrap=False, check=False)
-    text(s, 6.1, y + 0.14, 6.0, 0.26, P(t, S("reg", 12, INK)), check=False)
-    line(s, 5.5, y + 0.52, CR, y + 0.52, RUL, 0.5)
+    y = 4.36 + i * 0.66
+    text(s, 8.6, y + 0.12, 0.6, 0.42, P(pg, S("light", 20, BLUE, spc=-0.5)), anchor="m", wrap=False, check=False)
+    text(s, 9.3, y + 0.1, CR - 9.3, 0.46, P(t, S("reg", 11.5, INK), ls=1.2), anchor="m")
+    line(s, 8.6, y + 0.66, CR, y + 0.66, RUL, 0.5)
 
 # ════════════════════════════════════════════════════════════════════
 # 05 라인 차트 — 도입률 격차와 목표 경로
@@ -574,7 +615,7 @@ for i, (nm, v, st_) in enumerate(reasons):
     box(s, mx + 0.11, yc - 0.13, 0.68, 0.26, fill=BLUE if hot else TINT,
         paras=P(f"전략 {st_}", S("semi", 9, WHT if hot else BLUE), a="c"), inset=0, inset_tb=0, check=False)
 rx, rw = cx(8) + 0.35, CR - cx(8) - 0.35
-text(s, rx, 2.02, rw, 4.45, gae([
+text(s, rx, 2.02, rw, 2.9, gae([
     (1, "비용·인력이 1차 장벽"),
     (2, "상위 2개 사유 모두 응답률 50% 이상"),
     (3, "매출 100억 원 미만 기업은 비용 응답 68.9%"),
@@ -584,10 +625,19 @@ text(s, rx, 2.02, rw, 4.45, gae([
     (1, "데이터·보안은 기반과 제도로"),
     (2, "데이터 미표준화 38.5% → 공유 플랫폼(전략 3)"),
     (2, "보안 우려 18.4% → 품질 인증(전략 4)"),
-    (1, "작은 기업일수록 도입이 늦다"),
-    (2, "도입률 10~49인 6.9%, 50~299인 18.6%"),
-    (3, "10~49인 기업이 모집단의 75%"),
 ], base=11, ls=1.34, gap1=13))
+# 우측 하단: 규모별 도입률 미니 막대(여백 해소 — 개조식 □ 제목 + 두 막대 + ※)
+by_, bh_ = 4.98, 1.44
+box(s, rx, by_, rw, bh_, fill=TINT2)
+line(s, rx, by_, CR, by_, NAVY, 1.0)
+text(s, rx + 0.14, by_ + 0.12, rw - 0.28, 0.3, gae([(1, "작은 기업일수록 도입이 늦다")], base=11), check=False)
+bx0, bmx = rx + 0.95, rw - 0.95 - 0.62
+for k, (lab, v, col) in enumerate((("10~49인", 6.9, BLUE), ("50~299인", 18.6, SUB))):
+    yy = by_ + 0.5 + k * 0.3
+    text(s, rx + 0.14, yy, 0.8, 0.22, P(lab, S("med", 9, INK)), wrap=False, check=False)
+    box(s, bx0, yy + 0.04, bmx * v / 20, 0.15, fill=col)
+    text(s, bx0 + bmx * v / 20 + 0.06, yy, 0.6, 0.22, P(f"{v}%", S("bold", 9.5, BLUE if k == 0 else INK)), wrap=False, check=False)
+text(s, rx + 0.14, by_ + 1.12, rw - 0.28, 0.24, gae([(4, "10~49인 기업이 모집단의 75%")], base=10.5), check=False)
 
 # ════════════════════════════════════════════════════════════════════
 # 07 진단표 — 현황·문제점·정책 방향
@@ -643,15 +693,27 @@ text(s, ML, 6.2, CW, 0.26, P([("※ ", S("reg", 9.5, MUT)), ("응답률 50%를 �
 # ════════════════════════════════════════════════════════════════════
 # 08 정책 목표 — 한 문장 + 큰 숫자 (임팩트)
 # ════════════════════════════════════════════════════════════════════
-s = D.slide(L_FULL, notes="[레이아웃 04 전면 네이비] 정책 목표 한 문장과 핵심 수치 1개만 둡니다. 큰 숫자는 Pretendard Thin, 문장은 SemiBold 30pt 2줄 이내. 하단 경로선의 정사각 마커는 연도별 목표값이며 최종 목표만 블루로 채웁니다.")
-text(s, ML, 0.7, 8, 0.24, P([("Ⅱ  비전 및 추진 전략", S("semi", 10, N_TXT)), ("   ·   정책 목표", S("reg", 10, N_DIM))]), wrap=False, check=False)
-text(s, ML - 0.1, 0.95, 6.2, 2.75, P("30%", S("thin", 176, WHT, spc=-6)), wrap=False, check=False)
-text(s, cx(6) + 0.3, 1.92, span(6) - 0.3, 1.2, [
-    P("상시근로자 10인 이상 중소 제조기업 62,000개사 가운데", S("reg", 13, N_TXT), ls=1.5),
-    P("18,600개사가 생산 공정에 AI를 쓰는 상태", S("semi", 13, WHT), ls=1.5)])
-line(s, cx(6) + 0.3, 1.78, cx(6) + 0.9, 1.78, BLUE, 2.0)
-text(s, ML, 3.85, 11, 1.3, P("2029년까지 중소 제조기업 열 곳 중 세 곳이\nAI로 일하게 한다", S("semi", 30, WHT, spc=-0.8), ls=1.22))
-ly = 6.05
+s = D.slide(L_FULL, notes="[레이아웃 04 전면 네이비 — 쇼피스] 정책 목표 한 문장과 핵심 수치 1개만 둡니다. 큰 숫자는 Pretendard Thin 250pt, 옆 9pt 캡션으로 스케일 대비를 만듭니다. 우측 10칸은 추진 체계 격자의 변주로 '열 곳 중 세 곳'을 칸 수로 보여 줍니다(목표 칸만 블루). 하단 경로선의 정사각 마커는 연도별 목표값이며 최종 목표만 블루로 채웁니다.")
+text(s, ML, 0.5, 8, 0.24, P([("Ⅱ  비전 및 추진 전략", S("semi", 10, N_TXT)), ("   ·   정책 목표", S("reg", 10, N_DIM))]), wrap=False, check=False)
+text(s, ML - 0.16, 0.62, 7.4, 3.7, P("30%", S("thin", 250, WHT, spc=-8)), wrap=False, check=False)
+text(s, 7.0, 1.06, 0.9, 0.5, [P("2029", S("semi", 9, WHT), ls=1.2), P("목표", S("reg", 9, N_DIM), ls=1.2)], check=False)
+QX0, QY0, QC, QG = 8.05, 1.1, 0.82, 0.1
+QW = 5 * QC + 4 * QG
+text(s, QX0, QY0 - 0.02, QW, 0.2, P("TEN FIRMS, THREE ON AI", S("med", 8, N_DIM, spc=1.6)), wrap=False, check=False)
+for k in range(10):
+    x, y = QX0 + (k % 5) * (QC + QG), QY0 + 0.32 + (k // 5) * (QC + QG)
+    if k < 3:
+        box(s, x, y, QC, QC, fill=BLUE)
+    else:
+        ghost(s, x, y, QC, QC, 0.3)
+    text(s, x + 0.08, y + 0.05, 0.4, 0.2, P(f"{k + 1:02d}", S("med", 7.5, WHT if k < 3 else N_DIM)), wrap=False, check=False)
+qy1 = QY0 + 0.32 + 2 * QC + QG
+line(s, QX0, qy1 + 0.2, QX0 + QW, qy1 + 0.2, N_LINE, 0.75)
+text(s, QX0, qy1 + 0.32, QW, 0.6, [
+    P("상시근로자 10인 이상 중소 제조기업 62,000개사 가운데", S("reg", 11, N_TXT), ls=1.45),
+    P("18,600개사가 생산 공정에 AI를 쓰는 상태", S("semi", 11, WHT), ls=1.45)], check=False)
+text(s, ML, 4.3, 11, 1.3, P("2029년까지 중소 제조기업 열 곳 중 세 곳이\nAI로 일하게 한다", S("semi", 30, WHT, spc=-0.8), ls=1.22))
+ly = 6.3
 line(s, ML, ly, ML + 8.0, ly, N_LINE, 1.0)
 steps = [(2025, "9.8%", "현재"), (2027, "16.0%", ""), (2028, "23.0%", ""), (2029, "30.0%", "목표")]
 for yr, v, tag_ in steps:
@@ -707,6 +769,8 @@ for i, (sn, sname) in enumerate(STRATS):
         ry = 3.76 + j * 0.66
         if j:
             line(s, sx + 0.14, ry, sx + sw - 0.14, ry, RUL, 0.5)
+        if code == "2-1":   # 대표 과제 = 시그니처 격자의 블루 칸
+            box(s, sx + 0.05, ry + 0.05, sw - 0.1, 0.56, fill=TINT)
         text(s, sx + 0.14, ry, 0.42, 0.66, P(code, S("bold", 10, BLUE)), anchor="m", check=False)
         text(s, sx + 0.58, ry + 0.06, sw - 0.68, 0.54, P(tname, S("med", 11, INK), ls=1.2), anchor="m")
 box(s, X0, 5.92, WW, 0.54, fill=TINT2, line=RUL, lw=0.75, paras=P([
@@ -764,10 +828,9 @@ s = body("실증 팩토리 100곳을 2029년까지 업종별로 짓는다", "Ⅲ
          notes="[레이아웃 05 과제 정의서] 과제 1개를 한 장에 — 좌측 개조식(현황 및 문제점 · 추진 내용 · 추진 일정), 우측 과제 개요 표(소관·협조·기간·사업비·지표·근거)와 누적 목표 막대. 다른 과제는 이 장을 복제해 코드·표 값만 바꾸고, 사업비는 과제별 예산표와 맞추세요.")
 text(s, ML, 1.22, 1.0, 0.36, P("과제 2-1", S("bold", 13, BLUE)), anchor="m", check=False)
 text(s, ML + 1.05, 1.18, 6.5, 0.44, P("업종별 AI 실증 팩토리 구축", S("bold", 19, NAVY, spc=-0.5)), anchor="m", check=False)
-tg = "전략 2  실증·확산 거점"
-tgw = text_fit_w([P(tg, S("semi", 9, BLUE))]) + 0.3
-box(s, CR - tgw, 1.27, tgw, 0.28, line=BLUE, lw=0.75, paras=P(tg, S("semi", 9, BLUE), a="c"), inset=0, inset_tb=0)
-line(s, ML, 1.72, CR, 1.72, NAVY, 1.5)
+PX = cx(8) - 0.05
+box(s, PX, BAR_H + 0.035, W - PX, 6.9 - BAR_H - 0.035, fill=NAVY)
+line(s, ML, 1.72, PX - 0.3, 1.72, NAVY, 1.5)
 text(s, ML, 1.92, span(8) - 0.1, 4.6, gae([
     (1, "현황 및 문제점"),
     (2, "실증 팩토리 12곳 중 7곳이 수도권, 뿌리·식품 업종은 1곳도 없음"),
@@ -784,31 +847,40 @@ text(s, ML, 1.92, span(8) - 0.1, 4.6, gae([
     (2, "2029년 현장 방문 기업 연 6,000개사(100곳 × 연 60개사)"),
     (2, "비수도권 실증 팩토리 비중 42% → 60%"),
 ], base=11, ls=1.3, gap1=11))
-rx, rw = cx(8) + 0.2, CR - cx(8) - 0.2
-text(s, rx, 1.92, rw, 0.22, P("과제 개요", S("bold", 10.5, NAVY)), wrap=False, check=False)
+rx = PX + 0.28
+rw = CR - rx
+# 위치 표시: 4×3 추진 체계 격자 축소판 — 2-1 칸만 블루
+mc, mg = 0.105, 0.03
+for i, j, x, y in grid_xy(rx, 1.18, mc, mg):
+    if (i, j) == (1, 0):
+        box(s, x, y, mc, mc, fill=BLUE)
+    else:
+        ghost(s, x, y, mc, mc, 0.55)
+text(s, rx + 0.5, 1.17, rw - 0.5, 0.5, [P([("전략 2  ", S("semi", 9.5, BLUE_L)), ("실증·확산 거점", S("semi", 9.5, WHT))], ls=1.2),
+                                        P("4대 전략 · 12대 과제 중 과제 2-1", S("reg", 8.5, N_DIM), ls=1.3)], check=False)
+text(s, rx, 1.92, rw, 0.22, P("과제 개요", S("bold", 10.5, WHT)), wrap=False, check=False)
 kv = [("소관", "제조AX실증과"), ("협조", "광역지자체, 업종별 협회"), ("기간", "2027~2029 (3년)"),
       ("총사업비", "1,600억 원"), ("연도별", "2027년 500 · 2028년 600 · 2029년 500"),
       ("성과지표", "실증 팩토리 누적 100곳"), ("근거", "제조AX 촉진법(가칭) 제12조")]
-tb = Table(s, rx, 2.22, [0.92, rw - 0.92], [0.37] * len(kv))
+tb = Table(s, rx, 2.22, [0.8, rw - 0.8], [0.37] * len(kv))
 for r, (k, v) in enumerate(kv):
-    tb.cell(r, 0, P(k, S("semi", 9.5, NAVY)), ml=0.1)
-    tb.fill(r, 0, TINT)
+    tb.cell(r, 0, P(k, S("semi", 9.5, N_DIM)), ml=0.02)
     hot = k == "총사업비"
-    tb.cell(r, 1, P(v, S("bold" if hot else "reg", 10.5 if hot else 9.5, BLUE if hot else INK)), ml=0.12)
-    tb.hline(r, RUL, 0.5)
-tb.hline(0, NAVY, 1.5, side="T")
-tb.hline(len(kv) - 1, NAVY, 0.75)
+    tb.cell(r, 1, P(v, S("bold" if hot else "reg", 10.5 if hot else 9.5, BLUE_L if hot else WHT)), ml=0.08)
+    tb.hline(r, N_LINE, 0.5)
+tb.hline(0, N_TXT, 1.25, side="T")
+tb.hline(len(kv) - 1, N_TXT, 0.75)
 tb.finalize()
-text(s, rx, 5.0, rw, 0.22, P("누적 지정 목표", S("bold", 10.5, NAVY)), wrap=False, check=False)
-line(s, rx, 5.28, CR, 5.28, RUL, 0.5)
+text(s, rx, 5.0, rw, 0.22, P("누적 지정 목표", S("bold", 10.5, WHT)), wrap=False, check=False)
+line(s, rx, 5.28, CR, 5.28, N_LINE, 0.5)
 bars = [("2025", 12), ("2027", 40), ("2028", 75), ("2029", 100)]
 bmax = rw - 1.15
 for i, (yr, v) in enumerate(bars):
-    yy = 5.38 + i * 0.27
+    yy = 5.4 + i * 0.29
     fin = yr == "2029"
-    text(s, rx, yy, 0.5, 0.22, P(yr, S("med", 9, MUT)), wrap=False, check=False)
-    box(s, rx + 0.5, yy + 0.04, bmax * v / 100, 0.15, fill=BLUE if fin else SUB)
-    text(s, rx + 0.56 + bmax * v / 100, yy, 0.6, 0.22, P(f"{v}곳", S("bold" if fin else "med", 9, BLUE if fin else INK)), wrap=False, check=False)
+    text(s, rx, yy, 0.5, 0.22, P(yr, S("med", 9, N_DIM)), wrap=False, check=False)
+    box(s, rx + 0.5, yy + 0.04, bmax * v / 100, 0.15, fill=BLUE_L if fin else N_LINE)
+    text(s, rx + 0.56 + bmax * v / 100, yy, 0.6, 0.22, P(f"{v}곳", S("bold" if fin else "med", 9, WHT if fin else N_TXT)), wrap=False, check=False)
 
 # ════════════════════════════════════════════════════════════════════
 # 12 지원 절차 — 스윔레인
@@ -943,83 +1015,88 @@ line(s, x7, 1.3, x7, 1.3 + sum(rows_h), RUL, 0.5)
 # ════════════════════════════════════════════════════════════════════
 # 14 사업비 — 누적 막대 + 도넛
 # ════════════════════════════════════════════════════════════════════
-s = body("3년 총사업비 9,800억 원, 43%를 도입 장벽 해소에 쓴다", "Ⅳ", "재원 및 추진 일정",
-         head="사업비는 2027년 2,860억 원에서 2029년 3,505억 원으로 늘고, 재원은 국비 70%·지방비 15%·민간 15%로 나눠 부담한다.",
-         src="주: 총사업비 기준, 민간은 실증 팩토리·솔루션 구독 기업 자부담과 공급망 선도기업 매칭\n자료: 디지털산업진흥청 기획조정관, 2027년 예산안 및 중기 사업계획",
-         notes="[레이아웃 02 누적 막대 + 도넛] 둘 다 네이티브 차트 — 데이터 편집으로 값만 바꾸세요. 전략 계열은 네이비→블루→블루 틴트 명도 단계(새 색 계열 금지). 막대 위 합계와 2029년 막대 옆 전략 라벨, 도넛 가운데 총액은 도형이라 값이 바뀌면 함께 고칩니다.")
-text(s, ML, 2.02, span(8), 0.26, P([("연도별·전략별 사업비", S("semi", 12, INK)), ("  (억 원)", S("reg", 10, MUT))]), wrap=False, check=False)
-SCOL = [NAVY, BLUE, BLUE_L, BLUE_XL]
+s = D.slide(L_FULL, notes="[레이아웃 04 전면 네이비 — 쇼피스 + 누적 막대 + 도넛] 총사업비를 Thin 175pt로 크게 두고, 오른쪽 네이티브 누적 막대(전략 4계열), 왼쪽 아래 네이티브 도넛(재원)을 둡니다. 네이비 위에서는 명도 단계를 뒤집어 전략 1이 가장 밝습니다(#C9DBF2 → #76A3DE → 블루 → #34557F). 막대 위 합계·2029 막대 옆 직접 라벨·도넛 가운데 값은 도형이라 데이터가 바뀌면 함께 고칩니다.")
+box(s, ML, 0.5, 0.36, 0.36, fill=BLUE, paras=P("Ⅳ", S("bold", 13, WHT), a="c"), inset=0, inset_tb=0, check=False)
+text(s, ML + 0.5, 0.58, 6, 0.22, P([("재원 및 추진 일정", S("semi", 10, N_TXT)), ("   ·   사업비", S("reg", 10, N_DIM))]), wrap=False, check=False)
+wordmark(s, CR, 0.68, 10, dark=True)
+text(s, ML, 1.02, 10.5, 0.5, P("3년 총사업비 9,800억 원, 43%를 도입 장벽 해소에 쓴다", S("bold", 22, WHT, spc=-0.5)), wrap=False, check=False)
+line(s, ML, 1.7, CR, 1.7, N_LINE, 0.75)
+text(s, ML, 1.95, 6, 0.22, P([("3년 총사업비", S("semi", 10, N_TXT)), ("   2027~2029", S("reg", 9, N_DIM))]), wrap=False, check=False)
+text(s, ML - 0.14, 1.68, 6.9, 2.7, P([("9,800", S("thin", 175, WHT, spc=-7)), ("억 원", S("semi", 26, N_TXT, spc=-0.5))]), wrap=False, check=False)
+# 재원 도넛
+text(s, ML, 4.76, 6, 0.22, P([("재원 구성", S("semi", 10, N_TXT)), ("   3년 합계", S("reg", 9, N_DIM))]), wrap=False, check=False)
+line(s, ML, 5.04, 6.85, 5.04, N_LINE, 0.75)
+cd = CategoryChartData()
+cd.categories = [f[0] for f in FUND]
+cd.add_series("재원", [f[1] for f in FUND])
+DD = 1.62
+DX, DY = ML - 0.05, 5.13
+gf = s.shapes.add_chart(XL_CHART_TYPE.DOUGHNUT, E(DX), E(DY), E(DD), E(DD), cd)
+ch = gf.chart
+chart_base(ch, 9, N_TXT, plot_layout=(0.02, 0.02, 0.96, 0.96))
+FC = [WHT, BLUE_L, N_LINE]
+for i in range(3):
+    fill_of(ch.plots[0].series[0].points[i].format, FC[i], line=NAVY, lw=1.5)
+for e in ch._chartSpace.iter(qn("c:holeSize")):
+    e.set("val", "64")
+for e in ch._chartSpace.iter(qn("c:varyColors")):
+    e.set("val", "1")
+chart_fonts(ch)
+text(s, DX, DY + DD / 2 - 0.27, DD, 0.54, [P("70%", S("semi", 15, WHT, spc=-0.3), a="c", ls=1.0),
+                                          P("국비", S("reg", 8.5, N_DIM), a="c")], check=False)
+fx0 = ML + 1.95
+for i, (nm, v) in enumerate(FUND):
+    y = 5.27 + i * 0.44
+    box(s, fx0, y + 0.08, 0.13, 0.13, fill=FC[i], line=N_DIM if i == 2 else None, lw=0.5)
+    text(s, fx0 + 0.24, y + 0.02, 1.0, 0.26, P(nm, S("semi", 10.5, WHT)), check=False)
+    text(s, fx0 + 1.1, y + 0.02, 1.6, 0.26, P(f"{N0(v)}억 원", S("reg", 10.5, N_TXT), a="r"), check=False)
+    text(s, 6.85 - 0.7, y + 0.02, 0.7, 0.26, P(f"{v / TOTAL * 100:.0f}%", S("bold", 10.5, WHT if i == 0 else N_DIM), a="r"), check=False)
+    line(s, fx0, y + 0.38, 6.85, y + 0.38, N_LINE, 0.5)
+# 누적 막대 (히어로)
+line(s, 7.2, 1.95, 7.2, 6.55, N_LINE, 0.5)
+text(s, 7.45, 1.95, 5, 0.22, P([("연도별·전략별 사업비", S("semi", 10, N_TXT)), ("   억 원", S("reg", 9, N_DIM))]), wrap=False, check=False)
+SCOL = [BLUE_XL, BLUE_L, BLUE, N_LINE]
 cd = CategoryChartData()
 cd.categories = YRS
 for i, (sn, sname) in enumerate(STRATS):
     cd.add_series(f"전략 {sn} {sname}", STRAT_YR[i])
-CX, CY, CWd, CHh = ML, 2.38, 4.9, 4.1
-PL = (0.02, 0.1, 0.96, 0.8)
-VM = 4000
+CX, CY, CWd, CHh = 7.4, 2.3, 3.1, 4.3
+PL = (0.02, 0.1, 0.96, 0.82)
+VM = 3800
 gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_STACKED, E(CX), E(CY), E(CWd), E(CHh), cd)
 ch = gf.chart
-chart_base(ch, 9, MUT, plot_layout=PL)
+chart_base(ch, 9, N_TXT, plot_layout=PL)
 axis_style(ch.value_axis, visible=False)
 ch.value_axis.maximum_scale, ch.value_axis.minimum_scale = VM, 0
-axis_style(ch.category_axis, MUT, 10.5, line=RUL, lw=0.75)
+axis_style(ch.category_axis, N_TXT, 10.5, line=N_LINE, lw=0.75)
 pl = ch.plots[0]
-pl.gap_width, pl.overlap = 80, 100
+pl.gap_width, pl.overlap = 62, 100
 for i in range(4):
     sr = pl.series[i]
-    fill_of(sr.format, SCOL[i], line=WHT, lw=0.75)
+    fill_of(sr.format, SCOL[i], line=NAVY, lw=0.75)
     if i < 3:
         dl = sr.data_labels
         dl.show_value = True
         dl.number_format, dl.number_format_is_linked = '#,##0', False
         dl.position = XL_LABEL_POSITION.CENTER
-        dl.font.size, dl.font.color.rgb = Pt(9.5), rgb(WHT if i < 2 else NAVY)
+        dl.font.size, dl.font.color.rgb = Pt(9.5), rgb(NAVY if i < 2 else WHT)
         dl.font.bold = i == 0
 chart_fonts(ch)
-cc, bw_, vy, _ = bar_geom(CX, CY, CWd, CHh, PL, 3, 80, VM)
+cc, bw_, vy, _ = bar_geom(CX, CY, CWd, CHh, PL, 3, 62, VM)
 for k in range(3):
-    text(s, cc(k) - 0.7, vy(YEAR_TOT[k]) - 0.32, 1.4, 0.26, P(N0(YEAR_TOT[k]), S("bold", 12, NAVY), a="c"), wrap=False, check=False)
-# 2029 막대 옆 직접 라벨
-lxx = cc(2) + bw_ / 2 + 0.12
+    text(s, cc(k) - 0.7, vy(YEAR_TOT[k]) - 0.32, 1.4, 0.26, P(N0(YEAR_TOT[k]), S("bold", 12, WHT), a="c"), wrap=False, check=False)
+lxx = cc(2) + bw_ / 2 + 0.14
 acc = 0
 for i, (sn, sname) in enumerate(STRATS):
     v = STRAT_YR[i][2]
     mid = vy(acc + v / 2)
     acc += v
     ty_ = mid - 0.19 if i < 3 else vy(acc) - 0.42
-    line(s, cc(2) + bw_ / 2 + 0.02, mid, lxx - 0.02, ty_ + 0.19 if i < 3 else ty_ + 0.19, RUL, 0.5)
-    text(s, lxx, ty_, 2.6, 0.4, [P([(f"전략 {sn}  ", S("semi", 9, BLUE if i else NAVY)), (sname, S("semi", 9.5, INK))]),
-                                 P(f"3년 {N0(STRAT_TOT[i])}억 원 · {STRAT_TOT[i] / TOTAL * 100:.1f}%", S("reg", 8.5, MUT))], check=False)
-line(s, cx(8) - 0.05, 2.02, cx(8) - 0.05, 6.4, RUL, 0.5)
-rx, rw = cx(8) + 0.2, CR - cx(8) - 0.2
-text(s, rx, 2.02, rw, 0.26, P([("재원 구성", S("semi", 12, INK)), ("  (3년 합계)", S("reg", 10, MUT))]), wrap=False, check=False)
-cd = CategoryChartData()
-cd.categories = [f[0] for f in FUND]
-cd.add_series("재원", [f[1] for f in FUND])
-DD = 2.55
-DX, DY = rx + (rw - DD) / 2, 2.45
-gf = s.shapes.add_chart(XL_CHART_TYPE.DOUGHNUT, E(DX), E(DY), E(DD), E(DD), cd)
-ch = gf.chart
-chart_base(ch, 9, MUT, plot_layout=(0.02, 0.02, 0.96, 0.96))
-FC = [NAVY, BLUE, SUB]
-for i in range(3):
-    pt = ch.plots[0].series[0].points[i]
-    fill_of(pt.format, FC[i], line=WHT, lw=1.5)
-for e in ch._chartSpace.iter(qn("c:holeSize")):
-    e.set("val", "66")
-for e in ch._chartSpace.iter(qn("c:varyColors")):
-    e.set("val", "1")
-chart_fonts(ch)
-text(s, DX, DY + DD / 2 - 0.34, DD, 0.68, [P("9,800", S("bold", 22, NAVY, spc=-0.5), a="c", ls=1.0),
-                                          P("억 원", S("reg", 9.5, MUT), a="c")], check=False)
-ly_ = 5.2
-line(s, rx, ly_ - 0.08, CR, ly_ - 0.08, NAVY, 0.75)
-for i, (nm, v) in enumerate(FUND):
-    y = ly_ + i * 0.37
-    box(s, rx + 0.02, y + 0.09, 0.13, 0.13, fill=FC[i])
-    text(s, rx + 0.26, y + 0.04, 1.2, 0.24, P(nm, S("semi", 10.5, INK)), check=False)
-    text(s, rx + 1.3, y + 0.04, 1.4, 0.24, P(f"{N0(v)}억 원", S("reg", 10.5, INK), a="r"), check=False)
-    text(s, CR - 0.75, y + 0.04, 0.75, 0.24, P(f"{v / TOTAL * 100:.0f}%", S("bold", 10.5, NAVY if i == 0 else MUT), a="r"), check=False)
-    line(s, rx, y + 0.35, CR, y + 0.35, RUL, 0.5)
+    line(s, cc(2) + bw_ / 2 + 0.02, mid, lxx - 0.02, ty_ + 0.19, N_LINE, 0.5)
+    hot = i == 0
+    text(s, lxx, ty_, CR - lxx, 0.4, [P([(f"전략 {sn}  ", S("semi", 9, BLUE_XL if hot else N_DIM)), (sname, S("bold" if hot else "semi", 9.5, WHT))]),
+                                     P(f"3년 {N0(STRAT_TOT[i])}억 원 · {STRAT_TOT[i] / TOTAL * 100:.1f}%", S("semi" if hot else "reg", 8.5, BLUE_XL if hot else N_DIM))], check=False)
+source(s, "주: 총사업비 기준, 민간은 실증 팩토리·솔루션 구독 기업 자부담과 공급망 선도기업 매칭\n자료: 디지털산업진흥청 기획조정관, 2027년 예산안 및 중기 사업계획", y=6.82, w=CW, dark=True)
 
 # ════════════════════════════════════════════════════════════════════
 # 15 추진 일정 로드맵
@@ -1179,7 +1256,7 @@ for i, (en, ed) in enumerate(execs):
 rx, rw = cx(8) + 0.2, CR - cx(8) - 0.2
 text(s, rx, 1.3, rw, 0.22, P("운영 원칙", S("bold", 11, NAVY)), check=False)
 line(s, rx, 1.6, CR, 1.6, NAVY, 0.75)
-text(s, rx, 1.74, rw, 4.7, gae([
+text(s, rx, 1.74, rw, 3.36, gae([
     (1, "결정"),
     (2, "전략회의가 연도별 시행계획과 예산 조정을 의결"),
     (1, "집행"),
@@ -1190,7 +1267,21 @@ text(s, rx, 1.74, rw, 4.7, gae([
     (1, "환류"),
     (2, "매년 12월 성과지표 공개"),
     (2, "2년 연속 미달 과제는 **사업 구조 재설계**"),
-], base=11, ls=1.36, gap1=17))
+], base=11, ls=1.34, gap1=12))
+# 우측 하단: 과제 PM 배치 — 추진 체계 격자(4팀 × 3과제) 변주, 대표 과제 2-1만 블루
+gy_ = 4.98
+text(s, rx, gy_, rw, 0.24, P([("과제 PM 배치", S("bold", 11, NAVY)), ("   4개 팀 × 3개 과제 = 12명", S("reg", 9, MUT))]), check=False)
+line(s, rx, gy_ + 0.31, CR, gy_ + 0.31, NAVY, 0.75)
+pg_ = 0.08
+pw_ = (rw - 3 * pg_) / 4
+for i, (tn, sn) in enumerate(teams):
+    x = rx + i * (pw_ + pg_)
+    text(s, x, gy_ + 0.38, pw_, 0.2, P(tn[:-1], S("semi", 8.5, NAVY), a="c"), wrap=False, check=False)
+    for j in range(3):
+        code = f"{sn}-{j + 1}"
+        on = code == "2-1"
+        box(s, x, gy_ + 0.63 + j * 0.29, pw_, 0.25, fill=BLUE if on else TINT,
+            paras=P(code, S("semi" if on else "med", 9, WHT if on else NAVY), a="c"), inset=0, inset_tb=0, check=False)
 
 # ════════════════════════════════════════════════════════════════════
 # 17 기대 효과
@@ -1198,30 +1289,30 @@ text(s, rx, 1.74, rw, 4.7, gae([
 s = body("2029년 부가가치 3.4조 원, 사업비의 3.4배를 만든다", "Ⅴ", "추진 체계 및 기대 효과",
          head="AI를 새로 도입하는 12,500개사가 기업당 연 2.7억 원의 부가가치를 더하면 2029년 한 해에만 3.4조 원이 늘어난다.",
          src="주: 기업당 부가가치 증가 2.7억 원은 2023~2025년 AI 도입 중소 제조기업 패널(600개사)의 도입 전후 1년 비교 중앙값. 2029년 연간 효과\n자료: 디지털산업진흥청, 「제조AX 실태조사」 패널 분석",
-         notes="[레이아웃 02 기대 효과 — 큰 숫자 + 산식 + 효과 표] 큰 숫자 1개(Light)와 그 산식을 한 줄로 보여 주고, 투입 대비 효과는 두 막대(사업비 청회색 / 효과 그린)로 비교합니다. 우측 표의 증감은 시그널 그린 ▲만 씁니다. 산식의 곱이 큰 숫자와 맞아야 합니다.")
+         notes="[레이아웃 02 기대 효과 — 쇼피스] 왼쪽 네이비 패널에 큰 숫자 1개(Thin 185pt)와 그 산식을 한 줄로 보여 주고, 투입 대비 효과는 두 막대(사업비 청회색 / 효과 그린)로 비교합니다. 우측 표의 증감은 시그널 그린 ▲만 씁니다. 산식의 곱이 큰 숫자와 맞아야 합니다.")
 lw_ = span(5)
-text(s, ML, 2.04, lw_, 0.22, P("2029년 연간 부가가치 증가", S("semi", 10.5, MUT)), check=False)
-text(s, ML - 0.03, 2.24, lw_, 1.05, P([("3.4", S("light", 66, NAVY, spc=-2)), (" 조 원", S("semi", 24, NAVY, spc=-0.5))]), check=False)
-fy = 3.55
+# 좌측 네이비 쇼피스 패널 — Thin 185pt '3.4'와 9pt 라벨의 스케일 대비
+box(s, 0, 1.98, cx(5) + 0.1, 4.5, fill=NAVY)
+text(s, ML - 0.12, 1.6, lw_ + 0.2, 2.6, P([("3.4", S("thin", 172, WHT, spc=-6)), (" 조 원", S("semi", 28, N_TXT, spc=-0.5))]), wrap=False, check=False)
+text(s, 3.95, 2.26, 1.75, 0.5, [P("2029년 연간", S("semi", 9, N_TXT), ls=1.25), P("부가가치 증가", S("reg", 9, N_DIM), ls=1.25)], check=False)
+fy = 4.34
 fx = ML
-items = [("12,500개사", "신규 AI 도입 기업", 1.48), ("×", None, 0.32), ("2.7억 원", "기업당 부가가치 증가", 1.3), ("=", None, 0.32), ("3조 3,750억 원", "연간 증가분", 1.62)]
+items = [("12,500개사", "신규 AI 도입 기업", 1.42), ("×", None, 0.28), ("2.7억 원", "기업당 부가가치 증가", 1.25), ("=", None, 0.28), ("3조 3,750억 원", "연간 증가분", 1.6)]
 for v, k, w in items:
     if k is None:
-        text(s, fx, fy, w, 0.46, P(v, S("light", 18, MUT), a="c"), anchor="m", check=False)
+        text(s, fx, fy, w, 0.44, P(v, S("light", 18, N_DIM), a="c"), anchor="m", check=False)
     else:
         last = v.startswith("3조")
-        box(s, fx, fy, w, 0.46, fill=TINT if last else WHT, line=NAVY if last else RUL, lw=0.75,
-            paras=P(v, S("bold", 12.5, NAVY if last else INK), a="c"), inset=0.02, inset_tb=0)
-        text(s, fx, fy + 0.52, w, 0.2, P(k, S("reg", 8.5, MUT), a="c"), check=False)
+        box(s, fx, fy, w, 0.44, fill=BLUE if last else None, line=BLUE if last else N_DIM, lw=0.75,
+            paras=P(v, S("bold", 12, WHT), a="c"), inset=0.02, inset_tb=0)
+        text(s, fx, fy + 0.5, w, 0.2, P(k, S("reg", 8.5, N_DIM), a="c"), check=False)
     fx += w
-text(s, ML, 4.62, lw_, 0.22, P("투입 대비 효과", S("semi", 10.5, MUT)), check=False)
-line(s, ML, 4.9, ML + lw_, 4.9, RUL, 0.5)
-bmax = lw_ - 0.05
+bmax = 4.83
 for i, (lab, v, col) in enumerate((("3년 총사업비", 9800, SUB), ("2029년 부가가치 증가", 33750, GREEN))):
-    y = 5.02 + i * 0.66
-    text(s, ML, y, 3.0, 0.2, P([(lab + "  ", S("med", 9, INK)), (f"{N0(v)}억 원", S("semi", 9, col if i else MUT))]), wrap=False, check=False)
-    box(s, ML, y + 0.24, bmax * v / 33750, 0.22, fill=col)
-text(s, ML + bmax * 9800 / 33750 + 0.12, 5.02 + 0.2, 1.5, 0.3, P("3.4배 ▲", S("bold", 13, GREEN)), wrap=False, check=False)
+    y = 5.3 + i * 0.48
+    text(s, ML, y, 3.2, 0.2, P([(lab + "  ", S("med", 9, N_TXT)), (f"{N0(v)}억 원", S("semi", 9, col if i else SUB))]), wrap=False, check=False)
+    box(s, ML, y + 0.23, bmax * v / 33750, 0.17, fill=col)
+text(s, ML + bmax * 9800 / 33750 + 0.12, 5.3 + 0.16, 1.5, 0.3, P("3.4배 ▲", S("bold", 13, GREEN)), wrap=False, check=False)
 rx = cx(5) + 0.35
 rw = CR - rx
 text(s, rx, 2.04, rw, 0.22, P("정량 효과", S("bold", 10.5, NAVY)), check=False)
@@ -1337,17 +1428,32 @@ text(s, c2, yy, cw2, 1.1, gae([
 # ════════════════════════════════════════════════════════════════════
 # 20 뒤표지
 # ════════════════════════════════════════════════════════════════════
-s = D.slide(L_FULL, notes="[레이아웃 04 뒤표지] 전면 네이비에 기관 워드마크, 담당 부서·문의처·기준일만 둡니다. 연락처는 실제 담당 부서 정보로 바꾸고, 하단 고지 문구는 공개 구분에 맞게 고칩니다.")
-emblem(s, ML, 2.42, u=0.2, g=0.05, dark=True)
-text(s, ML + 0.62, 2.32, 6, 0.6, P(AGENCY, S("bold", 30, WHT, spc=-0.8)), wrap=False, check=False)
-text(s, ML + 0.64, 2.9, 6, 0.22, P("DIGITAL INDUSTRY PROMOTION AGENCY", S("med", 9, N_DIM, spc=1.4)), wrap=False, check=False)
-line(s, ML, 4.1, CR, 4.1, N_LINE, 0.75)
-back = [("담당 부서", "제조AX정책국 정책기획과"), ("문의", "044-000-0000\nax-policy@dipa.example"),
-        ("기준일", "수치는 2026년 11월 30일 기준")]
+s = D.slide(L_FULL, notes="[레이아웃 04 뒤표지 — 시그니처 격자 완결] 표지 격자를 좌우 반전해 왼쪽에 두고, 12칸을 모두 채웁니다. 칸의 블루 농도는 과제별 3년 사업비에 비례합니다(가장 큰 과제 = 불투명 블루). 오른쪽에 기관 워드마크, 담당 부서·문의처·기준일, 하단 고지 문구. 연락처는 실제 담당 부서 정보로 바꾸세요.")
+GC, GG = 1.22, 0.12
+GW, GH = 3 * GC + 2 * GG, 4 * GC + 3 * GG
+gx0, gy0 = ML, 1.12
+line_field(s, gx0, gy0, GC, GG, 4, 3, hx=(0, gx0 + GW + 0.5))
+tmax = max(sum(t[4:7]) for t in TASKS)
+for i, j, x, y in grid_xy(gx0, gy0, GC, GG):
+    t = TASKS[i * 3 + j]
+    v = sum(t[4:7])
+    b_ = box(s, x, y, GC, GC, fill=BLUE)
+    set_fill(b_, BLUE, alpha=round(0.18 + 0.82 * v / tmax, 2))
+    text(s, x + 0.11, y + 0.06, GC - 0.2, 0.46, P(t[0], S("thin", 26, WHT, spc=-0.6)), wrap=False, check=False)
+    text(s, x + 0.12, y + GC - 0.34, GC - 0.2, 0.24, P(f"{N0(v)}억 원", S("semi", 8.5, WHT)), anchor="b", wrap=False, check=False)
+text(s, gx0, gy0 + GH + 0.12, GW, 0.2, P("12대 과제 · 3년 사업비 — 짙을수록 큰 과제", S("med", 8.5, N_DIM, spc=0.3)), wrap=False, check=False)
+RX0 = 5.9
+emblem(s, RX0, 2.42, u=0.2, g=0.05, dark=True)
+text(s, RX0 + 0.62, 2.32, 6, 0.6, P(AGENCY, S("bold", 30, WHT, spc=-0.8)), wrap=False, check=False)
+text(s, RX0 + 0.64, 2.9, 6, 0.22, P("DIGITAL INDUSTRY PROMOTION AGENCY", S("med", 9, N_DIM, spc=1.4)), wrap=False, check=False)
+line(s, RX0, 4.1, W, 4.1, N_LINE, 0.75)
+back = [("담당 부서", "제조AX정책국\n정책기획과"), ("문의", "044-000-0000\nax-policy@dipa.example"),
+        ("기준일", "수치는 2026년\n11월 30일 기준")]
+cw3 = (CR - RX0) / 3
 for i, (k, v) in enumerate(back):
-    text(s, cx(i * 4), 4.3, span(4), 0.2, P(k, S("med", 9, SUB)), wrap=False, check=False)
-    text(s, cx(i * 4), 4.56, span(4), 0.6, P(v, S("reg", 12.5, N_TXT), ls=1.4), check=False)
-text(s, ML, 6.7, CW, 0.24, P("본 자료는 제3차 제조AX전략회의 안건입니다. 회의 의결 전 자료이므로 외부 인용을 삼가 주십시오.", S("reg", 9.5, N_DIM)), check=False)
+    text(s, RX0 + i * cw3, 4.3, cw3 - 0.15, 0.2, P(k, S("med", 9, SUB)), wrap=False, check=False)
+    text(s, RX0 + i * cw3, 4.56, cw3 - 0.15, 0.7, P(v, S("reg", 12.5, N_TXT), ls=1.4), check=False)
+text(s, RX0, 6.5, CR - RX0, 0.5, P("본 자료는 제3차 제조AX전략회의 안건입니다. 회의 의결 전 자료이므로 외부 인용을 삼가 주십시오.", S("reg", 9.5, N_DIM), ls=1.4), check=False)
 
 # ── 저장 ──────────────────────────────────────────────────────────────
 out = os.path.join(HERE, "template.pptx")

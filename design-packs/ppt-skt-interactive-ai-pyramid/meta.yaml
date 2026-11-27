@@ -3,8 +3,8 @@ display_name: SKT 인터랙티브 AI 피라미드
 track: ppt
 family: skt-interactive-report
 category: premium
-version: v4
-summary: "SK텔레콤 2024 연간보고서처럼 별빛 표지에 큰 영문 슬로건과 입체 피라미드 다이어그램이 시그니처. 짙은 보라색 한 가지로 통일하고 위에 PDF 탭 메뉴가 떠있는 인터랙티브 보고서 미감 — AI·테크 기업의 비전 발표, 통합보고서, 전략 키노트에 어울립니다."
+version: v5
+summary: "통신사 AI 연차보고서(인터랙티브 PDF) 미러 — 상단 4탭 네비, 인디고 #0023C3 단색 사다리, 래디얼 버스트 엠블럼 표지, 3D 3단 피라미드, 6자본 미러 행, 3트랙 깔때기 비전. 가상 기업 온결텔레콤 시나리오의 네이티브 .pptx 템플릿 21장(차트 3종·다이어그램 7종·네이티브 표 12개)."
 axes:
   color: monochrome-blue
   type: thin-display
@@ -130,45 +130,89 @@ page_mirror_plan:
       nav_bar: true
 pages:
 - id: cover
-  label: 표지 — DO THE GOOD AI lettermark + radial burst emblem
+  label: "표지 — 슬로건 레터마크 + 래디얼 버스트 엠블럼"
   kind: cover
-  mirror_source: p001
-- id: agenda
-  label: 목차 — 4-track CONTENTS + 4 ✦ sparkle + Interactive PDF 가이드 박스
+  mirror_source: "p001"
+- id: contents
+  label: "목차 — CONTENTS + 인터랙티브 PDF 가이드 + 헤어라인·✦ + 4트랙"
   kind: agenda
-  mirror_source: p002
-- id: section_slate
-  label: 챕터 슬레이트 — 거대 DO AI / THE AI lettering + ✦ + 우측 챕터 인덱스
+  mirror_source: "p002"
+- id: chapter-slate
+  label: "챕터 슬레이트 GROWTH — 거대 Regular 레터링 + ✦ + 헤어라인 + 장 목차"
   kind: section
-  mirror_source: p003 / p020 (alt)
-- id: key_message
-  label: 핵심 메시지 — burst emblem variant A 또는 T·H·E·AI 4-letter 배지 variant B
-  kind: key-message
-  mirror_source: p014 / p048 (alt)
-- id: chart
-  label: 데이터 차트 — 4 그룹 막대 3톤 사다리 (회색·미디엄 블루·SKT 인디고)
-  kind: chart
-  mirror_source: p010 / p024 / p037 (alt)
-- id: diagram
-  label: 시그니처 다이어그램 — AI 피라미드 2.0 3D isometric 3단 + 우측 정원 배지 + 자강과 협력 캡슐
-  kind: diagram
-  mirror_source: p007
-- id: cards
-  label: 카드 그리드 — 이사 프로필 2×4 (헤더 띠 + 4-row 본문, 헤어라인 분리)
-  kind: cards
-  mirror_source: p026 / p013 (alt)
-- id: comparison
-  label: 좌↔우 비교 — 6-Capital Input ↔ Output 가로 미러 행 테이블
-  kind: comparison
-  mirror_source: p009
-- id: narrative
-  label: 본문 narrative — CEO 메시지 5-컬럼 신문풍 paragraph
+  mirror_source: "p003"
+- id: ceo-message
+  label: "CEO 메시지 — 좌측 H2 + 3칼럼 신문식 본문"
   kind: narrative
-  mirror_source: p004 / p018 / p046 (alt)
-- id: closing
-  label: closing — ESG Vision 3-track 깔때기 → 거대 DO THE GOOD AI 캡슐 (표지 호응)
+  mirror_source: "p004"
+- id: financial-small-multiples
+  label: "경제가치 창출 — 그룹 막대 4개 스몰 멀티플(3톤, 세로 값 라벨)"
+  kind: chart
+  mirror_source: "p010"
+- id: ai-stack-pyramid
+  label: "사업 소개 — 3D 3단 피라미드 + 우측 정원 배지 3 + 지지 캡슐 + 사진 슬롯"
+  kind: diagram
+  mirror_source: "p007"
+- id: six-capital-mirror
+  label: "비즈니스 모델 — 6자본 Input ↔ 가치창출 ↔ Output 미러 행"
+  kind: comparison
+  mirror_source: "p009"
+- id: special-report
+  label: "Special Report — 좌측 리드·단락 + 우측 대형 동심 버스트(잘림)"
+  kind: key-message
+  mirror_source: "p014"
+- id: chapter-slate-2
+  label: "챕터 슬레이트 TRUST"
+  kind: section
+  mirror_source: "p020"
+- id: director-profiles
+  label: "이사회 구성 — 프로필 2×4(이름·직책 + 네이티브 미니 표)"
+  kind: cards
+  mirror_source: "p026"
+- id: board-pies-process
+  label: "이사회 운영 — 순환 4단 선출 프로세스 + 파이 4종 + 표 2개"
+  kind: chart
+  mirror_source: "p024"
+- id: risk-process
+  label: "리스크 관리 — ▶︎ 칩 + Process 열·Action Plan 열 세로 프로세스"
+  kind: diagram
+  mirror_source: "p018"
+- id: governance-stack
+  label: "AI 거버넌스 — 세로 조직 노드 스택 + 역할 불릿"
+  kind: diagram
+  mirror_source: "p046"
+- id: ethics-table-years
+  label: "윤리경영 — 네이티브 표 + 연도 정원 3개(올해만 솔리드)"
+  kind: table
+  mirror_source: "p037"
+- id: principle-badges
+  label: "AI 기본 원칙 — 이니셜 정원 배지 4 + 카드 3 + 이니셜 캡슐 표"
+  kind: key-message
+  mirror_source: "p048"
+- id: chapter-slate-3
+  label: "챕터 슬레이트 IMPACT"
+  kind: section
+  mirror_source: "p003"
+- id: energy-hbar
+  label: "환경경영 — 가로 막대(미디엄 블루 단색) + #E4EEFB 진술 띠"
+  kind: chart
+  mirror_source: "horizontal-bar 관찰"
+- id: pdca-cycle
+  label: "환경경영 체계 — 중앙 노드 + 4단계 + 곡선 화살표 순환"
+  kind: diagram
+  mirror_source: "M13(p050 계열)"
+- id: vision-funnel
+  label: "AI Vision — 3트랙 깔때기 → 레터마크 대형 캡슐(마무리)"
   kind: closing
-  mirror_source: p011 / p050 / thank-you (alt)
+  mirror_source: "p011"
+- id: about-report-table
+  label: "About This Report — 2열 네이티브 표(부록)"
+  kind: appendix
+  mirror_source: "부록 확장"
+- id: back-cover
+  label: "뒤표지 — 버스트 좌하단 크롭 + 레터마크 + 발행 정보"
+  kind: closing
+  mirror_source: "표지 호응"
 sources:
 - title: SK Telecom Annual Report 2024 (Interactive PDF, 207p)
   url: https://www.sktelecom.com/img/kor/persist_report/20250627/SK_Telecom_Annual_Report_2024_F.pdf
@@ -184,9 +228,25 @@ v3_visual_spec:
   notes: _workspace/premium10v3/visual_spec/skt_notes.md
 license: >-
   원자산은 SK텔레콤의 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본·로고·서체 사본이 아님. 브랜드 영감은 brand_inspiration으로만
-  참고하며 SK Sans 계열 SKT 독점 서체는 라이선스상 사용 불가 — 오픈 폰트 Pretendard(한글) + Inter(영문 보조)로 대체한다. SKT
+  참고하며 SK Sans 계열 SKT 독점 서체는 라이선스상 사용 불가 — 오픈 폰트 Pretendard(한글·본문) + Montserrat(영문 디스플레이)로 대체한다. SKT
   Electric Indigo `#0023C3`·딥 인디고 `#0010A7`·미디엄 블루 `#4B8CE6`·피라미드 단계 톤(`#DBE8FA`/`#2B65D8`)·`#E4EEFB`/`#C9DDF8`
   보조 톤은 공개 Annual Report 2024 PDF 픽셀 측정값으로 근사 표기. SKT Red `#EA002C`는 표지 SK telecom 로고에만 등장하며 본
   팩 사용 시에도 해당 위치 외 절대 금지.
 source_depth: full
 status: pass
+reference_mode: exact_document
+spec_version: v5
+template: template.pptx
+template_slides: 21
+fonts:
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard", role: "한글·본문·H1/H2 — 원본 전용 서체(SK 계열 독점 서체) 대체" }
+  - { name: Montserrat, license: OFL-1.1, url: "https://github.com/JulietaUla/Montserrat", role: "영문 디스플레이(표지 레터마크 800, 챕터 슬레이트 400, 목차 트랙 500) — 원본 기하 산세리프 레터링 대체" }
+font_substitution: "원본 전용 서체 → Pretendard(한글·본문), 원본 영문 디스플레이 레터링 → Montserrat. 표지 레터마크의 스텐실 컷(글자 홈)은 재현하지 않음."
+rights_substitution: "실제 회사명·로고·슬로건·제품명·인물·사진 미사용. 가상 기업 '온결텔레콤'(로고 자리는 검정 한글 사명 단독 — 소문자 영문 업종명 병기·적색 락업 폐지), 가상 슬로건 'BEYOND SIGNAL'(4어절+AI 병렬 문형 회피), 장 이름은 슬로건과 무관한 독립 명칭 GROWTH·TRUST·IMPACT, 가상 제품 'Noa'·'온결 에이전트'·'Gyeol-LM', 'AI 스택 2.0'·'자체 역량과 파트너십'으로 대체. 원본 사진 자리는 톤 그라디언트 이미지 슬롯."
+v5_slot_map: { cover: 1, agenda: 2, section_slate: [3, 9, 16], narrative: 4, chart: [5, 11, 17], diagram: [6, 12, 13, 18], comparison: 7, key_message: [8, 15], cards: 10, table: [14, 20], closing: [19, 21] }
+source_pdf: _workspace/premium10v2/pdf/skt.pdf
+source_sha256: c8e1593e53cbe66ab12857916ead58b032715cbac4452e4040108f9ccbb77c50
+source_pages: 208
+source_pages_rendered_reviewed: 50
+fidelity_repair: "2026-11 needs_human 수리(권리 보수) — 로고 락업 한글 사명 단독, 슬로건 BEYOND SIGNAL, 장 이름 GROWTH·TRUST·IMPACT"
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass, fidelity: pass, fidelity_score: 27, verdicts_ref: "_workspace/renewal_v5/_fidelity/verdicts.json"}

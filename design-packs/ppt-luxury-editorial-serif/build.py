@@ -36,6 +36,8 @@ INKR = mix(INK, PAPER, 0.16)    # 차콜 지면 위 헤어라인
 TRAV = mix(PAPER, MUT, 0.22)    # 트래버틴 스와치
 LINEN = mix(PAPER, GOLD, 0.12)  # 리넨 스와치
 
+ASC = 0.901   # PowerPoint 실측: 줄 간격 100%일 때 기준선 = 글상자 위 + 0.901em (Bodoni Moda)
+
 THEME = {
     "name": "Luxury Editorial Serif",
     "colors": {"dk1": INK, "lt1": PAPER, "dk2": INK2, "lt2": TONE_HI, "accent1": GOLD, "accent2": MUT,
@@ -125,7 +127,7 @@ assert OPEN_W == 3970 and OPEN_R == 6850
 assert sum(1 for r in C07 if r[5] >= 300) == 6
 STEPS = [("01", "원재료 선별", 6, "판재 두께 편차 0.05 mm 이내만 쓴다"),
          ("02", "스피닝·주조", 12, "선반 위에서 황동 원판을 한 장씩 성형"),
-         ("03", "수작업 연마", 22, "#120에서 #1500까지 사포 일곱 단계, 전부 손으로"),
+         ("03", "수작업 연마", 22, "#120에서 #1500까지 사포 일곱 단계, 전부 손으로 — 기계로는 9시간"),
          ("04", "파티나", 12, "황화 칼륨 착색을 세 번 올리고 왁스로 고정"),
          ("05", "조립·검수", 10, "점등 48시간 뒤 색온도 편차 ±50K 이내 출고")]
 assert sum(s[2] for s in STEPS) == 62
@@ -140,8 +142,11 @@ assert sum(m[3] for m in MATS) == 100
 D = Deck(THEME)
 D.prs.core_properties.title = "럭셔리 에디토리얼 세리프 — 컬렉션 브랜드 북 템플릿"
 D.prs.core_properties.author = "design-diversity"
-LO_COVER, LO_BODY, LO_CH, LO_FREE, LO_INV = "01 표지", "02 본문 · 헤드라인", "03 챕터 간지", "04 빈 지면", "05 인버스 · 차콜"
-D.keep_layouts({0: LO_COVER, 1: LO_INV, 2: LO_CH, 5: LO_BODY, 6: LO_FREE})
+LO_COVER, LO_BODY, LO_CH, LO_FREE = "01 표지 · 차콜", "02 본문 · 헤드라인", "03 챕터 간지 · 차콜", "04 빈 지면"
+LO_INV, LO_DARK = "05 본문 · 차콜", "06 빈 지면 · 차콜"
+D.keep_layouts({0: LO_COVER, 1: LO_INV, 2: LO_CH, 5: LO_BODY, 6: LO_FREE, 7: LO_DARK})
+INKG = mix(INK, MUT, 0.12)      # 차콜 지면 위쪽 잔광(창 쪽)
+INKL = mix(INK, PAPER, 0.32)    # 차콜 지면 위 구조선·축
 
 for el in D.prs.part._element.iter(qn("a:defRPr")):
     el.set("sz", "1200")
@@ -166,7 +171,8 @@ theme_ea(D.prs, "Noto Serif KR Light", "Noto Serif KR")
 bg(D.prs.slide_master, PAPER)
 for lo in D.layouts.values():
     bg(lo, PAPER)
-bg(D.layouts[LO_INV], INK)
+for _nm in (LO_COVER, LO_CH, LO_INV, LO_DARK):
+    bg(D.layouts[_nm], grad=[(0, INKG), (0.55, INK), (1, INK)], angle=90)
 
 
 def _ph(lo, *types):
@@ -181,44 +187,107 @@ def center_ph(ph):
 # 01 표지
 lo = D.layouts[LO_COVER]
 ph = _ph(lo, PP_PLACEHOLDER.CENTER_TITLE, PP_PLACEHOLDER.TITLE)[0]
-style_placeholder(ph, 1.667, 2.35, 10.0, 1.5, 76, "bod", INK, ls=1.0, anchor="b", prompt="Collection Title")
-center_ph(ph)
+style_placeholder(ph, 0.78, 1.5, 11.55, 4.3, 168, "bod", PAPER, spc=-3, ls=0.8, anchor="t", prompt="Collection Title")
 ph = _ph(lo, PP_PLACEHOLDER.SUBTITLE, PP_PLACEHOLDER.BODY)[0]
-style_placeholder(ph, 2.667, 4.38, 8.0, 0.9, 16, "nsl", INK, ls=1.5, prompt="컬렉션 번호 — 한글 부제")
-center_ph(ph)
+style_placeholder(ph, ML, 5.86, 5.6, 0.8, 16, "nsl", PAPER, ls=1.45, prompt="컬렉션 번호 — 한글 부제")
 # 02 본문
 lo = D.layouts[LO_BODY]
 style_placeholder(_ph(lo, PP_PLACEHOLDER.TITLE)[0], ML, 1.12, 9.4, 1.05, 26, "bod", INK, ls=1.16,
                   prompt="결론을 품은 짧은 헤드라인 (최대 2줄)")
-# 03 챕터 간지
+# 03 챕터 간지 (차콜 포스터 — 왼쪽은 거대 로마 숫자, 오른쪽 칼럼 x 7.25부터)
+CHX = 7.25
 lo = D.layouts[LO_CH]
-style_placeholder(_ph(lo, PP_PLACEHOLDER.TITLE)[0], 6.85, 2.62, 5.3, 0.95, 50, "bod", INK, ls=1.0, anchor="b",
+style_placeholder(_ph(lo, PP_PLACEHOLDER.TITLE)[0], CHX, 1.86, MR - CHX, 1.0, 54, "bod", PAPER, spc=-1, ls=1.0, anchor="b",
                   prompt="Chapter")
-style_placeholder(_ph(lo, PP_PLACEHOLDER.BODY)[0], 6.85, 3.78, 4.9, 0.95, 12.5, "nsl", INK2, ls=1.6,
+style_placeholder(_ph(lo, PP_PLACEHOLDER.BODY)[0], CHX, 3.3, 4.9, 1.0, 12.5, "nsl", MUTL, ls=1.6,
                   prompt="이 장의 요지를 한두 문장으로")
-# 05 인버스 — 제목만 남김
+# 05 본문 · 차콜 — 제목만 남김(크림 본문과 같은 좌표)
 lo = D.layouts[LO_INV]
 for p in list(lo.placeholders):
     if p.placeholder_format.type != PP_PLACEHOLDER.TITLE:
         p._element.getparent().remove(p._element)
-ph = _ph(lo, PP_PLACEHOLDER.TITLE)[0]
-style_placeholder(ph, 1.667, 2.3, 10.0, 2.4, 36, "nsl", PAPER, ls=1.42, anchor="m", prompt="한 문장 선언")
-center_ph(ph)
+style_placeholder(_ph(lo, PP_PLACEHOLDER.TITLE)[0], ML, 1.12, 9.4, 1.05, 26, "bod", PAPER, ls=1.16,
+                  prompt="결론을 품은 짧은 헤드라인 (최대 2줄)")
+# 06 빈 지면 · 차콜 — 플레이스홀더 없음
+lo = D.layouts[LO_DARK]
+for p in list(lo.placeholders):
+    p._element.getparent().remove(p._element)
+
+
+# ── 시그니처: 빛줄기(Rai de lumière) ───────────────────────────────────
+def freeform(s, pts, fill_grad, angle=90):
+    fb = s.shapes.build_freeform(int(E(pts[0][0])), int(E(pts[0][1])), scale=1.0)
+    fb.add_line_segments([(int(E(x)), int(E(y))) for x, y in pts[1:]], close=True)
+    sh = fb.convert_to_shape()
+    st = sh._element.find(qn("p:style"))
+    if st is not None:
+        sh._element.remove(st)
+    sh.line.fill.background()
+    set_fill(sh, grad=fill_grad, angle=angle)
+    return sh
+
+
+def beam(s, tl, tr, ty_, bl, br, by_, color, a_top, a_bot, layers=((1.45, .32), (1.0, .62), (.42, 1.0)), back=True):
+    """빛줄기 — 위(창) 가장자리 tl·tr에서 아래 bl·br로 떨어지는 사다리꼴 3겹(번짐·몸·심), 투명 그라디언트."""
+    out = []
+    for f, am in layers:
+        tc, tw = (tl + tr) / 2, (tr - tl) * f
+        bc, bw = (bl + br) / 2, (br - bl) * f
+        out.append(freeform(s, [(tc - tw / 2, ty_), (tc + tw / 2, ty_), (bc + bw / 2, by_), (bc - bw / 2, by_)],
+                            [(0, color, a_top * am), (1, color, a_bot * am)], angle=90))
+    if back:
+        for sh in reversed(out):
+            to_back(sh)
+    return out
+
+
+def pool(s, x, y, w, h, color, a, back=True):
+    """빛줄기가 바닥에 닿은 자리 — 방사형 그라디언트 타원."""
+    sh = box(s, x, y, w, h, fill=color, shape="oval")
+    set_fill(sh, grad=[(0, color, a), (0.32, color, a * 0.55), (0.68, color, 0.0), (1, color, 0.0)], kind="circle")   # 0.68 = 타원 가장자리
+    if back:
+        to_back(sh)
+    return sh
+
+
+def window_light(s, x0, y0, pw, rows, g, sx, color=PAPER, a=(0.84, 0.5), halo=((0.05, 0.11), (0.15, 0.07), (0.3, 0.04))):
+    """창틀 빛 — 2열 창이 벽에 비스듬히 투사된 모양(평행사변형 창유리 + 번짐)."""
+    tot = sum(rows) + g * (len(rows) - 1)
+    tw = 2 * pw + g
+    q = lambda u, v: (x0 + u + sx * v, y0 + v)
+    for e, ha in halo:   # 번짐 3겹 — 바깥일수록 옅게(경계가 보이지 않게)
+        freeform(s, [q(-e, -e), q(tw + e, -e), q(tw + e, tot + e), q(-e, tot + e)], [(0, color, ha), (1, color, ha * 0.4)])
+    v = 0
+    for rh in rows:
+        for c in range(2):
+            u = c * (pw + g)
+            freeform(s, [q(u, v), q(u + pw, v), q(u + pw, v + rh), q(u, v + rh)], [(0, color, a[0]), (1, color, a[1])])
+        v += rh + g
+
 
 # 레이아웃 정적 장식 — 스크래치에서 만들어 이동
 sc = D.scratch()
-wm = S("bod", 10, INK, spc=5)
-D.move_to_layout(text(sc, W / 2 - 2 + 0.035, 0.38, 4, 0.26, P("VELLAURE", wm, a="c"), wrap=False, check=False), LO_BODY)
-D.move_to_layout(line(sc, ML, 1.0, ML + 0.42, 1.0, GOLD, 0.75), LO_BODY)
-D.move_to_layout(text(sc, ML, 6.99, 7, 0.2, P(DOC, T_CAP), wrap=False, check=False), LO_BODY)
-D.move_to_layout(D.field_box(sc.shapes, MR - 0.6, 6.95, 0.6, 0.26, S("bod", 10.5, GOLD), align="r"), LO_BODY)
+for _nm, _c in ((LO_BODY, INK), (LO_INV, PAPER)):
+    D.move_to_layout(text(sc, W / 2 - 2 + 0.035, 0.38, 4, 0.26, P("VELLAURE", S("bod", 10, _c, spc=5), a="c"), wrap=False, check=False), _nm)
+    D.move_to_layout(line(sc, ML, 1.0, ML + 0.42, 1.0, GOLD, 0.75), _nm)
+    D.move_to_layout(text(sc, ML, 6.99, 7, 0.2, P(DOC, T_CAP), wrap=False, check=False), _nm)
+    D.move_to_layout(D.field_box(sc.shapes, MR - 0.6, 6.95, 0.6, 0.26, S("bod", 10.5, GOLD), align="r"), _nm)
 D.move_to_layout(D.field_box(sc.shapes, MR - 0.6, 6.95, 0.6, 0.26, S("bod", 10.5, GOLD), align="r"), LO_CH)
 D.move_to_layout(D.field_box(sc.shapes, ML, 6.95, 0.6, 0.26, S("bod", 10.5, GOLD), align="l"), LO_FREE)
-D.move_to_layout(text(sc, W / 2 - 3 + 0.07, 0.82, 6, 0.4, P("VELLAURE", S("bod", 20, INK, spc=10), a="c"),
+# 표지 레이아웃: 빛줄기 3개 + 바닥 빛 웅덩이(레이아웃에 고정 — 새 표지도 같은 빛을 받는다)
+for _sh in (beam(sc, 8.7, 10.6, -0.2, 3.6, 5.9, 7.7, GOLDL, 0.26, 0.03, back=False)
+            + beam(sc, 11.0, 11.8, -0.2, 5.9, 6.95, 7.7, GOLDL, 0.24, 0.02, back=False)
+            + beam(sc, 12.25, 12.6, -0.2, 7.1, 7.6, 7.7, GOLDL, 0.22, 0.02, back=False)
+            + [pool(sc, 2.2, 6.55, 7.8, 1.5, GOLDL, 0.16, back=False)]):
+    D.move_to_layout(_sh, LO_COVER)
+D.move_to_layout(text(sc, ML, 0.48, 4, 0.3, P("VELLAURE", S("bod", 13, PAPER, spc=8)), wrap=False, check=False), LO_COVER)
+D.move_to_layout(text(sc, MR - 6, 0.55, 6, 0.2, P("MAISON DE LUMIÈRE  —  SÉOUL, DEPUIS 2011", T_CAP, a="r"),
                       wrap=False, check=False), LO_COVER)
-D.move_to_layout(text(sc, W / 2 - 3, 1.3, 6, 0.2, P("MAISON DE LUMIÈRE  —  SÉOUL, DEPUIS 2011", T_CAP, a="c"),
-                      wrap=False, check=False), LO_COVER)
-D.move_to_layout(line(sc, W / 2 - 0.35, 4.13, W / 2 + 0.35, 4.13, GOLD, 0.75), LO_COVER)
+D.move_to_layout(line(sc, ML, 5.7, ML + 0.42, 5.7, GOLD, 0.75), LO_COVER)
+D.move_to_layout(line(sc, ML, 6.8, MR, 6.8, INKR, 0.5), LO_COVER)
+# 챕터 레이아웃: 빛줄기 1개(장 번호만큼 슬라이드에서 더한다)
+for _sh in beam(sc, 4.9, 6.5, -0.2, 1.3, 3.3, 7.7, GOLDL, 0.24, 0.02, back=False):
+    D.move_to_layout(_sh, LO_CH)
 
 
 def reorder_layouts(order):
@@ -231,7 +300,7 @@ def reorder_layouts(order):
         lst.append(el)
 
 
-reorder_layouts([LO_COVER, LO_BODY, LO_CH, LO_FREE, LO_INV])
+reorder_layouts([LO_COVER, LO_BODY, LO_CH, LO_FREE, LO_INV, LO_DARK])
 
 
 # ── 공용 크롬 · 헬퍼 ─────────────────────────────────────────────────
@@ -253,21 +322,21 @@ def kicker(s, num, label, color=MUT, x=ML, y=0.4):
     text(s, x, y, 6, 0.26, P(runs), wrap=False, check=False)
 
 
-def title(s, t, size=26):
-    para = P(t, S("bod", size, INK), ls=1.16)
+def title(s, t, size=26, color=INK):
+    para = P(t, S("bod", size, color), ls=1.16)
     fill_tf(s.shapes.title.text_frame, para)
     return _check_fit(para, 9.4, 1.05, label="title") / 72
 
 
-def body(t, num, label, notes):
-    s = new(LO_BODY, notes)
+def body(t, num, label, notes, dark=False):
+    s = new(LO_INV if dark else LO_BODY, notes)
     kicker(s, num, label)
-    th = title(s, t)
+    th = title(s, t, color=PAPER if dark else INK)
     return s, 1.12 + th
 
 
-def stand(s, y, txt, w=7.8, h=0.62):
-    text(s, ML, y, w, h, P(txt, T_STAND, ls=1.55))
+def stand(s, y, txt, w=7.8, h=0.62, color=INK2):
+    text(s, ML, y, w, h, P(txt, S("nsl", 12, color), ls=1.55))
 
 
 def note(s, txt, y=6.42, w=8.2):
@@ -284,18 +353,6 @@ def cap(s, x, y, w, t, st=T_CAP, a="l", h=0.2):
 
 def dot(s, cxx, cyy, d, color):
     box(s, cxx - d / 2, cyy - d / 2, d, d, fill=color, shape="oval")
-
-
-def freeform(s, pts, fill_grad, angle=90):
-    fb = s.shapes.build_freeform(int(E(pts[0][0])), int(E(pts[0][1])), scale=1.0)
-    fb.add_line_segments([(int(E(x)), int(E(y))) for x, y in pts[1:]], close=True)
-    sh = fb.convert_to_shape()
-    st = sh._element.find(qn("p:style"))
-    if st is not None:
-        sh._element.remove(st)
-    sh.line.fill.background()
-    set_fill(sh, grad=fill_grad, angle=angle)
-    return sh
 
 
 def plate(s, x, y, w, h, variant=0, label=None, horizon=0.72):
@@ -326,14 +383,16 @@ def plate(s, x, y, w, h, variant=0, label=None, horizon=0.72):
 # ════════════════════════════════════════════════════════════════════
 # 01 표지
 # ════════════════════════════════════════════════════════════════════
-s = new(LO_COVER, "[레이아웃 01 표지] 워드마크·태그라인·골드 룰은 레이아웃(마스터)에 고정돼 있다 — 브랜드를 바꿀 때는 보기 > 슬라이드 마스터에서 한 번만 고친다. "
-                  "제목은 라틴 컬렉션명 한 줄(Bodoni Moda 76pt, 굵게 금지), 부제는 한글 두 줄. 하단 세 칸은 호수·문서 성격·발행월이며 중앙 정렬 구성은 표지에만 쓴다.")
-fill_tf(s.shapes.title.text_frame, P("Lumière Lente", S("bod", 76, INK), a="c", ls=1.0))
-fill_tf(s.placeholders[1].text_frame, [P("컬렉션 07 — 느린 빛", S("nsl", 16, INK), a="c", ls=1.5),
-                                       P("2027 파트너 프레젠테이션", S("nsl", 12.5, MUT), a="c", ls=1.5)])
-text(s, ML, 6.72, 2, 0.3, P("N° 07", S("bod", 13, GOLD)), wrap=False, check=False)
-cap(s, W / 2 - 3, 6.79, 6, "PARTNER BOOK   ·   COLLECTION 2027   ·   CONFIDENTIEL", a="c")
-cap(s, MR - 3, 6.79, 3, "DÉCEMBRE 2026", a="r")
+s = new(LO_COVER, "[레이아웃 01 표지 · 차콜] 빛줄기 3개·바닥 빛 웅덩이·워드마크·태그라인·골드 룰은 레이아웃(마스터)에 고정돼 있다 — 보기 > 슬라이드 마스터에서 한 번만 고친다. "
+                  "제목은 라틴 컬렉션명 두 단어를 두 줄로 쪼개 168pt(자간 −3pt, 굵게 금지), 첫 줄 왼쪽·둘째 줄 오른쪽 정렬로 엇갈려 화면의 60% 이상을 차지하게 둔다. "
+                  "단어가 길면 크기를 줄이지 말고 한 단어씩 줄을 나눈다. 부제는 왼쪽 아래 한글 두 줄, 맨 아래 헤어라인 밑은 문서 성격·발행월.")
+T_COVER = S("bod", 168, PAPER, spc=-3)
+fill_tf(s.shapes.title.text_frame, [P("Lumière", T_COVER, a="l", ls=0.8), P("Lente", T_COVER, a="r", ls=0.8)])
+fill_tf(s.placeholders[1].text_frame, [P("컬렉션 07 — 느린 빛", S("nsl", 16, PAPER), ls=1.45),
+                                       P("2027 파트너 프레젠테이션", S("nsl", 12.5, MUT), ls=1.45)])
+text(s, MR - 1.6, 5.9, 1.6, 0.36, P("N° 07", S("bod", 15, GOLD), a="r"), wrap=False, check=False)
+cap(s, ML, 6.93, 6, "PARTNER BOOK   ·   COLLECTION 2027   ·   CONFIDENTIEL")
+cap(s, MR - 3, 6.93, 3, "DÉCEMBRE 2026", a="r")
 
 # ════════════════════════════════════════════════════════════════════
 # 02 목차
@@ -364,47 +423,68 @@ for i, (rn, lat, kor, inc, pg) in enumerate(TOC):
 # ════════════════════════════════════════════════════════════════════
 # 03 선언 (임팩트 · 인버스)
 # ════════════════════════════════════════════════════════════════════
-s = new(LO_INV, "[레이아웃 05 인버스 · 차콜] 덱 전체에서 두 번만 쓰는 차콜 지면이다(선언·뒤표지). 제목 플레이스홀더에 한 문장(최대 2줄, Noto Serif KR Light 36pt)만 넣고, "
-                "위에 골드 캡션, 아래 골드 룰과 서명·원문 한 줄을 둔다. 문장을 늘리지 말고 줄여서 맞춘다.")
-cap(s, W / 2 - 3, 1.72, 6, "MANIFESTE", st=T_CAPG, a="c")
-fill_tf(s.shapes.title.text_frame, [P("빛은 서두르지 않는다.", S("nsl", 36, PAPER), a="c", ls=1.42),
-                                    P("우리는 그 속도로 만든다.", S("nsl", 36, PAPER), a="c", ls=1.42)])
-line(s, W / 2 - 0.3, 5.05, W / 2 + 0.3, 5.05, GOLD, 0.75)
-text(s, W / 2 - 3, 5.25, 6, 0.28, P("서윤재  —  크리에이티브 디렉터, 메종 벨로르", S("reg", 9, MUT, spc=0.4), a="c"), wrap=False, check=False)
-text(s, W / 2 - 3, 5.62, 6, 0.32, P("« La lumière ne se presse pas. »", S("bod", 13, MUT), a="c"), wrap=False, check=False)
+s = new(LO_FREE, "[레이아웃 04 빈 지면 — 선언 · 창틀 빛] 풀블리드 벽(웜그레이 그라디언트)과 바닥(높이 5.9in부터) 위에 2열 창의 빛이 비스듬히 투사된다(창유리 4장 + 번짐 1장, 모두 투명 그라디언트). "
+                 "빛이 오른쪽에 있으니 문장은 왼쪽에 한 문장(두 줄, Noto Serif KR Light 38pt)만 둔다. 문장을 늘리지 말고 줄여서 맞춘다. "
+                 "사진으로 바꿀 때는 벽·바닥·빛 도형을 모두 지우고 창빛이 든 실내 사진 한 장을 깐다.")
+HZ = 5.9
+_w = box(s, 0, 0, W, HZ, fill=PAPER)
+set_fill(_w, grad=[(0, mix(PAPER, MUT, 0.36)), (1, mix(PAPER, MUT, 0.50))], angle=90)
+_f = box(s, 0, HZ, W, H - HZ, fill=PAPER)
+set_fill(_f, grad=[(0, mix(PAPER, MUT, 0.56)), (1, mix(PAPER, MUT, 0.40))], angle=90)
+window_light(s, 8.65, 0.42, 1.62, (2.3, 2.45), 0.1, -0.44)
+pool(s, 4.6, HZ - 0.02, 7.6, 0.85, PAPER, 0.26, back=False)
+cap(s, ML, 1.62, 4, "MANIFESTE", st=S("med", 7, GOLDD, spc=1.6))
+line(s, ML, 1.92, ML + 0.42, 1.92, GOLD, 0.75)
+text(s, ML, 2.12, 6.4, 1.95, [P("빛은 서두르지 않는다.", S("nsl", 38, INK, spc=-1), ls=1.34),
+                              P("우리는 그 속도로 만든다.", S("nsl", 38, INK, spc=-1), ls=1.34)])
+text(s, ML, 4.32, 6, 0.28, P("서윤재  —  크리에이티브 디렉터, 메종 벨로르", S("reg", 9, INK2, spc=0.4)), wrap=False, check=False)
+text(s, ML, 4.66, 6, 0.32, P("« La lumière ne se presse pas. »", S("bod", 14, INK2)), wrap=False, check=False)
 
 
 # ════════════════════════════════════════════════════════════════════
 # 04 · 07 · 11 챕터 간지
 # ════════════════════════════════════════════════════════════════════
-def chapter(rn, latin, kor, summary, pages, variant, plate_label, notes):
+EXTRA_BEAMS = [(7.2, 7.75, 3.7, 4.45), (8.45, 8.75, 4.95, 5.4)]   # 챕터 II·III에 더하는 빛줄기(위 좌우, 아래 좌우)
+
+
+def chapter(rn, latin, kor, summary, pages, notes):
     s = new(LO_CH, notes)
-    plate(s, 0, 0, 5.833, H, variant, plate_label)
-    text(s, 6.78, 0.75, 3.5, 1.7, P(rn, S("bod", 110, GOLD), ls=1.0), wrap=False, check=False)
-    cap(s, 6.85, 2.45, 5, f"CHAPITRE {rn}   —   {kor}".upper(), st=S("med", 7, MUT, spc=1.6))
-    fill_tf(s.shapes.title.text_frame, P(latin, S("bod", 50, INK), ls=1.0))
-    fill_tf(s.placeholders[1].text_frame, P(summary, S("nsl", 12.5, INK2), ls=1.6))
-    _check_fit(P(summary, S("nsl", 12.5, INK2), ls=1.6), 4.9, 0.95, label="chapter body")
-    ly = 5.0
+    n = len(rn)
+    for tl, tr, bl, br in EXTRA_BEAMS[:n - 1]:
+        beam(s, tl, tr, -0.2, bl, br, 7.7, GOLDL, 0.22, 0.02)
+    sz = 380
+    em = sz / 72
+    base = 5.72                                   # 로마 숫자 기준선 — 캡 높이 0.75em = 3.96in
+    st_rn = S("bod", sz, GOLD, spc=-6)
+    if text_fit_w([P(rn, st_rn)]) > CHX - 0.62 - 0.3:
+        WARN.append(f"chapter numeral {rn} too wide")
+    text(s, 0.62, base - ASC * em, CHX - 0.7, 1.525 * em, P(rn, st_rn, ls=1.0), wrap=False, check=False)
+    cap(s, CHX, 1.55, 5, f"CHAPITRE {rn}   —   {kor}".upper(), st=T_CAPG)
+    fill_tf(s.shapes.title.text_frame, P(latin, S("bod", 54, PAPER, spc=-1), ls=1.0))
+    line(s, CHX, 3.08, CHX + 0.42, 3.08, GOLD, 0.75)
+    fill_tf(s.placeholders[1].text_frame, P(summary, S("nsl", 12.5, MUTL), ls=1.6))
+    _check_fit(P(summary, S("nsl", 12.5, MUTL), ls=1.6), 4.9, 1.0, label="chapter body")
+    ly = 4.95
     cols = 1 if len(pages) <= 4 else 2
     per = math.ceil(len(pages) / cols)
-    cwid = (MR - 6.85 - (0.3 if cols == 2 else 0)) / cols
-    line(s, 6.85, ly, MR, ly, INK, 0.5)
+    cwid = (MR - CHX - (0.3 if cols == 2 else 0)) / cols
+    line(s, CHX, ly, MR, ly, INKL, 0.5)
     for k, (pg, lab) in enumerate(pages):
         c, r = divmod(k, per)
-        xx = 6.85 + c * (cwid + 0.3)
+        xx = CHX + c * (cwid + 0.3)
         yy = ly + r * 0.36
         text(s, xx, yy + 0.08, 0.45, 0.22, P(pg, S("bod", 10, GOLD)), wrap=False, check=False)
-        text(s, xx + 0.45, yy + 0.07, cwid - 0.45, 0.24, P(lab, S("nsr", 9.5, INK)), check=False)
-        line(s, xx, yy + 0.36, xx + cwid, yy + 0.36, RULE, 0.5)
+        text(s, xx + 0.45, yy + 0.07, cwid - 0.45, 0.24, P(lab, S("nsr", 9.5, PAPER)), check=False)
+        line(s, xx, yy + 0.36, xx + cwid, yy + 0.36, INKR, 0.5)
     return s
 
 
+CH_NOTE = ("[레이아웃 03 챕터 간지 · 차콜] 왼쪽은 로마 숫자 하나가 지배하는 포스터다(Bodoni 380pt 골드, 자간 −6pt, 기준선 5.72in, 왼쪽 0.62in 고정). "
+           "레이아웃에 빛줄기 1개가 고정돼 있고, 장 번호만큼 빛줄기를 더한다(II = 2개, III = 3개) — 빛의 개수가 장 번호다. "
+           "오른쪽 칼럼(x 7.25in)에 골드 캡션·라틴 장 제목 54pt·골드 룰·요지 2줄·포함 쪽 목록. ")
 chapter("I", "La Maison", "하우스", "2011년 성수동의 세 사람짜리 황동 공방에서 시작했다. 지금은 장인 41인이 해마다 한 번 컬렉션을 낸다.",
-        [("05", "연혁 2011 — 2027"), ("06", "램프 한 점의 62시간")], 0,
-        ("PL. I", "성수 아틀리에, 오전 7시의 작업대"),
-        "[레이아웃 03 챕터 간지] 왼쪽 5.83in는 풀블리드 이미지 슬롯이다 — 슬롯 도형을 선택해 도형 서식 > 채우기 > 그림으로 사진을 넣으면 크기가 유지된다. "
-        "오른쪽에 로마 숫자(Bodoni 110pt 골드)·라틴 장 제목·요지 2줄·포함 쪽 목록. 장마다 빛 조각 방향(variant)을 바꿔 리듬을 만든다.")
+        [("05", "연혁 2011 — 2027"), ("06", "램프 한 점의 62시간")],
+        CH_NOTE + "챕터 I은 레이아웃의 빛줄기 하나만 쓴다.")
 
 # ════════════════════════════════════════════════════════════════════
 # 05 연혁 타임라인
@@ -445,41 +525,43 @@ note(s, "주: 장인 수는 각 연도 말 정규직 공방 인력 기준. 2027�
 # 06 공정 62시간 (큰 숫자 + 비례 공정 자)
 # ════════════════════════════════════════════════════════════════════
 s, ty = body("램프 한 점에 62시간,\n그중 3분의 1은 손으로 닦는 시간이다", "I", "La Maison",
-             "[레이아웃 02 본문 · 헤드라인 — 큰 숫자 + 공정 자] 왼쪽 Bodoni 150pt 숫자 하나가 슬라이드의 주인공이다. 아래 공정 자는 구간 길이가 시간에 비례하며, "
-             "가장 긴 구간 하나만 골드 2pt로 덧그린다. 공정 시간을 바꾸면 STEPS 합계와 큰 숫자를 함께 고친다.")
-text(s, ML - 0.06, 2.2, 3.6, 2.1, P("62", S("bod", 150, INK), ls=1.0), wrap=False, check=False)
-cap(s, 4.35, 2.9, 5, "HOURS PER PIECE  —  HALO II PENDANT")
-line(s, 4.35, 3.2, 4.35 + 0.45, 3.2, GOLD, 0.75)
-text(s, 4.35, 3.34, 5.4, 1.0, P("Halo II 펜던트 한 점이 공방을 거치는 시간이다. 다섯 공정 중 수작업 연마가 22시간으로 가장 길다. "
-                                "기계로 바꾸면 9시간이지만, 벨로르는 바꾸지 않는다.", T_BODYL, ls=1.75))
-RY = 5.05
-x = ML
-line(s, ML, RY, MR, RY, INK, 0.75)
-line(s, ML, RY - 0.1, ML, RY + 0.1, INK, 0.75)
-cum = 0
+             "[레이아웃 02 본문 · 헤드라인 — 쇼피스: 거대 숫자 + 세로 공정 자] 왼쪽 Bodoni 360pt 숫자 하나가 슬라이드의 주인공이고(기준선 6.3in), 옆의 단위·캡션은 8~16pt로 극단 대비를 둔다. "
+             "오른쪽 세로 공정 자는 구간 길이가 시간에 비례하며(숫자 윗선 2.5in ~ 기준선 6.3in = 62시간), 가장 긴 구간 하나만 골드 2.25pt로 덧그린다. "
+             "공정 시간을 바꾸면 STEPS 합계와 큰 숫자를 함께 고친다.")
+SZ62 = 360
+EM62 = SZ62 / 72
+BASE62 = 6.3
+cap(s, ML, 2.2, 6, "HOURS PER PIECE  —  HALO II PENDANT", st=S("med", 8, MUT, spc=1.8))
+text(s, ML - 0.27, BASE62 - ASC * EM62, 6.6, 1.525 * EM62, P("62", S("bod", SZ62, INK, spc=-8), ls=1.0), wrap=False, check=False)
+text(s, 6.25, BASE62 - 0.33, 1.0, 0.36, P("시간", S("nsl", 16, INK)), wrap=False, check=False)
+text(s, 6.25, BASE62 - 0.62, 1.3, 0.22, P("시제작 20점 평균", S("reg", 8, MUT)), wrap=False, check=False)
+RUX, RY0, RY1 = 8.55, 2.5, BASE62
+kh = (RY1 - RY0) / 62
+LX = RUX + 0.3
+line(s, RUX, RY0, RUX, RY1, INK, 0.75)
+y = RY0
 for num, name, hrs, desc in STEPS:
-    w = CW * hrs / 62
+    h_ = hrs * kh
     key = hrs == 22
+    line(s, RUX - 0.09, y, RUX + 0.09, y, INK, 0.75)
+    line(s, LX, y, MR, y, RULE, 0.5)
     if key:
-        line(s, x, RY, x + w, RY, GOLD, 2.25)
-    text(s, x, RY - 0.52, w, 0.4, P([(str(hrs), S("bod", 20, GOLD if key else INK)), (" 시간", S("nsl", 9, MUT))], a="c"),
+        line(s, RUX, y, RUX, y + h_, GOLD, 2.25)
+    text(s, 7.15, y + 0.02, 1.22, 0.36, P([(str(hrs), S("bod", 20, GOLD if key else INK)), (" 시간", S("nsl", 8, MUT))], a="r", ls=1.0),
          wrap=False, check=False)
-    text(s, x + 0.0, RY + 0.22, 0.5, 0.22, P(num, S("bod", 10, GOLD)), wrap=False, check=False)
-    text(s, x, RY + 0.46, w - 0.12, 0.28, P(name, S("nsr", 11, INK)), check=False)
-    text(s, x, RY + 0.78, w - 0.15, 0.5, P(desc, S("reg", 7.5, MUT), ls=1.35))
-    x += w
-    cum += hrs
-    line(s, x, RY - 0.1, x, RY + 0.1, INK, 0.75)
+    text(s, LX, y + 0.03, MR - LX, 0.22, P([(num, S("bod", 9.5, GOLD)), ("   " + name, S("nsr", 10.5, INK))]), wrap=False, check=False)
+    text(s, LX + 0.36, y + 0.22, MR - LX - 0.36, 0.18, P(desc, S("reg", 7.5, MUT)), wrap=False, check=False)
+    y += h_
+line(s, RUX - 0.09, y, RUX + 0.09, y, INK, 0.75)
+line(s, LX, y, MR, y, INK, 0.5)
 note(s, "주: 2026년 10월 Halo II 시제작 20점의 공정별 평균 작업 시간. 대기·건조 시간 제외\n출처: 메종 벨로르 성수 아틀리에 공정 기록")
 
 # ════════════════════════════════════════════════════════════════════
 # 07 챕터 II
 # ════════════════════════════════════════════════════════════════════
 chapter("II", "La Collection", "컬렉션 07", "느린 빛을 주제로 한 여덟 점. 가장 먼저 팔린 Halo의 후속작에서 시작해, 같은 황동과 같은 오크로 한 방을 채운다.",
-        [("08", "Halo II — 플레이트 01"), ("09", "여덟 점의 오브제"), ("10", "다섯 가지 소재")], 1,
-        ("PL. II", "Halo II 점등 테스트, 2700K"),
-        "[레이아웃 03 챕터 간지] 챕터 I과 같은 구성 — 빛 조각 방향만 반대(variant 1). 포함 쪽 목록은 4개 이하면 1열, 5개 이상이면 2열로 자동 배치된다. "
-        "요지는 2줄을 넘기지 않는다.")
+        [("08", "Halo II — 플레이트 01"), ("09", "여덟 점의 오브제"), ("10", "다섯 가지 소재")],
+        CH_NOTE + "챕터 II는 빛줄기를 하나 더한다. 포함 쪽 목록은 4개 이하면 1열, 5개 이상이면 2열로 자동 배치된다. 요지는 2줄을 넘기지 않는다.")
 
 # ════════════════════════════════════════════════════════════════════
 # 08 히어로 플레이트
@@ -576,26 +658,24 @@ note(s, "주: 컬렉션 07 여덟 점 기준 소재 원가 비중(2026년 11월 
 # ════════════════════════════════════════════════════════════════════
 chapter("III", "Partenariat", "파트너십", "숫자로 본 지난 다섯 해와, 2027년 파트너에게 제안하는 조건. 라인시트와 발주 일정이 이 장에 있다.",
         [("12", "매출과 채널"), ("13", "카테고리 구성"), ("14", "셀스루 곡선"), ("15", "가격과 판매 속도"),
-         ("16", "라인시트"), ("17", "파트너 등급"), ("18", "2027 일정")], 3,
-        ("PL. III", "파트너 매장 숍인숍, 서울"),
-        "[레이아웃 03 챕터 간지] 포함 쪽이 5개 이상이라 목록이 2열로 배치됐다. 이미지 슬롯은 파트너 매장 설치 사진 자리 — 매장 사진이 없으면 아틀리에 디테일 컷을 쓴다. "
-        "로마 숫자는 챕터 번호와 반드시 일치시킨다.")
+         ("16", "라인시트"), ("17", "파트너 등급"), ("18", "2027 일정")],
+        CH_NOTE + "챕터 III은 빛줄기 셋. 포함 쪽이 5개 이상이라 목록이 2열로 배치됐다. 로마 숫자와 빛줄기 수는 챕터 번호와 반드시 일치시킨다.")
 
 # ════════════════════════════════════════════════════════════════════
 # 12 매출 — 누적 니들 막대 (네이티브)
 # ════════════════════════════════════════════════════════════════════
 s, ty = body("매출은 5년 새 2.7배가 됐다. 늘어난 106억 원 중\n71억 원이 파트너 채널에서 나왔다", "III", "Partenariat",
-             "[레이아웃 02 본문 · 헤드라인 — 누적 니들 막대] 네이티브 누적 막대(우클릭 > 데이터 편집). 간격 400%로 막대를 바늘처럼 가늘게 두고, 직영은 차콜·파트너는 골드, 추정 연도는 흰 채움 + 외곽선. "
-             "합계 라벨·연평균 브래킷·계열 직접 라벨은 도형이라 값을 바꾸면 함께 옮긴다.")
-cap(s, ML, 2.42, 5, "CHIFFRE D'AFFAIRES  —  2020 — 2026E")
-text(s, ML, 2.62, 5, 0.26, P([("연 매출, 채널별", S("nsr", 10.5, INK)), ("   억 원", S("reg", 8, MUT))]), wrap=False, check=False)
+             "[레이아웃 02 본문 · 헤드라인 — 히어로 차트: 누적 니들 막대 + 빛줄기] 네이티브 누적 막대(우클릭 > 데이터 편집)가 폭 9.9in를 쓴다. 간격 500%로 막대를 바늘처럼 가늘게 두고, 직영은 차콜·파트너는 골드, 추정 연도는 흰 채움 + 외곽선. "
+             "결론 연도(2025) 위로 빛줄기 하나가 떨어진다(시그니처 — 막대 뒤, 투명 그라디언트). 왼쪽 위 빈 공간에 결론 숫자 71(96pt 골드)을 둔다. "
+             "합계 라벨·연평균 사선·계열 직접 라벨·빛줄기는 도형이라 값을 바꾸면 함께 옮긴다.")
+cap(s, ML, 2.18, 5, "CHIFFRE D'AFFAIRES  —  2020 — 2026E  ·  억 원")
 cd = CategoryChartData()
 cd.categories = YRS
 cd.add_series("직영", DIRECT)
 cd.add_series("파트너", PARTNER)
-CX, CY, CWd, CH = ML, 2.95, span(8) - 0.3, 3.3
-PL = (0.0, 0.08, 0.9, 0.82)
-GAP, VMAX = 400, 225
+CX, CY, CWd, CH = ML, 2.45, 9.9, 3.9
+PL = (0.0, 0.03, 0.93, 0.88)
+GAP, VMAX = 500, 215
 gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_STACKED, E(CX), E(CY), E(CWd), E(CH), cd)
 ch = gf.chart
 chart_base(ch, 8, MUT, plot_layout=PL)
@@ -612,26 +692,28 @@ chart_fonts(ch)
 cc, bw_, vy, (PX, PY, PW, PH) = bar_geom(CX, CY, CWd, CH, PL, 7, GAP, VMAX)
 for i, t in enumerate(TOTAL):
     text(s, cc(i) - 0.5, vy(t) - 0.34, 1.0, 0.3, P(str(t), S("bod", 13, INK), a="c"), wrap=False, check=False)
-by = vy(TOTAL[5]) - 0.62
-line(s, cc(0), by, cc(5), by, MUTL, 0.5)
-for xx in (cc(0), cc(5)):
-    line(s, xx, by, xx, by + 0.07, MUTL, 0.5)
+# 시그니처 빛줄기 — 2025 막대 위로 떨어진다(막대 뒤)
+beam(s, 9.0, 9.5, 0.0, cc(5) - 0.45, cc(5) + 0.45, PY + PH, GOLD, 0.03, 0.2)
+# 연평균 사선: 2020·2025 합계 라벨 위를 잇는 0.5pt 점선
+ya_, yb_ = vy(TOTAL[0]) - 0.42, vy(TOTAL[5]) - 0.42
+line(s, cc(0), ya_, cc(5), yb_, MUTL, 0.5, dash="dash")
 lab = "연평균 +22.1%"
 lw_ = text_fit_w([P(lab, S("reg", 8, INK2))]) + 0.2
-box(s, (cc(0) + cc(5)) / 2 - lw_ / 2, by - 0.12, lw_, 0.24, fill=PAPER, paras=P(lab, S("reg", 8, INK2), a="c"), inset=0.02, inset_tb=0, check=False)
+mx_, my_ = (cc(0) + cc(5)) / 2, (ya_ + yb_) / 2
+box(s, mx_ - lw_ / 2, my_ - 0.12, lw_, 0.24, fill=PAPER, paras=P(lab, S("reg", 8, INK2), a="c"), inset=0.02, inset_tb=0, check=False)
 xr = cc(6) + bw_ / 2 + 0.1
 text(s, xr, vy(DIRECT[6] + PARTNER[6] / 2) - 0.1, 1.2, 0.2, P("PARTENAIRES", S("med", 6.5, GOLD, spc=1.2)), wrap=False, check=False)
 text(s, xr, vy(DIRECT[6] / 2) - 0.1, 1.2, 0.2, P("DIRECT", S("med", 6.5, INK, spc=1.2)), wrap=False, check=False)
-# 우측: 큰 숫자 + 근거
-line(s, RX, 2.42, MR, 2.42, INK, 0.5)
-text(s, RX - 0.03, 2.55, RW, 1.0, P([("71", S("bod", 60, GOLD)), (" 억 원", S("nsl", 13, MUT))], ls=1.0), wrap=False, check=False)
-text(s, RX, 3.55, RW, 0.6, P("2020—2025년에 늘어난 매출 106억 원 가운데 파트너 채널의 몫. 증가분의 67%다.", T_BODY, ls=1.6))
-line(s, RX, 4.32, MR, 4.32, RULE, 0.5)
-for k, (big, small, desc) in enumerate([("22.1%", "", "연평균 성장률, 2020—2025 (62억 → 168억 원)"),
-                                        ("45%", "", "파트너 채널 비중, 2026E (2025년 42%)")]):
-    yy = 4.45 + k * 0.92
-    text(s, RX, yy, RW, 0.5, P(big, S("bod", 26, INK)), wrap=False, check=False)
-    text(s, RX, yy + 0.5, RW, 0.3, P(desc, S("reg", 8, MUT)), check=False)
+# 왼쪽 위 빈 공간: 결론 숫자
+text(s, ML - 0.06, 3.61 - ASC * 96 / 72, 4.0, 1.6, P([("71", S("bod", 96, GOLD, spc=-2)), ("  억 원", S("nsl", 14, MUT))], ls=1.0), wrap=False, check=False)
+text(s, ML, 3.72, 2.9, 0.24, P("늘어난 106억 원 중 파트너 채널 몫 · 67%", S("reg", 8.5, INK2)), wrap=False, check=False)
+# 오른쪽 칼럼: 보조 수치 둘
+RX2 = 10.75
+for k, (big, desc) in enumerate([("2.7×", "매출 배수, 2020 → 2025\n62억 → 168억 원"), ("45%", "파트너 채널 비중, 2026E\n2025년 42%")]):
+    yy = 2.6 + k * 1.3
+    line(s, RX2, yy, MR, yy, INK if k == 0 else RULE, 0.5)
+    text(s, RX2, yy + 0.1, MR - RX2, 0.55, P(big, S("bod", 30, INK), ls=1.0), wrap=False, check=False)
+    text(s, RX2, yy + 0.66, MR - RX2, 0.4, P(desc, S("reg", 7.5, MUT), ls=1.35), check=False)
 note(s, "주: 2026E는 1–10월 실적과 11–12월 확정 주문 기준 추정. 파트너 채널 = 파트너 매장 공급 매출(공급가 기준)\n출처: 메종 벨로르 재무팀")
 
 # ════════════════════════════════════════════════════════════════════
@@ -772,21 +854,23 @@ note(s, "주: 파트너 매장 18곳 POS 합산, 배분 금액(소비자가) 대
 # 15 가격 × 셀스루 — 산점도 (네이티브, 로그 가로축)
 # ════════════════════════════════════════════════════════════════════
 s, ty = body("가장 비싼 오브제가 가장 먼저 팔렸다", "III", "Partenariat",
-             "[레이아웃 02 본문 · 헤드라인 — 산점도] 네이티브 분산형(가로축 로그 10–3,000만 원). 점 지름 6pt 차콜, 주인공 하나만 9pt 골드. 가격대 구분선·평균선·오브제명은 도형이며 "
-             "좌표는 로그 변환으로 계산했다. 값을 바꾸면 이름표를 옮긴다.")
-stand(s, ty + 0.1, "컬렉션 06 오브제 열 점의 가격과 24주 셀스루. 300만 원 이상 다섯 점은 평균 85%, 100만 원 미만 네 점은 66%가 팔렸다.")
+             "[레이아웃 05 본문 · 차콜 — 쇼피스: 산점도 + 빛줄기] 네이티브 분산형(가로축 로그 10–3,000만 원, 세로축 50–100%). 점이 58–92%에 모여 있어 세로축을 50%에서 시작해 플롯 전체를 쓴다 — "
+             "막대가 아니라 길이 왜곡이 없고, 시작값은 눈금 라벨이 밝힌다. 점 6pt 페이퍼, 주인공 하나만 9pt 골드. 300만 원 이상 구간으로 빛줄기가 떨어진다(시그니처). "
+             "이름표·구분선·평균선·빛줄기는 도형이며 좌표는 로그 변환으로 계산했다. 값을 바꾸면 이름표를 옮긴다.", dark=True)
+stand(s, ty + 0.1, "컬렉션 06 오브제 열 점의 가격과 24주 셀스루. 300만 원 이상 다섯 점은 평균 85%, 100만 원 미만 네 점은 66%가 팔렸다.", color=MUTL)
 cd = XyChartData()
 sr_ = cd.add_series("컬렉션 06 오브제")
 for nm, p, st, u in OBJ06:
     sr_.add_data_point(p, st)
-CX, CY, CWd, CH = ML, 2.85, span(8) - 0.1, 3.42
-PL = (0.07, 0.1, 0.9, 0.78)
-XMIN, XMAX = 10, 3000
+CX, CY, CWd, CH = ML, 2.5, 8.4, 3.8
+PL = (0.075, 0.04, 0.905, 0.84)
+XMIN, XMAX, YMIN, YMAX = 10, 3000, 50, 100
+assert min(o[2] for o in OBJ06) >= YMIN
 gf = s.shapes.add_chart(XL_CHART_TYPE.XY_SCATTER, E(CX), E(CY), E(CWd), E(CH), cd)
 ch = gf.chart
 chart_base(ch, 8, MUT, plot_layout=PL)
 xa, ya = ch.category_axis, ch.value_axis
-axis_style(xa, MUT, 8, line=INK, lw=0.5)
+axis_style(xa, MUT, 8, line=INKL, lw=0.5)
 xa.minimum_scale, xa.maximum_scale = XMIN, XMAX
 sc_ = xa._element.find(qn("c:scaling"))
 lb = etree.Element(qn("c:logBase"))
@@ -794,14 +878,14 @@ lb.set("val", "10")
 sc_.insert(0, lb)
 xa.tick_labels.number_format, xa.tick_labels.number_format_is_linked = '#,##0"만"', False
 axis_style(ya, MUT, 8)
-ya.minimum_scale, ya.maximum_scale, ya.major_unit = 0, 100, 50
+ya.minimum_scale, ya.maximum_scale, ya.major_unit = YMIN, YMAX, 10
 ya.tick_labels.number_format, ya.tick_labels.number_format_is_linked = '0"%"', False
 ser = ch.plots[0].series[0]
 ser.format.line.fill.background()
 ser.marker.style = XL_MARKER_STYLE.CIRCLE
 ser.marker.size = 6
 ser.marker.format.fill.solid()
-ser.marker.format.fill.fore_color.rgb = rgb(INK)
+ser.marker.format.fill.fore_color.rgb = rgb(PAPER)
 ser.marker.format.line.fill.background()
 hp = ser.points[0]
 hp.marker.style = XL_MARKER_STYLE.CIRCLE
@@ -810,36 +894,39 @@ hp.marker.format.fill.solid()
 hp.marker.format.fill.fore_color.rgb = rgb(GOLD)
 hp.marker.format.line.fill.background()
 chart_fonts(ch)
-X0, Y0, W0, H0 = CX + PL[0] * CWd, CY + PL[1] * CH, PL[2] * CWd, PL[3] * CH
+X0, Y0, W0, H0 = CX + PL[0] * CWd - 0.1, CY + PL[1] * CH, PL[2] * CWd, PL[3] * CH   # x −0.1in: PowerPoint 렌더 실측 보정
 lx_ = lambda v: X0 + W0 * (math.log10(v) - math.log10(XMIN)) / (math.log10(XMAX) - math.log10(XMIN))
-ly_ = lambda v: Y0 + H0 * (1 - v / 100)
+ly_ = lambda v: Y0 + H0 * (YMAX - v) / (YMAX - YMIN)
+# 시그니처 빛줄기 — 300만 원 이상 구간으로 떨어진다(차트 뒤)
+beam(s, 10.3, 11.5, 0.0, lx_(300), lx_(XMAX), Y0 + H0, GOLDL, 0.03, 0.22, layers=((1.12, .4), (1.0, .7), (.55, 1.0)))
 for xv in (100, 300):
-    line(s, lx_(xv), Y0 - 0.05, lx_(xv), Y0 + H0, MUTL, 0.5, dash="dash")
+    line(s, lx_(xv), Y0 - 0.05, lx_(xv), Y0 + H0, INKL, 0.5, dash="dash")
 line(s, X0, ly_(78), X0 + W0, ly_(78), GOLDL, 0.75, dash="dash")
-text(s, X0 + 0.05, ly_(78) - 0.24, 2.2, 0.2, P("컬렉션 평균 78%", S("reg", 7.5, GOLDD)), wrap=False, check=False)
+text(s, X0 + 0.05, ly_(78) - 0.24, 2.2, 0.2, P("컬렉션 평균 78%", S("reg", 7.5, GOLDL)), wrap=False, check=False)
 text(s, X0, Y0 - 0.3, lx_(100) - X0 - 0.08, 0.2, P("100만 원 미만  ·  평균 66%", S("reg", 7.5, MUT), a="r"), wrap=False, check=False)
-text(s, lx_(300) + 0.08, Y0 - 0.3, 2.6, 0.2, P("300만 원 이상  ·  평균 85%", S("med", 7.5, GOLDD)), wrap=False, check=False)
-# 이름표는 핵심 네 점만 — 주인공·최고가·최저가·중간대 단독(절제)
-OFF = {"Halo 펜던트": (-0.14, -0.24, "r"), "Sillage 사이드보드": (0.12, -0.11, "l"),
-       "Arc 벽거울": (-0.12, -0.1, "r"), "Brume 디퓨저": (0.0, 0.1, "c")}
+text(s, lx_(300) + 0.08, Y0 - 0.3, 2.6, 0.2, P("300만 원 이상  ·  평균 85%", S("med", 7.5, GOLD)), wrap=False, check=False)
+# 열 점 모두 직접 라벨 — (dx, dy, 정렬): 이름표 위쪽 가장자리 = 점 y + dy
+OFF = {"Halo 펜던트": (-0.12, -0.26, "r"), "Halo 테이블 램프": (-0.12, -0.1, "r"), "Sillage 사이드보드": (0.12, -0.22, "l"),
+       "Lente 라운지 체어": (0.12, -0.08, "l"), "Ombre 플로어 램프": (0.0, -0.27, "c"), "Arc 벽거울": (0.12, -0.1, "l"),
+       "Pli 화병": (0.12, -0.1, "l"), "Ligne 트레이": (-0.12, -0.1, "r"), "Cire 캔들 홀더": (-0.12, -0.1, "r"),
+       "Brume 디퓨저": (0.12, -0.1, "l")}
 for nm, p, st, u in OBJ06:
-    if nm not in OFF:
-        continue
     dx, dy, a = OFF[nm]
     xx, yy = lx_(p), ly_(st)
     key = nm == "Halo 펜던트"
-    tw = 1.7
+    tw = 1.6
     bx = {"l": xx + dx, "r": xx + dx - tw, "c": xx - tw / 2}[a]
-    text(s, bx, yy + dy - 0.02, tw, 0.2, P([(nm, S("nsr", 8, GOLDD if key else INK2)), (f"  {st}%", S("bod", 9, GOLDD if key else MUT))], a=a),
+    text(s, bx, yy + dy, tw, 0.2, P([(nm, S("nsr", 7.5, GOLD if key else MUTL)), (f"  {st}%", S("bod", 8.5, GOLD if key else MUT))], a=a),
          wrap=False, check=False)
-line(s, RX, 2.42, MR, 2.42, INK, 0.5)
-text(s, RX - 0.03, 2.55, RW, 0.95, P([("85", S("bod", 56, GOLD)), ("%", S("bod", 22, GOLD))], ls=1.0), wrap=False, check=False)
-text(s, RX, 3.5, RW, 0.3, P("300만 원 이상 다섯 점의 평균 셀스루", S("reg", 8, MUT)), check=False)
-text(s, RX - 0.02, 3.85, RW, 0.6, P([("66", S("bod", 30, INK)), ("%", S("bod", 13, INK))], ls=1.0), wrap=False, check=False)
-text(s, RX, 4.4, RW, 0.3, P("100만 원 미만 네 점", S("reg", 8, MUT)), check=False)
-line(s, RX, 4.82, MR, 4.82, RULE, 0.5)
-text(s, RX, 4.95, RW, 1.3, P("그래서 컬렉션 07은 보급형을 늘리지 않고 300만 원 이상 오브제를 다섯 점에서 여섯 점으로 늘렸다.", T_BODY, ls=1.65))
-note(s, "주: 셀스루 = 24주 누적 판매 금액 ÷ 배분 금액(소비자가). 가로축은 로그 눈금, 단위 만 원. 컬렉션 평균은 금액 가중\n출처: 메종 벨로르 파트너 판매 데이터(18개 매장)")
+RX3 = 9.85
+line(s, RX3, 2.5, MR, 2.5, INKL, 0.5)
+text(s, RX3 - 0.05, 3.45 - ASC, MR - RX3, 1.2, P([("85", S("bod", 72, GOLD, spc=-2)), ("%", S("bod", 28, GOLD))], ls=1.0), wrap=False, check=False)
+text(s, RX3, 3.56, MR - RX3, 0.24, P("300만 원 이상 다섯 점의 평균 셀스루", S("reg", 8, MUTL)), check=False)
+text(s, RX3 - 0.02, 4.48 - ASC * 0.5, MR - RX3, 0.7, P([("66", S("bod", 36, PAPER)), ("%", S("bod", 15, PAPER))], ls=1.0), wrap=False, check=False)
+text(s, RX3, 4.6, MR - RX3, 0.24, P("100만 원 미만 네 점", S("reg", 8, MUT)), check=False)
+line(s, RX3, 4.98, MR, 4.98, INKR, 0.5)
+text(s, RX3, 5.1, MR - RX3, 1.15, P("그래서 컬렉션 07은 보급형을 늘리지 않고 300만 원 이상 오브제를 다섯 점에서 여섯 점으로 늘렸다.", S("nsr", 9.5, MUTL), ls=1.6))
+note(s, "주: 셀스루 = 24주 누적 판매 금액 ÷ 배분 금액(소비자가). 가로축은 로그 눈금(만 원), 세로축은 50%부터. 컬렉션 평균은 금액 가중\n출처: 메종 벨로르 파트너 판매 데이터(18개 매장)")
 
 # ════════════════════════════════════════════════════════════════════
 # 16 라인시트 — 네이티브 표
@@ -879,18 +966,18 @@ note(s, "주: 금액 단위 만 원, 부가세 포함 소비자가. 공급가 = 
 # 17 파트너 등급 비교 — 대칭 2열
 # ════════════════════════════════════════════════════════════════════
 s, ty = body("아틀리에 파트너는 마진 6%p를 더 받는 대신,\n연 6억 원 이상을 발주한다", "III", "Partenariat",
-             "[레이아웃 02 본문 · 헤드라인 — 대칭 비교] 가운데 축을 기준으로 왼쪽 값은 오른쪽 정렬, 오른쪽 값은 왼쪽 정렬, 기준 이름은 가운데 캡션. 2열만 쓴다(3열 금지). "
-             "제안하는 쪽(오른쪽) 헤드라인 아래에만 골드 룰. 기준 행은 7개 이하.")
+             "[레이아웃 05 본문 · 차콜 — 대칭 비교] 가운데 축을 기준으로 왼쪽 값은 오른쪽 정렬, 오른쪽 값은 왼쪽 정렬, 기준 이름은 가운데 캡션. 2열만 쓴다(3열 금지). "
+             "제안하는 쪽(오른쪽) 헤드라인 아래에만 골드 룰과 골드 수치. 기준 행은 7개 이하. 차콜 지면이므로 글자는 페이퍼·웜그레이, 행 구분선은 차콜 위 헤어라인.", dark=True)
 CXc = W / 2
 LW_, GAPc = 3.2, 1.0
 lx1, rx0 = CXc - GAPc - LW_, CXc + GAPc
-CY0 = 2.42
-text(s, CXc - GAPc - LW_, CY0, LW_, 0.75, P("Maison", S("bod", 38, INK), a="r", ls=1.0), wrap=False, check=False)
-text(s, rx0, CY0, LW_, 0.75, P("Atelier", S("bod", 38, INK), ls=1.0), wrap=False, check=False)
-text(s, CXc - 0.6, CY0 + 0.23, 1.2, 0.3, P("versus", S("bod", 12, MUT), a="c"), wrap=False, check=False)
-text(s, CXc - GAPc - LW_, CY0 + 0.74, LW_, 0.25, P("메종 파트너  ·  현재 13곳", S("reg", 8.5, MUT), a="r"), wrap=False, check=False)
-text(s, rx0, CY0 + 0.74, LW_, 0.25, P("아틀리에 파트너  ·  현재 5곳", S("reg", 8.5, GOLDD)), wrap=False, check=False)
-line(s, rx0, CY0 + 1.08, rx0 + 0.45, CY0 + 1.08, GOLD, 0.75)
+CY0 = 2.36
+text(s, lx1, CY0, LW_, 0.8, P("Maison", S("bod", 44, PAPER, spc=-1), a="r", ls=1.0), wrap=False, check=False)
+text(s, rx0, CY0, LW_, 0.8, P("Atelier", S("bod", 44, PAPER, spc=-1), ls=1.0), wrap=False, check=False)
+text(s, CXc - 0.6, CY0 + 0.3, 1.2, 0.3, P("versus", S("bod", 12, MUT), a="c"), wrap=False, check=False)
+text(s, lx1, CY0 + 0.84, LW_, 0.25, P("메종 파트너  ·  현재 13곳", S("reg", 8.5, MUT), a="r"), wrap=False, check=False)
+text(s, rx0, CY0 + 0.84, LW_, 0.25, P("아틀리에 파트너  ·  현재 5곳", S("reg", 8.5, GOLD)), wrap=False, check=False)
+line(s, rx0, CY0 + 1.16, rx0 + 0.45, CY0 + 1.16, GOLD, 0.75)
 CMP = [("공급 마진", ("42", "%"), ("48", "%")),
        ("연간 최소 발주", ("2.4", " 억 원"), ("6", " 억 원")),
        ("공급가율", ("58", "%"), ("52", "%")),
@@ -898,19 +985,19 @@ CMP = [("공급 마진", ("42", "%"), ("48", "%")),
        ("매장 연출", "VM 가이드북 · 집기 대여", "아틀리에 설계 숍인숍 · 시공비 50%"),
        ("신제품 공개", "공식 출시일 9월 1일", "4주 선공개 8월 4일"),
        ("교육", "연 1회 온라인", "분기 1회 · 성수 아틀리에 연수")]
-yy = CY0 + 1.3
-line(s, lx1, yy, rx0 + LW_, yy, INK, 0.5)
+yy = CY0 + 1.36
+line(s, lx1, yy, rx0 + LW_, yy, INKL, 0.5)
 for k, (crit, a_, b_) in enumerate(CMP):
     rh_ = 0.37
     text(s, CXc - GAPc + 0.1, yy + 0.095, 2 * GAPc - 0.2, 0.2, P(crit, S("reg", 8, MUT, spc=0.3), a="c"), wrap=False, check=False)
     for val, xx, a, side in ((a_, lx1, "r", 0), (b_, rx0, "l", 1)):
         if isinstance(val, tuple):
-            text(s, xx, yy + 0.015, LW_, 0.36, P([(val[0], S("bod", 17, GOLD if side else INK)), (val[1], S("nsl", 9, MUT))], a=a),
+            text(s, xx, yy + 0.015, LW_, 0.36, P([(val[0], S("bod", 17, GOLD if side else PAPER)), (val[1], S("nsl", 9, MUT))], a=a),
                  wrap=False, check=False)
         else:
-            text(s, xx, yy + 0.075, LW_, 0.26, P(val, S("nsr", 10, INK if side else INK2), a=a), check=False)
+            text(s, xx, yy + 0.075, LW_, 0.26, P(val, S("nsr", 10, PAPER if side else MUTL), a=a), check=False)
     yy += rh_
-    line(s, lx1, yy, rx0 + LW_, yy, RULE if k < len(CMP) - 1 else INK, 0.5)
+    line(s, lx1, yy, rx0 + LW_, yy, INKR if k < len(CMP) - 1 else INKL, 0.5)
 note(s, "주: 2027년 1월 1일 계약분부터 적용. 연간 최소 발주는 공급가 기준. 아틀리에 파트너 지역 독점은 반경 3km\n출처: 메종 벨로르 파트너십 정책 2027")
 
 # ════════════════════════════════════════════════════════════════════
@@ -980,20 +1067,22 @@ text(s, 9.3, 6.42, 3.03, 0.36, P("출처: 메종 벨로르 정가 정책 감사,
 # ════════════════════════════════════════════════════════════════════
 # 20 콜로폰 (뒤표지 · 인버스)
 # ════════════════════════════════════════════════════════════════════
-s = new(LO_INV, "[레이아웃 05 인버스 · 차콜 — 뒤표지] 제목 플레이스홀더를 지우고 워드마크·연락처·문서 정보만 둔다. 하단 세 칸(문의·아틀리에·문서)과 서체 표기(콜로폰)는 "
-                "브랜드 북의 관습이다 — 실제 연락처로 바꾼다.")
-for p in list(s.placeholders):
-    p._element.getparent().remove(p._element)
-text(s, W / 2 - 4 + 0.08, 2.55, 8, 0.7, P("VELLAURE", S("bod", 34, PAPER, spc=16), a="c"), wrap=False, check=False)
-cap(s, W / 2 - 3, 3.38, 6, "MAISON DE LUMIÈRE  —  SÉOUL, DEPUIS 2011", st=T_CAPG, a="c")
-line(s, W / 2 - 0.3, 3.85, W / 2 + 0.3, 3.85, GOLD, 0.75)
-text(s, W / 2 - 4, 4.08, 8, 0.6, P("본 자료는 메종 벨로르 파트너 전용이다. 2026년 수치는 11월까지의 실적에 기초한 추정치다.", S("nsl", 11, MUTL), a="c", ls=1.6))
+s = new(LO_DARK, "[레이아웃 06 빈 지면 · 차콜 — 뒤표지] 위에서 정면으로 떨어지는 빛 원뿔(3겹 투명 그라디언트)과 바닥 빛 웅덩이가 거대 워드마크(Bodoni 120pt, 자간 10pt)를 비춘다 — "
+                 "표지의 비스듬한 빛줄기가 마지막 장에서 정면으로 선다. 아래 세 칸(문의·아틀리에·문서)과 서체 표기(콜로폰)는 브랜드 북의 관습이다 — 실제 연락처로 바꾼다.")
+beam(s, 5.15, 8.18, -0.2, 0.9, 12.43, 7.7, GOLDL, 0.22, 0.0, layers=((1.0, .3), (.6, .55), (.26, 1.0)))
+pool(s, 1.4, 6.55, 10.5, 1.6, GOLDL, 0.14)
+WMS = 120
+WEM = WMS / 72
+text(s, 0.5 + 0.07, 1.95 - (ASC - 0.75) * WEM, W - 1.0, 1.525 * WEM, P("VELLAURE", S("bod", WMS, PAPER, spc=10), a="c", ls=1.0), wrap=False, check=False)
+cap(s, W / 2 - 3, 3.55, 6, "MAISON DE LUMIÈRE  —  SÉOUL, DEPUIS 2011", st=T_CAPG, a="c")
+line(s, W / 2 - 0.3, 4.0, W / 2 + 0.3, 4.0, GOLD, 0.75)
+text(s, W / 2 - 4, 4.18, 8, 0.6, P("본 자료는 메종 벨로르 파트너 전용이다. 2026년 수치는 11월까지의 실적에 기초한 추정치다.", S("nsl", 11, MUTL), a="c", ls=1.6))
 BK = [("PARTENARIATS", "partners@vellaure.example\n+82 2 0000 0000"), ("ATELIER", "서울 성동구 · 방문 예약제\n화—토 10:00—18:00"),
       ("DOCUMENT", "VL-PB-2027-01\n2026년 12월 · 제1판")]
 for i, (k, v) in enumerate(BK):
     cw3 = (CW - 0.8) / 3
     bx = ML + i * (cw3 + 0.4)
-    line(s, bx, 5.55, bx + cw3, 5.55, INKR, 0.5)
+    line(s, bx, 5.55, bx + cw3, 5.55, INKL, 0.5)
     cap(s, bx, 5.7, 3, k, st=T_CAPG)
     text(s, bx, 5.95, cw3, 0.5, P(v, S("reg", 8.5, MUTL), ls=1.5), check=False)
 cap(s, ML, 6.95, 8, "COMPOSÉ EN BODONI MODA, NOTO SERIF KR & PRETENDARD", st=S("med", 6.5, MUT, spc=1.4))
