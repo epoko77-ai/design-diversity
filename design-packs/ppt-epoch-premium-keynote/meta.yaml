@@ -3,17 +3,17 @@ display_name: Epoch 프리미엄 키노트
 track: ppt
 family: epoch-corporate
 category: premium
-summary: 차분한 딥 슬레이트 배경에 가는 세리프 헤딩과 산세리프 본문을 혼합하고 1pt 룰 라인이 콘텐츠를 정연히 구획하는, cool steel
-  한 점의 차갑고 정제된 하이엔드 코퍼레이트 키노트.
+summary: 창립 기념·장기 비전 발표용 연대기 키노트 — 딥 슬레이트 위 Newsreader 세리프 헤드라인과 1pt 룰, cool steel 한 점. 시그니처는
+  에포크 룰러(시대 눈금자)와 거대 윤곽 세리프 숫자이며, 표지·간지·히어로 차트·한 문장·클로징에 변주해 반복한다. 네이티브 .pptx 템플릿 20장 포함.
 axes:
   color: dark
   type: mixed
   layout: centered
   space: balanced
   motion: subtle
-diagram_kit: 프로세스=슬레이트 패널 노드 + 1pt 룰 보더·1pt 셰브론 / 타임라인=수평 축 + steel 윤곽 원 마일스톤(현재만
-  솔리드) / 비교=1pt 룰 격자 칼럼·2×2 룰 십자축 / 매트릭스=1pt 룰 십자축 + steel 윤곽 원 / 계층=폭 비례 적층 / KPI=슬레이트
-  패널 카드 + 42pt 세리프 수치 + steel 델타 / 차트=무채색 슬레이트 + steel 1막대(직접 라벨링·출처 각주)
+diagram_kit: 연대기=시간 비례 시대 폭 + 에포크 룰러 위아래 교차 사건 / 히어로 차트=30막대 시대별 명도 단계 + 최신 1막대 steel + 룰러 축 / 가치사슬=값
+  비례 띠 + 묶음 브래킷 / 퍼널=√값 비례 폭 + 전환율 / 매트릭스=1pt 십자축 + √값 버블 / 체계도=비전 열 → 척추선 → 룰 구획 축 행 / 로드맵=2026–2035
+  룰러 + 단계 브래킷 + 과제 막대 / 판독 패널=라벨·큰 수치·설명(박스·색띠 없음)
 pages:
 - id: cover
   label: 표지
@@ -44,5 +44,16 @@ license: 원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는
   참고하며 독점 폰트는 오픈 폰트로 대체한다.
 reference_mode: style_synthesis
 source_depth: partial
-spec_version: v3.1-2026-08-16
+spec_version: v5
 status: pass
+template: template.pptx
+template_slides: 20
+template_scenario: 가상 미디어·출판 그룹 '청람미디어그룹' 창립 30주년 비전 발표 — 연대기·대표 작품·독자 데이터·다음 시대 전략(인물·작품·수치 모두 가상)
+fonts:
+- { name: Newsreader, license: OFL-1.1, url: "https://fonts.google.com/specimen/Newsreader" }
+- { name: Noto Serif KR, license: OFL-1.1, url: "https://fonts.google.com/noto/specimen/Noto+Serif+KR" }
+- { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+font_substitution:
+- { original: Inter, replaced_with: Pretendard, reason: "v5 폰트 규칙(Inter → Pretendard)" }
+- { original: "Pretendard Medium (한글 헤딩)", replaced_with: Noto Serif KR, reason: "세리프 헤드라인 정체성 강화 — 한글도 세리프로 짝" }
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

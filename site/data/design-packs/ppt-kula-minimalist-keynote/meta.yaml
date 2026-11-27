@@ -3,8 +3,7 @@ display_name: Kula 미니멀리스트 키노트
 track: ppt
 family: kula-lookbook
 category: premium
-summary: 따뜻한 샌드 배경에 둥근 모서리(16~24px) 이미지 프레임이 모듈러 블록 그리드로 정렬되고 작은 산세리프 캡션이 도록처럼 단정한,
-  더스티 뉴트럴 톤·dusty clay 한 점의 차분한 룩북 키노트.
+summary: 따뜻한 샌드 위 둥근 듀오톤 프레임과 시그니처 '숨결 링', 300pt Light 숫자와 도록 캡션으로 짠 웰니스 브랜드 소개·시리즈 A 키노트 네이티브 템플릿(20장, 네이티브 차트 4종·표 3·다이어그램 6종). 더스티 뉴트럴 + dusty clay 한 점.
 axes:
   color: earth
   type: minimal-sans
@@ -17,32 +16,70 @@ diagram_kit: 프로세스=둥근 흰 카드 노드 + 1.5pt 부드러운 커넥�
 pages:
 - id: cover
   label: 표지
-  kind: cover
-- id: agenda
+- id: contents
   label: 목차
-  kind: agenda
-- id: body
-  label: 핵심 본문
-  kind: body
-- id: gallery
-  label: 룩북 이미지 갤러리
-  kind: gallery
-- id: kpi
-  label: 핵심 지표
-  kind: kpi
-- id: comparison
-  label: 옵션 비교
-  kind: comparison
-- id: closing
-  label: 클로징
-  kind: closing
+- id: big-number-problem
+  label: 큰 숫자 — 문제
+- id: section-divider-light
+  label: 간지 · 라이트
+- id: hero-column-chart
+  label: 히어로 막대 차트
+- id: positioning-matrix
+  label: 2×2 포지셔닝
+- id: section-divider-dark
+  label: 간지 · 다크
+- id: product-lookbook
+  label: 제품 룩북
+- id: ritual-wave-timeline
+  label: 웨이브 타임라인
+- id: dark-quote
+  label: 다크 인용
+- id: retention-line-chart
+  label: 잔존 라인 + 비교 카드
+- id: before-after-rings
+  label: 비포·애프터 링
+- id: section-divider-growth
+  label: 간지 · 성장 링
+- id: stacked-revenue-chart
+  label: 누적 막대 매출
+- id: unit-economics-table
+  label: 단위 경제 표
+- id: flywheel-cycle
+  label: 플라이휠 사이클
+- id: roadmap-growth-circles
+  label: 로드맵 성장 원
+- id: team-lookbook
+  label: 팀 룩북
+- id: ask-donut
+  label: 투자 제안 도넛
+- id: closing-wordmark
+  label: 클로징 워드마크
 sources:
 - title: Free Keynote Templates — Kula minimalist (Design Shack)
   url: https://designshack.net/articles/inspiration/free-keynote-templates
   type: article
-license: 원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 브랜드 영감은 brand_inspiration로만
+license: 원자산은 각 출처 라이선스를 따름. 템플릿의 회사·제품·인물(온숨, 노을 디퓨저, 밤결 리필 등)은 모두 가상. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 브랜드 영감은 brand_inspiration로만
   참고하며 독점 폰트는 오픈 폰트로 대체한다.
 reference_mode: style_synthesis
 source_depth: partial
-spec_version: v3.1-2026-08-16
+spec_version: v5
 status: pass
+template: template.pptx
+template_slides: 20
+template_genre: 웰니스·라이프스타일 스타트업 브랜드 소개 + 시리즈 A 투자 유치 (가상 회사 '온숨')
+signature_motif: 숨결 링(breath rings) — 방사형 글로 + 옅어지는 동심원 + 코어
+fonts:
+- name: Plus Jakarta Sans
+  role: 라틴 제목·본문·거대 숫자 (원본 지정 폰트 유지)
+  license: SIL OFL 1.1
+  url: https://fonts.google.com/specimen/Plus+Jakarta+Sans
+- name: Hanken Grotesk
+  role: 대문자 라벨·도록 캡션·각주 (원본 폴백 폰트를 보조 서체로 승격)
+  license: SIL OFL 1.1
+  url: https://fonts.google.com/specimen/Hanken+Grotesk
+- name: Pretendard
+  role: 한글 전체 (원본 Helvetica Neue·sans-serif 폴백 대체, 굵기 짝 매칭)
+  license: SIL OFL 1.1
+  url: https://github.com/orioncactus/pretendard
+font_substitution: 원본 Plus Jakarta Sans 그대로 사용. 폴백 Helvetica Neue → Pretendard(한글). 대체 없음.
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

@@ -2,7 +2,7 @@ slug: ppt-keynote-minimal-fullbleed
 display_name: Keynote 미니멀 풀블리드
 track: ppt
 family: keynote-minimal
-summary: 제품 런칭 키노트 — 검정·흰 무대 교대, 한 장 한 메시지, 220pt 빅 넘버와 한 문장, 사진 대신 네이티브 그라디언트로 만든 지평선·칩·금속 띠·동심원, 블루 한 점. 네이티브 .pptx 템플릿 20장 포함.
+summary: 제품 런칭 키노트 — 검정·흰 무대 교대, 한 장 한 메시지. 시그니처 '빛의 고리'(검은 원판 + 블루 림 + 대기광 + 동심원 + 섬광)가 표지 지평선 → 칩을 감싼 고리 → 기기가 가로지르는 고리 → 파문 → 곡선 끝 섬광 → 은빛 가격 지평선 → 뒤표지의 완성된 고리로 변주된다. 360pt 빅 넘버, 히어로 차트 2장, 블루 한 점. 네이티브 .pptx 템플릿 20장 포함.
 axes: { color: mono, type: minimal-sans, layout: full-bleed, space: airy, motion: subtle }
 sources:
   - { title: "Apple HIG — Presentation", url: "https://developer.apple.com/design/human-interface-guidelines/presentation", type: official }

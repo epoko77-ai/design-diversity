@@ -1,41 +1,16 @@
 slug: ppt-bcg-exhibit-deck
-display_name: BCG 익스히빗 덱
+display_name: 익스히빗 그린 덱
 track: ppt
 family: bcg-exhibit
 category: premium
-summary: 모든 슬라이드가 좌상단 `Exhibit N.N` 번호를 달고 헤더는 answer-first 결론 문장을 진술하며 하단에 Source
-  각주 라인이 깔리는, BCG 그린 단색 강조의 근거 중심 컨설팅 덱.
+summary: 모든 장이 'EXHIBIT N.N' 증거 번호를 달고 결론 문장으로 시작하는 근거 중심 전략 덱. 무채색 위 녹색 #177B57 한 점, 익스히빗 크롭 마크, 섹션·익스히빗 트래커, Source/Note 각주 체계. 네이티브 .pptx 템플릿 20장(가상 제조 대기업 DX 전략) 포함.
 axes:
   color: vivid-primary
   type: minimal-sans
   layout: strict-grid
   space: balanced
   motion: subtle
-diagram_kit: 프로세스=임팩트 브리지 셰브론 노드 + 그린 윤곽 원 번호·1.5pt 화살표 / 타임라인=수평 축 + 무채색 마일스톤 원(현재만
-  그린) / 비교=헤어라인 격자 표(우세 열 그린 바) / 매트릭스=2×2 십자축 + 가변 버블 / 계층=폭 비례 적층 / KPI=흰 셀 카드 +
-  40pt tabular 수치 + 델타 삼각형 / 차트=메코·워터폴(무채색 + 그린 강조 1, 직접 라벨링·Source 각주)
-pages:
-- id: cover
-  label: 표지
-  kind: cover
-- id: agenda
-  label: 목차
-  kind: agenda
-- id: body
-  label: 핵심 본문 (answer-first)
-  kind: body
-- id: chart
-  label: 메코·워터폴 차트 익스히빗
-  kind: chart
-- id: diagram
-  label: 임팩트 브리지 다이어그램
-  kind: diagram
-- id: comparison
-  label: 2x2 매트릭스 비교
-  kind: comparison
-- id: closing
-  label: 제언·다음 단계
-  kind: closing
+diagram_kit: 워터폴(투명 기준 계열·녹색 레버 1개) / 꺾은선(끝 직접 라벨·격차 브래킷) / 성장 막대(CAGR 브래킷 2개) / 가로 순위 막대 / 마리메코 / 2×2 버블(√투자) / 가치사슬 셰브론 / 반기 간트 로드맵 / 조직도 / 막대 내장 표 / 스코어카드 진척 경로
 sources:
 - title: 47/54 Real BCG Presentations + Templates (Slideworks)
   url: https://slideworks.io/resources/54-real-bcg-presentations
@@ -46,9 +21,24 @@ sources:
 - title: Consulting slide structure (The Analyst Academy)
   url: https://www.theanalystacademy.com/consulting-slide-structure/
   type: article
-license: 원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 브랜드 영감은 brand_inspiration로만
-  참고하며 독점 폰트는 오픈 폰트로 대체한다.
+license: 원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰·가상 콘텐츠 템플릿이며 원자산 사본이 아님. 실존 컨설팅사명·로고·상표는 쓰지 않는다.
 reference_mode: style_synthesis
 source_depth: partial
-spec_version: v3.1-2026-08-16
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 20
+fonts:
+  - { name: IBM Plex Sans, license: OFL-1.1, url: "https://github.com/IBM/plex" }
+  - { name: IBM Plex Mono, license: OFL-1.1, url: "https://github.com/IBM/plex" }
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+font_substitution: 원본 지정 그대로(IBM Plex Sans·IBM Plex Mono·Pretendard) — 대체 없음. 원본 fallback의 Inter·Courier New는 쓰지 않는다.
+pages:
+- { id: cover, label: 표지 — 거대 목표 수치 + 눈금자, kind: cover }
+- { id: section-divider-01, label: 간지 — 윤곽 숫자 크롭, kind: divider }
+- { id: hero-gap-number, label: 임팩트 — 340pt 격차 수치, kind: impact }
+- { id: marimekko-maturity, label: 마리메코, kind: chart }
+- { id: hero-waterfall-bridge, label: 히어로 워터폴, kind: chart }
+- { id: priority-matrix-2x2, label: 2×2 우선순위, kind: diagram }
+- { id: closing-exhibit-wall, label: 마무리 — 익스히빗 월, kind: closing }
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

@@ -3,43 +3,28 @@ display_name: Altezza 울트라모던 키노트
 track: ppt
 family: ultramodern-clip
 category: premium
-summary: 사진·컬러 면을 각진 사선 클립 마스크(12~18°)로 잘라 동적 긴장을 만들고 거대 산세리프 헤드라인과 얇은 라벨이 강하게 대비하는,
-  near-black + electric mint 한 점의 빽빽한 다크 에이전시 키노트.
+summary: 울트라모던 제품·공간 런칭 키노트 — near-black 위 15° 사선 톤 필드와 1.5pt 민트 엣지, 정밀 각도 표시, 400pt Archivo 숫자와 얇은 대문자 라벨의 극단 대비. 다크·갤러리 화이트·색면 장을 교차하는 네이티브 .pptx 템플릿 19장 포함.
 axes:
   color: dark
   type: heavy-display
   layout: asymmetric
   space: dense
   motion: snappy
-diagram_kit: 프로세스=사선 평행사변형 노드 + 2pt 각진 셰브론·mint 배지 / 타임라인=사선 기울인 축 + 각진 다이아몬드 마일스톤
-  / 비교=12~18° 사선 분할 영역 / 매트릭스=8~12° 기울인 2×2 + 각진 마름모 / 계층=사선 클립 폭 비례 적층 / KPI=사선 클립
-  패널 카드 + 60pt 수치 / 차트=다크 + mint 1막대, 강조 막대 상단 사선 클립·출처 각주
-pages:
-- id: cover
-  label: 표지 (사선 클립)
-  kind: cover
-- id: section-divider
-  label: 섹션 간지
-  kind: section-divider
-- id: body
-  label: 핵심 본문
-  kind: body
-- id: comparison
-  label: 사선 분할 비교
-  kind: comparison
-- id: kpi
-  label: KPI 대시보드
-  kind: kpi
-- id: closing
-  label: 클로징
-  kind: closing
+diagram_kit: 프로세스=15° 평행사변형 노드 + 각진 셰브론 + 일 단위 눈금자 / 타임라인=15° 상승 축 + 월 눈금 + 마름모 / 비교=15° 민트 분할선에 값이 맞물림
+  / 매트릭스=세로축 10° 기울인 2×2 / 계층=15°로 물러나는 분해 평면 4장 / 입면·평면도=실치수 오브제와 치수선 / 차트=다크 + 민트 1계열, 강조 막대 상단 15° 클립
 sources:
 - title: Free Keynote Templates — Altezza (Speckyboy)
   url: https://speckyboy.com/free-keynote-templates
   type: article
-license: 원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 브랜드 영감은 brand_inspiration로만
-  참고하며 독점 폰트는 오픈 폰트로 대체한다.
+license: 원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰·템플릿이며 원자산 사본이 아님. 시나리오의 OBLIQ·SLOPE·인물·수치는 전부 가상이다.
 reference_mode: style_synthesis
 source_depth: partial
-spec_version: v3.1-2026-08-16
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 19
+fonts:
+- { name: Archivo, license: OFL-1.1, url: "https://fonts.google.com/specimen/Archivo" }
+- { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+font_substitution: 원본 Archivo 유지. 원본 폴백 Inter·Helvetica Neue는 Pretendard로 대체(한글 짝 폰트, 굵기별 ea 매칭).
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

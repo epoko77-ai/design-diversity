@@ -3,46 +3,42 @@ display_name: Pattern 볼드 포스터 키노트
 track: ppt
 family: bold-poster
 category: premium
-summary: 슬라이드 전면을 채도 높은 단색 한 가지로 도배하고 그 위에 거대한 굵은 산세리프 헤드라인을 포스터처럼 앉히는, 컴포넌트 최소·정적인
-  키노트. 색이 페이지를 정의하고 타이포가 이미지를 대신한다.
-axes:
-  color: vivid-primary
-  type: heavy-display
-  layout: full-bleed
-  space: airy
-  motion: none
-diagram_kit: 프로세스=거대 단계 번호 가로 나열(박스 없음) / 타임라인=굵은 흰 수평선 + 흰 솔리드 원 마일스톤 / 비교=좌우 색면
-  분할 / 매트릭스=색면 위 흰 십자축 + 흰 원 / 계층=거대 흰 사각 적층 / KPI=박스 없는 거대 200~280px 숫자 한 점 / 차트=단색
-  면 위 흰 솔리드·윤곽 거대 도형(격자선 없음·거대 값 레이블)
+summary: 스포츠·스트리트 브랜드 시즌 런칭 키노트 — 장마다 블루/버밀리언 원색 한 장, Anton 거대 포스터 타이포, 사선 줄무늬·체커·하프톤 도트·지그재그의 '쿼터 패턴 코드'가 섹션을 표시한다. 네이티브 .pptx 템플릿 20장 포함.
+axes: { color: vivid-primary, type: heavy-display, layout: full-bleed, space: airy, motion: none }
+diagram_kit: 프로세스=박스 없는 Anton 120pt 단계 번호 + 4pt 트랙 / 타임라인=픽스처(4pt 트랙이 체커 탭까지, Anton 54pt 날짜) / 비교=좌우 색면 분할 + 체커 이음매 + VS 칩 / 매트릭스=흰 십자축 + 톤온톤 체커 목표 사분면 / 퍼널=너비 ∝ 값, 솔리드·윤곽+도트 교대 / KPI=박스 스코어(흰 룰 행) / 차트=흰 솔리드·윤곽·잉크 1개·사선 패턴 채움
 pages:
-- id: cover
-  label: 표지
-  kind: cover
-- id: section-divider
-  label: 섹션 간지 (단색 전환)
-  kind: section-divider
-- id: agenda
-  label: 목차
-  kind: agenda
-- id: body
-  label: 스테이트먼트 본문
-  kind: body
-- id: kpi
-  label: 거대 숫자 KPI
-  kind: kpi
-- id: comparison
-  label: 비교
-  kind: comparison
-- id: closing
-  label: 클로징
-  kind: closing
+  - { id: cover, label: 표지, kind: cover }
+  - { id: agenda-lineup, label: 목차 · 라인업, kind: agenda }
+  - { id: divider-stripe, label: 간지 Q1 · 사선 줄무늬, kind: section-divider }
+  - { id: statement, label: 스테이트먼트, kind: body }
+  - { id: process-steps, label: 프로세스 4단계, kind: diagram }
+  - { id: hero-bar-chart, label: 히어로 막대 차트, kind: chart }
+  - { id: big-number, label: 거대 숫자 쇼피스, kind: kpi }
+  - { id: divider-checker, label: 간지 Q2 · 체커, kind: section-divider }
+  - { id: roster-table, label: 로스터 표, kind: table }
+  - { id: fixture-timeline, label: 픽스처 타임라인, kind: diagram }
+  - { id: matrix-2x2, label: 2×2 포지셔닝, kind: diagram }
+  - { id: split-versus, label: 분할 비교 VS, kind: comparison }
+  - { id: divider-dots, label: 간지 Q3 · 하프톤 도트, kind: section-divider }
+  - { id: line-chart, label: 라인 차트 + 박스 스코어, kind: chart }
+  - { id: funnel, label: 퍼널, kind: diagram }
+  - { id: donut-and-bars, label: 도넛 + 묶은 막대, kind: chart }
+  - { id: quote-halftone, label: 인용 · 하프톤 공, kind: quote }
+  - { id: divider-zigzag, label: 간지 Q4 · 지그재그, kind: section-divider }
+  - { id: target-number, label: 목표 쇼피스, kind: kpi }
+  - { id: closing, label: 마무리, kind: closing }
 sources:
-- title: Free Keynote Templates — Pattern (Speckyboy)
-  url: https://speckyboy.com/free-keynote-templates
-  type: article
-license: 원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 브랜드 영감은 brand_inspiration로만
-  참고하며 독점 폰트는 오픈 폰트로 대체한다.
+  - { title: "Free Keynote Templates — Pattern (Speckyboy)", url: "https://speckyboy.com/free-keynote-templates", type: article }
+license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 템플릿 속 회사·리그·인물·장소는 모두 가상."
 reference_mode: style_synthesis
 source_depth: partial
-spec_version: v3.1-2026-08-16
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 20
+fonts:
+  - { name: Anton, license: OFL-1.1, url: "https://fonts.google.com/specimen/Anton" }
+  - { name: Archivo, license: OFL-1.1, url: "https://fonts.google.com/specimen/Archivo" }
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+font_substitution: 없음 — 원본 지정 폰트(Anton · Archivo · Pretendard 900) 그대로 사용
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

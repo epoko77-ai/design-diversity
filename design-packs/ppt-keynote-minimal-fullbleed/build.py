@@ -73,10 +73,10 @@ bg(D.layouts[L_HEAD_W], WHT)
 
 lo = D.layouts[L_STAGE]
 t = _ph(lo, PP_PLACEHOLDER.CENTER_TITLE)[0]
-style_placeholder(t, ML, 2.2, CW, 1.45, 72, "semi", WHT, spc=-1.8, ls=1.05, anchor="b", prompt="이벤트 제목 한 줄")
+style_placeholder(t, ML, 1.4, CW, 1.8, 96, "semi", WHT, spc=-2.6, ls=1.0, anchor="b", prompt="이벤트 제목 한 줄")
 _center(t)
 t = _ph(lo, PP_PLACEHOLDER.SUBTITLE)[0]
-style_placeholder(t, ML, 3.9, CW, 0.5, 22, "reg", MUT, ls=1.2, prompt="발표 제품 · 날짜")
+style_placeholder(t, ML, 3.3, CW, 0.5, 22, "reg", MUT, ls=1.2, prompt="발표 제품 · 날짜")
 _center(t)
 
 lo = D.layouts[L_HEAD_D]
@@ -220,13 +220,47 @@ def no_pic(s):
             ph._element.getparent().remove(ph._element)
 
 
-def horizon(s, top, rim=ACC_LT, size=26.0, strength=1.0):
-    """화면 아래로 지는 거대한 원호 — 표지·뒤표지의 추상 비주얼."""
-    glow(s, W / 2, top + 0.3, 12.5, 3.4, ACC, a0=0.45 * strength, amid=0.16 * strength, edge=0.98, path="shape")
-    o = box(s, W / 2 - size / 2, top, size, size, shape="oval", line=rim, lw=1.0)
-    set_fill(o, grad=[(0, ACC_DP, 0.95), (0.012, ACC_DD, 1.0), (0.05, "000F1F", 1.0), (0.11, BLK, 1.0), (1, BLK, 1.0)], angle=90)
-    line_alpha(o, 0.85 * strength)
-    return o
+def _path(sh, path="shape"):
+    sh._element.spPr.find(qn("a:gradFill")).find(qn("a:path")).set("path", path)
+
+
+# ── 시그니처 모티프: '빛의 고리(Light Ring)' ─────────────────────────────
+# 검은 원판 + 1.25pt 블루 테두리 + 안쪽 0.34in 림 그라디언트 + 바깥 대기광 + 헤어라인 동심원.
+# 표지(지평선으로 떠오름) · 간지 3장(칩을 감싸는 고리 / 기기가 가로지르는 고리 / 퍼지는 파문)
+# · 성능 곡선 끝점의 섬광 · 가격(은빛 지평선) · 뒤표지(완성된 고리)에 변주해 반복한다.
+TONES = {"blue": dict(atm=ACC, hi=ACC_LT, rim=ACC_LT, band=("000F1F", ACC_DD, ACC_DP), halo=ACC_LT),
+         "silver": dict(atm=WHT, hi=WHT, rim=SURF, band=(DEEP, HAIR, MUT), halo=WHT)}
+HALO_A = (0.34, 0.22, 0.14, 0.09, 0.06, 0.04)
+
+
+def ring(s, cx, cy, r, st=1.0, atm=2.4, halos=(0.32, 0.8, 1.5), tone="blue", band=0.34, rim_w=1.25):
+    T = TONES[tone]
+    R = r + atm
+    a = box(s, cx - R, cy - R, 2 * R, 2 * R, shape="oval")
+    k = r / R
+    set_fill(a, grad=[(0, T["atm"], 0), (k * 0.985, T["atm"], 0), (k, T["hi"], 0.52 * st),
+                      (k + (1 - k) * 0.12, T["atm"], 0.26 * st), (k + (1 - k) * 0.42, T["atm"], 0.08 * st),
+                      (1, T["atm"], 0)], kind="circle")
+    _path(a)
+    for i, dr in enumerate(halos):
+        c = box(s, cx - r - dr, cy - r - dr, 2 * (r + dr), 2 * (r + dr), shape="oval", line=T["halo"], lw=0.75)
+        line_alpha(c, HALO_A[min(i, len(HALO_A) - 1)] * st)
+    d = box(s, cx - r, cy - r, 2 * r, 2 * r, shape="oval", line=T["rim"], lw=rim_w)
+    b = min(band / r, 0.4)
+    c1, c2, c3 = T["band"]
+    set_fill(d, grad=[(0, BLK), (1 - b, BLK), (1 - b * 0.45, c1), (1 - b * 0.12, c2), (1, c3)], kind="circle")
+    _path(d)
+    line_alpha(d, 0.9 * st)
+    return d
+
+
+def flare(s, x, y, rot=0, st=1.0, tone="blue", scale=1.0):
+    """고리 테두리 위의 섬광 — 접선 방향으로 납작한 빛 3겹."""
+    hi = ACC_LT if tone == "blue" else WHT
+    for (w_, h_, col, a0) in ((7.5, 1.2, hi, 0.42), (3.4, 0.3, WHT, 0.8), (1.3, 0.07, WHT, 1.0)):
+        g = glow(s, x, y, w_ * scale, h_ * scale, col, a0=a0 * st, amid=a0 * st * 0.3, edge=0.98, path="shape")
+        if rot:
+            g.rotation = rot
 
 
 def section(nm_kicker, word, notes):
@@ -241,20 +275,24 @@ def section(nm_kicker, word, notes):
 # ════════════════════════════════════════════════════════════════════
 # 01 표지 — 검정 무대 + 지평선 원호
 # ════════════════════════════════════════════════════════════════════
-s = D.slide(L_STAGE, notes="[01 무대 · 표지] 제목과 부제는 레이아웃 플레이스홀더라 글만 바꾸면 됩니다. 아래 지평선은 큰 원 1개(위→아래 블루→검정 그라디언트)와 빛 타원 1개로 만든 추상 비주얼이며, 제품 사진이 있으면 지우고 사진을 풀블리드로 깔아도 됩니다. 제목은 한 줄, 12자 안팎을 권장합니다.")
+s = D.slide(L_STAGE, notes="[01 무대 · 표지] 시그니처 '빛의 고리'가 지평선으로 떠오르는 장면입니다. 반지름 9in 원판(검정 + 블루 림) · 바깥 대기광 · 헤어라인 동심원 5개 · 꼭대기 섬광(납작한 빛 3겹)과 하늘빛 타원으로 화면 아래 3/4을 채웁니다. 제목(96pt)·부제는 레이아웃 플레이스홀더라 글만 바꾸면 됩니다. 제목은 한 줄, 10자 안팎. 비주얼 도형은 모두 플레이스홀더 뒤에 있습니다.")
 m0 = mark(s)
-horizon(s, 5.05)
+APX = 4.5                                   # 지평선 꼭대기 y
+glow(s, W / 2, APX, 15.5, 6.6, ACC, a0=0.36, amid=0.12, edge=0.98, path="shape")
+ring(s, W / 2, APX + 9.0, 9.0, atm=3.0, halos=(0.32, 0.8, 1.5, 2.5, 3.8))
+flare(s, W / 2, APX)
 send_back(s, m0)
-fill_tf(s.shapes.title.text_frame, P("새로운 솔렌 북.", S("semi", 72, WHT, spc=-1.8), a="c", ls=1.05))
+fill_tf(s.shapes.title.text_frame, P("새로운 솔렌 북.", S("semi", 96, WHT, spc=-2.6), a="c", ls=1.0))
 fill_tf(s.placeholders[1].text_frame, P("S3  ·  솔렌OS 5  ·  필드", S("reg", 22, MUT), a="c"))
-text(s, ML, 1.55, CW, 0.3, P("SOLEN EVENT  ·  2027.03.17  ·  SEOUL", S("semi", 12, DIM, spc=2.4), a="c"), wrap=False, check=False)
+text(s, ML, 0.95, CW, 0.3, P("SOLEN EVENT  ·  2027.03.17  ·  SEOUL", S("semi", 12, MUT, spc=3.2), a="c"), wrap=False, check=False)
 
 # ════════════════════════════════════════════════════════════════════
 # 02 오프닝 빅 넘버
 # ════════════════════════════════════════════════════════════════════
-s = D.slide(L_BLANK, notes="[05 빈 무대 · 빅 넘버] 숫자 하나로 시작하는 오프닝 원형. 숫자는 Pretendard Bold 250pt, 단위는 96pt로 작게, 아래 맥락 한 줄은 30pt. 숫자를 바꾸면 각주(기준 시점·집계 방식)와 다음 장 차트의 끝값도 같은 값으로 고칩니다.")
-bignum(s, ML - 0.14, 1.25, 11.5, 3.6, "480", "만", WHT, nsz=250, usz=96)
-text(s, ML, 4.95, 9.5, 0.6, P("명이 매달 솔렌 북을 연다.", S("reg", 30, WHT, spc=-0.4)))
+s = D.slide(L_BLANK, notes="[05 빈 무대 · 빅 넘버] 숫자 하나로 시작하는 오프닝 쇼피스. 숫자는 Pretendard Bold 360pt로 화면 폭의 3/4을 채우고, 단위는 110pt, 맥락 한 줄 30pt, 위 영문 라벨 11pt(자간 넓은 대문자), 각주 9pt — 크기 대비가 이 장의 전부입니다. 숫자를 바꾸면 각주(기준 시점·집계 방식)와 다음 장 차트의 끝값도 같은 값으로 고칩니다. 세 자리를 넘으면 숫자를 300pt로 줄입니다.")
+text(s, ML, 0.85, 8.0, 0.3, P("MONTHLY ACTIVE USERS  ·  2027.02", S("semi", 11, DIM, spc=3.2)), wrap=False, check=False)
+bignum(s, ML - 0.2, 0.95, 11.9, 4.9, "480", "만", WHT, nsz=360, usz=110)
+text(s, ML, 5.55, 9.5, 0.6, P("명이 매달 솔렌 북을 연다.", S("reg", 30, WHT, spc=-0.4)))
 foot(s, "월간 활성 사용자(MAU), 2027년 2월 기준. 출처: 솔렌 내부 집계.", dark=True)
 
 # ════════════════════════════════════════════════════════════════════
@@ -326,10 +364,13 @@ line(s, RX, RY + 3 * RH, CR, RY + 3 * RH, LINE_W, 0.75)
 # ════════════════════════════════════════════════════════════════════
 # 05 섹션 01 — 칩 히어로
 # ════════════════════════════════════════════════════════════════════
-s = section("01  —  새 칩", "S3", "[03 섹션 · 풀블리드] 검정 무대 왼쪽 아래에 한 단어(120pt), 위에 회색 키커. 오른쪽 칩 비주얼은 사각형·원형 그라디언트로 만든 네이티브 도형입니다. 사진을 쓰려면 슬라이드 레이아웃을 '다시 설정'해 풀블리드 그림 개체 틀을 되살린 뒤 비주얼 도형을 지웁니다.")
+s = section("01  —  새 칩", "S3", "[03 섹션 · 풀블리드] 검정 무대 왼쪽 아래에 한 단어(120pt), 위에 회색 키커. 오른쪽은 시그니처 '빛의 고리'(반지름 3.05in)가 칩을 감싸는 장면입니다: 고리 · 대기광 · 동심원 5개 · 왼쪽 위 테두리의 섬광(접선 방향 315° 회전) · 고리 안 블루 광원 위 칩 패키지. 모두 네이티브 도형입니다. 사진을 쓰려면 슬라이드 레이아웃을 '다시 설정'해 풀블리드 그림 개체 틀을 되살린 뒤 비주얼 도형을 지웁니다.")
 m0 = mark(s)
-cx_, cy_ = 9.1, 3.55
-glow(s, cx_, cy_, 7.6, 7.6, ACC, a0=0.5, amid=0.18, edge=0.7)
+cx_, cy_ = 9.15, 3.75
+RR = 3.05
+ring(s, cx_, cy_, RR, atm=2.4, halos=(0.3, 0.75, 1.4, 2.3, 3.5))
+flare(s, cx_ - RR * 0.7071, cy_ - RR * 0.7071, rot=315, scale=0.8)
+glow(s, cx_, cy_, 5.6, 5.6, ACC, a0=0.46, amid=0.16, edge=0.7)
 PK = 3.1
 # 핀(패키지 가장자리 접점)
 for k in range(16):
@@ -410,18 +451,26 @@ text(s, DX, DY + DS + 0.12, DS, 0.25, P("S3 다이 구성 개념도 · 3나노 2
 # ════════════════════════════════════════════════════════════════════
 # 07 세대 비교 막대 — CPU
 # ════════════════════════════════════════════════════════════════════
-s = D.slide(L_HEAD_W, notes="[04 헤드라인 · 화이트 — 세대 막대] 막대 1~5개, 신제품 막대 하나만 블루, 나머지는 옅은 회색. 막대 폭:간격 = 2:3(간격 150%). 값 라벨은 막대 위 24pt, 축·격자·범례는 없습니다. 데이터 편집으로 값을 바꾸고 헤드라인의 배수도 다시 계산합니다.")
+s = D.slide(L_HEAD_W, notes="[04 헤드라인 · 화이트 — 세대 막대(히어로)] 막대가 왼쪽 여백(x 1.0)부터 화면 4/5를 채우는 히어로 차트. 신제품 막대 하나만 블루, 나머지는 옅은 회색, 간격 150%. 오른쪽 '배수 사다리'는 도형입니다: 이전 세대 막대 꼭대기에서 뻗은 점선(차트 뒤에 있어 막대 사이로만 보임)이 세로 헤어라인에 닿고, 눈금 옆에 배수(30pt)와 기준(13pt)을 적습니다. 데이터를 바꾸면 VMAX 기준으로 점선·눈금 높이와 배수를 다시 계산합니다.")
 head(s, "S2보다 1.5배 빠른 CPU.")
 text(s, ML, 1.62, 8, 0.4, P("멀티코어 성능 지수, S1 = 100.", T_SUB))
-text(s, ML, 4.95, 3.6, 0.36, P("2023년 S1과 비교하면", S("reg", 18, MUT)))
-text(s, ML, 5.3, 3.6, 0.8, P("2.3배.", S("semi", 44, INK, spc=-1.0)), check=False)
 cd = CategoryChartData()
 cd.categories = ["S1\n2023", "S2\n2025", "S3\n2027"]
 cpu = [100, 148, 226]
 cd.add_series("멀티코어 성능 지수", cpu)
-CX, CY, CWd, CHh = 5.0, 2.15, CR - 5.0, 4.35
-PL = (0.0, 0.1, 1.0, 0.72)
+CX, CY, CWd, CHh = ML, 2.15, 9.3, 4.45
+PL = (0.0, 0.12, 1.0, 0.72)
 VMAX = 255
+ccx, bw_, vy, _pl = bar_geom(CX, CY, CWd, CHh, PL, 3, 150, VMAX)
+BX = ccx(2) + bw_ / 2 + 0.35                       # 배수 사다리 x
+for i_, v_ in ((0, 100), (1, 148)):              # 기준 점선 — 차트보다 먼저 그려 막대 뒤에 깔림
+    line(s, ccx(i_) - bw_ / 2, vy(v_), BX, vy(v_), MUT, 0.75, dash="dash")
+line(s, ccx(2) + bw_ / 2, vy(226), BX, vy(226), INK, 0.75)
+line(s, BX, vy(226), BX, vy(100), INK, 1.0)
+for v_, num_, base_ in ((148, "1.5배", "S2 대비"), (100, "2.3배", "S1 대비")):
+    line(s, BX - 0.07, vy(v_), BX + 0.07, vy(v_), INK, 1.0)
+    text(s, BX + 0.2, vy(v_) - 0.3, CR - BX - 0.2, 0.6,
+         P([(num_, S("semi", 30, INK, spc=-0.8)), ("   " + base_, S("reg", 13, MUT))]), anchor="m", wrap=False, check=False)
 gf = s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, E(CX), E(CY), E(CWd), E(CHh), cd)
 ch = gf.chart
 chart_base(ch, 16, MUT, plot_layout=PL)
@@ -448,7 +497,7 @@ foot(s, "멀티코어 성능 지수(S1 = 100). 솔렌 북 13 기준, 2027년 2�
 # ════════════════════════════════════════════════════════════════════
 # 08 성능-전력 곡선 (XY 산점도)
 # ════════════════════════════════════════════════════════════════════
-s = D.slide(L_HEAD_D, notes="[02 헤드라인 · 블랙 — 성능·전력 곡선] 네이티브 XY 분산형(곡선). 자사 곡선 블루, 비교 곡선 회색 두 개까지. 축 눈금 대신 결론 지점(같은 성능의 전력값)만 점선과 라벨로 표시합니다. 데이터를 바꾸면 점선·점·라벨 도형의 위치를 함께 옮깁니다.")
+s = D.slide(L_HEAD_D, notes="[02 헤드라인 · 블랙 — 성능·전력 곡선(히어로)] 화면 폭 전체를 쓰는 네이티브 XY 분산형(곡선). 자사 곡선 블루, 비교 곡선 회색 두 개까지. 축 눈금 대신 결론 지점(같은 성능의 전력값)만 점선과 라벨로 표시하고, 자사 곡선 끝점에는 시그니처 섬광(원형 광원 + 납작한 흰 빛)을 둡니다. 보조 결론은 비교 곡선 아래 빈 플롯 영역에 씁니다. 데이터를 바꾸면 점선·점·섬광·라벨 도형의 위치를 함께 옮깁니다.")
 head(s, "같은 성능, 전력은 59% 적게.", dark=True)
 s3 = [(1.5, 30), (3, 62), (5, 96), (7, 124), (10, 152), (13, 175), (16, 195), (19, 212), (22, 226)]
 rv = [(5, 30), (10, 70), (15, 104), (20, 132), (25, 152), (30, 170), (35, 186), (40, 200), (45, 211), (50, 220), (54, 226), (60, 233)]
@@ -459,8 +508,8 @@ for x_, y_ in rv:
 b = cd.add_series("S3")
 for x_, y_ in s3:
     b.add_data_point(x_, y_)
-CX, CY, CWd, CHh = ML, 2.2, 8.9, 4.3
-PL = (0.03, 0.06, 0.92, 0.84)
+CX, CY, CWd, CHh = ML, 2.15, CW, 4.4
+PL = (0.02, 0.05, 0.95, 0.86)
 XMAX, YMAX = 60, 250
 gf = s.shapes.add_chart(XL_CHART_TYPE.XY_SCATTER_SMOOTH_NO_MARKERS, E(CX), E(CY), E(CWd), E(CHh), cd)
 ch = gf.chart
@@ -483,6 +532,8 @@ gy = lambda v: Y0 + H0 * (1 - v / YMAX)
 line(s, gx(22), gy(226), gx(54), gy(226), DIM, 0.75, dash="dash")
 line(s, gx(22), gy(226), gx(22), gy(0), ACC_LT, 0.75, dash="dash")
 line(s, gx(54), gy(226), gx(54), gy(0), DIM, 0.75, dash="dash")
+glow(s, gx(22), gy(226), 1.9, 1.9, ACC_LT, a0=0.6, amid=0.2, edge=0.7)
+glow(s, gx(22), gy(226), 1.8, 0.12, WHT, a0=0.85, amid=0.3, edge=0.98, path="shape")
 dot(s, gx(22), gy(226), 0.13, ACC_LT)
 dot(s, gx(54), gy(226), 0.11, MUT)
 text(s, gx(22) - 0.6, gy(0) + 0.08, 1.2, 0.34, P("22W", S("semi", 18, ACC_LT), a="c"), wrap=False, check=False)
@@ -492,16 +543,18 @@ text(s, gx(22) - 1.25, gy(226) - 0.42, 1.2, 0.34, P("S3", S("semi", 20, ACC_LT),
 text(s, gx(60) - 2.6, gy(233) - 0.48, 2.6, 0.32, P("경쟁 노트북 칩", S("reg", 16, MUT), a="r"), wrap=False, check=False)
 text(s, gx(0) + 0.12, gy(YMAX) - 0.06, 2.0, 0.28, P("성능", S("reg", 13, DIM)), wrap=False, check=False)
 text(s, gx(XMAX) - 2.0, gy(0) - 0.34, 2.0, 0.28, P("전력 소비", S("reg", 13, DIM), a="r"), wrap=False, check=False)
-RXc = 10.35
-text(s, RXc, 3.05, CR - RXc, 1.0, P("10W에서는\n2.2배.", S("semi", 26, WHT, spc=-0.5), ls=1.12))
-text(s, RXc, 4.12, CR - RXc, 1.2, P("같은 10W에서 S3 성능 152, 경쟁 칩 70.", S("reg", 14, MUT), ls=1.35))
+RXc = gx(31)
+text(s, RXc, gy(122), gx(53) - RXc, 0.5, P("10W에서는 2.2배.", S("semi", 28, WHT, spc=-0.6)), check=False)
+text(s, RXc, gy(122) + 0.55, gx(53) - RXc, 0.36, P("같은 10W에서 S3 성능 152, 경쟁 칩 70.", S("reg", 14, MUT)))
 foot(s, "성능은 멀티코어 성능 지수(S1 = 100), 전력은 칩 패키지 소비 전력. 경쟁 칩은 2026년 출시 10코어 노트북용 칩. 2027년 2월 솔렌 내부 측정.", dark=True)
 
 # ════════════════════════════════════════════════════════════════════
 # 09 섹션 02 — 금속 슬랩 히어로
 # ════════════════════════════════════════════════════════════════════
-s = section("02  —  새 기기", "솔렌 북", "[03 섹션 · 풀블리드] 오른쪽 금속 띠는 기기 옆면을 추상화한 도형입니다(왼쪽 끝만 둥근 알약형, 오른쪽은 화면 밖으로 넘김). 금속감은 위→아래 4단 회색 그라디언트와 상단 흰 하이라이트 선으로 냅니다. 색을 바꾸지 말고 회색 단계만 씁니다.")
+s = section("02  —  새 기기", "솔렌 북", "[03 섹션 · 풀블리드] 기기 옆면(금속 띠)이 시그니처 '빛의 고리'(반지름 4.0in, 오른쪽이 화면 밖으로 잘림)를 가로지르는 장면입니다. 고리 왼쪽 테두리에 세로 섬광을 두어 띠 위아래로 빛이 새게 합니다. 금속 띠는 왼쪽 끝만 둥근 알약형, 위→아래 4단 회색 그라디언트 + 상단 흰 하이라이트 선. 띠 색은 바꾸지 말고 회색 단계만 씁니다.")
 m0 = mark(s)
+ring(s, 10.6, 3.58, 4.0, atm=2.2, halos=(0.3, 0.75, 1.4, 2.3))
+flare(s, 10.6 - 4.0, 3.58, rot=90, scale=0.75)
 glow(s, 9.4, 3.6, 10.0, 2.6, WHT, a0=0.16, amid=0.05, edge=0.98, path="shape")
 sx, sy, sw, sh_ = 4.5, 3.32, W - 4.5 + 1.0, 0.52
 slab = shp(s, MSO_SHAPE.ROUNDED_RECTANGLE, sx, sy, sw, sh_, adj=[0.5])
@@ -659,12 +712,13 @@ foot(s, "2027년 2월 솔렌 내부 테스트: 1080p 동영상 로컬 재생, �
 # ════════════════════════════════════════════════════════════════════
 # 13 섹션 03 — 동심원 히어로
 # ════════════════════════════════════════════════════════════════════
-s = section("03  —  기기 안의 AI", "필드", "[03 섹션 · 풀블리드] 오른쪽 동심원은 '듣는 기기'를 추상화한 비주얼입니다. 원 6개의 선 투명도를 바깥으로 갈수록 낮추고, 가운데 블루 원 하나에만 원형 그라디언트를 씁니다. 원 개수는 4~7개 사이로 유지합니다.")
+s = section("03  —  기기 안의 AI", "필드", "[03 섹션 · 풀블리드] 시그니처 '빛의 고리'가 파문으로 퍼지는 장면 — '듣는 기기'의 추상화입니다. 반지름 1.5in 블루 고리 하나에만 대기광을 걸고, 흰 헤어라인 원 7개(반지름 0.85→7.2in)는 바깥으로 갈수록 투명도를 낮춰 화면 밖으로 잘려 나가게 합니다. 가운데는 블루 원형 그라디언트 코어. 원 개수는 5~8개 사이로 유지합니다.")
 m0 = mark(s)
-rcx, rcy = 9.2, 3.55
-glow(s, rcx, rcy, 5.2, 5.2, ACC, a0=0.42, amid=0.14, edge=0.7)
-for k, (r, a_) in enumerate(zip([0.62, 1.0, 1.42, 1.9, 2.45, 3.08], [0.62, 0.46, 0.33, 0.22, 0.14, 0.08])):
-    c = box(s, rcx - r, rcy - r, 2 * r, 2 * r, shape="oval", line=ACC_LT if k == 1 else WHT, lw=1.0 if k else 0.75)
+rcx, rcy = 9.3, 3.75
+ring(s, rcx, rcy, 1.5, atm=1.9, halos=())
+glow(s, rcx, rcy, 4.0, 4.0, ACC, a0=0.42, amid=0.14, edge=0.7)
+for k, (r, a_) in enumerate(zip([0.85, 2.15, 2.9, 3.75, 4.75, 5.9, 7.2], [0.5, 0.36, 0.26, 0.18, 0.12, 0.08, 0.05])):
+    c = box(s, rcx - r, rcy - r, 2 * r, 2 * r, shape="oval", line=WHT, lw=0.75)
     line_alpha(c, a_)
 core = box(s, rcx - 0.4, rcy - 0.4, 0.8, 0.8, shape="oval")
 set_fill(core, grad=[(0, ACC_LT), (0.45, ACC), (0.72, ACC_DD), (1, ACC_DD)], kind="circle")
@@ -721,9 +775,13 @@ foot(s, "질문 200개 평균. 클라우드 AI는 국내 상용 LTE 환경에서
 # ════════════════════════════════════════════════════════════════════
 # 17 가격 공개 — 빅 넘버
 # ════════════════════════════════════════════════════════════════════
-s = D.slide(L_BLANK, notes="[05 빈 무대 · 가격 공개] 키노트의 클라이맥스 원형. 숫자 240pt Bold, 단위는 56pt. 아래 한 줄에서 행동(사전 주문)만 블루로 칠합니다. 가격을 바꾸면 다음 장 모델 비교 표의 가격도 같은 값으로 고칩니다.")
-bignum(s, ML - 0.14, 1.35, 11.5, 3.6, "159", "만 원부터", WHT, nsz=240, usz=56)
-text(s, ML, 5.0, 10.0, 0.5, P([("솔렌 북 13   ·   ", S("reg", 26, MUT)), ("오늘부터 사전 주문", S("semi", 26, ACC_LT))]), check=False)
+s = D.slide(L_BLANK, notes="[05 빈 무대 · 가격 공개] 키노트의 클라이맥스 쇼피스. 숫자 300pt Bold, 단위 56pt. 아래에 시그니처 고리의 '은빛 지평선'(반지름 24in로 납작하게 — 각주는 원판 안 검정 위에 놓임, 블루 대신 흰빛 — 블루는 행동 한 곳에만 남기기 위해)과 꼭대기 섬광이 숫자를 받칩니다. 아래 한 줄에서 행동(사전 주문)만 블루. 가격을 바꾸면 다음 장 모델 비교 표의 가격도 같은 값으로 고칩니다.")
+m0 = mark(s)
+ring(s, W / 2, 5.9 + 24.0, 24.0, atm=2.6, halos=(0.3, 0.6), tone="silver", st=0.9)
+flare(s, W / 2, 5.9, st=0.8, tone="silver")
+send_back(s, m0)
+bignum(s, ML - 0.18, 0.8, 11.8, 4.2, "159", "만 원부터", WHT, nsz=300, usz=56)
+text(s, ML, 4.85, 10.0, 0.5, P([("솔렌 북 13   ·   ", S("reg", 26, MUT)), ("오늘부터 사전 주문", S("semi", 26, ACC_LT))]), check=False)
 foot(s, "부가가치세 포함 국내 권장 소비자 가격. 16GB 통합 메모리 · 512GB SSD 구성 기준.", dark=True)
 
 # ════════════════════════════════════════════════════════════════════
@@ -778,12 +836,17 @@ foot(s, "2027년 기준 일정. 2차 출시국과 솔렌OS 5 업데이트 일정
 # ════════════════════════════════════════════════════════════════════
 # 20 뒤표지
 # ════════════════════════════════════════════════════════════════════
-s = D.slide(L_STAGE, notes="[01 무대 · 뒤표지] 표지 레이아웃을 재사용합니다. 제목 자리에 회사 워드마크(자간을 넓힌 대문자), 부제 자리에 주소와 날짜. 지평선 비주얼은 표지보다 약하게(강도 0.6) 깔아 수미상관을 만듭니다.")
+s = D.slide(L_STAGE, notes="[01 무대 · 뒤표지] 표지 레이아웃을 재사용합니다. 표지에서 떠오르던 '빛의 고리'가 화면 가운데서 완성된 고리(반지름 2.7in, 동심원 6개, 꼭대기 섬광)로 닫히는 수미상관입니다. 제목 자리를 고리 안으로 내려 회사 워드마크(자간을 넓힌 대문자), 부제 자리에 주소와 날짜를 둡니다. 부제는 고리 안 폭(약 5in)을 넘지 않게 씁니다.")
 m0 = mark(s)
-horizon(s, 5.55, strength=0.6)
+ring(s, W / 2, 3.75, 2.7, atm=2.6, halos=(0.32, 0.8, 1.5, 2.5, 3.8, 5.4))
+flare(s, W / 2, 3.75 - 2.7, st=0.85)
 send_back(s, m0)
-fill_tf(s.shapes.title.text_frame, P("SOLEN", S("semi", 54, WHT, spc=12), a="c"))
-fill_tf(s.placeholders[1].text_frame, P("solen.example   ·   2027년 3월 17일, 서울", S("reg", 18, MUT), a="c"))
+tt = s.shapes.title
+tt.left, tt.top, tt.width, tt.height = E(ML), E(2.75), E(CW), E(1.1)
+fill_tf(tt.text_frame, P("SOLEN", S("semi", 54, WHT, spc=12), a="c", ls=1.0))
+st_ = s.placeholders[1]
+st_.left, st_.top, st_.width, st_.height = E(ML), E(4.0), E(CW), E(0.45)
+fill_tf(st_.text_frame, P("solen.example   ·   2027년 3월 17일, 서울", S("reg", 15, MUT), a="c"))
 
 # ── 전환: 전 슬라이드 페이드(크로스디졸브) 0.5s 하나로 통일 ─────────────
 for sl in D.prs.slides:

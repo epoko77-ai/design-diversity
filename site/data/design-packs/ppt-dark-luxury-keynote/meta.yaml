@@ -3,43 +3,56 @@ display_name: 다크 럭셔리 키노트
 track: ppt
 family: dark-luxury-keynote
 category: premium
-summary: 거의 순흑 무대에 풀블리드 제품/라이프스타일 사진이 떠 있고 샴페인 골드 0.5pt 헤어라인 프레임이 사진·텍스트 군집을 절제되게
-  두르며 넓은 자간의 가는 디스플레이 세리프 라벨이 럭셔리를 만드는 다크 키노트.
+summary: 하이엔드 하우스의 VIP 언베일링 키노트 — 칠흑 무대 위 네이티브 재질 패널(카본·티타늄·나파·티크·래커·오크), 샴페인 골드 0.5pt 헤어라인과
+  '골드 스티치 심' 시그니처, Cormorant Garamond 디스플레이와 각인 윤곽 숫자, 절제된 골드 1점 데이터. 네이티브 .pptx 템플릿 20장 포함.
 axes:
   color: dark
   type: serif-editorial
   layout: full-bleed
   space: airy
   motion: subtle
-diagram_kit: 프로세스=골드 헤어라인 프레임 노드 + 0.5pt 가는 골드 커넥터 / 타임라인=수평 골드 헤어라인 축 + 골드 윤곽 원 마일스톤
-  / 비교=골드 헤어라인 격자 칼럼 + 풀블리드 제품 사진 / 매트릭스=2×2 골드 헤어라인 십자축 + 골드 윤곽 원 / 계층=골드 헤어라인 프레임
-  폭 비례 적층 / KPI=골드 헤어라인 프레임 카드 + 52pt 세리프 수치 / 차트=순흑 + 골드 헤어라인(넓은 간격 막대·골드 라인·출처 각주)
-pages:
-- id: cover
-  label: 표지
-  kind: cover
-- id: section-divider
-  label: 섹션 간지
-  kind: section-divider
-- id: body
-  label: 제품 디테일 본문
-  kind: body
-- id: gallery
-  label: 룩북 갤러리
-  kind: gallery
-- id: comparison
-  label: 라인업 비교
-  kind: comparison
-- id: closing
-  label: 클로징
-  kind: closing
+diagram_kit: 프로세스=기간 비례 폭 + 스티치 심 축 + 골드 윤곽 원 역(현재 1pt 골드) / 타임라인=스윔레인 + 월 눈금 스티치 심 축 + 오늘 밤 세로 골드선
+  / 퍼널=폭 비례 골드 헤어라인 적층(최종 단계만 골드 채움) + 10×10 점 격자 / 비교=세로선 없는 네이티브 표 + 강조 열 1pt 골드 프레임 / 표본=여백 없는 재질 타일 모자이크
+  / 차트=순흑 + 골드 1계열(넓은 간격 막대·골드 헤어라인 라인·가는 도넛·워터폴) + 스티치 심 기준선
 sources:
 - title: Dark Luxury Keynote — premium templates (Design Shack)
   url: https://designshack.net/articles/inspiration/free-keynote-templates
   type: article
-license: 원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 럭셔리/브랜드 영감은 brand_inspiration로만
-  참고하며 독점 폰트는 명세하지 않고 오픈 폰트(Cormorant Garamond)로 대체한다.
+license: 원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰과 직접 그린 네이티브 템플릿이며 원자산 사본이 아님. 템플릿 속 하우스·제품·인물(메종 오르벨,
+  녹턴, 서윤재 등)은 모두 가상이다. 독점 폰트는 명세하지 않고 오픈 폰트로 대체한다.
 reference_mode: style_synthesis
 source_depth: partial
-spec_version: v3.1-2026-08-16
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 20
+fonts:
+- { name: Cormorant Garamond, license: OFL-1.1, url: "https://fonts.google.com/specimen/Cormorant+Garamond" }
+- { name: Noto Serif KR, license: OFL-1.1, url: "https://fonts.google.com/noto/specimen/Noto+Serif+KR" }
+- { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+font_substitutions:
+- { original: Inter 300 (캡션·라벨), replacement: Pretendard Regular/Light, reason: "v5 폰트 규칙 — Inter → Pretendard" }
+- { original: "Pretendard Light (한글 헤딩)", replacement: Noto Serif KR Light, reason: "세리프 팩은 한글도 세리프로 — Cormorant Garamond의 ea 짝" }
+- { original: "Times New Roman (폴백)", replacement: 없음, reason: "Cormorant Garamond를 템플릿에 직접 지정" }
+pages:
+- { id: cover, label: 표지, kind: cover }
+- { id: programme-agenda, label: 프로그램(목차), kind: agenda }
+- { id: chapter-divider-lacquer, label: 간지 I · 래커, kind: section-divider }
+- { id: big-number-ticks, label: 큰 숫자 + 연도 틱, kind: impact }
+- { id: hero-line-chart, label: 히어로 라인 차트, kind: chart }
+- { id: resale-bar-chart, label: 넓은 간격 막대 + VERDICT, kind: chart }
+- { id: chapter-divider-triptych, label: 간지 II · 트립틱, kind: section-divider }
+- { id: collection-lookbook, label: 룩북(선화 실루엣), kind: gallery }
+- { id: donut-collection-mix, label: 가는 도넛 + 산식 범례, kind: chart }
+- { id: spec-comparison-table, label: 사양 비교 표, kind: table }
+- { id: chapter-divider-leather, label: 간지 III · 나파, kind: section-divider }
+- { id: material-library, label: 재질 표본 모자이크, kind: gallery }
+- { id: waterfall-hand-hours, label: 워터폴 + 합계 큰 숫자, kind: chart }
+- { id: founder-quote, label: 창업자 인용, kind: impact }
+- { id: chapter-divider-titanium, label: 간지 IV · 티타늄, kind: section-divider }
+- { id: ownership-journey-process, label: 기간 비례 프로세스, kind: diagram }
+- { id: allocation-funnel-ratio, label: 경쟁률 + 퍼널 + 점 격자, kind: diagram }
+- { id: delivery-roadmap-timeline, label: 스윔레인 로드맵, kind: diagram }
+- { id: terms-table, label: 배정 조건 표, kind: table }
+- { id: closing-poster, label: 클로징 포스터, kind: closing }
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

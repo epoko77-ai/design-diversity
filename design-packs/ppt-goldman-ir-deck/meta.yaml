@@ -3,40 +3,37 @@ display_name: 골드만 IR 덱
 track: ppt
 family: goldman-ir
 category: premium
-summary: 딥 네이비 전면 페이지에 메탈릭 골드 0.5pt 헤어라인이 헤더·섹션·표를 구획하고 트랜지셔널 세리프 헤딩과 등폭 재무 표가 권위를
-  만드는, 디스클레이머 풋라인 의무의 투자은행 IR 덱.
+summary: 딥 네이비 전면에 골드 0.5pt 헤어라인과 세리프 헤딩, 우정렬 재무 표, 모든 장의 주석·면책 풋라인을 두는 투자은행 IPO 로드쇼·피치북. 밸류에이션 풋볼필드·공모가 밴드 '프라이스 코리도'·피어 비교표·캡 테이블·딜 툼스톤 문법. 네이티브 .pptx 템플릿 22장 포함.
 axes:
   color: dark
   type: serif-editorial
   layout: strict-grid
   space: balanced
   motion: subtle
-diagram_kit: 프로세스=네이비 패널 노드 + 골드 헤어라인·1pt 셰브론 / 타임라인=수평 축 + 골드 윤곽 다이아몬드 마일스톤(현재 분기만
-  솔리드) / 비교=다열 재무 표(골드 헤어라인 격자·등폭 우정렬·합계 골드 룰) / 매트릭스=2×2 골드 십자축 + 골드 윤곽 원 / 계층=폭
-  비례 적층 / KPI=네이비 패널 카드 + 40pt 세리프 수치 + 골드 YoY 델타 / 차트=다년 추이 라인(골드+오프화이트+네이비 명도·출처/통화
-  각주)
+diagram_kit: 프라이스 코리도(세로 골드 헤어라인 2줄 + 네이비 레인지 바) / 풋볼필드=네이티브 누적 가로 막대 + 코리도 + 중간값 눈금 / 등식 스트립=패널 5개 + 골드 연산자 / 프로세스=네이비 패널 노드 + 1pt 셰브론 / 타임라인=골드 윤곽 마름모 + 기간 레인지 바 / 매트릭스=네이티브 산점도 + 피어 평균 골드 십자선 / 퍼널=폭 감소 적층 / 캡 테이블=100% 누적 막대(공모주주만 골드) / 툼스톤=이중 골드 헤어라인 액자
 pages:
-- id: cover
-  label: 표지
-  kind: cover
-- id: agenda
-  label: 목차
-  kind: agenda
-- id: body
-  label: 재무 하이라이트 본문
-  kind: body
-- id: chart
-  label: 다년 추이 차트
-  kind: chart
-- id: comparison
-  label: 세그먼트 비교 표
-  kind: comparison
-- id: timeline
-  label: 분기·연도 타임라인
-  kind: timeline
-- id: closing
-  label: 전망·디스클레이머 클로징
-  kind: closing
+- {id: cover, label: 표지 · 프라이스 코리도, kind: cover}
+- {id: important-notice, label: 유의사항, kind: body}
+- {id: agenda, label: 목차, kind: agenda}
+- {id: offering-summary, label: 공모 개요(텀시트), kind: table}
+- {id: section-divider-01, label: 간지 01, kind: divider}
+- {id: investment-highlights, label: 투자 하이라이트, kind: body}
+- {id: impact-number, label: 임팩트 수치, kind: impact}
+- {id: market-column-chart, label: 시장 세로 막대, kind: chart}
+- {id: section-divider-02, label: 간지 02, kind: divider}
+- {id: equipment-lifecycle-process, label: 장비 수명 주기 프로세스, kind: diagram}
+- {id: hero-revenue-margin, label: 매출·이익률 히어로 차트, kind: chart}
+- {id: income-statement-table, label: 요약 손익계산서, kind: table}
+- {id: section-divider-03, label: 간지 03, kind: divider}
+- {id: peer-comps-table, label: 피어 비교표 + 선정 퍼널, kind: table}
+- {id: growth-margin-matrix, label: 성장–수익성 매트릭스, kind: chart}
+- {id: valuation-football-field, label: 밸류에이션 풋볼필드, kind: chart}
+- {id: price-range-derivation, label: 희망 공모가 산정, kind: diagram}
+- {id: section-divider-04, label: 간지 04, kind: divider}
+- {id: offering-structure-cap-table, label: 공모 구조 + 캡 테이블, kind: chart}
+- {id: use-of-proceeds-donut, label: 공모자금 사용, kind: chart}
+- {id: offering-timeline, label: 공모 일정, kind: timeline}
+- {id: tombstone-closing, label: 툼스톤 마무리, kind: closing}
 sources:
 - title: Dark Luxury / Corporate Keynote templates (Design Shack)
   url: https://designshack.net/articles/inspiration/free-keynote-templates
@@ -44,9 +41,18 @@ sources:
 - title: 60 Premium PowerPoint Templates — corporate/finance set (Design Shack)
   url: https://designshack.net/articles/inspiration/60-beautiful-premium-powerpoint-presentation-templates
   type: article
-license: 원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 브랜드 영감은 brand_inspiration로만
-  참고하며 독점 폰트는 오픈 폰트로 대체한다.
+license: 원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 실존 금융사명·로고는 쓰지 않으며 템플릿의 회사·주관회사·피어·비교 IPO는 모두 가상이다.
 reference_mode: style_synthesis
 source_depth: partial
-spec_version: v3.1-2026-08-16
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 22
+font_substitutions:
+- {from: Inter, to: Pretendard}
+fonts:
+- {name: Source Serif 4, license: OFL-1.1, url: "https://github.com/adobe-fonts/source-serif"}
+- {name: Noto Serif KR, license: OFL-1.1, url: "https://fonts.google.com/noto/specimen/Noto+Serif+KR"}
+- {name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard"}
+- {name: IBM Plex Mono, license: OFL-1.1, url: "https://github.com/IBM/plex"}
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

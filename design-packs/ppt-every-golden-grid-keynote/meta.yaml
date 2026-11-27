@@ -3,43 +3,95 @@ display_name: Every 골든 그리드 키노트
 track: ppt
 family: golden-grid
 category: premium
-summary: 황금비(1:1.618)로 분할된 그리드가 모든 슬라이드의 골격이고 이미지 블록·텍스트 컬럼·여백·폰트 크기까지 전부 황금 스케일을
-  따르는, 무채색 + muted gold 한 점의 비례 일관성 미니멀 키노트.
+summary: 황금비(1:1.618) 작도가 곧 레이아웃인 네이티브 키노트 템플릿 20장. 표지·간지·목차·마무리는 황금 사각형 분할과 금색 나선으로 화면 전체를 쓰고, 글자 크기(8~233pt 피보나치)·판형(φ⁰~φ³)·공정(2·3·5·8)까지 같은 비율을 따른다. 무채색 + muted gold 한 점, 가상 디자인 스튜디오의 브랜드 리뉴얼 제안 시나리오.
 axes:
   color: mono
   type: minimal-sans
   layout: block-grid
   space: balanced
   motion: subtle
-diagram_kit: 프로세스=황금비 직사각형 노드 + 1pt 가는 라인(노드:간격 1.618:1) / 타임라인=수평 축 + 황금비 간격 마일스톤
-  / 비교=황금비 칼럼 폭 / 매트릭스=십자축 61.8% 비대칭 2×2 / 계층=황금비 폭 감소 적층 / KPI=황금비 직사각형 카드 + 55pt
-  수치 / 차트=무채 + 골드 1막대, 차트 블록 1.618:1 직사각형·막대 폭:간격 1.618:1
+diagram_kit: 작도=황금 사각형 L→T→R→B 분할 + 연속 사분원 나선 / 공정=피보나치 기간 간트(2·3·5·8주) / 타임라인=1개월 0.549in 피보나치 구간 / 매트릭스=십자축 61.8% / 퍼널=값 비례 폭 + 단계 비율 주석 / 비율 부채=같은 높이 사각형 겹침 / 마크=책등 4권 φ 폭 + 사분원 높이 / 차트=무채 단계 + 금색 1개,
+  gap 62, 히어로 블록 φ²
 pages:
 - id: cover
-  label: 표지
+  label: cover
   kind: cover
-- id: agenda
-  label: 목차
+- id: agenda-golden-map
+  label: agenda-golden-map
   kind: agenda
-- id: section-divider
-  label: 섹션 간지
+- id: divider-spiral-01
+  label: divider-spiral-01
   kind: section-divider
-- id: body
-  label: 핵심 본문 (황금비 블록)
+- id: phi-big-number
+  label: phi-big-number
   kind: body
-- id: chart
-  label: 비례 차트
-  kind: chart
-- id: closing
-  label: 클로징
+- id: fibonacci-process
+  label: fibonacci-process
+  kind: body
+- id: divider-spiral-02
+  label: divider-spiral-02
+  kind: section-divider
+- id: ratio-fan-dark
+  label: ratio-fan-dark
+  kind: body
+- id: audit-table
+  label: audit-table
+  kind: body
+- id: hero-line-dark
+  label: hero-line-dark
+  kind: body
+- id: bar-and-funnel
+  label: bar-and-funnel
+  kind: body
+- id: golden-matrix
+  label: golden-matrix
+  kind: body
+- id: divider-spiral-03
+  label: divider-spiral-03
+  kind: section-divider
+- id: mark-construction-dark
+  label: mark-construction-dark
+  kind: body
+- id: type-scale
+  label: type-scale
+  kind: body
+- id: format-collection
+  label: format-collection
+  kind: body
+- id: divider-spiral-04
+  label: divider-spiral-04
+  kind: section-divider
+- id: fibonacci-timeline
+  label: fibonacci-timeline
+  kind: body
+- id: donut-dark
+  label: donut-dark
+  kind: body
+- id: hero-bar
+  label: hero-bar
+  kind: body
+- id: closing-mirror-spiral
+  label: closing-mirror-spiral
   kind: closing
 sources:
 - title: Free Keynote Templates — Every (golden grid system) (Speckyboy)
   url: https://speckyboy.com/free-keynote-templates
   type: article
-license: 원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 브랜드 영감은 brand_inspiration로만
-  참고하며 독점 폰트는 오픈 폰트로 대체한다.
+license: 원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 브랜드 영감은 brand_inspiration로만 참고하며 독점 폰트는 오픈 폰트로 대체한다.
 reference_mode: style_synthesis
 source_depth: partial
-spec_version: v3.1-2026-08-16
+spec_version: v5
 status: pass
+template: template.pptx
+template_slides: 20
+fonts:
+- name: Pretendard
+  weights:
+  - 400
+  - 500
+  - 600
+  license: SIL Open Font License 1.1
+  url: https://github.com/orioncactus/pretendard
+  replaces: Inter
+font_substitution: Inter → Pretendard (한글·라틴 단일 패밀리)
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

@@ -3,39 +3,55 @@ display_name: 베인 리절츠 덱
 track: ppt
 family: bain-results
 category: premium
-summary: 슬라이드 중앙 상단에 거대 결과 메트릭 한 점(+34%·2.7×)이 지배하고 아래 작은 캡션이 맥락을 다는, 베인 레드 단색 강조·중앙
-  정렬 단일 축의 results-first 컨설팅 덱.
+summary: 결과 수치가 먼저 말하는 성과 보고 덱 — 화면을 지배하는 베인 레드 거대 숫자(250~300pt), 중앙 단일 축, ▲▼ 델타, Before/After 대칭 패널, 무채 차트 위 레드 한 점. 시그니처는 분기 run-rate로 그린 계단형 '리프트 라인'. 가상 리테일 비용 절감 프로그램 결과 보고 네이티브 .pptx 템플릿 20장 포함.
 axes:
   color: vivid-primary
   type: minimal-sans
   layout: centered
   space: balanced
   motion: none
-diagram_kit: 프로세스=거대 단계 번호 + 가는 화살표(박스 없음) / 타임라인=수평 축 + 무채색 마일스톤(결과 시점만 레드 + 거대 메트릭)
-  / 비교=before/after 중심선 좌우 칼럼 + 레드 델타 삼각형 / 매트릭스=2×2 십자축 + 동일 크기 점 / 계층=중앙 정렬 폭 비례
-  적층 / KPI=보더 없는 130pt 영웅 메트릭 1점 + 28pt 보조 카드 그리드 / 차트=무채 + 레드 한 점, 추이 라인·도넛(직접 라벨링·출처 각주)
+diagram_kit: 비교=중심선 대칭 Before/After + 레드 ▲▼ / 드라이버 트리=레드 루트 → 레버 4 → 이니셔티브 12 / 매트릭스=십자축 + 같은 크기 점(목표 사분면 레드) / 타임라인=수평축 + 결과 시점 레드 거대 수치 / 불릿 눈금자=목표 밴드 + 초과분 레드 / 리프트 라인=run-rate 계단 + 해치 + 정점 ▲ / 차트=워터폴·가로 막대·라인·도넛·산점도(무채 + 레드 1점)
 pages:
 - id: cover
-  label: 표지
-  kind: cover
-- id: agenda
-  label: 목차
-  kind: agenda
-- id: kpi
-  label: 결과 메트릭 KPI 히어로
-  kind: kpi
-- id: comparison
-  label: Before / After 임팩트 비교
-  kind: comparison
-- id: body
-  label: 성과 드라이버 본문
-  kind: body
-- id: chart
-  label: 추이 차트
-  kind: chart
-- id: closing
-  label: 성과 요약·클로징
-  kind: closing
+  label: 표지 — 포스터 결과 수치 + 리프트 라인
+- id: results-agenda
+  label: 결과 목차
+- id: results-scorecard-table
+  label: 결과 스코어카드 표
+- id: divider-results
+  label: 간지 01
+- id: hero-metric-achievement
+  label: 히어로 메트릭 116% + 불릿 눈금자
+- id: value-bridge-waterfall
+  label: 영업이익 브리지 워터폴
+- id: before-after-panels
+  label: Before / After 대칭 패널
+- id: divider-levers
+  label: 간지 02
+- id: lever-target-vs-actual
+  label: 레버별 목표 대비 실적 막대
+- id: driver-tree
+  label: 드라이버 트리
+- id: runrate-trend-line
+  label: run-rate 추이 라인
+- id: divider-reinvest
+  label: 간지 03
+- id: savings-use-donut
+  label: 절감액 쓰임 도넛
+- id: one-line-insight
+  label: 한 문장 임팩트
+- id: store-scatter
+  label: 매장 산점도·회귀선
+- id: divider-next
+  label: 간지 04
+- id: priority-matrix-2x2
+  label: 2×2 우선순위 매트릭스
+- id: roadmap-timeline
+  label: Phase 2 로드맵 타임라인
+- id: sustainability-table
+  label: 절감 지속성 표
+- id: closing-poster
+  label: 마무리 포스터 2.2×
 sources:
 - title: 60 Beautiful Premium PowerPoint Templates (Design Shack)
   url: https://designshack.net/articles/inspiration/60-beautiful-premium-powerpoint-presentation-templates
@@ -43,9 +59,19 @@ sources:
 - title: Consulting slide structure & results framing (The Analyst Academy)
   url: https://www.theanalystacademy.com/consulting-slide-structure/
   type: article
-license: 원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 브랜드 영감은 brand_inspiration로만
-  참고하며 독점 폰트는 오픈 폰트로 대체한다.
+license: 원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰·자체 제작 템플릿이며 원자산 사본이 아님. 실존 컨설팅사·기업명·로고는 사용하지 않으며 모든 회사·수치는 가상이다.
 reference_mode: style_synthesis
 source_depth: partial
-spec_version: v3.1-2026-08-16
+spec_version: v5
 status: pass
+template: template.pptx
+template_slides: 20
+fonts:
+- name: Pretendard
+  license: OFL-1.1
+  url: https://github.com/orioncactus/pretendard
+font_substitution:
+- from: Inter
+  to: Pretendard
+  reason: v5 규칙(Inter → Pretendard). 원본도 한글은 Pretendard — 단일 패밀리 9굵기로 통일
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}

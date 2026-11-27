@@ -130,7 +130,7 @@
       "track": "ppt",
       "family": "keynote-minimal",
       "display_name": "Keynote 미니멀 풀블리드",
-      "summary": "제품 런칭 키노트 — 검정·흰 무대 교대, 한 장 한 메시지, 220pt 빅 넘버와 한 문장, 사진 대신 네이티브 그라디언트로 만든 지평선·칩·금속 띠·동심원, 블루 한 점. 네이티브 .pptx 템플릿 20장 포함.",
+      "summary": "제품 런칭 키노트 — 검정·흰 무대 교대, 한 장 한 메시지. 시그니처 '빛의 고리'(검은 원판 + 블루 림 + 대기광 + 동심원 + 섬광)가 표지 지평선 → 칩을 감싼 고리 → 기기가 가로지르는 고리 → 파문 → 곡선 끝 섬광 → 은빛 가격 지평선 → 뒤표지의 완성된 고리로 변주된다. 360pt 빅 넘버, 히어로 차트 2장, 블루 한 점. 네이티브 .pptx 템플릿 20장 포함.",
       "axes": {
         "color": "mono",
         "type": "minimal-sans",
@@ -5629,7 +5629,7 @@
       "family": "bcg-exhibit",
       "category": "premium",
       "display_name": "BCG 익스히빗 덱",
-      "summary": "모든 슬라이드가 좌상단 `Exhibit N.N` 번호를 달고 헤더는 answer-first 결론 문장을 진술하며 하단에 Source 각주 라인이 깔리는, BCG 그린 단색 강조의 근거 중심 컨설팅 덱.",
+      "summary": "모든 장이 'EXHIBIT N.N' 증거 번호를 달고 결론 문장으로 시작하는 근거 중심 전략 덱. 무채색 위 녹색",
       "axes": {
         "color": "vivid-primary",
         "type": "minimal-sans",
@@ -5637,45 +5637,113 @@
         "space": "balanced",
         "motion": "subtle"
       },
-      "preview": "design-packs/ppt-bcg-exhibit-deck/preview.png",
+      "preview": "design-packs/ppt-bcg-exhibit-deck/preview.webp",
       "pages": [
         {
           "id": "cover",
-          "label": "표지",
-          "img": "design-packs/ppt-bcg-exhibit-deck/pages/01-cover.png"
+          "label": "cover",
+          "img": "design-packs/ppt-bcg-exhibit-deck/pages/01-cover.webp"
         },
         {
-          "id": "agenda",
-          "label": "목차",
-          "img": "design-packs/ppt-bcg-exhibit-deck/pages/02-agenda.png"
+          "id": "executive-summary",
+          "label": "executive summary",
+          "img": "design-packs/ppt-bcg-exhibit-deck/pages/02-executive-summary.webp"
         },
         {
-          "id": "body",
-          "label": "핵심 본문 (answer-first)",
-          "img": "design-packs/ppt-bcg-exhibit-deck/pages/03-body.png"
+          "id": "exhibit-index",
+          "label": "exhibit index",
+          "img": "design-packs/ppt-bcg-exhibit-deck/pages/03-exhibit-index.webp"
         },
         {
-          "id": "chart",
-          "label": "메코·워터폴 차트 익스히빗",
-          "img": "design-packs/ppt-bcg-exhibit-deck/pages/04-chart.png"
+          "id": "section-divider-01",
+          "label": "section divider 01",
+          "img": "design-packs/ppt-bcg-exhibit-deck/pages/04-section-divider-01.webp"
         },
         {
-          "id": "diagram",
-          "label": "임팩트 브리지 다이어그램",
-          "img": "design-packs/ppt-bcg-exhibit-deck/pages/05-diagram.png"
+          "id": "hero-gap-number",
+          "label": "hero gap number",
+          "img": "design-packs/ppt-bcg-exhibit-deck/pages/05-hero-gap-number.webp"
         },
         {
-          "id": "comparison",
-          "label": "2x2 매트릭스 비교",
-          "img": "design-packs/ppt-bcg-exhibit-deck/pages/06-comparison.png"
+          "id": "trend-line-oee",
+          "label": "trend line oee",
+          "img": "design-packs/ppt-bcg-exhibit-deck/pages/06-trend-line-oee.webp"
         },
         {
-          "id": "closing",
-          "label": "제언·다음 단계",
-          "img": "design-packs/ppt-bcg-exhibit-deck/pages/07-closing.png"
+          "id": "marimekko-maturity",
+          "label": "marimekko maturity",
+          "img": "design-packs/ppt-bcg-exhibit-deck/pages/07-marimekko-maturity.webp"
+        },
+        {
+          "id": "capability-bar-table",
+          "label": "capability bar table",
+          "img": "design-packs/ppt-bcg-exhibit-deck/pages/08-capability-bar-table.webp"
+        },
+        {
+          "id": "section-divider-02",
+          "label": "section divider 02",
+          "img": "design-packs/ppt-bcg-exhibit-deck/pages/09-section-divider-02.webp"
+        },
+        {
+          "id": "hero-waterfall-bridge",
+          "label": "hero waterfall bridge",
+          "img": "design-packs/ppt-bcg-exhibit-deck/pages/10-hero-waterfall-bridge.webp"
+        },
+        {
+          "id": "growth-column-cagr",
+          "label": "growth column cagr",
+          "img": "design-packs/ppt-bcg-exhibit-deck/pages/11-growth-column-cagr.webp"
+        },
+        {
+          "id": "priority-matrix-2x2",
+          "label": "priority matrix 2x2",
+          "img": "design-packs/ppt-bcg-exhibit-deck/pages/12-priority-matrix-2x2.webp"
+        },
+        {
+          "id": "value-chain-impact",
+          "label": "value chain impact",
+          "img": "design-packs/ppt-bcg-exhibit-deck/pages/13-value-chain-impact.webp"
+        },
+        {
+          "id": "section-divider-03",
+          "label": "section divider 03",
+          "img": "design-packs/ppt-bcg-exhibit-deck/pages/14-section-divider-03.webp"
+        },
+        {
+          "id": "investment-bar-payback",
+          "label": "investment bar payback",
+          "img": "design-packs/ppt-bcg-exhibit-deck/pages/15-investment-bar-payback.webp"
+        },
+        {
+          "id": "wave-roadmap",
+          "label": "wave roadmap",
+          "img": "design-packs/ppt-bcg-exhibit-deck/pages/16-wave-roadmap.webp"
+        },
+        {
+          "id": "governance-hierarchy",
+          "label": "governance hierarchy",
+          "img": "design-packs/ppt-bcg-exhibit-deck/pages/17-governance-hierarchy.webp"
+        },
+        {
+          "id": "kpi-scorecard",
+          "label": "kpi scorecard",
+          "img": "design-packs/ppt-bcg-exhibit-deck/pages/18-kpi-scorecard.webp"
+        },
+        {
+          "id": "board-decisions",
+          "label": "board decisions",
+          "img": "design-packs/ppt-bcg-exhibit-deck/pages/19-board-decisions.webp"
+        },
+        {
+          "id": "closing-exhibit-wall",
+          "label": "closing exhibit wall",
+          "img": "design-packs/ppt-bcg-exhibit-deck/pages/20-closing-exhibit-wall.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-bcg-exhibit-deck/template.pptx",
+      "slide_count": 20
     },
     {
       "slug": "ppt-bain-results-deck",
@@ -5683,7 +5751,7 @@
       "family": "bain-results",
       "category": "premium",
       "display_name": "베인 리절츠 덱",
-      "summary": "슬라이드 중앙 상단에 거대 결과 메트릭 한 점(+34%·2.7×)이 지배하고 아래 작은 캡션이 맥락을 다는, 베인 레드 단색 강조·중앙 정렬 단일 축의 results-first 컨설팅 덱.",
+      "summary": "결과 수치가 먼저 말하는 성과 보고 덱 — 화면을 지배하는 베인 레드 거대 숫자(250~300pt), 중앙 단일 축, ▲▼ 델타, Before/After 대칭 패널, 무채 차트 위 레드 한 점. 시그니처는 분기 run-rate로 그린 계단형 '리프트 라인'. 가상 리테일 비용 절감 프로그램 결과 보고 네이티브 .pptx 템플릿 20장 포함.",
       "axes": {
         "color": "vivid-primary",
         "type": "minimal-sans",
@@ -5691,45 +5759,113 @@
         "space": "balanced",
         "motion": "none"
       },
-      "preview": "design-packs/ppt-bain-results-deck/preview.png",
+      "preview": "design-packs/ppt-bain-results-deck/preview.webp",
       "pages": [
         {
           "id": "cover",
-          "label": "표지",
-          "img": "design-packs/ppt-bain-results-deck/pages/01-cover.png"
+          "label": "cover",
+          "img": "design-packs/ppt-bain-results-deck/pages/01-cover.webp"
         },
         {
-          "id": "agenda",
-          "label": "목차",
-          "img": "design-packs/ppt-bain-results-deck/pages/02-agenda.png"
+          "id": "results-agenda",
+          "label": "results agenda",
+          "img": "design-packs/ppt-bain-results-deck/pages/02-results-agenda.webp"
         },
         {
-          "id": "kpi",
-          "label": "결과 메트릭 KPI 히어로",
-          "img": "design-packs/ppt-bain-results-deck/pages/03-kpi.png"
+          "id": "results-scorecard-table",
+          "label": "results scorecard table",
+          "img": "design-packs/ppt-bain-results-deck/pages/03-results-scorecard-table.webp"
         },
         {
-          "id": "comparison",
-          "label": "Before / After 임팩트 비교",
-          "img": "design-packs/ppt-bain-results-deck/pages/04-comparison.png"
+          "id": "divider-results",
+          "label": "divider results",
+          "img": "design-packs/ppt-bain-results-deck/pages/04-divider-results.webp"
         },
         {
-          "id": "body",
-          "label": "성과 드라이버 본문",
-          "img": "design-packs/ppt-bain-results-deck/pages/05-body.png"
+          "id": "hero-metric-achievement",
+          "label": "hero metric achievement",
+          "img": "design-packs/ppt-bain-results-deck/pages/05-hero-metric-achievement.webp"
         },
         {
-          "id": "chart",
-          "label": "추이 차트",
-          "img": "design-packs/ppt-bain-results-deck/pages/06-chart.png"
+          "id": "value-bridge-waterfall",
+          "label": "value bridge waterfall",
+          "img": "design-packs/ppt-bain-results-deck/pages/06-value-bridge-waterfall.webp"
         },
         {
-          "id": "closing",
-          "label": "성과 요약·클로징",
-          "img": "design-packs/ppt-bain-results-deck/pages/07-closing.png"
+          "id": "before-after-panels",
+          "label": "before after panels",
+          "img": "design-packs/ppt-bain-results-deck/pages/07-before-after-panels.webp"
+        },
+        {
+          "id": "divider-levers",
+          "label": "divider levers",
+          "img": "design-packs/ppt-bain-results-deck/pages/08-divider-levers.webp"
+        },
+        {
+          "id": "lever-target-vs-actual",
+          "label": "lever target vs actual",
+          "img": "design-packs/ppt-bain-results-deck/pages/09-lever-target-vs-actual.webp"
+        },
+        {
+          "id": "driver-tree",
+          "label": "driver tree",
+          "img": "design-packs/ppt-bain-results-deck/pages/10-driver-tree.webp"
+        },
+        {
+          "id": "runrate-trend-line",
+          "label": "runrate trend line",
+          "img": "design-packs/ppt-bain-results-deck/pages/11-runrate-trend-line.webp"
+        },
+        {
+          "id": "divider-reinvest",
+          "label": "divider reinvest",
+          "img": "design-packs/ppt-bain-results-deck/pages/12-divider-reinvest.webp"
+        },
+        {
+          "id": "savings-use-donut",
+          "label": "savings use donut",
+          "img": "design-packs/ppt-bain-results-deck/pages/13-savings-use-donut.webp"
+        },
+        {
+          "id": "one-line-insight",
+          "label": "one line insight",
+          "img": "design-packs/ppt-bain-results-deck/pages/14-one-line-insight.webp"
+        },
+        {
+          "id": "store-scatter",
+          "label": "store scatter",
+          "img": "design-packs/ppt-bain-results-deck/pages/15-store-scatter.webp"
+        },
+        {
+          "id": "divider-next",
+          "label": "divider next",
+          "img": "design-packs/ppt-bain-results-deck/pages/16-divider-next.webp"
+        },
+        {
+          "id": "priority-matrix-2x2",
+          "label": "priority matrix 2x2",
+          "img": "design-packs/ppt-bain-results-deck/pages/17-priority-matrix-2x2.webp"
+        },
+        {
+          "id": "roadmap-timeline",
+          "label": "roadmap timeline",
+          "img": "design-packs/ppt-bain-results-deck/pages/18-roadmap-timeline.webp"
+        },
+        {
+          "id": "sustainability-table",
+          "label": "sustainability table",
+          "img": "design-packs/ppt-bain-results-deck/pages/19-sustainability-table.webp"
+        },
+        {
+          "id": "closing-poster",
+          "label": "closing poster",
+          "img": "design-packs/ppt-bain-results-deck/pages/20-closing-poster.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-bain-results-deck/template.pptx",
+      "slide_count": 20
     },
     {
       "slug": "ppt-goldman-ir-deck",
@@ -5737,7 +5873,7 @@
       "family": "goldman-ir",
       "category": "premium",
       "display_name": "골드만 IR 덱",
-      "summary": "딥 네이비 전면 페이지에 메탈릭 골드 0.5pt 헤어라인이 헤더·섹션·표를 구획하고 트랜지셔널 세리프 헤딩과 등폭 재무 표가 권위를 만드는, 디스클레이머 풋라인 의무의 투자은행 IR 덱.",
+      "summary": "딥 네이비 전면에 골드 0.5pt 헤어라인과 세리프 헤딩, 우정렬 재무 표, 모든 장의 주석·면책 풋라인을 두는 투자은행 IPO 로드쇼·피치북. 밸류에이션 풋볼필드·공모가 밴드 '프라이스 코리도'·피어 비교표·캡 테이블·딜 툼스톤 문법. 네이티브 .pptx 템플릿 22장 포함.",
       "axes": {
         "color": "dark",
         "type": "serif-editorial",
@@ -5745,45 +5881,123 @@
         "space": "balanced",
         "motion": "subtle"
       },
-      "preview": "design-packs/ppt-goldman-ir-deck/preview.png",
+      "preview": "design-packs/ppt-goldman-ir-deck/preview.webp",
       "pages": [
         {
           "id": "cover",
-          "label": "표지",
-          "img": "design-packs/ppt-goldman-ir-deck/pages/01-cover.png"
+          "label": "cover",
+          "img": "design-packs/ppt-goldman-ir-deck/pages/01-cover.webp"
+        },
+        {
+          "id": "important-notice",
+          "label": "important notice",
+          "img": "design-packs/ppt-goldman-ir-deck/pages/02-important-notice.webp"
         },
         {
           "id": "agenda",
-          "label": "목차",
-          "img": "design-packs/ppt-goldman-ir-deck/pages/02-agenda.png"
+          "label": "agenda",
+          "img": "design-packs/ppt-goldman-ir-deck/pages/03-agenda.webp"
         },
         {
-          "id": "body",
-          "label": "재무 하이라이트 본문",
-          "img": "design-packs/ppt-goldman-ir-deck/pages/03-body.png"
+          "id": "offering-summary",
+          "label": "offering summary",
+          "img": "design-packs/ppt-goldman-ir-deck/pages/04-offering-summary.webp"
         },
         {
-          "id": "chart",
-          "label": "다년 추이 차트",
-          "img": "design-packs/ppt-goldman-ir-deck/pages/04-chart.png"
+          "id": "section-divider-01",
+          "label": "section divider 01",
+          "img": "design-packs/ppt-goldman-ir-deck/pages/05-section-divider-01.webp"
         },
         {
-          "id": "comparison",
-          "label": "세그먼트 비교 표",
-          "img": "design-packs/ppt-goldman-ir-deck/pages/05-comparison.png"
+          "id": "investment-highlights",
+          "label": "investment highlights",
+          "img": "design-packs/ppt-goldman-ir-deck/pages/06-investment-highlights.webp"
         },
         {
-          "id": "timeline",
-          "label": "분기·연도 타임라인",
-          "img": "design-packs/ppt-goldman-ir-deck/pages/06-timeline.png"
+          "id": "impact-number",
+          "label": "impact number",
+          "img": "design-packs/ppt-goldman-ir-deck/pages/07-impact-number.webp"
         },
         {
-          "id": "closing",
-          "label": "전망·디스클레이머 클로징",
-          "img": "design-packs/ppt-goldman-ir-deck/pages/07-closing.png"
+          "id": "market-column-chart",
+          "label": "market column chart",
+          "img": "design-packs/ppt-goldman-ir-deck/pages/08-market-column-chart.webp"
+        },
+        {
+          "id": "section-divider-02",
+          "label": "section divider 02",
+          "img": "design-packs/ppt-goldman-ir-deck/pages/09-section-divider-02.webp"
+        },
+        {
+          "id": "equipment-lifecycle-process",
+          "label": "equipment lifecycle process",
+          "img": "design-packs/ppt-goldman-ir-deck/pages/10-equipment-lifecycle-process.webp"
+        },
+        {
+          "id": "hero-revenue-margin",
+          "label": "hero revenue margin",
+          "img": "design-packs/ppt-goldman-ir-deck/pages/11-hero-revenue-margin.webp"
+        },
+        {
+          "id": "income-statement-table",
+          "label": "income statement table",
+          "img": "design-packs/ppt-goldman-ir-deck/pages/12-income-statement-table.webp"
+        },
+        {
+          "id": "section-divider-03",
+          "label": "section divider 03",
+          "img": "design-packs/ppt-goldman-ir-deck/pages/13-section-divider-03.webp"
+        },
+        {
+          "id": "peer-comps-table",
+          "label": "peer comps table",
+          "img": "design-packs/ppt-goldman-ir-deck/pages/14-peer-comps-table.webp"
+        },
+        {
+          "id": "growth-margin-matrix",
+          "label": "growth margin matrix",
+          "img": "design-packs/ppt-goldman-ir-deck/pages/15-growth-margin-matrix.webp"
+        },
+        {
+          "id": "valuation-football-field",
+          "label": "valuation football field",
+          "img": "design-packs/ppt-goldman-ir-deck/pages/16-valuation-football-field.webp"
+        },
+        {
+          "id": "price-range-derivation",
+          "label": "price range derivation",
+          "img": "design-packs/ppt-goldman-ir-deck/pages/17-price-range-derivation.webp"
+        },
+        {
+          "id": "section-divider-04",
+          "label": "section divider 04",
+          "img": "design-packs/ppt-goldman-ir-deck/pages/18-section-divider-04.webp"
+        },
+        {
+          "id": "offering-structure-cap-table",
+          "label": "offering structure cap table",
+          "img": "design-packs/ppt-goldman-ir-deck/pages/19-offering-structure-cap-table.webp"
+        },
+        {
+          "id": "use-of-proceeds-donut",
+          "label": "use of proceeds donut",
+          "img": "design-packs/ppt-goldman-ir-deck/pages/20-use-of-proceeds-donut.webp"
+        },
+        {
+          "id": "offering-timeline",
+          "label": "offering timeline",
+          "img": "design-packs/ppt-goldman-ir-deck/pages/21-offering-timeline.webp"
+        },
+        {
+          "id": "tombstone-closing",
+          "label": "tombstone closing",
+          "img": "design-packs/ppt-goldman-ir-deck/pages/22-tombstone-closing.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-goldman-ir-deck/template.pptx",
+      "slide_count": 22
     },
     {
       "slug": "ppt-every-golden-grid-keynote",
@@ -5791,7 +6005,7 @@
       "family": "golden-grid",
       "category": "premium",
       "display_name": "Every 골든 그리드 키노트",
-      "summary": "황금비(1:1.618)로 분할된 그리드가 모든 슬라이드의 골격이고 이미지 블록·텍스트 컬럼·여백·폰트 크기까지 전부 황금 스케일을 따르는, 무채색 + muted gold 한 점의 비례 일관성 미니멀 키노트.",
+      "summary": "황금비(1:1.618) 작도가 곧 레이아웃인 네이티브 키노트 템플릿 20장. 표지·간지·목차·마무리는 황금 사각형 분할과 금색 나선으로 화면 전체를 쓰고, 글자 크기(8~233pt 피보나치)·판형(φ⁰~φ³)·공정(2·3·5·8)까지 같은 비율을 따른다. 무채색 + muted gold 한 점, 가상 디자인 스튜디오의 브랜드 리뉴얼 제안 시나리오.",
       "axes": {
         "color": "mono",
         "type": "minimal-sans",
@@ -5799,40 +6013,113 @@
         "space": "balanced",
         "motion": "subtle"
       },
-      "preview": "design-packs/ppt-every-golden-grid-keynote/preview.png",
+      "preview": "design-packs/ppt-every-golden-grid-keynote/preview.webp",
       "pages": [
         {
           "id": "cover",
-          "label": "표지",
-          "img": "design-packs/ppt-every-golden-grid-keynote/pages/01-cover.png"
+          "label": "cover",
+          "img": "design-packs/ppt-every-golden-grid-keynote/pages/01-cover.webp"
         },
         {
-          "id": "agenda",
-          "label": "목차",
-          "img": "design-packs/ppt-every-golden-grid-keynote/pages/02-agenda.png"
+          "id": "agenda-golden-map",
+          "label": "agenda golden map",
+          "img": "design-packs/ppt-every-golden-grid-keynote/pages/02-agenda-golden-map.webp"
         },
         {
-          "id": "section-divider",
-          "label": "섹션 간지",
-          "img": "design-packs/ppt-every-golden-grid-keynote/pages/03-section-divider.png"
+          "id": "divider-spiral-01",
+          "label": "divider spiral 01",
+          "img": "design-packs/ppt-every-golden-grid-keynote/pages/03-divider-spiral-01.webp"
         },
         {
-          "id": "body",
-          "label": "핵심 본문 (황금비 블록)",
-          "img": "design-packs/ppt-every-golden-grid-keynote/pages/04-body.png"
+          "id": "phi-big-number",
+          "label": "phi big number",
+          "img": "design-packs/ppt-every-golden-grid-keynote/pages/04-phi-big-number.webp"
         },
         {
-          "id": "chart",
-          "label": "비례 차트",
-          "img": "design-packs/ppt-every-golden-grid-keynote/pages/05-chart.png"
+          "id": "fibonacci-process",
+          "label": "fibonacci process",
+          "img": "design-packs/ppt-every-golden-grid-keynote/pages/05-fibonacci-process.webp"
         },
         {
-          "id": "closing",
-          "label": "클로징",
-          "img": "design-packs/ppt-every-golden-grid-keynote/pages/06-closing.png"
+          "id": "divider-spiral-02",
+          "label": "divider spiral 02",
+          "img": "design-packs/ppt-every-golden-grid-keynote/pages/06-divider-spiral-02.webp"
+        },
+        {
+          "id": "ratio-fan-dark",
+          "label": "ratio fan dark",
+          "img": "design-packs/ppt-every-golden-grid-keynote/pages/07-ratio-fan-dark.webp"
+        },
+        {
+          "id": "audit-table",
+          "label": "audit table",
+          "img": "design-packs/ppt-every-golden-grid-keynote/pages/08-audit-table.webp"
+        },
+        {
+          "id": "hero-line-dark",
+          "label": "hero line dark",
+          "img": "design-packs/ppt-every-golden-grid-keynote/pages/09-hero-line-dark.webp"
+        },
+        {
+          "id": "bar-and-funnel",
+          "label": "bar and funnel",
+          "img": "design-packs/ppt-every-golden-grid-keynote/pages/10-bar-and-funnel.webp"
+        },
+        {
+          "id": "golden-matrix",
+          "label": "golden matrix",
+          "img": "design-packs/ppt-every-golden-grid-keynote/pages/11-golden-matrix.webp"
+        },
+        {
+          "id": "divider-spiral-03",
+          "label": "divider spiral 03",
+          "img": "design-packs/ppt-every-golden-grid-keynote/pages/12-divider-spiral-03.webp"
+        },
+        {
+          "id": "mark-construction-dark",
+          "label": "mark construction dark",
+          "img": "design-packs/ppt-every-golden-grid-keynote/pages/13-mark-construction-dark.webp"
+        },
+        {
+          "id": "type-scale",
+          "label": "type scale",
+          "img": "design-packs/ppt-every-golden-grid-keynote/pages/14-type-scale.webp"
+        },
+        {
+          "id": "format-collection",
+          "label": "format collection",
+          "img": "design-packs/ppt-every-golden-grid-keynote/pages/15-format-collection.webp"
+        },
+        {
+          "id": "divider-spiral-04",
+          "label": "divider spiral 04",
+          "img": "design-packs/ppt-every-golden-grid-keynote/pages/16-divider-spiral-04.webp"
+        },
+        {
+          "id": "fibonacci-timeline",
+          "label": "fibonacci timeline",
+          "img": "design-packs/ppt-every-golden-grid-keynote/pages/17-fibonacci-timeline.webp"
+        },
+        {
+          "id": "donut-dark",
+          "label": "donut dark",
+          "img": "design-packs/ppt-every-golden-grid-keynote/pages/18-donut-dark.webp"
+        },
+        {
+          "id": "hero-bar",
+          "label": "hero bar",
+          "img": "design-packs/ppt-every-golden-grid-keynote/pages/19-hero-bar.webp"
+        },
+        {
+          "id": "closing-mirror-spiral",
+          "label": "closing mirror spiral",
+          "img": "design-packs/ppt-every-golden-grid-keynote/pages/20-closing-mirror-spiral.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-every-golden-grid-keynote/template.pptx",
+      "slide_count": 20
     },
     {
       "slug": "ppt-pattern-bold-poster-keynote",
@@ -5840,7 +6127,7 @@
       "family": "bold-poster",
       "category": "premium",
       "display_name": "Pattern 볼드 포스터 키노트",
-      "summary": "슬라이드 전면을 채도 높은 단색 한 가지로 도배하고 그 위에 거대한 굵은 산세리프 헤드라인을 포스터처럼 앉히는, 컴포넌트 최소·정적인 키노트. 색이 페이지를 정의하고 타이포가 이미지를 대신한다.",
+      "summary": "스포츠·스트리트 브랜드 시즌 런칭 키노트 — 장마다 블루/버밀리언 원색 한 장, Anton 거대 포스터 타이포, 사선 줄무늬·체커·하프톤 도트·지그재그의 '쿼터 패턴 코드'가 섹션을 표시한다. 네이티브 .pptx 템플릿 20장 포함.",
       "axes": {
         "color": "vivid-primary",
         "type": "heavy-display",
@@ -5848,45 +6135,113 @@
         "space": "airy",
         "motion": "none"
       },
-      "preview": "design-packs/ppt-pattern-bold-poster-keynote/preview.png",
+      "preview": "design-packs/ppt-pattern-bold-poster-keynote/preview.webp",
       "pages": [
         {
           "id": "cover",
-          "label": "표지",
-          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/01-cover.png"
+          "label": "cover",
+          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/01-cover.webp"
         },
         {
-          "id": "section-divider",
-          "label": "섹션 간지 (단색 전환)",
-          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/02-section-divider.png"
+          "id": "agenda-lineup",
+          "label": "agenda lineup",
+          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/02-agenda-lineup.webp"
         },
         {
-          "id": "agenda",
-          "label": "목차",
-          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/03-agenda.png"
+          "id": "divider-stripe",
+          "label": "divider stripe",
+          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/03-divider-stripe.webp"
         },
         {
-          "id": "body",
-          "label": "스테이트먼트 본문",
-          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/04-body.png"
+          "id": "statement",
+          "label": "statement",
+          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/04-statement.webp"
         },
         {
-          "id": "kpi",
-          "label": "거대 숫자 KPI",
-          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/05-kpi.png"
+          "id": "process-steps",
+          "label": "process steps",
+          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/05-process-steps.webp"
         },
         {
-          "id": "comparison",
-          "label": "비교",
-          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/06-comparison.png"
+          "id": "hero-bar-chart",
+          "label": "hero bar chart",
+          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/06-hero-bar-chart.webp"
+        },
+        {
+          "id": "big-number",
+          "label": "big number",
+          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/07-big-number.webp"
+        },
+        {
+          "id": "divider-checker",
+          "label": "divider checker",
+          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/08-divider-checker.webp"
+        },
+        {
+          "id": "roster-table",
+          "label": "roster table",
+          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/09-roster-table.webp"
+        },
+        {
+          "id": "fixture-timeline",
+          "label": "fixture timeline",
+          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/10-fixture-timeline.webp"
+        },
+        {
+          "id": "matrix-2x2",
+          "label": "matrix 2x2",
+          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/11-matrix-2x2.webp"
+        },
+        {
+          "id": "split-versus",
+          "label": "split versus",
+          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/12-split-versus.webp"
+        },
+        {
+          "id": "divider-dots",
+          "label": "divider dots",
+          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/13-divider-dots.webp"
+        },
+        {
+          "id": "line-chart",
+          "label": "line chart",
+          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/14-line-chart.webp"
+        },
+        {
+          "id": "funnel",
+          "label": "funnel",
+          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/15-funnel.webp"
+        },
+        {
+          "id": "donut-and-bars",
+          "label": "donut and bars",
+          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/16-donut-and-bars.webp"
+        },
+        {
+          "id": "quote-halftone",
+          "label": "quote halftone",
+          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/17-quote-halftone.webp"
+        },
+        {
+          "id": "divider-zigzag",
+          "label": "divider zigzag",
+          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/18-divider-zigzag.webp"
+        },
+        {
+          "id": "target-number",
+          "label": "target number",
+          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/19-target-number.webp"
         },
         {
           "id": "closing",
-          "label": "클로징",
-          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/07-closing.png"
+          "label": "closing",
+          "img": "design-packs/ppt-pattern-bold-poster-keynote/pages/20-closing.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-pattern-bold-poster-keynote/template.pptx",
+      "slide_count": 20
     },
     {
       "slug": "ppt-altezza-ultramodern-keynote",
@@ -5894,7 +6249,7 @@
       "family": "ultramodern-clip",
       "category": "premium",
       "display_name": "Altezza 울트라모던 키노트",
-      "summary": "사진·컬러 면을 각진 사선 클립 마스크(12~18°)로 잘라 동적 긴장을 만들고 거대 산세리프 헤드라인과 얇은 라벨이 강하게 대비하는, near-black + electric mint 한 점의 빽빽한 다크 에이전시 키노트.",
+      "summary": "울트라모던 제품·공간 런칭 키노트 — near-black 위 15° 사선 톤 필드와 1.5pt 민트 엣지, 정밀 각도 표시, 400pt Archivo 숫자와 얇은 대문자 라벨의 극단 대비. 다크·갤러리 화이트·색면 장을 교차하는 네이티브 .pptx 템플릿 19장 포함.",
       "axes": {
         "color": "dark",
         "type": "heavy-display",
@@ -5902,40 +6257,108 @@
         "space": "dense",
         "motion": "snappy"
       },
-      "preview": "design-packs/ppt-altezza-ultramodern-keynote/preview.png",
+      "preview": "design-packs/ppt-altezza-ultramodern-keynote/preview.webp",
       "pages": [
         {
           "id": "cover",
-          "label": "표지 (사선 클립)",
-          "img": "design-packs/ppt-altezza-ultramodern-keynote/pages/01-cover.png"
+          "label": "cover",
+          "img": "design-packs/ppt-altezza-ultramodern-keynote/pages/01-cover.webp"
         },
         {
-          "id": "section-divider",
-          "label": "섹션 간지",
-          "img": "design-packs/ppt-altezza-ultramodern-keynote/pages/02-section-divider.png"
+          "id": "agenda-diagonal-spine",
+          "label": "agenda diagonal spine",
+          "img": "design-packs/ppt-altezza-ultramodern-keynote/pages/02-agenda-diagonal-spine.webp"
         },
         {
-          "id": "body",
-          "label": "핵심 본문",
-          "img": "design-packs/ppt-altezza-ultramodern-keynote/pages/03-body.png"
+          "id": "section-collection",
+          "label": "section collection",
+          "img": "design-packs/ppt-altezza-ultramodern-keynote/pages/03-section-collection.webp"
         },
         {
-          "id": "comparison",
-          "label": "사선 분할 비교",
-          "img": "design-packs/ppt-altezza-ultramodern-keynote/pages/04-comparison.png"
+          "id": "lineup-elevation",
+          "label": "lineup elevation",
+          "img": "design-packs/ppt-altezza-ultramodern-keynote/pages/04-lineup-elevation.webp"
         },
         {
-          "id": "kpi",
-          "label": "KPI 대시보드",
-          "img": "design-packs/ppt-altezza-ultramodern-keynote/pages/05-kpi.png"
+          "id": "big-number-flush-0mm",
+          "label": "big number flush 0mm",
+          "img": "design-packs/ppt-altezza-ultramodern-keynote/pages/05-big-number-flush-0mm.webp"
         },
         {
-          "id": "closing",
-          "label": "클로징",
-          "img": "design-packs/ppt-altezza-ultramodern-keynote/pages/06-closing.png"
+          "id": "line-chart-modules",
+          "label": "line chart modules",
+          "img": "design-packs/ppt-altezza-ultramodern-keynote/pages/06-line-chart-modules.webp"
+        },
+        {
+          "id": "big-number-19db-ruler",
+          "label": "big number 19db ruler",
+          "img": "design-packs/ppt-altezza-ultramodern-keynote/pages/07-big-number-19db-ruler.webp"
+        },
+        {
+          "id": "spec-table",
+          "label": "spec table",
+          "img": "design-packs/ppt-altezza-ultramodern-keynote/pages/08-spec-table.webp"
+        },
+        {
+          "id": "section-space-colorfield",
+          "label": "section space colorfield",
+          "img": "design-packs/ppt-altezza-ultramodern-keynote/pages/09-section-space-colorfield.webp"
+        },
+        {
+          "id": "exploded-layers",
+          "label": "exploded layers",
+          "img": "design-packs/ppt-altezza-ultramodern-keynote/pages/10-exploded-layers.webp"
+        },
+        {
+          "id": "diagonal-split-compare",
+          "label": "diagonal split compare",
+          "img": "design-packs/ppt-altezza-ultramodern-keynote/pages/11-diagonal-split-compare.webp"
+        },
+        {
+          "id": "process-day-ruler",
+          "label": "process day ruler",
+          "img": "design-packs/ppt-altezza-ultramodern-keynote/pages/12-process-day-ruler.webp"
+        },
+        {
+          "id": "quote-one-line",
+          "label": "quote one line",
+          "img": "design-packs/ppt-altezza-ultramodern-keynote/pages/13-quote-one-line.webp"
+        },
+        {
+          "id": "section-business-bars",
+          "label": "section business bars",
+          "img": "design-packs/ppt-altezza-ultramodern-keynote/pages/14-section-business-bars.webp"
+        },
+        {
+          "id": "hero-column-chart",
+          "label": "hero column chart",
+          "img": "design-packs/ppt-altezza-ultramodern-keynote/pages/15-hero-column-chart.webp"
+        },
+        {
+          "id": "donut-share-modules",
+          "label": "donut share modules",
+          "img": "design-packs/ppt-altezza-ultramodern-keynote/pages/16-donut-share-modules.webp"
+        },
+        {
+          "id": "skewed-matrix",
+          "label": "skewed matrix",
+          "img": "design-packs/ppt-altezza-ultramodern-keynote/pages/17-skewed-matrix.webp"
+        },
+        {
+          "id": "rising-timeline",
+          "label": "rising timeline",
+          "img": "design-packs/ppt-altezza-ultramodern-keynote/pages/18-rising-timeline.webp"
+        },
+        {
+          "id": "closing-protractor",
+          "label": "closing protractor",
+          "img": "design-packs/ppt-altezza-ultramodern-keynote/pages/19-closing-protractor.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-altezza-ultramodern-keynote/template.pptx",
+      "slide_count": 19
     },
     {
       "slug": "ppt-kula-minimalist-keynote",
@@ -5943,7 +6366,7 @@
       "family": "kula-lookbook",
       "category": "premium",
       "display_name": "Kula 미니멀리스트 키노트",
-      "summary": "따뜻한 샌드 배경에 둥근 모서리(16~24px) 이미지 프레임이 모듈러 블록 그리드로 정렬되고 작은 산세리프 캡션이 도록처럼 단정한, 더스티 뉴트럴 톤·dusty clay 한 점의 차분한 룩북 키노트.",
+      "summary": "따뜻한 샌드 위 둥근 듀오톤 프레임과 시그니처 '숨결 링', 300pt Light 숫자와 도록 캡션으로 짠 웰니스 브랜드 소개·시리즈 A 키노트 네이티브 템플릿(20장, 네이티브 차트 4종·표 3·다이어그램 6종). 더스티 뉴트럴 + dusty clay 한 점.",
       "axes": {
         "color": "earth",
         "type": "minimal-sans",
@@ -5951,45 +6374,113 @@
         "space": "airy",
         "motion": "subtle"
       },
-      "preview": "design-packs/ppt-kula-minimalist-keynote/preview.png",
+      "preview": "design-packs/ppt-kula-minimalist-keynote/preview.webp",
       "pages": [
         {
           "id": "cover",
-          "label": "표지",
-          "img": "design-packs/ppt-kula-minimalist-keynote/pages/01-cover.png"
+          "label": "cover",
+          "img": "design-packs/ppt-kula-minimalist-keynote/pages/01-cover.webp"
         },
         {
-          "id": "agenda",
-          "label": "목차",
-          "img": "design-packs/ppt-kula-minimalist-keynote/pages/02-agenda.png"
+          "id": "contents",
+          "label": "contents",
+          "img": "design-packs/ppt-kula-minimalist-keynote/pages/02-contents.webp"
         },
         {
-          "id": "body",
-          "label": "핵심 본문",
-          "img": "design-packs/ppt-kula-minimalist-keynote/pages/03-body.png"
+          "id": "big-number-problem",
+          "label": "big number problem",
+          "img": "design-packs/ppt-kula-minimalist-keynote/pages/03-big-number-problem.webp"
         },
         {
-          "id": "gallery",
-          "label": "룩북 이미지 갤러리",
-          "img": "design-packs/ppt-kula-minimalist-keynote/pages/04-gallery.png"
+          "id": "section-divider-light",
+          "label": "section divider light",
+          "img": "design-packs/ppt-kula-minimalist-keynote/pages/04-section-divider-light.webp"
         },
         {
-          "id": "kpi",
-          "label": "핵심 지표",
-          "img": "design-packs/ppt-kula-minimalist-keynote/pages/05-kpi.png"
+          "id": "hero-column-chart",
+          "label": "hero column chart",
+          "img": "design-packs/ppt-kula-minimalist-keynote/pages/05-hero-column-chart.webp"
         },
         {
-          "id": "comparison",
-          "label": "옵션 비교",
-          "img": "design-packs/ppt-kula-minimalist-keynote/pages/06-comparison.png"
+          "id": "positioning-matrix",
+          "label": "positioning matrix",
+          "img": "design-packs/ppt-kula-minimalist-keynote/pages/06-positioning-matrix.webp"
         },
         {
-          "id": "closing",
-          "label": "클로징",
-          "img": "design-packs/ppt-kula-minimalist-keynote/pages/07-closing.png"
+          "id": "section-divider-dark",
+          "label": "section divider dark",
+          "img": "design-packs/ppt-kula-minimalist-keynote/pages/07-section-divider-dark.webp"
+        },
+        {
+          "id": "product-lookbook",
+          "label": "product lookbook",
+          "img": "design-packs/ppt-kula-minimalist-keynote/pages/08-product-lookbook.webp"
+        },
+        {
+          "id": "ritual-wave-timeline",
+          "label": "ritual wave timeline",
+          "img": "design-packs/ppt-kula-minimalist-keynote/pages/09-ritual-wave-timeline.webp"
+        },
+        {
+          "id": "dark-quote",
+          "label": "dark quote",
+          "img": "design-packs/ppt-kula-minimalist-keynote/pages/10-dark-quote.webp"
+        },
+        {
+          "id": "retention-line-chart",
+          "label": "retention line chart",
+          "img": "design-packs/ppt-kula-minimalist-keynote/pages/11-retention-line-chart.webp"
+        },
+        {
+          "id": "before-after-rings",
+          "label": "before after rings",
+          "img": "design-packs/ppt-kula-minimalist-keynote/pages/12-before-after-rings.webp"
+        },
+        {
+          "id": "section-divider-growth",
+          "label": "section divider growth",
+          "img": "design-packs/ppt-kula-minimalist-keynote/pages/13-section-divider-growth.webp"
+        },
+        {
+          "id": "stacked-revenue-chart",
+          "label": "stacked revenue chart",
+          "img": "design-packs/ppt-kula-minimalist-keynote/pages/14-stacked-revenue-chart.webp"
+        },
+        {
+          "id": "unit-economics-table",
+          "label": "unit economics table",
+          "img": "design-packs/ppt-kula-minimalist-keynote/pages/15-unit-economics-table.webp"
+        },
+        {
+          "id": "flywheel-cycle",
+          "label": "flywheel cycle",
+          "img": "design-packs/ppt-kula-minimalist-keynote/pages/16-flywheel-cycle.webp"
+        },
+        {
+          "id": "roadmap-growth-circles",
+          "label": "roadmap growth circles",
+          "img": "design-packs/ppt-kula-minimalist-keynote/pages/17-roadmap-growth-circles.webp"
+        },
+        {
+          "id": "team-lookbook",
+          "label": "team lookbook",
+          "img": "design-packs/ppt-kula-minimalist-keynote/pages/18-team-lookbook.webp"
+        },
+        {
+          "id": "ask-donut",
+          "label": "ask donut",
+          "img": "design-packs/ppt-kula-minimalist-keynote/pages/19-ask-donut.webp"
+        },
+        {
+          "id": "closing-wordmark",
+          "label": "closing wordmark",
+          "img": "design-packs/ppt-kula-minimalist-keynote/pages/20-closing-wordmark.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-kula-minimalist-keynote/template.pptx",
+      "slide_count": 20
     },
     {
       "slug": "ppt-epoch-premium-keynote",
@@ -5997,7 +6488,7 @@
       "family": "epoch-corporate",
       "category": "premium",
       "display_name": "Epoch 프리미엄 키노트",
-      "summary": "차분한 딥 슬레이트 배경에 가는 세리프 헤딩과 산세리프 본문을 혼합하고 1pt 룰 라인이 콘텐츠를 정연히 구획하는, cool steel 한 점의 차갑고 정제된 하이엔드 코퍼레이트 키노트.",
+      "summary": "창립 기념·장기 비전 발표용 연대기 키노트 — 딥 슬레이트 위 Newsreader 세리프 헤드라인과 1pt 룰, cool steel 한 점. 시그니처는 에포크 룰러(시대 눈금자)와 거대 윤곽 세리프 숫자이며, 표지·간지·히어로 차트·한 문장·클로징에 변주해 반복한다. 네이티브 .pptx 템플릿 20장 포함.",
       "axes": {
         "color": "dark",
         "type": "mixed",
@@ -6005,45 +6496,113 @@
         "space": "balanced",
         "motion": "subtle"
       },
-      "preview": "design-packs/ppt-epoch-premium-keynote/preview.png",
+      "preview": "design-packs/ppt-epoch-premium-keynote/preview.webp",
       "pages": [
         {
           "id": "cover",
-          "label": "표지",
-          "img": "design-packs/ppt-epoch-premium-keynote/pages/01-cover.png"
+          "label": "cover",
+          "img": "design-packs/ppt-epoch-premium-keynote/pages/01-cover.webp"
         },
         {
-          "id": "agenda",
-          "label": "목차",
-          "img": "design-packs/ppt-epoch-premium-keynote/pages/02-agenda.png"
+          "id": "contents",
+          "label": "contents",
+          "img": "design-packs/ppt-epoch-premium-keynote/pages/02-contents.webp"
         },
         {
-          "id": "body",
-          "label": "핵심 본문",
-          "img": "design-packs/ppt-epoch-premium-keynote/pages/03-body.png"
+          "id": "divider-ruled-panel",
+          "label": "divider ruled panel",
+          "img": "design-packs/ppt-epoch-premium-keynote/pages/03-divider-ruled-panel.webp"
         },
         {
-          "id": "chart",
-          "label": "데이터 차트",
-          "img": "design-packs/ppt-epoch-premium-keynote/pages/04-chart.png"
+          "id": "epoch-timeline",
+          "label": "epoch timeline",
+          "img": "design-packs/ppt-epoch-premium-keynote/pages/04-epoch-timeline.webp"
         },
         {
-          "id": "comparison",
-          "label": "비교 매트릭스",
-          "img": "design-packs/ppt-epoch-premium-keynote/pages/05-comparison.png"
+          "id": "hero-revenue-chart",
+          "label": "hero revenue chart",
+          "img": "design-packs/ppt-epoch-premium-keynote/pages/05-hero-revenue-chart.webp"
         },
         {
-          "id": "timeline",
-          "label": "로드맵 타임라인",
-          "img": "design-packs/ppt-epoch-premium-keynote/pages/06-timeline.png"
+          "id": "big-number",
+          "label": "big number",
+          "img": "design-packs/ppt-epoch-premium-keynote/pages/06-big-number.webp"
         },
         {
-          "id": "closing",
-          "label": "클로징",
-          "img": "design-packs/ppt-epoch-premium-keynote/pages/07-closing.png"
+          "id": "stacked-mix-readout",
+          "label": "stacked mix readout",
+          "img": "design-packs/ppt-epoch-premium-keynote/pages/07-stacked-mix-readout.webp"
+        },
+        {
+          "id": "divider-cropped-numeral",
+          "label": "divider cropped numeral",
+          "img": "design-packs/ppt-epoch-premium-keynote/pages/08-divider-cropped-numeral.webp"
+        },
+        {
+          "id": "catalogue-table",
+          "label": "catalogue table",
+          "img": "design-packs/ppt-epoch-premium-keynote/pages/09-catalogue-table.webp"
+        },
+        {
+          "id": "paper-quote",
+          "label": "paper quote",
+          "img": "design-packs/ppt-epoch-premium-keynote/pages/10-paper-quote.webp"
+        },
+        {
+          "id": "matrix-2x2",
+          "label": "matrix 2x2",
+          "img": "design-packs/ppt-epoch-premium-keynote/pages/11-matrix-2x2.webp"
+        },
+        {
+          "id": "divider-ruled-panel-2",
+          "label": "divider ruled panel 2",
+          "img": "design-packs/ppt-epoch-premium-keynote/pages/12-divider-ruled-panel-2.webp"
+        },
+        {
+          "id": "trend-line-readout",
+          "label": "trend line readout",
+          "img": "design-packs/ppt-epoch-premium-keynote/pages/13-trend-line-readout.webp"
+        },
+        {
+          "id": "donut-funnel",
+          "label": "donut funnel",
+          "img": "design-packs/ppt-epoch-premium-keynote/pages/14-donut-funnel.webp"
+        },
+        {
+          "id": "one-sentence-hour-ruler",
+          "label": "one sentence hour ruler",
+          "img": "design-packs/ppt-epoch-premium-keynote/pages/15-one-sentence-hour-ruler.webp"
+        },
+        {
+          "id": "divider-cropped-numeral-2",
+          "label": "divider cropped numeral 2",
+          "img": "design-packs/ppt-epoch-premium-keynote/pages/16-divider-cropped-numeral-2.webp"
+        },
+        {
+          "id": "strategy-tree",
+          "label": "strategy tree",
+          "img": "design-packs/ppt-epoch-premium-keynote/pages/17-strategy-tree.webp"
+        },
+        {
+          "id": "proportional-value-chain",
+          "label": "proportional value chain",
+          "img": "design-packs/ppt-epoch-premium-keynote/pages/18-proportional-value-chain.webp"
+        },
+        {
+          "id": "roadmap-target-table",
+          "label": "roadmap target table",
+          "img": "design-packs/ppt-epoch-premium-keynote/pages/19-roadmap-target-table.webp"
+        },
+        {
+          "id": "closing-milestones",
+          "label": "closing milestones",
+          "img": "design-packs/ppt-epoch-premium-keynote/pages/20-closing-milestones.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-epoch-premium-keynote/template.pptx",
+      "slide_count": 20
     },
     {
       "slug": "ppt-folio-portfolio-keynote",
@@ -6051,7 +6610,7 @@
       "family": "folio-portfolio",
       "category": "premium",
       "display_name": "Folio 포트폴리오 키노트",
-      "summary": "슬라이드 한쪽을 큰 직사각 작품 이미지가 채우고 반대쪽에 거대 인덱스 번호(01·02… 120~160px)와 짧은 케이스 캡션이 비대칭으로 앉는, coral 한 점의 크리에이티브 포트폴리오 케이스 스터디 키노트.",
+      "summary": "크리에이티브 스튜디오 포트폴리오 겸 크리덴셜 — 블리드되는 직사각 작품 플레이트와 거대 인덱스 번호(120~500pt)의 비대칭 7:5, coral 한 점과 인쇄 교정쇄 재단 표시(crop mark) 시그니처. 케이스 스프레드·작품 그리드·히어로 차트·기간 비례 프로세스를 담은 네이티브 .pptx 템플릿 21장 포함.",
       "axes": {
         "color": "vivid-primary",
         "type": "minimal-sans",
@@ -6059,45 +6618,118 @@
         "space": "balanced",
         "motion": "playful"
       },
-      "preview": "design-packs/ppt-folio-portfolio-keynote/preview.png",
+      "preview": "design-packs/ppt-folio-portfolio-keynote/preview.webp",
       "pages": [
         {
           "id": "cover",
-          "label": "표지",
-          "img": "design-packs/ppt-folio-portfolio-keynote/pages/01-cover.png"
+          "label": "cover",
+          "img": "design-packs/ppt-folio-portfolio-keynote/pages/01-cover.webp"
         },
         {
-          "id": "agenda",
-          "label": "케이스 인덱스 목차",
-          "img": "design-packs/ppt-folio-portfolio-keynote/pages/02-agenda.png"
+          "id": "index",
+          "label": "index",
+          "img": "design-packs/ppt-folio-portfolio-keynote/pages/02-index.webp"
         },
         {
-          "id": "body",
-          "label": "케이스 스터디 본문",
-          "img": "design-packs/ppt-folio-portfolio-keynote/pages/03-body.png"
+          "id": "statement",
+          "label": "statement",
+          "img": "design-packs/ppt-folio-portfolio-keynote/pages/03-statement.webp"
         },
         {
-          "id": "gallery",
-          "label": "작품 쇼케이스 갤러리",
-          "img": "design-packs/ppt-folio-portfolio-keynote/pages/04-gallery.png"
+          "id": "big-number",
+          "label": "big number",
+          "img": "design-packs/ppt-folio-portfolio-keynote/pages/04-big-number.webp"
         },
         {
-          "id": "chart",
-          "label": "데이터 차트",
-          "img": "design-packs/ppt-folio-portfolio-keynote/pages/05-chart.png"
+          "id": "timeline",
+          "label": "timeline",
+          "img": "design-packs/ppt-folio-portfolio-keynote/pages/05-timeline.webp"
         },
         {
-          "id": "comparison",
-          "label": "Before / Process 비교",
-          "img": "design-packs/ppt-folio-portfolio-keynote/pages/06-comparison.png"
+          "id": "divider-dark",
+          "label": "divider dark",
+          "img": "design-packs/ppt-folio-portfolio-keynote/pages/06-divider-dark.webp"
+        },
+        {
+          "id": "work-grid",
+          "label": "work grid",
+          "img": "design-packs/ppt-folio-portfolio-keynote/pages/07-work-grid.webp"
+        },
+        {
+          "id": "case-spread",
+          "label": "case spread",
+          "img": "design-packs/ppt-folio-portfolio-keynote/pages/08-case-spread.webp"
+        },
+        {
+          "id": "hero-line-chart",
+          "label": "hero line chart",
+          "img": "design-packs/ppt-folio-portfolio-keynote/pages/09-hero-line-chart.webp"
+        },
+        {
+          "id": "before-after",
+          "label": "before after",
+          "img": "design-packs/ppt-folio-portfolio-keynote/pages/10-before-after.webp"
+        },
+        {
+          "id": "case-spread-reverse",
+          "label": "case spread reverse",
+          "img": "design-packs/ppt-folio-portfolio-keynote/pages/11-case-spread-reverse.webp"
+        },
+        {
+          "id": "divider-split",
+          "label": "divider split",
+          "img": "design-packs/ppt-folio-portfolio-keynote/pages/12-divider-split.webp"
+        },
+        {
+          "id": "process-schedule",
+          "label": "process schedule",
+          "img": "design-packs/ppt-folio-portfolio-keynote/pages/13-process-schedule.webp"
+        },
+        {
+          "id": "matrix-2x2",
+          "label": "matrix 2x2",
+          "img": "design-packs/ppt-folio-portfolio-keynote/pages/14-matrix-2x2.webp"
+        },
+        {
+          "id": "quote",
+          "label": "quote",
+          "img": "design-packs/ppt-folio-portfolio-keynote/pages/15-quote.webp"
+        },
+        {
+          "id": "stacked-bar",
+          "label": "stacked bar",
+          "img": "design-packs/ppt-folio-portfolio-keynote/pages/16-stacked-bar.webp"
+        },
+        {
+          "id": "donut-dark",
+          "label": "donut dark",
+          "img": "design-packs/ppt-folio-portfolio-keynote/pages/17-donut-dark.webp"
+        },
+        {
+          "id": "client-table",
+          "label": "client table",
+          "img": "design-packs/ppt-folio-portfolio-keynote/pages/18-client-table.webp"
+        },
+        {
+          "id": "team-org",
+          "label": "team org",
+          "img": "design-packs/ppt-folio-portfolio-keynote/pages/19-team-org.webp"
+        },
+        {
+          "id": "engagement-table",
+          "label": "engagement table",
+          "img": "design-packs/ppt-folio-portfolio-keynote/pages/20-engagement-table.webp"
         },
         {
           "id": "closing",
-          "label": "클로징·컨택트",
-          "img": "design-packs/ppt-folio-portfolio-keynote/pages/07-closing.png"
+          "label": "closing",
+          "img": "design-packs/ppt-folio-portfolio-keynote/pages/21-closing.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-folio-portfolio-keynote/template.pptx",
+      "slide_count": 21
     },
     {
       "slug": "ppt-dark-luxury-keynote",
@@ -6105,7 +6737,7 @@
       "family": "dark-luxury-keynote",
       "category": "premium",
       "display_name": "다크 럭셔리 키노트",
-      "summary": "거의 순흑 무대에 풀블리드 제품/라이프스타일 사진이 떠 있고 샴페인 골드 0.5pt 헤어라인 프레임이 사진·텍스트 군집을 절제되게 두르며 넓은 자간의 가는 디스플레이 세리프 라벨이 럭셔리를 만드는 다크 키노트.",
+      "summary": "하이엔드 하우스의 VIP 언베일링 키노트 — 칠흑 무대 위 네이티브 재질 패널(카본·티타늄·나파·티크·래커·오크), 샴페인 골드 0.5pt 헤어라인과 '골드 스티치 심' 시그니처, Cormorant Garamond 디스플레이와 각인 윤곽 숫자, 절제된 골드 1점 데이터. 네이티브 .pptx 템플릿 20장 포함.",
       "axes": {
         "color": "dark",
         "type": "serif-editorial",
@@ -6113,40 +6745,113 @@
         "space": "airy",
         "motion": "subtle"
       },
-      "preview": "design-packs/ppt-dark-luxury-keynote/preview.png",
+      "preview": "design-packs/ppt-dark-luxury-keynote/preview.webp",
       "pages": [
         {
           "id": "cover",
-          "label": "표지",
-          "img": "design-packs/ppt-dark-luxury-keynote/pages/01-cover.png"
+          "label": "cover",
+          "img": "design-packs/ppt-dark-luxury-keynote/pages/01-cover.webp"
         },
         {
-          "id": "section-divider",
-          "label": "섹션 간지",
-          "img": "design-packs/ppt-dark-luxury-keynote/pages/02-section-divider.png"
+          "id": "programme-agenda",
+          "label": "programme agenda",
+          "img": "design-packs/ppt-dark-luxury-keynote/pages/02-programme-agenda.webp"
         },
         {
-          "id": "body",
-          "label": "제품 디테일 본문",
-          "img": "design-packs/ppt-dark-luxury-keynote/pages/03-body.png"
+          "id": "chapter-divider-lacquer",
+          "label": "chapter divider lacquer",
+          "img": "design-packs/ppt-dark-luxury-keynote/pages/03-chapter-divider-lacquer.webp"
         },
         {
-          "id": "gallery",
-          "label": "룩북 갤러리",
-          "img": "design-packs/ppt-dark-luxury-keynote/pages/04-gallery.png"
+          "id": "big-number-ticks",
+          "label": "big number ticks",
+          "img": "design-packs/ppt-dark-luxury-keynote/pages/04-big-number-ticks.webp"
         },
         {
-          "id": "comparison",
-          "label": "라인업 비교",
-          "img": "design-packs/ppt-dark-luxury-keynote/pages/05-comparison.png"
+          "id": "hero-line-chart",
+          "label": "hero line chart",
+          "img": "design-packs/ppt-dark-luxury-keynote/pages/05-hero-line-chart.webp"
         },
         {
-          "id": "closing",
-          "label": "클로징",
-          "img": "design-packs/ppt-dark-luxury-keynote/pages/06-closing.png"
+          "id": "resale-bar-chart",
+          "label": "resale bar chart",
+          "img": "design-packs/ppt-dark-luxury-keynote/pages/06-resale-bar-chart.webp"
+        },
+        {
+          "id": "chapter-divider-triptych",
+          "label": "chapter divider triptych",
+          "img": "design-packs/ppt-dark-luxury-keynote/pages/07-chapter-divider-triptych.webp"
+        },
+        {
+          "id": "collection-lookbook",
+          "label": "collection lookbook",
+          "img": "design-packs/ppt-dark-luxury-keynote/pages/08-collection-lookbook.webp"
+        },
+        {
+          "id": "donut-collection-mix",
+          "label": "donut collection mix",
+          "img": "design-packs/ppt-dark-luxury-keynote/pages/09-donut-collection-mix.webp"
+        },
+        {
+          "id": "spec-comparison-table",
+          "label": "spec comparison table",
+          "img": "design-packs/ppt-dark-luxury-keynote/pages/10-spec-comparison-table.webp"
+        },
+        {
+          "id": "chapter-divider-leather",
+          "label": "chapter divider leather",
+          "img": "design-packs/ppt-dark-luxury-keynote/pages/11-chapter-divider-leather.webp"
+        },
+        {
+          "id": "material-library",
+          "label": "material library",
+          "img": "design-packs/ppt-dark-luxury-keynote/pages/12-material-library.webp"
+        },
+        {
+          "id": "waterfall-hand-hours",
+          "label": "waterfall hand hours",
+          "img": "design-packs/ppt-dark-luxury-keynote/pages/13-waterfall-hand-hours.webp"
+        },
+        {
+          "id": "founder-quote",
+          "label": "founder quote",
+          "img": "design-packs/ppt-dark-luxury-keynote/pages/14-founder-quote.webp"
+        },
+        {
+          "id": "chapter-divider-titanium",
+          "label": "chapter divider titanium",
+          "img": "design-packs/ppt-dark-luxury-keynote/pages/15-chapter-divider-titanium.webp"
+        },
+        {
+          "id": "ownership-journey-process",
+          "label": "ownership journey process",
+          "img": "design-packs/ppt-dark-luxury-keynote/pages/16-ownership-journey-process.webp"
+        },
+        {
+          "id": "allocation-funnel-ratio",
+          "label": "allocation funnel ratio",
+          "img": "design-packs/ppt-dark-luxury-keynote/pages/17-allocation-funnel-ratio.webp"
+        },
+        {
+          "id": "delivery-roadmap-timeline",
+          "label": "delivery roadmap timeline",
+          "img": "design-packs/ppt-dark-luxury-keynote/pages/18-delivery-roadmap-timeline.webp"
+        },
+        {
+          "id": "terms-table",
+          "label": "terms table",
+          "img": "design-packs/ppt-dark-luxury-keynote/pages/19-terms-table.webp"
+        },
+        {
+          "id": "closing-poster",
+          "label": "closing poster",
+          "img": "design-packs/ppt-dark-luxury-keynote/pages/20-closing-poster.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-dark-luxury-keynote/template.pptx",
+      "slide_count": 20
     },
     {
       "slug": "web-technical-precision-marque",

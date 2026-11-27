@@ -3,46 +3,78 @@ display_name: Folio 포트폴리오 키노트
 track: ppt
 family: folio-portfolio
 category: premium
-summary: 슬라이드 한쪽을 큰 직사각 작품 이미지가 채우고 반대쪽에 거대 인덱스 번호(01·02… 120~160px)와 짧은 케이스 캡션이 비대칭으로
-  앉는, coral 한 점의 크리에이티브 포트폴리오 케이스 스터디 키노트.
+summary: 크리에이티브 스튜디오 포트폴리오 겸 크리덴셜 — 블리드되는 직사각 작품 플레이트와 거대 인덱스 번호(120~500pt)의 비대칭 7:5, coral 한 점과 인쇄 교정쇄 재단 표시(crop mark) 시그니처. 케이스 스프레드·작품 그리드·히어로 차트·기간 비례 프로세스를 담은 네이티브 .pptx 템플릿 21장 포함.
 axes:
   color: vivid-primary
   type: minimal-sans
   layout: asymmetric
   space: balanced
   motion: playful
-diagram_kit: 프로세스=거대 인덱스 번호 + 2pt 가는 라인(박스 없음) / 타임라인=수평 축 + 인덱스 번호 라벨·무채색 원 마일스톤
-  / 비교=흰 카드 칼럼 + 거대 인덱스 번호 헤더 / 매트릭스=2×2 십자축 + 무채색 원·인덱스 번호 / 계층=폭 비례 적층 + 인덱스 번호
-  / KPI=흰 카드 + 56pt 수치 / 차트=무채 + coral 1막대(직접 라벨링·출처 각주)
+diagram_kit: 프로세스=기간 비례 열 + 거대 번호 + 주 눈금 막대 / 타임라인=수평 축 + 마일스톤 원 + 팀 규모 막대 / 비교=작은 무채 BEFORE vs 큰 coral AFTER 플레이트 + 변화 표 / 매트릭스=2×2 십자축 + 케이스 번호 점 / 조직도=초상 슬롯 → 버스 라인 → 인원 88pt / 차트=무채 + coral 1점(라인 구간색·누적·막대·도넛)
 pages:
 - id: cover
   label: 표지
-  kind: cover
-- id: agenda
-  label: 케이스 인덱스 목차
-  kind: agenda
-- id: body
-  label: 케이스 스터디 본문
-  kind: body
-- id: gallery
-  label: 작품 쇼케이스 갤러리
-  kind: gallery
-- id: chart
-  label: 데이터 차트
-  kind: chart
-- id: comparison
-  label: Before / Process 비교
-  kind: comparison
+- id: index
+  label: 섹션 인덱스
+- id: statement
+  label: 선언문
+- id: big-number
+  label: 쇼피스 숫자
+- id: timeline
+  label: 연표
+- id: divider-dark
+  label: 다크 간지
+- id: work-grid
+  label: 작품 그리드
+- id: case-spread
+  label: 케이스 스프레드
+- id: hero-line-chart
+  label: 히어로 라인 차트
+- id: before-after
+  label: 비포·애프터
+- id: case-spread-reverse
+  label: 반전 스프레드
+- id: divider-split
+  label: 분할 간지
+- id: process-schedule
+  label: 프로세스 일정표
+- id: matrix-2x2
+  label: 2×2 매트릭스
+- id: quote
+  label: 인용
+- id: stacked-bar
+  label: 누적 막대
+- id: donut-dark
+  label: 다크 도넛
+- id: client-table
+  label: 클라이언트 표
+- id: team-org
+  label: 팀 조직도
+- id: engagement-table
+  label: 계약 방식 표
 - id: closing
-  label: 클로징·컨택트
-  kind: closing
+  label: 클로징
 sources:
 - title: Free Keynote Templates — Folio portfolio (Design Shack)
   url: https://designshack.net/articles/inspiration/free-keynote-templates
   type: article
-license: 원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 브랜드 영감은 brand_inspiration로만
-  참고하며 독점 폰트는 오픈 폰트로 대체한다.
+license: 원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰·자체 제작 템플릿이며 원자산 사본이 아님. 모든 클라이언트·인물은 가상.
 reference_mode: style_synthesis
 source_depth: partial
-spec_version: v3.1-2026-08-16
 status: pass
+spec_version: v5
+template: template.pptx
+template_slides: 21
+fonts:
+- { name: Plus Jakarta Sans, license: OFL-1.1, url: "https://github.com/tokotype/PlusJakartaSans" }
+- { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+- { name: IBM Plex Mono, license: OFL-1.1, url: "https://github.com/IBM/plex" }
+font_substitutions:
+- "Space Grotesk(원본 본문·숫자) → Plus Jakarta Sans — Space Grotesk는 Office 클라우드 글꼴 이름 충돌로 금지"
+- "General Sans(원본 폴백) → Plus Jakarta Sans"
+- "Inter(원본 폴백) → Pretendard / 한글 → Pretendard"
+v5_decisions:
+- "그라디언트: 원본 명세는 금지했으나 원본 렌더의 작품 플레이트는 톤 그라디언트 — v5는 플레이트 안에서만 한 색 계열 그라디언트 허용"
+- "coral 면적 8% 상한은 UI에 적용, 작품 플레이트는 슬라이드당 coral 1개 예외"
+- "타입 스케일: 원본 px × 0.75 = pt, 거대 번호만 300~500pt 포스터 스케일로 확장"
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass}
