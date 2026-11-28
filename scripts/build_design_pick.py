@@ -20,6 +20,7 @@ cat = json.load(open(os.path.join(ROOT, "catalog.json")))
 packs = cat["packs"]
 ppt = [p for p in packs if p["track"] == "ppt"]
 web = [p for p in packs if p["track"] == "web"]
+deck = [p for p in packs if p["track"] == "deck"]
 
 
 def axes_str(p):
@@ -43,6 +44,9 @@ def header(p):
     if p["track"] == "web" and str(p.get("spec_version", "")).startswith("v5"):
         lines.append(f"> **HTML 템플릿(단일 파일)**: {SITE}/templates/web/{slug}/  (저장소 `design-packs/{slug}/template/index.html`)")
         lines.append("> 템플릿이 있으면 그 HTML을 출발점으로 텍스트·`:root` 토큰·이미지 슬롯만 교체한다.")
+    if p["track"] == "deck":
+        lines.append(f"> **HTML 발표 덱(단일 파일)**: {SITE}/templates/deck/{slug}/  (저장소 `design-packs/{slug}/template/index.html`)")
+        lines.append("> 브라우저에서 바로 발표한다(←→ 넘김 · F 전체화면 · S 발표자 보기 · `?export` 인쇄). 덱을 복사해 장·노트·`:root` 토큰·차트 데이터만 교체한다.")
     lines += ["", "---", ""]
     return "\n".join(lines)
 
@@ -70,23 +74,25 @@ def cat_lines(lst):
     out = []
     for p in lst:
         tag = " ★" if p.get("category") == "premium" else ""
-        tpl = " · .pptx" if p.get("template") and p["track"] == "ppt" else (" · HTML" if p["track"] == "web" and str(p.get("spec_version", "")).startswith("v5") else "")
+        tpl = " · .pptx" if p.get("template") and p["track"] == "ppt" else (" · HTML" if p["track"] == "web" and str(p.get("spec_version", "")).startswith("v5") else (" · 발표덱" if p["track"] == "deck" else ""))
         out.append(f"- `{p['slug']}`{tag} — {p['display_name']}: {short(p.get('summary', ''))}  · {axes_str(p)}{tpl}")
     return "\n".join(out)
 
 
 sk_path = os.path.join(SKILL, "SKILL.md")
 sk = open(sk_path, encoding="utf-8").read()
-n, np_, nw = len(packs), len(ppt), len(web)
+n, np_, nw, nd = len(packs), len(ppt), len(web), len(deck)
 sk = re.sub(r"\d+가지 검증된 디자인 스타일 팩", f"{n}가지 검증된 디자인 스타일 팩", sk)
-sk = re.sub(r"\*\*\d+가지 디자인 팩\*\*\(PPT \d+ \+ 웹 \d+\)", f"**{n}가지 디자인 팩**(PPT {np_} + 웹 {nw})", sk)
+trk = f"PPT {np_} + 웹 {nw}" + (f" + HTML 발표 {nd}" if nd else "")
+sk = re.sub(r"\*\*\d+가지 디자인 팩\*\*\(PPT \d+ \+ 웹 \d+( \+ HTML 발표 \d+)?\)", f"**{n}가지 디자인 팩**({trk})", sk)
 sk = re.sub(r"절대 \d+개를 나열하지 않는다", f"절대 {n}개를 나열하지 않는다", sk)
 cat_block = (f"## 카탈로그 — 프레젠테이션 (PPT {np_})\n\n"
              f"★ = 프리미엄(상세 페이지·레퍼런스 미러) · `.pptx` = 편집 가능한 네이티브 템플릿 포함(references 머리말에 다운로드 링크)\n\n"
              f"{cat_lines(ppt)}\n\n"
              f"## 카탈로그 — 웹사이트 (웹 {nw})\n\n"
              f"`HTML` = 바로 쓰는 단일 파일 원페이지 템플릿 포함(라이브 데모·다운로드)\n\n"
-             f"{cat_lines(web)}\n\n")
+             f"{cat_lines(web)}\n\n"
+             + (f"## 카탈로그 — HTML 발표 (발표 {nd})\n\n`발표덱` = 브라우저에서 바로 발표하는 단일 파일 HTML 덱(16~20장, 단계 빌드·발표자 보기·인쇄)\n\n{cat_lines(deck)}\n\n" if nd else ""))
 sk = re.sub(r"## 카탈로그 — 프레젠테이션.*?(?=## 출처·라이선스)", cat_block, sk, flags=re.S)
 # 템플릿 우선 안내(없으면 동작 방식 3단계 뒤에 추가)
 if "템플릿이 있는 팩" not in sk:
@@ -98,4 +104,4 @@ sk = sk.replace("한글 본문은 한글 글꼴(Pretendard 등), 영문 라벨 �
                 "한글 본문은 Pretendard 등 무료(OFL) 글꼴을 쓰고, 팩 meta.yaml 의 `fonts` 목록을 사용자에게\n  안내해 설치하게 한다(미설치 시 대체 글꼴로 레이아웃이 어긋남).")
 if not DRY:
     open(sk_path, "w", encoding="utf-8").write(sk)
-print(f"packs {n} (ppt {np_}, web {nw}) · references written {written} · removed {len(removed)} · missing {missing}")
+print(f"packs {n} (ppt {np_}, web {nw}, deck {nd}) · references written {written} · removed {len(removed)} · missing {missing}")

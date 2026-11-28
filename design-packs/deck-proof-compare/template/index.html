@@ -1,0 +1,1345 @@
+<!doctype html>
+<!--
+  한장 브랜드 리뉴얼 · 2차 교정 리뷰 — design-diversity 'HTML 발표' 팩 deck-proof-compare (v5)
+  고치는 법
+  · 색·폰트: 팩 <style> 맨 위 :root 토큰만 바꾼다. 본문 CSS에는 hex를 쓰지 않는다.
+    붉은 펜(--red)은 '교정 전·문제', 청연필(--blue)은 '교정 후·제안'이다. 이 뜻을 덱 전체에서 바꾸지 않는다.
+  · 장 추가·삭제: <section class="slide" data-theme="paper|galley|night" data-title="…"> 블록을 통째로 복사하거나 지운다.
+    장 번호·진행 막대·그리드는 엔진이 다시 센다. 장마다 '07 · 제목' 형식의 HTML 주석과 aside.notes를 단다.
+  · 전/후 비교: <div class="cmp" data-cmp="v|h|d|lens|toggle" data-pos="단계0,단계1,…" data-export="값">
+      안에 .cmp-before · .cmp-after 두 층을 같은 배치로 쓴다. v=세로 경계(좌우로 움직임) · h=가로 경계 · d=사선 경계
+      · lens=원형 돋보기(값은 x:y, %) · toggle=전후 전환(0|1, export에서는 나란히).
+      data-pos는 → 단계마다 경계 위치(%)다. 장의 단계 수는 section의 data-steps로 맞춘다.
+      data-enter="94"를 주면 장에 들어올 때 그 위치에서 첫 위치로 쓸고 지나간다. 드래그·Tab 후 화살표로도 움직인다.
+  · 교정 부호: <svg class="mk ink" data-step="n" data-build="custom">의 path에 pathLength="1"을 주면 → 단계에서 펜으로 그어진다.
+      section에 data-ink를 주면 단계 없이 장에 들어올 때 그어진다. 손글씨 메모는 <span class="pen r|b">.
+  · 차트·집계 데이터: 맨 아래 스크립트의 DATA 객체 한 곳에 있다. 본문 숫자도 함께 고친다.
+  · 노트: 장마다 <aside class="notes">에 쓴다. S 키를 누르면 발표자 보기에 뜬다.
+  · 엔진(style#deck-base, script#deck-engine)은 고치지 않는다. 갱신은 python3 check_deck.py deck-proof-compare --sync.
+  · 조작: →·Space 다음 · ← 이전 · 숫자+Enter 이동 · F 전체화면 · S 발표자 보기 · G 그리드 · B 화면 가림 · 주소에 ?export 붙이면 인쇄용
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한장 리뉴얼 — 2차 교정 리뷰</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nanum+Pen+Script&family=Noto+Serif+KR:wght@400;600;700;900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style id="deck-base">
+/*! deck_base.css v1.0 · design-diversity 'HTML 발표' 공통 엔진 CSS · 2026-11-28
+ * <style id="deck-base">에 그대로 인라인한다(수정 금지). 팩 CSS는 그 뒤 <style>에서 덮어쓴다.
+ * 팩이 :root에서 재정의하는 변수
+ *   --deck-letterbox 레터박스 · --deck-ui-fg 장 번호·진행 막대 색 · --deck-accent 그리드 선택 테두리 · --deck-focus 포커스 링
+ *   --deck-dur / --deck-ease 장 전환 · --deck-step-dur 기본 빌드 페이드 · --deck-ui-font 장 번호 글꼴
+ *   --deck-panel-bg / --deck-panel-fg / --deck-panel-w 발표자 보기 · --deck-grid-bg 그리드 바탕
+ * 단계 요소의 기본 페이드는 :where()라 특이성이 0이다. 팩 규칙이 언제나 이기므로 단계 요소에 opacity를 직접 주지 않는다.
+ */
+:root{--deck-letterbox:#0b0b0c;--deck-ui-fg:currentColor;--deck-accent:#ffd21f;--deck-focus:#ffd21f;--deck-dur:.42s;--deck-ease:cubic-bezier(.2,.7,.2,1);--deck-step-dur:.45s;--deck-ui-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--deck-panel-bg:#141414;--deck-panel-fg:#ececec;--deck-panel-w:400px;--deck-grid-bg:#0b0b0c}
+html,body{margin:0;height:100%}
+body{background:var(--deck-letterbox);overflow:hidden}
+.deck{position:absolute;left:var(--deck-cx,50%);top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--deck-scale,1));transform-origin:50% 50%;overflow:hidden}
+.slide{position:absolute;left:0;top:0;width:1600px;height:900px;box-sizing:border-box;overflow:hidden;opacity:0;visibility:hidden;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s linear var(--deck-dur)}
+.slide.is-active{opacity:1;visibility:visible;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s}
+.slide>.notes{display:none}
+:where(.slide [data-step]:not([data-build=custom])){opacity:0;transition:opacity var(--deck-step-dur) var(--deck-ease)}
+:where(.slide [data-step].on:not([data-build=custom])){opacity:1}
+.deck-num{position:absolute;right:48px;bottom:30px;z-index:5;font:500 14px/1 var(--deck-ui-font);letter-spacing:.08em;color:var(--deck-ui-fg);opacity:.6;pointer-events:none}
+.deck-ui{position:absolute;left:0;right:0;bottom:0;z-index:20;color:var(--deck-ui-fg);pointer-events:none}
+.deck-progress{position:absolute;left:0;right:0;bottom:0;height:4px}
+.deck-progress i{display:block;width:0;height:100%;background:currentColor;opacity:.45;transition:width .5s var(--deck-ease)}
+.deck-goto{position:absolute;left:48px;bottom:22px;padding:6px 12px;font:600 18px/1.2 var(--deck-ui-font);background:var(--deck-panel-bg);color:var(--deck-panel-fg);opacity:0;transition:opacity .15s}
+.deck-goto.on{opacity:1}
+.deck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.deck :focus-visible,.deck-panel :focus-visible{outline:3px solid var(--deck-focus);outline-offset:3px}
+.deck-black .deck{visibility:hidden}
+/* G — 그리드 */
+.deck.is-grid{background:var(--deck-grid-bg)}
+.deck.is-grid .slide{opacity:1;visibility:visible;transform-origin:0 0;cursor:pointer;transition:opacity .25s}
+.deck.is-grid .slide.is-active{transition:transform .4s var(--deck-ease)}
+.deck.is-grid .slide *{pointer-events:none}
+.deck.is-grid .slide.is-sel{outline:calc(4px / var(--deck-gsc,.2)) solid var(--deck-accent)}
+.deck.is-grid .deck-ui{display:none}
+.deck-gl{position:absolute;inset:0;z-index:30;display:none;pointer-events:none;font:500 13px/1.2 var(--deck-ui-font);color:var(--deck-panel-fg)}
+.deck.is-grid .deck-gl{display:block}
+.deck-gl span{position:absolute;white-space:pre;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+/* S — 발표자 보기 */
+.deck-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;box-sizing:border-box;width:var(--deck-panel-w);padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--deck-panel-bg);color:var(--deck-panel-fg);font:16px/1.6 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:auto;word-break:keep-all;overflow-wrap:break-word}
+.deck-panel[hidden]{display:none}
+.deck-panel header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dp-pos{font:600 13px/1.4 var(--deck-ui-font);letter-spacing:.04em}
+.dp-time{font:600 36px/1 var(--deck-ui-font);font-variant-numeric:tabular-nums;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.dp-step,.dp-next{margin:0;font:500 13px/1.4 var(--deck-ui-font);opacity:.7}
+.dp-next{padding-top:12px;border-top:1px solid}
+.dp-notes{flex:1;font-size:20px;line-height:1.65;overflow:auto}
+.dp-notes p{margin:0 0 .7em}
+.deck-panel footer{display:flex;gap:8px}
+.deck-panel footer button{padding:8px 12px;font:500 13px/1 system-ui,sans-serif;color:inherit;background:none;border:1px solid;border-radius:2px;cursor:pointer;opacity:.8}
+body.deck-pw{overflow:auto;background:var(--deck-panel-bg)}
+.deck-pw .deck-panel{position:static;width:auto;min-height:100vh}
+.deck-pw .dp-pop{display:none}
+/* ?export · 인쇄 — 전 장 최종 빌드, 세로 적층, 장마다 쪽 나눔 */
+html.deck-export,html.deck-export body{height:auto;overflow:visible}
+html.deck-export .deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}
+html.deck-export .slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page}
+html.deck-export .slide [data-step]:not([data-build=custom]){opacity:1}
+html.deck-export *,html.deck-export *::before,html.deck-export *::after{transition:none!important;animation:none!important}
+html.deck-export .deck-ui,html.deck-export .deck-gl,html.deck-export .deck-panel{display:none}
+@page{size:1600px 900px;margin:0}
+@media print{html,body{height:auto;overflow:visible}.deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}.slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide [data-step]:not([data-build=custom]){opacity:1}.deck-ui,.deck-gl,.deck-panel,.deck-sr{display:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.deck *,.deck *::before,.deck *::after{transition-duration:0s!important;animation:none!important}.slide{transition:none!important}}
+</style>
+<style>
+/* ── 토큰 ─────────────────────────────────────────── */
+:root{
+  --paper:#FDFDFB; --galley:#F4F1E8; --night:#1C1B19; --night-2:#272622;
+  --ink:#1A1A1A; --ink-2:#4A4944; --mute:#7D7B74; --rule:#DCD8CE; --rule-2:#ECE9E0; --night-rule:#3B3A35;
+  --red:#D4252C; --blue:#3B6FB6; --red-nt:#FF7468; --blue-nt:#92B4E8;
+  --on-night:#F2F0E9; --on-night-2:#A9A69D;
+  --slot:#ECE8DD; --slot-line:#DAD4C6; --shadow:rgba(26,26,26,.42);
+  --brand:#0E6B5A; --brand-wash:#E3EFEA;
+  --old-bg:#EEF1F5; --old-ink:#5B6574; --old-brand:#3D8BFD; --old-line:#C9D0DA; --old-white:#FFFFFF; --old-shadow:#D5DAE2;
+  --old-1:#E8833A; --old-2:#45A6C9; --old-3:#9B6FC4; --old-4:#6BB36B; --old-5:#E2B53B; --old-6:#D9607A; --old-7:#7C8A99;
+  --f-serif:'Noto Serif KR','Apple Myungjo',serif;
+  --f-sans:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo',sans-serif;
+  --f-lat:Inter,'Pretendard Variable',Pretendard,sans-serif;
+  --f-pen:'Nanum Pen Script','Pretendard Variable',cursive;
+  --ease:cubic-bezier(.2,.7,.2,1); --wipe:cubic-bezier(.65,0,.25,1);
+  --deck-letterbox:#12110F; --deck-ui-fg:var(--ink); --deck-ui-font:var(--f-lat);
+  --deck-accent:var(--red); --deck-focus:var(--blue); --deck-dur:.36s; --deck-grid-bg:var(--night);
+}
+
+/* ── 슬라이드 공통: 교정지 ─────────────────────────── */
+.slide{font-family:var(--f-sans);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word;--c:var(--rule)}
+.slide[data-theme=galley]{background:var(--galley)}
+.slide[data-theme=night]{background:var(--night);color:var(--on-night);--c:var(--night-rule);--red:var(--red-nt);--blue:var(--blue-nt);--ink-2:var(--on-night-2);--mute:var(--on-night-2)}
+.deck[data-theme=night]{--deck-ui-fg:var(--on-night)}
+.slide::before{content:"";position:absolute;inset:26px;pointer-events:none;background:
+  linear-gradient(var(--c),var(--c)) left top/22px 1px no-repeat,linear-gradient(var(--c),var(--c)) left top/1px 22px no-repeat,
+  linear-gradient(var(--c),var(--c)) right top/22px 1px no-repeat,linear-gradient(var(--c),var(--c)) right top/1px 22px no-repeat,
+  linear-gradient(var(--c),var(--c)) left bottom/22px 1px no-repeat,linear-gradient(var(--c),var(--c)) left bottom/1px 22px no-repeat,
+  linear-gradient(var(--c),var(--c)) right bottom/22px 1px no-repeat,linear-gradient(var(--c),var(--c)) right bottom/1px 22px no-repeat}
+.slide::after{content:"HANJANG · PROOF 2 · 2027-03-18";position:absolute;left:80px;bottom:30px;font:500 11px/1 var(--f-lat);letter-spacing:.14em;color:var(--mute)}
+:where(.slide) :where(h1,h2,h3,h4,p,ol,ul,li,figure,blockquote,dl,dt,dd,table){margin:0;padding:0}
+:where(.slide) :where(ol,ul){list-style:none}
+.kick{position:absolute;left:80px;top:50px;font:600 13px/1 var(--f-lat);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.kick b{font-weight:600;color:var(--red)}
+.run{position:absolute;right:80px;top:50px;font:500 13px/1 var(--f-lat);letter-spacing:.06em;color:var(--mute)}
+.h1{position:absolute;left:80px;top:86px;font:700 46px/1.28 var(--f-serif);letter-spacing:-.04em;max-width:1120px}
+.lead{font:400 20px/1.65 var(--f-sans);color:var(--ink-2)}
+.cap{font:500 13px/1.55 var(--f-lat);letter-spacing:.03em;color:var(--mute)}
+.num{font-family:var(--f-lat);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.hint{position:absolute;right:80px;top:104px;font:500 14px/1 var(--f-sans);color:var(--mute);display:flex;align-items:center;gap:10px}
+.hint i{display:inline-block;width:26px;height:26px;border-radius:50%;background:var(--ink);position:relative}
+.hint i::before,.hint i::after{content:"";position:absolute;top:9px;border:4px solid transparent}
+.hint i::before{left:3px;border-right:5px solid var(--paper)}
+.hint i::after{right:3px;border-left:5px solid var(--paper)}
+.sheet{background:var(--paper);box-shadow:0 0 0 1px var(--rule),0 26px 50px -34px var(--shadow)}
+
+/* ── 손글씨 · 교정 부호 ───────────────────────────── */
+.slide .pen{font-family:var(--f-pen);font-weight:400;line-height:1;white-space:nowrap;letter-spacing:0}
+.pen.r{color:var(--red)} .pen.b{color:var(--blue)}
+.mkh{position:relative;white-space:nowrap}
+.mk{position:absolute;overflow:visible;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mk .r{stroke:var(--red);stroke-width:4}
+.mk .b{stroke:var(--blue);stroke-width:2.6}
+.mk .rf{fill:var(--red);stroke:none} .mk .bf{fill:var(--blue);stroke:none}
+.ink :is(path,line,polyline,ellipse,circle){stroke-dasharray:1 2;stroke-dashoffset:1.02;transition:stroke-dashoffset var(--ink-dur,.6s) var(--ease) var(--d,0s)}
+.ink.on :is(path,line,polyline,ellipse,circle),.on .ink :is(path,line,polyline,ellipse,circle),.inked .ink :is(path,line,polyline,ellipse,circle){stroke-dashoffset:0}
+.ink-note{opacity:0;transition:opacity .45s var(--ease) var(--d,.5s)}
+.ink-note.on,.on .ink-note,.inked .ink-note{opacity:1}
+
+/* ── 전/후 비교 (시그니처) ─────────────────────────── */
+@property --p{syntax:'<number>';inherits:true;initial-value:50}
+@property --lx{syntax:'<number>';inherits:true;initial-value:50}
+@property --ly{syntax:'<number>';inherits:true;initial-value:50}
+.cmp{position:absolute;overflow:hidden;--p:50;touch-action:none;user-select:none;-webkit-user-select:none;cursor:ew-resize;transition:--p 1s var(--wipe),--lx 1s var(--wipe),--ly 1s var(--wipe)}
+.cmp.drag,.cmp.snap{transition:none}
+.cmp-layer{position:absolute;inset:0;background:var(--paper);overflow:hidden}
+.cmp[data-cmp=v] .cmp-after{clip-path:inset(0 0 0 calc(var(--p) * 1%))}
+.cmp[data-cmp=h]{cursor:ns-resize}
+.cmp[data-cmp=h] .cmp-after{clip-path:inset(0 0 calc((100 - var(--p)) * 1%) 0)}
+.cmp[data-cmp=d] .cmp-after{clip-path:polygon(calc((var(--p) + 6) * 1%) 0,100% 0,100% 100%,calc((var(--p) - 6) * 1%) 100%)}
+.cmp-lab{position:absolute;top:22px;z-index:2;font:600 13px/1 var(--f-lat);letter-spacing:.14em;padding:7px 10px 6px;border:1.5px solid currentColor;background:var(--paper)}
+.cmp-before .cmp-lab{left:24px;color:var(--red)} .cmp-after .cmp-lab{right:24px;color:var(--blue)}
+.cmp-bar{position:absolute;z-index:3;outline:none}
+.cmp[data-cmp=v] .cmp-bar,.cmp[data-cmp=d] .cmp-bar{top:0;bottom:0;left:calc(var(--p) * 1%);width:44px;margin-left:-22px}
+.cmp-bar::before{content:"";position:absolute;left:21px;top:0;bottom:0;border-left:2px solid var(--ink)}
+.cmp[data-cmp=d] .cmp-bar::before{transform:skewX(-12.04deg)}
+.cmp[data-cmp=h] .cmp-bar{left:0;right:0;top:calc(var(--p) * 1%);height:44px;margin-top:-22px}
+.cmp[data-cmp=h] .cmp-bar::before{left:0;right:0;top:21px;bottom:auto;border-left:0;border-top:2px solid var(--ink)}
+.cmp-knob{position:absolute;left:50%;top:var(--ky,50%);width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;box-shadow:0 0 0 4px var(--paper)}
+.cmp-knob svg{width:28px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.cmp[data-cmp=h] .cmp-knob{left:var(--kx,50%)}
+.cmp[data-cmp=h] .cmp-knob svg{transform:rotate(90deg)}
+.cmp-bar:focus-visible .cmp-knob{outline:3px solid var(--blue);outline-offset:5px}
+/* 원형 돋보기 */
+.cmp[data-cmp=lens]{--lr:150px;cursor:move}
+.cmp[data-cmp=lens] .cmp-after{clip-path:circle(var(--lr) at calc(var(--lx) * 1%) calc(var(--ly) * 1%));background:none}
+.cmp-zoom{position:absolute;inset:0;background:var(--paper);transform-origin:calc(var(--lx) * 1%) calc(var(--ly) * 1%);transform:scale(1.35)}
+.cmp-ring{position:absolute;z-index:3;left:calc(var(--lx) * 1%);top:calc(var(--ly) * 1%);width:calc(var(--lr) * 2);height:calc(var(--lr) * 2);transform:translate(-50%,-50%);border-radius:50%;border:3px solid var(--ink);box-shadow:0 0 0 2px var(--paper),0 22px 40px -20px var(--shadow);outline:none}
+.cmp-ring::after{content:"";position:absolute;left:84%;top:84%;width:96px;height:16px;border-radius:8px;background:var(--ink);transform-origin:0 50%;transform:rotate(45deg)}
+.cmp-ring .pen{position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-62%) rotate(-3deg);font-size:30px;color:var(--blue)}
+.cmp-ring:focus-visible{outline:3px solid var(--blue);outline-offset:6px}
+/* 전후 토글 */
+.cmp[data-cmp=toggle]{cursor:default;touch-action:auto}
+.cmp[data-cmp=toggle] .cmp-layer{background:none;transition:opacity .26s var(--ease)}
+.cmp[data-cmp=toggle] .cmp-after{opacity:0}
+.cmp[data-cmp=toggle].is-after .cmp-after{opacity:1}
+.cmp[data-cmp=toggle].is-after .cmp-before{opacity:0}
+.tg{position:absolute;left:50%;top:22px;z-index:4;transform:translateX(-50%);display:flex;padding:4px;border:1.5px solid var(--ink);border-radius:999px;background:var(--paper)}
+.tg button{font:600 15px/1 var(--f-sans);padding:11px 22px;border:0;border-radius:999px;background:none;color:var(--ink);cursor:pointer;transition:background .2s,color .2s}
+.tg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+html.deck-export .cmp[data-cmp=toggle] .cmp-layer{opacity:1;width:50%}
+html.deck-export .cmp[data-cmp=toggle] .cmp-after{left:50%;box-shadow:inset 1px 0 0 var(--rule)}
+html.deck-export .tg{display:none}
+
+/* ── 이미지 슬롯 ──────────────────────────────────── */
+.ph{position:relative;display:flex;align-items:flex-end;background:var(--slot) repeating-linear-gradient(135deg,transparent 0 15px,var(--slot-line) 15px 16px)}
+.ph span{font:500 13px/1 var(--f-lat);letter-spacing:.04em;color:var(--ink-2);padding:12px 14px;background:var(--slot)}
+.ph.r43{aspect-ratio:4/3}
+
+/* ── 01 표지 ─────────────────────────────────────── */
+.s01-h{position:absolute;left:76px;top:136px;font:700 168px/1.22 var(--f-serif);letter-spacing:-.055em}
+.s01-h .l{display:block;white-space:nowrap}
+.s01-h .anc{position:relative;display:inline-block;width:0}
+.s01-sub{position:absolute;left:82px;top:660px;font:600 30px/1.4 var(--f-sans);letter-spacing:-.025em}
+.s01-meta{position:absolute;left:82px;top:716px;font:400 18px/1.7 var(--f-sans);color:var(--ink-2)}
+.s01-meta b{font:600 18px/1 var(--f-lat);color:var(--ink)}
+.s01-box{position:absolute;right:80px;top:620px;width:372px;display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid var(--ink)}
+.s01-box div{height:128px;position:relative;border-left:1px solid var(--rule)}
+.s01-box div:first-child{border-left:0}
+.s01-box small{display:block;padding:10px 12px;font:600 12px/1 var(--f-lat);letter-spacing:.12em;color:var(--mute);border-bottom:1px solid var(--rule)}
+.s01-box .pen{position:absolute;left:18px;top:50px;font-size:46px;transform:rotate(-6deg)}
+.s01-box .dim{position:absolute;left:14px;bottom:12px;font:500 13px/1.3 var(--f-sans);color:var(--mute)}
+.s01-tag{position:absolute;right:80px;top:150px;text-align:right;font:500 15px/1.7 var(--f-sans);color:var(--ink-2)}
+.s01-tag b{display:block;font:600 13px/1 var(--f-lat);letter-spacing:.14em;color:var(--red);margin-bottom:8px}
+
+/* ── 02 목차 ─────────────────────────────────────── */
+.s02-list{position:absolute;left:80px;top:244px;width:1440px;border-top:1.5px solid var(--ink)}
+.s02-list li{display:grid;grid-template-columns:84px 300px 1fr 150px 210px;align-items:baseline;height:92px;padding-top:28px;box-sizing:border-box;border-bottom:1px solid var(--rule)}
+.s02-list .no{font:500 15px/1 var(--f-lat);color:var(--mute);letter-spacing:.06em}
+.s02-list strong{font:700 38px/1 var(--f-serif);letter-spacing:-.04em}
+.s02-list span{font:400 19px/1.4 var(--f-sans);color:var(--ink-2)}
+.s02-list .ct{font:600 22px/1 var(--f-lat);text-align:right;padding-right:36px}
+.s02-list .ct small{font:500 14px/1 var(--f-sans);color:var(--mute);margin-left:4px}
+.s02-list .pen{font-size:34px}
+.s02-list i{font-style:normal}
+.s02-list .pg{font:500 14px/1 var(--f-lat);color:var(--mute);margin-left:14px}
+
+/* ── 03 카피 · 세로 와이프 ────────────────────────── */
+.s03-cmp{left:80px;top:176px;width:1440px;height:620px}
+.s03-cmp .cmp-layer{padding:150px 120px 0}
+.s03-h{font:700 60px/1.55 var(--f-serif);letter-spacing:-.04em;max-width:1150px}
+.s03-p{font:400 25px/1.75 var(--f-sans);color:var(--ink-2);max-width:980px;margin-top:22px}
+.s03-meta{position:absolute;left:120px;bottom:44px;font:600 13px/1 var(--f-lat);letter-spacing:.12em;color:var(--mute)}
+.cmp-after .s03-meta{color:var(--blue)}
+.s03-h .pen{position:absolute;font-size:38px;transform:rotate(-3deg)}
+.s03-p .pen{position:absolute;font-size:32px;transform:rotate(-3deg)}
+
+/* ── 04 상투어 여섯 쌍 ───────────────────────────── */
+.s04-grid{position:absolute;left:80px;top:232px;width:1440px;display:grid;grid-template-columns:1fr 1fr;column-gap:80px}
+.s04-grid li{position:relative;height:172px;border-top:1px solid var(--rule);display:grid;grid-template-columns:310px 1fr;align-content:center;column-gap:24px}
+.s04-old{font:600 36px/1.2 var(--f-serif);letter-spacing:-.04em;color:var(--ink-2);align-self:center}
+.s04-new{font:700 29px/1.35 var(--f-serif);letter-spacing:-.035em}
+.s04-new small{display:block;margin-top:10px;font:500 15px/1.4 var(--f-sans);color:var(--blue);letter-spacing:0}
+.s04-grid .no{position:absolute;left:-2px;top:14px;font:500 12px/1 var(--f-lat);color:var(--mute);letter-spacing:.1em}
+.s04-cut{color:var(--mute);font-weight:500}
+
+/* ── 05 쇼피스 · 9분 ─────────────────────────────── */
+.s05-l{position:absolute;left:80px;top:150px;width:600px}
+.s05-l h2{font:700 50px/1.3 var(--f-serif);letter-spacing:-.045em}
+.s05-l p{margin-top:24px}
+.s05-was{position:absolute;left:80px;top:470px;font:600 120px/1 var(--f-serif);letter-spacing:-.05em;color:var(--ink-2)}
+.s05-was .pen{position:absolute;left:300px;top:-18px;font-size:40px;transform:rotate(-4deg)}
+.s05-big{position:absolute;left:790px;top:30px;font:900 640px/1 var(--f-serif);letter-spacing:-.07em;white-space:nowrap}
+.s05-big small{font:900 210px/1 var(--f-serif);letter-spacing:-.04em;margin-left:-.02em}
+.s05-facts{position:absolute;left:80px;top:690px;width:640px;display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5px solid var(--ink)}
+.s05-facts div{padding-top:16px}
+.s05-facts b{display:block;font:600 30px/1 var(--f-lat);letter-spacing:-.03em}
+.s05-facts span{display:block;margin-top:8px;font:400 15px/1.45 var(--f-sans);color:var(--ink-2)}
+.s05-big .mk{left:6%;bottom:6%;width:90%;height:40px}
+
+/* ── 06 · 10 간지 ────────────────────────────────── */
+.sx-num{position:absolute;font:900 560px/1 var(--f-serif);letter-spacing:-.08em;white-space:nowrap}
+.sx-k{position:absolute;font:600 14px/1 var(--f-lat);letter-spacing:.16em;color:var(--on-night-2)}
+.sx-t{position:absolute;font:700 120px/1.08 var(--f-serif);letter-spacing:-.055em}
+.sx-s{position:absolute;font:400 24px/1.6 var(--f-sans);color:var(--on-night-2);width:620px}
+.sx-l{position:absolute;display:flex;gap:36px;font:500 15px/1 var(--f-lat);letter-spacing:.06em;color:var(--on-night-2)}
+.sx-l b{color:var(--on-night);font-weight:600;margin-right:8px}
+.s06 .sx-num{left:40px;top:100px}
+.s06 .sx-num .mk{left:-40px;top:40px;width:680px;height:500px}
+.s06 .sx-k{left:820px;top:300px} .s06 .sx-t{left:812px;top:336px} .s06 .sx-s{left:820px;top:500px} .s06 .sx-l{left:820px;top:640px}
+.s10 .sx-num{right:60px;top:100px}
+.s10 .sx-num .mk{left:0;top:520px;width:600px;height:60px}
+.s10 .sx-k{left:84px;top:300px} .s10 .sx-t{left:76px;top:336px} .s10 .sx-s{left:84px;top:500px} .s10 .sx-l{left:84px;top:640px}
+.sx-pen{position:absolute;font-size:44px;transform:rotate(-4deg)}
+
+/* ── 07 앱 온보딩 · 가로 와이프 ───────────────────── */
+.s07-l{position:absolute;left:80px;top:150px;width:470px}
+.s07-l h2{font:700 44px/1.3 var(--f-serif);letter-spacing:-.045em}
+.s07-l p{margin-top:22px;font-size:19px}
+.s07-kpi{position:absolute;left:80px;top:548px;width:470px;border-top:1.5px solid var(--ink)}
+.s07-kpi div{display:grid;grid-template-columns:1fr auto;align-items:baseline;padding:15px 0;border-bottom:1px solid var(--rule)}
+.s07-kpi dt{font:500 16px/1.4 var(--f-sans);color:var(--ink-2)}
+.s07-kpi dd{font:600 26px/1 var(--f-lat);letter-spacing:-.03em}
+.s07-kpi s{font:500 17px/1 var(--f-lat);color:var(--red);margin-right:10px}
+.s07-phone{position:absolute;left:650px;top:96px;width:360px;height:744px;border-radius:50px;background:var(--ink);box-shadow:0 30px 60px -36px var(--shadow)}
+.s07-phone .cmp{left:12px;top:12px;right:12px;bottom:12px;border-radius:38px;--kx:84%}
+.s07-tag{position:absolute;left:1030px;font:600 13px/1.3 var(--f-lat);letter-spacing:.12em}
+.s07-tag.a{top:112px;color:var(--blue)} .s07-tag.b{top:806px;color:var(--red)}
+.s07-notes{position:absolute;left:1120px;top:200px;width:400px}
+.s07-notes li{position:relative;padding:24px 0 24px 64px;border-top:1px solid var(--rule);opacity:.25;transition:opacity .45s var(--ease)}
+.s07-notes li.on{opacity:1}
+.s07-notes .pen{position:absolute;left:4px;top:18px;font-size:50px;color:var(--blue)}
+.s07-notes b{display:block;font:700 22px/1.4 var(--f-serif);letter-spacing:-.03em}
+.s07-notes span{display:block;margin-top:6px;font:400 16px/1.6 var(--f-sans);color:var(--ink-2)}
+/* 휴대폰 화면 — 교정 전(옛 시안) · 교정 후 */
+.scr{position:absolute;inset:0;padding:50px 22px 22px;box-sizing:border-box}
+.scr-sb{position:absolute;left:30px;right:30px;top:18px;display:flex;justify-content:space-between;font:600 12px/1 var(--f-lat)}
+.old{background:var(--old-bg);color:var(--old-ink);font-family:var(--f-sans)}
+.old h4{font:600 17px/1.3 var(--f-sans);text-align:center}
+.old .dots{display:flex;gap:7px;justify-content:center;margin:10px 0 12px}
+.old .dots i{width:8px;height:8px;border-radius:50%;background:var(--old-line)}
+.old .dots i:first-child{background:var(--old-brand)}
+.old .promo{background:var(--old-brand);color:var(--old-white);font:600 12px/1.35 var(--f-sans);padding:8px 10px;border-radius:6px;text-align:center}
+.old .f{margin-top:7px;font:400 11px/1 var(--f-sans)}
+.old .f i{display:block;height:27px;margin-top:4px;border:1px solid var(--old-line);border-radius:6px;background:var(--old-white)}
+.old .ck{margin-top:10px;font:400 11px/1.6 var(--f-sans)}
+.old .ck i{display:inline-block;width:10px;height:10px;border:1px solid var(--old-ink);border-radius:2px;margin-right:6px;vertical-align:-1px}
+.old .btns{position:absolute;left:22px;right:22px;bottom:24px;display:grid;gap:8px;text-align:center;font:600 14px/1 var(--f-sans)}
+.old .btns span{display:block;padding:13px 0;border-radius:8px}
+.old .btns .p1{background:var(--old-brand);color:var(--old-white)}
+.old .btns .p2{border:1px solid var(--old-brand);color:var(--old-brand);padding:11px 0}
+.old .btns .p3{font-weight:400;font-size:12px;padding:4px 0}
+.new{background:var(--paper);color:var(--ink)}
+.new .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.new .seg i{height:4px;border-radius:2px;background:var(--rule)}
+.new .seg i:first-child{background:var(--brand)}
+.new .st{margin-top:16px;font:600 12px/1 var(--f-lat);letter-spacing:.1em;color:var(--brand)}
+.new h4{margin-top:14px;font:700 29px/1.32 var(--f-serif);letter-spacing:-.045em}
+.new p{margin-top:12px;font:400 14px/1.6 var(--f-sans);color:var(--ink-2)}
+.new .drop{margin-top:26px;height:214px;border:1.5px dashed var(--brand);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--brand-wash);font:500 14px/1.5 var(--f-sans);text-align:center}
+.new .drop svg{width:40px;height:40px;fill:none;stroke:var(--brand);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.new .drop small{font:400 12px/1 var(--f-sans);color:var(--mute)}
+.new .alt{margin-top:16px;text-align:center;font:500 13px/1 var(--f-sans);color:var(--brand);text-decoration:underline;text-underline-offset:3px}
+.new .go{position:absolute;left:22px;right:22px;bottom:58px;height:54px;border-radius:14px;background:var(--brand);color:var(--paper);font:600 16px/54px var(--f-sans);text-align:center}
+.new .later{position:absolute;left:0;right:0;bottom:28px;text-align:center;font:400 12px/1 var(--f-sans);color:var(--mute)}
+
+/* ── 08 완료율 차트 ──────────────────────────────── */
+.s08-chart{position:absolute;left:80px;top:236px;width:1000px;height:560px;overflow:visible}
+.s08-side{position:absolute;left:1150px;top:236px;width:370px}
+.s08-side .big{display:flex;align-items:baseline;gap:14px;font:600 84px/1 var(--f-lat);letter-spacing:-.05em}
+.s08-side .big s{font:500 40px/1 var(--f-lat);color:var(--red);text-decoration-thickness:3px}
+.s08-side .big b{font-weight:600;color:var(--blue)}
+.s08-side .big small{font:600 36px/1 var(--f-lat)}
+.s08-side p{margin-top:16px;font:400 17px/1.6 var(--f-sans);color:var(--ink-2)}
+.s08-side dl{margin-top:34px;border-top:1.5px solid var(--ink)}
+.s08-side dl div{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--rule);font:400 16px/1.4 var(--f-sans);color:var(--ink-2)}
+.s08-side dd{font:600 20px/1 var(--f-lat);color:var(--ink)}
+.cht text{font-family:var(--f-lat);font-variant-numeric:tabular-nums}
+.cht .ax{stroke:var(--ink);stroke-width:1.5}
+.cht .gl{stroke:var(--rule);stroke-width:1}
+.cht .yt{font-size:13px;fill:var(--mute)}
+.cht .lb{fill:none;stroke:var(--red);stroke-width:3}
+.cht .la{fill:none;stroke:var(--blue);stroke-width:4.5}
+.cht .db{fill:var(--paper);stroke:var(--red);stroke-width:2.5} .cht .da{fill:var(--blue)}
+.cht .vb{font-size:15px;font-weight:600;fill:var(--red)} .cht .va{font-size:16px;font-weight:600;fill:var(--blue)}
+.cht .nb{font:400 13px var(--f-sans);fill:var(--red)} .cht .na{font:600 14px var(--f-sans);fill:var(--blue)}
+.cht .end{font-size:44px;font-weight:600;letter-spacing:-.04em}
+.cht .ttl{font:500 13px var(--f-lat);letter-spacing:.12em;fill:var(--mute)}
+.cht .fade{opacity:0;transition:opacity .45s var(--ease) .7s}
+.cht .on .fade{opacity:1}
+
+/* ── 09 차트 · 원형 돋보기 ───────────────────────── */
+.s09-cmp{left:80px;top:226px;width:1000px;height:580px}
+.s09-cmp .cmp-layer,.s09-cmp .cmp-zoom{box-shadow:inset 0 0 0 1px var(--rule)}
+.s09-side{position:absolute;left:1150px;top:226px;width:370px}
+.s09-side li{position:relative;padding:22px 0 24px 60px;border-top:1px solid var(--rule);opacity:.25;transition:opacity .45s var(--ease)}
+.s09-side li.on{opacity:1}
+.s09-side .pen{position:absolute;left:2px;top:16px;font-size:48px;color:var(--blue)}
+.s09-side b{display:block;font:700 22px/1.4 var(--f-serif);letter-spacing:-.03em}
+.s09-side span{display:block;margin-top:6px;font:400 16px/1.6 var(--f-sans);color:var(--ink-2)}
+.oc text{font-family:var(--f-sans)}
+.oc .og{stroke:var(--old-line);stroke-width:1}
+.oc .ot{font-size:12px;fill:var(--old-ink)}
+.oc .osh{fill:none;stroke:var(--old-shadow);stroke-width:5}
+.oc .ol{fill:none;stroke-width:3}
+.oc .ov{font-size:11px;fill:var(--old-ink)}
+.oc .lg{fill:var(--old-white);stroke:var(--old-line)}
+.nc text{font-family:var(--f-lat);font-variant-numeric:tabular-nums}
+.nc .ng{stroke:var(--rule);stroke-width:1}
+.nc .nt{font-size:13px;fill:var(--mute)}
+.nc .nl{fill:none;stroke:var(--rule);stroke-width:2}
+.nc .nh{fill:none;stroke:var(--brand);stroke-width:5}
+.nc .nd{fill:var(--brand)}
+.nc .nlab{font-size:17px;font-weight:600;fill:var(--brand)}
+.nc .nsm{font-size:13px;fill:var(--mute)}
+.nc .nttl{font:700 22px var(--f-serif);fill:var(--ink);letter-spacing:-.03em}
+.nc .nsub{font:400 14px var(--f-sans);fill:var(--ink-2)}
+
+/* ── 11 로고 · 전후 토글 ─────────────────────────── */
+.s11-cmp{left:80px;top:246px;width:1440px;height:560px;background:repeating-linear-gradient(0deg,transparent 0 31px,var(--rule-2) 31px 32px),repeating-linear-gradient(90deg,transparent 0 31px,var(--rule-2) 31px 32px) var(--paper);box-shadow:0 0 0 1px var(--rule)}
+.s11-spec{position:absolute;right:80px;top:96px;display:grid;grid-template-columns:repeat(3,auto);column-gap:40px;text-align:left}
+.s11-spec div{font:400 14px/1.5 var(--f-sans);color:var(--ink-2)}
+.s11-spec b{display:block;font:600 22px/1.2 var(--f-lat);color:var(--ink);letter-spacing:-.02em}
+.s11-spec s{color:var(--red);font-weight:500;text-decoration-thickness:2px}
+.logo{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);display:flex;align-items:center}
+.logo svg.sym{width:84px;height:90px;flex:none}
+.logo .sym .f1{fill:var(--ink)} .logo .sym .f2{fill:var(--mute)}
+.logo .wm{font:900 128px/1 var(--f-serif);color:var(--ink)}
+.logo.bad{gap:6px}
+.logo.bad .sym{transform:translateY(-12px)}
+.logo.bad .wm{letter-spacing:-.13em}
+.logo.good{gap:22px}
+.logo.good .wm{letter-spacing:0}
+.logo .cs{position:absolute;pointer-events:none;border:1.5px dashed}
+.logo.bad .cs{inset:-12px;border-color:var(--red)}
+.logo.good .cs{inset:-45px;border-color:var(--blue)}
+.ms{position:absolute;pointer-events:none}
+.ms .pen{position:absolute;font-size:30px;transform:rotate(-3deg)}
+.ms .ln{position:absolute;border-color:currentColor;border-style:solid;border-width:0}
+.logo.bad .ms{color:var(--red)} .logo.good .ms{color:var(--blue)}
+.ms-gap{left:84px;top:-76px;height:30px}
+.logo.bad .ms-gap{width:6px} .logo.good .ms-gap{width:22px}
+.ms-gap .ln{left:0;right:0;top:14px;border-top-width:2px}
+.ms-gap::before,.ms-gap::after{content:"";position:absolute;top:2px;height:26px;border-left:2px solid currentColor}
+.ms-gap::before{left:0} .ms-gap::after{right:0}
+.ms-gap .pen{left:-24px;top:-38px}
+.ms-mid{left:-70px;right:-70px;top:50%;border-top:1.5px dashed currentColor}
+.ms-mid .pen{left:calc(100% + 12px);top:-18px}
+.ms-cs{left:0;top:calc(100% + 72px);height:0}
+.ms-cs .pen{left:0;top:0}
+
+/* ── 12 표 · 교정 부호 레이어 ─────────────────────── */
+.s12-sheet{position:absolute;left:80px;top:220px;width:1000px;height:590px}
+.s12-sheet .cap{position:absolute;left:40px;top:30px}
+.ptab{position:absolute;left:120px;top:84px;width:840px;border-collapse:collapse;table-layout:fixed}
+.ptab th,.ptab td{height:72px;padding:0 0 0 20px;text-align:left;border-bottom:1px solid var(--rule);font:400 21px/1 var(--f-sans);white-space:nowrap;box-sizing:border-box}
+.ptab thead th{height:56px;font:600 15px/1 var(--f-sans);color:var(--ink-2);border-bottom:1.5px solid var(--ink)}
+.ptab td:first-child{font-weight:600}
+.ptab .dash{color:var(--mute)}
+.ptab .anc{position:relative;display:inline-block;width:0;height:1em;vertical-align:baseline}
+.ptab .pen{position:absolute;font-size:30px}
+.s12-ov{position:absolute;left:0;top:84px;width:1000px;height:416px}
+.s12-lg{position:absolute;left:1150px;top:220px;width:370px}
+.s12-lg li{display:grid;grid-template-columns:70px 1fr;align-items:center;padding:16px 0;border-top:1px solid var(--rule);opacity:.25;transition:opacity .45s var(--ease)}
+.s12-lg li.on{opacity:1}
+.s12-lg svg{width:54px;height:40px;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.s12-lg b{display:block;font:700 20px/1.3 var(--f-serif);letter-spacing:-.02em}
+.s12-lg span{display:block;margin-top:3px;font:400 15px/1.5 var(--f-sans);color:var(--ink-2)}
+.s12-foot{position:absolute;left:40px;bottom:30px;font:400 15px/1.5 var(--f-sans);color:var(--ink-2)}
+
+/* ── 13 교정 47건 집계 ───────────────────────────── */
+.s13-rows{position:absolute;left:80px;top:236px;width:1010px;border-top:1.5px solid var(--ink)}
+.s13-rows li{display:grid;grid-template-columns:150px 660px 1fr;align-items:center;height:104px;border-bottom:1px solid var(--rule)}
+.s13-rows strong{font:700 30px/1 var(--f-serif);letter-spacing:-.03em}
+.s13-rows svg{width:660px;height:60px;overflow:visible}
+.s13-rows .tl line{stroke-width:3;stroke-linecap:round}
+.s13-rows .tl .c{stroke:var(--blue)} .s13-rows .tl .p{stroke:var(--red)}
+.s13-rows .ct{text-align:right;font:600 26px/1 var(--f-lat);letter-spacing:-.02em}
+.s13-rows .ct{opacity:0;transition:opacity .45s var(--ease) .9s}
+.s13-rows li.on .ct{opacity:1}
+.s13-rows .ct small{display:block;margin-top:6px;font:400 14px/1 var(--f-sans);color:var(--mute);letter-spacing:0}
+.s13-sum{position:absolute;left:1160px;top:236px;width:360px}
+.s13-sum .big{font:600 132px/1 var(--f-lat);letter-spacing:-.06em;color:var(--blue)}
+.s13-sum .big small{font:600 40px/1 var(--f-lat);color:var(--ink);margin-left:6px;letter-spacing:-.02em}
+.s13-sum p{margin-top:14px;font:400 17px/1.6 var(--f-sans);color:var(--ink-2)}
+.s13-sum dl{margin-top:30px;border-top:1.5px solid var(--ink)}
+.s13-sum dl div{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--rule);font:400 16px/1.4 var(--f-sans)}
+.s13-sum dd{font:600 18px/1 var(--f-lat)}
+.s13-key{position:absolute;left:80px;top:184px;display:flex;gap:28px;font:500 14px/1 var(--f-sans);color:var(--ink-2)}
+.s13-key i{display:inline-block;width:3px;height:16px;margin-right:8px;vertical-align:-3px}
+.s13-key .c{background:var(--blue)} .s13-key .p{background:var(--red)}
+
+/* ── 14 인용 ─────────────────────────────────────── */
+.s14-q{position:absolute;left:80px;top:170px;width:1260px;font:600 64px/1.5 var(--f-serif);letter-spacing:-.045em}
+.s14-q .mkh .mk{left:-4px;top:84%;width:calc(100% + 8px);height:22px}
+.s14-mark{position:absolute;left:62px;top:60px;font:900 200px/1 var(--f-serif);color:var(--red)}
+.s14-by{position:absolute;left:84px;top:604px;font:400 19px/1.6 var(--f-sans);color:var(--on-night-2)}
+.s14-by b{color:var(--on-night);font-weight:600}
+.s14-facts{position:absolute;left:84px;top:700px;width:1000px;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--night-rule)}
+.s14-facts div{padding-top:16px}
+.s14-facts b{display:block;font:600 34px/1 var(--f-lat);letter-spacing:-.03em}
+.s14-facts span{display:block;margin-top:8px;font:400 15px/1.5 var(--f-sans);color:var(--on-night-2)}
+
+/* ── 15 랜딩 전체 · 사선 와이프 ───────────────────── */
+.s15-cmp{left:0;top:0;width:1600px;height:900px}
+.s15-cmp .cmp-lab{top:auto;bottom:76px;font-size:14px}
+.s15-cmp .cmp-before .cmp-lab{left:80px} .s15-cmp .cmp-after .cmp-lab{right:80px}
+.s15-cmp .cmp-knob{--ky:62%}
+.lo{background:var(--old-bg);color:var(--old-ink)}
+.lo .strip{height:40px;background:var(--old-brand);color:var(--old-white);font:600 14px/40px var(--f-sans);text-align:center}
+.lo .nav{display:flex;align-items:center;gap:30px;height:76px;padding:0 64px;background:var(--old-white);border-bottom:1px solid var(--old-line);font:500 15px/1 var(--f-sans)}
+.lo .nav .lg{display:flex;align-items:center;gap:10px;font:700 20px/1 var(--f-lat);letter-spacing:.04em;color:var(--old-brand);margin-right:auto}
+.lo .nav .lg i{width:26px;height:26px;border-radius:7px;background:var(--old-brand)}
+.lo .nav .b{padding:11px 18px;border-radius:8px;background:var(--old-brand);color:var(--old-white);font-weight:600}
+.lo .nav .b2{padding:10px 17px;border-radius:8px;border:1px solid var(--old-brand);color:var(--old-brand)}
+.lo .hero{text-align:center;padding-top:96px}
+.lo .hero h3{font:600 54px/1.35 var(--f-sans);letter-spacing:-.03em}
+.lo .hero p{margin-top:20px;font:400 21px/1.6 var(--f-sans)}
+.lo .hero .bt{display:flex;justify-content:center;gap:14px;margin-top:34px;font:600 17px/1 var(--f-sans)}
+.lo .hero .bt span{padding:17px 30px;border-radius:10px;background:var(--old-brand);color:var(--old-white)}
+.lo .hero .bt span+span{background:var(--old-white);color:var(--old-brand);border:1px solid var(--old-brand)}
+.lo .car{position:absolute;left:250px;right:250px;bottom:104px;height:150px;border-radius:14px;background:var(--old-white);box-shadow:0 10px 30px -12px var(--old-shadow);display:flex;align-items:center;justify-content:center;gap:10px}
+.lo .car i{width:9px;height:9px;border-radius:50%;background:var(--old-line)}
+.lo .car i:first-child{background:var(--old-brand)}
+.ln{background:var(--paper)}
+.ln .nav{display:flex;align-items:center;gap:40px;height:96px;padding:0 120px;border-bottom:1px solid var(--rule);font:500 16px/1 var(--f-sans);color:var(--ink-2)}
+.ln .nav .lg{display:flex;align-items:center;gap:14px;margin-right:auto;font:900 30px/1 var(--f-serif);color:var(--ink)}
+.ln .nav .lg svg{width:22px;height:24px}
+.ln .nav .in{color:var(--ink);font-weight:600}
+.ln .k{position:absolute;left:904px;top:166px;font:600 14px/1 var(--f-lat);letter-spacing:.14em;color:var(--brand)}
+.ln h3{position:absolute;left:900px;top:194px;font:700 66px/1.2 var(--f-serif);letter-spacing:-.045em;color:var(--ink)}
+.ln .nine{position:absolute;left:884px;top:250px;font:900 300px/1 var(--f-serif);letter-spacing:-.07em;color:var(--ink);white-space:nowrap}
+.ln .tail{position:absolute;left:902px;top:566px;font:700 66px/1.2 var(--f-serif);letter-spacing:-.045em;color:var(--ink)}
+.ln p{position:absolute;left:904px;top:668px;width:620px;font:400 22px/1.6 var(--f-sans);color:var(--ink-2)}
+.ln .go{position:absolute;left:904px;top:752px;padding:20px 30px;border-radius:12px;background:var(--brand);color:var(--paper);font:600 18px/1 var(--f-sans)}
+.ln .go+span{position:absolute;left:1132px;top:771px;font:500 15px/1 var(--f-lat);color:var(--mute)}
+.ln .ph{position:absolute;left:120px;top:200px;width:620px}
+
+/* ── 16 사람 · 팀 ────────────────────────────────── */
+.s16-team{position:absolute;left:80px;top:236px;width:1440px;display:grid;grid-template-columns:repeat(4,1fr);column-gap:40px}
+.s16-team .ph{width:100%}
+.s16-team h3{margin-top:22px;font:700 28px/1 var(--f-serif);letter-spacing:-.03em}
+.s16-team .role{margin-top:10px;font:500 15px/1.4 var(--f-sans);color:var(--ink-2)}
+.s16-team p{margin-top:14px;padding-top:14px;border-top:1px solid var(--rule);font:400 16px/1.6 var(--f-sans);color:var(--ink-2)}
+.s16-team .pen{display:block;margin-top:14px;font-size:34px}
+
+/* ── 17 결정 · 클로징 ────────────────────────────── */
+.s17-h{position:absolute;left:80px;top:96px;font:700 64px/1.2 var(--f-serif);letter-spacing:-.05em}
+.s17-list{position:absolute;left:80px;top:236px;width:1440px;border-top:1.5px solid var(--ink)}
+.s17-list li{position:relative;display:grid;grid-template-columns:88px 640px 1fr;align-items:center;height:118px;border-bottom:1px solid var(--rule)}
+.s17-list .box{position:relative;width:46px;height:46px;border:2px solid var(--ink)}
+.s17-list .box .mk{left:-8px;top:-24px;width:72px;height:72px}
+.s17-list strong{font:700 32px/1.25 var(--f-serif);letter-spacing:-.035em}
+.s17-list .d{font:400 18px/1.55 var(--f-sans);color:var(--ink-2)}
+.s17-list .pen{position:absolute;right:0;top:36px;font-size:40px}
+.s17-tl{position:absolute;left:80px;top:690px;width:1440px;height:100px}
+.s17-tl::before{content:"";position:absolute;left:0;right:0;top:20px;border-top:1.5px solid var(--ink)}
+.s17-tl li{position:absolute;top:0;width:220px}
+.s17-tl li::before{content:"";position:absolute;left:0;top:13px;width:14px;height:14px;border-radius:50%;background:var(--galley);border:2px solid var(--ink);box-sizing:border-box}
+.s17-tl li.now::before{background:var(--red);border-color:var(--red)}
+.s17-tl li.done::before{background:var(--ink)}
+.s17-tl time{display:block;padding-top:44px;font:600 18px/1 var(--f-lat)}
+.s17-tl span{display:block;margin-top:8px;font:400 15px/1.4 var(--f-sans);color:var(--ink-2)}
+.s17-tl .now time{color:var(--red)}
+
+/* ── 18 부록 ─────────────────────────────────────── */
+.s18-l{position:absolute;left:80px;top:200px;width:700px;border-top:1.5px solid var(--ink)}
+.s18-l li{display:grid;grid-template-columns:76px 120px 1fr;align-items:center;height:76px;border-bottom:1px solid var(--rule)}
+.s18-l svg{width:56px;height:40px;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.s18-l b{font:700 19px/1 var(--f-serif)}
+.s18-l span{font:400 15px/1.5 var(--f-sans);color:var(--ink-2)}
+.s18-r{position:absolute;left:860px;top:200px;width:660px;border-top:1.5px solid var(--ink)}
+.s18-r div{padding:16px 0 18px;border-bottom:1px solid var(--rule)}
+.s18-r dt{font:700 19px/1.3 var(--f-serif);letter-spacing:-.02em}
+.s18-r dd{margin-top:6px;font:400 15px/1.6 var(--f-sans);color:var(--ink-2)}
+.s18-r dd b{font:600 15px/1 var(--f-lat);color:var(--ink)}
+.s18-ft{position:absolute;left:80px;top:790px;font:400 14px/1.5 var(--f-sans);color:var(--mute)}
+
+/* ── 접근성 · 인쇄 ───────────────────────────────── */
+.slide :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.cmp,.cmp *{transition:none!important}.ink :is(path,line,polyline,ellipse,circle){transition:none!important}}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 01 · 표지 -->
+<section class="slide" data-theme="paper" data-title="표지" data-ink>
+  <div class="kick">Design Review · <b>2차 교정</b> · 2027. 3. 18</div>
+  <div class="run">한장랩스 브랜드팀 · 가상 기업 · 예시 수치</div>
+  <h1 class="s01-h">
+    <span class="l">덜어 낼수록</span>
+    <span class="l"><span class="mkh">더욱<svg class="mk ink" style="left:-14px;top:calc(50% - 6px);width:calc(100% + 28px);height:30px" viewBox="0 0 340 30" preserveAspectRatio="none"><path class="r" style="stroke-width:7" pathLength="1" d="M2 18 C90 11 180 21 260 13 S330 11 338 13"/></svg><svg class="mk ink" style="left:calc(100% + 12px);top:calc(50% + 4px);width:44px;height:120px;--d:.55s" viewBox="0 0 44 120"><path class="r" style="stroke-width:6" pathLength="1" d="M0 8 C18 8 32 18 30 38 C28 56 10 58 10 44 C10 30 30 32 34 50 C38 66 32 92 22 116"/></svg><span class="pen r ink-note" style="position:absolute;left:4px;top:calc(100% + 2px);font-size:46px;--d:1.05s">빼기 — 군더더기</span></span> 읽힙니다<span class="anc"><svg class="mk ink" style="left:-4px;top:-110px;width:80px;height:170px;--d:1.3s" viewBox="0 0 80 170"><path class="b" style="stroke-width:4" pathLength="1" d="M10 166 L32 112 L54 166"/><circle class="b" style="stroke-width:3.5;--d:1.6s" pathLength="1" cx="34" cy="62" r="22"/><circle class="bf ink-note" style="--d:1.8s" cx="34" cy="62" r="6"/></svg><span class="pen b ink-note" style="position:absolute;left:76px;top:-84px;font-size:46px;--d:1.9s">마침표</span></span></span>
+  </h1>
+  <div class="s01-tag"><b>PROOF 2 / 3</b>교정 47건 · 확정 39 · 보류 8<br>의견 마감 3월 25일</div>
+  <p class="s01-sub">「한장」 브랜드 리뉴얼 — 2차 교정 리뷰</p>
+  <p class="s01-meta">카피 <b>18</b> · 화면 <b>14</b> · 차트 <b>6</b> · 로고 <b>4</b> · 표 <b>5</b> — 교정 <b>47</b>건<br>발표 윤서진 · 브랜드 디자인 리드</p>
+  <div class="s01-box">
+    <div><small>디자인</small><span class="pen b ink-note" style="--d:2.2s">윤서진</span><span class="dim">3. 17 확인</span></div>
+    <div><small>카피</small><span class="pen b ink-note" style="--d:2.4s">박도현</span><span class="dim">3. 17 확인</span></div>
+    <div><small>개발</small><span class="dim">오늘 회의 뒤 확인</span></div>
+  </div>
+  <aside class="notes"><p>교정지 한 장으로 시작합니다. 화면의 붉은 펜이 지우고, 청연필이 더하는 것이 오늘 리뷰의 문법입니다.</p><p>47건 가운데 39건은 확정, 8건은 보류입니다. 개발 확인란이 비어 있는 이유는 오늘 회의에서 채우기 위해서라고 말합니다.</p></aside>
+</section>
+
+<!-- 02 · 목차 -->
+<section class="slide" data-theme="galley" data-title="목차">
+  <div class="kick">목차 · Contents</div><div class="run">한장 리뉴얼 · 2차 교정 리뷰</div>
+  <h2 class="h1">교정 47건을 다섯 묶음으로 봅니다</h2>
+  <ol class="s02-list">
+    <li><span class="no">01</span><strong>카피</strong><span>상투어를 숫자와 주어로 바꿨습니다</span><span class="ct">18<small>건</small></span><span><i class="pen b">확정 16</i><i class="pg">p.03</i></span></li>
+    <li><span class="no">02</span><strong>화면</strong><span>온보딩 여섯 단계를 세 단계로 줄였습니다</span><span class="ct">14<small>건</small></span><span><i class="pen b">확정 11</i><i class="pg">p.07</i></span></li>
+    <li><span class="no">03</span><strong>차트</strong><span>대시보드 색 일곱 개를 두 개로 줄였습니다</span><span class="ct">6<small>건</small></span><span><i class="pen b">확정 5</i><i class="pg">p.09</i></span></li>
+    <li><span class="no">04</span><strong>로고</strong><span>기호와 글자 사이 간격을 규정했습니다</span><span class="ct">4<small>건</small></span><span><i class="pen b">확정 4</i><i class="pg">p.11</i></span></li>
+    <li><span class="no">05</span><strong>표</strong><span>요금표를 교정 부호로 고쳤습니다</span><span class="ct">5<small>건</small></span><span><i class="pen b">확정 3</i><i class="pg">p.12</i></span></li>
+    <li><span class="no">06</span><strong>결과와 결정</strong><span>확정 39건, 보류 8건, 오늘 정할 세 가지</span><span class="ct">47<small>건</small></span><span><i class="pen r">보류 8</i><i class="pg">p.13</i></span></li>
+  </ol>
+  <aside class="notes"><p>25분 동안 다섯 묶음을 차례로 봅니다. 오른쪽 손글씨는 묶음별로 확정된 건수입니다.</p><p>보류 8건은 마지막 결정 장에서 다시 다룬다고 미리 말해 둡니다.</p></aside>
+</section>
+
+<!-- 03 · 카피: 세로 와이프 -->
+<section class="slide" data-theme="paper" data-title="카피 · 랜딩 헤드라인" data-steps="3">
+  <div class="kick">01 · 카피 Copy</div>
+  <h2 class="h1">상투어를 빼고, 숫자와 주어를 넣었습니다</h2>
+  <div class="hint"><i></i>경계선을 끌어 비교</div>
+  <div class="cmp s03-cmp sheet" data-cmp="v" data-pos="96,96,50,4" data-export="34" data-keys="own">
+    <div class="cmp-layer cmp-before">
+      <span class="cmp-lab">교정 전 · 랜딩 v1</span>
+      <h3 class="s03-h"><span class="mkh">획기적인 올인원 솔루션으로<svg class="mk ink" data-step="1" data-build="custom" style="left:-8px;top:calc(50% - 10px);width:calc(100% + 16px);height:24px" viewBox="0 0 800 24" preserveAspectRatio="none"><path class="r" pathLength="1" d="M2 14 C240 8 480 18 798 10"/></svg><svg class="mk ink" data-step="1" data-build="custom" style="left:calc(100% + 8px);top:calc(50% - 40px);width:70px;height:80px;--d:.45s" viewBox="0 -40 70 80"><path class="r" pathLength="1" d="M0 2 C20 0 36 -8 36 -20 C36 -32 20 -34 18 -22 C16 -10 34 -4 48 -16 C56 -24 62 -32 66 -38"/></svg><span class="pen r" data-step="1" style="left:6px;top:-32px;transition-delay:.7s">상투어 — 통째로 빼기</span></span> 업무 효율을 <span class="mkh">극대화<svg class="mk ink" data-step="1" data-build="custom" style="left:-16px;top:-2px;width:calc(100% + 32px);height:calc(100% + 4px);--d:.25s" viewBox="0 0 220 100" preserveAspectRatio="none"><path class="r" pathLength="1" d="M34 16 C84 2 172 6 206 28 C230 46 214 84 150 92 C90 98 22 90 12 62 C4 40 30 20 76 10"/></svg><span class="pen r" data-step="1" style="left:calc(100% + 196px);top:20px;transition-delay:.9s">얼마나? 숫자로</span></span>하세요</h3>
+      <p class="s03-p"><span class="mkh">다양한 기능을 통해<svg class="mk ink" data-step="1" data-build="custom" style="left:-6px;top:calc(50% - 8px);width:calc(100% + 12px);height:20px;--d:.4s" viewBox="0 0 220 20" preserveAspectRatio="none"><path class="r" style="stroke-width:3.4" pathLength="1" d="M2 12 C70 7 150 15 218 9"/></svg><span class="pen r" data-step="1" style="left:10px;top:calc(100% + 2px);transition-delay:1s">무슨 기능?</span></span> <span class="mkh">여러분의 비즈니스를<svg class="mk ink" data-step="1" data-build="custom" style="left:0;top:calc(100% - 8px);width:100%;height:14px;--d:.55s" viewBox="0 0 300 16" preserveAspectRatio="none"><path class="b" pathLength="1" d="M2 8 Q14 1 26 8 T50 8 T74 8 T98 8 T122 8 T146 8 T170 8 T194 8 T218 8 T242 8 T266 8 T290 8"/></svg><span class="pen b" data-step="1" style="left:36%;top:calc(100% + 6px);transition-delay:1.1s">누가?</span></span> <span class="mkh">새로운 차원으로 이끌어 드립니다<svg class="mk ink" data-step="1" data-build="custom" style="left:-6px;top:calc(50% - 8px);width:calc(100% + 12px);height:20px;--d:.7s" viewBox="0 0 360 20" preserveAspectRatio="none"><path class="r" style="stroke-width:3.4" pathLength="1" d="M2 11 C110 6 240 15 358 8"/></svg><span class="pen r" data-step="1" style="right:0;top:calc(100% + 2px);transition-delay:1.2s">뜻 없음 — 빼기</span></span>.</p>
+      <p class="s03-meta">LANDING HERO · 1차 시안 · 2027. 2. 24</p>
+    </div>
+    <div class="cmp-layer cmp-after">
+      <span class="cmp-lab">교정 후 · 랜딩 v2</span>
+      <h3 class="s03-h">보고서 한 장, 이제 9분이면 끝납니다.</h3>
+      <p class="s03-p">회의록을 넣으면 결론·근거·다음 할 일 세 칸으로 정리합니다. 지난달 312개 팀이 보고서 한 건에 평균 41분을 아꼈습니다.</p>
+      <p class="s03-meta">A/B 2주 · 방문 48,200명 · 가입 전환 2.1% → 3.4%</p>
+    </div>
+    <div class="cmp-bar" role="slider" tabindex="0" aria-label="교정 전후 경계" aria-valuemin="0" aria-valuemax="100" aria-valuenow="96"><span class="cmp-knob"><svg viewBox="0 0 28 14"><path d="M8 2 3 7l5 5M20 2l5 5-5 5"/></svg></span></div>
+  </div>
+  <aside class="notes"><p>처음엔 1차 시안만 보입니다. →를 한 번 누르면 붉은 펜이 상투어를 지우고, 한 번 더 누르면 경계선이 가운데로, 세 번째에 교정 후가 거의 다 드러납니다.</p><p>새 헤드라인의 숫자는 9분, 312개 팀, 41분 세 개입니다. 경계선은 직접 끌어도 되고, Tab으로 잡아 화살표로 옮겨도 됩니다.</p></aside>
+</section>
+
+<!-- 04 · 카피: 상투어 여섯 쌍 -->
+<section class="slide" data-theme="galley" data-title="상투어 여섯 쌍">
+  <div class="kick">01 · 카피 — 고친 말</div><div class="run">한장 리뉴얼 · 2차 교정 리뷰</div>
+  <h2 class="h1">형용사를 지우고, 그 자리에 숫자와 주어를 썼습니다</h2>
+  <ol class="s04-grid">
+    <li data-step="1"><span class="no">01</span><span class="s04-old"><span class="mkh">획기적인<svg class="mk ink" style="left:-6px;top:calc(50% - 10px);width:calc(100% + 12px);height:20px;--d:.3s" viewBox="0 0 150 20" preserveAspectRatio="none"><path class="r" pathLength="1" d="M2 12 C50 7 100 15 148 8"/></svg></span></span><span class="s04-new">9분이면 끝납니다<small>형용사 대신 숫자</small></span></li>
+    <li data-step="1"><span class="no">02</span><span class="s04-old"><span class="mkh">올인원<svg class="mk ink" style="left:-6px;top:calc(50% - 10px);width:calc(100% + 12px);height:20px;--d:.3s" viewBox="0 0 120 20" preserveAspectRatio="none"><path class="r" pathLength="1" d="M2 11 C40 7 80 15 118 9"/></svg></span></span><span class="s04-new">결론·근거·다음 할 일 세 칸<small>무엇이 들어 있는지</small></span></li>
+    <li data-step="2"><span class="no">03</span><span class="s04-old"><span class="mkh">극대화<svg class="mk ink" style="left:-6px;top:calc(50% - 10px);width:calc(100% + 12px);height:20px;--d:.3s" viewBox="0 0 120 20" preserveAspectRatio="none"><path class="r" pathLength="1" d="M2 12 C40 8 80 15 118 8"/></svg></span></span><span class="s04-new">평균 41분을 아꼈습니다<small>얼마나</small></span></li>
+    <li data-step="2"><span class="no">04</span><span class="s04-old"><span class="mkh">여러분의 비즈니스<svg class="mk ink" style="left:-6px;top:calc(50% - 10px);width:calc(100% + 12px);height:20px;--d:.3s" viewBox="0 0 300 20" preserveAspectRatio="none"><path class="r" pathLength="1" d="M2 12 C100 7 200 15 298 9"/></svg></span></span><span class="s04-new">지난달 312개 팀이<small>누가</small></span></li>
+    <li data-step="3"><span class="no">05</span><span class="s04-old"><span class="mkh">새로운 차원으로<svg class="mk ink" style="left:-6px;top:calc(50% - 10px);width:calc(100% + 12px);height:20px;--d:.3s" viewBox="0 0 260 20" preserveAspectRatio="none"><path class="r" pathLength="1" d="M2 11 C90 7 170 15 258 9"/></svg></span></span><span class="s04-new s04-cut">— 빼고 문장을 끝냅니다<small>뜻이 없으면 뺀다</small></span></li>
+    <li data-step="3"><span class="no">06</span><span class="s04-old"><span class="mkh">끊김 없는 협업<svg class="mk ink" style="left:-6px;top:calc(50% - 10px);width:calc(100% + 12px);height:20px;--d:.3s" viewBox="0 0 230 20" preserveAspectRatio="none"><path class="r" pathLength="1" d="M2 12 C80 7 150 15 228 8"/></svg></span></span><span class="s04-new">링크 하나로 팀원이 같은 보고서를 고칩니다<small>형용사 대신 장면</small></span></li>
+  </ol>
+  <aside class="notes"><p>→ 한 번에 두 쌍씩, 세 번 넘깁니다. 왼쪽이 1차 시안의 말, 오른쪽이 2차 시안의 말입니다.</p><p>규칙은 하나입니다. 형용사가 하던 일을 숫자·주어·장면이 하게 한다. 다섯 번째처럼 뜻이 없으면 대체하지 않고 뺍니다.</p></aside>
+</section>
+
+<!-- 05 · 쇼피스: 9분 -->
+<section class="slide" data-theme="paper" data-title="쇼피스 · 9분" data-ink>
+  <div class="kick">01 · 카피 — 근거</div><div class="run">한장 리뉴얼 · 2차 교정 리뷰</div>
+  <div class="s05-l"><h2>보고서 한 건,<br>50분에서 9분으로</h2><p class="lead">새 헤드라인의 9분은 지난달 312개 팀의 실제 평균입니다. 카피에 쓴 숫자는 모두 이 장의 기록에서 나왔습니다.</p></div>
+  <div class="s05-was"><span class="mkh">50분<svg class="mk ink" style="left:-12px;top:calc(50% - 12px);width:calc(100% + 24px);height:28px" viewBox="0 0 300 28" preserveAspectRatio="none"><path class="r" style="stroke-width:6" pathLength="1" d="M2 18 C80 10 200 22 298 9"/></svg></span><span class="pen r ink-note" style="--d:.6s">작년 9월</span></div>
+  <div class="s05-big" data-bleed>9<small>분</small><svg class="mk ink" viewBox="0 0 520 40" preserveAspectRatio="none" style="--d:.9s"><path class="b" style="stroke-width:5" pathLength="1" d="M4 16 C150 8 330 20 516 10"/><path class="b" style="stroke-width:4;--d:1.2s" pathLength="1" d="M30 34 C180 26 340 36 500 28"/></svg></div>
+  <span class="pen b ink-note" style="position:absolute;left:1210px;top:716px;font-size:46px;transform:rotate(-4deg);--d:1.4s">헤드라인에 씀</span>
+  <div class="s05-facts">
+    <div><b class="num">312</b><span>2027년 2월 보고서를 쓴 팀</span></div>
+    <div><b class="num">18,400</b><span>2월에 만든 보고서(건)</span></div>
+    <div><b class="num">12,573</b><span>한 달에 아낀 시간 · 41분 × 18,400건</span></div>
+  </div>
+  <aside class="notes"><p>숫자 하나만 남깁니다. 보고서 한 건이 50분에서 9분이 됐고, 그 차이 41분이 카피의 근거입니다.</p><p>41분에 2월 보고서 18,400건을 곱하면 한 달 12,573시간입니다. 50분은 작년 9월 출시 전 조사값이라는 점을 짚습니다.</p></aside>
+</section>
+
+<!-- 06 · 간지: 화면과 차트 -->
+<section class="slide s06" data-theme="night" data-title="간지 · 화면과 차트" data-ink>
+  <div class="sx-num" data-bleed>02<svg class="mk ink" viewBox="0 0 680 500"><path class="r" style="stroke-width:7;--ink-dur:1.1s" pathLength="1" d="M360 40 C150 30 30 140 40 270 C52 420 230 480 400 462 C580 444 660 330 640 210 C622 100 520 40 380 46 C330 48 300 60 280 76"/></svg></div>
+  <span class="sx-pen pen r ink-note" style="left:470px;top:676px;--d:1.1s">눈으로 확인하는 교정 20건</span>
+  <div class="sx-k">SECTION 02 · p.07 – 09</div>
+  <h2 class="sx-t">화면과 차트</h2>
+  <p class="sx-s">온보딩은 여섯 단계를 세 단계로, 대시보드 차트는 색 일곱 개를 두 개로 줄였습니다.</p>
+  <div class="sx-l"><span><b>07</b>온보딩</span><span><b>08</b>완료율</span><span><b>09</b>차트</span></div>
+  <aside class="notes"><p>두 번째 묶음, 화면과 차트입니다. 화면 14건과 차트 6건, 합쳐 20건입니다.</p><p>여기부터는 읽는 교정이 아니라 보는 교정이라 비교 방식도 바뀝니다. 바로 넘깁니다.</p></aside>
+</section>
+
+<!-- 07 · 화면: 가로 와이프 -->
+<section class="slide" data-theme="galley" data-title="화면 · 온보딩" data-steps="3">
+  <div class="kick">02 · 화면 Screen</div><div class="run">한장 리뉴얼 · 2차 교정 리뷰</div>
+  <div class="s07-l"><h2>가입 전에<br>결과부터 보여 줍니다</h2><p class="lead">1차 시안은 여섯 단계를 다 거쳐야 보고서를 볼 수 있었습니다. 2차 시안은 회의록부터 받고, 가입은 결과를 본 뒤에 합니다.</p></div>
+  <dl class="s07-kpi">
+    <div><dt>단계</dt><dd><s>6</s>3</dd></div>
+    <div><dt>입력 칸(전체)</dt><dd><s>11</s>4</dd></div>
+    <div><dt>첫 보고서까지</dt><dd><s>7:40</s>2:10</dd></div>
+  </dl>
+  <div class="s07-phone">
+    <div class="cmp" data-cmp="h" data-pos="8,36,62,96" data-export="52" data-keys="own">
+      <div class="cmp-layer cmp-before scr old">
+        <div class="scr-sb"><span>9:41</span><span>LTE 100%</span></div>
+        <h4>회원가입 (1/6)</h4>
+        <div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="promo">지금 가입하면 3개월 무료 · 이번 주 마감</div>
+        <div class="f">이름<i></i></div><div class="f">이메일<i></i></div><div class="f">비밀번호<i></i></div><div class="f">비밀번호 확인<i></i></div><div class="f">회사명<i></i></div><div class="f">부서<i></i></div><div class="f">직함<i></i></div>
+        <div class="ck"><i></i>이용약관에 동의합니다 (필수)<br><i></i>마케팅 정보 수신에 동의합니다 (선택)</div>
+        <div class="btns"><span class="p1">다음 단계로</span><span class="p2">건너뛰기</span><span class="p3">이전으로</span></div>
+      </div>
+      <div class="cmp-layer cmp-after scr new">
+        <div class="scr-sb"><span>9:41</span><span>LTE 100%</span></div>
+        <div class="seg"><i></i><i></i><i></i></div>
+        <div class="st">1 / 3 · 회의록 올리기</div>
+        <h4>회의록 하나만<br>올려 보세요</h4>
+        <p>결론·근거·다음 할 일로 정리한 보고서를 바로 보여 드립니다.</p>
+        <div class="drop"><svg viewBox="0 0 40 40"><path d="M20 27V7M12 15l8-8 8 8M7 27v6h26v-6"/></svg><span>회의록 파일을 끌어다 놓기</span><small>txt · docx · 녹음 텍스트</small></div>
+        <div class="alt">예시 회의록으로 해 보기</div>
+        <div class="go">회의록 올리기</div>
+        <div class="later">가입은 결과를 본 다음에 합니다</div>
+      </div>
+      <div class="cmp-bar" role="slider" tabindex="0" aria-label="교정 전후 경계(위아래)" aria-valuemin="0" aria-valuemax="100" aria-valuenow="8"><span class="cmp-knob"><svg viewBox="0 0 28 14"><path d="M8 2 3 7l5 5M20 2l5 5-5 5"/></svg></span></div>
+    </div>
+  </div>
+  <span class="s07-tag a">교정 후 ↑</span><span class="s07-tag b">교정 전 ↓</span>
+  <ol class="s07-notes">
+    <li data-step="1" data-build="custom"><span class="pen">①</span><b>위 — 단계 표시 여섯 칸을 세 칸으로</b><span>홍보 띠를 빼고, 지금 할 일을 제목으로 올렸습니다.</span></li>
+    <li data-step="2" data-build="custom"><span class="pen">②</span><b>가운데 — 입력 칸 일곱 개를 상자 하나로</b><span>회사·부서·직함은 첫 보고서를 받은 뒤에 묻습니다.</span></li>
+    <li data-step="3" data-build="custom"><span class="pen">③</span><b>아래 — 버튼 세 개를 한 개로</b><span>‘건너뛰기’와 ‘이전으로’는 글자 링크 하나로 낮췄습니다.</span></li>
+  </ol>
+  <aside class="notes"><p>이번엔 경계가 위에서 아래로 내려옵니다. →를 누를 때마다 화면 위·가운데·아래가 차례로 교정 후로 바뀌고, 오른쪽 설명이 하나씩 켜집니다.</p><p>숫자는 왼쪽 표의 세 줄입니다. 단계 6 → 3, 입력 칸 11 → 4, 첫 보고서까지 7분 40초 → 2분 10초.</p></aside>
+</section>
+
+<!-- 08 · 화면: 완료율 차트 -->
+<section class="slide" data-theme="paper" data-title="화면 · 완료율">
+  <div class="kick">02 · 화면 — 결과</div><div class="run">한장 리뉴얼 · 2차 교정 리뷰</div>
+  <h2 class="h1">끝까지 온 사람이 54%에서 81%로 늘었습니다</h2>
+  <svg class="s08-chart cht" id="chart-funnel" viewBox="0 0 1000 560" role="img" aria-label="온보딩 단계별 잔존율. 교정 전 6단계 끝 54%, 교정 후 3단계 끝 81%"></svg>
+  <div class="s08-side">
+    <div class="big"><s>54</s><b>81</b><small>%</small></div>
+    <p>첫 보고서까지 간 사람의 비율입니다. 2주 동안 신규 방문자를 반씩 나눠 쟀습니다.</p>
+    <dl>
+      <div><dt>표본</dt><dd>2,140명</dd></div>
+      <div><dt>단계 수</dt><dd>6 → 3</dd></div>
+      <div><dt>첫 보고서까지</dt><dd>7:40 → 2:10</dd></div>
+      <div><dt>가장 큰 이탈(전)</dt><dd>회사 정보 −13%p</dd></div>
+    </dl>
+  </div>
+  <aside class="notes"><p>→ 한 번에 1차 시안의 여섯 단계 선이, 한 번 더 누르면 2차 시안의 세 단계 선이 그어집니다.</p><p>1차의 가장 큰 이탈은 회사 정보 단계의 13%p였고, 2차에서는 그 단계를 첫 보고서 뒤로 옮겼습니다. 표본은 2,140명입니다.</p></aside>
+</section>
+
+<!-- 09 · 차트: 원형 돋보기 -->
+<section class="slide" data-theme="galley" data-title="차트 · 원형 돋보기" data-steps="3">
+  <div class="kick">03 · 차트 Chart</div><div class="run">한장 리뉴얼 · 2차 교정 리뷰</div>
+  <h2 class="h1">범례를 지우고, 선 하나만 색을 남겼습니다</h2>
+  <div class="hint" style="top:160px"><i></i>돋보기를 끌어 보세요</div>
+  <div class="cmp s09-cmp" data-cmp="lens" data-pos="50:52,85:22,58:44,15:62" data-export="84:30" data-keys="own">
+    <div class="cmp-layer cmp-before"><svg class="oc" id="chart-old" viewBox="0 0 1000 580" role="img" aria-label="교정 전 대시보드 차트: 색 7개, 범례 상자, 눈금 12줄"></svg><span class="cmp-lab" style="top:auto;bottom:18px">교정 전 · 대시보드 v1</span></div>
+    <div class="cmp-layer cmp-after" data-bleed><div class="cmp-zoom"><svg class="nc" id="chart-new" viewBox="0 0 1000 580" role="img" aria-label="교정 후 차트: 평균선만 강조, 18분에서 41분"></svg></div></div>
+    <div class="cmp-ring" role="slider" tabindex="0" aria-label="돋보기 위치, 화살표로 옮김" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span class="pen">교정 후 ×1.35</span></div>
+  </div>
+  <ol class="s09-side">
+    <li data-step="1" data-build="custom"><span class="pen">①</span><b>범례 상자를 선 끝 라벨로</b><span>눈이 범례와 선 사이를 오가지 않게 이름을 선 끝에 붙였습니다.</span></li>
+    <li data-step="2" data-build="custom"><span class="pen">②</span><b>색 일곱 개를 회색과 강조 하나로</b><span>팀 선 일곱 개는 회색으로 내리고 평균선만 브랜드 녹색으로 남겼습니다.</span></li>
+    <li data-step="3" data-build="custom"><span class="pen">③</span><b>눈금 12줄을 4줄로, 소수점은 정수로</b><span>읽을 값은 18분과 41분 두 개뿐입니다.</span></li>
+  </ol>
+  <aside class="notes"><p>돋보기 안이 교정 후, 바깥이 교정 전입니다. →를 누를 때마다 돋보기가 범례 자리, 선 가운데, 왼쪽 눈금으로 옮겨 갑니다.</p><p>질문이 나오면 돋보기를 직접 끌어 그 자리를 보여 줍니다. 평균은 9월 18분에서 2월 41분이고, 5장의 41분과 같은 값입니다.</p></aside>
+</section>
+
+<!-- 10 · 간지: 로고와 표 -->
+<section class="slide s10" data-theme="night" data-title="간지 · 로고와 표" data-ink>
+  <div class="sx-k">SECTION 03 · p.11 – 12</div>
+  <h2 class="sx-t">로고와 표</h2>
+  <p class="sx-s">기호와 글자 사이를 6px에서 22px로 벌리고, 요금표는 교정 부호 다섯 가지로 고쳤습니다.</p>
+  <div class="sx-l"><span><b>11</b>로고 간격</span><span><b>12</b>요금표</span></div>
+  <div class="sx-num" data-bleed>03<svg class="mk ink" viewBox="0 0 600 60" preserveAspectRatio="none"><path class="b" style="stroke-width:6" pathLength="1" d="M6 22 C200 12 400 28 594 16"/><path class="b" style="stroke-width:5;--d:.35s" pathLength="1" d="M40 46 C220 38 400 50 570 40"/></svg></div>
+  <span class="sx-pen pen b ink-note" style="left:1150px;top:716px;--d:.9s">간격은 숫자로 정한다</span>
+  <aside class="notes"><p>세 번째 묶음, 로고와 표입니다. 로고 4건, 표 5건입니다.</p><p>둘 다 ‘보기 좋게’가 아니라 ‘몇 px, 어떤 부호’로 말할 수 있게 만든 교정이라고 소개합니다.</p></aside>
+</section>
+
+<!-- 11 · 로고: 전후 토글 -->
+<section class="slide" data-theme="paper" data-title="로고 · 간격과 여백" data-steps="2">
+  <div class="kick">04 · 로고 Logo</div>
+  <h2 class="h1">기호와 글자 사이를<br>숫자로 정했습니다</h2>
+  <div class="s11-spec">
+    <div><b><s>6</s> → 22px</b>기호–글자 간격</div>
+    <div><b><s>−130</s> → 0</b>글자 자간</div>
+    <div><b><s>12px</s> → ½</b>최소 여백(기호 높이 기준)</div>
+  </div>
+  <div class="cmp s11-cmp" data-cmp="toggle" data-pos="0,1,1">
+    <div class="tg" data-no-advance><button type="button" aria-pressed="true" data-v="0">교정 전</button><button type="button" aria-pressed="false" data-v="1">교정 후</button></div>
+    <div class="cmp-layer cmp-before"><span class="cmp-lab">교정 전 · 로고 v1</span>
+      <div class="logo bad">
+        <svg class="sym" viewBox="0 0 60 64" aria-hidden="true"><path class="f1" d="M0 0H42L60 18V64H0Z"/><path class="f2" d="M42 0V18H60Z"/></svg>
+        <span class="wm">한장</span><span class="cs"></span>
+        <div class="ms ms-gap" data-step="2"><i class="ln"></i><span class="pen">6px</span></div>
+        <div class="ms ms-mid" data-step="2"><span class="pen">중심 12px 어긋남</span></div>
+        <div class="ms ms-cs" data-step="2"><span class="pen">자간 −130 · ‘한’과 ‘장’이 닿음 · 여백 12px</span></div>
+      </div>
+    </div>
+    <div class="cmp-layer cmp-after"><span class="cmp-lab">교정 후 · 로고 v2</span>
+      <div class="logo good">
+        <svg class="sym" viewBox="0 0 60 64" aria-hidden="true"><path class="f1" d="M0 0H42L60 18V64H0Z"/><path class="f2" d="M42 0V18H60Z"/></svg>
+        <span class="wm">한장</span><span class="cs"></span>
+        <div class="ms ms-gap" data-step="2"><i class="ln"></i><span class="pen">22px</span></div>
+        <div class="ms ms-mid" data-step="2"><span class="pen">중심선 일치</span></div>
+        <div class="ms ms-cs" data-step="2"><span class="pen">자간 0 · 여백 = 기호 높이의 ½(45px)</span></div>
+      </div>
+    </div>
+  </div>
+  <aside class="notes"><p>→ 한 번에 교정 후로 바뀌고, 한 번 더 누르면 청연필 치수가 얹힙니다. 위쪽 단추로 전·후를 직접 오가도 됩니다.</p><p>기호와 글자 간격 6px → 22px, 자간 −130 → 0, 최소 여백은 기호 높이의 절반인 45px입니다. 인쇄본에서는 두 로고가 나란히 찍힙니다.</p></aside>
+</section>
+
+<!-- 12 · 표: 교정 부호 레이어 -->
+<section class="slide" data-theme="galley" data-title="표 · 교정 부호">
+  <div class="kick">05 · 표 Table</div><div class="run">한장 리뉴얼 · 2차 교정 리뷰</div>
+  <h2 class="h1">요금표 한 장에 교정 부호 다섯 가지</h2>
+  <div class="s12-sheet sheet">
+    <p class="cap">PRICING · 요금표 1차 시안 · 2027. 2. 24</p>
+    <table class="ptab">
+      <colgroup><col style="width:180px"><col style="width:150px"><col style="width:190px"><col style="width:170px"><col style="width:150px"></colgroup>
+      <thead><tr><th>구분</th><th>개인</th><th>팀</th><th>기업</th><th>기타</th></tr></thead>
+      <tbody>
+        <tr><td>요금</td><td>0원</td><td><span class="anc"><svg class="mk ink" data-step="2" data-build="custom" style="left:-17px;top:calc(100% - 1px);width:26px;height:22px" viewBox="0 0 26 22"><path class="b" style="stroke-width:3" pathLength="1" d="M2 20 L13 2 L24 20"/></svg><span class="pen b" data-step="2" style="left:-30px;top:-34px;transition-delay:.45s">1인 월</span></span>9,000원</td><td>문의</td><td class="dash">—</td></tr>
+        <tr><td>보고<span class="anc"><svg class="mk ink" data-step="3" data-build="custom" style="left:-14px;top:-12px;width:36px;height:52px" viewBox="0 0 36 52"><path class="r" style="stroke-width:3" pathLength="1" d="M3 14 C10 2 26 2 33 14"/><path class="r" style="stroke-width:3;--d:.3s" pathLength="1" d="M3 38 C10 50 26 50 33 38"/></svg></span> 서</td><td>월 5건</td><td>무제한</td><td>무제한</td><td class="dash">—</td></tr>
+        <tr><td>공유 범위</td><td>나만</td><td>3개<span class="anc"><svg class="mk ink" data-step="4" data-build="custom" style="left:-11px;top:-20px;width:22px;height:22px" viewBox="0 0 22 22"><path class="r" style="stroke-width:3" pathLength="1" d="M2 2 L11 20 L20 2"/></svg></span>팀</td><td>조직 전체</td><td class="dash">—</td></tr>
+        <tr><td>보관 기간</td><td>30일</td><td>1년</td><td>계약에 따라</td><td class="dash">—</td></tr>
+        <tr><td>회의록 길이</td><td>60분</td><td>3시간</td><td>3시간</td><td class="dash">—</td></tr>
+      </tbody>
+    </table>
+    <svg class="mk s12-ov" viewBox="0 0 1000 416" aria-hidden="true">
+      <g class="ink" data-step="1" data-build="custom"><path class="r" pathLength="1" d="M885 10 C888 90 882 170 886 250 C889 320 884 370 886 408"/><path class="r" style="--d:.5s" pathLength="1" d="M885 10 C884 -6 900 -14 908 -4 C916 6 902 16 896 6 C890 -6 904 -22 922 -30"/></g>
+      <g class="ink" data-step="5" data-build="custom"><path class="b" pathLength="1" d="M210 352 C262 350 302 362 300 382 C298 404 250 410 206 408 C160 406 124 398 126 380 C128 362 160 350 214 352"/><path class="b" style="--d:.45s" pathLength="1" d="M126 384 C92 384 74 366 74 336 L74 214 C74 204 82 200 96 200 L116 200"/><path class="b" style="--d:.85s" pathLength="1" d="M104 190 L118 200 L104 210"/></g>
+    </svg>
+    <span class="pen r" data-step="1" style="position:absolute;left:800px;top:38px;font-size:30px;transition-delay:.7s">빈 열 — 빼기</span>
+    <span class="pen b" data-step="5" style="position:absolute;left:14px;top:300px;font-size:30px;line-height:1.05;transition-delay:1s">보고서<br>아래로</span>
+    <p class="s12-foot">확정 3건(삭제·붙임·띄움) · 보류 2건(삽입·이동은 가격 정책 확인 뒤 3차 교정에서)</p>
+  </div>
+  <ol class="s12-lg">
+    <li data-step="1" data-build="custom"><svg viewBox="0 0 54 40"><path d="M4 22 H32 C42 22 46 12 40 8 C34 4 30 14 38 18 C44 21 48 16 50 10" style="stroke:var(--red);stroke-width:3"/></svg><div><b>삭제 · 빼기</b><span>빈 열 ‘기타’를 통째로 뺍니다</span></div></li>
+    <li data-step="2" data-build="custom"><svg viewBox="0 0 54 40"><path d="M14 34 L27 10 L40 34" style="stroke:var(--blue);stroke-width:3"/></svg><div><b>삽입 · 넣기</b><span>요금 앞에 ‘1인 월’을 넣습니다</span></div></li>
+    <li data-step="3" data-build="custom"><svg viewBox="0 0 54 40"><path d="M12 13 C20 3 34 3 42 13 M12 27 C20 37 34 37 42 27" style="stroke:var(--red);stroke-width:3"/></svg><div><b>붙임 · 붙이기</b><span>‘보고 서’를 ‘보고서’로 붙입니다</span></div></li>
+    <li data-step="4" data-build="custom"><svg viewBox="0 0 54 40"><path d="M17 8 L27 28 L37 8" style="stroke:var(--red);stroke-width:3"/></svg><div><b>띄움 · 띄우기</b><span>‘3개팀’을 ‘3개 팀’으로 띄웁니다</span></div></li>
+    <li data-step="5" data-build="custom"><svg viewBox="0 0 54 40"><path d="M10 30 C10 23 20 21 28 21 C40 21 46 26 46 30 C46 36 36 38 28 38 C18 38 10 36 10 30 M28 21 V4 M22 10 L28 4 L34 10" style="stroke:var(--blue);stroke-width:3"/></svg><div><b>이동 · 옮기기</b><span>‘회의록 길이’ 행을 ‘보고서’ 아래로</span></div></li>
+  </ol>
+  <aside class="notes"><p>→를 다섯 번 누르면 부호가 하나씩 그어집니다. 삭제 → 삽입 → 붙임 → 띄움 → 이동 순서이고, 오른쪽 범례가 같이 켜집니다.</p><p>붉은 펜 세 개는 오늘 확정, 청연필 두 개(삽입·이동)는 가격 정책을 확인한 뒤 3차 교정에서 정합니다.</p></aside>
+</section>
+
+<!-- 13 · 결과: 교정 47건 -->
+<section class="slide" data-theme="paper" data-title="결과 · 교정 47건">
+  <div class="kick">06 · 결과 Result</div><div class="run">한장 리뉴얼 · 2차 교정 리뷰</div>
+  <h2 class="h1">47건 가운데 39건을 확정했습니다</h2>
+  <div class="s13-key"><span><i class="c"></i>확정</span><span><i class="p"></i>보류</span><span>한 획 = 교정 1건 · 다섯 번째 획은 사선</span></div>
+  <ol class="s13-rows" id="tally"></ol>
+  <div class="s13-sum" data-step="2">
+    <div class="big">39<small>/ 47</small></div>
+    <p>확정 비율 83%. 보류 8건 가운데 5건은 카피·화면의 표현 선택, 2건은 가격 정책, 1건은 데이터 정의 문제입니다.</p>
+    <dl><div><dt>보류 · 카피</dt><dd>2</dd></div><div><dt>보류 · 화면</dt><dd>3</dd></div><div><dt>보류 · 차트</dt><dd>1</dd></div><div><dt>보류 · 표</dt><dd>2</dd></div></dl>
+  </div>
+  <aside class="notes"><p>→ 한 번에 다섯 묶음의 획이 그어집니다. 청색 획이 확정, 붉은 획이 보류입니다.</p><p>한 번 더 누르면 합계 39 / 47이 나옵니다. 보류 8건 중 2건은 12장 요금표의 삽입·이동입니다.</p></aside>
+</section>
+
+<!-- 14 · 인용 -->
+<section class="slide" data-theme="night" data-title="사용자의 말" data-ink>
+  <div class="kick">06 · 결과 — 사용성 테스트</div><div class="run">한장 리뉴얼 · 2차 교정 리뷰</div>
+  <blockquote class="s14-q">“첫 화면에서 <span class="mkh">할 일이 하나뿐이라<svg class="mk ink" viewBox="0 0 500 22" preserveAspectRatio="none"><path class="b" style="stroke-width:4" pathLength="1" d="M2 12 C160 6 330 16 498 8"/></svg></span> 바로 회의록을 올렸어요. 전에는 가입 버튼을 세 번 찾았습니다.”</blockquote>
+  <p class="s14-by"><b>참가자 P7</b> · 중견 제조사 품질팀 · 사용성 테스트 2027. 3. 9</p>
+  <div class="s14-facts">
+    <div><b class="num">12명</b><span>테스트 참가자</span></div>
+    <div><b class="num">11명</b><span>도움 없이 3단계를 마친 사람</span></div>
+    <div><b class="num">2:10</b><span>첫 보고서까지 평균(분:초)</span></div>
+  </div>
+  <aside class="notes"><p>인용은 소리 내어 한 번만 읽고 멈춥니다.</p><p>12명 중 11명이 도움 없이 세 단계를 마쳤고, 첫 보고서까지 평균 2분 10초였습니다. 7장의 2:10과 같은 값입니다.</p></aside>
+</section>
+
+<!-- 15 · 랜딩 전체: 사선 와이프 (쇼피스) -->
+<section class="slide" data-theme="paper" data-title="랜딩 전체 · 사선 와이프" data-steps="1">
+  <div class="cmp s15-cmp" data-cmp="d" data-pos="50,8" data-enter="94" data-export="50" data-keys="own">
+    <div class="cmp-layer cmp-before lo">
+      <div class="strip">지금 가입하면 3개월 무료 · 이번 주 마감</div>
+      <div class="nav"><span class="lg"><i></i>HANJANG</span><span>제품</span><span>솔루션</span><span>요금제</span><span>고객사례</span><span>리소스</span><span>회사소개</span><span>고객센터</span><span class="b2">로그인</span><span class="b">무료로 시작하기</span></div>
+      <div class="hero"><h3>획기적인 올인원 솔루션으로<br>업무 효율을 극대화하세요</h3><p>다양한 기능을 통해 여러분의 비즈니스를 새로운 차원으로 이끌어 드립니다.</p><div class="bt"><span>무료로 시작하기</span><span>자세히 알아보기</span></div></div>
+      <div class="car"><i></i><i></i><i></i><i></i><i></i></div>
+      <span class="cmp-lab">교정 전 · 랜딩 v1 · 가입 전환 2.1%</span>
+    </div>
+    <div class="cmp-layer cmp-after ln">
+      <div class="nav"><span class="lg"><svg viewBox="0 0 60 64" aria-hidden="true"><path fill="currentColor" d="M0 0H42L60 18V64H0Z"/></svg>한장</span><span>기능</span><span>요금</span><span>고객 사례</span><span class="in">로그인</span></div>
+      <span class="k">회의록 → 보고서</span>
+      <h3>보고서 한 장,</h3>
+      <div class="nine">9분</div><div class="tail">이면 끝납니다.</div>
+      <p>회의록을 넣으면 결론·근거·다음 할 일 세 칸으로 정리합니다.</p>
+      <span class="go">회의록 올려 보기</span><span>가입은 결과를 본 다음에</span>
+      <div class="ph r43"><span>이미지 교체 · 4:3</span></div>
+      <span class="cmp-lab">교정 후 · 랜딩 v2 · 가입 전환 3.4%</span>
+    </div>
+    <div class="cmp-bar" role="slider" tabindex="0" aria-label="교정 전후 경계(사선)" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span class="cmp-knob"><svg viewBox="0 0 28 14"><path d="M8 2 3 7l5 5M20 2l5 5-5 5"/></svg></span></div>
+  </div>
+  <aside class="notes"><p>장에 들어오면 사선 경계가 오른쪽 끝에서 가운데로 한 번 쓸고 들어옵니다. 왼쪽이 1차, 오른쪽이 2차 랜딩 전체입니다.</p><p>→를 누르면 2차가 거의 다 드러납니다. 가입 전환은 2주 A/B에서 2.1%에서 3.4%로, 62% 올랐습니다.</p></aside>
+</section>
+
+<!-- 16 · 팀 -->
+<section class="slide" data-theme="paper" data-title="팀">
+  <div class="kick">06 · 결과 — 교정한 사람</div><div class="run">한장 리뉴얼 · 2차 교정 리뷰</div>
+  <h2 class="h1">47건을 네 사람이 나눠 고쳤습니다</h2>
+  <div class="s16-team">
+    <figure><div class="ph r43"><span>이미지 교체 · 4:3</span></div><h3>박도현</h3><div class="role">UX 라이터 · 카피</div><p>헤드라인과 보조 문구의 상투어 여섯 개를 숫자·주어·장면으로 바꿨습니다.</p><span class="pen b">카피 18건</span></figure>
+    <figure><div class="ph r43"><span>이미지 교체 · 4:3</span></div><h3>김태오</h3><div class="role">프로덕트 디자이너 · 화면</div><p>온보딩을 세 단계로 줄이고 입력 칸 일곱 개를 업로드 상자 하나로 바꿨습니다.</p><span class="pen b">화면 14건</span></figure>
+    <figure><div class="ph r43"><span>이미지 교체 · 4:3</span></div><h3>정하린</h3><div class="role">데이터 시각화 · 차트</div><p>대시보드 차트의 범례를 선 끝 라벨로 옮기고 색을 두 개로 줄였습니다.</p><span class="pen b">차트 6건</span></figure>
+    <figure><div class="ph r43"><span>이미지 교체 · 4:3</span></div><h3>윤서진</h3><div class="role">브랜드 디자인 리드 · 로고·표</div><p>로고 간격 규정과 요금표 교정을 맡았고, 오늘 리뷰를 진행합니다.</p><span class="pen b">로고 4 · 표 5건</span></figure>
+  </div>
+  <aside class="notes"><p>네 사람과 맡은 건수입니다. 18 + 14 + 6 + 4 + 5 = 47건입니다.</p><p>사진 자리는 실제 인물 사진으로 바꿉니다. 질문은 담당자에게 바로 넘겨도 된다고 안내합니다.</p></aside>
+</section>
+
+<!-- 17 · 결정 · 클로징 -->
+<section class="slide" data-theme="galley" data-title="결정 · 클로징">
+  <div class="kick">06 · 결정 Decision</div><div class="run">한장 리뉴얼 · 2차 교정 리뷰</div>
+  <h2 class="s17-h">오늘 정할 것은 세 가지입니다</h2>
+  <ol class="s17-list">
+    <li><span class="box"><svg class="mk ink" data-step="1" data-build="custom" viewBox="0 0 72 72"><path class="b" style="stroke-width:5" pathLength="1" d="M10 40 L28 58 L66 6"/></svg></span><strong>랜딩 카피 v2를 확정합니다</strong><span class="d">9분 · 312개 팀 · 41분, 세 숫자는 2월 기록으로 고정합니다</span><span class="pen b" data-step="1" style="transition-delay:.5s">확정</span></li>
+    <li><span class="box"><svg class="mk ink" data-step="2" data-build="custom" viewBox="0 0 72 72"><path class="b" style="stroke-width:5" pathLength="1" d="M10 40 L28 58 L66 6"/></svg></span><strong>온보딩 3단계를 4월 7일에 엽니다</strong><span class="d">회사·부서·직함 질문은 첫 보고서 뒤로 옮깁니다</span><span class="pen b" data-step="2" style="transition-delay:.5s">확정</span></li>
+    <li><span class="box"><svg class="mk ink" data-step="3" data-build="custom" viewBox="0 0 72 72"><path class="r" style="stroke-width:5" pathLength="1" d="M14 14 L58 58 M58 14 L14 58"/></svg></span><strong>요금표 개편은 3차 교정으로 넘깁니다</strong><span class="d">삽입·이동 2건은 가격 정책 확인 뒤 4월 21일에 다시 봅니다</span><span class="pen r" data-step="3" style="transition-delay:.5s">보류 → 3차</span></li>
+  </ol>
+  <ol class="s17-tl">
+    <li class="done" style="left:0"><time>2. 24</time><span>1차 교정</span></li>
+    <li class="now" style="left:300px"><time>3. 18</time><span>2차 교정 · 오늘</span></li>
+    <li style="left:600px"><time>3. 25</time><span>의견 마감 · brand@hanjang.example</span></li>
+    <li style="left:900px"><time>4. 07</time><span>v2 출시</span></li>
+    <li style="left:1200px"><time>4. 21</time><span>3차 교정 · 요금표</span></li>
+  </ol>
+  <aside class="notes"><p>→를 세 번 눌러 하나씩 결정을 받습니다. 두 개는 확정, 세 번째는 3차로 넘깁니다.</p><p>의견 마감은 3월 25일, 출시는 4월 7일입니다. 개발 확인란(1장)을 여기서 채워 달라고 요청하고 마칩니다.</p></aside>
+</section>
+
+<!-- 18 · 부록: 교정 부호와 지표 정의 -->
+<section class="slide" data-theme="paper" data-title="부록 · 교정 부호와 지표">
+  <div class="kick">부록 Appendix</div><div class="run">한장 리뉴얼 · 2차 교정 리뷰</div>
+  <h2 class="h1" style="font-size:40px">교정 부호 일곱 가지와 지표 정의</h2>
+  <ol class="s18-l">
+    <li><svg viewBox="0 0 56 40"><path d="M4 22 H34 C44 22 48 12 42 8 C36 4 32 14 40 18 C46 21 50 16 52 10" style="stroke:var(--red);stroke-width:3"/></svg><b>삭제</b><span>줄을 긋고 끝을 돼지꼬리로 말아 올린다</span></li>
+    <li><svg viewBox="0 0 56 40"><path d="M15 34 L28 10 L41 34" style="stroke:var(--blue);stroke-width:3"/></svg><b>삽입</b><span>줄 아래에 쐐기, 넣을 말은 줄 위에 쓴다</span></li>
+    <li><svg viewBox="0 0 56 40"><path d="M13 13 C21 3 35 3 43 13 M13 27 C21 37 35 37 43 27" style="stroke:var(--red);stroke-width:3"/></svg><b>붙임</b><span>위아래 반원으로 두 글자를 묶는다</span></li>
+    <li><svg viewBox="0 0 56 40"><path d="M18 8 L28 28 L38 8" style="stroke:var(--red);stroke-width:3"/></svg><b>띄움</b><span>띄울 자리 위에 V를 꽂는다</span></li>
+    <li><svg viewBox="0 0 56 40"><path d="M10 30 C10 23 20 21 28 21 C40 21 46 26 46 30 C46 36 36 38 28 38 C18 38 10 36 10 30 M28 21 V4 M22 10 L28 4 L34 10" style="stroke:var(--blue);stroke-width:3"/></svg><b>이동</b><span>고리로 묶고 화살표로 갈 자리를 가리킨다</span></li>
+    <li><svg viewBox="0 0 56 40"><path d="M6 28 H50" style="stroke:var(--red);stroke-width:3"/><path d="M14 16 C22 10 34 10 42 14" style="stroke:var(--blue);stroke-width:2.6"/></svg><b>바꿈</b><span>줄을 긋고 고칠 말을 줄 위에 쓴다</span></li>
+    <li><svg viewBox="0 0 56 40"><path d="M6 18 H50" style="stroke:var(--red);stroke-width:3;opacity:.45"/><path d="M12 30 h1 M22 30 h1 M32 30 h1 M42 30 h1" style="stroke:var(--blue);stroke-width:4"/></svg><b>살림</b><span>지운 말 아래 점을 찍어 되살린다</span></li>
+  </ol>
+  <dl class="s18-r">
+    <div><dt>가입 전환</dt><dd>랜딩 방문자 중 가입을 마친 비율. A/B 2주(2027. 3. 1–14), 방문 <b>48,200</b>명 · v1 <b>2.1%</b> → v2 <b>3.4%</b></dd></div>
+    <div><dt>온보딩 완료율</dt><dd>가입을 시작한 사람 중 첫 보고서를 만든 비율. 신규 <b>2,140</b>명을 반씩 배정 · <b>54%</b> → <b>81%</b></dd></div>
+    <div><dt>보고서 작성 시간</dt><dd>회의록을 올린 뒤 보고서를 공유하기까지 걸린 시간의 팀별 평균. 2027년 2월 <b>312</b>개 팀 · <b>9분</b></dd></div>
+    <div><dt>아낀 시간</dt><dd>출시 전 조사 평균 <b>50분</b> − 2월 평균 <b>9분</b> = <b>41분</b>. × 2월 보고서 <b>18,400</b>건 = <b>12,573</b>시간</dd></div>
+    <div><dt>교정 건수</dt><dd>교정지에 부호 하나로 표시한 수정 단위. <b>47</b> = 카피 18 + 화면 14 + 차트 6 + 로고 4 + 표 5 · 확정 <b>39</b></dd></div>
+  </dl>
+  <p class="s18-ft">「한장」·한장랩스와 인물·수치는 모두 가상입니다. 교정 부호는 출판 교정의 일반 관례를 따릅니다.</p>
+  <aside class="notes"><p>질의응답 때 여는 장입니다. 교정 부호 일곱 가지와 이 덱의 지표 다섯 개를 정의했습니다.</p><p>숫자를 묻는 질문에는 오른쪽 정의의 기간과 표본을 그대로 읽어 줍니다.</p></aside>
+</section>
+
+</div>
+
+<script id="deck-engine">
+/*! deck_engine.js v1.0 · design-diversity 'HTML 발표' 공통 엔진 · 2026-11-28
+ * 팩은 이 파일을 <script id="deck-engine">에, deck_base.css를 <style id="deck-base">에 그대로 인라인한다.
+ * (python3 check_deck.py <slug> --sync 가 넣어 준다.) 수정 금지. 확장은 팩 스크립트에서 이벤트·API로 한다.
+ *
+ * 마크업  <div class="deck"><section class="slide" data-title="시장 규모" [data-theme="dark"] [data-steps="n"] [data-num="off"]>
+ *           … <aside class="notes">발표자 노트</aside></section> …</div>
+ * 캔버스  논리 1600×900px. 뷰포트에 맞춰 scale하고 남는 쪽은 --deck-letterbox로 채운다.
+ * 빌드    [data-step="1..n"]: 현재 단계 ≥ n이면 .on. 슬라이드에는 data-at="현재 단계".
+ *         기본 연출은 페이드(특이성 0). data-build="custom"이면 .on만 붙고 연출은 팩 CSS 몫. JS 전용 단계 수는 slide[data-steps].
+ * 조작    → Space PageDown ↓ 클릭 스와이프: 다음 빌드, 끝나면 다음 장 / ← PageUp ↑: 이전(앞 장은 빌드 완료 상태로)
+ *         Home End · 숫자+Enter 그 장 · F 전체화면 · S 발표자 보기(노트·다음 장·경과 시간·'새 창으로')
+ *         G 전체 장 그리드(화살표·Enter·클릭) · B 또는 . 화면 가림 · Esc 닫기
+ *         글쇠는 e.code 기준이라 한글 입력 상태에서도 동작한다.
+ *         input·select·textarea·contenteditable·[data-keys="own"]에 포커스가 있으면 키·스와이프를 가로채지 않는다.
+ *         a·button·label·input·[data-no-advance] 클릭은 넘기지 않는다.
+ * 주소    #/7(1부터) 동기화, 딥링크로 열 수 있다.
+ * 모드    ?export: 전 장을 최종 빌드로 세로 적층, 전환·애니메이션 없음(렌더·PDF용). 인쇄(@page 1600×900)도 같은 상태로 바꾼다.
+ *         prefers-reduced-motion: 전환 없음, 장에 들어가면 빌드가 끝난 상태.
+ * 이벤트  슬라이드 요소에서 발생하고 버블링된다. e.detail =
+ *         slidechange {index, from, prev, slide, step, steps, total, dir, instant}
+ *         stepchange  {index, from(직전 단계, -1=장 진입), slide, step, steps, total, dir, instant}
+ *         instant=true면 애니메이션·타이머 없이 그 단계의 최종 상태를 그린다(export·인쇄·그리드·뒤로 가기·reduced-motion).
+ *         핸들러는 (slide, step)만으로 상태를 다시 그릴 수 있어야 한다(멱등). 엔진 시작은 DOMContentLoaded라
+ *         팩 스크립트가 엔진 뒤에 있어도 첫 이벤트를 받는다.
+ * API     Deck.go(i[,step]) next() prev() · index step total steps(i) slides exporting reduced
+ *         Deck.on(type, fn(detail, e)) · grid([bool]) presenter([bool]) fullscreen()
+ * CSS 훅  .slide.is-active|is-past|is-future · .deck[data-theme=현재 장 data-theme] · .deck.is-grid
+ *         html.deck-export · html.deck-presenting · html[data-deck-ready]
+ */
+(() => {
+'use strict';
+const D = document, H = D.documentElement, W = window;
+const EXP = new URLSearchParams(location.search).has('export');
+const RMQ = W.matchMedia('(prefers-reduced-motion: reduce)'), RM = () => RMQ.matches;
+const OWN = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-keys="own"]';
+const pad = n => String(n).padStart(2, '0');
+const mk = (tag, cls, html) => { const e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fire = (type, sl, d) => sl.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: d }));
+const PANEL = '<header><b class="dp-pos"></b><button type="button" class="dp-time" title="눌러서 0부터 다시">00:00</button></header>' +
+  '<p class="dp-step"></p><div class="dp-notes"></div><p class="dp-next"></p>' +
+  '<footer><button type="button" class="dp-pop">새 창으로</button><button type="button" class="dp-close">닫기 · S</button></footer>';
+let deck, slides = [], STEPS = [], N = 0, cur = -1, step = 0;
+let isGrid = false, gsel = 0, gcols = 5, pres = false, pw = null, t0 = 0, timer = 0;
+let buf = '', bufT = 0, swiped = 0, tx = 0, ty = 0, panel, live, gotoEl, bar, gl;
+
+const stepsOf = sl => Math.max(+sl.dataset.steps || 0, ...[...sl.querySelectorAll('[data-step]')].map(e => +e.dataset.step || 0));
+function paint(i, s) {
+  const sl = slides[i]; sl.dataset.at = s;
+  sl.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
+}
+function finalize(i) {
+  const sl = slides[i], d = { index: i, slide: sl, step: STEPS[i], steps: STEPS[i], total: N, dir: 0, instant: true };
+  paint(i, STEPS[i]);
+  fire('slidechange', sl, Object.assign({ from: -1, prev: null }, d));
+  fire('stepchange', sl, Object.assign({}, d, { from: -1 }));
+}
+function go(i, s = 0, o = {}) {
+  if (!N || EXP) return;
+  i = Math.max(0, Math.min(N - 1, i | 0));
+  const max = STEPS[i], inst = !!o.instant || EXP || RM();
+  s = RM() ? max : Math.max(0, Math.min(max, s | 0));
+  const base = { index: i, slide: slides[i], step: s, steps: max, total: N, instant: inst };
+  if (i !== cur) {
+    const from = cur, dir = o.dir != null ? o.dir : Math.sign(i - from);
+    slides.forEach((sl, k) => {
+      const a = k === i;
+      sl.classList.toggle('is-active', a); sl.classList.toggle('is-past', k < i); sl.classList.toggle('is-future', k > i);
+      sl.inert = !a && !isGrid; sl.setAttribute('aria-hidden', String(!a));
+    });
+    cur = i; step = s; paint(i, s);
+    deck.dataset.theme = slides[i].dataset.theme || '';
+    fire('slidechange', slides[i], Object.assign({ from, prev: slides[from] || null, dir }, base));
+    fire('stepchange', slides[i], Object.assign({ from: -1, dir }, base));
+    live.textContent = `${i + 1} / ${N} · ${slides[i].dataset.title || ''}`;
+    if (location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+  } else if (s !== step) {
+    const from = step; step = s; paint(i, s);
+    fire('stepchange', slides[i], Object.assign({ from, dir: Math.sign(s - from) }, base));
+  }
+  if (bar) bar.style.width = ((cur + 1) / N * 100) + '%';
+  fillPanel();
+}
+function next() { if (step < STEPS[cur] && !RM()) go(cur, step + 1); else if (cur < N - 1) go(cur + 1, 0, { dir: 1 }); }
+function prev() { if (step > 0 && !RM()) go(cur, step - 1); else if (cur > 0) go(cur - 1, STEPS[cur - 1], { dir: -1, instant: true }); }
+const hashIdx = () => { const m = /^#\/(\d+)/.exec(location.hash); return m ? Math.max(0, Math.min(N - 1, m[1] - 1)) : null; };
+
+function fit() {
+  if (EXP || !deck) return;
+  const aw = innerWidth - (pres ? panel.offsetWidth : 0);
+  deck.style.setProperty('--deck-scale', Math.min(aw / 1600, innerHeight / 900));
+  deck.style.setProperty('--deck-cx', aw / 2 + 'px');
+}
+
+/* G — 슬라이드 자체를 축소 배치한다(복제 없음). 다른 장은 최종 빌드 상태로 보인다. */
+function grid(v = !isGrid) {
+  if (EXP || v === isGrid) return;
+  isGrid = v; deck.classList.toggle('is-grid', v);
+  if (v) {
+    slides.forEach((sl, i) => { sl.inert = false; if (i !== cur) finalize(i); });
+    gsel = cur; layout();
+  } else {
+    slides.forEach((sl, i) => { sl.style.transform = ''; sl.inert = i !== cur; sl.classList.remove('is-sel'); });
+    gl.textContent = '';
+  }
+}
+function layout() {
+  gcols = N <= 12 ? 4 : N <= 20 ? 5 : 6;
+  const gap = 20, lab = 30, mx = 60, tw = (1600 - mx * 2 - gap * (gcols - 1)) / gcols, sc = tw / 1600, th = 900 * sc;
+  const rows = Math.ceil(N / gcols), top = Math.max(20, (900 - rows * (th + lab) - (rows - 1) * gap / 2) / 2);
+  deck.style.setProperty('--deck-gsc', sc); gl.textContent = '';
+  slides.forEach((sl, i) => {
+    const x = mx + (i % gcols) * (tw + gap), y = top + Math.floor(i / gcols) * (th + lab + gap / 2);
+    sl.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
+    const l = gl.appendChild(mk('span', '', `${pad(i + 1)}  ${sl.dataset.title || ''}`));
+    l.style.cssText = `left:${x}px;top:${y + th + 7}px;width:${tw}px`;
+  });
+  select(gsel);
+}
+const select = i => { gsel = Math.max(0, Math.min(N - 1, i)); slides.forEach((sl, k) => sl.classList.toggle('is-sel', k === gsel)); };
+function pick(i) { grid(false); if (i !== cur) go(i, 0); }
+
+/* S — 발표자 보기: 화면 오른쪽 패널, '새 창으로'를 누르면 별도 창(듀얼 모니터용) */
+const panels = () => [pres && panel, pw && !pw.closed && pw.document.querySelector('.deck-panel')].filter(Boolean);
+function fillPanel() {
+  const ps = panels(); if (!ps.length) return;
+  const sl = slides[cur], nx = slides[cur + 1], n = sl.querySelector('.notes');
+  ps.forEach(p => {
+    p.querySelector('.dp-pos').textContent = `${pad(cur + 1)} / ${pad(N)} · ${sl.dataset.title || ''}`;
+    p.querySelector('.dp-step').textContent = STEPS[cur] ? `빌드 ${step} / ${STEPS[cur]}` : '빌드 없음';
+    p.querySelector('.dp-notes').innerHTML = n ? n.innerHTML : '<p>노트 없음</p>';
+    p.querySelector('.dp-next').textContent = nx ? `다음 → ${pad(cur + 2)} · ${nx.dataset.title || ''}` : '마지막 장';
+  });
+  clock();
+}
+function clock() {
+  const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  panels().forEach(p => { p.querySelector('.dp-time').textContent = `${pad(s / 60 | 0)}:${pad(s % 60)}`; });
+}
+function startClock() { if (!t0) t0 = Date.now(); clearInterval(timer); timer = setInterval(clock, 1000); }
+function presenter(v = !pres) {
+  if (EXP) return;
+  pres = v; panel.hidden = !v; H.classList.toggle('deck-presenting', v);
+  if (v) startClock(); else if (!pw || pw.closed) clearInterval(timer);
+  fit(); fillPanel();
+}
+function wire(p, win) {
+  p.querySelector('.dp-time').onclick = () => { t0 = Date.now(); clock(); };
+  p.querySelector('.dp-pop').onclick = popout;
+  p.querySelector('.dp-close').onclick = () => (win === W ? presenter(false) : win.close());
+}
+function popout() {
+  try {
+    const w = W.open('', 'deck-presenter', 'width=960,height=680');
+    if (!w) return;
+    const css = (D.getElementById('deck-base') || {}).textContent || '';
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 보기 · ${D.title}</title><style>${css}</style></head><body class="deck-pw"><aside class="deck-panel" aria-label="발표자 보기">${PANEL}</aside></body></html>`);
+    w.document.close();
+    pw = w; wire(w.document.querySelector('.deck-panel'), w);
+    w.addEventListener('keydown', onKey);
+    w.addEventListener('pagehide', () => { if (pw === w) pw = null; });
+    presenter(false); startClock(); fillPanel();
+  } catch (e) { pw = null; }
+}
+function fullscreen() {
+  if (D.fullscreenElement || D.webkitFullscreenElement) (D.exitFullscreen || D.webkitExitFullscreen).call(D);
+  else { const f = H.requestFullscreen || H.webkitRequestFullscreen, r = f && f.call(H); if (r && r.catch) r.catch(() => {}); }
+}
+function setBuf(v) {
+  buf = v.slice(-3); gotoEl.textContent = buf ? '→ ' + buf : ''; gotoEl.classList.toggle('on', !!buf);
+  clearTimeout(bufT); if (buf) bufT = setTimeout(() => setBuf(''), 2500);
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target && e.target.closest ? e.target : null, c = e.code, k = e.key;
+  if (t && t.closest(OWN)) return;
+  if (t && t.closest('button,a[href],summary') && (k === 'Enter' || c === 'Space')) return;
+  if (isGrid) {
+    const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: gcols, ArrowUp: -gcols }[c];
+    if (mv) select(gsel + mv);
+    else if (k === 'Enter' || c === 'Space') pick(gsel);
+    else if (c === 'Escape' || c === 'KeyG') grid(false);
+    else return;
+    return e.preventDefault();
+  }
+  const dg = /^(?:Digit|Numpad)(\d)$/.exec(c);
+  if (dg) { setBuf(buf + dg[1]); return e.preventDefault(); }
+  if (k === 'Enter' && buf) { go(+buf - 1, 0); setBuf(''); return e.preventDefault(); }
+  if (k === 'Backspace' && buf) { setBuf(buf.slice(0, -1)); return e.preventDefault(); }
+  switch (c) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': case 'Space': next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': prev(); break;
+    case 'Home': go(0); break;
+    case 'End': go(N - 1); break;
+    case 'KeyF': fullscreen(); break;
+    case 'KeyS': if (pw && !pw.closed) { pw.close(); pw = null; } else presenter(); break;
+    case 'KeyG': grid(); break;
+    case 'KeyB': case 'Period': H.classList.toggle('deck-black'); break;
+    case 'Escape': if (buf) setBuf(''); else if (H.classList.contains('deck-black')) H.classList.remove('deck-black'); else if (pres) presenter(false); else return; break;
+    default: return;
+  }
+  e.preventDefault();
+}
+
+function init() {
+  deck = D.querySelector('.deck'); if (!deck) return;
+  slides = [...deck.children].filter(e => e.classList.contains('slide')); N = slides.length; STEPS = slides.map(stepsOf);
+  deck.setAttribute('role', 'region'); deck.setAttribute('aria-roledescription', '프레젠테이션'); deck.setAttribute('aria-label', D.title);
+  slides.forEach((sl, i) => {
+    sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', '슬라이드');
+    sl.setAttribute('aria-label', `${i + 1} / ${N} · ${sl.dataset.title || ''}`);
+    if (sl.dataset.num !== 'off') sl.appendChild(mk('span', 'deck-num', `${pad(i + 1)} / ${pad(N)}`)).setAttribute('aria-hidden', 'true');
+  });
+  live = D.body.appendChild(mk('div', 'deck-sr')); live.setAttribute('aria-live', 'polite');
+  if (EXP) { H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); H.dataset.deckReady = '1'; return; }
+  const ui = deck.appendChild(mk('div', 'deck-ui', '<div class="deck-progress"><i></i></div><div class="deck-goto" aria-hidden="true"></div>'));
+  bar = ui.querySelector('i'); gotoEl = ui.querySelector('.deck-goto');
+  gl = deck.appendChild(mk('div', 'deck-gl')); gl.setAttribute('aria-hidden', 'true');
+  panel = D.body.appendChild(mk('aside', 'deck-panel', PANEL)); panel.hidden = true; panel.setAttribute('aria-label', '발표자 보기'); wire(panel, W);
+  W.addEventListener('resize', fit); D.addEventListener('fullscreenchange', fit);
+  D.addEventListener('keydown', onKey);
+  D.addEventListener('click', e => {
+    const t = e.target; if (!t.closest || Date.now() - swiped < 500) return;
+    if (isGrid) { const sl = t.closest('.slide'); if (sl) pick(slides.indexOf(sl)); return; }
+    if (t.closest('.deck-panel,a,button,input,select,textarea,label,summary,[data-no-advance],[data-keys="own"]')) return;
+    if (String(W.getSelection ? W.getSelection() : '')) return;
+    next();
+  });
+  D.addEventListener('touchstart', e => { const p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  D.addEventListener('touchend', e => {
+    if (isGrid || (e.target.closest && e.target.closest(OWN + ',.deck-panel'))) return;
+    const p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = Date.now(); dx < 0 ? next() : prev(); }
+  }, { passive: true });
+  W.addEventListener('hashchange', () => { const h = hashIdx(); if (h != null && h !== cur) go(h, 0); });
+  W.addEventListener('beforeprint', () => { if (isGrid) grid(false); H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); });
+  W.addEventListener('afterprint', () => { H.classList.remove('deck-export'); const i = cur, s = step; cur = -1; go(i, s, { instant: true, dir: 0 }); });
+  fit();
+  const h = hashIdx(); go(h == null ? 0 : h, 0, { dir: 0 });
+  H.dataset.deckReady = '1';
+}
+
+W.Deck = {
+  go: (i, s) => go(i, s || 0), next, prev,
+  get index() { return cur; }, get step() { return step; }, get total() { return N; },
+  steps: i => STEPS[i == null ? cur : i] || 0, get slides() { return slides; },
+  exporting: EXP, get reduced() { return RM(); },
+  on: (type, fn) => D.addEventListener(type, e => fn(e.detail, e)),
+  grid: v => grid(v), presenter: v => presenter(v), fullscreen
+};
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+})();
+</script>
+<script>
+/* ── 데이터: 차트·집계는 여기 한 곳에서 고친다. 본문 숫자도 함께 고친다 ── */
+const DATA = {
+  funnel: { // 단계별 잔존율(%) · 08장
+    before: [['가입', 100], ['이메일 인증', 92], ['회사 정보', 79], ['팀 초대', 71], ['요금제', 62], ['첫 보고서', 54]],
+    after: [['회의록 올리기', 100], ['결과 확인', 90], ['가입·공유', 81]]
+  },
+  saved: { // 보고서 한 건에서 아낀 시간(분) · 09장. 팀 값 = 평균 + 편차 × 퍼짐
+    months: ['9월', '10월', '11월', '12월', '1월', '2월'],
+    ym: ['2026-09', '2026-10', '2026-11', '2026-12', '2027-01', '2027-02'],
+    avg: [18, 22, 27, 31, 36, 41],
+    teams: [['영업', -6], ['마케팅', -3], ['재무', -1], ['인사', 0], ['개발', 2], ['디자인', 3], ['운영', 5]],
+    spread: [0.5, 0.6, 0.7, 0.8, 0.9, 1]
+  },
+  tally: [['카피', 18, 16], ['화면', 14, 11], ['차트', 6, 5], ['로고', 4, 4], ['표', 5, 3]] // [묶음, 전체, 확정] · 합 47 · 39
+};
+
+/* ── 08 완료율 차트 ── */
+function chartFunnel(svg) {
+  const X0 = 70, X1 = 900, Y0 = 440, Y1 = 40, y = v => Y0 - (Y0 - Y1) * v / 100;
+  let s = '';
+  [0, 25, 50, 75, 100].forEach(v => { s += `<line class="gl" x1="${X0}" x2="${X1}" y1="${y(v)}" y2="${y(v)}"/><text class="yt" x="${X0 - 14}" y="${y(v) + 4}" text-anchor="end">${v}%</text>`; });
+  s += `<line class="ax" x1="${X0}" x2="${X1}" y1="${Y0}" y2="${Y0}"/>`;
+  const ser = (arr, c, st, rowY) => {
+    const n = arr.length, pts = arr.map(([, v], i) => [X0 + (X1 - X0) * i / (n - 1), y(v)]);
+    let dots = '', names = '';
+    pts.forEach(([px, py], i) => {
+      dots += c === 'b' ? `<circle class="db" cx="${px}" cy="${py}" r="6"/>` : `<circle class="da" cx="${px}" cy="${py}" r="7"/>`;
+      if (i && i < n - 1) dots += `<text class="v${c}" x="${px}" y="${py - 16}" text-anchor="middle">${arr[i][1]}</text>`;
+      names += `<text class="n${c}" x="${px}" y="${rowY}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}">${arr[i][0]}</text>`;
+    });
+    const L = pts[n - 1];
+    return `<g data-step="${st}" data-build="custom"><g class="ink"><path class="l${c}" pathLength="1" d="M${pts.map(p => p.join(' ')).join(' L')}"/></g>` +
+      `<g class="fade">${dots}${names}<text class="end v${c}" x="${L[0] + 18}" y="${L[1] + 15}">${arr[n - 1][1]}%</text></g></g>`;
+  };
+  s += ser(DATA.funnel.before, 'b', 1, Y0 + 32) + ser(DATA.funnel.after, 'a', 2, Y0 + 62);
+  s += `<text class="ttl" x="${X0}" y="${Y0 + 106}">가입 시작 = 100% · 2주 A/B · 신규 2,140명</text>`;
+  svg.innerHTML = s;
+}
+
+/* ── 09 대시보드 차트: 교정 전(색 7 · 범례 · 눈금 12) / 교정 후(회색 + 강조 1 · 선 끝 라벨 · 눈금 4) ── */
+const MX0 = 80, MX1 = 820, MY0 = 520, MK = 450 / 55;
+const my = v => MY0 - v * MK, mx = i => MX0 + (MX1 - MX0) * i / 5;
+const teamVals = () => DATA.saved.teams.map(([, o]) => DATA.saved.avg.map((a, m) => a + o * DATA.saved.spread[m]));
+const pathOf = vals => 'M' + vals.map((v, i) => `${mx(i)} ${my(v).toFixed(1)}`).join(' L');
+function chartOld(svg) {
+  const T = teamVals();
+  let s = `<text class="ot" x="${MX0}" y="40" style="font-size:15px;font-weight:600">팀별 절약시간 추이 (단위: 분)</text>`;
+  for (let v = 0; v <= 55; v += 5) s += `<line class="og" x1="${MX0}" x2="${MX1 + 40}" y1="${my(v)}" y2="${my(v)}"/><text class="ot" x="${MX0 - 10}" y="${my(v) + 4}" text-anchor="end">${v.toFixed(1)}</text>`;
+  DATA.saved.ym.forEach((m, i) => { s += `<text class="ot" x="${mx(i)}" y="${MY0 + 28}" text-anchor="middle">${m}</text>`; });
+  T.forEach(vals => { s += `<path class="osh" d="${pathOf(vals)}" transform="translate(4 5)"/>`; });
+  T.forEach((vals, t) => {
+    s += `<path class="ol" style="stroke:var(--old-${t + 1})" d="${pathOf(vals)}"/>`;
+    vals.forEach((v, i) => { s += `<circle cx="${mx(i)}" cy="${my(v).toFixed(1)}" r="5" style="fill:var(--old-${t + 1})"/>`; });
+  });
+  [0, 6].forEach(t => T[t].forEach((v, i) => { s += `<text class="ov" x="${mx(i)}" y="${(my(v) + (t ? -11 : 20)).toFixed(1)}" text-anchor="middle">${v.toFixed(1)}</text>`; }));
+  const LX = 762, LY = 26;
+  s += `<rect class="lg" x="${LX}" y="${LY}" width="218" height="${24 + 7 * 24}" rx="6"/>`;
+  DATA.saved.teams.forEach(([n], t) => { s += `<rect x="${LX + 16}" y="${LY + 18 + t * 24}" width="22" height="10" rx="2" style="fill:var(--old-${t + 1})"/><text class="ot" x="${LX + 48}" y="${LY + 27 + t * 24}">${String.fromCharCode(65 + t)}팀 (${n})</text>`; });
+  svg.innerHTML = s;
+}
+function chartNew(svg) {
+  const T = teamVals(), A = DATA.saved.avg, last = T.map(v => v[5]), hi = Math.max(...last), lo = Math.min(...last), n = A.length - 1;
+  let s = `<text class="nttl" x="${MX0}" y="40">보고서 한 건에서 아낀 시간</text><text class="nsub" x="${MX0}" y="66">팀 ${T.length}곳 · 2026년 9월 → 2027년 2월</text>`;
+  [0, 15, 30, 45].forEach(v => { s += `<line class="ng" x1="${MX0}" x2="${MX1}" y1="${my(v)}" y2="${my(v)}"/><text class="nt" x="${MX0 - 12}" y="${my(v) + 4}" text-anchor="end">${v}${v === 45 ? '분' : ''}</text>`; });
+  DATA.saved.months.forEach((m, i) => { s += `<text class="nt" x="${mx(i)}" y="${MY0 + 28}" text-anchor="middle">${m}</text>`; });
+  T.forEach(vals => { s += `<path class="nl" d="${pathOf(vals)}"/>`; });
+  s += `<path class="nh" d="${pathOf(A)}"/><circle class="nd" cx="${mx(0)}" cy="${my(A[0])}" r="7"/><circle class="nd" cx="${mx(n)}" cy="${my(A[n])}" r="8"/>`;
+  s += `<text class="nlab" x="${mx(0)}" y="${my(A[0]) - 34}" text-anchor="middle">${A[0]}분</text>`;
+  s += `<text class="nlab" x="${MX1 + 16}" y="${my(A[n]) + 6}">평균 ${A[n]}분</text>`;
+  s += `<text class="nsm" x="${MX1 + 16}" y="${my(hi) + 4}">가장 높은 팀 ${hi}분</text><text class="nsm" x="${MX1 + 16}" y="${my(lo) + 8}">가장 낮은 팀 ${lo}분</text>`;
+  svg.innerHTML = s;
+}
+
+/* ── 13 집계: 한 획 = 1건, 다섯 번째 획은 앞 네 획을 긋는 사선 ── */
+function tally(ol) {
+  let h = '';
+  DATA.tally.forEach(([name, total, ok], r) => {
+    let s = '', x = 8;
+    for (let i = 0; i < total; i++) {
+      const c = i < ok ? 'c' : 'p', d = (r * .26 + i * .045).toFixed(3);
+      if (i % 5 === 4) { const g = x - 60; s += `<line class="${c}" pathLength="1" style="--d:${d}s" x1="${g - 8}" y1="42" x2="${g + 54}" y2="16"/>`; x += 28; }
+      else { s += `<line class="${c}" pathLength="1" style="--d:${d}s" x1="${x}" y1="52" x2="${x + 5}" y2="8"/>`; x += 15; }
+    }
+    h += `<li data-step="1" data-build="custom"><strong>${name}</strong><svg class="tl ink" viewBox="0 0 660 60" aria-hidden="true">${s}</svg><span class="ct">${ok} / ${total}<small>확정 / 전체</small></span></li>`;
+  });
+  ol.innerHTML = h;
+}
+
+chartFunnel(document.getElementById('chart-funnel'));
+chartOld(document.getElementById('chart-old'));
+chartNew(document.getElementById('chart-new'));
+tally(document.getElementById('tally'));
+
+/* ── 전/후 비교 모듈: v 세로 · h 가로 · d 사선 · lens 원형 돋보기 · toggle 전후 전환 ──
+   → 단계마다 data-pos 위치로 이동(1s, --wipe 이징). 드래그·Tab 후 화살표로 직접 옮길 수 있다.
+   ?export에서는 data-export 위치(토글은 CSS로 나란히)로 멈춘 상태를 그린다. */
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function setCmp(o, v, inst) {
+  const el = o.el;
+  if (inst) el.classList.add('snap');
+  if (o.t === 'toggle') {
+    const on = !!v[0]; el.classList.toggle('is-after', on);
+    el.querySelectorAll('.tg button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === +on)));
+  } else if (o.t === 'lens') { el.style.setProperty('--lx', v[0]); el.style.setProperty('--ly', v[1]); }
+  else el.style.setProperty('--p', v[0]);
+  o.cur = v.slice();
+  if (o.knob) { o.knob.setAttribute('aria-valuenow', Math.round(v[0])); if (o.t === 'lens') o.knob.setAttribute('aria-valuetext', `가로 ${Math.round(v[0])}%, 세로 ${Math.round(v[1])}%`); }
+  if (inst) { void el.offsetWidth; el.classList.remove('snap'); }
+}
+const CMP = [...document.querySelectorAll('.cmp')].map(el => {
+  const o = { el, t: el.dataset.cmp, sl: el.closest('.slide'), tk: 0, cur: [50, 50],
+    pos: (el.dataset.pos || '50').split(',').map(s => s.split(':').map(Number)),
+    ex: el.dataset.export ? el.dataset.export.split(':').map(Number) : null,
+    enter: el.dataset.enter ? +el.dataset.enter : null,
+    knob: el.querySelector('.cmp-bar,.cmp-ring') };
+  if (o.t === 'toggle') {
+    el.querySelectorAll('.tg button').forEach(b => b.addEventListener('click', () => { o.tk++; setCmp(o, [+b.dataset.v]); }));
+    return o;
+  }
+  const move = e => {
+    const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
+    if (o.t === 'lens') setCmp(o, [clamp(x, 8, 92), clamp(y, 10, 90)]);
+    else if (o.t === 'h') setCmp(o, [clamp(y, 2, 98)]);
+    else if (o.t === 'd') setCmp(o, [clamp(x - 6 + 12 * y / 100, 2, 98)]);
+    else setCmp(o, [clamp(x, 2, 98)]);
+  };
+  el.addEventListener('pointerdown', e => {
+    if (e.button > 0 || Deck.exporting) return;
+    e.preventDefault(); o.tk++; el.setPointerCapture(e.pointerId); el.classList.add('drag'); move(e);
+  });
+  el.addEventListener('pointermove', e => { if (el.classList.contains('drag')) move(e); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => el.addEventListener(t, () => el.classList.remove('drag')));
+  o.knob.addEventListener('keydown', e => {
+    const st = e.shiftKey ? 15 : 5; let [a, b] = o.cur;
+    switch (e.key) {
+      case 'ArrowLeft': a -= st; break;
+      case 'ArrowRight': a += st; break;
+      case 'ArrowUp': if (o.t === 'lens') b -= st; else a -= st; break;
+      case 'ArrowDown': if (o.t === 'lens') b += st; else a += st; break;
+      case 'Home': a = 2; break;
+      case 'End': a = 98; break;
+      case 'Escape': o.knob.blur(); e.preventDefault(); return;
+      default: return;
+    }
+    e.preventDefault(); o.tk++;
+    setCmp(o, o.t === 'lens' ? [clamp(a, 8, 92), clamp(b, 10, 90)] : [clamp(a, 2, 98)]);
+  });
+  return o;
+});
+Deck.on('stepchange', d => {
+  CMP.forEach(o => {
+    if (o.sl !== d.slide) return;
+    const tk = ++o.tk, v = Deck.exporting && o.ex ? o.ex : o.pos[Math.min(d.step, o.pos.length - 1)];
+    if (d.from === -1 && o.enter != null && !d.instant) {
+      setCmp(o, [o.enter], true);
+      setTimeout(() => { if (o.tk === tk) setCmp(o, v); }, 420);
+    } else setCmp(o, v, d.instant || d.from === -1);
+  });
+});
+
+/* ── 교정 부호 자동 긋기: section[data-ink]는 장에 들어오고 380ms 뒤 펜이 지나간다 ── */
+let inkT = 0;
+Deck.on('slidechange', d => {
+  const pv = d.prev;
+  if (pv && pv.hasAttribute('data-ink')) setTimeout(() => { if (Deck.slides[Deck.index] !== pv) pv.classList.remove('inked'); }, 450);
+  const sl = d.slide;
+  if (!sl.hasAttribute('data-ink')) return;
+  clearTimeout(inkT);
+  if (d.instant) sl.classList.add('inked');
+  else { sl.classList.remove('inked'); inkT = setTimeout(() => sl.classList.add('inked'), 380); }
+});
+</script>
+</body>
+</html>

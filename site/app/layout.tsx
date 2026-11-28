@@ -3,9 +3,9 @@ import Link from "next/link";
 import "./globals.css";
 
 const SITE_URL = "https://design-diversity.vercel.app";
-const TITLE = "AI도 매번 다른 PPT와 웹사이트를 만들 수 있습니다";
+const TITLE = "AI도 매번 다른 PPT·웹사이트·HTML 발표를 만들 수 있습니다";
 const DESC =
-  "AI에게 발표자료·웹페이지를 맡기면 결과물이 늘 비슷합니다. 서로 뚜렷이 구별되는 80가지 디자인 스타일을 골라 Claude가 그대로 만들게 하는 디자인 팩 카탈로그.";
+  "AI에게 발표자료·웹페이지를 맡기면 결과물이 늘 비슷합니다. 서로 뚜렷이 구별되는 100가지 디자인 스타일(PPT 60 · 웹 30 · HTML 발표 10)을 골라 Claude가 그대로 만들게 하는 디자인 팩 카탈로그.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

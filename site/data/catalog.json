@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-11-28",
+  "updated": "2026-11-29",
   "schema": "design-pack-schema v2",
   "packs": [
     {
@@ -8554,6 +8554,1161 @@
       "spec_version": "v5",
       "template": "design-packs/ppt-unikorea-peace-coexistence/template.pptx",
       "slide_count": 18
+    },
+    {
+      "slug": "deck-acetate-overlay",
+      "track": "deck",
+      "family": "acetate-overlay-briefing",
+      "display_name": "Acetate Overlay Briefing",
+      "summary": "정책·공공 브리핑(가상 지자체 돌봄 공백 해소 계획 주민 설명회) 19장 브라우저 발표 덱 — 라이트 테이블 위 흰 밑그림에 '필요(주홍)·지금(청)·계획(남색 빗금)' 투명지를 올리고 빼며 multiply로 겹쳐, 짙게 가라앉지 않고 주홍으로 남는 곳이 곧 빈 시간·사각지대·시 부담이라는 결론을 시간표·지도·24시간 고리·예산 막대·일정표 메모로 보여 준다.",
+      "axes": {
+        "color": "cool-institutional",
+        "type": "sans-with-hand-notes",
+        "layout": "layered-overlay",
+        "space": "balanced",
+        "motion": "physical-slide"
+      },
+      "preview": "design-packs/deck-acetate-overlay/preview.webp",
+      "status": "pass",
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/deck-acetate-overlay/template/index.html",
+      "slide_count": 19,
+      "pages": [
+        {
+          "id": "s01",
+          "label": "1장",
+          "img": "design-packs/deck-acetate-overlay/pages/01.webp"
+        },
+        {
+          "id": "s02",
+          "label": "2장",
+          "img": "design-packs/deck-acetate-overlay/pages/02.webp"
+        },
+        {
+          "id": "s03",
+          "label": "3장",
+          "img": "design-packs/deck-acetate-overlay/pages/03.webp"
+        },
+        {
+          "id": "s04",
+          "label": "4장",
+          "img": "design-packs/deck-acetate-overlay/pages/04.webp"
+        },
+        {
+          "id": "s05",
+          "label": "5장",
+          "img": "design-packs/deck-acetate-overlay/pages/05.webp"
+        },
+        {
+          "id": "s06",
+          "label": "6장",
+          "img": "design-packs/deck-acetate-overlay/pages/06.webp"
+        },
+        {
+          "id": "s07",
+          "label": "7장",
+          "img": "design-packs/deck-acetate-overlay/pages/07.webp"
+        },
+        {
+          "id": "s08",
+          "label": "8장",
+          "img": "design-packs/deck-acetate-overlay/pages/08.webp"
+        },
+        {
+          "id": "s09",
+          "label": "9장",
+          "img": "design-packs/deck-acetate-overlay/pages/09.webp"
+        },
+        {
+          "id": "s10",
+          "label": "10장",
+          "img": "design-packs/deck-acetate-overlay/pages/10.webp"
+        },
+        {
+          "id": "s11",
+          "label": "11장",
+          "img": "design-packs/deck-acetate-overlay/pages/11.webp"
+        },
+        {
+          "id": "s12",
+          "label": "12장",
+          "img": "design-packs/deck-acetate-overlay/pages/12.webp"
+        },
+        {
+          "id": "s13",
+          "label": "13장",
+          "img": "design-packs/deck-acetate-overlay/pages/13.webp"
+        },
+        {
+          "id": "s14",
+          "label": "14장",
+          "img": "design-packs/deck-acetate-overlay/pages/14.webp"
+        },
+        {
+          "id": "s15",
+          "label": "15장",
+          "img": "design-packs/deck-acetate-overlay/pages/15.webp"
+        },
+        {
+          "id": "s16",
+          "label": "16장",
+          "img": "design-packs/deck-acetate-overlay/pages/16.webp"
+        },
+        {
+          "id": "s17",
+          "label": "17장",
+          "img": "design-packs/deck-acetate-overlay/pages/17.webp"
+        },
+        {
+          "id": "s18",
+          "label": "18장",
+          "img": "design-packs/deck-acetate-overlay/pages/18.webp"
+        },
+        {
+          "id": "s19",
+          "label": "19장",
+          "img": "design-packs/deck-acetate-overlay/pages/19.webp"
+        }
+      ]
+    },
+    {
+      "slug": "deck-code-stepper",
+      "track": "deck",
+      "family": "daylight-editor-morph",
+      "display_name": "Code Stepper Talk",
+      "summary": "개발 컨퍼런스 기술 토크(가상 예매 서비스 플랫폼팀의 캐시·동시성 개선기) 19장 브라우저 발표 덱 — 따뜻한 흰 주광 에디터 위에서 함수 하나가 v0→v4로 바뀔 때마다 바뀐 줄만 제자리로 미끄러지고 새 줄은 잠깐 노랗게 남으며, 포커스 이동·diff 띠·22줄 접기·터미널 타이핑으로 변주된다.",
+      "axes": {
+        "color": "warm-light-syntax",
+        "type": "mono-grotesk-contrast",
+        "layout": "editor-split",
+        "space": "balanced",
+        "motion": "morph"
+      },
+      "preview": "design-packs/deck-code-stepper/preview.webp",
+      "status": "pass",
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/deck-code-stepper/template/index.html",
+      "slide_count": 19,
+      "pages": [
+        {
+          "id": "s01",
+          "label": "1장",
+          "img": "design-packs/deck-code-stepper/pages/01.webp"
+        },
+        {
+          "id": "s02",
+          "label": "2장",
+          "img": "design-packs/deck-code-stepper/pages/02.webp"
+        },
+        {
+          "id": "s03",
+          "label": "3장",
+          "img": "design-packs/deck-code-stepper/pages/03.webp"
+        },
+        {
+          "id": "s04",
+          "label": "4장",
+          "img": "design-packs/deck-code-stepper/pages/04.webp"
+        },
+        {
+          "id": "s05",
+          "label": "5장",
+          "img": "design-packs/deck-code-stepper/pages/05.webp"
+        },
+        {
+          "id": "s06",
+          "label": "6장",
+          "img": "design-packs/deck-code-stepper/pages/06.webp"
+        },
+        {
+          "id": "s07",
+          "label": "7장",
+          "img": "design-packs/deck-code-stepper/pages/07.webp"
+        },
+        {
+          "id": "s08",
+          "label": "8장",
+          "img": "design-packs/deck-code-stepper/pages/08.webp"
+        },
+        {
+          "id": "s09",
+          "label": "9장",
+          "img": "design-packs/deck-code-stepper/pages/09.webp"
+        },
+        {
+          "id": "s10",
+          "label": "10장",
+          "img": "design-packs/deck-code-stepper/pages/10.webp"
+        },
+        {
+          "id": "s11",
+          "label": "11장",
+          "img": "design-packs/deck-code-stepper/pages/11.webp"
+        },
+        {
+          "id": "s12",
+          "label": "12장",
+          "img": "design-packs/deck-code-stepper/pages/12.webp"
+        },
+        {
+          "id": "s13",
+          "label": "13장",
+          "img": "design-packs/deck-code-stepper/pages/13.webp"
+        },
+        {
+          "id": "s14",
+          "label": "14장",
+          "img": "design-packs/deck-code-stepper/pages/14.webp"
+        },
+        {
+          "id": "s15",
+          "label": "15장",
+          "img": "design-packs/deck-code-stepper/pages/15.webp"
+        },
+        {
+          "id": "s16",
+          "label": "16장",
+          "img": "design-packs/deck-code-stepper/pages/16.webp"
+        },
+        {
+          "id": "s17",
+          "label": "17장",
+          "img": "design-packs/deck-code-stepper/pages/17.webp"
+        },
+        {
+          "id": "s18",
+          "label": "18장",
+          "img": "design-packs/deck-code-stepper/pages/18.webp"
+        },
+        {
+          "id": "s19",
+          "label": "19장",
+          "img": "design-packs/deck-code-stepper/pages/19.webp"
+        }
+      ]
+    },
+    {
+      "slug": "deck-exploded-launch",
+      "track": "deck",
+      "family": "exploded-technical-drawing",
+      "display_name": "Exploded Launch",
+      "summary": "제품 런칭(가상 브랜드 반디공작의 손전등 「반디 L2」 공개) 19장 브라우저 발표 덱 — 토마토 레드 전면에 mm 좌표로 그린 정밀 측면 도면이 축을 따라 여섯 부품으로 풀리고, 번호 콜아웃·반단면·조립 순서·경쟁 비교·재조립과 가격 공개로 변주된다.",
+      "axes": {
+        "color": "vivid-primary",
+        "type": "mixed",
+        "layout": "strict-grid",
+        "space": "balanced",
+        "motion": "mechanical"
+      },
+      "preview": "design-packs/deck-exploded-launch/preview.webp",
+      "status": "pass",
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/deck-exploded-launch/template/index.html",
+      "slide_count": 19,
+      "pages": [
+        {
+          "id": "s01",
+          "label": "1장",
+          "img": "design-packs/deck-exploded-launch/pages/01.webp"
+        },
+        {
+          "id": "s02",
+          "label": "2장",
+          "img": "design-packs/deck-exploded-launch/pages/02.webp"
+        },
+        {
+          "id": "s03",
+          "label": "3장",
+          "img": "design-packs/deck-exploded-launch/pages/03.webp"
+        },
+        {
+          "id": "s04",
+          "label": "4장",
+          "img": "design-packs/deck-exploded-launch/pages/04.webp"
+        },
+        {
+          "id": "s05",
+          "label": "5장",
+          "img": "design-packs/deck-exploded-launch/pages/05.webp"
+        },
+        {
+          "id": "s06",
+          "label": "6장",
+          "img": "design-packs/deck-exploded-launch/pages/06.webp"
+        },
+        {
+          "id": "s07",
+          "label": "7장",
+          "img": "design-packs/deck-exploded-launch/pages/07.webp"
+        },
+        {
+          "id": "s08",
+          "label": "8장",
+          "img": "design-packs/deck-exploded-launch/pages/08.webp"
+        },
+        {
+          "id": "s09",
+          "label": "9장",
+          "img": "design-packs/deck-exploded-launch/pages/09.webp"
+        },
+        {
+          "id": "s10",
+          "label": "10장",
+          "img": "design-packs/deck-exploded-launch/pages/10.webp"
+        },
+        {
+          "id": "s11",
+          "label": "11장",
+          "img": "design-packs/deck-exploded-launch/pages/11.webp"
+        },
+        {
+          "id": "s12",
+          "label": "12장",
+          "img": "design-packs/deck-exploded-launch/pages/12.webp"
+        },
+        {
+          "id": "s13",
+          "label": "13장",
+          "img": "design-packs/deck-exploded-launch/pages/13.webp"
+        },
+        {
+          "id": "s14",
+          "label": "14장",
+          "img": "design-packs/deck-exploded-launch/pages/14.webp"
+        },
+        {
+          "id": "s15",
+          "label": "15장",
+          "img": "design-packs/deck-exploded-launch/pages/15.webp"
+        },
+        {
+          "id": "s16",
+          "label": "16장",
+          "img": "design-packs/deck-exploded-launch/pages/16.webp"
+        },
+        {
+          "id": "s17",
+          "label": "17장",
+          "img": "design-packs/deck-exploded-launch/pages/17.webp"
+        },
+        {
+          "id": "s18",
+          "label": "18장",
+          "img": "design-packs/deck-exploded-launch/pages/18.webp"
+        },
+        {
+          "id": "s19",
+          "label": "19장",
+          "img": "design-packs/deck-exploded-launch/pages/19.webp"
+        }
+      ]
+    },
+    {
+      "slug": "deck-explorable-lab",
+      "track": "deck",
+      "family": "explorable-explanation",
+      "display_name": "Explorable Lab",
+      "summary": "강의·정책 시뮬레이션(가상 시민 금융 강좌 「금리 1%p가 바꾸는 30년」) 18장 브라우저 발표 덱 — 쿨그레이 실험지 위에서 발표자가 슬라이더·스테퍼·드래그 점·토글·두 시나리오 비교를 직접 움직이면 원리금 균등·복리 공식이 그 자리에서 다시 계산되어 오렌지 숫자와 곡선·막대가 갱신되고, 비교 기준은 시안으로 → 한 번에 켜진다.",
+      "axes": {
+        "color": "cool-neutral-duo-accent",
+        "type": "tabular-grotesk",
+        "layout": "split-instrument",
+        "space": "airy",
+        "motion": "direct-manipulation"
+      },
+      "preview": "design-packs/deck-explorable-lab/preview.webp",
+      "status": "pass",
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/deck-explorable-lab/template/index.html",
+      "slide_count": 18,
+      "pages": [
+        {
+          "id": "s01",
+          "label": "1장",
+          "img": "design-packs/deck-explorable-lab/pages/01.webp"
+        },
+        {
+          "id": "s02",
+          "label": "2장",
+          "img": "design-packs/deck-explorable-lab/pages/02.webp"
+        },
+        {
+          "id": "s03",
+          "label": "3장",
+          "img": "design-packs/deck-explorable-lab/pages/03.webp"
+        },
+        {
+          "id": "s04",
+          "label": "4장",
+          "img": "design-packs/deck-explorable-lab/pages/04.webp"
+        },
+        {
+          "id": "s05",
+          "label": "5장",
+          "img": "design-packs/deck-explorable-lab/pages/05.webp"
+        },
+        {
+          "id": "s06",
+          "label": "6장",
+          "img": "design-packs/deck-explorable-lab/pages/06.webp"
+        },
+        {
+          "id": "s07",
+          "label": "7장",
+          "img": "design-packs/deck-explorable-lab/pages/07.webp"
+        },
+        {
+          "id": "s08",
+          "label": "8장",
+          "img": "design-packs/deck-explorable-lab/pages/08.webp"
+        },
+        {
+          "id": "s09",
+          "label": "9장",
+          "img": "design-packs/deck-explorable-lab/pages/09.webp"
+        },
+        {
+          "id": "s10",
+          "label": "10장",
+          "img": "design-packs/deck-explorable-lab/pages/10.webp"
+        },
+        {
+          "id": "s11",
+          "label": "11장",
+          "img": "design-packs/deck-explorable-lab/pages/11.webp"
+        },
+        {
+          "id": "s12",
+          "label": "12장",
+          "img": "design-packs/deck-explorable-lab/pages/12.webp"
+        },
+        {
+          "id": "s13",
+          "label": "13장",
+          "img": "design-packs/deck-explorable-lab/pages/13.webp"
+        },
+        {
+          "id": "s14",
+          "label": "14장",
+          "img": "design-packs/deck-explorable-lab/pages/14.webp"
+        },
+        {
+          "id": "s15",
+          "label": "15장",
+          "img": "design-packs/deck-explorable-lab/pages/15.webp"
+        },
+        {
+          "id": "s16",
+          "label": "16장",
+          "img": "design-packs/deck-explorable-lab/pages/16.webp"
+        },
+        {
+          "id": "s17",
+          "label": "17장",
+          "img": "design-packs/deck-explorable-lab/pages/17.webp"
+        },
+        {
+          "id": "s18",
+          "label": "18장",
+          "img": "design-packs/deck-explorable-lab/pages/18.webp"
+        }
+      ]
+    },
+    {
+      "slug": "deck-flap-board",
+      "track": "deck",
+      "family": "split-flap-signage",
+      "display_name": "Flap Board Pitch",
+      "summary": "투자 피치(가상 물류사 시리즈 B 로드쇼) 18장 브라우저 발표 덱 — 신호 옐로 바탕 위 무광 블랙 스플릿플랩 보드가 글자 단위로 반쪽씩 접혀 넘어가며 표지·실적·시장·로드맵·투자 요청·카운트다운을 출발 안내판처럼 읽힌다.",
+      "axes": {
+        "color": "vivid-primary",
+        "type": "heavy-display",
+        "layout": "block-grid",
+        "space": "balanced",
+        "motion": "mechanical"
+      },
+      "preview": "design-packs/deck-flap-board/preview.webp",
+      "status": "pass",
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/deck-flap-board/template/index.html",
+      "slide_count": 18,
+      "pages": [
+        {
+          "id": "s01",
+          "label": "1장",
+          "img": "design-packs/deck-flap-board/pages/01.webp"
+        },
+        {
+          "id": "s02",
+          "label": "2장",
+          "img": "design-packs/deck-flap-board/pages/02.webp"
+        },
+        {
+          "id": "s03",
+          "label": "3장",
+          "img": "design-packs/deck-flap-board/pages/03.webp"
+        },
+        {
+          "id": "s04",
+          "label": "4장",
+          "img": "design-packs/deck-flap-board/pages/04.webp"
+        },
+        {
+          "id": "s05",
+          "label": "5장",
+          "img": "design-packs/deck-flap-board/pages/05.webp"
+        },
+        {
+          "id": "s06",
+          "label": "6장",
+          "img": "design-packs/deck-flap-board/pages/06.webp"
+        },
+        {
+          "id": "s07",
+          "label": "7장",
+          "img": "design-packs/deck-flap-board/pages/07.webp"
+        },
+        {
+          "id": "s08",
+          "label": "8장",
+          "img": "design-packs/deck-flap-board/pages/08.webp"
+        },
+        {
+          "id": "s09",
+          "label": "9장",
+          "img": "design-packs/deck-flap-board/pages/09.webp"
+        },
+        {
+          "id": "s10",
+          "label": "10장",
+          "img": "design-packs/deck-flap-board/pages/10.webp"
+        },
+        {
+          "id": "s11",
+          "label": "11장",
+          "img": "design-packs/deck-flap-board/pages/11.webp"
+        },
+        {
+          "id": "s12",
+          "label": "12장",
+          "img": "design-packs/deck-flap-board/pages/12.webp"
+        },
+        {
+          "id": "s13",
+          "label": "13장",
+          "img": "design-packs/deck-flap-board/pages/13.webp"
+        },
+        {
+          "id": "s14",
+          "label": "14장",
+          "img": "design-packs/deck-flap-board/pages/14.webp"
+        },
+        {
+          "id": "s15",
+          "label": "15장",
+          "img": "design-packs/deck-flap-board/pages/15.webp"
+        },
+        {
+          "id": "s16",
+          "label": "16장",
+          "img": "design-packs/deck-flap-board/pages/16.webp"
+        },
+        {
+          "id": "s17",
+          "label": "17장",
+          "img": "design-packs/deck-flap-board/pages/17.webp"
+        },
+        {
+          "id": "s18",
+          "label": "18장",
+          "img": "design-packs/deck-flap-board/pages/18.webp"
+        }
+      ]
+    },
+    {
+      "slug": "deck-kinetic-manifesto",
+      "track": "deck",
+      "family": "kinetic-typography",
+      "display_name": "Kinetic Manifesto",
+      "summary": "브랜드 선언(가상 가구·의류 브랜드 「오래」의 LESS, BUT KEPT.) 19장 브라우저 발표 덱 — 울트라마린과 본 화이트 두 색이 장마다 자리를 바꾸고, Anton 대문자와 Pretendard 가변 굵기가 음절 단위로 솟고·화면을 채우고·흐르고·가늘어지고·바뀌고·색면째 뒤집히며 원칙 다섯과 숫자를 선언한다.",
+      "axes": {
+        "color": "duotone-mono",
+        "type": "condensed-display",
+        "layout": "poster-asymmetric",
+        "space": "dramatic-scale",
+        "motion": "kinetic-type"
+      },
+      "preview": "design-packs/deck-kinetic-manifesto/preview.webp",
+      "status": "pass",
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/deck-kinetic-manifesto/template/index.html",
+      "slide_count": 19,
+      "pages": [
+        {
+          "id": "s01",
+          "label": "1장",
+          "img": "design-packs/deck-kinetic-manifesto/pages/01.webp"
+        },
+        {
+          "id": "s02",
+          "label": "2장",
+          "img": "design-packs/deck-kinetic-manifesto/pages/02.webp"
+        },
+        {
+          "id": "s03",
+          "label": "3장",
+          "img": "design-packs/deck-kinetic-manifesto/pages/03.webp"
+        },
+        {
+          "id": "s04",
+          "label": "4장",
+          "img": "design-packs/deck-kinetic-manifesto/pages/04.webp"
+        },
+        {
+          "id": "s05",
+          "label": "5장",
+          "img": "design-packs/deck-kinetic-manifesto/pages/05.webp"
+        },
+        {
+          "id": "s06",
+          "label": "6장",
+          "img": "design-packs/deck-kinetic-manifesto/pages/06.webp"
+        },
+        {
+          "id": "s07",
+          "label": "7장",
+          "img": "design-packs/deck-kinetic-manifesto/pages/07.webp"
+        },
+        {
+          "id": "s08",
+          "label": "8장",
+          "img": "design-packs/deck-kinetic-manifesto/pages/08.webp"
+        },
+        {
+          "id": "s09",
+          "label": "9장",
+          "img": "design-packs/deck-kinetic-manifesto/pages/09.webp"
+        },
+        {
+          "id": "s10",
+          "label": "10장",
+          "img": "design-packs/deck-kinetic-manifesto/pages/10.webp"
+        },
+        {
+          "id": "s11",
+          "label": "11장",
+          "img": "design-packs/deck-kinetic-manifesto/pages/11.webp"
+        },
+        {
+          "id": "s12",
+          "label": "12장",
+          "img": "design-packs/deck-kinetic-manifesto/pages/12.webp"
+        },
+        {
+          "id": "s13",
+          "label": "13장",
+          "img": "design-packs/deck-kinetic-manifesto/pages/13.webp"
+        },
+        {
+          "id": "s14",
+          "label": "14장",
+          "img": "design-packs/deck-kinetic-manifesto/pages/14.webp"
+        },
+        {
+          "id": "s15",
+          "label": "15장",
+          "img": "design-packs/deck-kinetic-manifesto/pages/15.webp"
+        },
+        {
+          "id": "s16",
+          "label": "16장",
+          "img": "design-packs/deck-kinetic-manifesto/pages/16.webp"
+        },
+        {
+          "id": "s17",
+          "label": "17장",
+          "img": "design-packs/deck-kinetic-manifesto/pages/17.webp"
+        },
+        {
+          "id": "s18",
+          "label": "18장",
+          "img": "design-packs/deck-kinetic-manifesto/pages/18.webp"
+        },
+        {
+          "id": "s19",
+          "label": "19장",
+          "img": "design-packs/deck-kinetic-manifesto/pages/19.webp"
+        }
+      ]
+    },
+    {
+      "slug": "deck-observatory-timeline",
+      "track": "deck",
+      "family": "data-observatory",
+      "display_name": "Observatory Timeline",
+      "summary": "시장·데이터 리포트(가상 리서치사의 전기차 충전 인프라 연간 리포트) 20장 브라우저 발표 덱 — 인디고 블랙 위 나트륨 앰버 한 색과 1px 계측기 선으로 그리고, 바닥의 시간 막대 하나가 선·계측 띠·지도 점·누적 막대·사건 연표·예측 구간과 큰 숫자·연도를 한 순간으로 함께 움직인다.",
+      "axes": {
+        "color": "dark-single-accent",
+        "type": "mono-numeric",
+        "layout": "strict-grid",
+        "space": "balanced",
+        "motion": "time-scrub"
+      },
+      "preview": "design-packs/deck-observatory-timeline/preview.webp",
+      "status": "pass",
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/deck-observatory-timeline/template/index.html",
+      "slide_count": 20,
+      "pages": [
+        {
+          "id": "s01",
+          "label": "1장",
+          "img": "design-packs/deck-observatory-timeline/pages/01.webp"
+        },
+        {
+          "id": "s02",
+          "label": "2장",
+          "img": "design-packs/deck-observatory-timeline/pages/02.webp"
+        },
+        {
+          "id": "s03",
+          "label": "3장",
+          "img": "design-packs/deck-observatory-timeline/pages/03.webp"
+        },
+        {
+          "id": "s04",
+          "label": "4장",
+          "img": "design-packs/deck-observatory-timeline/pages/04.webp"
+        },
+        {
+          "id": "s05",
+          "label": "5장",
+          "img": "design-packs/deck-observatory-timeline/pages/05.webp"
+        },
+        {
+          "id": "s06",
+          "label": "6장",
+          "img": "design-packs/deck-observatory-timeline/pages/06.webp"
+        },
+        {
+          "id": "s07",
+          "label": "7장",
+          "img": "design-packs/deck-observatory-timeline/pages/07.webp"
+        },
+        {
+          "id": "s08",
+          "label": "8장",
+          "img": "design-packs/deck-observatory-timeline/pages/08.webp"
+        },
+        {
+          "id": "s09",
+          "label": "9장",
+          "img": "design-packs/deck-observatory-timeline/pages/09.webp"
+        },
+        {
+          "id": "s10",
+          "label": "10장",
+          "img": "design-packs/deck-observatory-timeline/pages/10.webp"
+        },
+        {
+          "id": "s11",
+          "label": "11장",
+          "img": "design-packs/deck-observatory-timeline/pages/11.webp"
+        },
+        {
+          "id": "s12",
+          "label": "12장",
+          "img": "design-packs/deck-observatory-timeline/pages/12.webp"
+        },
+        {
+          "id": "s13",
+          "label": "13장",
+          "img": "design-packs/deck-observatory-timeline/pages/13.webp"
+        },
+        {
+          "id": "s14",
+          "label": "14장",
+          "img": "design-packs/deck-observatory-timeline/pages/14.webp"
+        },
+        {
+          "id": "s15",
+          "label": "15장",
+          "img": "design-packs/deck-observatory-timeline/pages/15.webp"
+        },
+        {
+          "id": "s16",
+          "label": "16장",
+          "img": "design-packs/deck-observatory-timeline/pages/16.webp"
+        },
+        {
+          "id": "s17",
+          "label": "17장",
+          "img": "design-packs/deck-observatory-timeline/pages/17.webp"
+        },
+        {
+          "id": "s18",
+          "label": "18장",
+          "img": "design-packs/deck-observatory-timeline/pages/18.webp"
+        },
+        {
+          "id": "s19",
+          "label": "19장",
+          "img": "design-packs/deck-observatory-timeline/pages/19.webp"
+        },
+        {
+          "id": "s20",
+          "label": "20장",
+          "img": "design-packs/deck-observatory-timeline/pages/20.webp"
+        }
+      ]
+    },
+    {
+      "slug": "deck-proof-compare",
+      "track": "deck",
+      "family": "proof-sheet-compare",
+      "display_name": "Proof Compare Review",
+      "summary": "디자인·카피 리뷰(가상 SaaS 「한장」 리뉴얼 2차 교정 회의) 18장 브라우저 발표 덱 — 교정지 백색 위에서 붉은 펜이 지우고 청연필이 더하며, 세로·가로·사선 와이프와 원형 돋보기·전후 토글로 교정 전과 후를 끌어 비교한다.",
+      "axes": {
+        "color": "paper-two-ink",
+        "type": "serif-editorial-handwritten",
+        "layout": "split-compare",
+        "space": "airy",
+        "motion": "wipe-reveal"
+      },
+      "preview": "design-packs/deck-proof-compare/preview.webp",
+      "status": "pass",
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/deck-proof-compare/template/index.html",
+      "slide_count": 18,
+      "pages": [
+        {
+          "id": "s01",
+          "label": "1장",
+          "img": "design-packs/deck-proof-compare/pages/01.webp"
+        },
+        {
+          "id": "s02",
+          "label": "2장",
+          "img": "design-packs/deck-proof-compare/pages/02.webp"
+        },
+        {
+          "id": "s03",
+          "label": "3장",
+          "img": "design-packs/deck-proof-compare/pages/03.webp"
+        },
+        {
+          "id": "s04",
+          "label": "4장",
+          "img": "design-packs/deck-proof-compare/pages/04.webp"
+        },
+        {
+          "id": "s05",
+          "label": "5장",
+          "img": "design-packs/deck-proof-compare/pages/05.webp"
+        },
+        {
+          "id": "s06",
+          "label": "6장",
+          "img": "design-packs/deck-proof-compare/pages/06.webp"
+        },
+        {
+          "id": "s07",
+          "label": "7장",
+          "img": "design-packs/deck-proof-compare/pages/07.webp"
+        },
+        {
+          "id": "s08",
+          "label": "8장",
+          "img": "design-packs/deck-proof-compare/pages/08.webp"
+        },
+        {
+          "id": "s09",
+          "label": "9장",
+          "img": "design-packs/deck-proof-compare/pages/09.webp"
+        },
+        {
+          "id": "s10",
+          "label": "10장",
+          "img": "design-packs/deck-proof-compare/pages/10.webp"
+        },
+        {
+          "id": "s11",
+          "label": "11장",
+          "img": "design-packs/deck-proof-compare/pages/11.webp"
+        },
+        {
+          "id": "s12",
+          "label": "12장",
+          "img": "design-packs/deck-proof-compare/pages/12.webp"
+        },
+        {
+          "id": "s13",
+          "label": "13장",
+          "img": "design-packs/deck-proof-compare/pages/13.webp"
+        },
+        {
+          "id": "s14",
+          "label": "14장",
+          "img": "design-packs/deck-proof-compare/pages/14.webp"
+        },
+        {
+          "id": "s15",
+          "label": "15장",
+          "img": "design-packs/deck-proof-compare/pages/15.webp"
+        },
+        {
+          "id": "s16",
+          "label": "16장",
+          "img": "design-packs/deck-proof-compare/pages/16.webp"
+        },
+        {
+          "id": "s17",
+          "label": "17장",
+          "img": "design-packs/deck-proof-compare/pages/17.webp"
+        },
+        {
+          "id": "s18",
+          "label": "18장",
+          "img": "design-packs/deck-proof-compare/pages/18.webp"
+        }
+      ]
+    },
+    {
+      "slug": "deck-scrolly-brief",
+      "track": "deck",
+      "family": "scrollytelling-data-brief",
+      "display_name": "Scrolly Brief",
+      "summary": "데이터 브리핑(가상 리서치 조직의 생활물가 브리프) 19장 브라우저 발표 덱 — 순백·잉크 위에 형광펜 노랑 한 점, 차트는 제자리에 고정되고 →를 누를 때마다 문단이 한 칸 밀려 올라가며 선 그리기·막대 재정렬·산점도 강조·격자 재배치·영수증 형광펜·주석 레이어가 한 겹씩 얹힌다.",
+      "axes": {
+        "color": "mono-highlight",
+        "type": "editorial-grotesk",
+        "layout": "sticky-split",
+        "space": "airy",
+        "motion": "scroll-driven"
+      },
+      "preview": "design-packs/deck-scrolly-brief/preview.webp",
+      "status": "pass",
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/deck-scrolly-brief/template/index.html",
+      "slide_count": 19,
+      "pages": [
+        {
+          "id": "s01",
+          "label": "1장",
+          "img": "design-packs/deck-scrolly-brief/pages/01.webp"
+        },
+        {
+          "id": "s02",
+          "label": "2장",
+          "img": "design-packs/deck-scrolly-brief/pages/02.webp"
+        },
+        {
+          "id": "s03",
+          "label": "3장",
+          "img": "design-packs/deck-scrolly-brief/pages/03.webp"
+        },
+        {
+          "id": "s04",
+          "label": "4장",
+          "img": "design-packs/deck-scrolly-brief/pages/04.webp"
+        },
+        {
+          "id": "s05",
+          "label": "5장",
+          "img": "design-packs/deck-scrolly-brief/pages/05.webp"
+        },
+        {
+          "id": "s06",
+          "label": "6장",
+          "img": "design-packs/deck-scrolly-brief/pages/06.webp"
+        },
+        {
+          "id": "s07",
+          "label": "7장",
+          "img": "design-packs/deck-scrolly-brief/pages/07.webp"
+        },
+        {
+          "id": "s08",
+          "label": "8장",
+          "img": "design-packs/deck-scrolly-brief/pages/08.webp"
+        },
+        {
+          "id": "s09",
+          "label": "9장",
+          "img": "design-packs/deck-scrolly-brief/pages/09.webp"
+        },
+        {
+          "id": "s10",
+          "label": "10장",
+          "img": "design-packs/deck-scrolly-brief/pages/10.webp"
+        },
+        {
+          "id": "s11",
+          "label": "11장",
+          "img": "design-packs/deck-scrolly-brief/pages/11.webp"
+        },
+        {
+          "id": "s12",
+          "label": "12장",
+          "img": "design-packs/deck-scrolly-brief/pages/12.webp"
+        },
+        {
+          "id": "s13",
+          "label": "13장",
+          "img": "design-packs/deck-scrolly-brief/pages/13.webp"
+        },
+        {
+          "id": "s14",
+          "label": "14장",
+          "img": "design-packs/deck-scrolly-brief/pages/14.webp"
+        },
+        {
+          "id": "s15",
+          "label": "15장",
+          "img": "design-packs/deck-scrolly-brief/pages/15.webp"
+        },
+        {
+          "id": "s16",
+          "label": "16장",
+          "img": "design-packs/deck-scrolly-brief/pages/16.webp"
+        },
+        {
+          "id": "s17",
+          "label": "17장",
+          "img": "design-packs/deck-scrolly-brief/pages/17.webp"
+        },
+        {
+          "id": "s18",
+          "label": "18장",
+          "img": "design-packs/deck-scrolly-brief/pages/18.webp"
+        },
+        {
+          "id": "s19",
+          "label": "19장",
+          "img": "design-packs/deck-scrolly-brief/pages/19.webp"
+        }
+      ]
+    },
+    {
+      "slug": "deck-zoom-atlas",
+      "track": "deck",
+      "family": "zoom-canvas-chart",
+      "display_name": "Zoom Atlas Lecture",
+      "summary": "강의·개념 지도(가상 경제학 원론 4강 「가격의 바다」) 18장 브라우저 발표 덱 — 심해 네이비 해도 한 장이 모든 장 뒤에 깔리고 카메라가 섬 사이를 날아가며, 가까이 갈수록 수심 숫자와 관측 카드가 드러나고 전체로 빠지면 섬을 잇는 해안이 수요·공급 곡선이 된다.",
+      "axes": {
+        "color": "dark-cartographic",
+        "type": "serif-editorial",
+        "layout": "spatial-canvas",
+        "space": "layered-dense",
+        "motion": "camera-zoom"
+      },
+      "preview": "design-packs/deck-zoom-atlas/preview.webp",
+      "status": "pass",
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/deck-zoom-atlas/template/index.html",
+      "slide_count": 18,
+      "pages": [
+        {
+          "id": "s01",
+          "label": "1장",
+          "img": "design-packs/deck-zoom-atlas/pages/01.webp"
+        },
+        {
+          "id": "s02",
+          "label": "2장",
+          "img": "design-packs/deck-zoom-atlas/pages/02.webp"
+        },
+        {
+          "id": "s03",
+          "label": "3장",
+          "img": "design-packs/deck-zoom-atlas/pages/03.webp"
+        },
+        {
+          "id": "s04",
+          "label": "4장",
+          "img": "design-packs/deck-zoom-atlas/pages/04.webp"
+        },
+        {
+          "id": "s05",
+          "label": "5장",
+          "img": "design-packs/deck-zoom-atlas/pages/05.webp"
+        },
+        {
+          "id": "s06",
+          "label": "6장",
+          "img": "design-packs/deck-zoom-atlas/pages/06.webp"
+        },
+        {
+          "id": "s07",
+          "label": "7장",
+          "img": "design-packs/deck-zoom-atlas/pages/07.webp"
+        },
+        {
+          "id": "s08",
+          "label": "8장",
+          "img": "design-packs/deck-zoom-atlas/pages/08.webp"
+        },
+        {
+          "id": "s09",
+          "label": "9장",
+          "img": "design-packs/deck-zoom-atlas/pages/09.webp"
+        },
+        {
+          "id": "s10",
+          "label": "10장",
+          "img": "design-packs/deck-zoom-atlas/pages/10.webp"
+        },
+        {
+          "id": "s11",
+          "label": "11장",
+          "img": "design-packs/deck-zoom-atlas/pages/11.webp"
+        },
+        {
+          "id": "s12",
+          "label": "12장",
+          "img": "design-packs/deck-zoom-atlas/pages/12.webp"
+        },
+        {
+          "id": "s13",
+          "label": "13장",
+          "img": "design-packs/deck-zoom-atlas/pages/13.webp"
+        },
+        {
+          "id": "s14",
+          "label": "14장",
+          "img": "design-packs/deck-zoom-atlas/pages/14.webp"
+        },
+        {
+          "id": "s15",
+          "label": "15장",
+          "img": "design-packs/deck-zoom-atlas/pages/15.webp"
+        },
+        {
+          "id": "s16",
+          "label": "16장",
+          "img": "design-packs/deck-zoom-atlas/pages/16.webp"
+        },
+        {
+          "id": "s17",
+          "label": "17장",
+          "img": "design-packs/deck-zoom-atlas/pages/17.webp"
+        },
+        {
+          "id": "s18",
+          "label": "18장",
+          "img": "design-packs/deck-zoom-atlas/pages/18.webp"
+        }
+      ]
     }
   ]
 }

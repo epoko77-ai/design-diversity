@@ -9,6 +9,8 @@
   --accent: #2c2c2c;
   --pill-ppt-bg: #ecf1ff;
   --pill-ppt-ink: #2546a8;
+  --pill-deck-bg: #fdf0dc;
+  --pill-deck-ink: #8a4b00;
   --pill-web-bg: #eaf6ec;
   --pill-web-ink: #1f6b35;
   --radius: 10px;
@@ -269,6 +271,10 @@ img {
   background: var(--pill-web-bg);
   color: var(--pill-web-ink);
 }
+.badge-deck {
+  background: var(--pill-deck-bg);
+  color: var(--pill-deck-ink);
+}
 .badge-draft {
   background: #fdecec;
   color: #b3261e;
@@ -528,6 +534,7 @@ img {
   margin-right: 7px;
 }
 .usage-eg-tag.ppt { background: var(--pill-ppt-bg); color: var(--pill-ppt-ink); }
+.usage-eg-tag.deck { background: var(--pill-deck-bg); color: var(--pill-deck-ink); }
 .usage-eg-tag.web { background: var(--pill-web-bg); color: var(--pill-web-ink); }
 .usage-note {
   margin-top: 18px;
@@ -1234,3 +1241,20 @@ img {
 .web-frame-hint { font-size: 12px; color: var(--ink-faint, #888); margin-top: 6px; }
 @media (max-width: 640px) { .web-frame { max-height: 560px; } }
 .tpl-dl-alt:hover { background: var(--ink, #111); color: var(--bg, #fff); }
+
+/* ---- HTML 발표(deck) ---- */
+.keys-table { width: 100%; border-collapse: collapse; margin: 12px 0 0; font-size: 12.5px; }
+.keys-table td { padding: 5px 0; border-top: 1px solid var(--line); color: var(--ink-soft); }
+.keys-table td:first-child { width: 42%; white-space: nowrap; }
+.keys-table kbd {
+  font-family: var(--font-mono); font-size: 11.5px; padding: 1px 6px; margin-right: 3px;
+  border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 4px; background: var(--surface); color: var(--ink);
+}
+.deck-note { margin: 12px 0 0; font-size: 12.5px; color: var(--ink-soft); line-height: 1.7; }
+.deck-note code { font-family: var(--font-mono); font-size: 12px; }
+.font-note { margin: 14px 0; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); font-size: 13px; color: var(--ink-soft); line-height: 1.65; }
+.font-note b { color: var(--ink); }
+.card-thumb.card-thumb-deck { aspect-ratio: 16 / 9; }
+@media (max-width: 760px) {
+  .toolbar .seg-btn { padding: 9px 4px; gap: 4px; white-space: nowrap; font-size: 13px; }
+}

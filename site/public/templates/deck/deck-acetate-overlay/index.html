@@ -1,0 +1,1470 @@
+<!doctype html>
+<!--
+  한빛시 하루잇기 돌봄 계획 · 주민 설명회 — design-diversity 'HTML 발표' 팩 deck-acetate-overlay (v5)
+  고치는 법
+  · 색·폰트: 팩 <style> 맨 위 :root 토큰만 바꾼다. 본문 CSS에는 hex를 쓰지 않는다.
+    --gap(A 필름 · 빈 시간)이 덱의 유일한 강조색이다. --blue(B 필름) · --plan(C 필름)은 청색 계열로 둔다.
+  · 장 추가·삭제: <section class="slide" data-title="…"> 블록을 통째로 복사하거나 지운다. 장 번호·진행 막대·그리드는 엔진이 다시 센다.
+    data-theme은 table(라이트 테이블) · paper(흰 문서) · navy(남색 간지) 셋 중 하나다.
+  · 노트: 장마다 <aside class="notes">에 쓴다. S 키를 누르면 발표자 보기에 뜬다.
+  · 빌드: 요소에 data-step="1..n"을 주면 →를 누를 때마다 차례로 나타난다. 필름 장의 단계 수는 section의 data-steps다.
+  · 투명지(필름): <div class="lb"> 안에 밑그림 .sheet, 필름 .film[data-film="a|b|c|m"]을 겹친다.
+    필름은 mix-blend-mode: multiply로 실제로 섞인다. 장마다 어떤 필름을 올릴지는 맨 아래 DATA.scenes(단계별 조합)에 있다.
+    겹침색은 토큰에서 계산해 .ov 층에 미리 그려 둔다 — multiply 미지원 브라우저(html.flat)와 인쇄에서는 이 층이 대신 보인다.
+    주소에 ?flat을 붙이면 폴백 상태를 화면에서 확인할 수 있다.
+  · 차트·시간표·지도·예산·일정 데이터: 맨 아래 스크립트의 DATA 객체 한 곳에 있다. 본문 숫자도 함께 고친다.
+  · 이미지 자리: .ph(톤 채움 + 캡션 "이미지 교체 · 4:3"). 사진은 <img>를 넣고 object-fit:cover로 채운다.
+  · 엔진(style#deck-base, script#deck-engine)은 고치지 않는다. 갱신은 python3 check_deck.py deck-acetate-overlay --sync.
+  · 조작: →·Space 다음 · ← 이전 · 숫자+Enter 이동 · F 전체화면 · S 발표자 보기 · G 그리드 · B 화면 가림 · 주소에 ?export 붙이면 인쇄용
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한빛시 하루잇기 돌봄 계획 — 주민 설명회</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Inter+Tight:wght@500;600;700;800&family=Nanum+Pen+Script&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style id="deck-base">
+/*! deck_base.css v1.0 · design-diversity 'HTML 발표' 공통 엔진 CSS · 2026-11-28
+ * <style id="deck-base">에 그대로 인라인한다(수정 금지). 팩 CSS는 그 뒤 <style>에서 덮어쓴다.
+ * 팩이 :root에서 재정의하는 변수
+ *   --deck-letterbox 레터박스 · --deck-ui-fg 장 번호·진행 막대 색 · --deck-accent 그리드 선택 테두리 · --deck-focus 포커스 링
+ *   --deck-dur / --deck-ease 장 전환 · --deck-step-dur 기본 빌드 페이드 · --deck-ui-font 장 번호 글꼴
+ *   --deck-panel-bg / --deck-panel-fg / --deck-panel-w 발표자 보기 · --deck-grid-bg 그리드 바탕
+ * 단계 요소의 기본 페이드는 :where()라 특이성이 0이다. 팩 규칙이 언제나 이기므로 단계 요소에 opacity를 직접 주지 않는다.
+ */
+:root{--deck-letterbox:#0b0b0c;--deck-ui-fg:currentColor;--deck-accent:#ffd21f;--deck-focus:#ffd21f;--deck-dur:.42s;--deck-ease:cubic-bezier(.2,.7,.2,1);--deck-step-dur:.45s;--deck-ui-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--deck-panel-bg:#141414;--deck-panel-fg:#ececec;--deck-panel-w:400px;--deck-grid-bg:#0b0b0c}
+html,body{margin:0;height:100%}
+body{background:var(--deck-letterbox);overflow:hidden}
+.deck{position:absolute;left:var(--deck-cx,50%);top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--deck-scale,1));transform-origin:50% 50%;overflow:hidden}
+.slide{position:absolute;left:0;top:0;width:1600px;height:900px;box-sizing:border-box;overflow:hidden;opacity:0;visibility:hidden;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s linear var(--deck-dur)}
+.slide.is-active{opacity:1;visibility:visible;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s}
+.slide>.notes{display:none}
+:where(.slide [data-step]:not([data-build=custom])){opacity:0;transition:opacity var(--deck-step-dur) var(--deck-ease)}
+:where(.slide [data-step].on:not([data-build=custom])){opacity:1}
+.deck-num{position:absolute;right:48px;bottom:30px;z-index:5;font:500 14px/1 var(--deck-ui-font);letter-spacing:.08em;color:var(--deck-ui-fg);opacity:.6;pointer-events:none}
+.deck-ui{position:absolute;left:0;right:0;bottom:0;z-index:20;color:var(--deck-ui-fg);pointer-events:none}
+.deck-progress{position:absolute;left:0;right:0;bottom:0;height:4px}
+.deck-progress i{display:block;width:0;height:100%;background:currentColor;opacity:.45;transition:width .5s var(--deck-ease)}
+.deck-goto{position:absolute;left:48px;bottom:22px;padding:6px 12px;font:600 18px/1.2 var(--deck-ui-font);background:var(--deck-panel-bg);color:var(--deck-panel-fg);opacity:0;transition:opacity .15s}
+.deck-goto.on{opacity:1}
+.deck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.deck :focus-visible,.deck-panel :focus-visible{outline:3px solid var(--deck-focus);outline-offset:3px}
+.deck-black .deck{visibility:hidden}
+/* G — 그리드 */
+.deck.is-grid{background:var(--deck-grid-bg)}
+.deck.is-grid .slide{opacity:1;visibility:visible;transform-origin:0 0;cursor:pointer;transition:opacity .25s}
+.deck.is-grid .slide.is-active{transition:transform .4s var(--deck-ease)}
+.deck.is-grid .slide *{pointer-events:none}
+.deck.is-grid .slide.is-sel{outline:calc(4px / var(--deck-gsc,.2)) solid var(--deck-accent)}
+.deck.is-grid .deck-ui{display:none}
+.deck-gl{position:absolute;inset:0;z-index:30;display:none;pointer-events:none;font:500 13px/1.2 var(--deck-ui-font);color:var(--deck-panel-fg)}
+.deck.is-grid .deck-gl{display:block}
+.deck-gl span{position:absolute;white-space:pre;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+/* S — 발표자 보기 */
+.deck-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;box-sizing:border-box;width:var(--deck-panel-w);padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--deck-panel-bg);color:var(--deck-panel-fg);font:16px/1.6 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:auto;word-break:keep-all;overflow-wrap:break-word}
+.deck-panel[hidden]{display:none}
+.deck-panel header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dp-pos{font:600 13px/1.4 var(--deck-ui-font);letter-spacing:.04em}
+.dp-time{font:600 36px/1 var(--deck-ui-font);font-variant-numeric:tabular-nums;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.dp-step,.dp-next{margin:0;font:500 13px/1.4 var(--deck-ui-font);opacity:.7}
+.dp-next{padding-top:12px;border-top:1px solid}
+.dp-notes{flex:1;font-size:20px;line-height:1.65;overflow:auto}
+.dp-notes p{margin:0 0 .7em}
+.deck-panel footer{display:flex;gap:8px}
+.deck-panel footer button{padding:8px 12px;font:500 13px/1 system-ui,sans-serif;color:inherit;background:none;border:1px solid;border-radius:2px;cursor:pointer;opacity:.8}
+body.deck-pw{overflow:auto;background:var(--deck-panel-bg)}
+.deck-pw .deck-panel{position:static;width:auto;min-height:100vh}
+.deck-pw .dp-pop{display:none}
+/* ?export · 인쇄 — 전 장 최종 빌드, 세로 적층, 장마다 쪽 나눔 */
+html.deck-export,html.deck-export body{height:auto;overflow:visible}
+html.deck-export .deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}
+html.deck-export .slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page}
+html.deck-export .slide [data-step]:not([data-build=custom]){opacity:1}
+html.deck-export *,html.deck-export *::before,html.deck-export *::after{transition:none!important;animation:none!important}
+html.deck-export .deck-ui,html.deck-export .deck-gl,html.deck-export .deck-panel{display:none}
+@page{size:1600px 900px;margin:0}
+@media print{html,body{height:auto;overflow:visible}.deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}.slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide [data-step]:not([data-build=custom]){opacity:1}.deck-ui,.deck-gl,.deck-panel,.deck-sr{display:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.deck *,.deck *::before,.deck *::after{transition-duration:0s!important;animation:none!important}.slide{transition:none!important}}
+</style>
+<style>
+/* ── 토큰 ─────────────────────────────────────────── */
+:root{
+  --table:#E5E9EC; --table-hi:#F5F7F7; --paper:#F7F8F7; --sheet:#FFFFFF;
+  --ink:#16212B; --ink-2:#4E5A65; --ink-3:#7A8590;
+  --rule:#D2D9DE; --rule-2:#E7EBEE; --rule-3:#B4BFC7;
+  --navy:#13294A; --navy-2:#1C3A62; --navy-rule:#34507A; --on-navy:#F1F4F7; --on-navy-2:#A3B4C8;
+  --gap:#E5655A; --gap-ink:#B5402F;
+  --blue:#2A78C8; --blue-ink:#1D5A99; --plan:#1E4E8E; --plan-2:#3A6DB0; --blue-pale:#B7D0EA; --blue-wash:#EAF1F8;
+  --slot:#DCE3E9; --slot-line:rgba(22,33,43,.13);
+  --film-tint:rgba(150,180,204,.06); --film-tab:rgba(206,221,233,.80); --film-edge:rgba(26,56,86,.34); --film-shadow:rgba(22,40,60,.42);
+  --sheet-edge:rgba(22,33,43,.12); --sheet-shadow:rgba(22,33,43,.32);
+  --f-head:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo',sans-serif;
+  --f-num:'Inter Tight','Pretendard Variable',Pretendard,sans-serif;
+  --f-mono:'IBM Plex Mono','Pretendard Variable',Pretendard,monospace;
+  --f-hand:'Nanum Pen Script','Pretendard Variable',cursive;
+  --ease:cubic-bezier(.2,.7,.2,1); --film-ease:cubic-bezier(.2,.85,.25,1); --film-dur:1s;
+  --deck-letterbox:#0C1624; --deck-ui-fg:var(--ink); --deck-ui-font:var(--f-mono); --deck-accent:var(--blue);
+  --deck-focus:var(--blue); --deck-dur:.36s; --deck-grid-bg:var(--navy); --deck-panel-bg:#101A27;
+}
+
+/* ── 슬라이드 공통 ────────────────────────────────── */
+.slide{font-family:var(--f-head);color:var(--ink);-webkit-font-smoothing:antialiased;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word}
+.slide[data-theme=table]{background:radial-gradient(ellipse 72% 82% at 46% 54%,var(--table-hi) 0,var(--table) 100%)}
+.slide[data-theme=paper]{background:var(--paper)}
+.slide[data-theme=navy]{background:var(--navy);color:var(--on-navy);--deck-ui-fg:var(--on-navy)}
+.deck[data-theme=navy]{--deck-ui-fg:var(--on-navy)}
+:where(.slide) :where(h1,h2,h3,p,ol,ul,li,dl,dt,dd,figure,figcaption,blockquote,table){margin:0;padding:0}
+:where(.slide) :where(ol,ul){list-style:none}
+.kick{position:absolute;left:80px;top:50px;font:500 14px/1 var(--f-mono);letter-spacing:.06em;color:var(--ink-2)}
+.run{position:absolute;right:80px;top:50px;font:500 14px/1 var(--f-mono);letter-spacing:.06em;color:var(--ink-3)}
+.slide[data-theme=navy] .kick,.slide[data-theme=navy] .run{color:var(--on-navy-2)}
+.h1{position:absolute;left:80px;top:86px;font:800 46px/1.18 var(--f-head);letter-spacing:-.042em;white-space:nowrap}
+.src{position:absolute;left:80px;bottom:30px;font:500 12.5px/1.4 var(--f-mono);letter-spacing:.02em;color:var(--ink-3)}
+.slide[data-theme=navy] .src{color:var(--on-navy-2)}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.cap{position:absolute;left:80px;top:784px;font:700 22px/1.3 var(--f-head);letter-spacing:-.025em}
+.cap b{color:var(--gap-ink);font-weight:800}
+.cap strong{color:var(--plan);font-weight:800}
+
+/* 개조식 (□ ○ -) */
+.gj li{position:relative}
+.gj .sq{padding-left:34px;font:700 25px/1.4 var(--f-head);letter-spacing:-.03em;margin-top:22px}
+.gj .sq:first-child{margin-top:0}
+.gj .sq::before{content:"□";position:absolute;left:0;top:0;font-weight:500}
+.gj .ci{padding-left:62px;font:500 19px/1.55 var(--f-head);margin-top:8px}
+.gj .ci::before{content:"○";position:absolute;left:34px;top:0}
+.gj .da{padding-left:84px;font:400 16.5px/1.55 var(--f-head);color:var(--ink-2);margin-top:4px}
+.gj .da::before{content:"-";position:absolute;left:64px;top:0}
+.gj b{font-family:var(--f-num);font-weight:700;font-variant-numeric:tabular-nums}
+.gj .hot{color:var(--gap-ink)}
+
+/* ── 투명지 · 라이트 박스 (시그니처) ──────────────── */
+.lb{position:absolute}
+.lb svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.sheet{position:absolute;inset:0;background:var(--sheet);box-shadow:0 0 0 1px var(--sheet-edge),0 18px 30px -22px var(--sheet-shadow)}
+.lb.bare>.sheet{background:none;box-shadow:none}
+.film{position:absolute;inset:0;mix-blend-mode:multiply;pointer-events:none;visibility:hidden;transform:var(--off);transition:transform var(--film-dur) var(--film-ease),visibility 0s linear var(--film-dur)}
+.film.in{visibility:visible;transform:none;transition:transform var(--film-dur) var(--film-ease),visibility 0s}
+.film[data-from=nw]{--off:translate(-64%,-30%) rotate(-8deg)}
+.film[data-from=ne]{--off:translate(46%,-70%) rotate(6deg)}
+.film[data-from=e]{--off:translate(82%,8%) rotate(7deg)}
+.film[data-from=se]{--off:translate(60%,70%) rotate(-6deg)}
+.film[data-from=s]{--off:translate(6%,104%) rotate(-5deg)}
+.film[data-from=w]{--off:translate(-84%,10%) rotate(-6deg)}
+.fs{position:absolute;inset:-14px;background:var(--film-tint);box-shadow:0 0 0 1px var(--film-edge),0 16px 24px -20px var(--film-shadow);border-radius:3px;transform:rotate(var(--skew,0deg)) translate(var(--nx,0px),var(--ny,0px))}
+.tab{position:absolute;top:-36px;height:36px;padding:0 16px;font:400 28px/38px var(--f-hand);background:var(--film-tab);box-shadow:0 0 0 1px var(--film-edge);border-radius:7px 7px 0 0;white-space:nowrap;color:var(--blue-ink)}
+.note{position:absolute;font:400 29px/1.05 var(--f-hand);white-space:nowrap;color:var(--blue-ink)}
+.film[data-film=a] .tab,.film[data-film=a] .note{color:var(--gap-ink)}
+.film[data-film=c] .tab{color:var(--plan)}
+.reg{position:absolute;right:16px;bottom:16px;width:20px;height:20px;border:1.5px solid currentColor;border-radius:50%;color:var(--ink-2)}
+.reg::before,.reg::after{content:"";position:absolute;left:50%;top:-7px;bottom:-7px;width:1.5px;margin-left:-.75px;background:currentColor}
+.reg::after{transform:rotate(90deg)}
+.film .reg{color:var(--blue-ink)}
+.film[data-film=a] .reg{color:var(--gap-ink)}
+.ov{display:none}
+html.flat .ov{display:block}
+html.flat .film{mix-blend-mode:normal}
+.ovg{visibility:hidden}
+.ovg.vis{visibility:visible}
+.slide [data-show]{opacity:0;transition:opacity .45s var(--ease) .8s}
+.slide [data-show].vis{opacity:1}
+.slide.snap,.slide.snap *{transition:none!important}
+.top text,.base text{font-family:var(--f-head)}
+.top .halo{paint-order:stroke;stroke:var(--sheet);stroke-width:5px;stroke-linejoin:round}
+.t-mono{font-family:var(--f-mono)!important;font-weight:500;letter-spacing:.03em}
+.t-num{font-family:var(--f-num)!important;font-variant-numeric:tabular-nums}
+
+/* 필름 조작 패널 */
+.panel{position:absolute;left:1262px;top:206px;width:258px}
+.pk{font:500 13px/1.4 var(--f-mono);letter-spacing:.05em;color:var(--ink-2);margin-bottom:12px}
+.fbtn{display:flex;align-items:center;gap:12px;width:100%;height:56px;margin-bottom:10px;padding:0 14px;background:transparent;border:1px solid var(--ink);border-radius:0;color:var(--ink);font:600 18px/1 var(--f-head);letter-spacing:-.02em;text-align:left;cursor:pointer;transition:background-color .25s}
+.fbtn i{flex:none;width:20px;height:20px;background:var(--c);opacity:.25;transition:opacity .25s}
+.fbtn em{margin-left:auto;font:500 13px/1 var(--f-mono);font-style:normal;color:var(--ink-2)}
+.fbtn[aria-pressed=true]{background:var(--sheet)}
+.fbtn[aria-pressed=true] i{opacity:1}
+.fbtn:focus-visible{outline:3px solid var(--deck-focus);outline-offset:3px}
+.pnum{margin-top:24px;padding-top:18px;border-top:1px solid var(--ink)}
+.pnum p{font:500 13px/1.4 var(--f-mono);letter-spacing:.04em;color:var(--ink-2)}
+.pnum b{display:inline-block;margin-top:10px;font:700 50px/1 var(--f-num);letter-spacing:-.04em;color:var(--gap-ink);font-variant-numeric:tabular-nums;transition:color .3s}
+.pnum b.zero{color:var(--ink)}
+.pnum span{font:600 18px/1 var(--f-head);color:var(--ink-2);margin-left:6px}
+.pnum small{display:block;margin-top:10px;font:400 16px/1.5 var(--f-head);color:var(--ink-2)}
+.lg{margin-top:26px;padding-top:16px;border-top:1px solid var(--rule)}
+.lg p{font:500 12.5px/1.4 var(--f-mono);letter-spacing:.04em;color:var(--ink-2);margin-bottom:10px}
+.lg div{display:flex;align-items:center;gap:8px;font:500 15px/1 var(--f-mono);color:var(--ink-2)}
+.lg i{display:inline-block;width:24px;height:24px}
+.lg span{font:400 14.5px/1.45 var(--f-head);color:var(--ink-2);margin-top:10px;display:block}
+.sw-a{background:var(--gap)}.sw-b{background:var(--blue)}.sw-c{background:var(--plan)}
+
+/* 이미지 슬롯 */
+.ph{position:absolute;background:var(--slot);overflow:hidden}
+.ph::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,transparent 0 22px,var(--slot-line) 22px 23px)}
+.ph figcaption{position:absolute;left:16px;bottom:14px;font:500 13px/1 var(--f-mono);letter-spacing:.06em;color:var(--ink-2)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* ── 01 표지 ─────────────────────────────────────── */
+.s01-h{position:absolute;left:80px;top:104px;font:800 108px/1.05 var(--f-head);letter-spacing:-.055em}
+.s01-meta{position:absolute;left:1060px;top:126px;width:460px}
+.s01-meta strong{display:block;font:800 30px/1.2 var(--f-head);letter-spacing:-.03em}
+.s01-meta .yr{display:block;margin-top:6px;font:600 30px/1.2 var(--f-num);letter-spacing:-.02em;color:var(--blue-ink)}
+.s01-meta p{margin-top:22px;font:400 18px/1.62 var(--f-head);color:var(--ink-2)}
+
+/* ── 02 목차 ─────────────────────────────────────── */
+.s02-h{position:absolute;left:80px;top:96px;font:800 64px/1.1 var(--f-head);letter-spacing:-.05em}
+.s02-list{position:absolute;left:80px;top:236px;width:1440px}
+.s02-list li{position:relative;height:138px;border-top:1px solid var(--rule)}
+.s02-list li:last-child{border-bottom:1px solid var(--rule)}
+.s02-list .tb{position:absolute;left:0;top:-1px;height:40px;padding:0 18px;font:400 28px/42px var(--f-hand);color:var(--blue-ink);background:var(--blue-wash);box-shadow:0 0 0 1px var(--film-edge);border-radius:0 0 7px 7px}
+.s02-list .rn{position:absolute;left:0;top:58px;font:600 46px/1 var(--f-num);color:var(--ink-3);letter-spacing:-.02em}
+.s02-list strong{position:absolute;left:250px;top:34px;font:800 40px/1.2 var(--f-head);letter-spacing:-.04em}
+.s02-list span{position:absolute;left:250px;top:88px;font:400 19px/1.4 var(--f-head);color:var(--ink-2)}
+.s02-list em{position:absolute;right:0;top:44px;font:500 16px/1 var(--f-mono);font-style:normal;color:var(--ink-2);letter-spacing:.06em}
+.s02-side{position:absolute;right:80px;top:110px;text-align:right;font:500 14px/1.7 var(--f-mono);color:var(--ink-2);letter-spacing:.03em}
+
+/* ── 03 간지 Ⅰ ───────────────────────────────────── */
+.dv-no{position:absolute;left:80px;top:96px;font:600 22px/1 var(--f-head);letter-spacing:.02em;color:var(--on-navy-2)}
+.dv-no b{font:800 22px/1 var(--f-head);color:var(--on-navy);margin-left:12px;letter-spacing:-.02em}
+.s03-big{position:absolute;left:68px;top:196px;font:800 330px/.8 var(--f-num);letter-spacing:-.065em;font-variant-numeric:tabular-nums}
+.s03-big small{font:800 .34em/1 var(--f-head);letter-spacing:-.02em;margin-left:.1em}
+.s03-cells{position:absolute;left:1196px;top:206px;width:324px}
+.s03-cells p{font:500 13px/1.4 var(--f-mono);letter-spacing:.05em;color:var(--on-navy-2);margin-bottom:14px}
+.s03-cells ol{display:grid;grid-template-columns:repeat(5,56px);gap:10px}
+.s03-cells li{height:56px;box-shadow:inset 0 0 0 1.5px var(--navy-rule)}
+.s03-cells li.on4{background:var(--gap);box-shadow:none}
+.s03-cells span{display:block;margin-top:14px;font:600 17px/1.4 var(--f-head);color:var(--on-navy)}
+.s03-txt{position:absolute;left:80px;top:566px;font:700 46px/1.3 var(--f-head);letter-spacing:-.04em}
+
+/* ── 04 밑그림 ───────────────────────────────────── */
+.side{position:absolute;left:1262px;top:206px;width:258px}
+.side .gj .sq{font-size:20px;padding-left:28px;margin-top:18px}
+.side .gj .ci{font-size:16.5px;padding-left:28px}
+.side .gj .ci::before{left:4px}
+.side .gj .da{font-size:14.5px;padding-left:28px}
+.side .gj .da::before{left:10px}
+.side h3{font:500 13px/1.4 var(--f-mono);letter-spacing:.05em;color:var(--ink-2);margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--ink)}
+
+/* ── 06 시간대별 차트 ─────────────────────────────── */
+.s06-chart{position:absolute;left:80px;top:212px;width:960px;height:560px}
+.s06-chart .grid{stroke:var(--rule);stroke-width:1}
+.s06-chart .axis{stroke:var(--ink);stroke-width:1.5}
+.s06-chart .yt{font:500 13px var(--f-mono);fill:var(--ink-3)}
+.s06-chart .xt{font:500 14px var(--f-mono);fill:var(--ink-2);text-anchor:middle}
+.s06-chart .bar rect{fill:var(--navy-2);transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);transition:transform .7s var(--ease) calc(var(--i) * 45ms)}
+.s06-chart .bar.on rect{transform:none}
+.s06-chart .bar text{font:600 15px var(--f-num);fill:var(--ink);text-anchor:middle;opacity:0;transition:opacity .4s var(--ease) calc(.5s + var(--i) * 45ms)}
+.s06-chart .bar.on text{opacity:1}
+.s06-chart .hi rect{transition:transform .7s var(--ease) calc(var(--i) * 45ms),fill .5s var(--ease)}
+.s06-chart.lit .hi rect{fill:var(--gap)}
+.s06-chart.lit .hi text{fill:var(--gap-ink)}
+.s06-chart .sch{font:500 14px var(--f-mono);fill:var(--ink-3);text-anchor:middle}
+.s06-chart .ann line{stroke:var(--gap-ink);stroke-width:1.5}
+.s06-chart .ann text{font:700 19px var(--f-head);fill:var(--gap-ink)}
+.s06-side{position:absolute;left:1100px;top:226px;width:420px}
+
+/* ── 07 지도 ─────────────────────────────────────── */
+.s07-tb{position:absolute;left:1130px;top:206px;width:390px;border-collapse:collapse;font:400 16px/1 var(--f-head)}
+.s07-tb th{font:500 12.5px/1.3 var(--f-mono);letter-spacing:.04em;color:var(--ink-2);text-align:left;padding:0 0 10px;border-bottom:1.5px solid var(--ink)}
+.s07-tb td{height:46px;border-bottom:1px solid var(--rule);vertical-align:middle}
+.s07-tb td:nth-child(2),.s07-tb th:nth-child(2){text-align:right;padding-right:18px}
+.s07-tb td:nth-child(2){font:600 17px/1 var(--f-num);font-variant-numeric:tabular-nums}
+.s07-tb td b{font-weight:700}
+.s07-tb .no{color:var(--gap-ink);font-weight:800}
+.s07-tb .yes{color:var(--ink-2)}
+.s07-tb tfoot td{height:58px;border-bottom:1.5px solid var(--ink);font:700 17px/1.35 var(--f-head)}
+.s07-tb tfoot b{color:var(--gap-ink)}
+
+/* ── 08 인용 ─────────────────────────────────────── */
+.s08-q{position:absolute;left:80px;top:178px;width:1300px;font:700 66px/1.32 var(--f-head);letter-spacing:-.045em;text-indent:-.42em}
+.s08-by{position:absolute;left:80px;top:500px;font:500 16px/1.5 var(--f-mono);letter-spacing:.04em;color:var(--on-navy-2)}
+.s08-facts{position:absolute;left:80px;right:80px;top:628px;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--navy-rule)}
+.s08-facts li{padding:22px 24px 0 0}
+.s08-facts b{display:block;font:700 46px/1 var(--f-num);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.s08-facts b small{font:700 .44em/1 var(--f-head);margin-left:.12em;letter-spacing:-.01em}
+.s08-facts b.hot{color:var(--gap)}
+.s08-facts span{display:block;margin-top:12px;font:400 16px/1.5 var(--f-head);color:var(--on-navy-2)}
+
+/* ── 09 간지 Ⅱ ───────────────────────────────────── */
+.s09-no{position:absolute;left:74px;top:132px;font:600 196px/.9 var(--f-num);letter-spacing:-.04em;color:var(--plan)}
+.s09-h{position:absolute;left:80px;top:360px;font:800 78px/1.1 var(--f-head);letter-spacing:-.055em}
+.s09-p{position:absolute;left:80px;top:470px;width:500px;font:400 22px/1.6 var(--f-head);color:var(--ink-2)}
+.s09-l{position:absolute;left:80px;top:650px;font:500 15px/1.95 var(--f-mono);letter-spacing:.03em;color:var(--ink)}
+.s09-l b{color:var(--plan);font-weight:600;margin-right:10px}
+
+/* ── 10 세 가지 처방 ──────────────────────────────── */
+.s10-gj{position:absolute;left:80px;top:212px;width:900px}
+.s10-gj .blk+.blk{margin-top:30px}
+.s10-cap{position:absolute;left:1120px;top:206px;width:400px}
+.s10-cap h3{font:500 13px/1.4 var(--f-mono);letter-spacing:.05em;color:var(--ink-2)}
+.s10-cap .tot{display:block;margin-top:8px;font:700 54px/1 var(--f-num);letter-spacing:-.04em}
+.s10-cap .tot small{font:700 .42em/1 var(--f-head);margin-left:.12em}
+.s10-cap .now{margin-top:10px;font:400 16px/1.5 var(--f-head);color:var(--ink-2)}
+.s10-stack{position:absolute;left:1120px;top:356px;width:400px;height:420px}
+.s10-stack .seg{position:absolute;left:0;width:116px}
+.s10-stack .seg i{position:absolute;inset:0;background:var(--c)}
+.s10-stack .seg span{position:absolute;left:140px;top:50%;transform:translateY(-50%);white-space:nowrap;font:600 17px/1.35 var(--f-head)}
+.s10-stack .seg span b{display:block;font:700 26px/1.1 var(--f-num);letter-spacing:-.03em}
+.s10-stack .base{position:absolute;left:0;width:116px;bottom:0;border-top:1.5px solid var(--ink)}
+
+/* ── 12 동네 돌봄 거점 ───────────────────────────── */
+.s12-ph1{left:80px;top:220px;width:528px;height:396px}
+.s12-ph2{left:632px;top:220px;width:528px;height:396px}
+.s12-lab{position:absolute;top:632px;font:600 18px/1.45 var(--f-head)}
+.s12-lab span{display:block;font:400 15.5px/1.5 var(--f-head);color:var(--ink-2)}
+.s12-spec{position:absolute;left:1210px;top:214px;width:310px}
+.s12-spec dt{font:500 12.5px/1.3 var(--f-mono);letter-spacing:.05em;color:var(--ink-2);padding-top:14px;border-top:1px solid var(--rule)}
+.s12-spec dt:first-child{border-top:1.5px solid var(--ink)}
+.s12-spec dd{font:600 19px/1.4 var(--f-head);letter-spacing:-.02em;padding:6px 0 14px}
+.s12-spec dd small{display:block;font:400 14.5px/1.45 var(--f-head);color:var(--ink-2);margin-top:3px}
+
+/* ── 13 전후 비교 ────────────────────────────────── */
+.s13-side{position:absolute;left:964px;top:206px;width:556px}
+.s13-side h3{font:700 26px/1.3 var(--f-head);letter-spacing:-.03em}
+.s13-side h3 span{display:block;font:500 13px/1.4 var(--f-mono);letter-spacing:.05em;color:var(--ink-2);margin-top:6px}
+.s13-cols{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:26px}
+.s13-col{padding-top:12px;border-top:3px solid var(--rule-3);opacity:.45;transition:opacity .45s var(--ease),border-color .45s var(--ease)}
+.slide .s13-col[data-show]{opacity:.3}
+.slide .s13-col[data-show].vis{opacity:1}
+.s13-col.c26.vis{border-color:var(--gap)}
+.s13-col.c29.vis{border-color:var(--blue)}
+.s13-col h4{margin:0;font:600 26px/1 var(--f-num);letter-spacing:-.02em}
+.s13-col ol{margin-top:14px}
+.s13-col li{display:grid;grid-template-columns:62px 1fr;gap:8px;padding:9px 0;border-bottom:1px solid var(--rule);font:500 16px/1.45 var(--f-head)}
+.s13-col li time{font:500 14px/1.6 var(--f-mono);color:var(--ink-2)}
+.s13-col li.x{color:var(--gap-ink);font-weight:700}
+.s13-col li.y{color:var(--blue-ink);font-weight:700}
+.s13-res{margin-top:26px;font:700 22px/1.4 var(--f-head);letter-spacing:-.02em;min-height:62px;position:relative}
+.s13-res p{position:absolute;left:0;top:0}
+.s13-res b{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+
+/* ── 14 소요 예산표 ──────────────────────────────── */
+.s14-unit{position:absolute;right:80px;top:184px;font:500 13px/1 var(--f-mono);color:var(--ink-2);letter-spacing:.04em}
+.s14-tb{position:absolute;left:80px;top:206px;width:1440px;border-collapse:collapse;font:400 17px/1 var(--f-head)}
+.s14-tb th,.s14-tb td{height:43px;padding:0 16px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+.s14-tb thead th{height:46px;background:var(--blue-wash);border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);font:600 15px/1 var(--f-head);color:var(--ink)}
+.s14-tb th:first-child,.s14-tb td:first-child{text-align:left}
+.s14-tb td:last-child,.s14-tb th:last-child{text-align:left;color:var(--ink-2);font-size:15px;white-space:normal}
+.s14-tb td.n{font:500 18px/1 var(--f-num);font-variant-numeric:tabular-nums}
+.s14-tb .grp td:first-child{font:500 13px/1 var(--f-mono);letter-spacing:.05em;color:var(--ink-2)}
+.s14-tb tr.sum td{font-weight:700;background:var(--rule-2);border-bottom:1.5px solid var(--ink)}
+.s14-tb tr.sum td.n{font-weight:700}
+.s14-tb tr.hot td{color:var(--gap-ink);font-weight:700}
+.s14-tb tr.hot td.n{font-weight:700}
+.s14-tb tr.hot td:last-child{color:var(--gap-ink)}
+.s14-note{position:absolute;left:80px;top:768px;font:400 17px/1.5 var(--f-head);color:var(--ink-2)}
+.s14-note b{color:var(--ink);font-weight:700}
+
+/* ── 15 예산 필름 ────────────────────────────────── */
+.s15-side{position:absolute;left:1040px;top:206px;width:480px}
+.s15-side h3{font:500 13px/1.4 var(--f-mono);letter-spacing:.05em;color:var(--ink-2);padding-bottom:12px;border-bottom:1px solid var(--ink)}
+.s15-row{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:12px;height:56px;border-bottom:1px solid var(--rule);font:500 18px/1.3 var(--f-head)}
+.s15-row i{width:22px;height:22px}
+.s15-row b{font:700 26px/1 var(--f-num);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.s15-row b small{font:600 .55em/1 var(--f-head);margin-left:.15em}
+.s15-big{margin-top:30px}
+.s15-big b{display:block;font:700 64px/1 var(--f-num);letter-spacing:-.045em;color:var(--gap-ink)}
+.s15-big b small{font:700 .4em/1 var(--f-head);margin-left:.12em;letter-spacing:-.01em}
+.s15-big p{margin-top:12px;font:400 18px/1.55 var(--f-head);color:var(--ink-2)}
+
+/* ── 16 일정표 + 손글씨 ──────────────────────────── */
+.mk path{fill:none;stroke:var(--blue-ink);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:var(--len) var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset .95s cubic-bezier(.45,0,.25,1)}
+.mk.on path{stroke-dashoffset:0}
+.mk path+path{transition-delay:.55s}
+
+/* ── 17 기대 효과 ────────────────────────────────── */
+.s17-h{position:absolute;left:80px;top:86px;font:800 56px/1.15 var(--f-head);letter-spacing:-.05em}
+.s17-tb{position:absolute;left:80px;top:226px;width:1440px}
+.s17-hd{display:grid;grid-template-columns:640px 340px 80px 1fr;font:500 13px/1 var(--f-mono);letter-spacing:.06em;color:var(--on-navy-2);padding-bottom:12px;border-bottom:1px solid var(--navy-rule)}
+.s17-hd span:nth-child(2){text-align:right}
+.s17-r{display:grid;grid-template-columns:640px 340px 80px 1fr;align-items:center;height:128px;border-bottom:1px solid var(--navy-rule)}
+.s17-r p{font:700 27px/1.3 var(--f-head);letter-spacing:-.03em}
+.s17-r p small{display:block;font:400 16px/1.4 var(--f-head);color:var(--on-navy-2);margin-top:4px;letter-spacing:0}
+.s17-r .bf{text-align:right;font:600 50px/1 var(--f-num);letter-spacing:-.03em;color:var(--on-navy-2);font-variant-numeric:tabular-nums}
+.s17-r .bf small,.s17-r .af small{font:600 .42em/1 var(--f-head);margin-left:.12em;letter-spacing:0}
+.s17-r .ar{text-align:center;font:400 34px/1 var(--f-num);color:var(--on-navy-2)}
+.s17-r .af{font:800 88px/1 var(--f-num);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.s17-note{position:absolute;left:80px;top:780px;font:400 15px/1.5 var(--f-head);color:var(--on-navy-2)}
+
+/* ── 18 클로징 ───────────────────────────────────── */
+.s18-sch{position:absolute;inset:0;padding:48px 56px}
+.s18-sch h3{font:800 34px/1.2 var(--f-head);letter-spacing:-.04em}
+.s18-sch h3 span{display:block;font:500 13px/1.4 var(--f-mono);letter-spacing:.05em;color:var(--ink-2);margin-top:8px}
+.s18-sch ol{margin-top:30px;border-top:1.5px solid var(--ink)}
+.s18-sch li{display:grid;grid-template-columns:150px 1fr 230px;align-items:center;height:86px;border-bottom:1px solid var(--rule)}
+.s18-sch time{font:700 30px/1 var(--f-num);letter-spacing:-.03em}
+.s18-sch time small{display:block;font:500 13px/1.4 var(--f-mono);color:var(--ink-2);letter-spacing:.04em;margin-top:4px}
+.s18-sch strong{font:700 22px/1.35 var(--f-head);letter-spacing:-.025em}
+.s18-sch em{font:400 16px/1.4 var(--f-head);font-style:normal;color:var(--ink-2)}
+.s18-qa{position:absolute;left:1120px;top:206px;width:400px}
+.s18-qa h2{font:800 76px/1.05 var(--f-head);letter-spacing:-.055em}
+.s18-qa p{margin-top:26px;font:400 18px/1.62 var(--f-head);color:var(--ink-2)}
+.s18-qa dl{margin-top:34px;border-top:1.5px solid var(--ink)}
+.s18-qa dt{margin-top:16px;font:500 12.5px/1.3 var(--f-mono);letter-spacing:.05em;color:var(--ink-2)}
+.s18-qa dd{margin-top:6px;font:600 19px/1.45 var(--f-head);letter-spacing:-.02em}
+.s18-qa dd span{font-family:var(--f-mono);font-weight:500;font-size:17px;letter-spacing:.01em}
+
+/* ── 19 부록 ─────────────────────────────────────── */
+.s19-cols{position:absolute;left:80px;top:196px;width:1440px;display:grid;grid-template-columns:1fr 1fr;gap:0 64px}
+.s19-cols dl{border-top:1.5px solid var(--ink)}
+.s19-cols div{display:grid;grid-template-columns:170px 1fr;gap:16px;padding:15px 0;border-bottom:1px solid var(--rule)}
+.s19-cols dt{font:700 16px/1.5 var(--f-head);letter-spacing:-.02em}
+.s19-cols dd{font:400 15px/1.6 var(--f-head);color:var(--ink-2)}
+.s19-cols dd b{color:var(--ink);font-weight:600}
+.s19-foot{position:absolute;left:80px;top:790px;width:1300px;font:400 14px/1.6 var(--f-head);color:var(--ink-3)}
+
+html.deck-export .film:not(.in){display:none}
+@media print{.ov{display:block}.film{mix-blend-mode:normal}.film:not(.in){display:none}}
+@media (prefers-reduced-motion:reduce){.film,.mk path,.slide [data-show]{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 01 · 표지 -->
+<section class="slide" data-theme="table" data-title="표지" data-scene="cover">
+  <div class="kick">주민 설명회 자료 · 한빛시 아동돌봄과 · 2027. 2. 24.</div><div class="run">가상 지자체 · 예시 수치</div>
+  <h1 class="s01-h">아이가 혼자 있는<br>시간을 메웁니다</h1>
+  <div class="s01-meta">
+    <strong>하루잇기 돌봄 계획</strong><span class="yr">2027 — 2029</span>
+    <p>평일 08:00부터 19:30까지, 초등 1~6학년. 아침 돌봄 · 돌봄교실 연장 · 동네 거점 12곳으로 돌봄 정원을 3,840명 늘립니다.</p>
+  </div>
+  <div class="lb" id="lb-cover" style="left:80px;top:410px;width:1440px;height:372px" aria-hidden="true">
+    <div class="sheet"><svg class="base" viewBox="0 0 1440 372"></svg><i class="reg"></i></div>
+    <div class="film" data-film="a" data-from="nw" style="--skew:-.45deg"><div class="fs"><span class="tab" style="left:96px">A 필요한 시간</span></div><svg class="ink" viewBox="0 0 1440 372"></svg><span class="note" style="left:1040px;top:92px">보호자 귀가 19:30까지</span><i class="reg"></i></div>
+    <div class="film" data-film="b" data-from="ne" style="--skew:.35deg;--nx:4px;--ny:3px"><div class="fs"><span class="tab" style="left:430px">B 지금 있는 돌봄</span></div><svg class="ink" viewBox="0 0 1440 372"></svg><span class="note" style="left:470px;top:92px">수업 + 돌봄교실 · 방과후</span><i class="reg"></i></div>
+    <svg class="ov" viewBox="0 0 1440 372"></svg>
+    <svg class="top" viewBox="0 0 1440 372"></svg>
+  </div>
+  <aside class="notes"><p>인사 후 바로 아래 띠를 가리킵니다. “오늘은 투명지 몇 장으로 설명드리겠습니다.” 주홍 띠는 보호자가 집을 비우는 08:00~19:30, 그 위 푸른 필름은 지금 있는 돌봄입니다.</p><p>겹친 곳은 짙게 가라앉고, 겹치지 않은 양 끝 주홍만 남습니다. 그 두 칸을 메우는 것이 오늘 계획의 전부라고 말하고 넘깁니다.</p></aside>
+</section>
+
+<!-- 02 · 목차 -->
+<section class="slide" data-theme="paper" data-title="오늘 설명드릴 순서">
+  <div class="kick">목차 · 설명 50분 + 질의 30분</div><div class="run">한빛시 하루잇기 돌봄 계획 · 주민 설명회</div>
+  <h2 class="s02-h">오늘 설명드릴 순서</h2>
+  <ol class="s02-list">
+    <li><span class="tb">필름 1 · 현황</span><span class="rn">Ⅰ</span><strong>아이는 언제, 어디서 혼자 있나</strong><span>하루 시간표와 동네 지도 위에 ‘필요’와 ‘지금’을 겹쳐 봅니다</span><em>03 — 08</em></li>
+    <li><span class="tb">필름 2 · 계획</span><span class="rn">Ⅱ</span><strong>아침 · 저녁 · 동네, 세 가지 처방</strong><span>계획 필름 한 장을 더 얹으면 빈 시간이 어떻게 메워지는지</span><em>09 — 13</em></li>
+    <li><span class="tb">필름 3 · 예산</span><span class="rn">Ⅲ</span><strong>3년 244억 원과 추진 일정</strong><span>국비·기존 사업으로 142억 원, 시가 새로 내는 몫 102억 원</span><em>14 — 16</em></li>
+    <li><span class="tb">필름 4 · 질의</span><span class="rn">Ⅳ</span><strong>기대 효과와 앞으로의 일정</strong><span>2029년의 숫자, 의견을 보내실 곳</span><em>17 — 19</em></li>
+  </ol>
+  <aside class="notes"><p>네 장의 필름 순서로 진행한다고 안내합니다. 현황 → 계획 → 예산 → 질의입니다.</p><p>질문은 마지막에 30분 동안 받겠다고 말하고, 자료는 시 누리집에 그대로 올린다고 덧붙입니다.</p></aside>
+</section>
+
+<!-- 03 · 간지 Ⅰ: 현황 진단 -->
+<section class="slide" data-theme="navy" data-title="Ⅰ 현황 진단">
+  <div class="kick">Ⅰ. 현황 진단</div><div class="run">한빛시 하루잇기 돌봄 계획 · 주민 설명회</div>
+  <div class="dv-no">Ⅰ<b>현황 진단</b></div>
+  <div class="s03-big">3,840<small>명</small></div>
+  <div class="s03-cells"><p>돌봄 필요 아동 10명 중</p><ol aria-hidden="true"><li class="on4"></li><li class="on4"></li><li class="on4"></li><li class="on4"></li><li></li><li></li><li></li><li></li><li></li><li></li></ol><span>4명이 하루 한 번 이상 혼자 있습니다</span></div>
+  <p class="s03-txt">돌봄이 필요한 아이 열 명 중 네 명은<br>평일 하루 한 번 이상 혼자 있습니다.</p>
+  <p class="src">돌봄 필요 아동 9,600명(맞벌이·한부모 가구 초등생) 중 40% · 보호자 설문 2,140명 · 2026. 10. · 가상 조사</p>
+  <aside class="notes"><p>숫자 하나만 남깁니다. 3,840명, 돌봄이 필요한 아이 9,600명 중 40%입니다.</p><p>“하루 한 번 이상”은 아침이든 저녁이든 보호자도 돌봄 시설도 없는 시간이 한 시간 이상 있다는 뜻이라고 설명합니다.</p></aside>
+</section>
+
+<!-- 04 · 밑그림: 평일 하루 -->
+<section class="slide" data-theme="paper" data-title="밑그림 · 평일 하루">
+  <div class="kick">Ⅰ. 현황 진단 — 밑그림</div><div class="run">한빛시 하루잇기 돌봄 계획 · 주민 설명회</div>
+  <h2 class="h1">하교는 학년마다 다르고, 보호자는 19시 30분에 돌아옵니다</h2>
+  <div class="lb" id="lb-base" style="left:80px;top:206px;width:1140px;height:548px" aria-hidden="true">
+    <div class="sheet"><svg class="base" viewBox="0 0 1140 548"></svg><i class="reg"></i></div>
+  </div>
+  <div class="side">
+    <h3>밑그림 읽는 법</h3>
+    <ul class="gj">
+      <li class="sq">가로 · 시각</li><li class="ci">07시~21시, 한 칸 1시간</li>
+      <li class="sq">세로 · 학년군</li><li class="ci">1·2학년 / 3·4학년 / 5·6학년</li>
+      <li class="sq" data-step="1">회색 칸 · 수업</li><li class="ci" data-step="1">09:00부터 하교까지</li>
+      <li class="sq" data-step="2">점선 · 보호자</li><li class="ci" data-step="2">출근 08:00, 귀가 19:30</li><li class="da" data-step="2">보호자 설문 평균값</li>
+    </ul>
+  </div>
+  <p class="src">자료: 한빛시 초등학교 23곳 학사 일정 · 보호자 설문 2,140명(2026. 10.) · 가상 조사</p>
+  <aside class="notes"><p>먼저 밑그림만 보여 드립니다. 가로가 시각, 세로가 학년군입니다. →를 누르면 회색 수업 칸이 나옵니다. 1·2학년은 13시, 5·6학년은 15시 30분에 하교합니다.</p><p>한 번 더 누르면 보호자 출근 08:00과 귀가 19:30 점선이 그어집니다. 다음 장부터 이 밑그림 위에 투명지를 얹습니다.</p></aside>
+</section>
+
+<!-- 05 · 필요 × 지금 (대표 장면) -->
+<section class="slide" data-theme="table" data-title="필요 × 지금 · 빈 시간" data-scene="t05" data-steps="2">
+  <div class="kick">Ⅰ. 현황 진단 — 투명지 A · B</div><div class="run">한빛시 하루잇기 돌봄 계획 · 주민 설명회</div>
+  <h2 class="h1">겹쳐도 남는 주홍이 아이가 혼자 있는 시간입니다</h2>
+  <div class="lb tt" id="lb-t05" style="left:80px;top:206px;width:1140px;height:548px" aria-hidden="true">
+    <div class="sheet"><svg class="base" viewBox="0 0 1140 548"></svg><i class="reg"></i></div>
+    <div class="film" data-film="a" data-from="nw" style="--skew:-.5deg"><div class="fs"><span class="tab" style="left:150px">A 필요한 시간</span></div><svg class="ink" viewBox="0 0 1140 548"></svg><span class="note" style="left:800px;top:70px">보호자 귀가 19:30까지</span><i class="reg"></i></div>
+    <div class="film" data-film="b" data-from="ne" style="--skew:.42deg;--nx:3px;--ny:2px"><div class="fs"><span class="tab" style="left:440px">B 지금 있는 돌봄</span></div><svg class="ink" viewBox="0 0 1140 548"></svg><span class="note" style="left:400px;top:70px">수업 + 돌봄교실 · 방과후</span><i class="reg"></i></div>
+    <svg class="ov" viewBox="0 0 1140 548"></svg>
+    <svg class="top" viewBox="0 0 1140 548"></svg>
+  </div>
+  <div class="panel" role="group" aria-label="투명지 겹치기">
+    <p class="pk">투명지 올리기 · 눌러서 겹쳐 보기</p>
+    <button class="fbtn" type="button" data-f="a" aria-pressed="false"><i class="sw-a"></i>A 필요한 시간<em>—</em></button>
+    <button class="fbtn" type="button" data-f="b" aria-pressed="false"><i class="sw-b"></i>B 지금 있는 돌봄<em>—</em></button>
+    <div class="pnum" aria-live="polite"><p>빈 시간 · 세 학년군 평균</p><b>–</b><span>시간 / 일</span><small></small></div>
+    <div class="lg"><p>겹침 읽는 법</p><div><i class="sw-a"></i>×<i class="sw-b"></i>=<i data-mul="--gap --blue"></i></div><span>짙게 가라앉은 곳은 돌봄이 있는 시간, 주홍으로 남은 곳은 빈 시간입니다.</span></div>
+  </div>
+  <p class="cap" data-cap></p>
+  <aside class="notes"><p>→ 한 번: 필요 필름. 보호자가 집을 비우는 08:00~19:30 전체가 주홍입니다. → 두 번: 지금 있는 돌봄 필름을 겹칩니다. 겹친 곳은 짙게 가라앉고 양 끝만 주홍으로 남습니다.</p><p>남은 주홍이 1·2학년 3.5시간, 3·4학년 4.5시간, 5·6학년 5시간, 평균 4.3시간입니다. 오른쪽 버튼으로 필름을 직접 빼고 넣어 보여 줘도 됩니다.</p></aside>
+</section>
+
+<!-- 06 · 시간대별 혼자 있는 아동 -->
+<section class="slide" data-theme="paper" data-title="시간대별 혼자 있는 아동">
+  <div class="kick">Ⅰ. 현황 진단 — 언제</div><div class="run">한빛시 하루잇기 돌봄 계획 · 주민 설명회</div>
+  <h2 class="h1">혼자 있는 아이는 17시부터 늘어 18시에 가장 많습니다</h2>
+  <svg class="s06-chart" id="chart-alone" viewBox="0 0 960 560" role="img" aria-label="시간대별 혼자 있는 아동 비율 막대 차트, 18시 38%가 가장 높다"></svg>
+  <div class="s06-side">
+    <ul class="gj">
+      <li class="sq">아침 8시대 <b>14</b>%</li><li class="da">보호자 출근 뒤 혼자 등교 준비</li>
+      <li class="sq">저녁 17~19시대 최대 <b class="hot">38</b>%</li><li class="da">돌봄교실 · 방과후가 끝난 뒤 가장 길게 빕니다</li>
+      <li class="ci">3학년부터 급증 — 돌봄교실 대상(1·2학년)에서 빠지는 시점</li>
+      <li class="ci">18시 38% = 약 3,650명</li>
+    </ul>
+  </div>
+  <p class="src">자료: 보호자 설문 2,140명 · “평일 이 시간에 아이 곁에 어른이 없다” 응답 비율, 돌봄 필요 아동 9,600명 기준 · 가상 조사</p>
+  <aside class="notes"><p>→ 한 번: 막대가 자랍니다. 9시부터 13시는 수업 시간이라 0입니다. → 두 번: 17시와 18시가 주홍으로 바뀝니다.</p><p>18시에는 돌봄이 필요한 아이의 38%, 약 3,650명이 혼자 있습니다. 앞 장 시간표의 저녁 주홍과 같은 시간대입니다.</p></aside>
+</section>
+
+<!-- 07 · 지도 위 필름: 사각지대 -->
+<section class="slide" data-theme="table" data-title="지도 · 걸어서 10분 사각지대" data-scene="map" data-steps="2">
+  <div class="kick">Ⅰ. 현황 진단 — 어디서 · 투명지 A · B</div><div class="run">한빛시 하루잇기 돌봄 계획 · 주민 설명회</div>
+  <h2 class="h1">걸어서 10분 안에 돌봄 시설이 없는 동네가 세 곳입니다</h2>
+  <div class="lb" id="lb-map" style="left:80px;top:196px;width:1000px;height:580px" aria-hidden="true">
+    <div class="sheet"><svg class="base" viewBox="0 0 1000 580"></svg><i class="reg"></i></div>
+    <div class="film" data-film="a" data-from="w" style="--skew:-.4deg"><div class="fs"><span class="tab" style="left:70px">A 돌봄 필요 아동이 사는 곳</span></div><svg class="ink" viewBox="0 0 1000 580"></svg><i class="reg"></i></div>
+    <div class="film" data-film="b" data-from="ne" style="--skew:.5deg;--nx:3px;--ny:-2px"><div class="fs"><span class="tab" style="left:520px">B 돌봄 시설 · 걸어서 10분</span></div><svg class="ink" viewBox="0 0 1000 580"></svg><span class="note" style="left:560px;top:536px">시설 14곳 · 반경 700m</span><i class="reg"></i></div>
+    <svg class="ov" viewBox="0 0 1000 580"></svg>
+    <svg class="top" viewBox="0 0 1000 580"></svg>
+  </div>
+  <table class="s07-tb">
+    <thead><tr><th>동</th><th>돌봄 필요 아동</th><th>걸어서 10분 시설</th></tr></thead>
+    <tbody id="map-rows"></tbody>
+    <tfoot><tr><td colspan="3"><span data-show="a b">사각지대 3개 동 · <b>2,960명</b> (30.8%)</span></td></tr></tfoot>
+  </table>
+  <p class="src">자료: 한빛시 아동 인구(2026. 9.) · 돌봄 시설 14곳 위치 · 보행 10분 = 반경 700m · 가상 지도</p>
+  <aside class="notes"><p>→ 한 번: 돌봄이 필요한 아이들이 사는 곳을 주홍 필름으로 얹습니다. → 두 번: 지금 있는 돌봄 시설 14곳과 걸어서 10분 반경을 푸른 필름으로 겹칩니다.</p><p>윗말동, 너른들동, 다리목동은 주홍이 그대로 남습니다. 세 동의 아이 2,960명, 전체의 30.8%가 걸어서 갈 수 있는 돌봄 시설이 없습니다.</p></aside>
+</section>
+
+<!-- 08 · 주민의 말 -->
+<section class="slide" data-theme="navy" data-title="주민의 말">
+  <div class="kick">Ⅰ. 현황 진단 — 주민 간담회에서</div><div class="run">한빛시 하루잇기 돌봄 계획 · 주민 설명회</div>
+  <blockquote class="s08-q">“퇴근 지하철에서 매일 18시 10분에 아이에게 전화를 겁니다. 받을 때까지요.”</blockquote>
+  <p class="s08-by">3학년 보호자 · 너른들동 · 2026. 10. 주민 간담회 (가상 인물)</p>
+  <ul class="s08-facts">
+    <li><b class="hot">38<small>%</small></b><span>18시에 혼자 있는 돌봄 필요 아동</span></li>
+    <li><b>0<small>곳</small></b><span>너른들동에서 걸어서 10분 안 돌봄 시설</span></li>
+    <li><b>19:30</b><span>평일 보호자 귀가 평균</span></li>
+    <li><b>2,140<small>명</small></b><span>이번 계획을 위해 설문에 답한 보호자</span></li>
+  </ul>
+  <aside class="notes"><p>인용을 그대로 읽고 잠시 멈춥니다. 너른들동은 앞 장 지도에서 사각지대로 남은 곳입니다.</p><p>아래 네 숫자는 지금까지 본 장의 요약입니다. 다음 장부터 계획 필름을 얹습니다.</p></aside>
+</section>
+
+<!-- 09 · 간지 Ⅱ: 추진 계획 -->
+<section class="slide" data-theme="table" data-title="Ⅱ 추진 계획" data-scene="cover09">
+  <div class="kick">Ⅱ. 추진 계획</div><div class="run">한빛시 하루잇기 돌봄 계획 · 주민 설명회</div>
+  <div class="s09-no">Ⅱ</div>
+  <h2 class="s09-h">추진 계획</h2>
+  <p class="s09-p">아침 1시간과 저녁 최대 4시간. 비어 있는 시간을 세 가지 처방으로 나눠 메웁니다.</p>
+  <p class="s09-l"><b>①</b>아침 돌봄 08:00 – 09:00<br><b>②</b>학교 돌봄교실 19:30까지 연장<br><b>③</b>동네 돌봄 거점 12곳</p>
+  <div class="lb bare" id="lb-09" style="left:660px;top:122px;width:860px;height:656px" aria-hidden="true">
+    <div class="sheet"></div>
+    <div class="film" data-film="c" data-from="se" style="--skew:.55deg;--nx:-3px;--ny:2px"><div class="fs"><span class="tab" style="left:60px">C 2027–2029 계획</span></div><svg class="ink" viewBox="0 0 860 656"></svg><i class="reg"></i></div>
+  </div>
+  <aside class="notes"><p>계획 필름이 한 장 미끄러져 들어옵니다. 목표는 숫자 하나, 2029년 돌봄 필요 아동의 평일 빈 시간 0시간입니다.</p><p>처방은 셋입니다. 아침 돌봄, 돌봄교실 연장, 동네 거점. 하나씩 설명드리겠다고 말합니다.</p></aside>
+</section>
+
+<!-- 10 · 세 가지 처방 -->
+<section class="slide" data-theme="paper" data-title="세 가지 처방">
+  <div class="kick">Ⅱ. 추진 계획 — 처방</div><div class="run">한빛시 하루잇기 돌봄 계획 · 주민 설명회</div>
+  <h2 class="h1">아침 1시간, 저녁 최대 4시간을 세 가지로 나눠 메웁니다</h2>
+  <div class="s10-gj">
+    <ul class="gj blk" data-step="1"><li class="sq">아침 돌봄 신설 · 08:00 – 09:00</li><li class="ci">초등학교 23곳 전체, 도서실 · 돌봄교실 활용 — 정원 <b>600</b>명</li><li class="da">등교 지도 인력 46명(학교당 2명), 가벼운 아침 간식</li></ul>
+    <ul class="gj blk" data-step="2"><li class="sq">학교 돌봄교실 19:30 연장</li><li class="ci">대상 1·2학년 → 1~6학년, 운영 17:00 → 19:30 — 정원 <b>1,800</b>명 확대</li><li class="da">저녁 시간제 돌봄 인력 90명, 저녁 간식 · 귀가 동행</li></ul>
+    <ul class="gj blk" data-step="3"><li class="sq">동네 돌봄 거점 <b>12</b>곳</li><li class="ci">사각지대 3개 동에 7곳 먼저, 나머지 5개 동에 5곳 — 곳당 <b>120</b>명, 정원 <b>1,440</b>명</li><li class="da">걸어서 10분, 14:00 – 19:30 운영, 학원 사이 빈 시간도 받습니다</li></ul>
+  </div>
+  <div class="s10-cap"><h3>돌봄 정원 확대</h3><span class="tot">+3,840<small>명</small></span><p class="now">현재 5,760명 → 2029년 9,600명 = 돌봄 필요 아동 전원</p></div>
+  <div class="s10-stack" aria-hidden="true">
+    <div class="seg" data-step="3" style="bottom:263px;height:157px;--c:var(--blue-pale)"><i></i><span><b>1,440</b>동네 거점 12곳</span></div>
+    <div class="seg" data-step="2" style="bottom:66px;height:197px;--c:var(--blue)"><i></i><span><b>1,800</b>돌봄교실 연장</span></div>
+    <div class="seg" data-step="1" style="bottom:0;height:66px;--c:var(--plan)"><i></i><span><b>600</b>아침 돌봄</span></div>
+    <div class="base"></div>
+  </div>
+  <aside class="notes"><p>→를 세 번 누르며 처방을 하나씩 엽니다. 아침 돌봄 600명, 돌봄교실 연장 1,800명, 동네 거점 1,440명입니다.</p><p>합치면 3,840명, 앞에서 본 혼자 있는 아이 수와 같습니다. 현재 정원 5,760명에 더하면 돌봄 필요 아동 9,600명 전원입니다.</p></aside>
+</section>
+
+<!-- 11 · 계획 필름 얹기 → 0시간 -->
+<section class="slide" data-theme="table" data-title="계획 필름 · 빈 시간 0" data-scene="t11" data-steps="2">
+  <div class="kick">Ⅱ. 추진 계획 — 투명지 A · B · C</div><div class="run">한빛시 하루잇기 돌봄 계획 · 주민 설명회</div>
+  <h2 class="h1">계획 필름을 얹으면 주홍이 사라집니다</h2>
+  <div class="lb tt" id="lb-t11" style="left:80px;top:206px;width:1140px;height:548px" aria-hidden="true">
+    <div class="sheet"><svg class="base" viewBox="0 0 1140 548"></svg><i class="reg"></i></div>
+    <div class="film" data-film="a" data-from="nw" style="--skew:-.5deg"><div class="fs"><span class="tab" style="left:150px">A 필요한 시간</span></div><svg class="ink" viewBox="0 0 1140 548"></svg><i class="reg"></i></div>
+    <div class="film" data-film="b" data-from="ne" style="--skew:.42deg;--nx:3px;--ny:2px"><div class="fs"><span class="tab" style="left:440px">B 지금 있는 돌봄</span></div><svg class="ink" viewBox="0 0 1140 548"></svg><i class="reg"></i></div>
+    <div class="film" data-film="c" data-from="e" style="--skew:-.3deg;--nx:-3px;--ny:3px"><div class="fs"><span class="tab" style="left:730px">C 2027–2029 계획</span></div><svg class="ink" viewBox="0 0 1140 548"></svg>
+      <span class="note" data-step="2" style="left:188px;top:200px">아침 8시부터 · 학교 23곳</span>
+      <span class="note" data-step="2" style="left:560px;top:496px">19:30까지 · 돌봄교실 + 동네 거점</span><i class="reg"></i></div>
+    <svg class="ov" viewBox="0 0 1140 548"></svg>
+    <svg class="top" viewBox="0 0 1140 548"></svg>
+  </div>
+  <div class="panel" role="group" aria-label="투명지 겹치기">
+    <p class="pk">투명지 올리기 · 눌러서 겹쳐 보기</p>
+    <button class="fbtn" type="button" data-f="a" aria-pressed="false"><i class="sw-a"></i>A 필요한 시간<em>—</em></button>
+    <button class="fbtn" type="button" data-f="b" aria-pressed="false"><i class="sw-b"></i>B 지금 있는 돌봄<em>—</em></button>
+    <button class="fbtn" type="button" data-f="c" aria-pressed="false"><i class="sw-c"></i>C 2027–2029 계획<em>—</em></button>
+    <div class="pnum" aria-live="polite"><p>빈 시간 · 세 학년군 평균</p><b>–</b><span>시간 / 일</span><small></small></div>
+    <div class="lg"><p>겹침 읽는 법</p><div><i class="sw-a"></i>×<i class="sw-c"></i>=<i data-mul="--gap --plan"></i></div><span>빗금 필름이 덮은 주홍은 계획으로 메운 시간입니다.</span></div>
+  </div>
+  <p class="cap" data-cap></p>
+  <aside class="notes"><p>필요와 지금 필름은 이미 올려 둔 상태로 시작합니다. → 한 번: 계획 필름이 오른쪽에서 들어와 양 끝 주홍을 덮습니다. 평균 4.3시간이 0이 됩니다.</p><p>→ 두 번: 필름 여백의 메모가 나옵니다. 아침은 학교 23곳의 아침 돌봄, 저녁은 돌봄교실 연장과 동네 거점이 19:30까지 맡습니다.</p></aside>
+</section>
+
+<!-- 12 · 동네 돌봄 거점 -->
+<section class="slide" data-theme="paper" data-title="동네 돌봄 거점">
+  <div class="kick">Ⅱ. 추진 계획 — 동네 돌봄 거점</div><div class="run">한빛시 하루잇기 돌봄 계획 · 주민 설명회</div>
+  <h2 class="h1">동네 돌봄 거점은 걸어서 10분, 저녁 7시 30분까지 엽니다</h2>
+  <figure class="ph s12-ph1"><figcaption>이미지 교체 · 4:3</figcaption></figure>
+  <figure class="ph s12-ph2"><figcaption>이미지 교체 · 4:3</figcaption></figure>
+  <p class="s12-lab" style="left:80px">거점 내부 — 숙제방과 놀이방<span>공공건물 1층을 고쳐 씁니다. 곳당 약 300㎡</span></p>
+  <p class="s12-lab" style="left:632px">저녁 돌봄 — 간식과 귀가 동행<span>돌봄 교사 4명 · 조리 1명, 19:30 보호자 인계</span></p>
+  <dl class="s12-spec">
+    <dt>운영 시간</dt><dd>평일 14:00 – 19:30<small>방학 중 09:00 – 19:30</small></dd>
+    <dt>정원 · 개수</dt><dd>곳당 120명 × 12곳<small>사각지대 3개 동 7곳 우선</small></dd>
+    <dt>위치 기준</dt><dd>집에서 걸어서 10분<small>반경 700m, 큰길을 건너지 않는 곳</small></dd>
+    <dt>이용료</dt><dd>월 5만 원<small>기초생활 · 한부모 · 다자녀 가구 면제</small></dd>
+  </dl>
+  <aside class="notes"><p>사진 두 칸은 시범 거점 사진으로 바꿀 자리입니다. 지금은 비워 두었습니다.</p><p>핵심은 운영 시간 19:30과 걸어서 10분입니다. 이용료는 월 5만 원이고, 기초생활 · 한부모 · 다자녀 가구는 면제입니다.</p></aside>
+</section>
+
+<!-- 13 · 전후 비교: 서윤이의 하루 -->
+<section class="slide" data-theme="table" data-title="전후 비교 · 서윤이의 하루" data-scene="clock" data-steps="3">
+  <div class="kick">Ⅱ. 추진 계획 — 전후 비교 · 투명지 2026 · 2029</div><div class="run">한빛시 하루잇기 돌봄 계획 · 주민 설명회</div>
+  <h2 class="h1">같은 하루, 2026년과 2029년</h2>
+  <div class="lb" id="lb-clock" style="left:80px;top:196px;width:840px;height:584px" aria-hidden="true">
+    <div class="sheet"><svg class="base" viewBox="0 0 840 584"></svg><i class="reg"></i></div>
+    <div class="film" data-film="a" data-from="w" style="--skew:-.6deg"><div class="fs"><span class="tab" style="left:40px">2026 지금</span></div><svg class="ink" viewBox="0 0 840 584"></svg>
+      <span class="note" style="left:604px;top:388px">혼자 등교 준비</span><span class="note" style="left:26px;top:502px">혼자 집에 · 3시간 30분</span><i class="reg"></i></div>
+    <div class="film" data-film="b" data-from="e" style="--skew:.45deg;--nx:-2px;--ny:3px"><div class="fs"><span class="tab" style="left:620px">2029 계획 후</span></div><svg class="ink" viewBox="0 0 840 584"></svg>
+      <span class="note" style="left:604px;top:426px">학교 아침 돌봄</span><span class="note" style="left:26px;top:540px">너른들동 거점 · 걸어서 6분</span><i class="reg"></i></div>
+    <svg class="ov" viewBox="0 0 840 584"></svg>
+    <svg class="top" viewBox="0 0 840 584"></svg>
+  </div>
+  <div class="s13-side">
+    <h3>서윤(가명)이의 평일<span>3학년 · 너른들동 · 하교 14:30 · 보호자 귀가 19:30 · 가상 인물</span></h3>
+    <div class="s13-cols">
+      <div class="s13-col c26" data-show="a"><h4>2026</h4><ol>
+        <li class="x"><time>08:00</time>보호자 출근, 혼자 등교 준비</li>
+        <li><time>09:00</time>수업</li>
+        <li><time>14:30</time>방과후 교실</li>
+        <li class="x"><time>16:00</time>혼자 귀가, 집에서 3시간 30분</li>
+        <li><time>19:30</time>보호자 귀가</li></ol></div>
+      <div class="s13-col c29" data-show="b"><h4>2029</h4><ol>
+        <li class="y"><time>08:00</time>학교 아침 돌봄</li>
+        <li><time>09:00</time>수업</li>
+        <li><time>14:30</time>방과후 교실</li>
+        <li class="y"><time>16:00</time>너른들동 거점, 걸어서 6분</li>
+        <li><time>19:30</time>거점에서 보호자에게 인계</li></ol></div>
+    </div>
+    <div class="s13-res">
+      <p data-show="a !b">혼자 있는 시간 <b>4시간 30분</b></p>
+      <p data-show="b !a">혼자 있는 시간 <b>0분</b></p>
+      <p data-show="a b">겹쳐 보면 2026년의 빈 시간 <b>4시간 30분</b>이 모두 덮입니다</p>
+    </div>
+  </div>
+  <aside class="notes"><p>→ 한 번: 2026년 필름. 08~09시와 16~19:30이 주홍입니다. → 두 번: 2026년 필름을 빼고 2029년 필름을 얹습니다. 같은 자리가 푸른색입니다.</p><p>→ 세 번: 두 장을 함께 겹칩니다. 주홍이 하나도 남지 않으면 계획이 그 아이의 빈 시간을 다 덮었다는 뜻입니다. 4시간 30분은 05장 3·4학년 줄과 같은 값입니다.</p></aside>
+</section>
+
+<!-- 14 · 소요 예산표 -->
+<section class="slide" data-theme="paper" data-title="소요 예산표">
+  <div class="kick">Ⅲ. 예산과 일정 — 소요 예산</div><div class="run">한빛시 하루잇기 돌봄 계획 · 주민 설명회</div>
+  <h2 class="h1">3년 244억 원 중 142억 원은 국비와 기존 사업으로 마련합니다</h2>
+  <p class="s14-unit">(단위: 억 원)</p>
+  <table class="s14-tb">
+    <thead><tr><th style="width:260px">구분</th><th style="width:130px">2027</th><th style="width:130px">2028</th><th style="width:130px">2029</th><th style="width:150px">계</th><th>산출 근거</th></tr></thead>
+    <tbody>
+      <tr class="grp"><td>소요</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>동네 거점 설치</td><td class="n">16</td><td class="n">20</td><td class="n">12</td><td class="n">48</td><td>곳당 4억 원 × 4 · 5 · 3곳(공공건물 리모델링)</td></tr>
+      <tr><td>동네 거점 운영</td><td class="n">12</td><td class="n">39</td><td class="n">63</td><td class="n">114</td><td>곳당 연 6억 원, 개소 첫해는 절반(7월 개소)</td></tr>
+      <tr><td>돌봄교실 19:30 연장</td><td class="n">18</td><td class="n">24</td><td class="n">24</td><td class="n">66</td><td>저녁 시간제 인력 90명 · 간식 · 귀가 동행</td></tr>
+      <tr><td>아침 돌봄</td><td class="n">4</td><td class="n">6</td><td class="n">6</td><td class="n">16</td><td>등교 지도 인력 46명 · 아침 간식(23개교)</td></tr>
+      <tr class="sum"><td>소요 합계</td><td class="n">50</td><td class="n">89</td><td class="n">105</td><td class="n">244</td><td></td></tr>
+      <tr class="grp"><td>재원</td><td></td><td></td><td></td><td></td><td></td></tr>
+      <tr><td>국비 보조</td><td class="n">20</td><td class="n">34</td><td class="n">40</td><td class="n">94</td><td>초등 돌봄 확대 국고보조 40% 내외 신청</td></tr>
+      <tr><td>기존 사업 재구조화</td><td class="n">10</td><td class="n">18</td><td class="n">20</td><td class="n">48</td><td>방과후 이용권 · 중복 돌봄 사업 통합</td></tr>
+      <tr class="hot"><td>시 신규 부담</td><td class="n">20</td><td class="n">37</td><td class="n">45</td><td class="n">102</td><td>시 일반회계 · 2029년 시 예산의 0.21%</td></tr>
+    </tbody>
+  </table>
+  <p class="s14-note">※ 국비 94억 + 재구조화 48억 = <b>142억 원 확보</b> · 시가 새로 내는 몫은 3년 <b>102억 원</b>(연평균 34억 원)</p>
+  <aside class="notes"><p>표는 위가 쓰는 돈, 아래가 마련하는 돈입니다. 3년 합계 244억 원이고, 거점 운영비가 114억 원으로 가장 큽니다.</p><p>국비와 기존 사업 재구조화로 142억 원을 충당하고, 시가 새로 내는 몫은 102억 원입니다. 다음 장에서 이 표를 필름으로 겹쳐 보여 드립니다.</p></aside>
+</section>
+
+<!-- 15 · 예산 필름 -->
+<section class="slide" data-theme="table" data-title="예산 필름 · 시 신규 부담" data-scene="budget" data-steps="3">
+  <div class="kick">Ⅲ. 예산과 일정 — 투명지 A · B</div><div class="run">한빛시 하루잇기 돌봄 계획 · 주민 설명회</div>
+  <h2 class="h1">확보한 재원을 겹치면, 시가 새로 낼 몫만 남습니다</h2>
+  <div class="lb" id="lb-budget" style="left:80px;top:206px;width:900px;height:570px" aria-hidden="true">
+    <div class="sheet"><svg class="base" viewBox="0 0 900 570"></svg><i class="reg"></i></div>
+    <div class="film" data-film="a" data-from="s" style="--skew:-.45deg"><div class="fs"><span class="tab" style="left:60px">A 필요한 돈</span></div><svg class="ink" viewBox="0 0 900 570"></svg><span class="note" style="left:112px;top:30px">필요 3년 244억</span><i class="reg"></i></div>
+    <div class="film" data-film="b" data-from="ne" style="--skew:.4deg;--nx:3px;--ny:2px"><div class="fs"><span class="tab" style="left:330px">B 확보한 재원</span></div><svg class="ink" viewBox="0 0 900 570"></svg><span class="note" style="left:112px;top:70px">국비 94 + 재구조화 48 = 142억</span><i class="reg"></i></div>
+    <svg class="ov" viewBox="0 0 900 570"></svg>
+    <svg class="top" viewBox="0 0 900 570"></svg>
+  </div>
+  <div class="s15-side">
+    <h3>재원 구성 · 3년 합계</h3>
+    <div class="s15-row"><i class="sw-a"></i>필요한 돈<b>244<small>억</small></b></div>
+    <div class="s15-row"><i class="sw-b"></i>확보한 재원 (국비 94 + 재구조화 48)<b>142<small>억</small></b></div>
+    <div class="s15-row"><i data-mul="--gap --blue"></i>겹친 곳 = 확보로 메운 몫<b>142<small>억</small></b></div>
+    <div class="s15-big" data-step="3"><b>102<small>억 원</small></b><p>주홍으로 남은 몫이 시가 새로 내는 돈입니다. 연평균 34억 원, 가장 많은 2029년 45억 원도 시 예산 2.1조 원의 0.21%입니다.</p></div>
+  </div>
+  <aside class="notes"><p>→ 한 번: 해마다 필요한 돈 50 · 89 · 105억 원이 주홍 막대로 올라옵니다. → 두 번: 국비와 재구조화로 확보한 30 · 52 · 60억 원 필름을 겹칩니다.</p><p>→ 세 번: 남은 주홍 20 · 37 · 45억 원, 3년 102억 원이 시가 새로 내는 몫입니다. 2029년 기준 시 예산의 0.21%라고 짚습니다.</p></aside>
+</section>
+
+<!-- 16 · 추진 일정표 + 손글씨 주석 필름 -->
+<section class="slide" data-theme="paper" data-title="추진 일정표 · 메모 필름" data-scene="memo" data-steps="3">
+  <div class="kick">Ⅲ. 예산과 일정 — 추진 일정 · 투명지 메모</div><div class="run">한빛시 하루잇기 돌봄 계획 · 주민 설명회</div>
+  <h2 class="h1">2027년 7월 첫 거점 4곳을 열고, 2029년 7월 12곳을 채웁니다</h2>
+  <div class="lb bare" id="lb-gantt" style="left:80px;top:208px;width:1440px;height:560px" aria-hidden="true">
+    <div class="sheet"><svg class="base" viewBox="0 0 1440 560"></svg></div>
+    <div class="film" data-film="m" data-from="e" style="--skew:.35deg"><div class="fs" style="inset:-10px -10px -6px -10px"><span class="tab" style="left:1150px">설명회 메모 · 2. 24.</span></div><svg class="ink" viewBox="0 0 1440 560"></svg>
+      <span class="note" data-step="1" style="left:120px;top:478px">1차 4곳은 사각지대부터 — 너른들 2 · 윗말 1 · 다리목 1</span>
+      <span class="note" data-step="2" style="left:640px;top:478px">3월부터 1~6학년 전면 → 정원 +1,800</span>
+      <span class="note" data-step="3" style="left:1090px;top:478px">12곳 완성 = 빈 시간 0</span></div>
+  </div>
+  <aside class="notes"><p>일정표 위에 제 메모 필름을 한 장 얹고 마커로 짚어 가겠습니다. → 한 번: 2027년 7월 1차 거점 4곳. 사각지대 세 동부터 엽니다.</p><p>→ 두 번: 2028년 3월, 돌봄교실 연장이 1~6학년 전체로 넓어집니다. → 세 번: 2029년 7월 3차 거점까지 열리면 12곳이 다 차고, 빈 시간 0이 됩니다.</p></aside>
+</section>
+
+<!-- 17 · 기대 효과 -->
+<section class="slide" data-theme="navy" data-title="기대 효과">
+  <div class="kick">Ⅳ. 기대 효과</div><div class="run">한빛시 하루잇기 돌봄 계획 · 주민 설명회</div>
+  <h2 class="s17-h">2029년, 이렇게 달라집니다</h2>
+  <div class="s17-tb">
+    <div class="s17-hd"><span>지표</span><span>2026 현재</span><span></span><span>2029 목표</span></div>
+    <div class="s17-r"><p>평일 하루 빈 시간<small>돌봄 필요 아동, 세 학년군 평균</small></p><span class="bf">4.3<small>시간</small></span><span class="ar">→</span><span class="af" data-step="1">0<small>시간</small></span></div>
+    <div class="s17-r"><p>혼자 있는 아동<small>하루 한 번 이상, 정원 기준</small></p><span class="bf">3,840<small>명</small></span><span class="ar">→</span><span class="af" data-step="2">0<small>명</small></span></div>
+    <div class="s17-r"><p>걸어서 10분 안 돌봄 시설<small>돌봄 필요 아동 중 비율</small></p><span class="bf">69<small>%</small></span><span class="ar">→</span><span class="af" data-step="3">97<small>%</small></span></div>
+    <div class="s17-r"><p>돌봄 정원<small>아침 · 돌봄교실 · 동네 거점 합계</small></p><span class="bf">5,760<small>명</small></span><span class="ar">→</span><span class="af" data-step="4">9,600<small>명</small></span></div>
+  </div>
+  <p class="s17-note">※ 정원 기준 목표. 걸어서 10분 = 반경 700m. 외곽 농경지 일부(돌봄 필요 아동의 3%)는 순회 돌봄 차량으로 보완합니다.</p>
+  <aside class="notes"><p>→를 네 번 누르며 2029년 목표를 하나씩 엽니다. 빈 시간 0시간, 혼자 있는 아동 0명, 걸어서 10분 안 시설 97%, 정원 9,600명입니다.</p><p>97%가 100%가 아닌 이유를 먼저 말합니다. 외곽 농경지 일부는 거점 대신 순회 차량으로 돌봅니다.</p></aside>
+</section>
+
+<!-- 18 · 클로징: 필름을 걷고 일정만 -->
+<section class="slide" data-theme="table" data-title="앞으로의 일정 · 질의" data-scene="close">
+  <div class="kick">Ⅳ. 앞으로의 일정 · 질의응답</div><div class="run">한빛시 하루잇기 돌봄 계획 · 주민 설명회</div>
+  <h2 class="h1">필름을 걷으면, 남는 것은 일정입니다</h2>
+  <div class="lb" id="lb-close" style="left:80px;top:206px;width:980px;height:574px">
+    <div class="sheet">
+      <div class="s18-sch">
+        <h3>앞으로의 일정<span>2027년 상반기 · 주민 의견을 반영해 조례안과 1차 거점 위치를 확정합니다</span></h3>
+        <ol>
+          <li><time>3. 10<small>수</small></time><strong>온라인 의견 접수 마감</strong><em>시 누리집 · 주민센터 의견함</em></li>
+          <li><time>3. 17<small>수</small></time><strong>2차 설명회 · 사각지대 3개 동</strong><em>너른들동 주민센터 19:30</em></li>
+          <li><time>4월</time><strong>돌봄 지원 조례 개정안 의결</strong><em>시의회 정례회</em></li>
+          <li><time>7월</time><strong>1차 동네 거점 4곳 개소</strong><em>너른들 2 · 윗말 1 · 다리목 1</em></li>
+        </ol>
+      </div>
+      <i class="reg"></i>
+    </div>
+    <div class="film" data-film="a" data-from="nw" style="--skew:-.5deg" aria-hidden="true"><div class="fs"><span class="tab" style="left:60px">A 필요</span></div><svg class="ink" viewBox="0 0 980 574"></svg><i class="reg"></i></div>
+    <div class="film" data-film="b" data-from="ne" style="--skew:.4deg;--nx:3px;--ny:2px" aria-hidden="true"><div class="fs"><span class="tab" style="left:300px">B 지금</span></div><svg class="ink" viewBox="0 0 980 574"></svg><i class="reg"></i></div>
+    <div class="film" data-film="c" data-from="e" style="--skew:-.3deg;--nx:-2px;--ny:3px" aria-hidden="true"><div class="fs"><span class="tab" style="left:520px">C 계획</span></div><svg class="ink" viewBox="0 0 980 574"></svg><i class="reg"></i></div>
+    <svg class="ov" viewBox="0 0 980 574" aria-hidden="true"></svg>
+  </div>
+  <div class="s18-qa">
+    <h2>질문을<br>받겠습니다</h2>
+    <p>오늘 보신 필름과 숫자는 시 누리집에 그대로 올립니다. 동네마다 빠진 곳이 있으면 알려 주십시오.</p>
+    <dl>
+      <dt>의견 보내기 · 3월 10일까지</dt><dd><span>care@hanbit-city.example</span></dd>
+      <dt>문의</dt><dd>한빛시 아동돌봄과 돌봄정책팀<br><span>000-000-0000</span></dd>
+    </dl>
+  </div>
+  <aside class="notes"><p>장에 들어오면 세 장의 필름이 차례로 걷히고 일정표만 남습니다. 3월 10일 의견 마감, 3월 17일 너른들동 2차 설명회, 4월 조례, 7월 첫 거점입니다.</p><p>질문을 받습니다. 연락처는 실제 부서 번호로 바꿔 씁니다.</p></aside>
+</section>
+
+<!-- 19 · 부록: 산출 근거와 용어 -->
+<section class="slide" data-theme="paper" data-title="부록 · 산출 근거와 용어">
+  <div class="kick">부록 · Appendix</div><div class="run">한빛시 하루잇기 돌봄 계획 · 주민 설명회</div>
+  <h2 class="h1">부록 · 산출 근거와 용어</h2>
+  <div class="s19-cols">
+    <dl>
+      <div><dt>돌봄 필요 아동</dt><dd>맞벌이 · 한부모 가구의 초등학생 <b>9,600명</b>. 한빛시 초등학생 21,300명의 45.1%(2026. 9. 주민등록 · 가구 조사 연계)</dd></div>
+      <div><dt>혼자 있는 아동</dt><dd>평일 하루 한 번 이상, 1시간 넘게 곁에 어른이 없는 아동. 설문 응답 40% × 9,600명 = <b>3,840명</b></dd></div>
+      <div><dt>빈 시간</dt><dd>보호자 부재 08:00 – 19:30(11.5시간)에서 지금 있는 돌봄을 뺀 시간. 1·2학년 3.5 · 3·4학년 4.5 · 5·6학년 5.0시간, <b>세 학년군 단순 평균 4.3시간</b></dd></div>
+      <div><dt>걸어서 10분</dt><dd>돌봄 시설에서 반경 700m. 큰길 횡단이 필요한 곳은 제외했습니다</dd></div>
+      <div><dt>사각지대</dt><dd>걸어서 10분 안에 돌봄 시설이 없는 동 — 윗말동 920 · 너른들동 1,280 · 다리목동 760명, 합계 <b>2,960명(30.8%)</b></dd></div>
+    </dl>
+    <dl>
+      <div><dt>돌봄 정원</dt><dd>현재 5,760명 + 확대 3,840명(아침 600 · 돌봄교실 1,800 · 거점 1,440) = <b>9,600명</b></dd></div>
+      <div><dt>국비 보조</dt><dd>초등 돌봄 확대 국고보조 사업에 40% 내외로 신청. 확정 전 금액이며 미확정분은 시 부담으로 계산했습니다</dd></div>
+      <div><dt>기존 사업 재구조화</dt><dd>방과후 이용권 일부와 대상이 겹치는 돌봄 사업 2건을 통합해 3년 <b>48억 원</b>을 돌립니다</dd></div>
+      <div><dt>시 신규 부담</dt><dd>3년 <b>102억 원</b>(20 · 37 · 45). 2029년 45억 원 ÷ 시 예산 2.1조 원 = 0.21%</dd></div>
+      <div><dt>조사 개요</dt><dd>보호자 설문 2,140명 · 2026. 10. 5. – 10. 23. · 온라인과 방문 병행 · 표본오차 95% 신뢰수준 ±2.1%p</dd></div>
+    </dl>
+  </div>
+  <p class="s19-foot">이 자료의 기관 · 지명 · 인물 · 수치는 모두 가상입니다. 실제 설명회에 쓸 때는 기관명과 수치를 해당 지자체의 공식 통계로 바꿉니다.</p>
+  <aside class="notes"><p>질의 중 숫자의 근거를 물으면 이 장을 엽니다. 19 Enter로 바로 옵니다.</p><p>4.3시간은 아동 수로 가중하지 않은 세 학년군 단순 평균이라는 점을 먼저 밝힙니다.</p></aside>
+</section>
+
+</div>
+<script id="deck-engine">
+/*! deck_engine.js v1.0 · design-diversity 'HTML 발표' 공통 엔진 · 2026-11-28
+ * 팩은 이 파일을 <script id="deck-engine">에, deck_base.css를 <style id="deck-base">에 그대로 인라인한다.
+ * (python3 check_deck.py <slug> --sync 가 넣어 준다.) 수정 금지. 확장은 팩 스크립트에서 이벤트·API로 한다.
+ *
+ * 마크업  <div class="deck"><section class="slide" data-title="시장 규모" [data-theme="dark"] [data-steps="n"] [data-num="off"]>
+ *           … <aside class="notes">발표자 노트</aside></section> …</div>
+ * 캔버스  논리 1600×900px. 뷰포트에 맞춰 scale하고 남는 쪽은 --deck-letterbox로 채운다.
+ * 빌드    [data-step="1..n"]: 현재 단계 ≥ n이면 .on. 슬라이드에는 data-at="현재 단계".
+ *         기본 연출은 페이드(특이성 0). data-build="custom"이면 .on만 붙고 연출은 팩 CSS 몫. JS 전용 단계 수는 slide[data-steps].
+ * 조작    → Space PageDown ↓ 클릭 스와이프: 다음 빌드, 끝나면 다음 장 / ← PageUp ↑: 이전(앞 장은 빌드 완료 상태로)
+ *         Home End · 숫자+Enter 그 장 · F 전체화면 · S 발표자 보기(노트·다음 장·경과 시간·'새 창으로')
+ *         G 전체 장 그리드(화살표·Enter·클릭) · B 또는 . 화면 가림 · Esc 닫기
+ *         글쇠는 e.code 기준이라 한글 입력 상태에서도 동작한다.
+ *         input·select·textarea·contenteditable·[data-keys="own"]에 포커스가 있으면 키·스와이프를 가로채지 않는다.
+ *         a·button·label·input·[data-no-advance] 클릭은 넘기지 않는다.
+ * 주소    #/7(1부터) 동기화, 딥링크로 열 수 있다.
+ * 모드    ?export: 전 장을 최종 빌드로 세로 적층, 전환·애니메이션 없음(렌더·PDF용). 인쇄(@page 1600×900)도 같은 상태로 바꾼다.
+ *         prefers-reduced-motion: 전환 없음, 장에 들어가면 빌드가 끝난 상태.
+ * 이벤트  슬라이드 요소에서 발생하고 버블링된다. e.detail =
+ *         slidechange {index, from, prev, slide, step, steps, total, dir, instant}
+ *         stepchange  {index, from(직전 단계, -1=장 진입), slide, step, steps, total, dir, instant}
+ *         instant=true면 애니메이션·타이머 없이 그 단계의 최종 상태를 그린다(export·인쇄·그리드·뒤로 가기·reduced-motion).
+ *         핸들러는 (slide, step)만으로 상태를 다시 그릴 수 있어야 한다(멱등). 엔진 시작은 DOMContentLoaded라
+ *         팩 스크립트가 엔진 뒤에 있어도 첫 이벤트를 받는다.
+ * API     Deck.go(i[,step]) next() prev() · index step total steps(i) slides exporting reduced
+ *         Deck.on(type, fn(detail, e)) · grid([bool]) presenter([bool]) fullscreen()
+ * CSS 훅  .slide.is-active|is-past|is-future · .deck[data-theme=현재 장 data-theme] · .deck.is-grid
+ *         html.deck-export · html.deck-presenting · html[data-deck-ready]
+ */
+(() => {
+'use strict';
+const D = document, H = D.documentElement, W = window;
+const EXP = new URLSearchParams(location.search).has('export');
+const RMQ = W.matchMedia('(prefers-reduced-motion: reduce)'), RM = () => RMQ.matches;
+const OWN = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-keys="own"]';
+const pad = n => String(n).padStart(2, '0');
+const mk = (tag, cls, html) => { const e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fire = (type, sl, d) => sl.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: d }));
+const PANEL = '<header><b class="dp-pos"></b><button type="button" class="dp-time" title="눌러서 0부터 다시">00:00</button></header>' +
+  '<p class="dp-step"></p><div class="dp-notes"></div><p class="dp-next"></p>' +
+  '<footer><button type="button" class="dp-pop">새 창으로</button><button type="button" class="dp-close">닫기 · S</button></footer>';
+let deck, slides = [], STEPS = [], N = 0, cur = -1, step = 0;
+let isGrid = false, gsel = 0, gcols = 5, pres = false, pw = null, t0 = 0, timer = 0;
+let buf = '', bufT = 0, swiped = 0, tx = 0, ty = 0, panel, live, gotoEl, bar, gl;
+
+const stepsOf = sl => Math.max(+sl.dataset.steps || 0, ...[...sl.querySelectorAll('[data-step]')].map(e => +e.dataset.step || 0));
+function paint(i, s) {
+  const sl = slides[i]; sl.dataset.at = s;
+  sl.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
+}
+function finalize(i) {
+  const sl = slides[i], d = { index: i, slide: sl, step: STEPS[i], steps: STEPS[i], total: N, dir: 0, instant: true };
+  paint(i, STEPS[i]);
+  fire('slidechange', sl, Object.assign({ from: -1, prev: null }, d));
+  fire('stepchange', sl, Object.assign({}, d, { from: -1 }));
+}
+function go(i, s = 0, o = {}) {
+  if (!N || EXP) return;
+  i = Math.max(0, Math.min(N - 1, i | 0));
+  const max = STEPS[i], inst = !!o.instant || EXP || RM();
+  s = RM() ? max : Math.max(0, Math.min(max, s | 0));
+  const base = { index: i, slide: slides[i], step: s, steps: max, total: N, instant: inst };
+  if (i !== cur) {
+    const from = cur, dir = o.dir != null ? o.dir : Math.sign(i - from);
+    slides.forEach((sl, k) => {
+      const a = k === i;
+      sl.classList.toggle('is-active', a); sl.classList.toggle('is-past', k < i); sl.classList.toggle('is-future', k > i);
+      sl.inert = !a && !isGrid; sl.setAttribute('aria-hidden', String(!a));
+    });
+    cur = i; step = s; paint(i, s);
+    deck.dataset.theme = slides[i].dataset.theme || '';
+    fire('slidechange', slides[i], Object.assign({ from, prev: slides[from] || null, dir }, base));
+    fire('stepchange', slides[i], Object.assign({ from: -1, dir }, base));
+    live.textContent = `${i + 1} / ${N} · ${slides[i].dataset.title || ''}`;
+    if (location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+  } else if (s !== step) {
+    const from = step; step = s; paint(i, s);
+    fire('stepchange', slides[i], Object.assign({ from, dir: Math.sign(s - from) }, base));
+  }
+  if (bar) bar.style.width = ((cur + 1) / N * 100) + '%';
+  fillPanel();
+}
+function next() { if (step < STEPS[cur] && !RM()) go(cur, step + 1); else if (cur < N - 1) go(cur + 1, 0, { dir: 1 }); }
+function prev() { if (step > 0 && !RM()) go(cur, step - 1); else if (cur > 0) go(cur - 1, STEPS[cur - 1], { dir: -1, instant: true }); }
+const hashIdx = () => { const m = /^#\/(\d+)/.exec(location.hash); return m ? Math.max(0, Math.min(N - 1, m[1] - 1)) : null; };
+
+function fit() {
+  if (EXP || !deck) return;
+  const aw = innerWidth - (pres ? panel.offsetWidth : 0);
+  deck.style.setProperty('--deck-scale', Math.min(aw / 1600, innerHeight / 900));
+  deck.style.setProperty('--deck-cx', aw / 2 + 'px');
+}
+
+/* G — 슬라이드 자체를 축소 배치한다(복제 없음). 다른 장은 최종 빌드 상태로 보인다. */
+function grid(v = !isGrid) {
+  if (EXP || v === isGrid) return;
+  isGrid = v; deck.classList.toggle('is-grid', v);
+  if (v) {
+    slides.forEach((sl, i) => { sl.inert = false; if (i !== cur) finalize(i); });
+    gsel = cur; layout();
+  } else {
+    slides.forEach((sl, i) => { sl.style.transform = ''; sl.inert = i !== cur; sl.classList.remove('is-sel'); });
+    gl.textContent = '';
+  }
+}
+function layout() {
+  gcols = N <= 12 ? 4 : N <= 20 ? 5 : 6;
+  const gap = 20, lab = 30, mx = 60, tw = (1600 - mx * 2 - gap * (gcols - 1)) / gcols, sc = tw / 1600, th = 900 * sc;
+  const rows = Math.ceil(N / gcols), top = Math.max(20, (900 - rows * (th + lab) - (rows - 1) * gap / 2) / 2);
+  deck.style.setProperty('--deck-gsc', sc); gl.textContent = '';
+  slides.forEach((sl, i) => {
+    const x = mx + (i % gcols) * (tw + gap), y = top + Math.floor(i / gcols) * (th + lab + gap / 2);
+    sl.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
+    const l = gl.appendChild(mk('span', '', `${pad(i + 1)}  ${sl.dataset.title || ''}`));
+    l.style.cssText = `left:${x}px;top:${y + th + 7}px;width:${tw}px`;
+  });
+  select(gsel);
+}
+const select = i => { gsel = Math.max(0, Math.min(N - 1, i)); slides.forEach((sl, k) => sl.classList.toggle('is-sel', k === gsel)); };
+function pick(i) { grid(false); if (i !== cur) go(i, 0); }
+
+/* S — 발표자 보기: 화면 오른쪽 패널, '새 창으로'를 누르면 별도 창(듀얼 모니터용) */
+const panels = () => [pres && panel, pw && !pw.closed && pw.document.querySelector('.deck-panel')].filter(Boolean);
+function fillPanel() {
+  const ps = panels(); if (!ps.length) return;
+  const sl = slides[cur], nx = slides[cur + 1], n = sl.querySelector('.notes');
+  ps.forEach(p => {
+    p.querySelector('.dp-pos').textContent = `${pad(cur + 1)} / ${pad(N)} · ${sl.dataset.title || ''}`;
+    p.querySelector('.dp-step').textContent = STEPS[cur] ? `빌드 ${step} / ${STEPS[cur]}` : '빌드 없음';
+    p.querySelector('.dp-notes').innerHTML = n ? n.innerHTML : '<p>노트 없음</p>';
+    p.querySelector('.dp-next').textContent = nx ? `다음 → ${pad(cur + 2)} · ${nx.dataset.title || ''}` : '마지막 장';
+  });
+  clock();
+}
+function clock() {
+  const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  panels().forEach(p => { p.querySelector('.dp-time').textContent = `${pad(s / 60 | 0)}:${pad(s % 60)}`; });
+}
+function startClock() { if (!t0) t0 = Date.now(); clearInterval(timer); timer = setInterval(clock, 1000); }
+function presenter(v = !pres) {
+  if (EXP) return;
+  pres = v; panel.hidden = !v; H.classList.toggle('deck-presenting', v);
+  if (v) startClock(); else if (!pw || pw.closed) clearInterval(timer);
+  fit(); fillPanel();
+}
+function wire(p, win) {
+  p.querySelector('.dp-time').onclick = () => { t0 = Date.now(); clock(); };
+  p.querySelector('.dp-pop').onclick = popout;
+  p.querySelector('.dp-close').onclick = () => (win === W ? presenter(false) : win.close());
+}
+function popout() {
+  try {
+    const w = W.open('', 'deck-presenter', 'width=960,height=680');
+    if (!w) return;
+    const css = (D.getElementById('deck-base') || {}).textContent || '';
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 보기 · ${D.title}</title><style>${css}</style></head><body class="deck-pw"><aside class="deck-panel" aria-label="발표자 보기">${PANEL}</aside></body></html>`);
+    w.document.close();
+    pw = w; wire(w.document.querySelector('.deck-panel'), w);
+    w.addEventListener('keydown', onKey);
+    w.addEventListener('pagehide', () => { if (pw === w) pw = null; });
+    presenter(false); startClock(); fillPanel();
+  } catch (e) { pw = null; }
+}
+function fullscreen() {
+  if (D.fullscreenElement || D.webkitFullscreenElement) (D.exitFullscreen || D.webkitExitFullscreen).call(D);
+  else { const f = H.requestFullscreen || H.webkitRequestFullscreen, r = f && f.call(H); if (r && r.catch) r.catch(() => {}); }
+}
+function setBuf(v) {
+  buf = v.slice(-3); gotoEl.textContent = buf ? '→ ' + buf : ''; gotoEl.classList.toggle('on', !!buf);
+  clearTimeout(bufT); if (buf) bufT = setTimeout(() => setBuf(''), 2500);
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target && e.target.closest ? e.target : null, c = e.code, k = e.key;
+  if (t && t.closest(OWN)) return;
+  if (t && t.closest('button,a[href],summary') && (k === 'Enter' || c === 'Space')) return;
+  if (isGrid) {
+    const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: gcols, ArrowUp: -gcols }[c];
+    if (mv) select(gsel + mv);
+    else if (k === 'Enter' || c === 'Space') pick(gsel);
+    else if (c === 'Escape' || c === 'KeyG') grid(false);
+    else return;
+    return e.preventDefault();
+  }
+  const dg = /^(?:Digit|Numpad)(\d)$/.exec(c);
+  if (dg) { setBuf(buf + dg[1]); return e.preventDefault(); }
+  if (k === 'Enter' && buf) { go(+buf - 1, 0); setBuf(''); return e.preventDefault(); }
+  if (k === 'Backspace' && buf) { setBuf(buf.slice(0, -1)); return e.preventDefault(); }
+  switch (c) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': case 'Space': next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': prev(); break;
+    case 'Home': go(0); break;
+    case 'End': go(N - 1); break;
+    case 'KeyF': fullscreen(); break;
+    case 'KeyS': if (pw && !pw.closed) { pw.close(); pw = null; } else presenter(); break;
+    case 'KeyG': grid(); break;
+    case 'KeyB': case 'Period': H.classList.toggle('deck-black'); break;
+    case 'Escape': if (buf) setBuf(''); else if (H.classList.contains('deck-black')) H.classList.remove('deck-black'); else if (pres) presenter(false); else return; break;
+    default: return;
+  }
+  e.preventDefault();
+}
+
+function init() {
+  deck = D.querySelector('.deck'); if (!deck) return;
+  slides = [...deck.children].filter(e => e.classList.contains('slide')); N = slides.length; STEPS = slides.map(stepsOf);
+  deck.setAttribute('role', 'region'); deck.setAttribute('aria-roledescription', '프레젠테이션'); deck.setAttribute('aria-label', D.title);
+  slides.forEach((sl, i) => {
+    sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', '슬라이드');
+    sl.setAttribute('aria-label', `${i + 1} / ${N} · ${sl.dataset.title || ''}`);
+    if (sl.dataset.num !== 'off') sl.appendChild(mk('span', 'deck-num', `${pad(i + 1)} / ${pad(N)}`)).setAttribute('aria-hidden', 'true');
+  });
+  live = D.body.appendChild(mk('div', 'deck-sr')); live.setAttribute('aria-live', 'polite');
+  if (EXP) { H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); H.dataset.deckReady = '1'; return; }
+  const ui = deck.appendChild(mk('div', 'deck-ui', '<div class="deck-progress"><i></i></div><div class="deck-goto" aria-hidden="true"></div>'));
+  bar = ui.querySelector('i'); gotoEl = ui.querySelector('.deck-goto');
+  gl = deck.appendChild(mk('div', 'deck-gl')); gl.setAttribute('aria-hidden', 'true');
+  panel = D.body.appendChild(mk('aside', 'deck-panel', PANEL)); panel.hidden = true; panel.setAttribute('aria-label', '발표자 보기'); wire(panel, W);
+  W.addEventListener('resize', fit); D.addEventListener('fullscreenchange', fit);
+  D.addEventListener('keydown', onKey);
+  D.addEventListener('click', e => {
+    const t = e.target; if (!t.closest || Date.now() - swiped < 500) return;
+    if (isGrid) { const sl = t.closest('.slide'); if (sl) pick(slides.indexOf(sl)); return; }
+    if (t.closest('.deck-panel,a,button,input,select,textarea,label,summary,[data-no-advance],[data-keys="own"]')) return;
+    if (String(W.getSelection ? W.getSelection() : '')) return;
+    next();
+  });
+  D.addEventListener('touchstart', e => { const p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  D.addEventListener('touchend', e => {
+    if (isGrid || (e.target.closest && e.target.closest(OWN + ',.deck-panel'))) return;
+    const p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = Date.now(); dx < 0 ? next() : prev(); }
+  }, { passive: true });
+  W.addEventListener('hashchange', () => { const h = hashIdx(); if (h != null && h !== cur) go(h, 0); });
+  W.addEventListener('beforeprint', () => { if (isGrid) grid(false); H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); });
+  W.addEventListener('afterprint', () => { H.classList.remove('deck-export'); const i = cur, s = step; cur = -1; go(i, s, { instant: true, dir: 0 }); });
+  fit();
+  const h = hashIdx(); go(h == null ? 0 : h, 0, { dir: 0 });
+  H.dataset.deckReady = '1';
+}
+
+W.Deck = {
+  go: (i, s) => go(i, s || 0), next, prev,
+  get index() { return cur; }, get step() { return step; }, get total() { return N; },
+  steps: i => STEPS[i == null ? cur : i] || 0, get slides() { return slides; },
+  exporting: EXP, get reduced() { return RM(); },
+  on: (type, fn) => D.addEventListener(type, e => fn(e.detail, e)),
+  grid: v => grid(v), presenter: v => presenter(v), fullscreen
+};
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+})();
+</script>
+<script>
+/* ── 데이터: 시간표·차트·지도·예산·일정·필름 조합은 여기 한 곳에서 고친다 ── */
+const DATA = {
+  timetable: {                       // 시각 x = x0 + (시 − 7) × k (밑그림 좌표, px)
+    x0: 200, k: 64, need: [8, 19.5],  // A: 보호자 부재 08:00 – 19:30
+    rows: [                           // B: 지금 있는 돌봄(수업 포함) · school: 회색 수업 칸
+      { name: '1·2학년', out: '하교 13:00', school: [9, 13], have: [9, 17] },
+      { name: '3·4학년', out: '하교 14:30', school: [9, 14.5], have: [9, 16] },
+      { name: '5·6학년', out: '하교 15:30', school: [9, 15.5], have: [9, 15.5] }
+    ]
+  },
+  alone: [[7, 2], [8, 14], [9, 0], [10, 0], [11, 0], [12, 0], [13, 3], [14, 6], [15, 11], [16, 19], [17, 31], [18, 38], [19, 24], [20, 6]], // [시, %]
+  aloneHi: [17, 18],
+  dongs: [                            // [이름, 돌봄 필요 아동, 시설 수, 거주 구역 중심 x, y] — 시설 0 = 사각지대
+    ['윗말동', 920, 0, 168, 182], ['솔밭동', 1160, 3, 410, 175], ['새터동', 1380, 3, 650, 170], ['너른들동', 1280, 0, 878, 186],
+    ['다리목동', 760, 0, 142, 432], ['장터동', 1050, 2, 368, 432], ['강변동', 1520, 3, 622, 432], ['샘골동', 1530, 3, 856, 430]
+  ],
+  facilities: [[372, 166, 84], [452, 186, 80], [410, 120, 62], [606, 160, 84], [694, 182, 78], [650, 228, 60], [334, 424, 80], [406, 440, 78],
+    [578, 420, 80], [668, 446, 80], [622, 380, 58], [812, 420, 80], [900, 446, 78], [858, 382, 56]], // [x, y, 반경] 14곳
+  clock: { a: [[8, 9], [16, 19.5]], b: [[8, 9], [16, 19.5]], school: [9, 14.5], care: [14.5, 16], away: [8, 19.5] },
+  budget: { years: ['2027', '2028', '2029'], need: [50, 89, 105], secured: [30, 52, 60], national: [20, 34, 40] }, // 억 원
+  gantt: {
+    rows: [ // [이름, 보조, 막대[[시작, 끝, 'prep'|'run']], 표식[[월 위치, 라벨]]] — 위치 = (연 − 2027) × 12 + 월 − 1 (개월)
+      ['돌봄 지원 조례 개정', '시의회 의결', [[0, 4, 'prep']], [[3, '4월 의결']]],
+      ['아침 돌봄', '시범 6개교 → 23개교', [[3, 14, 'prep'], [14, 36, 'run']], [[14, '3월 전면']]],
+      ['돌봄교실 19:30 연장', '1·2학년 → 1~6학년', [[6, 14, 'prep'], [14, 36, 'run']], [[14, '3월 전 학년']]],
+      ['동네 거점 1차 · 4곳', '사각지대 3개 동', [[2, 6, 'prep'], [6, 36, 'run']], [[6, '7월 개소']]],
+      ['동네 거점 2차 · 5곳', '사각지대 3 · 기타 2', [[12, 18, 'prep'], [18, 36, 'run']], [[18, '7월 개소']]],
+      ['동네 거점 3차 · 3곳', '강변 · 솔밭 · 장터', [[24, 30, 'prep'], [30, 36, 'run']], [[30, '7월 개소']]],
+      ['성과 점검 · 주민 보고', '해마다 12월', [], [[11, '1차'], [23, '2차'], [35, '최종']]]
+    ],
+    today: 1.8
+  },
+  scenes: {                           // 필름 조합: steps[단계] 또는 진입 자동 재생 auto[] @ at[ms]. ?export·인쇄는 마지막 조합
+    cover:   { start: [], auto: [['a'], ['a', 'b']], at: [420, 1250] },
+    t05:     { steps: [[], ['a'], ['a', 'b']] },
+    map:     { steps: [[], ['a'], ['a', 'b']] },
+    cover09: { start: [], auto: [['c']], at: [420] },
+    t11:     { steps: [['a', 'b'], ['a', 'b', 'c'], ['a', 'b', 'c']] },
+    clock:   { steps: [[], ['a'], ['b'], ['a', 'b']] },
+    budget:  { steps: [[], ['a'], ['a', 'b'], ['a', 'b']] },
+    memo:    { steps: [[], ['m'], ['m'], ['m']] },
+    close:   { start: ['a', 'b', 'c'], auto: [['a', 'b'], ['a'], []], at: [700, 1250, 1800] }
+  }
+};
+
+/* ── 도구 ── */
+const NS = 'http://www.w3.org/2000/svg', D = document, ROOT = D.documentElement;
+const FLAT = new URLSearchParams(location.search).has('flat') || !(window.CSS && CSS.supports('mix-blend-mode', 'multiply'));
+if (FLAT) ROOT.classList.add('flat');
+const tok = n => getComputedStyle(ROOT).getPropertyValue(n).trim();
+const rgb = h => { h = h.replace('#', ''); if (h.length === 3) h = h.replace(/./g, c => c + c); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+/* multiply: 채널마다 a × b / 255 — 브라우저 mix-blend-mode와 같은 식. 폴백 겹침색은 토큰에서 계산한다 */
+const mul = (...names) => 'rgb(' + names.map(n => rgb(tok(n))).reduce((a, b) => a.map((v, i) => Math.round(v * b[i] / 255))).join(',') + ')';
+const el = (tag, attrs, parent, text) => {
+  const e = D.createElementNS(NS, tag);
+  for (const k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+};
+const fmt = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toFixed(d).replace(/\.0+$/, '');
+const hh = h => String(Math.floor(h)).padStart(2, '0') + ':' + (h % 1 ? String(Math.round(h % 1 * 60)).padStart(2, '0') : '00');
+const svgOf = (lb, sel) => lb.querySelector(sel);
+const inkOf = (lb, f) => lb.querySelector(`.film[data-film="${f}"] .ink`);
+function hatchDef(svg, id, color) {          // 빗금 패턴(C 필름). color = 'var(--plan-2)' 또는 계산된 rgb
+  const defs = svg.querySelector('defs') || el('defs', {}, svg);
+  const p = el('pattern', { id, width: 11, height: 11, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
+  el('rect', { width: 4.5, height: 11, style: 'fill:' + color }, p);
+  return `url(#${id})`;
+}
+const isect = (a, b) => { const x = Math.max(a.x, b.x), y = Math.max(a.y, b.y), r = Math.min(a.x + a.w, b.x + b.w), t = Math.min(a.y + a.h, b.y + b.h); return r > x && t > y ? { x, y, w: r - x, h: t - y } : null; };
+const subsets = ids => { const out = []; for (let m = 1; m < 1 << ids.length; m++) { const s = ids.filter((_, i) => m >> i & 1); if (s.length > 1) out.push(s); } return out.sort((a, b) => a.length - b.length); };
+/* 사각형 마크 겹침의 폴백 층: 필름 조합마다 교집합을 계산해 multiply 결과색으로 칠한다 */
+function ovRects(lb, films, pfx) {
+  const ov = svgOf(lb, '.ov'); if (!ov) return;
+  subsets(Object.keys(films)).forEach(s => {
+    let rs = films[s[0]].rects;
+    s.slice(1).forEach(k => { rs = rs.flatMap(r => films[k].rects.map(q => isect(r, q)).filter(Boolean)); });
+    if (!rs.length) return;
+    const g = el('g', { class: 'ovg', 'data-need': s.join(' ') }, ov), fill = mul(...s.map(k => films[k].color));
+    const hat = s.some(k => films[k].hatch) ? hatchDef(ov, `${pfx}-h-${s.join('')}`, mul(...s.map(k => films[k].hatch || films[k].color))) : null;
+    rs.forEach(r => { const box = { x: r.x, y: r.y, width: r.w, height: r.h }; el('rect', Object.assign({ style: 'fill:' + fill }, box), g); if (hat) el('rect', Object.assign({ fill: hat }, box), g); });
+  });
+}
+function bars(svg, rects, color, hatch, pfx) {   // 필름 위 사각형 마크
+  const fill = hatch ? hatchDef(svg, pfx + '-hatch', 'var(' + hatch + ')') : null;
+  rects.forEach(r => {
+    el('rect', Object.assign({ style: `fill:var(${color})` }, r), svg);
+    if (fill) { el('rect', Object.assign({ fill }, r), svg); el('rect', Object.assign({ style: `fill:none;stroke:var(${color});stroke-width:2` }, r), svg); }
+  });
+}
+
+/* ── 시간표 밑그림 · 필름 (04 · 05 · 11) ── */
+const TT = DATA.timetable, tx = h => TT.x0 + (h - 7) * TT.k, rowY = r => 108 + r * 146, BAND = 82;
+function ttBase(svg, staged) {
+  const g = el('g', {}, svg);
+  for (let h = 7; h <= 21; h++) {
+    el('line', { x1: tx(h), x2: tx(h), y1: 60, y2: 528, style: `stroke:var(${h % 2 ? '--rule-2' : '--rule'});stroke-width:1` }, g);
+    el('text', { x: tx(h), y: 40, 'text-anchor': 'middle', class: 't-mono', style: 'font-size:14px;fill:var(--ink-2)' }, g, h === 7 || h === 21 ? String(h).padStart(2, '0') + '시' : String(h).padStart(2, '0'));
+  }
+  [86, 232, 378, 524].forEach(y => el('line', { x1: 20, x2: 1120, y1: y, y2: y, style: 'stroke:var(--rule);stroke-width:1' }, g));
+  TT.rows.forEach((r, i) => {
+    const y = rowY(i);
+    el('text', { x: 28, y: y + 36, style: 'font-size:24px;font-weight:700;letter-spacing:-.02em;fill:var(--ink)' }, g, r.name);
+    el('text', { x: 28, y: y + 62, class: 't-mono', style: 'font-size:13.5px;fill:var(--ink-2)' }, g, r.out);
+  });
+  const sch = el('g', staged ? { 'data-step': 1 } : {}, svg);
+  TT.rows.forEach((r, i) => {
+    const y = rowY(i) + 24;
+    el('rect', { x: tx(r.school[0]), y, width: tx(r.school[1]) - tx(r.school[0]), height: 34, style: 'fill:var(--rule-2);stroke:var(--rule-3);stroke-width:1' }, sch);
+    el('text', { x: tx(r.school[0]) + 10, y: y + 22, class: 't-mono', style: 'font-size:13px;fill:var(--ink-2)' }, sch, '수업');
+  });
+  const par = el('g', staged ? { 'data-step': 2 } : {}, svg);
+  [[TT.need[0], '출근 08:00', 'start'], [TT.need[1], '귀가 19:30', 'end']].forEach(([h, t, a]) => {
+    el('line', { x1: tx(h), x2: tx(h), y1: 66, y2: 524, style: 'stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 5' }, par);
+    el('text', { x: tx(h) + (a === 'start' ? 6 : -6), y: 542, 'text-anchor': a, class: 't-mono', style: 'font-size:13px;fill:var(--ink)' }, par, '보호자 ' + t);
+  });
+}
+function ttFilms(lb) {
+  const films = {}, has = f => lb.querySelector(`.film[data-film="${f}"]`);
+  const A = TT.rows.map((_, i) => ({ x: tx(TT.need[0]), y: rowY(i), width: tx(TT.need[1]) - tx(TT.need[0]), height: BAND }));
+  const B = TT.rows.map((r, i) => ({ x: tx(r.have[0]), y: rowY(i), width: tx(r.have[1]) - tx(r.have[0]), height: BAND }));
+  const C = TT.rows.flatMap((r, i) => [[TT.need[0], r.have[0]], [r.have[1], TT.need[1]]].map(([a, b]) => ({ x: tx(a), y: rowY(i), width: tx(b) - tx(a), height: BAND })));
+  const R = a => a.map(r => ({ x: r.x, y: r.y, w: r.width, h: r.height }));
+  if (has('a')) { bars(inkOf(lb, 'a'), A, '--gap'); films.a = { color: '--gap', rects: R(A) }; }
+  if (has('b')) { bars(inkOf(lb, 'b'), B, '--blue'); films.b = { color: '--blue', rects: R(B) }; }
+  if (has('c')) { bars(inkOf(lb, 'c'), C, '--plan', '--plan-2', lb.id + 'c'); films.c = { color: '--plan', hatch: '--plan-2', rects: R(C) }; }
+  ovRects(lb, films, lb.id);
+  const top = svgOf(lb, '.top');
+  TT.rows.forEach((r, i) => {
+    const y = rowY(i) + BAND / 2 + 8, gap = (r.have[0] - TT.need[0]) + (TT.need[1] - r.have[1]);
+    el('text', { x: tx(TT.need[1]) + 14, y, 'data-show': has('c') ? 'a b !c' : 'a b', class: 'halo', style: 'font-size:21px;font-weight:800;fill:var(--gap-ink);letter-spacing:-.02em' }, top, '빈 ' + fmt(gap) + '시간');
+    if (has('c')) el('text', { x: tx(TT.need[1]) + 14, y, 'data-show': 'a b c', class: 'halo', style: 'font-size:21px;font-weight:800;fill:var(--ink);letter-spacing:-.02em' }, top, '0시간');
+    el('text', { x: tx(TT.need[0]) + 10, y: rowY(i) - 8, 'data-show': 'a !b', class: 'halo t-mono', style: 'font-size:13px;fill:var(--gap-ink)' }, top, '08:00 – 19:30 · 11.5시간');
+  });
+}
+function ttGap(on) {                 // 세 학년군 평균 빈 시간
+  if (!on.has('a')) return null;
+  const need = TT.need[1] - TT.need[0];
+  return TT.rows.reduce((m, r) => { const have = r.have[1] - r.have[0]; return m + need - (on.has('b') ? have : 0) - (on.has('c') ? need - have : 0); }, 0) / TT.rows.length;
+}
+
+/* ── 01 표지: 한 줄 시간표를 포스터 띠로 ── */
+function coverDraw(lb) {
+  const X = h => 110 + (h - 7) * 90, svg = svgOf(lb, '.base');
+  for (let h = 7; h <= 21; h++) {
+    el('line', { x1: X(h), x2: X(h), y1: 66, y2: 318, style: `stroke:var(${h % 2 ? '--rule-2' : '--rule'});stroke-width:1` }, svg);
+    el('text', { x: X(h), y: 46, 'text-anchor': 'middle', class: 't-mono', style: 'font-size:14px;fill:var(--ink-2)' }, svg, String(h).padStart(2, '0') + (h === 7 || h === 21 ? '시' : ''));
+  }
+  el('text', { x: 26, y: 200, style: 'font-size:23px;font-weight:700;fill:var(--ink);letter-spacing:-.02em' }, svg, '1·2학년');
+  el('text', { x: 26, y: 226, class: 't-mono', style: 'font-size:13px;fill:var(--ink-2)' }, svg, '평일 하루');
+  [[8, '보호자 출근 08:00', 'start'], [19.5, '보호자 귀가 19:30', 'end']].forEach(([h, t, a]) => {
+    el('line', { x1: X(h), x2: X(h), y1: 70, y2: 330, style: 'stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 5' }, svg);
+    el('text', { x: X(h) + (a === 'start' ? 6 : -6), y: 350, 'text-anchor': a, class: 't-mono', style: 'font-size:13px;fill:var(--ink)' }, svg, t);
+  });
+  const A = [{ x: X(8), y: 136, width: X(19.5) - X(8), height: 136 }], B = [{ x: X(9), y: 136, width: X(17) - X(9), height: 136 }];
+  bars(inkOf(lb, 'a'), A, '--gap'); bars(inkOf(lb, 'b'), B, '--blue');
+  const R = a => a.map(r => ({ x: r.x, y: r.y, w: r.width, h: r.height }));
+  ovRects(lb, { a: { color: '--gap', rects: R(A) }, b: { color: '--blue', rects: R(B) } }, lb.id);
+  const top = svgOf(lb, '.top');
+  el('text', { x: (X(8) + X(9)) / 2, y: 302, 'text-anchor': 'middle', 'data-show': 'a b', class: 'halo', style: 'font-size:20px;font-weight:800;fill:var(--gap-ink)' }, top, '빈 1시간');
+  el('text', { x: (X(17) + X(19.5)) / 2, y: 302, 'text-anchor': 'middle', 'data-show': 'a b', class: 'halo', style: 'font-size:20px;font-weight:800;fill:var(--gap-ink)' }, top, '빈 2시간 30분');
+}
+
+/* ── 06 시간대별 차트 ── */
+function chartAlone(svg) {
+  const H0 = 470, k = 10.4, x0 = 66, step = 63, bw = 38;
+  [10, 20, 30, 40].forEach(v => { el('line', { class: 'grid', x1: 40, x2: 960, y1: H0 - v * k, y2: H0 - v * k }, svg); el('text', { class: 'yt', x: 0, y: H0 - v * k + 5 }, svg, v + '%'); });
+  el('line', { class: 'axis', x1: 40, x2: 960, y1: H0, y2: H0 }, svg);
+  DATA.alone.forEach(([h, v], i) => {
+    const x = x0 + i * step, hi = DATA.aloneHi.includes(h);
+    const g = el('g', { class: 'bar' + (hi ? ' hi' : ''), 'data-step': 1, 'data-build': 'custom', style: `--i:${i}` }, svg);
+    if (v) { el('rect', { x, y: H0 - v * k, width: bw, height: v * k }, g); el('text', { x: x + bw / 2, y: H0 - v * k - 10 }, g, v); }
+    el('text', { class: 'xt', x: x + bw / 2, y: H0 + 28 }, svg, String(h).padStart(2, '0') + (i === DATA.alone.length - 1 ? '시' : ''));
+  });
+  const xs = x0 + 2 * step, xe = x0 + 5 * step + bw;
+  el('path', { d: `M${xs},${H0 - 22}V${H0 - 30}H${xe}V${H0 - 22}`, style: 'fill:none;stroke:var(--rule-3);stroke-width:1.5' }, svg);
+  el('text', { class: 'sch', x: (xs + xe) / 2, y: H0 - 42 }, svg, '09 – 13시 수업 중');
+  const xp = x0 + 11 * step + bw / 2, yp = H0 - 38 * k;
+  const ann = el('g', { class: 'ann', 'data-step': 2 }, svg);
+  el('line', { x1: xp + 26, x2: xp + 80, y1: yp + 4, y2: yp - 30 }, ann);
+  el('text', { x: xp + 86, y: yp - 34 }, ann, '18시 38% · 약 3,650명');
+}
+
+/* ── 07 지도 ── */
+const MAP_DY = -14;
+const DONG_POLY = [
+  '64,72 180,52 290,48 300,170 282,306 230,304 170,310 52,300 40,190', '290,48 410,62 530,56 515,180 540,300 500,300 400,292 282,306 300,170',
+  '530,56 650,40 770,44 785,160 760,296 745,296 650,310 540,300 515,180', '770,44 880,58 946,86 962,190 952,296 870,306 760,296 785,160',
+  '52,300 170,310 230,304 250,430 238,560 150,556 58,540 36,420', '230,304 282,306 400,292 500,300 486,440 505,566 370,548 238,560 250,430',
+  '500,300 540,300 650,310 745,296 760,420 740,552 620,556 505,566 486,440', '745,296 760,296 870,306 952,296 968,410 944,530 850,560 740,552 760,420'
+];
+function blob(cx, cy, rx, ry, seed) {
+  let d = '';
+  for (let i = 0; i <= 48; i++) {
+    const a = i / 48 * Math.PI * 2, w = 1 + .05 * Math.sin(3 * a + seed) + .03 * Math.sin(5 * a + seed * 2);
+    d += (i ? 'L' : 'M') + (cx + rx * w * Math.cos(a)).toFixed(1) + ',' + (cy + ry * w * Math.sin(a)).toFixed(1);
+  }
+  return d + 'Z';
+}
+function mapDraw(lb) {
+  const g = (svg, extra) => el('g', Object.assign({ transform: `translate(0,${MAP_DY})` }, extra || {}), svg);
+  const base = g(svgOf(lb, '.base'));
+  el('path', { d: 'M20,330C120,350 190,300 300,318S520,346 620,330S820,300 990,322', style: 'fill:none;stroke:var(--rule);stroke-width:16;stroke-linecap:round' }, base);
+  el('path', { d: 'M20,330C120,350 190,300 300,318S520,346 620,330S820,300 990,322', style: 'fill:none;stroke:var(--sheet);stroke-width:12;stroke-linecap:round' }, base);
+  el('path', { d: 'M512,30C506,180 520,330 498,590M24,474C300,462 700,486 990,452', style: 'fill:none;stroke:var(--rule-2);stroke-width:7' }, base);
+  DONG_POLY.forEach(p => el('polygon', { points: p, style: 'fill:none;stroke:var(--rule-3);stroke-width:1.2;stroke-dasharray:6 5' }, base));
+  el('text', { x: 56, y: 366, class: 't-mono', style: 'font-size:12px;fill:var(--ink-3);letter-spacing:.2em' }, base, '한 빛 천');
+  const zones = DATA.dongs.map(([, n, , cx, cy], i) => { const rx = 2.2 * Math.sqrt(n); return blob(cx, cy, rx, rx * .72, i * 1.7 + .4); });
+  const a = g(inkOf(lb, 'a'));
+  zones.forEach(d => el('path', { d, style: 'fill:var(--gap)' }, a));
+  const b = g(inkOf(lb, 'b'));
+  DATA.facilities.forEach(([x, y, r]) => el('circle', { cx: x, cy: y, r, style: 'fill:var(--blue)' }, b));
+  DATA.facilities.forEach(([x, y]) => el('rect', { x: x - 5, y: y - 5, width: 10, height: 10, style: 'fill:var(--blue-ink)' }, b));
+  const ov = svgOf(lb, '.ov'), defs = el('defs', {}, ov), cp = el('clipPath', { id: 'map-cov' }, defs);
+  DATA.facilities.forEach(([x, y, r]) => el('circle', { cx: x, cy: y, r }, cp));
+  const og = el('g', { class: 'ovg', 'data-need': 'a b' }, ov), inner = el('g', { transform: `translate(0,${MAP_DY})` }, og), clipped = el('g', { 'clip-path': 'url(#map-cov)' }, inner);
+  zones.forEach(d => el('path', { d, style: 'fill:' + mul('--gap', '--blue') }, clipped));
+  const top = g(svgOf(lb, '.top'));
+  DATA.dongs.forEach(([nm, n, f, cx, cy]) => {
+    el('text', { x: cx, y: cy + 6, 'text-anchor': 'middle', class: 'halo', style: 'font-size:19px;font-weight:700;fill:var(--ink);letter-spacing:-.02em' }, top, nm);
+    if (!f) el('text', { x: cx, y: cy + 34, 'text-anchor': 'middle', 'data-show': 'a b', class: 'halo', style: 'font-size:16px;font-weight:800;fill:var(--gap-ink)' }, top, '사각지대 · ' + n.toLocaleString('ko-KR') + '명');
+  });
+  D.getElementById('map-rows').innerHTML = DATA.dongs.map(([nm, n, f]) =>
+    `<tr><td><b>${nm}</b></td><td>${n.toLocaleString('ko-KR')}</td><td><span data-show="b" class="${f ? 'yes' : 'no'}">${f ? f + '곳' : '없음'}</span></td></tr>`).join('');
+}
+
+/* ── 09 간지: 계획 필름 한 장 ── */
+function plan09Draw(lb) {
+  const svg = inkOf(lb, 'c'), r = { x: 0, y: 0, width: 860, height: 656 };
+  bars(svg, [r], '--plan', '--plan-2', 'p09');
+  el('text', { x: 46, y: 470, class: 't-num', style: 'font-size:560px;font-weight:800;letter-spacing:-.06em;fill:var(--sheet)' }, svg, '0');
+  el('text', { x: 404, y: 470, style: 'font-size:72px;font-weight:800;letter-spacing:-.04em;fill:var(--sheet)' }, svg, '시간');
+  el('text', { x: 50, y: 590, style: 'font-size:27px;font-weight:600;letter-spacing:-.02em;fill:var(--sheet)' }, svg, '2029년 · 돌봄 필요 아동의 평일 빈 시간');
+  el('text', { x: 50, y: 630, class: 't-mono', style: 'font-size:15px;letter-spacing:.08em;fill:var(--sheet)' }, svg, '목표 시점 · 2029. 7. 3차 거점 개소');
+}
+
+/* ── 13 전후 비교: 하루 24시간 고리 ── */
+const CK = { cx: 330, cy: 296, r0: 150, r1: 206 };
+const ang = h => h / 24 * Math.PI * 2, P = (r, h) => [CK.cx + r * Math.sin(ang(h)), CK.cy - r * Math.cos(ang(h))];
+function arc(r0, r1, h0, h1) {
+  const lg = (h1 - h0) / 24 > .5 ? 1 : 0, [a, b] = P(r1, h0), [c, d] = P(r1, h1), [e, f] = P(r0, h1), [g, h] = P(r0, h0);
+  return `M${a.toFixed(1)},${b.toFixed(1)}A${r1},${r1} 0 ${lg} 1 ${c.toFixed(1)},${d.toFixed(1)}L${e.toFixed(1)},${f.toFixed(1)}A${r0},${r0} 0 ${lg} 0 ${g.toFixed(1)},${h.toFixed(1)}Z`;
+}
+function clockDraw(lb) {
+  const C = DATA.clock, base = svgOf(lb, '.base');
+  el('path', { d: arc(CK.r0, CK.r1, 0, 11.999) + arc(CK.r0, CK.r1, 12, 23.999), style: 'fill:var(--rule-2)' }, base);
+  el('path', { d: arc(CK.r0, CK.r1, 21, 23.999) + arc(CK.r0, CK.r1, 0, 7), fill: hatchDef(base, 'ck-night', 'var(--rule)') }, base);
+  el('path', { d: arc(CK.r0 + 14, CK.r1 - 14, C.school[0], C.school[1]), style: 'fill:var(--slot);stroke:var(--rule-3);stroke-width:1' }, base);
+  el('path', { d: arc(CK.r0 + 14, CK.r1 - 14, C.care[0], C.care[1]), style: 'fill:none;stroke:var(--rule-3);stroke-width:1.2;stroke-dasharray:4 3' }, base);
+  [CK.r0, CK.r1].forEach(r => el('circle', { cx: CK.cx, cy: CK.cy, r, style: 'fill:none;stroke:var(--rule-3);stroke-width:1' }, base));
+  const [a0, b0] = P(222, C.away[0]), [a1, b1] = P(222, C.away[1]);
+  el('path', { d: `M${a0},${b0}A222,222 0 0 1 ${a1},${b1}`, style: 'fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 5' }, base);
+  for (let h = 0; h < 24; h++) {
+    const [x1, y1] = P(229, h), [x2, y2] = P(h % 3 ? 235 : 241, h);
+    el('line', { x1, y1, x2, y2, style: 'stroke:var(--ink-2);stroke-width:' + (h % 3 ? 1 : 1.6) }, base);
+    if (h % 3 === 0) { const [x, y] = P(258, h); el('text', { x, y: y + 5, 'text-anchor': 'middle', class: 't-mono', style: 'font-size:14px;fill:var(--ink-2)' }, base, String(h).padStart(2, '0') + (h === 0 ? '시' : '')); }
+  }
+  const lab = (h, r, t, st) => { const [x, y] = P(r, h); el('text', { x, y: y + 5, 'text-anchor': 'middle', class: 't-mono', style: 'font-size:13px;fill:' + (st || 'var(--ink-2)') }, base, t); };
+  lab(11.75, 178, '수업'); lab(15.25, 178, '방과후'); lab(2.5, 178, '밤');
+  const [ax, ay] = P(240, 10.6);
+  el('text', { x: ax + 16, y: ay + 22, class: 't-mono', style: 'font-size:12.5px;fill:var(--ink)' }, base, '보호자 부재 08:00 – 19:30');
+  const A = el('g', {}, inkOf(lb, 'a')), B = el('g', {}, inkOf(lb, 'b'));
+  C.a.forEach(([h0, h1]) => el('path', { d: arc(CK.r0 - 6, CK.r1 + 6, h0, h1), style: 'fill:var(--gap)' }, A));
+  C.b.forEach(([h0, h1]) => el('path', { d: arc(CK.r0 - 6, CK.r1 + 6, h0, h1), style: 'fill:var(--blue)' }, B));
+  const og = el('g', { class: 'ovg', 'data-need': 'a b' }, svgOf(lb, '.ov'));
+  C.a.forEach(([a0, a1]) => C.b.forEach(([b0, b1]) => { const s = Math.max(a0, b0), e = Math.min(a1, b1); if (e > s) el('path', { d: arc(CK.r0 - 6, CK.r1 + 6, s, e), style: 'fill:' + mul('--gap', '--blue') }, og); }));
+  const top = svgOf(lb, '.top');
+  el('text', { x: CK.cx, y: CK.cy - 30, 'text-anchor': 'middle', style: 'font-size:24px;font-weight:700;fill:var(--ink);letter-spacing:-.02em' }, top, '서윤(가명) · 3학년');
+  el('text', { x: CK.cx, y: CK.cy - 4, 'text-anchor': 'middle', class: 't-mono', style: 'font-size:13px;fill:var(--ink-2)' }, top, '평일 하루 24시간');
+  [['a !b', '혼자 4시간 30분', '--gap-ink'], ['b !a', '혼자 0분', '--blue-ink'], ['a b', '모두 덮임', '--ink']].forEach(([s, t, c]) =>
+    el('text', { x: CK.cx, y: CK.cy + 44, 'text-anchor': 'middle', 'data-show': s, style: `font-size:30px;font-weight:800;letter-spacing:-.03em;fill:var(${c})` }, top, t));
+}
+
+/* ── 15 예산 필름 ── */
+function budgetDraw(lb) {
+  const B = DATA.budget, Y0 = 492, k = 3.5, cx = i => 250 + i * 220, bw = 136, base = svgOf(lb, '.base');
+  [0, 25, 50, 75, 100].forEach(v => {
+    el('line', { x1: 96, x2: 820, y1: Y0 - v * k, y2: Y0 - v * k, style: `stroke:var(${v ? '--rule' : '--ink'});stroke-width:${v ? 1 : 1.5}` }, base);
+    el('text', { x: 86, y: Y0 - v * k + 5, 'text-anchor': 'end', class: 't-mono', style: 'font-size:13px;fill:var(--ink-3)' }, base, v + (v === 100 ? '억' : ''));
+  });
+  B.years.forEach((y, i) => {
+    el('text', { x: cx(i), y: Y0 + 34, 'text-anchor': 'middle', class: 't-num', style: 'font-size:20px;font-weight:600;fill:var(--ink)' }, base, y);
+    el('rect', { x: cx(i) - bw / 2, y: Y0 - B.need[i] * k, width: bw, height: B.need[i] * k, style: 'fill:none;stroke:var(--rule-3);stroke-width:1.2;stroke-dasharray:5 4' }, base);
+  });
+  const rA = B.need.map((v, i) => ({ x: cx(i) - bw / 2, y: Y0 - v * k, width: bw, height: v * k }));
+  const rB = B.secured.map((v, i) => ({ x: cx(i) - bw / 2, y: Y0 - v * k, width: bw, height: v * k }));
+  bars(inkOf(lb, 'a'), rA, '--gap'); bars(inkOf(lb, 'b'), rB, '--blue');
+  const R = a => a.map(r => ({ x: r.x, y: r.y, w: r.width, h: r.height }));
+  ovRects(lb, { a: { color: '--gap', rects: R(rA) }, b: { color: '--blue', rects: R(rB) } }, lb.id);
+  const top = svgOf(lb, '.top');
+  B.national.forEach((v, i) => el('line', { x1: cx(i) - bw / 2 + 2, x2: cx(i) + bw / 2 - 2, y1: Y0 - v * k, y2: Y0 - v * k, 'data-show': 'b', style: 'stroke:var(--sheet);stroke-width:1.5;stroke-dasharray:6 5;opacity:.8' }, top));
+  B.years.forEach((_, i) => {
+    const rest = B.need[i] - B.secured[i];
+    el('text', { x: cx(i), y: Y0 - B.need[i] * k - 12, 'text-anchor': 'middle', 'data-show': 'a', class: 'halo t-num', style: 'font-size:20px;font-weight:700;fill:var(--ink)' }, top, B.need[i]);
+    el('text', { x: cx(i), y: Y0 - (B.secured[i] + rest / 2) * k + 9, 'text-anchor': 'middle', 'data-show': 'a b', class: 't-num', style: 'font-size:26px;font-weight:800;fill:var(--sheet)' }, top, '시 ' + rest);
+    el('text', { x: cx(i), y: Y0 - B.secured[i] * k / 2 + 7, 'text-anchor': 'middle', 'data-show': 'a b', class: 't-num', style: 'font-size:18px;font-weight:600;fill:var(--sheet)' }, top, '확보 ' + B.secured[i]);
+  });
+  el('text', { x: cx(0) - bw / 2 - 8, y: Y0 - B.national[0] * k + 5, 'text-anchor': 'end', 'data-show': 'b', class: 'halo t-mono', style: 'font-size:12.5px;fill:var(--blue-ink)' }, top, '점선 아래 국비');
+}
+
+/* ── 16 추진 일정표 + 메모 필름 ── */
+const GT = { lx: 330, cw: 92.5, hy: 64, rh: 52 }, gx = m => GT.lx + m / 3 * GT.cw, gy = r => GT.hy + r * GT.rh + GT.rh / 2;
+function ganttDraw(lb) {
+  const G = DATA.gantt, svg = svgOf(lb, '.base'), W = GT.lx + 12 * GT.cw, H = GT.hy + G.rows.length * GT.rh;
+  el('rect', { x: 0, y: 0, width: W, height: 34, style: 'fill:var(--blue-wash)' }, svg);
+  el('line', { x1: 0, x2: W, y1: 0, y2: 0, style: 'stroke:var(--ink);stroke-width:2' }, svg);
+  el('line', { x1: 0, x2: W, y1: GT.hy, y2: GT.hy, style: 'stroke:var(--ink);stroke-width:1' }, svg);
+  el('line', { x1: 0, x2: W, y1: H, y2: H, style: 'stroke:var(--ink);stroke-width:1.5' }, svg);
+  el('text', { x: 18, y: 23, style: 'font-size:15px;font-weight:600;fill:var(--ink)' }, svg, '과제');
+  ['2027', '2028', '2029'].forEach((y, i) => el('text', { x: GT.lx + (i * 4 + 2) * GT.cw, y: 23, 'text-anchor': 'middle', class: 't-num', style: 'font-size:16px;font-weight:700;fill:var(--ink)' }, svg, y));
+  for (let q = 0; q < 12; q++) {
+    el('text', { x: GT.lx + (q + .5) * GT.cw, y: 54, 'text-anchor': 'middle', class: 't-mono', style: 'font-size:12.5px;fill:var(--ink-2)' }, svg, (q % 4 + 1) + '분기');
+    el('line', { x1: GT.lx + q * GT.cw, x2: GT.lx + q * GT.cw, y1: q % 4 ? 34 : 0, y2: H, style: `stroke:var(${q % 4 ? '--rule-2' : '--rule-3'});stroke-width:1` }, svg);
+  }
+  G.rows.forEach(([nm, sub, bs, ms], r) => {
+    const y = gy(r);
+    if (r) el('line', { x1: 0, x2: W, y1: GT.hy + r * GT.rh, y2: GT.hy + r * GT.rh, style: 'stroke:var(--rule);stroke-width:1' }, svg);
+    el('text', { x: 18, y: y - 2, style: 'font-size:17.5px;font-weight:700;fill:var(--ink);letter-spacing:-.02em' }, svg, nm);
+    el('text', { x: 18, y: y + 17, class: 't-mono', style: 'font-size:12px;fill:var(--ink-2)' }, svg, sub);
+    bs.forEach(([s, e, kd]) => el('rect', { x: gx(s), y: y - 5, width: gx(e) - gx(s), height: 14, style: `fill:var(${kd === 'run' ? '--navy-2' : '--rule-3'})` }, svg));
+    ms.forEach(([m, t]) => {
+      el('path', { d: `M${gx(m)},${y - 6}l8,8l-8,8l-8,-8Z`, style: 'fill:var(--sheet);stroke:var(--ink);stroke-width:1.8' }, svg);
+      el('text', { x: gx(m) + 12, y: y - 10, class: 't-mono', style: 'font-size:12px;fill:var(--ink)' }, svg, t);
+    });
+  });
+  el('line', { x1: gx(G.today), x2: gx(G.today), y1: 30, y2: H + 8, style: 'stroke:var(--ink);stroke-width:1.2;stroke-dasharray:3 4' }, svg);
+  el('text', { x: gx(G.today) + 6, y: H + 22, class: 't-mono', style: 'font-size:12px;fill:var(--ink)' }, svg, '오늘 2. 24. 설명회');
+  // 메모 필름: 마커 고리 · 화살표 · 밑줄 — 단계마다 그려진다
+  const ink = inkOf(lb, 'm');
+  const loop = (cx, cy, rx, ry, s) => { let d = ''; for (let i = 0; i <= 44; i++) { const t = i / 44, a = -2.3 + t * 2.2 * Math.PI, w = 1 + .05 * Math.sin(t * 8 + s) + (t > .88 ? (t - .88) * .9 : 0); d += (i ? 'L' : 'M') + (cx + rx * w * Math.cos(a)).toFixed(1) + ',' + (cy + ry * w * Math.sin(a)).toFixed(1); } return d; };
+  const mk = (st, ds) => { const g = el('g', { class: 'mk', 'data-step': st, 'data-build': 'custom' }, ink); ds.forEach(d => el('path', { d }, g)); };
+  const m1 = [gx(6), gy(3)], m2 = [gx(14), gy(2)], m3 = [gx(30), gy(5)];
+  mk(1, [loop(m1[0] + 18, m1[1] - 4, 74, 28, 1), `M${m1[0] - 10},${m1[1] + 26}C${m1[0] - 60},${m1[1] + 90} ${m1[0] - 120},${m1[1] + 150} ${m1[0] - 150},${470}`]);
+  mk(2, [`M${m2[0] + 40},470C${m2[0] + 50},400 ${m2[0] + 30},${m2[1] + 90} ${m2[0] + 6},${m2[1] + 18}`, `M${m2[0] - 8},${m2[1] + 34}L${m2[0] + 6},${m2[1] + 18}L${m2[0] + 24},${m2[1] + 30}`]);
+  mk(3, [loop(m3[0] + 22, m3[1] - 4, 78, 28, 3), `M${m3[0] + 10},${m3[1] + 26}C${m3[0] - 10},${m3[1] + 70} ${m3[0] - 40},${m3[1] + 80} ${m3[0] - 90},468`]);
+}
+
+/* ── 18 클로징 필름 ── */
+function closeDraw(lb) {
+  const rA = [{ x: 30, y: 128, width: 820, height: 150 }], rB = [{ x: 190, y: 214, width: 760, height: 140 }], rC = [{ x: 20, y: 318, width: 640, height: 190 }];
+  bars(inkOf(lb, 'a'), rA, '--gap'); bars(inkOf(lb, 'b'), rB, '--blue'); bars(inkOf(lb, 'c'), rC, '--plan', '--plan-2', 'cl');
+  const R = a => a.map(r => ({ x: r.x, y: r.y, w: r.width, h: r.height }));
+  ovRects(lb, { a: { color: '--gap', rects: R(rA) }, b: { color: '--blue', rects: R(rB) }, c: { color: '--plan', hatch: '--plan-2', rects: R(rC) } }, lb.id);
+}
+
+/* ── 필름 상태 · 장면 재생 ── */
+function setFilms(lb, list, instant) {
+  const sl = lb.closest('.slide'), on = new Set(list);
+  if (instant) sl.classList.add('snap');
+  lb.querySelectorAll(':scope > .film').forEach(f => f.classList.toggle('in', on.has(f.dataset.film)));
+  lb._on = on;
+  lb.querySelectorAll('.ovg').forEach(g => g.classList.toggle('vis', g.dataset.need.split(' ').every(t => on.has(t))));
+  sl.querySelectorAll('[data-show]').forEach(e => e.classList.toggle('vis', e.dataset.show.split(' ').every(t => t[0] === '!' ? !on.has(t.slice(1)) : on.has(t))));
+  sl.querySelectorAll('.fbtn').forEach(b => { const v = on.has(b.dataset.f); b.setAttribute('aria-pressed', String(v)); b.querySelector('em').textContent = v ? '겹침' : '—'; });
+  if (lb.classList.contains('tt')) ttPanel(sl, on, instant);
+  if (instant) { void sl.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => sl.classList.remove('snap'))); }
+}
+function ttPanel(sl, on, instant) {
+  const b = sl.querySelector('.pnum b'), sm = sl.querySelector('.pnum small'), cap = sl.querySelector('[data-cap]'), v = ttGap(on);
+  const show = x => { b.textContent = x == null ? '–' : fmt(x); b.classList.toggle('zero', x == null || x < .05); };
+  cancelAnimationFrame(b._raf);
+  const from = parseFloat(b.textContent);
+  if (instant || v == null || isNaN(from) || Deck.reduced) show(v);
+  else { const t0 = performance.now(); (function f(t) { const k = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - k, 3); show(from + (v - from) * e); if (k < 1) b._raf = requestAnimationFrame(f); else show(v); })(t0); }
+  sm.textContent = v == null ? 'A를 올리면 계산합니다' : v < .05 ? '세 학년군 모두 빈 시간이 없습니다' : on.has('b') || on.has('c') ? '1·2학년 3.5 · 3·4학년 4.5 · 5·6학년 5.0' : '아직 아무 돌봄도 얹지 않았습니다';
+  if (on.has('a') && !on.has('b') && on.has('c')) sm.textContent = '계획만 얹으면 낮 시간이 빕니다';
+  const a = on.has('a'), bb = on.has('b'), c = on.has('c');
+  cap.innerHTML = a && bb && c ? '③ 계획을 얹으면 주홍이 사라진다 — <strong>아침 1시간</strong>, 저녁은 <strong>19:30까지</strong>'
+    : a && bb ? '② 겹쳐도 남는 <b>주홍</b>이 아이가 혼자 있는 시간'
+    : a && !bb && !c ? '① 필요 — 보호자가 집을 비우는 08:00부터 19:30까지'
+    : !a && !bb && !c ? '밑그림 — 평일 하루, 오전 7시부터 밤 9시' : '투명지를 겹쳐 빈 시간을 찾아보세요';
+}
+function runScene(d) {
+  const sl = d.slide, sc = DATA.scenes[sl.dataset.scene]; if (!sc) return;
+  const lb = sl.querySelector('.lb'); halt(sl);
+  if (sc.steps) return setFilms(lb, sc.steps[Math.min(d.step, sc.steps.length - 1)], d.instant || d.from === -1);
+  const fin = sc.auto[sc.auto.length - 1];
+  if (d.instant) return setFilms(lb, fin, true);
+  if (d.from !== -1) return;
+  setFilms(lb, sc.start, true);
+  sc.auto.forEach((c, i) => sl._t.push(setTimeout(() => setFilms(lb, c, false), sc.at[i])));
+}
+function halt(sl) { (sl._t || []).forEach(clearTimeout); sl._t = []; }
+const lit06 = d => { const c = d.slide.querySelector('#chart-alone'); if (c) c.classList.toggle('lit', d.step >= 2); };
+Deck.on('slidechange', d => { if (d.prev && d.prev !== d.slide) halt(d.prev); });
+Deck.on('stepchange', d => { runScene(d); lit06(d); });
+D.querySelectorAll('.fbtn').forEach(b => b.addEventListener('click', () => {
+  const sl = b.closest('.slide'), lb = sl.querySelector('.lb'), on = new Set(lb._on || []);
+  halt(sl); on.has(b.dataset.f) ? on.delete(b.dataset.f) : on.add(b.dataset.f);
+  setFilms(lb, [...on], false);
+}));
+D.querySelectorAll('[data-mul]').forEach(e => { e.style.background = mul(...e.dataset.mul.split(' ')); });
+
+/* ── 그리기 (엔진 시작 전에 끝나야 단계 수가 맞는다) ── */
+coverDraw(D.getElementById('lb-cover'));
+ttBase(svgOf(D.getElementById('lb-base'), '.base'), true);
+['lb-t05', 'lb-t11'].forEach(id => { const lb = D.getElementById(id); ttBase(svgOf(lb, '.base'), false); ttFilms(lb); });
+chartAlone(D.getElementById('chart-alone'));
+mapDraw(D.getElementById('lb-map'));
+plan09Draw(D.getElementById('lb-09'));
+clockDraw(D.getElementById('lb-clock'));
+budgetDraw(D.getElementById('lb-budget'));
+ganttDraw(D.getElementById('lb-gantt'));
+closeDraw(D.getElementById('lb-close'));
+D.querySelectorAll('.mk path').forEach(p => p.style.setProperty('--len', Math.ceil(p.getTotalLength() + 2)));
+</script>
+</body>
+</html>

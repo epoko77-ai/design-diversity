@@ -16,6 +16,31 @@ const AXIS_ORDER: (keyof Axes)[] = [
   "motion",
 ];
 
+const TRACK_TASK: Record<string, string> = {
+  ppt: "PPT 만들기",
+  web: "웹사이트 만들기",
+  deck: "HTML 발표 만들기",
+};
+const TRACK_NOUN: Record<string, string> = {
+  ppt: "발표자료",
+  web: "웹사이트",
+  deck: "HTML 발표 덱",
+};
+
+/** 웹·HTML 발표 팩: 웹폰트 자동 로드 안내 (설치 불필요, 오프라인 발표 시 설치 권장). */
+function FontNote({ fonts }: { fonts: string[] }) {
+  return (
+    <div className="font-note" role="note">
+      <b>폰트 설치는 필요 없습니다.</b> 인터넷에 연결돼 있으면 웹폰트가 자동으로
+      불러와집니다. 인터넷이 없는 곳에서 발표·작업한다면 아래 폰트를 미리
+      설치해 두세요(모두 무료·OFL).
+      <div style={{ marginTop: 6, fontFamily: "var(--font-mono)", fontSize: 12 }}>
+        {fonts.join(" · ")}
+      </div>
+    </div>
+  );
+}
+
 export function generateStaticParams() {
   return getPacks().map((p) => ({ slug: p.slug }));
 }
@@ -79,7 +104,8 @@ export default async function PackPage({
   const sources = pack.meta?.sources ?? [];
   const v5 = isV5(pack);
   const v5Web = v5 && pack.track === "web";
-  const v5Ppt = v5 && !v5Web;
+  const v5Deck = v5 && pack.track === "deck";
+  const v5Ppt = v5 && !v5Web && !v5Deck;
   const fontsRaw = (pack.meta?.fonts ?? []) as {
     name: string;
     license?: string;
@@ -94,6 +120,7 @@ export default async function PackPage({
     ...fontsRaw.filter((f) => f.name && !/^pretendard/i.test(f.name)),
   ].filter((f, i, arr) => arr.findIndex((g) => g.name === f.name) === i);
   const installFonts = fonts.filter((f) => !SYSTEM_FONTS.includes(f.name));
+  const slideCount = pack.slide_count ?? pack.pages?.length ?? 0;
 
   return (
     <>
@@ -111,7 +138,11 @@ export default async function PackPage({
             )}
             {v5 && (
               <span className="v5-badge v5-inline">
-                {v5Web ? "v5 · 웹 템플릿" : "v5 · 네이티브 템플릿"}
+                {v5Deck
+                  ? `HTML 발표 · ${slideCount}장`
+                  : v5Web
+                    ? "v5 · 웹 템플릿"
+                    : "v5 · 네이티브 템플릿"}
               </span>
             )}
             <span className="slug">{pack.slug}</span>
@@ -151,7 +182,9 @@ export default async function PackPage({
                     상세 페이지 미리보기
                     <span className="h2-sub">
                       {v5
-                        ? `${pack.pages.length}장 템플릿`
+                        ? v5Deck
+                          ? `${pack.pages.length}장 슬라이드`
+                          : `${pack.pages.length}장 템플릿`
                         : `${pack.pages.length}개 활용 장면`}
                     </span>
                   </h2>
@@ -273,9 +306,9 @@ export default async function PackPage({
               <div className="tpl-box">
                 <h2>HTML 템플릿</h2>
                 <p className="tpl-lead">
-                  외부 JS 없는 단일 파일 원페이지 템플릿입니다. 폰트는 CDN으로
-                  불러오므로 따로 설치할 필요가 없습니다.
+                  외부 JS 없는 단일 파일 원페이지 템플릿입니다.
                 </p>
+                <FontNote fonts={installFonts.map((f) => f.name)} />
                 <div className="web-actions">
                   <a
                     className="tpl-dl"
@@ -306,6 +339,59 @@ export default async function PackPage({
                   </li>
                   <li>
                     <b>이미지 슬롯</b>을 내 이미지로 교체합니다.
+                  </li>
+                </ol>
+              </div>
+            )}
+            {v5Deck && (
+              <div className="tpl-box">
+                <h2>브라우저에서 바로 발표</h2>
+                <p className="tpl-lead">
+                  설치 없이 브라우저에서 여는 단일 파일 HTML 덱입니다
+                  (슬라이드 {slideCount}장). 키보드로 넘기며 그대로 발표합니다.
+                </p>
+                <FontNote fonts={installFonts.map((f) => f.name)} />
+                <div className="web-actions">
+                  <a
+                    className="tpl-dl"
+                    href={`/templates/deck/${pack.slug}/`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    라이브 덱 열기 ↗
+                  </a>
+                  <a
+                    className="tpl-dl tpl-dl-alt"
+                    href={`/templates/deck/${pack.slug}/`}
+                    download={`${pack.slug}.html`}
+                  >
+                    HTML 덱 다운로드
+                  </a>
+                </div>
+                <span className="tpl-dl-meta">{pack.slug}.html</span>
+                <table className="keys-table">
+                  <tbody>
+                    <tr><td><kbd>←</kbd><kbd>→</kbd> / <kbd>Space</kbd></td><td>이전 · 다음</td></tr>
+                    <tr><td><kbd>F</kbd></td><td>전체화면</td></tr>
+                    <tr><td><kbd>S</kbd></td><td>발표자 보기</td></tr>
+                    <tr><td><kbd>G</kbd></td><td>그리드(전체 장 보기)</td></tr>
+                    <tr><td>숫자 + <kbd>Enter</kbd></td><td>해당 장으로 이동</td></tr>
+                  </tbody>
+                </table>
+                <p className="deck-note">
+                  <b>PDF로 저장:</b> 라이브 덱 주소 끝에 <code>?export</code>를
+                  붙여 열고(<code>/templates/deck/{pack.slug}/?export</code>) 브라우저의
+                  인쇄에서 PDF로 저장하세요. 장이 세로로 쌓여 인쇄용으로 나옵니다.
+                </p>
+                <ol className="tpl-steps">
+                  <li>
+                    다운로드한 <b>.html 파일을 브라우저로 열어</b> 발표를 시작합니다.
+                  </li>
+                  <li>
+                    <b>텍스트를 교체</b>하세요. 슬라이드 구조와 연출은 이미 맞춰져 있습니다.
+                  </li>
+                  <li>
+                    <code>:root</code>의 <b>CSS 변수</b>로 색과 폰트를 바꿉니다.
                   </li>
                 </ol>
               </div>
@@ -376,19 +462,15 @@ export default async function PackPage({
               </p>
               <div className="prompt-box">
                 <div className="prompt-bar">
-                  <span>{pack.track === "ppt" ? "PPT 만들기" : "웹사이트 만들기"}</span>
+                  <span>{TRACK_TASK[pack.track] ?? "만들기"}</span>
                   <CopyButton
                     text={
-                      pack.track === "ppt"
-                        ? `design-pick 스킬로 "${pack.slug}" 팩을 적용해서 [내 주제] 발표자료를 만들어줘`
-                        : `design-pick 스킬로 "${pack.slug}" 팩을 적용해서 [내 주제] 웹사이트를 만들어줘`
+                      `design-pick 스킬로 "${pack.slug}" 팩을 적용해서 [내 주제] ${TRACK_NOUN[pack.track] ?? "결과물"}을 만들어줘`
                     }
                   />
                 </div>
                 <pre className="prompt-pre cmd-pre">
-                  {pack.track === "ppt"
-                    ? `design-pick 스킬로 "${pack.slug}" 팩을\n적용해서 [내 주제] 발표자료를 만들어줘`
-                    : `design-pick 스킬로 "${pack.slug}" 팩을\n적용해서 [내 주제] 웹사이트를 만들어줘`}
+                  {`design-pick 스킬로 "${pack.slug}" 팩을\n적용해서 [내 주제] ${TRACK_NOUN[pack.track] ?? "결과물"}을 만들어줘`}
                 </pre>
               </div>
               <p className="usage-box-note">

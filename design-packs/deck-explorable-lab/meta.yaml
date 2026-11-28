@@ -1,0 +1,26 @@
+slug: deck-explorable-lab
+display_name: Explorable Lab
+track: deck
+family: explorable-explanation
+summary: 강의·정책 시뮬레이션(가상 시민 금융 강좌 「금리 1%p가 바꾸는 30년」) 18장 브라우저 발표 덱 — 쿨그레이 실험지 위에서 발표자가 슬라이더·스테퍼·드래그 점·토글·두 시나리오 비교를 직접 움직이면 원리금 균등·복리 공식이 그 자리에서 다시 계산되어 오렌지 숫자와 곡선·막대가 갱신되고, 비교 기준은 시안으로 → 한 번에 켜진다.
+axes: { color: cool-neutral-duo-accent, type: tabular-grotesk, layout: split-instrument, space: airy, motion: direct-manipulation }
+use_case: 강의 · 교육 · 정책 시뮬레이션 설명 (금리·복리·상환 방식·시나리오 비교)
+sources:
+  - { title: "Explorable Explanations — Bret Victor", url: "https://worrydream.com/ExplorableExplanations/", type: essay }
+  - { title: "Explorable Explanations — Nicky Case", url: "https://blog.ncase.me/explorable-explanations", type: essay }
+  - { title: "Communicating with Interactive Articles — Distill", url: "https://distill.pub/2020/communicating-with-interactive-articles/", type: article }
+license: "디자인 명세·토큰·템플릿은 이 저장소 라이선스를 따른다. 특정 매체·도구의 화면을 복제하지 않은 일반 양식이다. 강좌·기관·인물·설문·수치는 모두 가상이며, 계산은 공개 표준 공식(18장)만 쓴다."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 18
+preview_slide: 1
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [1, 5, 6, 8, 12, 13]
+controls: { slider: [1, 8], stepper: [5], drag_point: [6], toggle: [12], two_scenarios: [13] }
+fonts:
+  - { name: Pretendard Variable, role: "한글 제목·본문·단위 글자 (800 제목, 400~700 본문)", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Inter, role: "모든 숫자 판독값·차트 눈금·수식·라틴 라벨 (300 간지 수식, 600 판독값, tabular-nums)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Inter" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

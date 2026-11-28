@@ -8,6 +8,7 @@ export default function HomePage() {
 
   const pptCount = packs.filter((p) => p.track === "ppt").length;
   const webCount = packs.filter((p) => p.track === "web").length;
+  const deckCount = packs.filter((p) => p.track === "deck").length;
 
   return (
     <>
@@ -19,13 +20,15 @@ export default function HomePage() {
             </h1>
             <p>
               AI 티 안 나는 디자인 팩 {packs.length}종 — 파워포인트에서 바로 여는
-              편집 가능한 <b>.pptx 템플릿</b>과 웹 템플릿.
+              편집 가능한 <b>.pptx 템플릿</b>, 웹 템플릿, 브라우저에서 바로 발표하는{" "}
+              <b>HTML 발표 덱</b>.
             </p>
           </div>
           <div className="hero-side">
             <div className="stats">
               <span><b>{pptCount}</b> PPT</span>
               <span><b>{webCount}</b> 웹</span>
+              <span><b>{deckCount}</b> HTML 발표</span>
             </div>
             <a className="hero-link" href="#how">사용법 보기 ↓</a>
           </div>
@@ -41,8 +44,8 @@ export default function HomePage() {
             <li>
               <span className="usage-num">1</span>
               <div>
-                <b>팩을 고릅니다.</b> 아래 카탈로그에서 프레젠테이션(PPT) 또는
-                웹사이트 트랙을 선택하고, 마음에 드는 스타일 팩을 엽니다.
+                <b>팩을 고릅니다.</b> 아래 카탈로그에서 프레젠테이션(PPT)·
+                웹사이트·HTML 발표 트랙 중 하나를 선택하고, 마음에 드는 스타일 팩을 엽니다.
               </div>
             </li>
             <li>
@@ -67,6 +70,11 @@ export default function HomePage() {
                   <span className="usage-eg-tag web">웹</span>
                   “design-pick 스킬로 <i>web-swiss-grid</i> 팩을 적용해
                   제품 소개 웹사이트를 만들어줘”
+                </div>
+                <div className="usage-eg">
+                  <span className="usage-eg-tag deck">발표</span>
+                  “design-pick 스킬로 <i>deck-code-stepper</i> 팩을 적용해
+                  기술 공유 HTML 발표 덱을 만들어줘”
                 </div>
               </div>
             </li>
@@ -106,6 +114,11 @@ export default function HomePage() {
             <div className="usage-eg">
               <span className="usage-eg-tag web">웹</span>
               “위 디자인 명세 그대로, HTML/CSS로 [내 주제] 페이지를 만들어줘”
+            </div>
+            <div className="usage-eg">
+              <span className="usage-eg-tag deck">발표</span>
+              “위 디자인 명세 그대로, <b>단일 파일 HTML 발표 덱</b>으로 [내 주제]
+              발표자료를 만들어줘”
             </div>
             <p className="usage-alt-foot">
               Claude.ai 가 <code>.pptx</code>/HTML 파일을 직접 생성해 다운로드로

@@ -37,6 +37,9 @@ const slugs = fs
   .map((d) => d.name);
 
 const slugSet = new Set(slugs);
+const trackOf = new Map(
+  JSON.parse(fs.readFileSync(SRC_CATALOG, "utf8")).packs.map((p) => [p.slug, p.track])
+);
 
 // Prune stale entries (packs that were dropped from design-packs/)
 // 1) site/data/design-packs/{slug}/ directories
@@ -85,6 +88,16 @@ for (const entry of fs.readdirSync(WEB_TEMPLATES, { withFileTypes: true })) {
   }
 }
 
+// 5) site/public/templates/deck/{slug}/index.html (HTML 발표 live deck + download)
+const DECK_TEMPLATES = path.join(TEMPLATES, "deck");
+fs.mkdirSync(DECK_TEMPLATES, { recursive: true });
+for (const entry of fs.readdirSync(DECK_TEMPLATES, { withFileTypes: true })) {
+  if (entry.isDirectory() && !slugSet.has(entry.name)) {
+    fs.rmSync(path.join(DECK_TEMPLATES, entry.name), { recursive: true, force: true });
+    console.log(`[sync-data] pruned templates/deck/${entry.name}/`);
+  }
+}
+
 for (const slug of slugs) {
   const srcDir = path.join(SRC_PACKS, slug);
   const dstDir = path.join(DATA_PACKS, slug);
@@ -104,13 +117,18 @@ for (const slug of slugs) {
   const tpl = path.join(srcDir, "template.pptx");
   if (fs.existsSync(tpl)) fs.copyFileSync(tpl, path.join(TEMPLATES, `${slug}.pptx`));
   // web v5: single-file HTML template
-  const webTpl = path.join(srcDir, "template", "index.html");
+  const htmlTpl = path.join(srcDir, "template", "index.html");
+  const isDeck = trackOf.get(slug) === "deck";
   const webOut = path.join(WEB_TEMPLATES, slug);
-  if (fs.existsSync(webTpl)) {
-    fs.mkdirSync(webOut, { recursive: true });
-    fs.copyFileSync(webTpl, path.join(webOut, "index.html"));
+  const deckOut = path.join(DECK_TEMPLATES, slug);
+  const myOut = isDeck ? deckOut : webOut;
+  const otherOut = isDeck ? webOut : deckOut;
+  fs.rmSync(otherOut, { recursive: true, force: true });
+  if (fs.existsSync(htmlTpl)) {
+    fs.mkdirSync(myOut, { recursive: true });
+    fs.copyFileSync(htmlTpl, path.join(myOut, "index.html"));
   } else {
-    fs.rmSync(webOut, { recursive: true, force: true });
+    fs.rmSync(myOut, { recursive: true, force: true });
   }
   // premium packs: copy detail-page renders into public/previews/{slug}/NN-id.png
   const pagesSrc = path.join(srcDir, "pages");

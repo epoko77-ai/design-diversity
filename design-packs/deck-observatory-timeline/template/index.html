@@ -1,0 +1,1467 @@
+<!doctype html>
+<!--
+  자오선 리서치 · 전기차 충전 인프라 연간 리포트 2026 — design-diversity 'HTML 발표' 팩 deck-observatory-timeline (v5)
+  고치는 법
+  · 색·폰트: 팩 <style> 맨 위 :root 토큰만 바꾼다. 본문 CSS와 SVG에는 hex를 쓰지 않는다(SVG 요소도 클래스로 칠한다).
+  · 장 추가·삭제: <section class="slide" data-title="…"> 블록을 통째로 복사하거나 지운다. 장 번호·진행 막대·그리드는 엔진이 다시 센다.
+    data-theme은 night(인디고 블랙) · deep(간지) · amber(나트륨 앰버 쇼피스) 셋 중 하나다.
+  · 노트: 장마다 <aside class="notes">에 쓴다. S 키를 누르면 발표자 보기에 뜬다.
+  · 빌드: 요소에 data-step="1..n"을 주면 →를 누를 때마다 차례로 나타난다.
+  · 타임 스크러버(시그니처): section에 data-scrub="장면 이름"과 data-years="단계별 연도"를 단다.
+    data-years="2016,2019,2022,2026"이면 진입 때 2016년이고, →마다 2019 → 2022 → 2026년으로 시간 막대가 미끄러진다.
+    마지막 연도가 ?export·인쇄·그리드에서 정지 화면으로 그리는 '지정 연도'다. data-steps는 연도 수 − 1로 맞춘다.
+    시간 막대는 <div class="scrub" data-min data-max data-every style="left;top;width">다. 차트 x축과 left·width를 같게 둔다.
+    data-fore="2026"은 그 뒤를 점선(전망)으로, data-events="1"은 사건 표식을, data-labels="0"은 연도 글자를 끈다.
+    장면 그리기는 맨 아래 스크립트 SCENES.이름(init · draw)이 맡는다. draw(slide, t)는 연도 t만 받아 그 상태를 그린다.
+  · 데이터: 차트·지도·표·주석 숫자는 맨 아래 DATA 객체 한 곳에 있다. 제목·본문·노트의 숫자도 함께 고친다(prompt.md 0절 7번).
+  · 엔진(style#deck-base, script#deck-engine)은 고치지 않는다. 갱신은 python3 check_deck.py deck-observatory-timeline --sync.
+  · 조작: →·Space 다음 · ← 이전 · 숫자+Enter 이동 · F 전체화면 · S 발표자 보기 · G 그리드 · B 화면 가림 · P 시간 재생/정지 · 주소에 ?export 붙이면 인쇄용
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>자오선 리서치 — 전기차 충전 인프라 연간 리포트 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style id="deck-base">
+/*! deck_base.css v1.0 · design-diversity 'HTML 발표' 공통 엔진 CSS · 2026-11-28
+ * <style id="deck-base">에 그대로 인라인한다(수정 금지). 팩 CSS는 그 뒤 <style>에서 덮어쓴다.
+ * 팩이 :root에서 재정의하는 변수
+ *   --deck-letterbox 레터박스 · --deck-ui-fg 장 번호·진행 막대 색 · --deck-accent 그리드 선택 테두리 · --deck-focus 포커스 링
+ *   --deck-dur / --deck-ease 장 전환 · --deck-step-dur 기본 빌드 페이드 · --deck-ui-font 장 번호 글꼴
+ *   --deck-panel-bg / --deck-panel-fg / --deck-panel-w 발표자 보기 · --deck-grid-bg 그리드 바탕
+ * 단계 요소의 기본 페이드는 :where()라 특이성이 0이다. 팩 규칙이 언제나 이기므로 단계 요소에 opacity를 직접 주지 않는다.
+ */
+:root{--deck-letterbox:#0b0b0c;--deck-ui-fg:currentColor;--deck-accent:#ffd21f;--deck-focus:#ffd21f;--deck-dur:.42s;--deck-ease:cubic-bezier(.2,.7,.2,1);--deck-step-dur:.45s;--deck-ui-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--deck-panel-bg:#141414;--deck-panel-fg:#ececec;--deck-panel-w:400px;--deck-grid-bg:#0b0b0c}
+html,body{margin:0;height:100%}
+body{background:var(--deck-letterbox);overflow:hidden}
+.deck{position:absolute;left:var(--deck-cx,50%);top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--deck-scale,1));transform-origin:50% 50%;overflow:hidden}
+.slide{position:absolute;left:0;top:0;width:1600px;height:900px;box-sizing:border-box;overflow:hidden;opacity:0;visibility:hidden;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s linear var(--deck-dur)}
+.slide.is-active{opacity:1;visibility:visible;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s}
+.slide>.notes{display:none}
+:where(.slide [data-step]:not([data-build=custom])){opacity:0;transition:opacity var(--deck-step-dur) var(--deck-ease)}
+:where(.slide [data-step].on:not([data-build=custom])){opacity:1}
+.deck-num{position:absolute;right:48px;bottom:30px;z-index:5;font:500 14px/1 var(--deck-ui-font);letter-spacing:.08em;color:var(--deck-ui-fg);opacity:.6;pointer-events:none}
+.deck-ui{position:absolute;left:0;right:0;bottom:0;z-index:20;color:var(--deck-ui-fg);pointer-events:none}
+.deck-progress{position:absolute;left:0;right:0;bottom:0;height:4px}
+.deck-progress i{display:block;width:0;height:100%;background:currentColor;opacity:.45;transition:width .5s var(--deck-ease)}
+.deck-goto{position:absolute;left:48px;bottom:22px;padding:6px 12px;font:600 18px/1.2 var(--deck-ui-font);background:var(--deck-panel-bg);color:var(--deck-panel-fg);opacity:0;transition:opacity .15s}
+.deck-goto.on{opacity:1}
+.deck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.deck :focus-visible,.deck-panel :focus-visible{outline:3px solid var(--deck-focus);outline-offset:3px}
+.deck-black .deck{visibility:hidden}
+/* G — 그리드 */
+.deck.is-grid{background:var(--deck-grid-bg)}
+.deck.is-grid .slide{opacity:1;visibility:visible;transform-origin:0 0;cursor:pointer;transition:opacity .25s}
+.deck.is-grid .slide.is-active{transition:transform .4s var(--deck-ease)}
+.deck.is-grid .slide *{pointer-events:none}
+.deck.is-grid .slide.is-sel{outline:calc(4px / var(--deck-gsc,.2)) solid var(--deck-accent)}
+.deck.is-grid .deck-ui{display:none}
+.deck-gl{position:absolute;inset:0;z-index:30;display:none;pointer-events:none;font:500 13px/1.2 var(--deck-ui-font);color:var(--deck-panel-fg)}
+.deck.is-grid .deck-gl{display:block}
+.deck-gl span{position:absolute;white-space:pre;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+/* S — 발표자 보기 */
+.deck-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;box-sizing:border-box;width:var(--deck-panel-w);padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--deck-panel-bg);color:var(--deck-panel-fg);font:16px/1.6 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:auto;word-break:keep-all;overflow-wrap:break-word}
+.deck-panel[hidden]{display:none}
+.deck-panel header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dp-pos{font:600 13px/1.4 var(--deck-ui-font);letter-spacing:.04em}
+.dp-time{font:600 36px/1 var(--deck-ui-font);font-variant-numeric:tabular-nums;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.dp-step,.dp-next{margin:0;font:500 13px/1.4 var(--deck-ui-font);opacity:.7}
+.dp-next{padding-top:12px;border-top:1px solid}
+.dp-notes{flex:1;font-size:20px;line-height:1.65;overflow:auto}
+.dp-notes p{margin:0 0 .7em}
+.deck-panel footer{display:flex;gap:8px}
+.deck-panel footer button{padding:8px 12px;font:500 13px/1 system-ui,sans-serif;color:inherit;background:none;border:1px solid;border-radius:2px;cursor:pointer;opacity:.8}
+body.deck-pw{overflow:auto;background:var(--deck-panel-bg)}
+.deck-pw .deck-panel{position:static;width:auto;min-height:100vh}
+.deck-pw .dp-pop{display:none}
+/* ?export · 인쇄 — 전 장 최종 빌드, 세로 적층, 장마다 쪽 나눔 */
+html.deck-export,html.deck-export body{height:auto;overflow:visible}
+html.deck-export .deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}
+html.deck-export .slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page}
+html.deck-export .slide [data-step]:not([data-build=custom]){opacity:1}
+html.deck-export *,html.deck-export *::before,html.deck-export *::after{transition:none!important;animation:none!important}
+html.deck-export .deck-ui,html.deck-export .deck-gl,html.deck-export .deck-panel{display:none}
+@page{size:1600px 900px;margin:0}
+@media print{html,body{height:auto;overflow:visible}.deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}.slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide [data-step]:not([data-build=custom]){opacity:1}.deck-ui,.deck-gl,.deck-panel,.deck-sr{display:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.deck *,.deck *::before,.deck *::after{transition-duration:0s!important;animation:none!important}.slide{transition:none!important}}
+</style>
+<style>
+/* ── 토큰 ─────────────────────────────────────────── */
+:root{
+  --night:#0E1020; --deep:#080912; --plate:#151830; --amber:#FFB000;
+  --amber-soft:rgba(255,176,0,.42); --amber-band:rgba(255,176,0,.15); --amber-glow:rgba(255,176,0,.08);
+  --ink:#E9E6DD; --ink-2:#B4B1C2; --mute:#8C8AA0; --tick:#5E5C74; --axis:#3B3E58; --rule:#2A2D45; --grid:#1D2034;
+  --on-amber:#0E1020; --on-amber-2:#5A3E00;
+  --f-sans:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo',sans-serif;
+  --f-mono:'IBM Plex Mono','Pretendard Variable',Pretendard,monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --deck-letterbox:#05060C; --deck-ui-fg:var(--ink); --deck-ui-font:var(--f-mono); --deck-accent:var(--amber); --deck-focus:var(--amber);
+  --deck-dur:.36s; --deck-grid-bg:var(--deep); --deck-panel-bg:#0A0B16; --deck-panel-fg:var(--ink);
+}
+
+/* ── 슬라이드 공통 ────────────────────────────────── */
+.slide{font-family:var(--f-sans);color:var(--ink);background:var(--night);-webkit-font-smoothing:antialiased;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word}
+.slide[data-theme=deep]{background:var(--deep)}
+.slide[data-theme=amber]{background:var(--amber);color:var(--on-amber);--deck-ui-fg:var(--on-amber)}
+.deck[data-theme=amber]{--deck-ui-fg:var(--on-amber)}
+:where(.slide) :where(h1,h2,h3,p,ol,ul,li,dl,dt,dd,figure,blockquote,table){margin:0;padding:0}
+:where(.slide) :where(ol,ul){list-style:none}
+.kick{position:absolute;left:80px;top:56px;font:500 13px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--amber)}
+.run{position:absolute;right:80px;top:56px;font:400 13px/1 var(--f-mono);letter-spacing:.04em;color:var(--mute)}
+.slide[data-theme=amber] .kick{color:var(--on-amber)}
+.slide[data-theme=amber] .run{color:var(--on-amber-2)}
+.h{position:absolute;left:80px;top:92px;font:700 44px/1.28 var(--f-sans);letter-spacing:-.035em}
+.src{position:absolute;left:80px;top:846px;font:400 12px/1.4 var(--f-mono);letter-spacing:.02em;color:var(--mute)}
+.lab{font:500 13px/1.3 var(--f-mono);letter-spacing:.08em;color:var(--mute)}
+.big{font:500 120px/1 var(--f-mono);letter-spacing:-.05em;color:var(--amber);white-space:nowrap}
+.big small{font:600 22px/1 var(--f-sans);letter-spacing:-.01em;color:var(--ink-2);margin-left:12px}
+.yr{font:500 20px/1 var(--f-mono);letter-spacing:.02em;color:var(--ink-2)}
+.slide .pt{display:inline;margin:0 -.17em;padding:0;font:inherit;color:inherit;letter-spacing:inherit}   /* 고정폭 숫자의 소수점·쉼표 칸을 좁힌다(30px 이상 숫자에만) */
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:13px 0 14px;border-top:1px solid var(--rule);font:400 16px/1.4 var(--f-sans);color:var(--ink-2)}
+.kv:last-child{border-bottom:1px solid var(--rule)}
+.kv b{font:500 19px/1.2 var(--f-mono);color:var(--ink);white-space:nowrap}
+
+/* ── 차트 SVG (1px 정밀) ──────────────────────────── */
+.chart{position:absolute;overflow:visible}
+.c-grid{stroke:var(--grid);shape-rendering:crispEdges}
+.c-axis{stroke:var(--axis);shape-rendering:crispEdges}
+.c-now{stroke:var(--tick);stroke-dasharray:2 4}
+.c-mark{stroke:var(--mute);stroke-dasharray:3 4}
+.c-tk{font:400 12px var(--f-mono);fill:var(--mute)}
+.c-tk.r{text-anchor:end}
+.c-future{fill:none;stroke:var(--axis);stroke-width:1.5;stroke-linejoin:round}
+.c-past{fill:none;stroke:var(--amber);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.c-area{fill:var(--amber-glow)}
+.c-band{fill:var(--amber-band)}
+.c-fmid{fill:none;stroke:var(--amber);stroke-width:2;stroke-dasharray:7 6}
+.c-fedge{fill:none;stroke:var(--amber-soft)}
+.c-ghost{fill:none;stroke:var(--axis);stroke-dasharray:3 5}
+.c-hair{stroke:var(--amber);shape-rendering:crispEdges}
+.c-dot{fill:var(--night);stroke:var(--amber);stroke-width:2}
+.c-pt{fill:var(--amber)}
+.c-ptf{fill:var(--axis)}
+.c-tag{font:500 14px var(--f-mono);fill:var(--amber)}
+.c-ann{font:400 13px var(--f-mono);fill:var(--ink-2)}
+.c-annh{font:600 15px var(--f-sans);fill:var(--ink)}
+.c-br{fill:none;stroke:var(--ink-2)}
+
+/* ── 타임 스크러버 (시그니처) ─────────────────────── */
+.scrub{position:absolute;height:56px}
+.scrub>svg{position:absolute;left:0;top:0;overflow:visible}
+.scrub input{position:absolute;left:-2px;top:4px;width:calc(100% + 4px);height:32px;margin:0;padding:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:ew-resize;touch-action:none}
+.scrub input::-webkit-slider-runnable-track{height:32px;background:transparent;border:0}
+.scrub input::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:4px;height:32px;background:var(--amber);border:0;border-radius:0}
+.scrub input::-moz-range-track{height:32px;background:transparent;border:0}
+.scrub input::-moz-range-thumb{width:4px;height:32px;background:var(--amber);border:0;border-radius:0}
+.scrub input:focus{outline:none}
+.scrub input:focus-visible{outline:1px solid var(--amber);outline-offset:5px}
+.s-yr{position:absolute;top:-17px;transform:translateX(-50%);font:500 13px/1 var(--f-mono);letter-spacing:.02em;color:var(--amber);white-space:nowrap;pointer-events:none}
+.s-play{position:absolute;left:-48px;top:4px;width:32px;height:32px;display:grid;place-items:center;padding:0;border:1px solid var(--axis);border-radius:0;background:transparent;color:var(--amber);cursor:pointer}
+.s-play:hover{border-color:var(--amber)}
+.s-play svg path{fill:var(--amber)}
+.s-play .i-pause,.s-play.is-on .i-play{display:none}
+.s-play.is-on .i-pause{display:inline}
+html.deck-export .s-play{visibility:hidden}
+@media print{.s-play{visibility:hidden}}
+.r-track{stroke:var(--axis);shape-rendering:crispEdges}
+.r-fore{stroke:var(--axis);stroke-dasharray:3 4}
+.r-min{stroke:var(--axis);shape-rendering:crispEdges}
+.r-maj{stroke:var(--tick);shape-rendering:crispEdges}
+.r-lab{font:400 12px var(--f-mono);fill:var(--mute);text-anchor:middle}
+.r-labs{font:400 11px var(--f-mono);fill:var(--mute)}
+.r-tag{font:500 11px var(--f-mono);fill:var(--mute);letter-spacing:.06em}
+.r-fill{stroke:var(--amber);stroke-width:2}
+.r-ev{stroke:var(--amber);shape-rendering:crispEdges}
+.r-evd{fill:var(--amber)}
+.r-span,.r-spand{stroke:var(--amber);stroke-width:2}
+.r-spand{stroke-dasharray:6 5}
+.r-cap,.r-mark{stroke:var(--amber);shape-rendering:crispEdges}
+.r-markd{fill:var(--amber)}
+.r-pulse{fill:none;stroke:var(--amber);transform-box:fill-box;transform-origin:center;animation:pulse 2.4s var(--ease) infinite}
+.r-hl{font:500 13px var(--f-mono);fill:var(--amber);letter-spacing:.06em}
+@keyframes pulse{0%{transform:scale(1);opacity:.9}70%,100%{transform:scale(3.2);opacity:0}}
+.ruler{position:absolute;left:80px;top:680px;width:1440px;height:96px}
+.ruler.mini{position:relative;left:auto;top:auto;width:300px;height:44px;margin-top:10px}
+.ruler svg{overflow:visible}
+
+/* ── 01 표지 ── */
+.c01-year{position:absolute;left:62px;top:80px;font:400 340px/1 var(--f-mono);letter-spacing:-.06em;color:var(--amber)}
+.c01-h{position:absolute;left:80px;top:420px;font:700 58px/1.1 var(--f-sans);letter-spacing:-.045em}
+.c01-sub{position:absolute;left:80px;top:500px;font:400 22px/1.5 var(--f-sans);color:var(--ink-2)}
+.c01-log{position:absolute;left:1080px;top:128px;width:440px}
+.c01-log div{display:grid;grid-template-columns:116px 1fr;padding:12px 0 13px;border-top:1px solid var(--rule)}
+.c01-log div:last-child{border-bottom:1px solid var(--rule)}
+.c01-log dt{font:500 12px/1.6 var(--f-mono);letter-spacing:.08em;color:var(--mute)}
+.c01-log dd{font:500 17px/1.45 var(--f-sans)}
+.c01-chart{left:128px;top:588px}
+
+/* ── 02 목차 ── */
+.c02-h{position:absolute;left:80px;top:150px;font:700 96px/1.05 var(--f-sans);letter-spacing:-.055em}
+.c02-meta{position:absolute;left:80px;top:272px;font:500 14px/1 var(--f-mono);letter-spacing:.06em;color:var(--mute)}
+.c02-p{position:absolute;left:80px;top:330px;width:440px;font:400 20px/1.65 var(--f-sans);color:var(--ink-2)}
+.c02-list{position:absolute;left:640px;top:150px;width:880px}
+.c02-list li{display:grid;grid-template-columns:64px 1fr 300px;column-gap:28px;height:150px;padding-top:26px;box-sizing:border-box;border-top:1px solid var(--rule)}
+.c02-list li:last-child{border-bottom:1px solid var(--rule)}
+.c02-list b{font:500 15px/1.6 var(--f-mono);letter-spacing:.06em;color:var(--amber)}
+.c02-list h3{font:700 32px/1.2 var(--f-sans);letter-spacing:-.035em}
+.c02-list p{margin-top:10px;font:400 17px/1.55 var(--f-sans);color:var(--ink-2)}
+.c02-list .pg{display:block;font:500 13px/1.6 var(--f-mono);letter-spacing:.06em;color:var(--mute)}
+
+/* ── 03 요약 ── */
+.c03-h{position:absolute;left:80px;top:140px;font:700 84px/1.16 var(--f-sans);letter-spacing:-.05em}
+.c03-lede{position:absolute;left:1000px;top:164px;width:520px;font:400 20px/1.7 var(--f-sans);color:var(--ink-2)}
+.c03-row{position:absolute;left:80px;top:500px;width:1440px;display:grid;grid-template-columns:repeat(3,1fr);column-gap:48px}
+.c03-row li{padding-top:22px;border-top:1px solid var(--axis)}
+.c03-row .lab{display:block}
+.c03-row .n{display:block;margin-top:28px;font:500 64px/1 var(--f-mono);letter-spacing:-.045em;color:var(--amber)}
+.c03-row .n small{font:600 22px/1 var(--f-sans);letter-spacing:-.01em;color:var(--ink-2);margin-left:8px}
+.c03-row h3{margin-top:24px;font:600 22px/1.4 var(--f-sans);letter-spacing:-.02em}
+.c03-row p{margin-top:8px;font:400 16px/1.6 var(--f-sans);color:var(--ink-2)}
+
+/* ── 간지 (04 · 11 · 15) ── */
+.dv-num{position:absolute;left:50px;top:100px;font:300 520px/1 var(--f-mono);letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1px var(--amber)}
+.dv-txt{position:absolute;left:820px;top:236px;width:700px}
+.dv-txt h2{margin-top:22px;font:700 88px/1.08 var(--f-sans);letter-spacing:-.05em}
+.dv-txt .d{margin-top:26px;width:600px;font:400 22px/1.6 var(--f-sans);color:var(--ink-2)}
+
+/* ── 05 이용률 · 단일 선 ── */
+.c05-h{width:440px}
+.c05-lab{position:absolute;left:80px;top:338px}
+.c05-big{position:absolute;left:74px;top:366px;font-size:132px}
+.c05-yr{position:absolute;left:80px;top:524px}
+.c05-dl{position:absolute;left:80px;top:584px;width:420px}
+.c05-chart{left:600px;top:150px}
+.c05-ann{transition-delay:.9s}
+
+/* ── 06 네 지표 · 스트립 ── */
+.c06-h{width:1300px}
+.c06-key{position:absolute;right:80px;top:110px;display:flex;align-items:center;gap:10px;font:400 13px/1 var(--f-mono);color:var(--mute)}
+.c06-key i{display:inline-block;width:22px;height:0;border-top:2px solid var(--amber)}
+.c06-key i.d{border-top:1px dashed var(--mute);margin-left:14px}
+.c06-lab{position:absolute;left:80px;width:330px;height:124px}
+.c06-lab h3{font:600 18px/1.3 var(--f-sans);letter-spacing:-.02em}
+.c06-lab .v{position:absolute;left:0;top:32px;font:500 44px/1 var(--f-mono);letter-spacing:-.045em;color:var(--amber);white-space:nowrap}
+.c06-lab .v small{font:600 17px/1 var(--f-sans);letter-spacing:-.01em;color:var(--ink-2);margin-left:8px}
+.c06-lab .nt{position:absolute;left:0;top:94px;font:400 13px/1.3 var(--f-mono);color:var(--ink-2);white-space:nowrap}
+.c06-chart{left:440px;top:196px}
+.c06-mark{transition-delay:.7s}
+
+/* ── 07 쇼피스 · 1기당 43.5대 ── */
+.c07-big{position:absolute;left:58px;top:96px;font:400 340px/1 var(--f-mono);letter-spacing:-.06em;color:var(--amber)}
+.c07-big small{font:700 96px/1 var(--f-sans);letter-spacing:-.03em;color:var(--ink);margin-left:24px}
+.c07-h{position:absolute;left:80px;top:470px;width:980px;font:700 44px/1.28 var(--f-sans);letter-spacing:-.035em}
+.c07-eq{position:absolute;left:80px;top:548px;font:400 16px/1.5 var(--f-mono);color:var(--ink-2)}
+.c07-side{position:absolute;left:1120px;top:150px;width:400px}
+.c07-side li{padding:14px 0 16px;border-top:1px solid var(--rule)}
+.c07-side li:last-child{border-bottom:1px solid var(--rule)}
+.c07-side .row{display:flex;justify-content:space-between;align-items:baseline;font:400 15px/1 var(--f-mono);color:var(--mute)}
+.c07-side .row b{font:500 30px/1 var(--f-mono);letter-spacing:-.03em;color:var(--ink)}
+.c07-side li.now .row b{color:var(--amber)}
+.c07-side i{display:block;height:2px;margin-top:12px;background:var(--tick)}
+.c07-side li.now i{background:var(--amber)}
+.c07-side p{margin-top:24px;font:400 17px/1.65 var(--f-sans);color:var(--ink-2)}
+.c07-ticks{position:absolute;left:80px;top:650px;width:1440px;height:48px}
+.c07-ticks span,.c07-ticks i{position:absolute;bottom:0}
+.c07-ticks .ch{left:0;width:48px;height:48px;background:var(--amber)}
+.c07-ticks .eq{left:70px;bottom:6px;font:400 30px/1 var(--f-mono);color:var(--mute)}
+.c07-ticks i{width:1px;background:var(--ink-2)}
+.c07-ticks i.n{background:var(--amber);transform:scaleY(0);transform-origin:50% 100%;transition:transform .5s var(--ease) calc(var(--j) * 22ms)}
+.c07-ticks i.n.on{transform:scaleY(1)}
+.c07-cap{position:absolute;top:716px;font:400 13px/1.4 var(--f-mono);color:var(--mute);white-space:nowrap}
+.c07-cap.a{color:var(--amber)}
+
+/* ── 08 지도 점 ── */
+.c08-h{width:440px}
+.c08-legend{position:absolute;left:80px;top:560px;width:420px}
+.c08-legend p{display:flex;align-items:center;gap:12px;font:400 15px/1.5 var(--f-sans);color:var(--ink-2)}
+.c08-legend p+p{margin-top:8px}
+.c08-legend .note{display:block;margin-top:16px;font:400 13px/1.6 var(--f-mono);color:var(--mute)}
+.c08-map{left:572px;top:112px}
+.t-box{fill:none;stroke:var(--rule);shape-rendering:crispEdges}
+.t-cap .t-box{stroke:var(--axis)}
+.t-name{font:500 13px var(--f-sans);fill:var(--ink-2)}
+.t-val{font:400 11px var(--f-mono);fill:var(--mute);text-anchor:end}
+.t-dot{fill:var(--grid)}
+.t-on{fill:var(--amber)}
+.c08-side{position:absolute;left:1120px;top:112px;width:400px}
+.c08-side .big{margin-top:14px;font-size:84px}
+.c08-side .big small{font-size:20px}
+.c08-side .yr{margin-top:14px}
+.c08-side .kv{margin-top:30px}
+.c08-side .kv b{color:var(--amber);font-size:22px}
+.c08-grp{margin-top:18px}
+.grp{display:grid;grid-template-columns:86px 1fr 70px;align-items:center;column-gap:14px;height:38px;border-top:1px solid var(--rule)}
+.grp:last-child{border-bottom:1px solid var(--rule)}
+.grp span{font:500 15px/1 var(--f-sans);color:var(--ink-2)}
+.grp i{display:block;height:6px;background:var(--amber)}
+.grp:not(:first-child) i{background:var(--tick)}
+.grp b{font:500 15px/1 var(--f-mono);text-align:right}
+
+/* ── 09 지역 격차 · 기울기 ── */
+.c09-h{width:520px}
+.c09-lede{position:absolute;left:80px;top:300px;width:470px;font:400 19px/1.7 var(--f-sans);color:var(--ink-2)}
+.c09-chart{left:640px;top:126px}
+.c09-key{position:absolute;left:80px;top:640px;width:470px}
+.c09-key li{display:flex;align-items:center;gap:12px;height:34px;font:400 14px/1 var(--f-mono);color:var(--ink-2)}
+.c09-key i{display:inline-block;width:28px;height:0;border-top:2px solid var(--amber)}
+.c09-key i.g{border-top:1.5px solid var(--tick)}
+.c09-key i.d{border-top:1px dashed var(--ink)}
+.sl-ax{stroke:var(--axis);shape-rendering:crispEdges}
+.sl-yr{font:500 14px var(--f-mono);fill:var(--mute);text-anchor:middle;letter-spacing:.06em}
+.sl-ln{stroke:var(--tick);stroke-width:1.5}
+.sl-pt{fill:var(--tick)}
+.sl-lab{font:400 15px var(--f-sans);fill:var(--ink-2)}
+.sl-val{font:500 15px var(--f-mono);fill:var(--ink)}
+.sl-lead{stroke:var(--axis)}
+.sl-hl{stroke:var(--amber);stroke-width:2.5}
+.sl-hlpt{fill:var(--amber)}
+.sl-hlt{font:500 15px var(--f-mono);fill:var(--amber)}
+.sl-avg{stroke:var(--ink);stroke-dasharray:5 5}
+
+/* ── 10 출력 · 누적 막대 ── */
+.c10-h{width:980px}
+.c10-chart{left:80px;top:160px}
+.b-u{fill:var(--amber)}
+.b-k{fill:var(--amber-soft)}
+.b-h{fill:url(#hatch10);stroke:var(--tick)}
+.hatch-l{stroke:var(--tick)}
+.b-ghost{fill:none;stroke:var(--rule);stroke-dasharray:3 3}
+.b-tot{font:400 11px var(--f-mono);fill:var(--mute);text-anchor:middle}
+.b-tot.cur{font-size:13px;font-weight:500;fill:var(--amber)}
+.b-yr{font:400 12px var(--f-mono);fill:var(--mute);text-anchor:middle}
+.c10-side{position:absolute;left:1140px;top:150px;width:380px}
+.c10-side .big{margin-top:14px;font-size:96px}
+.c10-side .yr{margin-top:14px}
+.c10-leg{margin-top:34px}
+.leg{display:grid;grid-template-columns:18px 1fr auto;column-gap:12px;align-items:center;height:44px;border-top:1px solid var(--rule);font:400 15px/1 var(--f-sans);color:var(--ink-2)}
+.leg:last-child{border-bottom:1px solid var(--rule)}
+.leg b{font:500 17px/1 var(--f-mono);color:var(--ink)}
+.leg.tot{color:var(--ink)}
+.leg.tot b{color:var(--amber)}
+.leg svg{display:block}
+.c10-side .note{margin-top:20px;font:400 15px/1.65 var(--f-sans);color:var(--ink-2)}
+
+/* ── 12 사건 연표 ── */
+.c12-h{width:960px}
+.c12-read{position:absolute;left:1180px;top:84px;width:340px}
+.c12-read .big{margin-top:12px;font-size:72px}
+.c12-read .big small{font-size:18px}
+.c12-read .yr{margin-top:12px;font-size:17px}
+.c12-chart{left:128px;top:240px}
+.ev{position:absolute;width:176px;font:500 15px/1.35 var(--f-sans);letter-spacing:-.02em;color:var(--mute);transition:color .3s}
+.ev time{display:block;margin-bottom:6px;font:500 12px/1 var(--f-mono);letter-spacing:.06em}
+.ev.on{color:var(--ink)}
+.ev.on time{color:var(--amber)}
+.ev.l{text-align:right}
+.e-ln{stroke:var(--axis);stroke-dasharray:2 4}
+.e-ln.on{stroke:var(--amber);stroke-dasharray:none}
+
+/* ── 13 인용 ── */
+.c13-q{position:absolute;left:120px;top:168px;width:1260px;padding:6px 0 10px 40px;border-left:1px solid var(--amber);font:600 62px/1.42 var(--f-sans);letter-spacing:-.04em}
+.c13-by{position:absolute;left:160px;top:520px;font:400 15px/1.5 var(--f-mono);color:var(--mute)}
+.c13-facts{position:absolute;left:160px;top:640px;width:1360px;display:grid;grid-template-columns:repeat(3,1fr);column-gap:48px}
+.c13-facts li{padding-top:20px;border-top:1px solid var(--axis)}
+.c13-facts b{display:block;font:500 48px/1 var(--f-mono);letter-spacing:-.04em;color:var(--amber)}
+.c13-facts b small{font:600 18px/1 var(--f-sans);color:var(--ink-2);margin-left:6px;letter-spacing:0}
+.c13-facts span{display:block;margin-top:14px;font:400 16px/1.55 var(--f-sans);color:var(--ink-2)}
+
+/* ── 14 충전 1회의 시간 ── */
+.c14-h{width:1200px}
+.c14-lede{position:absolute;left:80px;top:160px;width:880px;font:400 19px/1.65 var(--f-sans);color:var(--ink-2)}
+.c14-chart{left:80px;top:250px}
+.d-in{fill:var(--rule)}
+.d-wait{fill:var(--amber-band);stroke:var(--amber)}
+.d-chg{fill:var(--plate);stroke:var(--axis)}
+.d-occ{fill:url(#hatch14);stroke:var(--tick)}
+.d-yr{font:500 15px var(--f-mono);fill:var(--ink-2);letter-spacing:.04em}
+.d-t{font:500 15px var(--f-sans);fill:var(--ink)}
+.d-m{font:500 15px var(--f-mono);fill:var(--ink-2)}
+.d-o{font:400 13px var(--f-mono);fill:var(--mute)}
+.d-tot{font:500 24px var(--f-mono);fill:var(--ink);letter-spacing:-.02em}
+.d-hl{fill:var(--amber)}
+.d-hlt{font:600 15px var(--f-sans);fill:var(--on-amber)}
+.d-brk{fill:none;stroke:var(--amber)}
+.d-big{font:500 30px var(--f-mono);fill:var(--amber);letter-spacing:-.03em}
+.c14-delta{position:absolute;left:80px;top:700px;width:1440px;display:grid;grid-template-columns:repeat(3,1fr);column-gap:48px}
+.c14-delta li{padding-top:16px;border-top:1px solid var(--rule);font:400 16px/1.5 var(--f-sans);color:var(--ink-2)}
+.c14-delta b{font:500 22px/1 var(--f-mono);color:var(--ink);margin-right:10px}
+.c14-delta li:first-child b{color:var(--amber)}
+
+/* ── 16 전망 · 예측 구간 ── */
+.c16-h{width:440px}
+.c16-lab{position:absolute;left:80px;top:338px}
+.c16-big{position:absolute;left:74px;top:366px;font-size:132px}
+.c16-yr{position:absolute;left:80px;top:524px}
+.c16-dl{position:absolute;left:80px;top:584px;width:440px}
+.c16-chart{left:600px;top:140px}
+.f-end{font:500 13px var(--f-mono);fill:var(--amber)}
+.f-endn{font:400 12px var(--f-mono);fill:var(--mute)}
+
+/* ── 17 쇼피스 · 4.2조 원 (앰버) ── */
+.c17-big{position:absolute;left:52px;top:84px;font:400 400px/1 var(--f-mono);letter-spacing:-.06em}
+.c17-big small{font:800 120px/1 var(--f-sans);letter-spacing:-.045em;margin-left:28px}
+.c17-h{position:absolute;left:80px;top:500px;width:1020px;font:700 46px/1.26 var(--f-sans);letter-spacing:-.04em}
+.c17-side{position:absolute;left:1180px;top:150px;width:340px}
+.c17-side li{padding:16px 0 18px;border-top:1px solid var(--on-amber)}
+.c17-side li:last-child{border-bottom:1px solid var(--on-amber)}
+.c17-side b{display:block;font:500 38px/1 var(--f-mono);letter-spacing:-.04em}
+.c17-side span{display:block;margin-top:10px;font:400 15px/1.5 var(--f-sans);color:var(--on-amber-2)}
+.c17-eq{position:absolute;left:80px;top:676px;width:1440px;display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr 1.15fr;border-top:1px solid var(--on-amber);border-bottom:1px solid var(--on-amber)}
+.c17-eq li{padding:16px 20px 18px;border-left:1px solid var(--on-amber-2)}
+.c17-eq li:first-child{border-left:0;padding-left:0}
+.c17-eq span{display:block;font:500 12px/1.4 var(--f-mono);letter-spacing:.06em;color:var(--on-amber-2)}
+.c17-eq b{display:block;margin-top:8px;font:500 24px/1.2 var(--f-mono);letter-spacing:-.02em}
+.c17-eq li:last-child b{font-weight:600}
+
+/* ── 18 관측팀 ── */
+.c18-team{position:absolute;left:80px;top:184px;width:1440px;display:grid;grid-template-columns:repeat(4,1fr);column-gap:48px}
+.ph{position:relative;aspect-ratio:4/3;background:var(--plate);outline:1px solid var(--rule);outline-offset:-1px}
+.ph::before,.ph::after{content:"";position:absolute;left:50%;top:50%;background:var(--axis)}
+.ph::before{width:40px;height:1px;margin-left:-20px}
+.ph::after{width:1px;height:40px;margin-top:-20px}
+.ph figcaption{position:absolute;left:14px;bottom:12px;font:500 12px/1 var(--f-mono);letter-spacing:.06em;color:var(--mute)}
+.c18-team h3{margin-top:18px;font:700 24px/1.3 var(--f-sans);letter-spacing:-.03em}
+.c18-team .role{display:block;margin-top:6px;font:500 13px/1.4 var(--f-mono);letter-spacing:.04em;color:var(--amber)}
+.c18-team p{margin-top:10px;font:400 16px/1.55 var(--f-sans);color:var(--ink-2)}
+.c18-method{position:absolute;left:80px;top:652px;width:1440px}
+.c18-method ol{display:grid;grid-template-columns:repeat(4,1fr);column-gap:48px;margin-top:16px}
+.c18-method li{position:relative;padding-top:16px;border-top:1px solid var(--axis)}
+.c18-method li:not(:last-child)::after{content:"→";position:absolute;right:-36px;top:28px;font:400 20px/1 var(--f-mono);color:var(--mute)}
+.c18-method b{display:block;font:500 32px/1 var(--f-mono);letter-spacing:-.03em}
+.c18-method span{display:block;margin-top:10px;font:400 15px/1.5 var(--f-sans);color:var(--ink-2)}
+
+/* ── 19 다음 관측 ── */
+.c19-h{position:absolute;left:80px;top:120px;font:700 76px/1.14 var(--f-sans);letter-spacing:-.05em}
+.c19-sub{position:absolute;left:80px;top:330px;width:780px;font:400 21px/1.65 var(--f-sans);color:var(--ink-2)}
+.c19-ruler{top:470px}
+.c19-cta{position:absolute;left:80px;top:650px;width:1440px;display:grid;grid-template-columns:repeat(3,1fr);column-gap:48px}
+.c19-cta li{padding-top:18px;border-top:1px solid var(--ink)}
+.c19-cta h3{margin-top:12px;font:700 26px/1.3 var(--f-sans);letter-spacing:-.03em}
+.c19-cta p{margin-top:8px;font:400 16px/1.55 var(--f-sans);color:var(--ink-2)}
+
+/* ── 20 부록 ── */
+.c20-h{font-size:40px}
+.c20-defs{position:absolute;left:80px;top:176px;width:520px}
+.c20-defs div{padding:11px 0 12px;border-top:1px solid var(--rule)}
+.c20-defs div:last-child{border-bottom:1px solid var(--rule)}
+.c20-defs dt{font:500 13px/1.5 var(--f-mono);letter-spacing:.04em;color:var(--amber)}
+.c20-defs dd{margin-top:3px;font:400 15px/1.55 var(--f-sans);color:var(--ink-2)}
+.c20-tbl{position:absolute;left:660px;top:176px;width:860px;border-collapse:collapse;font:400 15px/1 var(--f-mono);font-variant-numeric:tabular-nums}
+.c20-tbl th{padding:0 0 12px;border-bottom:1px solid var(--axis);font:500 12px/1.4 var(--f-mono);letter-spacing:.02em;color:var(--mute);text-align:right;vertical-align:bottom}
+.c20-tbl td{height:37px;border-bottom:1px solid var(--grid);text-align:right;color:var(--ink)}
+.c20-tbl th:first-child,.c20-tbl td:first-child{text-align:left}
+.c20-tbl small{margin-left:6px;font-size:11px;color:var(--mute)}
+.c20-tbl tr.fc td{color:var(--amber);border-bottom:1px solid var(--axis)}
+
+@media (prefers-reduced-motion:reduce){.r-pulse{animation:none;opacity:0}.c07-ticks i.n{transition:none}}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 01 · 표지 -->
+<section class="slide" data-theme="night" data-title="표지" data-scrub="cover" data-years="2026" data-intro="2016">
+  <div class="kick">자오선 리서치 · 연간 시장 리포트 · 2026년 12월</div>
+  <div class="run">REPORT No.11 · 가상 리서치사 · 예시 수치</div>
+  <div class="c01-year" aria-hidden="true"><span class="js-year">2026</span></div>
+  <h1 class="c01-h">전기차 충전 인프라 연간 리포트</h1>
+  <p class="c01-sub">관측 11년, 전망 4년 — 충전기는 이제 쉬지 않는다</p>
+  <dl class="c01-log">
+    <div><dt>관측 대상</dt><dd>공용 급속충전기 22,100기</dd></div>
+    <div><dt>관측 기간</dt><dd>2016.01 – 2026.10</dd></div>
+    <div><dt>충전 세션</dt><dd>2.0억 건</dd></div>
+    <div><dt>전망</dt><dd>2027 – 2030 · 시나리오 3종</dd></div>
+    <div><dt>발행</dt><dd>자오선 리서치 모빌리티팀</dd></div>
+  </dl>
+  <svg class="chart c01-chart" aria-hidden="true"></svg>
+  <div class="scrub" data-min="2016" data-max="2030" data-every="2" data-fore="2026" style="left:128px;top:772px;width:1392px"></div>
+  <aside class="notes"><p>표지에 들어오면 시간 막대가 2016년에서 2026년까지 저절로 지나갑니다. 큰 연도와 곡선 끝의 숫자가 함께 움직입니다.</p><p>“등록 전기차는 10년 동안 1.2만 대에서 96.2만 대가 됐습니다. 오늘은 이 곡선과 2030년까지의 점선을 봅니다.” 막대를 끌어 2030년 전망까지 보여 줘도 됩니다.</p></aside>
+</section>
+
+<!-- 02 · 관측 순서 (목차) -->
+<section class="slide" data-theme="night" data-title="관측 순서">
+  <div class="kick">목차 · Contents</div><div class="run">자오선 리서치 · 충전 인프라 2026</div>
+  <h2 class="c02-h">관측 순서</h2>
+  <p class="c02-meta">20장 · 발표 25분 · 질의 10분</p>
+  <p class="c02-p">공용 급속충전기 22,100기의 충전 기록으로 지난 10년을 다시 읽고, 2030년까지 몇 기를 더 세워야 하는지 셈합니다.</p>
+  <ol class="c02-list">
+    <li><b>01</b><div><h3>10년의 곡선</h3><p>등록 전기차·급속충전기·이용률이 언제 갈라졌나</p></div><div><span class="pg">05 — 10장 · 2016–2026</span><div class="ruler mini" data-w="300" data-span="2016,2026.83"></div></div></li>
+    <li><b>02</b><div><h3>전환점</h3><p>다섯 번의 결정과 충전 1회의 시간</p></div><div><span class="pg">11 — 14장 · 2021</span><div class="ruler mini" data-w="300" data-mark="2021.5"></div></div></li>
+    <li><b>03</b><div><h3>2030 전망</h3><p>등록 전기차 170만 대와 더 필요한 충전기</p></div><div><span class="pg">15 — 17장 · 2027–2030</span><div class="ruler mini" data-w="300" data-span="2026.83,2030" data-dash="1"></div></div></li>
+    <li><b>—</b><div><h3>관측팀 · 다음 관측 · 부록</h3><p>관측 방법, 일정, 지표 정의와 연도별 표</p></div><div><span class="pg">18 — 20장</span></div></li>
+  </ol>
+  <aside class="notes"><p>세 구간으로 나눠 봅니다. 10년의 곡선, 그 곡선을 꺾은 전환점, 그리고 2030년 전망입니다.</p><p>오른쪽 작은 눈금자는 각 구간이 다루는 시기입니다. 질문은 마지막에 받겠다고 말합니다.</p></aside>
+</section>
+
+<!-- 03 · 요약 -->
+<section class="slide" data-theme="night" data-title="요약 · 세 줄">
+  <div class="kick">요약 · Key findings</div><div class="run">자오선 리서치 · 충전 인프라 2026</div>
+  <h2 class="c03-h">차는 충전기보다<br>두 배 빨리 늘었다</h2>
+  <p class="c03-lede">2021년부터 5년 동안 등록 전기차는 4.3배, 공용 급속충전기는 2.1배가 됐습니다. 충전기 1기가 감당하는 차가 21.1대에서 43.5대로 늘었고, 충전기가 쉬는 시간은 거의 사라졌습니다.</p>
+  <ol class="c03-row">
+    <li data-step="1"><span class="lab">관측 01 · 수요</span><b class="n">96<span class="pt">.</span>2<small>만 대</small></b><h3>등록 전기차</h3><p>전년 79.3만 대에서 21.3% 늘었습니다</p></li>
+    <li data-step="2"><span class="lab">관측 02 · 이용률</span><b class="n">6<span class="pt">.</span>9<small>회</small></b><h3>급속충전기 1기의 하루 충전</h3><p>2016년 0.9회의 7.7배입니다</p></li>
+    <li data-step="3"><span class="lab">전망 · 2030</span><b class="n">26<span class="pt">,</span>500<small>기</small></b><h3>더 세워야 할 급속충전기</h3><p>1기당 35대를 지키려면 4.2조 원이 듭니다</p></li>
+  </ol>
+  <aside class="notes"><p>제목 한 문장이 결론입니다. 2021년 이후 차는 4.3배, 충전기는 2.1배.</p><p>→를 세 번 눌러 숫자 셋을 하나씩 엽니다. 96.2만 대, 하루 6.9회, 2만 6,500기. 각각 5장, 6장, 17장에서 다시 나온다고 짚습니다.</p></aside>
+</section>
+
+<!-- 04 · 간지 01 -->
+<section class="slide" data-theme="deep" data-title="간지 · 10년의 곡선">
+  <div class="kick">Section 01</div><div class="run">자오선 리서치 · 충전 인프라 2026</div>
+  <div class="dv-num" aria-hidden="true">01</div>
+  <div class="dv-txt"><p class="lab">05 — 10장 · 2016 – 2026</p><h2>10년의 곡선</h2><p class="d">등록 전기차, 급속충전기, 이용률. 세 곡선이 언제부터 다른 속도로 달렸는지 봅니다.</p></div>
+  <div class="ruler" data-w="1440" data-span="2016,2026.83" data-label="관측 구간 · 2016.01 – 2026.10"></div>
+  <aside class="notes"><p>첫 구간입니다. 아래 눈금자의 앰버 구간이 이번 리포트가 관측한 기간, 2016년 1월부터 2026년 10월까지입니다.</p><p>여기서부터는 화면 아래 시간 막대가 연도를 움직입니다. →를 누르면 다음 연도로 미끄러집니다.</p></aside>
+</section>
+
+<!-- 05 · 이용률: 단일 선 -->
+<section class="slide" data-theme="night" data-title="이용률 · 하루 6.9회" data-scrub="util" data-years="2016,2019,2022,2026" data-steps="3">
+  <div class="kick">01 · 10년의 곡선 — 이용률</div><div class="run">자오선 리서치 · 충전 인프라 2026</div>
+  <h2 class="h c05-h">급속충전기 1기는 이제 하루 6.9번 일한다</h2>
+  <p class="lab c05-lab">급속 1기 · 하루 충전</p>
+  <div class="big c05-big"><span class="js-v">6.9</span><small>회</small></div>
+  <p class="yr c05-yr js-ym">2026년</p>
+  <div class="c05-dl"><p class="kv">2016년 대비<b class="js-x">×7.7</b></p><p class="kv">충전과 충전 사이<b class="js-gap">3시간 29분</b></p></div>
+  <svg class="chart c05-chart" aria-hidden="true"></svg>
+  <div class="scrub" data-min="2016" data-max="2026" data-every="2" style="left:600px;top:762px;width:920px"></div>
+  <p class="src">가상 데이터 · 공용 급속충전기 1기의 연평균 하루 충전 세션 · 2026년은 1–10월</p>
+  <aside class="notes"><p>2016년에서 시작합니다. 하루 0.9회, 충전기가 거의 놀던 때입니다. →를 세 번 눌러 2019 → 2022 → 2026년으로 갑니다.</p><p>마지막에 6.9회, 3시간 29분마다 한 번입니다. 2020년부터 2023년까지가 가장 가팔랐다는 주석이 뜹니다. 막대를 직접 끌어도 됩니다.</p></aside>
+</section>
+
+<!-- 06 · 네 지표: 스몰 멀티플 -->
+<section class="slide" data-theme="night" data-title="네 지표 · 2021년" data-scrub="strips" data-years="2016,2018,2021,2026" data-steps="3">
+  <div class="kick">01 · 10년의 곡선 — 네 지표</div><div class="run">자오선 리서치 · 충전 인프라 2026</div>
+  <h2 class="h c06-h">2021년부터 차는 가속했고, 충전기는 제 속도로 걸었다</h2>
+  <p class="c06-key"><i></i>관측값<i class="d"></i>2021 전환점</p>
+  <div class="c06-lab" style="top:196px"><h3>등록 전기차</h3><p class="v"><span class="js-v0">96.2</span><small>만 대</small></p><p class="nt" data-step="3"></p></div>
+  <div class="c06-lab" style="top:334px"><h3>공용 급속충전기</h3><p class="v"><span class="js-v1">22,100</span><small>기</small></p><p class="nt" data-step="3"></p></div>
+  <div class="c06-lab" style="top:472px"><h3>급속 1기당 전기차</h3><p class="v"><span class="js-v2">43.5</span><small>대</small></p><p class="nt" data-step="3"></p></div>
+  <div class="c06-lab" style="top:610px"><h3>급속 1기 하루 충전</h3><p class="v"><span class="js-v3">6.9</span><small>회</small></p><p class="nt" data-step="3"></p></div>
+  <svg class="chart c06-chart" aria-hidden="true"></svg>
+  <div class="scrub" data-min="2016" data-max="2026" data-every="1" style="left:440px;top:762px;width:1080px"></div>
+  <p class="src">가상 데이터 · 네 줄 모두 같은 시간축 · 세로축은 줄마다 0에서 시작</p>
+  <aside class="notes"><p>네 줄이 시간 막대 하나에 묶여 있습니다. →를 누르면 2018 → 2021 → 2026년으로 네 줄이 함께 갑니다.</p><p>2021년에 점선이 뜹니다. 그 뒤로 전기차는 연 14.8만 대씩, 충전기는 연 2,300기씩 늘었습니다. 그래서 1기당 차가 21.1대에서 43.5대가 됐습니다.</p></aside>
+</section>
+
+<!-- 07 · 쇼피스: 1기당 43.5대 -->
+<section class="slide" data-theme="night" data-title="1기당 43.5대">
+  <div class="kick">01 · 10년의 곡선 — 나눠 쓰기</div><div class="run">자오선 리서치 · 충전 인프라 2026</div>
+  <div class="c07-big" aria-hidden="true">43<span class="pt">.</span>5<small>대</small></div>
+  <h2 class="c07-h">급속충전기 1기를 전기차 43.5대가 나눠 쓴다</h2>
+  <p class="c07-eq">등록 전기차 962,000대 ÷ 공용 급속충전기 22,100기 = 43.5대 · 2026년 10월</p>
+  <div class="c07-side"><ol class="js-side"></ol><p class="js-side-p"></p></div>
+  <div class="c07-ticks js-ticks" aria-hidden="true"></div>
+  <p class="c07-cap" style="left:80px">급속충전기 1기</p>
+  <p class="c07-cap js-cap21"></p>
+  <p class="c07-cap a js-cap26"></p>
+  <aside class="notes"><p>숫자 하나만 남깁니다. 급속충전기 1기를 전기차 43.5대가 나눠 씁니다.</p><p>→를 누르면 2021년 이후 늘어난 몫이 앰버 눈금으로 차오릅니다. 새 충전기 1기가 생길 때마다 차는 64대씩 따라왔습니다.</p></aside>
+</section>
+
+<!-- 08 · 지도: 점 증가 -->
+<section class="slide" data-theme="night" data-title="지도 · 어디에 섰나" data-scrub="map" data-years="2016,2019,2022,2026" data-steps="3">
+  <div class="kick">01 · 10년의 곡선 — 어디에 섰나</div><div class="run">자오선 리서치 · 충전 인프라 2026</div>
+  <h2 class="h c08-h">급속충전기는 수도권에 먼저 섰고, 지방이 따라붙었다</h2>
+  <div class="c08-legend">
+    <p><svg width="12" height="12" aria-hidden="true"><circle class="t-on" cx="6" cy="6" r="3"/></svg>점 하나 = 급속충전기 100기</p>
+    <p><svg width="12" height="12" aria-hidden="true"><circle class="t-dot" cx="6" cy="6" r="3"/></svg>빈 점 = 칸마다 64점의 관측 격자</p>
+    <span class="note">칸은 시·도의 위치만 따르고 면적은 같다. 점은 아래에서부터 찬다.</span>
+  </div>
+  <svg class="chart c08-map" aria-hidden="true"></svg>
+  <div class="c08-side">
+    <p class="lab">공용 급속충전기 · 전국</p>
+    <div class="big"><span class="js-v">22,100</span><small>기</small></div>
+    <p class="yr js-ym">2026년</p>
+    <p class="kv">수도권 비중<b class="js-cap">44.3%</b></p>
+    <ul class="c08-grp js-grp"></ul>
+  </div>
+  <div class="scrub" data-min="2016" data-max="2026" data-every="1" style="left:128px;top:762px;width:1392px"></div>
+  <p class="src">가상 데이터 · 시·도별 공용 급속충전기 · 연말 기준(2026년은 10월 말)</p>
+  <aside class="notes"><p>2016년 지도는 거의 비어 있습니다. 전국 800기, 점 여덟 개입니다. →를 세 번 눌러 2019 → 2022 → 2026년으로 채웁니다.</p><p>처음에는 서울·경기가 먼저 차고, 뒤로 갈수록 경남·부산·제주가 따라옵니다. 수도권 비중은 55.8%에서 44.3%로 내려왔습니다.</p></aside>
+</section>
+
+<!-- 09 · 지역 격차: 기울기 비교 -->
+<section class="slide" data-theme="night" data-title="지역 격차">
+  <div class="kick">01 · 10년의 곡선 — 지역 격차</div><div class="run">자오선 리서치 · 충전 인프라 2026</div>
+  <h2 class="h c09-h">수도권은 1기당 52대, 강원·제주의 1.8배</h2>
+  <p class="c09-lede">급속충전기의 44%가 수도권에 있지만, 전기차는 53%가 수도권에 삽니다. 권역 사이 차이는 2021년 9대에서 2026년 23대로 벌어졌습니다.</p>
+  <ul class="c09-key"><li><i></i>수도권</li><li><i class="g"></i>그 밖의 다섯 권역</li><li><i class="d"></i>전국 평균 21.1 → 43.5</li></ul>
+  <svg class="chart c09-chart" aria-hidden="true"></svg>
+  <p class="src">가상 데이터 · 권역별 등록 전기차 ÷ 공용 급속충전기 · 단위 대</p>
+  <aside class="notes"><p>→ 한 번에 2021년 값, 두 번에 2026년까지의 기울기, 세 번에 수도권과 전국 평균이 뜹니다.</p><p>모든 권역이 가팔라졌지만 수도권이 가장 가파릅니다. 지도에서 본 수도권 비중 44%와 전기차 비중 53%의 차이가 여기서 나옵니다.</p></aside>
+</section>
+
+<!-- 10 · 출력: 누적 막대 -->
+<section class="slide" data-theme="night" data-title="출력 · 초급속 비중" data-scrub="stack" data-years="2016,2019,2022,2026" data-steps="3">
+  <div class="kick">01 · 10년의 곡선 — 출력</div><div class="run">자오선 리서치 · 충전 인프라 2026</div>
+  <h2 class="h c10-h">급속충전기 넷 중 하나는 200kW 초급속이 됐다</h2>
+  <svg class="chart c10-chart" aria-hidden="true"></svg>
+  <div class="c10-side">
+    <p class="lab">초급속 비중 · 200kW 이상</p>
+    <div class="big"><span class="js-v">24.0</span><small>%</small></div>
+    <p class="yr js-ym">2026년</p>
+    <ul class="c10-leg">
+      <li class="leg"><svg width="14" height="14" aria-hidden="true"><rect class="b-u" width="14" height="14"/></svg>200kW 이상<b class="js-u">5,300</b></li>
+      <li class="leg"><svg width="14" height="14" aria-hidden="true"><rect class="b-k" width="14" height="14"/></svg>100kW<b class="js-k">7,100</b></li>
+      <li class="leg"><svg width="14" height="14" aria-hidden="true"><rect class="b-h" x=".5" y=".5" width="13" height="13"/></svg>50kW<b class="js-h">9,700</b></li>
+      <li class="leg tot"><span></span>합계<b class="js-t">22,100</b></li>
+    </ul>
+    <p class="note">초급속은 2019년에 처음 섰고, 2023년 표준이 나온 뒤 해마다 1,000기 넘게 늘었습니다.</p>
+  </div>
+  <div class="scrub" data-min="2016" data-max="2026" data-labels="0" style="left:187px;top:762px;width:850px"></div>
+  <p class="src">가상 데이터 · 출력별 공용 급속충전기 · 단위 기 · 막대 위 숫자는 합계</p>
+  <aside class="notes"><p>막대는 시간 막대가 지나가는 해까지만 자랍니다. →를 세 번 눌러 2019 → 2022 → 2026년으로 갑니다.</p><p>앰버가 짙을수록 출력이 높습니다. 2026년에는 22,100기 가운데 5,300기, 24.0%가 200kW 이상입니다.</p></aside>
+</section>
+
+<!-- 11 · 간지 02 -->
+<section class="slide" data-theme="deep" data-title="간지 · 전환점">
+  <div class="kick">Section 02</div><div class="run">자오선 리서치 · 충전 인프라 2026</div>
+  <div class="dv-num" aria-hidden="true">02</div>
+  <div class="dv-txt"><p class="lab">11 — 14장 · 2021</p><h2>전환점</h2><p class="d">무엇이 곡선을 꺾었나. 다섯 번의 결정, 그리고 충전 1회에 걸리는 시간을 봅니다.</p></div>
+  <div class="ruler" data-w="1440" data-mark="2021.5" data-label="전환점 · 2021.07"></div>
+  <aside class="notes"><p>두 번째 구간입니다. 눈금자의 점 하나가 2021년 7월, 앞에서 본 꺾인 지점입니다.</p><p>곡선은 저절로 꺾이지 않았습니다. 어떤 결정이 있었는지 연표로 봅니다.</p></aside>
+</section>
+
+<!-- 12 · 사건 연표: 이벤트 마커 -->
+<section class="slide" data-theme="night" data-title="사건 연표" data-scrub="events" data-years="2016,2018.5,2020.25,2021.5,2023.08,2026" data-steps="5">
+  <div class="kick">02 · 전환점 — 사건 연표</div><div class="run">자오선 리서치 · 충전 인프라 2026</div>
+  <h2 class="h c12-h">다섯 번의 결정이 하루 15.2만 회를 만들었다</h2>
+  <div class="c12-read"><p class="lab">급속 충전 · 하루 평균</p><div class="big"><span class="js-v">15.2</span><small>만 회</small></div><p class="yr js-ym">2026년</p></div>
+  <svg class="chart c12-chart" aria-hidden="true"></svg>
+  <div class="js-evs"></div>
+  <div class="scrub" data-min="2016" data-max="2026" data-every="1" data-events="1" style="left:128px;top:762px;width:1392px"></div>
+  <p class="src">가상 데이터 · 전국 공용 급속충전기의 하루 충전 세션(월 단위) · 사건은 가상의 제도·시장 변화</p>
+  <aside class="notes"><p>→ 한 번마다 사건 하나로 시간 막대가 점프합니다. 막대가 지나간 사건만 앰버로 켜집니다.</p><p>세 번째, 2021년 7월 신축 단지 충전구역 의무가 꺾인 지점입니다. 마지막에 2026년 하루 15.2만 회. 6.9회 × 22,100기입니다.</p></aside>
+</section>
+
+<!-- 13 · 현장의 말 (인용) -->
+<section class="slide" data-theme="night" data-title="현장의 말">
+  <div class="kick">02 · 전환점 — 현장의 말</div><div class="run">자오선 리서치 · 충전 인프라 2026</div>
+  <blockquote class="c13-q"><p>줄은 충전기가 모자라서 생기지 않습니다.<br>차가 사는 곳과 충전기가 선 곳이 어긋나서 생깁니다.</p></blockquote>
+  <p class="c13-by">도하린 · 충전 운영사 네트워크 총괄 · 가상 인물 · 2026년 10월 인터뷰</p>
+  <ol class="c13-facts">
+    <li><b>13<small>분</small></b><span>2026년 급속 충전 1회의 평균 대기, 2021년 4분</span></li>
+    <li><b>52<small>대</small></b><span>수도권 급속충전기 1기당 전기차, 전국 평균 43.5대</span></li>
+    <li><b>44<small>%</small></b><span>수도권에 선 급속충전기 비중, 전기차 비중은 53%</span></li>
+  </ol>
+  <aside class="notes"><p>운영사 쪽 목소리입니다. 천천히 읽고 잠깐 멈춥니다.</p><p>아래 세 숫자는 앞 장들과 같습니다. 대기 13분은 다음 장에서 쪼개 봅니다.</p></aside>
+</section>
+
+<!-- 14 · 충전 1회의 시간 (다이어그램) -->
+<section class="slide" data-theme="night" data-title="충전 1회의 시간">
+  <div class="kick">02 · 전환점 — 충전 1회의 시간</div><div class="run">자오선 리서치 · 충전 인프라 2026</div>
+  <h2 class="h c14-h">충전은 14분 짧아졌는데, 대기는 9분 길어졌다</h2>
+  <p class="c14-lede">초급속 덕분에 꽂아 두는 시간은 줄었습니다. 그 대신 자리가 비기를 기다리는 시간이 늘어, 한 번에 걸리는 시간은 8분만 줄었습니다.</p>
+  <svg class="chart c14-chart" aria-hidden="true"></svg>
+  <ol class="c14-delta" data-step="3"><li><b>대기 +9분</b>4분 → 13분</li><li><b>충전 −14분</b>41분 → 27분</li><li><b>점유 −2분</b>완충 뒤 자리를 차지한 시간 6분 → 4분</li></ol>
+  <aside class="notes"><p>→ 한 번에 2021년, 두 번에 2026년의 충전 1회를 분 단위로 펼칩니다.</p><p>세 번째에 대기 칸이 앰버로 바뀝니다. 충전은 41분에서 27분으로 줄었지만 대기는 4분에서 13분이 됐습니다. 전체로는 53분에서 45분입니다.</p></aside>
+</section>
+
+<!-- 15 · 간지 03 -->
+<section class="slide" data-theme="deep" data-title="간지 · 2030 전망">
+  <div class="kick">Section 03</div><div class="run">자오선 리서치 · 충전 인프라 2026</div>
+  <div class="dv-num" aria-hidden="true">03</div>
+  <div class="dv-txt"><p class="lab">15 — 17장 · 2027 – 2030</p><h2>2030 전망</h2><p class="d">관측이 끝나는 자리에서 점선이 시작됩니다. 차는 몇 대가 되고, 충전기는 몇 기가 더 필요한가.</p></div>
+  <div class="ruler" data-w="1440" data-span="2026.83,2030" data-dash="1" data-label="전망 구간 · 2027 – 2030"></div>
+  <aside class="notes"><p>세 번째 구간입니다. 눈금자의 점선이 전망 구간, 2027년부터 2030년까지입니다.</p><p>전망은 기준·낙관·보수 세 시나리오로 냈습니다. 범위로 읽어 달라고 미리 말합니다.</p></aside>
+</section>
+
+<!-- 16 · 2030 전망: 예측 구간 -->
+<section class="slide" data-theme="night" data-title="2030 전망" data-scrub="forecast" data-years="2022,2026,2028,2030" data-steps="3">
+  <div class="kick">03 · 2030 전망 — 등록 전기차</div><div class="run">자오선 리서치 · 충전 인프라 2026</div>
+  <h2 class="h c16-h">2030년 등록 전기차<br>170만 대, 범위는<br>144만–196만</h2>
+  <p class="lab c16-lab">등록 전기차 · <span class="js-mode">전망</span></p>
+  <div class="big c16-big"><span class="js-v">170</span><small>만 대</small></div>
+  <p class="yr c16-yr js-ym">2030년</p>
+  <div class="c16-dl"><p class="kv">시나리오 범위<b class="js-rng">144 – 196만 대</b></p><p class="kv">필요 급속충전기 · 1기당 35대<b class="js-need">4.86만 기</b></p><p class="kv">2026년 보유<b class="js-have">2.21만 기</b></p></div>
+  <svg class="chart c16-chart" aria-hidden="true"></svg>
+  <div class="scrub" data-min="2016" data-max="2030" data-every="2" data-fore="2026" style="left:600px;top:762px;width:840px"></div>
+  <p class="src">가상 전망 · 기준(점선)·낙관·보수(띠) 시나리오 · 2026년 관측값 96.2만 대에서 출발</p>
+  <aside class="notes"><p>2022년에서 시작해 → 한 번에 2026년, 관측이 끝나는 자리까지 갑니다. 그다음부터는 점선과 띠, 전망입니다.</p><p>2028년에 131만 대, 2030년에 170만 대. 범위는 144만에서 196만입니다. 1기당 35대를 지키려면 2030년에 4.86만 기가 있어야 합니다.</p></aside>
+</section>
+
+<!-- 17 · 쇼피스: 필요 투자 4.2조 원 -->
+<section class="slide" data-theme="amber" data-title="필요 투자 · 4.2조 원">
+  <div class="kick">03 · 2030 전망 — 필요한 투자</div><div class="run">자오선 리서치 · 충전 인프라 2026</div>
+  <div class="c17-big" aria-hidden="true">4<span class="pt">.</span>2<small>조 원</small></div>
+  <h2 class="c17-h">2030년까지 급속충전기 2만 6,500기를 더 세워야 한다</h2>
+  <ol class="c17-side">
+    <li><b>연 6<span class="pt">,</span>600기</b><span>2027–2030년 평균 증설 속도</span></li>
+    <li><b>3<span class="pt">.</span>9배</b><span>2026년 한 해 증설 1,700기 대비</span></li>
+    <li><b>1<span class="pt">.</span>6억 원</b><span>1기 평균 설치비 · 초급속 40% 가정</span></li>
+  </ol>
+  <ol class="c17-eq">
+    <li><span>2030 기준 전망 ÷ 목표</span><b>170만 대 ÷ 35대</b></li>
+    <li><span>필요</span><b>48,600기</b></li>
+    <li><span>2026 보유</span><b>− 22,100기</b></li>
+    <li><span>추가</span><b>26,500기</b></li>
+    <li><span>× 1기 1.6억 원</span><b>= 4.24조 원</b></li>
+  </ol>
+  <aside class="notes"><p>리포트의 결론 숫자입니다. 4.2조 원.</p><p>아래 식을 왼쪽부터 읽습니다. 170만 대를 35대로 나누면 48,600기, 지금 22,100기가 있으니 26,500기를 더 세워야 하고, 1기 1.6억 원이면 4.24조 원입니다. 해마다 지금의 3.9배 속도입니다.</p></aside>
+</section>
+
+<!-- 18 · 관측팀 -->
+<section class="slide" data-theme="night" data-title="관측팀">
+  <div class="kick">관측팀 · Team</div><div class="run">자오선 리서치 · 충전 인프라 2026</div>
+  <h2 class="h">이 리포트를 만든 네 사람</h2>
+  <ul class="c18-team">
+    <li><figure class="ph"><figcaption>이미지 교체 · 4:3</figcaption></figure><h3>서윤재</h3><span class="role">책임연구원 · 리포트 총괄</span><p>11년째 같은 지표로 충전 인프라를 관측하고 있습니다.</p></li>
+    <li><figure class="ph"><figcaption>이미지 교체 · 4:3</figcaption></figure><h3>문가람</h3><span class="role">데이터 엔지니어</span><p>충전 세션 2.0억 건을 정제하고 이상치를 걸러 냈습니다.</p></li>
+    <li><figure class="ph"><figcaption>이미지 교체 · 4:3</figcaption></figure><h3>이도현</h3><span class="role">지역 분석</span><p>시·도 17곳의 설치 기록과 등록 대수를 맞췄습니다.</p></li>
+    <li><figure class="ph"><figcaption>이미지 교체 · 4:3</figcaption></figure><h3>정세아</h3><span class="role">전망 모델</span><p>기준·낙관·보수 세 시나리오를 설계했습니다.</p></li>
+  </ul>
+  <div class="c18-method"><p class="lab">관측 방법</p>
+    <ol>
+      <li><b>22<span class="pt">,</span>100기</b><span>공용 급속충전기 운영 로그</span></li>
+      <li><b>2<span class="pt">.</span>0억 건</b><span>충전 세션 · 2016.01–2026.10</span></li>
+      <li><b>3<span class="pt">.</span>1%</b><span>오류·중복 세션 제거</span></li>
+      <li><b>6종 · 3종</b><span>연평균 지표 6종, 전망 시나리오 3종</span></li>
+    </ol>
+  </div>
+  <aside class="notes"><p>네 사람을 짧게 소개합니다. 사진 자리는 실제 사진으로 바꿉니다.</p><p>아래 줄은 방법입니다. 22,100기의 로그, 2억 건의 세션, 3.1%를 걸러 낸 뒤 지표 6종을 만들었습니다.</p></aside>
+</section>
+
+<!-- 19 · 다음 관측 (클로징) -->
+<section class="slide" data-theme="night" data-title="다음 관측">
+  <div class="kick">다음 관측 · Next</div><div class="run">자오선 리서치 · 충전 인프라 2026</div>
+  <h2 class="c19-h">다음 관측은<br>2027년 6월입니다</h2>
+  <p class="c19-sub">중간 리포트에서 2027년 상반기 충전 기록으로 오늘의 전망을 다시 맞춰 봅니다. 맞았는지, 틀렸는지 그대로 공개합니다.</p>
+  <div class="ruler c19-ruler" data-w="1440" data-fill="2026.83" data-next="2027.42|중간 리포트 · 2027.06|1;2027.92|연간 리포트 · 2027.12|2"></div>
+  <ul class="c19-cta">
+    <li><span class="lab">원자료</span><h3>연도별 표와 지역 17곳 월별 자료</h3><p>CSV로 드립니다. 이 리포트의 모든 수치는 가상 예시입니다.</p></li>
+    <li><span class="lab">브리핑</span><h3>30분 온라인 브리핑</h3><p>지역·사업자별로 숫자를 다시 잘라 보여 드립니다.</p></li>
+    <li><span class="lab">문의</span><h3>mobility@jaoseon-research.example</h3><p>자오선 리서치 모빌리티팀 · 서윤재 책임연구원</p></li>
+  </ul>
+  <aside class="notes"><p>마무리입니다. 2027년 6월 중간 리포트에서 오늘의 전망이 맞았는지 확인하겠다고 약속합니다.</p><p>원자료와 브리핑을 안내하고 질문을 받습니다. 부록은 질문이 나올 때 숫자+Enter로 20장을 엽니다.</p></aside>
+</section>
+
+<!-- 20 · 부록: 지표 정의와 연도별 표 -->
+<section class="slide" data-theme="night" data-title="부록 · 지표와 표">
+  <div class="kick">부록 · Appendix</div><div class="run">자오선 리서치 · 충전 인프라 2026</div>
+  <h2 class="h c20-h">지표 정의와 연도별 표</h2>
+  <dl class="c20-defs">
+    <div><dt>등록 전기차</dt><dd>연말 기준 등록 대수. 2026년은 10월 말 잠정치.</dd></div>
+    <div><dt>공용 급속충전기</dt><dd>출력 50kW 이상, 누구나 쓰는 충전기. 연말 기준.</dd></div>
+    <div><dt>1기당 전기차</dt><dd>등록 전기차 ÷ 공용 급속충전기.</dd></div>
+    <div><dt>하루 충전</dt><dd>급속충전기 1기의 연평균 하루 충전 세션 수.</dd></div>
+    <div><dt>초급속 비중</dt><dd>200kW 이상 급속충전기 ÷ 전체 급속충전기.</dd></div>
+    <div><dt>전망</dt><dd>2026년 관측값에서 출발한 기준·낙관·보수 시나리오. 필요 충전기는 1기당 35대 기준.</dd></div>
+  </dl>
+  <table class="c20-tbl">
+    <thead><tr><th>연도</th><th>등록 전기차<br>만 대</th><th>급속충전기<br>기</th><th>1기당<br>대</th><th>하루 충전<br>회</th><th>초급속<br>%</th><th>하루 세션<br>만 회</th></tr></thead>
+    <tbody class="js-appx"></tbody>
+  </table>
+  <p class="src">가상 데이터 · 자오선 리서치는 가상의 리서치사이며 표의 모든 수치는 예시다 · 표는 DATA 객체에서 만들어진다</p>
+  <aside class="notes"><p>질문용 부록입니다. 왼쪽은 지표 정의, 오른쪽은 연도별 표입니다.</p><p>표의 숫자는 모든 장의 차트와 같은 DATA에서 나옵니다. 하루 세션은 하루 충전 × 급속충전기 수입니다.</p></aside>
+</section>
+
+</div>
+<script id="deck-engine">
+/*! deck_engine.js v1.0 · design-diversity 'HTML 발표' 공통 엔진 · 2026-11-28
+ * 팩은 이 파일을 <script id="deck-engine">에, deck_base.css를 <style id="deck-base">에 그대로 인라인한다.
+ * (python3 check_deck.py <slug> --sync 가 넣어 준다.) 수정 금지. 확장은 팩 스크립트에서 이벤트·API로 한다.
+ *
+ * 마크업  <div class="deck"><section class="slide" data-title="시장 규모" [data-theme="dark"] [data-steps="n"] [data-num="off"]>
+ *           … <aside class="notes">발표자 노트</aside></section> …</div>
+ * 캔버스  논리 1600×900px. 뷰포트에 맞춰 scale하고 남는 쪽은 --deck-letterbox로 채운다.
+ * 빌드    [data-step="1..n"]: 현재 단계 ≥ n이면 .on. 슬라이드에는 data-at="현재 단계".
+ *         기본 연출은 페이드(특이성 0). data-build="custom"이면 .on만 붙고 연출은 팩 CSS 몫. JS 전용 단계 수는 slide[data-steps].
+ * 조작    → Space PageDown ↓ 클릭 스와이프: 다음 빌드, 끝나면 다음 장 / ← PageUp ↑: 이전(앞 장은 빌드 완료 상태로)
+ *         Home End · 숫자+Enter 그 장 · F 전체화면 · S 발표자 보기(노트·다음 장·경과 시간·'새 창으로')
+ *         G 전체 장 그리드(화살표·Enter·클릭) · B 또는 . 화면 가림 · Esc 닫기
+ *         글쇠는 e.code 기준이라 한글 입력 상태에서도 동작한다.
+ *         input·select·textarea·contenteditable·[data-keys="own"]에 포커스가 있으면 키·스와이프를 가로채지 않는다.
+ *         a·button·label·input·[data-no-advance] 클릭은 넘기지 않는다.
+ * 주소    #/7(1부터) 동기화, 딥링크로 열 수 있다.
+ * 모드    ?export: 전 장을 최종 빌드로 세로 적층, 전환·애니메이션 없음(렌더·PDF용). 인쇄(@page 1600×900)도 같은 상태로 바꾼다.
+ *         prefers-reduced-motion: 전환 없음, 장에 들어가면 빌드가 끝난 상태.
+ * 이벤트  슬라이드 요소에서 발생하고 버블링된다. e.detail =
+ *         slidechange {index, from, prev, slide, step, steps, total, dir, instant}
+ *         stepchange  {index, from(직전 단계, -1=장 진입), slide, step, steps, total, dir, instant}
+ *         instant=true면 애니메이션·타이머 없이 그 단계의 최종 상태를 그린다(export·인쇄·그리드·뒤로 가기·reduced-motion).
+ *         핸들러는 (slide, step)만으로 상태를 다시 그릴 수 있어야 한다(멱등). 엔진 시작은 DOMContentLoaded라
+ *         팩 스크립트가 엔진 뒤에 있어도 첫 이벤트를 받는다.
+ * API     Deck.go(i[,step]) next() prev() · index step total steps(i) slides exporting reduced
+ *         Deck.on(type, fn(detail, e)) · grid([bool]) presenter([bool]) fullscreen()
+ * CSS 훅  .slide.is-active|is-past|is-future · .deck[data-theme=현재 장 data-theme] · .deck.is-grid
+ *         html.deck-export · html.deck-presenting · html[data-deck-ready]
+ */
+(() => {
+'use strict';
+const D = document, H = D.documentElement, W = window;
+const EXP = new URLSearchParams(location.search).has('export');
+const RMQ = W.matchMedia('(prefers-reduced-motion: reduce)'), RM = () => RMQ.matches;
+const OWN = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-keys="own"]';
+const pad = n => String(n).padStart(2, '0');
+const mk = (tag, cls, html) => { const e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fire = (type, sl, d) => sl.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: d }));
+const PANEL = '<header><b class="dp-pos"></b><button type="button" class="dp-time" title="눌러서 0부터 다시">00:00</button></header>' +
+  '<p class="dp-step"></p><div class="dp-notes"></div><p class="dp-next"></p>' +
+  '<footer><button type="button" class="dp-pop">새 창으로</button><button type="button" class="dp-close">닫기 · S</button></footer>';
+let deck, slides = [], STEPS = [], N = 0, cur = -1, step = 0;
+let isGrid = false, gsel = 0, gcols = 5, pres = false, pw = null, t0 = 0, timer = 0;
+let buf = '', bufT = 0, swiped = 0, tx = 0, ty = 0, panel, live, gotoEl, bar, gl;
+
+const stepsOf = sl => Math.max(+sl.dataset.steps || 0, ...[...sl.querySelectorAll('[data-step]')].map(e => +e.dataset.step || 0));
+function paint(i, s) {
+  const sl = slides[i]; sl.dataset.at = s;
+  sl.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
+}
+function finalize(i) {
+  const sl = slides[i], d = { index: i, slide: sl, step: STEPS[i], steps: STEPS[i], total: N, dir: 0, instant: true };
+  paint(i, STEPS[i]);
+  fire('slidechange', sl, Object.assign({ from: -1, prev: null }, d));
+  fire('stepchange', sl, Object.assign({}, d, { from: -1 }));
+}
+function go(i, s = 0, o = {}) {
+  if (!N || EXP) return;
+  i = Math.max(0, Math.min(N - 1, i | 0));
+  const max = STEPS[i], inst = !!o.instant || EXP || RM();
+  s = RM() ? max : Math.max(0, Math.min(max, s | 0));
+  const base = { index: i, slide: slides[i], step: s, steps: max, total: N, instant: inst };
+  if (i !== cur) {
+    const from = cur, dir = o.dir != null ? o.dir : Math.sign(i - from);
+    slides.forEach((sl, k) => {
+      const a = k === i;
+      sl.classList.toggle('is-active', a); sl.classList.toggle('is-past', k < i); sl.classList.toggle('is-future', k > i);
+      sl.inert = !a && !isGrid; sl.setAttribute('aria-hidden', String(!a));
+    });
+    cur = i; step = s; paint(i, s);
+    deck.dataset.theme = slides[i].dataset.theme || '';
+    fire('slidechange', slides[i], Object.assign({ from, prev: slides[from] || null, dir }, base));
+    fire('stepchange', slides[i], Object.assign({ from: -1, dir }, base));
+    live.textContent = `${i + 1} / ${N} · ${slides[i].dataset.title || ''}`;
+    if (location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+  } else if (s !== step) {
+    const from = step; step = s; paint(i, s);
+    fire('stepchange', slides[i], Object.assign({ from, dir: Math.sign(s - from) }, base));
+  }
+  if (bar) bar.style.width = ((cur + 1) / N * 100) + '%';
+  fillPanel();
+}
+function next() { if (step < STEPS[cur] && !RM()) go(cur, step + 1); else if (cur < N - 1) go(cur + 1, 0, { dir: 1 }); }
+function prev() { if (step > 0 && !RM()) go(cur, step - 1); else if (cur > 0) go(cur - 1, STEPS[cur - 1], { dir: -1, instant: true }); }
+const hashIdx = () => { const m = /^#\/(\d+)/.exec(location.hash); return m ? Math.max(0, Math.min(N - 1, m[1] - 1)) : null; };
+
+function fit() {
+  if (EXP || !deck) return;
+  const aw = innerWidth - (pres ? panel.offsetWidth : 0);
+  deck.style.setProperty('--deck-scale', Math.min(aw / 1600, innerHeight / 900));
+  deck.style.setProperty('--deck-cx', aw / 2 + 'px');
+}
+
+/* G — 슬라이드 자체를 축소 배치한다(복제 없음). 다른 장은 최종 빌드 상태로 보인다. */
+function grid(v = !isGrid) {
+  if (EXP || v === isGrid) return;
+  isGrid = v; deck.classList.toggle('is-grid', v);
+  if (v) {
+    slides.forEach((sl, i) => { sl.inert = false; if (i !== cur) finalize(i); });
+    gsel = cur; layout();
+  } else {
+    slides.forEach((sl, i) => { sl.style.transform = ''; sl.inert = i !== cur; sl.classList.remove('is-sel'); });
+    gl.textContent = '';
+  }
+}
+function layout() {
+  gcols = N <= 12 ? 4 : N <= 20 ? 5 : 6;
+  const gap = 20, lab = 30, mx = 60, tw = (1600 - mx * 2 - gap * (gcols - 1)) / gcols, sc = tw / 1600, th = 900 * sc;
+  const rows = Math.ceil(N / gcols), top = Math.max(20, (900 - rows * (th + lab) - (rows - 1) * gap / 2) / 2);
+  deck.style.setProperty('--deck-gsc', sc); gl.textContent = '';
+  slides.forEach((sl, i) => {
+    const x = mx + (i % gcols) * (tw + gap), y = top + Math.floor(i / gcols) * (th + lab + gap / 2);
+    sl.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
+    const l = gl.appendChild(mk('span', '', `${pad(i + 1)}  ${sl.dataset.title || ''}`));
+    l.style.cssText = `left:${x}px;top:${y + th + 7}px;width:${tw}px`;
+  });
+  select(gsel);
+}
+const select = i => { gsel = Math.max(0, Math.min(N - 1, i)); slides.forEach((sl, k) => sl.classList.toggle('is-sel', k === gsel)); };
+function pick(i) { grid(false); if (i !== cur) go(i, 0); }
+
+/* S — 발표자 보기: 화면 오른쪽 패널, '새 창으로'를 누르면 별도 창(듀얼 모니터용) */
+const panels = () => [pres && panel, pw && !pw.closed && pw.document.querySelector('.deck-panel')].filter(Boolean);
+function fillPanel() {
+  const ps = panels(); if (!ps.length) return;
+  const sl = slides[cur], nx = slides[cur + 1], n = sl.querySelector('.notes');
+  ps.forEach(p => {
+    p.querySelector('.dp-pos').textContent = `${pad(cur + 1)} / ${pad(N)} · ${sl.dataset.title || ''}`;
+    p.querySelector('.dp-step').textContent = STEPS[cur] ? `빌드 ${step} / ${STEPS[cur]}` : '빌드 없음';
+    p.querySelector('.dp-notes').innerHTML = n ? n.innerHTML : '<p>노트 없음</p>';
+    p.querySelector('.dp-next').textContent = nx ? `다음 → ${pad(cur + 2)} · ${nx.dataset.title || ''}` : '마지막 장';
+  });
+  clock();
+}
+function clock() {
+  const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  panels().forEach(p => { p.querySelector('.dp-time').textContent = `${pad(s / 60 | 0)}:${pad(s % 60)}`; });
+}
+function startClock() { if (!t0) t0 = Date.now(); clearInterval(timer); timer = setInterval(clock, 1000); }
+function presenter(v = !pres) {
+  if (EXP) return;
+  pres = v; panel.hidden = !v; H.classList.toggle('deck-presenting', v);
+  if (v) startClock(); else if (!pw || pw.closed) clearInterval(timer);
+  fit(); fillPanel();
+}
+function wire(p, win) {
+  p.querySelector('.dp-time').onclick = () => { t0 = Date.now(); clock(); };
+  p.querySelector('.dp-pop').onclick = popout;
+  p.querySelector('.dp-close').onclick = () => (win === W ? presenter(false) : win.close());
+}
+function popout() {
+  try {
+    const w = W.open('', 'deck-presenter', 'width=960,height=680');
+    if (!w) return;
+    const css = (D.getElementById('deck-base') || {}).textContent || '';
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 보기 · ${D.title}</title><style>${css}</style></head><body class="deck-pw"><aside class="deck-panel" aria-label="발표자 보기">${PANEL}</aside></body></html>`);
+    w.document.close();
+    pw = w; wire(w.document.querySelector('.deck-panel'), w);
+    w.addEventListener('keydown', onKey);
+    w.addEventListener('pagehide', () => { if (pw === w) pw = null; });
+    presenter(false); startClock(); fillPanel();
+  } catch (e) { pw = null; }
+}
+function fullscreen() {
+  if (D.fullscreenElement || D.webkitFullscreenElement) (D.exitFullscreen || D.webkitExitFullscreen).call(D);
+  else { const f = H.requestFullscreen || H.webkitRequestFullscreen, r = f && f.call(H); if (r && r.catch) r.catch(() => {}); }
+}
+function setBuf(v) {
+  buf = v.slice(-3); gotoEl.textContent = buf ? '→ ' + buf : ''; gotoEl.classList.toggle('on', !!buf);
+  clearTimeout(bufT); if (buf) bufT = setTimeout(() => setBuf(''), 2500);
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target && e.target.closest ? e.target : null, c = e.code, k = e.key;
+  if (t && t.closest(OWN)) return;
+  if (t && t.closest('button,a[href],summary') && (k === 'Enter' || c === 'Space')) return;
+  if (isGrid) {
+    const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: gcols, ArrowUp: -gcols }[c];
+    if (mv) select(gsel + mv);
+    else if (k === 'Enter' || c === 'Space') pick(gsel);
+    else if (c === 'Escape' || c === 'KeyG') grid(false);
+    else return;
+    return e.preventDefault();
+  }
+  const dg = /^(?:Digit|Numpad)(\d)$/.exec(c);
+  if (dg) { setBuf(buf + dg[1]); return e.preventDefault(); }
+  if (k === 'Enter' && buf) { go(+buf - 1, 0); setBuf(''); return e.preventDefault(); }
+  if (k === 'Backspace' && buf) { setBuf(buf.slice(0, -1)); return e.preventDefault(); }
+  switch (c) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': case 'Space': next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': prev(); break;
+    case 'Home': go(0); break;
+    case 'End': go(N - 1); break;
+    case 'KeyF': fullscreen(); break;
+    case 'KeyS': if (pw && !pw.closed) { pw.close(); pw = null; } else presenter(); break;
+    case 'KeyG': grid(); break;
+    case 'KeyB': case 'Period': H.classList.toggle('deck-black'); break;
+    case 'Escape': if (buf) setBuf(''); else if (H.classList.contains('deck-black')) H.classList.remove('deck-black'); else if (pres) presenter(false); else return; break;
+    default: return;
+  }
+  e.preventDefault();
+}
+
+function init() {
+  deck = D.querySelector('.deck'); if (!deck) return;
+  slides = [...deck.children].filter(e => e.classList.contains('slide')); N = slides.length; STEPS = slides.map(stepsOf);
+  deck.setAttribute('role', 'region'); deck.setAttribute('aria-roledescription', '프레젠테이션'); deck.setAttribute('aria-label', D.title);
+  slides.forEach((sl, i) => {
+    sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', '슬라이드');
+    sl.setAttribute('aria-label', `${i + 1} / ${N} · ${sl.dataset.title || ''}`);
+    if (sl.dataset.num !== 'off') sl.appendChild(mk('span', 'deck-num', `${pad(i + 1)} / ${pad(N)}`)).setAttribute('aria-hidden', 'true');
+  });
+  live = D.body.appendChild(mk('div', 'deck-sr')); live.setAttribute('aria-live', 'polite');
+  if (EXP) { H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); H.dataset.deckReady = '1'; return; }
+  const ui = deck.appendChild(mk('div', 'deck-ui', '<div class="deck-progress"><i></i></div><div class="deck-goto" aria-hidden="true"></div>'));
+  bar = ui.querySelector('i'); gotoEl = ui.querySelector('.deck-goto');
+  gl = deck.appendChild(mk('div', 'deck-gl')); gl.setAttribute('aria-hidden', 'true');
+  panel = D.body.appendChild(mk('aside', 'deck-panel', PANEL)); panel.hidden = true; panel.setAttribute('aria-label', '발표자 보기'); wire(panel, W);
+  W.addEventListener('resize', fit); D.addEventListener('fullscreenchange', fit);
+  D.addEventListener('keydown', onKey);
+  D.addEventListener('click', e => {
+    const t = e.target; if (!t.closest || Date.now() - swiped < 500) return;
+    if (isGrid) { const sl = t.closest('.slide'); if (sl) pick(slides.indexOf(sl)); return; }
+    if (t.closest('.deck-panel,a,button,input,select,textarea,label,summary,[data-no-advance],[data-keys="own"]')) return;
+    if (String(W.getSelection ? W.getSelection() : '')) return;
+    next();
+  });
+  D.addEventListener('touchstart', e => { const p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  D.addEventListener('touchend', e => {
+    if (isGrid || (e.target.closest && e.target.closest(OWN + ',.deck-panel'))) return;
+    const p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = Date.now(); dx < 0 ? next() : prev(); }
+  }, { passive: true });
+  W.addEventListener('hashchange', () => { const h = hashIdx(); if (h != null && h !== cur) go(h, 0); });
+  W.addEventListener('beforeprint', () => { if (isGrid) grid(false); H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); });
+  W.addEventListener('afterprint', () => { H.classList.remove('deck-export'); const i = cur, s = step; cur = -1; go(i, s, { instant: true, dir: 0 }); });
+  fit();
+  const h = hashIdx(); go(h == null ? 0 : h, 0, { dir: 0 });
+  H.dataset.deckReady = '1';
+}
+
+W.Deck = {
+  go: (i, s) => go(i, s || 0), next, prev,
+  get index() { return cur; }, get step() { return step; }, get total() { return N; },
+  steps: i => STEPS[i == null ? cur : i] || 0, get slides() { return slides; },
+  exporting: EXP, get reduced() { return RM(); },
+  on: (type, fn) => D.addEventListener(type, e => fn(e.detail, e)),
+  grid: v => grid(v), presenter: v => presenter(v), fullscreen
+};
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+})();
+</script>
+<script>
+/* ── 데이터: 차트·지도·표는 여기 한 곳에서 고친다 (모두 가상) ── */
+const DATA = {
+  y0: 2016,                                                                       // 아래 연 배열의 첫 해 (2016~2026, 11개)
+  ev:   [1.2, 2.6, 5.4, 8.8, 13.2, 22.4, 36.8, 51.6, 64.9, 79.3, 96.2],            // 등록 전기차 · 만 대
+  fast: [800, 2100, 3600, 5500, 7800, 10600, 13800, 16200, 18500, 20400, 22100],   // 공용 급속충전기 · 기
+  util: [0.9, 1.1, 1.4, 1.6, 2.2, 2.9, 3.6, 4.8, 5.6, 6.1, 6.9],                   // 급속 1기 하루 충전 · 회
+  kw: {                                                                             // 출력별 급속충전기 · 기 (세 줄의 합 = fast)
+    k50:   [800, 2000, 3200, 4540, 5890, 7380, 8800, 9400, 9800, 9900, 9700],
+    k100:  [0, 100, 400, 900, 1700, 2700, 3900, 4900, 5800, 6500, 7100],
+    ultra: [0, 0, 0, 60, 210, 520, 1100, 1900, 2900, 4000, 5300]
+  },
+  forecast: { from: 2026, mid: [96.2, 113, 131, 150, 170], low: [96.2, 108, 120, 132, 144], high: [96.2, 118, 142, 168, 196] }, // 2026~2030 · 만 대
+  target: { perCharger: 35, costEok: 1.6 },                                         // 2030년 1기당 전기차 목표 · 1기 평균 설치비(억 원)
+  regions: [ // [시·도, 열, 행, 2016 급속(기), 2026 급속(기), 권역] — 2016 합 800, 2026 합 22,100
+    ['서울', 1, 0, 150, 2900, '수도권'], ['강원', 2, 0, 18, 900, '강원·제주'],
+    ['인천', 0, 1, 46, 1100, '수도권'], ['경기', 1, 1, 250, 5800, '수도권'], ['충북', 2, 1, 20, 800, '충청권'], ['경북', 3, 1, 26, 1200, '대경권'],
+    ['충남', 0, 2, 24, 1100, '충청권'], ['세종', 1, 2, 6, 300, '충청권'], ['대전', 2, 2, 20, 600, '충청권'], ['대구', 3, 2, 30, 800, '대경권'], ['울산', 4, 2, 12, 400, '동남권'],
+    ['전북', 0, 3, 18, 800, '호남권'], ['광주', 1, 3, 16, 500, '호남권'], ['경남', 2, 3, 34, 1700, '동남권'], ['부산', 3, 3, 36, 1300, '동남권'],
+    ['전남', 1, 4, 24, 1000, '호남권'],
+    ['제주', 1, 5, 70, 900, '강원·제주']
+  ],
+  groups: [ // [권역, 2021 1기당 전기차, 2026 1기당 전기차] — 위에서부터 2026년 큰 순
+    ['수도권', 24, 52], ['동남권', 20, 41], ['충청권', 19, 38], ['대경권', 18, 37], ['호남권', 18, 35], ['강원·제주', 15, 29]
+  ],
+  events: [ // [시점(연 소수), 표기, 사건] — 가상의 제도·시장 변화
+    [2018.5, '2018.07', '급속 요금 상한제 도입'], [2020.25, '2020.04', '보급형 중형 전기차 출시'], [2021.5, '2021.07', '신축 단지 충전구역 의무 5%'],
+    [2023.08, '2023.02', '200kW 초급속 표준 도입'], [2025.83, '2025.11', '시간대별 요금 차등제']
+  ],
+  dwell: { 2021: [2, 4, 41, 6], 2026: [1, 13, 27, 4] } // 충전 1회의 시간(분): 진입·결제, 대기, 충전, 완충 뒤 점유
+};
+
+/* ── 도우미 ── */
+const N1 = DATA.ev.length - 1;
+const SER = { ratio: DATA.ev.map((v, i) => v * 1e4 / DATA.fast[i]), ses: DATA.util.map((u, i) => u * DATA.fast[i] / 1e4) }; // 1기당 전기차 · 하루 세션(만 회)
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, f) => a + (b - a) * f;
+const at = (arr, t, y0 = DATA.y0) => { const x = clamp(t - y0, 0, arr.length - 1), i = Math.min(arr.length - 2, Math.floor(x)); return lerp(arr[i], arr[i + 1], x - i); };
+const nf = (v, d = 0) => v.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const r10 = v => nf(Math.round(v / 10) * 10);
+const isInt = t => Math.abs(t - Math.round(t)) < .004;
+const ym = t => { if (isInt(t)) return Math.round(t) + '년'; const y = Math.floor(t); return y + '년 ' + Math.min(12, Math.floor((t - y) * 12) + 1) + '월'; };
+const stamp = t => { if (isInt(t)) return String(Math.round(t)); const y = Math.floor(t); return y + '.' + String(Math.min(12, Math.floor((t - y) * 12) + 1)).padStart(2, '0'); };
+const q = (r, s) => r.querySelector(s), qa = (r, s) => [...r.querySelectorAll(s)];
+const setA = (el, o) => { for (const k in o) el.setAttribute(k, o[k]); return el; };
+const cr = x => Math.round(x) + .5;                                   // 1px 선을 픽셀 격자에 맞춘다
+const f1 = n => (Math.round(n * 10) / 10).toString();
+const P = pts => 'M' + pts.map(([x, y]) => f1(x) + ',' + f1(y)).join('L');
+const band = (hi, lo) => P(hi) + 'L' + lo.slice().reverse().map(([x, y]) => f1(x) + ',' + f1(y)).join('L') + 'Z';
+const hl = (x1, x2, y, c) => `<line class="${c}" x1="${f1(x1)}" x2="${f1(x2)}" y1="${cr(y)}" y2="${cr(y)}"/>`;
+const vl = (x, y1, y2, c) => `<line class="${c}" x1="${cr(x)}" x2="${cr(x)}" y1="${f1(y1)}" y2="${f1(y2)}"/>`;
+const size = (svg, w, h) => setA(svg, { width: w, height: h, viewBox: `0 0 ${w} ${h}` });
+const clipDef = (id, h) => `<defs><clipPath id="${id}"><rect class="js-clip" x="-12" y="-40" width="0" height="${h + 80}"/></clipPath></defs>`;
+const HAIR = (y2, y1 = 0) => `<line class="c-hair js-hair" x1="0" x2="0" y1="${y1}" y2="${y2}"/><circle class="c-dot js-dot" r="5.5"/>`;
+const clip = (sc, x) => sc.e.clip.setAttribute('width', Math.max(0, x + 12));
+const hair = (sc, x, y) => { const c = cr(x); setA(sc.e.hair, { x1: c, x2: c }); if (y != null) setA(sc.e.dot, { cx: f1(x), cy: f1(y) }); };
+const numH = s => String(s).replace(/[.,]/g, '<span class="pt">$&</span>'); // 큰 고정폭 숫자의 . , 칸 좁히기
+const PLAY = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path class="i-play" d="M2 1L11 6L2 11Z"/><path class="i-pause" d="M2 1H5V11H2ZM7 1H10V11H7Z"/></svg>';
+
+/* ── 눈금자: 간지·목차·클로징 (정지) ── */
+function ruler(el) {
+  const D = el.dataset, min = +(D.min || 2016), max = +(D.max || 2030), w = +D.w, mini = el.classList.contains('mini');
+  const X = t => (t - min) / (max - min) * w, ty = mini ? 16 : 44;
+  let s = '';
+  if (D.fill) s += hl(0, X(+D.fill), ty, 'r-track') + `<line class="r-fore" x1="${f1(X(+D.fill))}" x2="${w}" y1="${cr(ty)}" y2="${cr(ty)}"/>`;
+  else s += hl(0, w, ty, 'r-track');
+  if (mini) {
+    for (let y = min; y <= max; y++) s += vl(X(y), ty + 1, ty + 6, 'r-maj');
+    s += `<text class="r-labs" x="0" y="${ty + 24}">${min}</text><text class="r-labs" x="${w}" y="${ty + 24}" text-anchor="end">${max}</text>`;
+  } else {
+    for (let m = Math.round(min * 12); m <= Math.round(max * 12); m++) { const yr = m % 12 === 0; s += vl(X(m / 12), ty + 1, ty + (yr ? 14 : 5), yr ? 'r-maj' : 'r-min'); }
+    for (let y = min; y <= max; y++) s += `<text class="r-lab" x="${f1(X(y))}" y="${ty + 36}">${y}</text>`;
+  }
+  if (D.fill) s += `<line class="r-fill" x1="0" x2="${f1(X(+D.fill))}" y1="${cr(ty)}" y2="${cr(ty)}"/>`;
+  if (D.span) {
+    const [a, b] = D.span.split(',').map(Number), y = ty - (mini ? 8 : 16);
+    s += `<line class="${D.dash ? 'r-spand' : 'r-span'}" x1="${f1(X(a))}" x2="${f1(X(b))}" y1="${y}" y2="${y}"/>` + vl(X(a), y - 5, ty, 'r-cap') + vl(X(b), y - 5, ty, 'r-cap');
+    if (D.label) s += `<text class="r-hl" x="${f1(X(a))}" y="${y - 14}">${D.label}</text>`;
+  }
+  if (D.mark) {
+    const x = X(+D.mark);
+    s += vl(x, ty - (mini ? 12 : 30), ty, 'r-mark') + `<circle class="r-markd" cx="${f1(x)}" cy="${ty}" r="${mini ? 3 : 5}"/>`;
+    if (D.label) s += `<text class="r-hl" x="${f1(x + 12)}" y="${ty - 20}">${D.label}</text>`;
+  }
+  if (D.next) D.next.split(';').forEach(p => {
+    const [tt, lab, tier] = p.split('|'), x = X(+tt), top = ty - (tier === '2' ? 60 : 30);
+    s += vl(x, top, ty, 'r-mark') + `<circle class="r-pulse" cx="${f1(x)}" cy="${ty}" r="5"/><circle class="r-markd" cx="${f1(x)}" cy="${ty}" r="4"/><text class="r-hl" x="${f1(x + 10)}" y="${top + 11}">${lab}</text>`;
+  });
+  el.innerHTML = `<svg width="${w}" height="${mini ? 44 : 96}" aria-hidden="true">${s}</svg>`;
+}
+
+/* ── 시간 막대: 눈금 + 범위 입력 + 연도 말풍선 + 재생 단추 ── */
+function buildScrub(el) {
+  const D = el.dataset, min = +D.min, max = +D.max, w = parseFloat(el.style.width), every = +(D.every || 2);
+  const X = t => (t - min) / (max - min) * w, fore = D.fore ? +D.fore : null, xf = fore != null ? X(fore) : w;
+  let s = hl(0, xf, 20, 'r-track');
+  if (fore != null) s += `<line class="r-fore" x1="${f1(xf)}" x2="${w}" y1="20.5" y2="20.5"/><text class="r-tag" x="${f1(xf + 8)}" y="12">전망</text>`;
+  for (let k = Math.ceil(min * 4); k <= Math.floor(max * 4 + 1e-9); k++) { const maj = k % 4 === 0; s += vl(X(k / 4), 21, maj ? 30 : 25, maj ? 'r-maj' : 'r-min'); }
+  if (D.labels !== '0') for (let y = Math.ceil(min); y <= max; y += every) s += `<text class="r-lab" x="${f1(X(y))}" y="48">${y}</text>`;
+  if (D.events) DATA.events.forEach(([t]) => { const x = X(t); s += vl(x, 8, 20, 'r-ev') + `<rect class="r-evd" x="${f1(x - 3)}" y="1" width="6" height="6" transform="rotate(45 ${f1(x)} 4)"/>`; });
+  s += `<line class="r-fill js-fill" x1="0" x2="0" y1="20.5" y2="20.5"/>`;
+  el.innerHTML = `<svg width="${w}" height="56" aria-hidden="true">${s}</svg>` +
+    `<input type="range" min="${min}" max="${max}" step="0.01" value="${min}" aria-label="연도 시간 막대 — 끌거나 화살표로 한 달씩">` +
+    `<span class="s-yr" aria-hidden="true"></span><button type="button" class="s-play" aria-label="시간 재생" title="재생 · 정지 (P)">${PLAY}</button>`;
+  el.setAttribute('data-no-advance', '');
+  return { min, max, w, X };
+}
+
+/* ── 장면: init(slide, sc)는 한 번 그리고, draw(slide, t, sc)는 연도 t의 상태를 멱등하게 그린다 ── */
+const STRIPS = [
+  { name: '등록 전기차', top: '100만 대', max: 100, d: DATA.ev, f: v => v.toFixed(1), s: v => '+' + v.toFixed(1) + '만' },
+  { name: '공용 급속충전기', top: '24,000기', max: 24000, d: DATA.fast, f: r10, s: v => '+' + nf(Math.round(v)) },
+  { name: '급속 1기당 전기차', top: '50대', max: 50, d: SER.ratio, f: v => v.toFixed(1), s: v => '+' + v.toFixed(1) },
+  { name: '급속 1기 하루 충전', top: '8회', max: 8, d: DATA.util, f: v => v.toFixed(1), s: v => '+' + v.toFixed(1) }
+];
+const SCENES = {
+  /* 01 표지 — 진입 때 2016→2026 자동 스윕, 거대 연도가 함께 넘어간다 */
+  cover: {
+    init(sl, sc) {
+      const W = sc.w, H = 160, X = sc.X, Y = v => 148 - v * .68, F = DATA.forecast; sc.Y = Y;
+      const obs = DATA.ev.map((v, i) => [X(DATA.y0 + i), Y(v)]), fx = i => X(F.from + i);
+      const mid = F.mid.map((v, i) => [fx(i), Y(v)]), hi = F.high.map((v, i) => [fx(i), Y(v)]), lo = F.low.map((v, i) => [fx(i), Y(v)]);
+      size(q(sl, '.c01-chart'), W, H).innerHTML = clipDef('cl01', H) + hl(0, W, Y(0), 'c-axis') + vl(X(F.from), 2, Y(0), 'c-now') +
+        `<text class="c-tk r" x="${f1(X(F.from) - 8)}" y="12">관측</text><text class="c-tk" x="${f1(X(F.from) + 8)}" y="12">전망</text>` +
+        `<path class="c-future" d="${P(obs)}"/><path class="c-ghost" d="${P(mid)}"/>` +
+        `<g clip-path="url(#cl01)"><path class="c-area" d="${P(obs)}L${f1(X(F.from))},${Y(0)}L0,${Y(0)}Z"/><path class="c-band" d="${band(hi, lo)}"/><path class="c-past" d="${P(obs)}"/><path class="c-fmid" d="${P(mid)}"/></g>` +
+        HAIR(Y(0), 0) + `<text class="c-tag js-tag" text-anchor="end"></text>`;
+    },
+    draw(sl, t, sc) {
+      const F = DATA.forecast, x = sc.X(t), fut = t > F.from + .001, v = fut ? at(F.mid, t, F.from) : at(DATA.ev, t);
+      clip(sc, x); hair(sc, x, sc.Y(v));
+      setA(sc.e.tag, { x: f1(x - 14), y: f1(sc.Y(v) - 12) }).textContent = fut ? `전망 ${Math.round(v)}만 대` : `${v.toFixed(1)}만 대`;
+      sc.e.year.textContent = Math.floor(t + 1e-6);
+    }
+  },
+  /* 05 단일 선 — 큰 숫자·배수·충전 간격이 연도와 함께 */
+  util: {
+    init(sl, sc) {
+      const W = sc.w, H = 580, X = sc.X, Y = v => 560 - v * 65, d = DATA.util; sc.Y = Y;
+      const pts = d.map((v, i) => [X(DATA.y0 + i), Y(v)]);
+      let s = clipDef('cl05', H);
+      [2, 4, 6, 8].forEach(v => { s += hl(0, W, Y(v), 'c-grid') + `<text class="c-tk" x="0" y="${Y(v) - 9}">${v}회</text>`; });
+      s += hl(0, W, Y(0), 'c-axis') + `<path class="c-future" d="${P(pts)}"/>` + pts.map(([x, y]) => `<circle class="c-ptf" cx="${f1(x)}" cy="${f1(y)}" r="2.5"/>`).join('');
+      s += `<g clip-path="url(#cl05)"><path class="c-area" d="${P(pts)}L${W},${Y(0)}L0,${Y(0)}Z"/><path class="c-past" d="${P(pts)}"/>` + pts.map(([x, y]) => `<circle class="c-pt" cx="${f1(x)}" cy="${f1(y)}" r="3"/>`).join('') + '</g>';
+      s += `<text class="c-ann" x="12" y="${f1(Y(d[0]) - 14)}">2016 · ${d[0]}회</text>`;
+      const xa = X(2020), xb = X(2023), yb = Y(d[7]) - 34;
+      s += `<g class="c05-ann" data-step="3"><path class="c-br" d="M${f1(xa)},${f1(yb + 7)}V${cr(yb)}H${f1(xb)}V${f1(yb + 7)}"/><text class="c-annh" x="${f1(xa)}" y="${f1(yb - 34)}">가장 가파른 3년</text><text class="c-ann" x="${f1(xa)}" y="${f1(yb - 12)}">2020 → 2023 · 연 +${((d[7] - d[4]) / 3).toFixed(1)}회</text></g>`;
+      size(q(sl, '.c05-chart'), W, H).innerHTML = s + HAIR(Y(0), 6);
+    },
+    draw(sl, t, sc) {
+      const v = at(DATA.util, t), x = sc.X(t), g = 24 / v, hh = Math.floor(g), mm = Math.round((g - hh) * 60);
+      clip(sc, x); hair(sc, x, sc.Y(v));
+      sc.e.v.innerHTML = numH(v.toFixed(1));
+      sc.e.x.textContent = '×' + (v / DATA.util[0]).toFixed(1);
+      sc.e.gap.textContent = mm === 60 ? `${hh + 1}시간 0분` : `${hh}시간 ${mm}분`;
+    }
+  },
+  /* 06 스몰 멀티플 — 네 줄이 클립 하나·머리선 하나를 함께 쓴다 */
+  strips: {
+    init(sl, sc) {
+      const W = sc.w, SH = 124, G = 14, TH = 4 * SH + 3 * G, X = sc.X, i0 = 2021 - DATA.y0;
+      let s = clipDef('cl06', TH);
+      sc.Ys = STRIPS.map((st, i) => {
+        const y0 = i * (SH + G), Y = v => y0 + SH - 12 - v / st.max * (SH - 30), pts = st.d.map((v, k) => [X(DATA.y0 + k), Y(v)]);
+        s += hl(0, W, y0, 'c-grid') + hl(0, W, Y(0), 'c-axis') + `<text class="c-tk" x="4" y="${y0 + 15}">${st.top}</text>`;
+        s += `<path class="c-future" d="${P(pts)}"/><g clip-path="url(#cl06)"><path class="c-past" d="${P(pts)}"/></g><circle class="c-dot js-d${i}" r="4.5"/>`;
+        const pre = (st.d[i0] - st.d[0]) / i0, post = (st.d[N1] - st.d[i0]) / (N1 - i0);
+        qa(sl, '.c06-lab .nt')[i].textContent = `2021년 이후 연 ${st.s(post)} · 이전 ${st.s(pre)}`;
+        return Y;
+      });
+      const xm = X(2021);
+      s += `<g class="c06-mark" data-step="2">${vl(xm, -10, TH, 'c-mark')}<text class="c-ann" x="${f1(xm + 8)}" y="-12">2021 · 전환점</text></g>`;
+      s += `<line class="c-hair js-hair" x1="0" x2="0" y1="-6" y2="${TH + 6}"/>`;
+      size(q(sl, '.c06-chart'), W, TH).innerHTML = s;
+    },
+    draw(sl, t, sc) {
+      const x = sc.X(t); clip(sc, x); hair(sc, x);
+      STRIPS.forEach((st, i) => { const v = at(st.d, t); setA(sc.e['d' + i], { cx: f1(x), cy: f1(sc.Ys[i](v)) }); sc.e['v' + i].innerHTML = numH(st.f(v)); });
+    }
+  },
+  /* 08 지도 점 — 시·도 칸마다 64점 격자, 100기마다 점 하나가 아래에서부터 켜진다 */
+  map: {
+    init(sl, sc) {
+      const T = 92, PIT = 100;
+      let s = '';
+      DATA.regions.forEach(([n, c, r, , , g]) => {
+        s += `<g transform="translate(${c * PIT},${r * PIT})"${g === '수도권' ? ' class="t-cap"' : ''}><rect class="t-box" x=".5" y=".5" width="${T - 1}" height="${T - 1}"/><text class="t-name" x="9" y="19">${n}</text><text class="t-val" x="${T - 8}" y="19">0</text>`;
+        let a = '', b = '';
+        for (let k = 0; k < 64; k++) { const cx = 18 + (k % 8) * 8, cy = 84 - Math.floor(k / 8) * 8; a += `<circle class="t-dot" cx="${cx}" cy="${cy}" r="2.2"/>`; b += `<circle class="t-on" cx="${cx}" cy="${cy}" r="2.2" opacity="0"/>`; }
+        s += a + b + '</g>';
+      });
+      const svg = size(q(sl, '.c08-map'), 5 * PIT - 8, 6 * PIT - 8); svg.innerHTML = s;
+      sc.tiles = qa(svg, ':scope > g').map(g => ({ val: q(g, '.t-val'), on: qa(g, '.t-on'), last: [] }));
+      sc.groups = DATA.groups.map(g => g[0]);
+      q(sl, '.js-grp').innerHTML = sc.groups.map(g => `<li class="grp"><span>${g}</span><i></i><b></b></li>`).join('');
+      sc.grows = qa(sl, '.js-grp li').map(li => ({ i: q(li, 'i'), b: q(li, 'b') }));
+    },
+    draw(sl, t, sc) {
+      const tot = at(DATA.fast, t), f = clamp((t - DATA.y0) / N1, 0, 1), sum = {};
+      DATA.regions.forEach((r, i) => {
+        const v = tot * lerp(r[3] / DATA.fast[0], r[4] / DATA.fast[N1], f), tl = sc.tiles[i], lv = v / 100;
+        tl.on.forEach((c, k) => { const o = clamp(lv - k, 0, 1).toFixed(2); if (tl.last[k] !== o) { c.setAttribute('opacity', o); tl.last[k] = o; } });
+        tl.val.textContent = r10(v);
+        sum[r[5]] = (sum[r[5]] || 0) + v;
+      });
+      sc.e.v.innerHTML = numH(r10(tot));
+      sc.e.cap.textContent = (sum['수도권'] / tot * 100).toFixed(1) + '%';
+      sc.grows.forEach((g, k) => { const v = sum[sc.groups[k]] || 0; g.i.style.width = (v / 10000 * 100).toFixed(2) + '%'; g.b.textContent = r10(v); });
+    }
+  },
+  /* 10 누적 막대 — 막대는 시간 막대가 지나간 해까지만 자란다 */
+  stack: {
+    init(sl, sc) {
+      const W = 1000, H = 560, x0 = 64.5, SL = 85, BW = 52, B = 500, K = 460 / 24000, K3 = DATA.kw;
+      let s = `<defs><pattern id="hatch10" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch-l" x1="0" y1="0" x2="0" y2="6"/></pattern></defs>`;
+      [6000, 12000, 18000, 24000].forEach(v => { s += hl(0, W, B - v * K, 'c-grid') + `<text class="c-tk" x="0" y="${f1(B - v * K - 9)}">${nf(v)}</text>`; });
+      s += hl(0, W, B, 'c-axis');
+      DATA.fast.forEach((tot, i) => {
+        const x = x0 + i * SL + (SL - BW) / 2;
+        s += `<rect class="b-ghost" x="${x + .5}" y="${f1(B - tot * K + .5)}" width="${BW - 1}" height="${f1(tot * K - 1)}"/>` +
+          `<g class="js-bar"><rect class="b-h" x="${x + .5}" width="${BW - 1}"/><rect class="b-k" x="${x}" width="${BW}"/><rect class="b-u" x="${x}" width="${BW}"/></g>` +
+          `<text class="b-tot" x="${x + BW / 2}" y="${f1(B - tot * K - 10)}">${nf(tot)}</text><text class="b-yr" x="${x + BW / 2}" y="${B + 26}">${DATA.y0 + i}</text>`;
+      });
+      size(q(sl, '.c10-chart'), W, H).innerHTML = s;
+      sc.bars = qa(sl, '.js-bar').map(g => [...g.children]); sc.tots = qa(sl, '.b-tot'); sc.B = B; sc.K = K;
+    },
+    draw(sl, t, sc) {
+      const K3 = DATA.kw, B = sc.B, K = sc.K, cur = Math.floor(t + 1e-6) - DATA.y0;
+      sc.bars.forEach(([h, k, u], i) => {
+        const g = clamp(t - (DATA.y0 + i) + 1, 0, 1), a = K3.k50[i] * K * g, b = K3.k100[i] * K * g, c = K3.ultra[i] * K * g;
+        setA(h, { y: f1(B - a + .5), height: f1(Math.max(0, a - 1)), visibility: a > 1 ? 'visible' : 'hidden' });
+        setA(k, { y: f1(B - a - b), height: f1(b) });
+        setA(u, { y: f1(B - a - b - c), height: f1(c) });
+        sc.tots[i].setAttribute('opacity', g > .999 ? 1 : 0);
+        sc.tots[i].classList.toggle('cur', i === cur);
+      });
+      const tot = at(DATA.fast, t), uu = at(K3.ultra, t);
+      sc.e.v.innerHTML = numH((uu / tot * 100).toFixed(1));
+      sc.e.u.textContent = r10(uu); sc.e.k.textContent = r10(at(K3.k100, t)); sc.e.h.textContent = r10(at(K3.k50, t)); sc.e.t.textContent = r10(tot);
+    }
+  },
+  /* 12 사건 연표 — 머리선이 지나간 사건만 켜진다 */
+  events: {
+    init(sl, sc) {
+      const W = sc.w, H = 470, X = sc.X, B = 466, Y = v => B - v * 16.5, top = 240; sc.Y = Y;
+      const pts = []; for (let m = 0; m <= N1 * 12; m++) { const t = DATA.y0 + m / 12; pts.push([X(t), Y(ses(t))]); }
+      let s = clipDef('cl12', H);
+      [4, 8, 12, 16].forEach(v => { s += hl(0, W, Y(v), 'c-grid') + `<text class="c-tk" x="0" y="${f1(Y(v) - 9)}">${v}만</text>`; });
+      s += hl(0, W, B, 'c-axis') + `<path class="c-future" d="${P(pts)}"/>` +
+        `<g clip-path="url(#cl12)"><path class="c-area" d="${P(pts)}L${W},${B}L0,${B}Z"/><path class="c-past" d="${P(pts)}"/></g>`;
+      let h = '';
+      DATA.events.forEach(([te, lab, name], i) => {
+        const x = X(te), tier = i % 2, ly = tier ? 318 : 250, left = i === DATA.events.length - 1;
+        s += `<line class="e-ln js-el${i}" x1="${cr(x)}" x2="${cr(x)}" y1="${ly + 64 - top}" y2="${B}"/>`;
+        h += `<p class="ev${left ? ' l' : ''} js-ev${i}" style="left:${f1(128 + x + (left ? -184 : 8))}px;top:${ly}px"><time>${lab}</time>${name}</p>`;
+      });
+      size(q(sl, '.c12-chart'), W, H).innerHTML = s + HAIR(B, 150);
+      q(sl, '.js-evs').innerHTML = h;
+    },
+    draw(sl, t, sc) {
+      const x = sc.X(t), v = ses(t);
+      clip(sc, x); hair(sc, x, sc.Y(v));
+      sc.e.v.innerHTML = numH(v.toFixed(1));
+      DATA.events.forEach(([te], i) => { const on = t >= te - .002; sc.e['el' + i].classList.toggle('on', on); sc.e['ev' + i].classList.toggle('on', on); });
+    }
+  },
+  /* 16 예측 구간 — 2026년을 넘으면 점선 중앙값과 시나리오 띠가 열린다 */
+  forecast: {
+    init(sl, sc) {
+      const W = 920, H = 590, X = sc.X, B = 570, Y = v => B - v * 2.6, F = DATA.forecast, xn = X(F.from); sc.Y = Y;
+      const obs = DATA.ev.map((v, i) => [X(DATA.y0 + i), Y(v)]), fx = i => X(F.from + i);
+      const mid = F.mid.map((v, i) => [fx(i), Y(v)]), hi = F.high.map((v, i) => [fx(i), Y(v)]), lo = F.low.map((v, i) => [fx(i), Y(v)]), L = F.mid.length - 1;
+      let s = clipDef('cl16', H);
+      [50, 100, 150, 200].forEach(v => { s += hl(0, sc.w, Y(v), 'c-grid') + `<text class="c-tk" x="0" y="${f1(Y(v) - 9)}">${v}만</text>`; });
+      s += hl(0, sc.w, B, 'c-axis') + vl(xn, 24, B, 'c-now') + `<text class="c-tk r" x="${f1(xn - 10)}" y="36">관측</text><text class="c-tk" x="${f1(xn + 10)}" y="36">전망</text>`;
+      s += `<path class="c-future" d="${P(obs)}"/>` +
+        `<g clip-path="url(#cl16)"><path class="c-area" d="${P(obs)}L${f1(xn)},${B}L0,${B}Z"/><path class="c-band" d="${band(hi, lo)}"/><path class="c-fedge" d="${P(hi)}"/><path class="c-fedge" d="${P(lo)}"/><path class="c-past" d="${P(obs)}"/><path class="c-fmid" d="${P(mid)}"/></g>`;
+      s += `<g class="js-ends" opacity="0">` + [['high', '낙관'], ['mid', '기준'], ['low', '보수']].map(([k, n]) => `<text class="f-end" x="${sc.w + 12}" y="${f1(Y(F[k][L]) + 5)}">${F[k][L]}<tspan class="f-endn" dx="8">${n}</tspan></text>`).join('') + '</g>';
+      size(q(sl, '.c16-chart'), W, H).innerHTML = s + HAIR(B, 40);
+      sc.e0 = { have: q(sl, '.js-have') };
+      sc.e0.have.textContent = (DATA.fast[N1] / 1e4).toFixed(2) + '만 기';
+    },
+    draw(sl, t, sc) {
+      const F = DATA.forecast, x = sc.X(t), fut = t > F.from + .001, v = fut ? at(F.mid, t, F.from) : at(DATA.ev, t);
+      clip(sc, x); hair(sc, x, sc.Y(v));
+      sc.e.v.innerHTML = numH(fut ? Math.round(v) : v.toFixed(1));
+      sc.e.mode.textContent = fut ? '전망' : '관측';
+      sc.e.rng.textContent = fut ? `${Math.round(at(F.low, t, F.from))} – ${Math.round(at(F.high, t, F.from))}만 대` : '관측값';
+      sc.e.need.textContent = (v / DATA.target.perCharger).toFixed(2) + '만 기';
+      sc.e.ends.setAttribute('opacity', t >= F.from + F.mid.length - 1.01 ? 1 : 0);
+    }
+  }
+};
+function ses(t) { // 하루 세션(만 회): 연평균 사이를 잇고 계절 굴곡을 더한다(정수 연도에서는 연평균과 같다)
+  return at(SER.ses, t) * (1 + .05 * Math.sin(2 * Math.PI * t) + .016 * Math.sin(6 * Math.PI * t));
+}
+
+/* ── 시간 막대 컨트롤러: 장마다 하나 ── */
+function makeScrub(sl) {
+  const el = q(sl, '.scrub'), S = SCENES[sl.dataset.scrub], g = buildScrub(el);
+  const input = q(el, 'input'), btn = q(el, '.s-play'), bub = q(el, '.s-yr'), fill = q(el, '.js-fill');
+  const sc = Object.assign(g, { sl, years: sl.dataset.years.split(',').map(Number), intro: sl.dataset.intro ? +sl.dataset.intro : null, t: NaN, raf: 0, to: 0, playing: false, e: {} });
+  S.init(sl, sc);
+  qa(sl, '[class*="js-"]').forEach(n => (n.getAttribute('class') || '').split(/\s+/).forEach(c => { if (c.startsWith('js-') && !sc.e[c.slice(3)]) sc.e[c.slice(3)] = n; }));
+  const yms = qa(sl, '.js-ym');
+  sc.set = t => {
+    t = clamp(t, sc.min, sc.max); sc.t = t; input.value = t;
+    const x = sc.X(t); fill.setAttribute('x2', f1(x)); bub.style.left = f1(x) + 'px'; bub.textContent = stamp(t);
+    input.setAttribute('aria-valuetext', ym(t)); yms.forEach(n => { n.textContent = ym(t); });
+    S.draw(sl, t, sc);
+  };
+  sc.stop = () => { cancelAnimationFrame(sc.raf); sc.raf = 0; sc.playing = false; btn.classList.remove('is-on'); btn.setAttribute('aria-label', '시간 재생'); };
+  sc.tween = (to, dur) => {
+    sc.stop();
+    if (Deck.reduced || !(sc.t === sc.t) || Math.abs(to - sc.t) < 1e-4) return sc.set(to);
+    const from = sc.t, d = dur || clamp(Math.abs(to - from) * 320, 700, 1800), t0 = performance.now();
+    const f = now => { const p = clamp((now - t0) / d, 0, 1), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; sc.set(lerp(from, to, e)); sc.raf = p < 1 ? requestAnimationFrame(f) : 0; };
+    sc.raf = requestAnimationFrame(f);
+  };
+  sc.play = () => {
+    if (sc.playing) return sc.stop();
+    if (sc.t >= sc.max - .005) sc.set(sc.min);
+    if (Deck.reduced) return sc.set(sc.max);
+    sc.stop(); sc.playing = true; btn.classList.add('is-on'); btn.setAttribute('aria-label', '시간 정지');
+    const from = sc.t, d = (sc.max - from) * 620, t0 = performance.now();
+    const f = now => { if (!sc.playing) return; const p = clamp((now - t0) / d, 0, 1); sc.set(lerp(from, sc.max, p)); if (p < 1) sc.raf = requestAnimationFrame(f); else sc.stop(); };
+    sc.raf = requestAnimationFrame(f);
+  };
+  input.addEventListener('input', () => { sc.stop(); sc.set(+input.value); });
+  input.addEventListener('pointerdown', () => { sc.ptr = true; });
+  const release = () => { if (sc.ptr) { sc.ptr = false; input.blur(); } };   // 끌고 놓으면 포커스를 돌려줘 →가 다시 장을 넘긴다
+  input.addEventListener('pointerup', release); input.addEventListener('pointercancel', release); input.addEventListener('change', release);
+  input.addEventListener('keydown', e => {   // 포커스가 막대에 있을 때: ←→ 한 달, PageUp/Down 1년, Home/End, Esc는 포커스 해제
+    const k = e.key; let v = null;
+    if (k === 'ArrowRight' || k === 'ArrowUp') v = sc.t + 1 / 12; else if (k === 'ArrowLeft' || k === 'ArrowDown') v = sc.t - 1 / 12;
+    else if (k === 'PageUp') v = sc.t + 1; else if (k === 'PageDown') v = sc.t - 1; else if (k === 'Home') v = sc.min; else if (k === 'End') v = sc.max;
+    else if (k === 'Escape') { input.blur(); e.preventDefault(); return; }
+    if (v != null) { e.preventDefault(); sc.stop(); sc.set(v); }
+  });
+  btn.addEventListener('click', e => { sc.play(); if (e.detail > 0) btn.blur(); });
+  sl._sc = sc;
+  sc.set(sc.years[sc.years.length - 1]);
+  return sc;
+}
+
+/* ── 정지 장의 그림: 07 눈금 · 09 기울기 · 14 충전 1회 · 20 표 ── */
+function shareSlide(sl) {
+  const r21 = SER.ratio[2021 - DATA.y0], r26 = SER.ratio[N1], n = Math.ceil(r26), old = Math.floor(r21), X = k => 120 + (k - 1) * 30;
+  let s = '<span class="ch"></span><span class="eq">=</span>';
+  for (let k = 1; k <= n; k++) { const h = 48 * Math.min(1, r26 - (k - 1)); s += k <= old ? `<i style="left:${X(k)}px;height:${f1(h)}px"></i>` : `<i class="n" data-step="1" data-build="custom" style="left:${X(k)}px;height:${f1(h)}px;--j:${k - old}"></i>`; }
+  q(sl, '.js-ticks').innerHTML = s;
+  setA(q(sl, '.js-cap21'), { style: `left:${80 + X(old)}px;transform:translateX(-50%)` }).textContent = `2021년 ${r21.toFixed(1)}대`;
+  setA(q(sl, '.js-cap26'), { style: `left:${80 + X(n)}px;transform:translateX(-100%)` }).textContent = `2026년 ${r26.toFixed(1)}대`;
+  q(sl, '.js-side').innerHTML = [0, 2021 - DATA.y0, N1].map(i => `<li${i === N1 ? ' class="now"' : ''}><p class="row">${DATA.y0 + i}년<b>${numH(SER.ratio[i].toFixed(1))}대</b></p><i style="width:${f1(SER.ratio[i] / 50 * 100)}%"></i></li>`).join('');
+  const i21 = 2021 - DATA.y0, dEv = DATA.ev[N1] - DATA.ev[i21], dF = DATA.fast[N1] - DATA.fast[i21];
+  q(sl, '.js-side-p').textContent = `2021년 이후 5년 동안 전기차는 ${dEv.toFixed(1)}만 대, 급속충전기는 ${nf(dF)}기 늘었습니다. 새 충전기 1기마다 차 ${Math.round(dEv * 1e4 / dF)}대가 따라왔습니다.`;
+}
+function relax(items, gap, lo, hi) {
+  const s = items.map(o => Object.assign({}, o, { ly: o.y })).sort((a, b) => a.ly - b.ly);
+  for (let it = 0; it < 80; it++) {
+    let moved = false;
+    for (let j = 1; j < s.length; j++) { const d = s[j].ly - s[j - 1].ly; if (d < gap) { const m = (gap - d) / 2; s[j].ly += m; s[j - 1].ly -= m; moved = true; } }
+    s.forEach(o => { o.ly = clamp(o.ly, lo, hi); });
+    if (!moved) break;
+  }
+  return s;
+}
+function slopeSlide(sl) {
+  const G = DATA.groups, xa = 220, xb = 640, Y = v => 620 - (v - 10) * 11.6, i21 = 2021 - DATA.y0, nat = [SER.ratio[i21], SER.ratio[N1]];
+  const L = relax(G.map((g, i) => ({ i, y: Y(g[1]) })), 25, 50, 640), R = relax(G.map((g, i) => ({ i, y: Y(g[2]) })), 25, 50, 640);
+  const ly = (A, i) => A.find(o => o.i === i).ly;
+  let a = '', b = '', c = '';
+  G.forEach((g, i) => {
+    const ya = Y(g[1]), yb = Y(g[2]), la = ly(L, i), lb = ly(R, i), hl1 = i === 0;
+    a += `<circle class="sl-pt" cx="${xa}" cy="${f1(ya)}" r="4"/>` + (Math.abs(la - ya) > 2 ? `<path class="sl-lead" d="M${xa - 7},${f1(ya)}L${xa - 16},${f1(la)}"/>` : '') +
+      `<text class="sl-lab" x="${xa - 20}" y="${f1(la + 5)}" text-anchor="end">${g[0]}<tspan class="sl-val" dx="10">${g[1]}</tspan></text>`;
+    b += `<line class="sl-ln" x1="${xa}" y1="${f1(ya)}" x2="${xb}" y2="${f1(yb)}"/><circle class="sl-pt" cx="${xb}" cy="${f1(yb)}" r="4"/>` + (Math.abs(lb - yb) > 2 ? `<path class="sl-lead" d="M${xb + 7},${f1(yb)}L${xb + 16},${f1(lb)}"/>` : '') +
+      `<text class="sl-lab" x="${xb + 20}" y="${f1(lb + 5)}"><tspan class="sl-val">${g[2]}</tspan><tspan dx="10">${g[0]}</tspan></text>`;
+    if (hl1) c += `<line class="sl-hl" x1="${xa}" y1="${f1(ya)}" x2="${xb}" y2="${f1(yb)}"/><circle class="sl-hlpt" cx="${xa}" cy="${f1(ya)}" r="5"/><circle class="sl-hlpt" cx="${xb}" cy="${f1(yb)}" r="5"/>`;
+  });
+  const top = Y(G[0][2]), bot = Y(G[G.length - 1][2]), bx = 790, gap0 = G[0][1] - G[G.length - 1][1], gap1 = G[0][2] - G[G.length - 1][2];
+  c += `<line class="sl-avg" x1="${xa}" y1="${f1(Y(nat[0]))}" x2="${xb}" y2="${f1(Y(nat[1]))}"/>` +
+    `<path class="c-br" d="M${bx - 6},${cr(top)}H${bx}V${cr(bot)}H${bx - 6}"/><text class="sl-hlt" x="${bx + 12}" y="${f1((top + bot) / 2 - 4)}">격차 ${gap1}대</text><text class="c-ann" x="${bx + 12}" y="${f1((top + bot) / 2 + 16)}">2021년 ${gap0}대</text>`;
+  const s = vl(xa, 40, 640, 'sl-ax') + vl(xb, 40, 640, 'sl-ax') + `<text class="sl-yr" x="${xa}" y="22">2021</text><text class="sl-yr" x="${xb}" y="22">2026</text>` +
+    `<g data-step="1">${a}</g><g data-step="2">${b}</g><g data-step="3">${c}</g>`;
+  size(q(sl, '.c09-chart'), 880, 660).innerHTML = s;
+}
+function dwellSlide(sl) {
+  const K = 24, W = 1440, NAMES = ['진입·결제', '대기', '충전', '점유'], CLS = ['d-in', 'd-wait', 'd-chg', 'd-occ'];
+  let s = `<defs><pattern id="hatch14" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hatch-l" x1="0" y1="0" x2="0" y2="6"/></pattern></defs>` + hl(0, W, 30, 'c-axis');
+  for (let m = 0; m <= 60; m++) s += vl(m * K, 31, 31 + (m % 10 ? 5 : 12), m % 10 ? 'r-min' : 'r-maj') + (m % 10 ? '' : `<text class="c-tk" x="${m * K}" y="62" text-anchor="${m ? 'middle' : 'start'}">${m}분</text>`);
+  const bar = (yr, y, step) => {
+    const arr = DATA.dwell[yr]; let x = 0, g = `<g data-step="${step}"><text class="d-yr" x="0" y="${y - 14}">${yr}년</text>`, o = '';
+    arr.forEach((m, k) => {
+      const w = m * K;
+      g += `<rect class="${CLS[k]}" x="${x + .5}" y="${y + .5}" width="${w - 1}" height="63"/>`;
+      if (w >= 90) g += `<text class="d-t" x="${x + 14}" y="${y + 38}">${NAMES[k]}<tspan class="d-m" dx="8">${m}분</tspan></text>`;
+      else o += vl(x + 1, y + 64, y + 76, 'r-maj') + `<text class="d-o" x="${x}" y="${y + 94}">${NAMES[k]} ${m}분</text>`;
+      x += w;
+    });
+    return g + o + `<text class="d-tot" x="${x + 20}" y="${y + 41}">${arr.reduce((p, v) => p + v, 0)}분</text></g>`;
+  };
+  const a = DATA.dwell[2021], b = DATA.dwell[2026], ya = 120, yb = 300;
+  const wa = [a[0] * K, (a[0] + a[1]) * K], wb = [b[0] * K, (b[0] + b[1]) * K];
+  s += bar(2021, ya, 1) + bar(2026, yb, 2) +
+    `<g data-step="3">` +
+    `<rect class="d-hl" x="${wa[0]}" y="${ya}" width="${wa[1] - wa[0]}" height="64"/><text class="d-hlt" x="${wa[0] + 14}" y="${ya + 38}">대기 ${a[1]}분</text>` +
+    `<rect class="d-hl" x="${wb[0]}" y="${yb}" width="${wb[1] - wb[0]}" height="64"/><text class="d-hlt" x="${wb[0] + 14}" y="${yb + 38}">대기 ${b[1]}분</text>` +
+    `<path class="d-brk" d="M${wb[1] - (b[1] - a[1]) * K + .5},${yb - 8}V${yb - 16}H${wb[1] - .5}V${yb - 8}"/><text class="d-big" x="${wb[1] + 16}" y="${yb - 6}">+${b[1] - a[1]}분</text></g>`;
+  size(q(sl, '.c14-chart'), W, 420).innerHTML = s;
+}
+function appendix(tb) {
+  const F = DATA.forecast, L = F.mid.length - 1, need = Math.round(F.mid[L] * 1e4 / DATA.target.perCharger / 100) * 100;
+  tb.innerHTML = DATA.ev.map((v, i) => `<tr><td>${DATA.y0 + i}${i === N1 ? '<small>잠정</small>' : ''}</td><td>${v.toFixed(1)}</td><td>${nf(DATA.fast[i])}</td><td>${SER.ratio[i].toFixed(1)}</td><td>${DATA.util[i].toFixed(1)}</td><td>${(DATA.kw.ultra[i] / DATA.fast[i] * 100).toFixed(1)}</td><td>${SER.ses[i].toFixed(2)}</td></tr>`).join('') +
+    `<tr class="fc"><td>${F.from + L} 전망</td><td>${F.mid[L]}<small>${F.low[L]}–${F.high[L]}</small></td><td>${nf(need)}<small>필요</small></td><td>${DATA.target.perCharger.toFixed(1)}<small>목표</small></td><td>—</td><td>—</td><td>—</td></tr>`;
+}
+
+/* ── 시작: 엔진(DOMContentLoaded)보다 먼저 DOM을 짓는다 — 생성된 data-step도 엔진이 센다 ── */
+document.querySelectorAll('.ruler').forEach(ruler);
+document.querySelectorAll('.slide[data-scrub]').forEach(makeScrub);
+document.querySelectorAll('.slide').forEach(sl => {
+  if (q(sl, '.js-ticks')) shareSlide(sl);
+  if (q(sl, '.c09-chart')) slopeSlide(sl);
+  if (q(sl, '.c14-chart')) dwellSlide(sl);
+  if (q(sl, '.js-appx')) appendix(q(sl, '.js-appx'));
+});
+
+/* ── 엔진 이벤트: 단계 = 연도 점프. instant면 지정 연도를 바로 그린다 ── */
+Deck.on('slidechange', d => { const p = d.prev && d.prev._sc; if (p && d.prev !== d.slide) { clearTimeout(p.to); p.stop(); } });
+Deck.on('stepchange', d => {
+  const sc = d.slide._sc; if (!sc) return;
+  clearTimeout(sc.to);
+  const y = sc.years[Math.min(d.step, sc.years.length - 1)];
+  if (d.instant) { sc.stop(); sc.set(y); return; }
+  if (d.from === -1) {
+    sc.stop();
+    if (sc.intro != null && d.step === 0) { sc.set(sc.intro); sc.to = setTimeout(() => sc.tween(y, 2600), 420); }
+    else sc.set(y);
+    return;
+  }
+  sc.tween(y);
+});
+/* P — 현재 장의 시간 재생/정지 (엔진이 쓰지 않는 글쇠) */
+document.addEventListener('keydown', e => {
+  if (e.code !== 'KeyP' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || e.isComposing) return;
+  const sl = Deck.slides[Deck.index]; if (sl && sl._sc) { sl._sc.play(); e.preventDefault(); }
+});
+</script>
+</body>
+</html>

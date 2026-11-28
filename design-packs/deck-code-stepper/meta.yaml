@@ -1,0 +1,26 @@
+slug: deck-code-stepper
+display_name: Code Stepper Talk
+track: deck
+family: daylight-editor-morph
+summary: 개발 컨퍼런스 기술 토크(가상 예매 서비스 플랫폼팀의 캐시·동시성 개선기) 19장 브라우저 발표 덱 — 따뜻한 흰 주광 에디터 위에서 함수 하나가 v0→v4로 바뀔 때마다 바뀐 줄만 제자리로 미끄러지고 새 줄은 잠깐 노랗게 남으며, 포커스 이동·diff 띠·22줄 접기·터미널 타이핑으로 변주된다.
+axes: { color: warm-light-syntax, type: mono-grotesk-contrast, layout: editor-split, space: balanced, motion: morph }
+use_case: 개발 컨퍼런스 · 테크 토크 · 사내 기술 공유
+sources:
+  - { title: "Slidev — Shiki Magic Move", url: "https://sli.dev/features/shiki-magic-move", type: docs }
+  - { title: "reveal.js — Auto-Animate", url: "https://revealjs.com/auto-animate", type: docs }
+  - { title: "reveal.js — Fragments", url: "https://revealjs.com/fragments/", type: docs }
+license: "디자인 명세·토큰·템플릿은 이 저장소 라이선스를 따른다. 특정 발표 도구나 에디터 테마를 복제하지 않았고, 모핑은 외부 라이브러리 없이 직접 구현했다. 서비스·컨퍼런스·인물·도구 이름과 수치는 모두 가상이다."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 19
+preview_slide: 1
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [1, 4, 5, 8, 11, 12, 14]
+fonts:
+  - { name: Inter Tight, role: "제목·쇼피스 숫자·지표 (600~800, 한글은 Pretendard로 폴백)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Inter+Tight" }
+  - { name: JetBrains Mono, role: "코드·터미널·브레드크럼·라벨 (400~700, 합자 끔)", license: OFL-1.1, url: "https://fonts.google.com/specimen/JetBrains+Mono" }
+  - { name: Pretendard Variable, role: "한글 제목·본문 (400~800)", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

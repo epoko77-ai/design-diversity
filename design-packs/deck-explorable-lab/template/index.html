@@ -1,0 +1,1500 @@
+<!doctype html>
+<!--
+  가계 금융 03 · 금리 1%p가 바꾸는 30년 — design-diversity 'HTML 발표' 팩 deck-explorable-lab (v5)
+  고치는 법
+  · 색·폰트: 팩 <style> 맨 위 :root 토큰만 바꾼다. 본문 CSS에는 hex를 쓰지 않는다.
+    --live(오렌지)는 '지금 손으로 바꾸는 값', --cmp(시안)는 '비교 기준'이다. 이 뜻을 덱 전체에서 지킨다.
+  · 장 추가·삭제: <section class="slide" data-title="…"> 블록을 통째로 복사하거나 지운다. 장 번호·진행 막대·그리드는 엔진이 다시 센다.
+    data-theme은 비우면 쿨그레이, paper(흰 실험지), dark(먹색 간지) 셋 중 하나다.
+  · 실험 장: section에 data-lab="이름"을 단다. 모델 기본값·범위는 맨 아래 DATA 객체, 계산식은 FIN과 각 LABS 위 주석에 있다.
+    컨트롤은 슬라이더 input.rng · 토글 div.tgl · 스테퍼 div.stp · 드래그 점 svg .knob 네 가지다. 키를 직접 받는 묶음에는 data-keys="own"을 둔다.
+    제목·노트·19장 결과표에 적힌 숫자는 손으로 쓴 값이다. DATA를 바꾸면 함께 고친다.
+  · 빌드: data-step="1"이 붙은 시안(비교) 레이어는 →를 한 번 누르면 켜진다. 실험 장은 모두 1단계다.
+  · 노트: 장마다 <aside class="notes">에 쓴다. S 키를 누르면 발표자 보기에 뜬다.
+  · 차트: 모든 SVG는 맨 아래 스크립트가 DATA로 그린다. 이미지 자리는 figure.ph(캡션 "이미지 교체 · 4:3")다.
+  · 엔진(style#deck-base, script#deck-engine)은 고치지 않는다. 갱신은 python3 check_deck.py deck-explorable-lab --sync.
+  · 조작: →·Space 다음 · ← 이전 · 숫자+Enter 이동 · F 전체화면 · S 발표자 보기 · G 그리드 · B 화면 가림
+    R 지금 장의 실험을 기본값으로 · 컨트롤에 포커스가 있으면 ←/→가 값을 바꾼다 · Esc로 포커스를 빼면 다시 장을 넘긴다
+    주소 뒤에 ?export를 붙이면 모든 장이 기본값·최종 빌드 상태로 쌓인다(인쇄·PDF).
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>가계 금융 03 — 금리 1%p가 바꾸는 30년</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style id="deck-base">
+/*! deck_base.css v1.0 · design-diversity 'HTML 발표' 공통 엔진 CSS · 2026-11-28
+ * <style id="deck-base">에 그대로 인라인한다(수정 금지). 팩 CSS는 그 뒤 <style>에서 덮어쓴다.
+ * 팩이 :root에서 재정의하는 변수
+ *   --deck-letterbox 레터박스 · --deck-ui-fg 장 번호·진행 막대 색 · --deck-accent 그리드 선택 테두리 · --deck-focus 포커스 링
+ *   --deck-dur / --deck-ease 장 전환 · --deck-step-dur 기본 빌드 페이드 · --deck-ui-font 장 번호 글꼴
+ *   --deck-panel-bg / --deck-panel-fg / --deck-panel-w 발표자 보기 · --deck-grid-bg 그리드 바탕
+ * 단계 요소의 기본 페이드는 :where()라 특이성이 0이다. 팩 규칙이 언제나 이기므로 단계 요소에 opacity를 직접 주지 않는다.
+ */
+:root{--deck-letterbox:#0b0b0c;--deck-ui-fg:currentColor;--deck-accent:#ffd21f;--deck-focus:#ffd21f;--deck-dur:.42s;--deck-ease:cubic-bezier(.2,.7,.2,1);--deck-step-dur:.45s;--deck-ui-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--deck-panel-bg:#141414;--deck-panel-fg:#ececec;--deck-panel-w:400px;--deck-grid-bg:#0b0b0c}
+html,body{margin:0;height:100%}
+body{background:var(--deck-letterbox);overflow:hidden}
+.deck{position:absolute;left:var(--deck-cx,50%);top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--deck-scale,1));transform-origin:50% 50%;overflow:hidden}
+.slide{position:absolute;left:0;top:0;width:1600px;height:900px;box-sizing:border-box;overflow:hidden;opacity:0;visibility:hidden;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s linear var(--deck-dur)}
+.slide.is-active{opacity:1;visibility:visible;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s}
+.slide>.notes{display:none}
+:where(.slide [data-step]:not([data-build=custom])){opacity:0;transition:opacity var(--deck-step-dur) var(--deck-ease)}
+:where(.slide [data-step].on:not([data-build=custom])){opacity:1}
+.deck-num{position:absolute;right:48px;bottom:30px;z-index:5;font:500 14px/1 var(--deck-ui-font);letter-spacing:.08em;color:var(--deck-ui-fg);opacity:.6;pointer-events:none}
+.deck-ui{position:absolute;left:0;right:0;bottom:0;z-index:20;color:var(--deck-ui-fg);pointer-events:none}
+.deck-progress{position:absolute;left:0;right:0;bottom:0;height:4px}
+.deck-progress i{display:block;width:0;height:100%;background:currentColor;opacity:.45;transition:width .5s var(--deck-ease)}
+.deck-goto{position:absolute;left:48px;bottom:22px;padding:6px 12px;font:600 18px/1.2 var(--deck-ui-font);background:var(--deck-panel-bg);color:var(--deck-panel-fg);opacity:0;transition:opacity .15s}
+.deck-goto.on{opacity:1}
+.deck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.deck :focus-visible,.deck-panel :focus-visible{outline:3px solid var(--deck-focus);outline-offset:3px}
+.deck-black .deck{visibility:hidden}
+/* G — 그리드 */
+.deck.is-grid{background:var(--deck-grid-bg)}
+.deck.is-grid .slide{opacity:1;visibility:visible;transform-origin:0 0;cursor:pointer;transition:opacity .25s}
+.deck.is-grid .slide.is-active{transition:transform .4s var(--deck-ease)}
+.deck.is-grid .slide *{pointer-events:none}
+.deck.is-grid .slide.is-sel{outline:calc(4px / var(--deck-gsc,.2)) solid var(--deck-accent)}
+.deck.is-grid .deck-ui{display:none}
+.deck-gl{position:absolute;inset:0;z-index:30;display:none;pointer-events:none;font:500 13px/1.2 var(--deck-ui-font);color:var(--deck-panel-fg)}
+.deck.is-grid .deck-gl{display:block}
+.deck-gl span{position:absolute;white-space:pre;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+/* S — 발표자 보기 */
+.deck-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;box-sizing:border-box;width:var(--deck-panel-w);padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--deck-panel-bg);color:var(--deck-panel-fg);font:16px/1.6 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:auto;word-break:keep-all;overflow-wrap:break-word}
+.deck-panel[hidden]{display:none}
+.deck-panel header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dp-pos{font:600 13px/1.4 var(--deck-ui-font);letter-spacing:.04em}
+.dp-time{font:600 36px/1 var(--deck-ui-font);font-variant-numeric:tabular-nums;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.dp-step,.dp-next{margin:0;font:500 13px/1.4 var(--deck-ui-font);opacity:.7}
+.dp-next{padding-top:12px;border-top:1px solid}
+.dp-notes{flex:1;font-size:20px;line-height:1.65;overflow:auto}
+.dp-notes p{margin:0 0 .7em}
+.deck-panel footer{display:flex;gap:8px}
+.deck-panel footer button{padding:8px 12px;font:500 13px/1 system-ui,sans-serif;color:inherit;background:none;border:1px solid;border-radius:2px;cursor:pointer;opacity:.8}
+body.deck-pw{overflow:auto;background:var(--deck-panel-bg)}
+.deck-pw .deck-panel{position:static;width:auto;min-height:100vh}
+.deck-pw .dp-pop{display:none}
+/* ?export · 인쇄 — 전 장 최종 빌드, 세로 적층, 장마다 쪽 나눔 */
+html.deck-export,html.deck-export body{height:auto;overflow:visible}
+html.deck-export .deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}
+html.deck-export .slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page}
+html.deck-export .slide [data-step]:not([data-build=custom]){opacity:1}
+html.deck-export *,html.deck-export *::before,html.deck-export *::after{transition:none!important;animation:none!important}
+html.deck-export .deck-ui,html.deck-export .deck-gl,html.deck-export .deck-panel{display:none}
+@page{size:1600px 900px;margin:0}
+@media print{html,body{height:auto;overflow:visible}.deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}.slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide [data-step]:not([data-build=custom]){opacity:1}.deck-ui,.deck-gl,.deck-panel,.deck-sr{display:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.deck *,.deck *::before,.deck *::after{transition-duration:0s!important;animation:none!important}.slide{transition:none!important}}
+</style>
+<style>
+/* ── 토큰 ─────────────────────────────────────────── */
+:root{
+  --bg:#EEF1F4; --paper:#FAFBFC; --dark:#151A20; --dark-2:#1E252D; --dark-line:#303A44;
+  --ink:#1A2027; --ink-2:#4A5561; --ink-3:#6F7A86; --line:#D3D9E0; --line-2:#E4E8EC; --slate:#B3BDC7; --slate-2:#8E9AA6; --white:#FFFFFF;
+  --live:#F26B1D; --live-text:#D9530B; --live-ink:#B04408; --live-soft:#FBD9C3; --live-wash:#FDEDE2;
+  --cmp:#12A4C4; --cmp-ink:#0A7389; --cmp-soft:#CDEBF3;
+  --on-dark:#E9EDF1; --on-dark-2:#9AA6B2; --on-dark-3:#6E7A86; --on-dark-slate:#3F4B58;
+  --shadow-knob:0 4px 14px rgba(26,32,39,.2); --shadow-btn:0 1px 0 rgba(26,32,39,.08);
+  --f-ko:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo',sans-serif;
+  --f-num:'Inter','Pretendard Variable',Pretendard,sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1); --ease-draw:cubic-bezier(.45,0,.2,1);
+  --deck-letterbox:#0F1318; --deck-grid-bg:#0F1318; --deck-panel-bg:#151A20;
+  --deck-ui-fg:var(--ink-3); --deck-ui-font:var(--f-num); --deck-accent:var(--live); --deck-focus:var(--cmp-ink); --deck-dur:.36s;
+}
+
+/* ── 슬라이드 공통 ────────────────────────────────── */
+.slide{background:var(--bg);color:var(--ink);font-family:var(--f-ko);-webkit-font-smoothing:antialiased;letter-spacing:-.012em;word-break:keep-all;overflow-wrap:break-word;font-optical-sizing:auto}
+.slide[data-theme=paper]{background:var(--paper)}
+.slide[data-theme=dark]{background:var(--dark);color:var(--on-dark);--deck-ui-fg:var(--on-dark-2);--deck-focus:var(--cmp)}
+.deck[data-theme=dark]{--deck-ui-fg:var(--on-dark-2)}
+:where(.slide) :where(h1,h2,h3,p,ol,ul,li,dl,dt,dd,figure,figcaption,blockquote){margin:0;padding:0}
+:where(.slide) :where(ol,ul){list-style:none}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.kick{position:absolute;left:88px;top:56px;font:600 13px/1 var(--f-num);letter-spacing:.16em;text-transform:uppercase;color:var(--cmp-ink)}
+.kick b{font:600 15px/1 var(--f-ko);letter-spacing:.01em;text-transform:none;margin-left:12px;color:var(--ink-2)}
+.slide[data-theme=dark] .kick{color:var(--cmp)}
+.slide[data-theme=dark] .kick b{color:var(--on-dark-2)}
+.run{position:absolute;right:88px;top:56px;font:500 13px/1 var(--f-num);letter-spacing:.06em;color:var(--ink-3)}
+.slide[data-theme=dark] .run{color:var(--on-dark-3)}
+.h1{position:absolute;left:88px;top:90px;font:800 50px/1.16 var(--f-ko);letter-spacing:-.042em}
+.sub{position:absolute;left:90px;top:160px;font:400 20px/1.5 var(--f-ko);color:var(--ink-2)}
+.fig{position:absolute;font:500 13px/1.4 var(--f-num);letter-spacing:.04em;color:var(--ink-3)}
+.fig b{font-weight:600;letter-spacing:.12em;color:var(--ink-2);margin-right:10px}
+.u{font:700 .46em/1 var(--f-ko);font-style:normal;letter-spacing:-.01em;margin:0 .14em 0 .06em}
+
+/* 실험지 판: 네 모서리 표식 */
+.plate{position:absolute;--cm:var(--slate-2);background:
+  linear-gradient(var(--cm),var(--cm)) 0 0/16px 1.5px no-repeat,linear-gradient(var(--cm),var(--cm)) 0 0/1.5px 16px no-repeat,
+  linear-gradient(var(--cm),var(--cm)) 100% 0/16px 1.5px no-repeat,linear-gradient(var(--cm),var(--cm)) 100% 0/1.5px 16px no-repeat,
+  linear-gradient(var(--cm),var(--cm)) 0 100%/16px 1.5px no-repeat,linear-gradient(var(--cm),var(--cm)) 0 100%/1.5px 16px no-repeat,
+  linear-gradient(var(--cm),var(--cm)) 100% 100%/16px 1.5px no-repeat,linear-gradient(var(--cm),var(--cm)) 100% 100%/1.5px 16px no-repeat}
+.plate>svg{position:absolute;inset:0;width:100%;height:100%}
+
+/* ── 인라인 SVG 차트 ───────────────────────────────── */
+.slide svg text{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.slide svg .ko{font-family:var(--f-ko)}
+.gl{stroke:var(--line);stroke-width:1}
+.ax{stroke:var(--ink);stroke-width:1.25}
+.tk{fill:var(--ink-3);font-size:15px;font-weight:500}
+.at{fill:var(--ink-2);font-size:13px;font-weight:600;letter-spacing:.06em}
+.ln-ink{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round}
+.ln-live{fill:none;stroke:var(--live);stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}
+.ln-cmp{fill:none;stroke:var(--cmp);stroke-width:2.5;stroke-dasharray:7 6}
+.ln-cmp.solid{stroke-dasharray:none}
+.ln-sl{fill:none;stroke:var(--slate);stroke-width:1.5}
+.vl-live{stroke:var(--live);stroke-width:1.5}
+.vl-cmp{stroke:var(--cmp);stroke-width:1.5;stroke-dasharray:4 5}
+.hl-live{stroke:var(--live);stroke-width:1.25;stroke-dasharray:3 4}
+.hair{stroke:var(--slate-2);stroke-width:1;stroke-dasharray:3 4}
+.dot{fill:var(--live);stroke:var(--white);stroke-width:3.5}
+.dot-c{fill:var(--cmp);stroke:var(--white);stroke-width:3}
+.band{fill:var(--live-soft);opacity:.6}
+.f-paid{fill:var(--line)} .f-int{fill:var(--live-soft)} .f-sl{fill:var(--slate)} .f-live{fill:var(--live)} .f-cmp{fill:var(--cmp)}
+.t-live{fill:var(--live-ink);font-weight:600}
+.halo{paint-order:stroke;stroke:var(--bg);stroke-width:6px;stroke-linejoin:round} .t-cmp{fill:var(--cmp-ink);font-weight:600} .t-ink{fill:var(--ink);font-weight:600} .t-mute{fill:var(--ink-3);font-weight:500}
+.tag{fill:var(--live)} .tag-t{fill:var(--white);font-size:14px;font-weight:600}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset 1.2s var(--ease-draw),opacity .01s}
+.draw.on{stroke-dashoffset:0;opacity:1}
+
+/* ── 컨트롤 (시그니처) ─────────────────────────────── */
+.ctl{position:absolute}
+.ctl-row{display:flex;align-items:center;height:24px}
+.live{display:flex;align-items:center;font:600 12px/1 var(--f-num);letter-spacing:.18em;color:var(--live-ink)}
+.live::before{content:"";width:9px;height:9px;margin-right:11px;border-radius:50%;background:var(--live);box-shadow:0 0 0 4px var(--live-soft);animation:pulse 2.4s var(--ease) infinite}
+.live span{font:500 14px/1 var(--f-ko);letter-spacing:0;color:var(--ink-3);margin-left:12px}
+@keyframes pulse{50%{box-shadow:0 0 0 7px var(--live-wash)}}
+.keys{margin-left:auto;display:flex;gap:5px;align-items:center;font:500 13px/1 var(--f-ko);color:var(--ink-3);opacity:0;transition:opacity .2s}
+.keys kbd{font:600 12px/1 var(--f-num);padding:5px 7px 4px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--white);color:var(--ink-2)}
+.keys i{font-style:normal;margin:0 6px 0 2px}
+.slide:focus-within .keys{opacity:1}
+.lab{display:flex;justify-content:space-between;align-items:baseline;margin-top:24px;font:500 21px/1.2 var(--f-ko);color:var(--ink-2)}
+.lab b{font:600 34px/1 var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--live-text)}
+.lab b small{font:500 18px/1 var(--f-ko);color:var(--ink-3);margin-left:8px;letter-spacing:0}
+
+/* 슬라이더: 굵은 라운드 트랙, 흰 손잡이 + 오렌지 테 */
+.rw{position:relative;--th:54px}
+.rng{position:relative;z-index:1;-webkit-appearance:none;appearance:none;display:block;width:100%;height:56px;margin:8px 0 0;background:transparent;cursor:grab;--p:.5}
+.rng:active{cursor:grabbing}
+.rng::-webkit-slider-runnable-track{height:22px;border-radius:11px;background:linear-gradient(to right,var(--live) calc(27px + (100% - 54px) * var(--p)),var(--line) 0)}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;width:54px;height:54px;margin-top:-16px;border-radius:50%;background:var(--white);border:9px solid var(--live);box-sizing:border-box;box-shadow:var(--shadow-knob)}
+.rng::-moz-range-track{height:22px;border-radius:11px;background:var(--line)}
+.rng::-moz-range-progress{height:22px;border-radius:11px;background:var(--live)}
+.rng::-moz-range-thumb{width:36px;height:36px;border-radius:50%;background:var(--white);border:9px solid var(--live);box-shadow:var(--shadow-knob)}
+.rng:focus{outline:none}
+.rng:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px var(--white),0 0 0 7px var(--cmp-ink)}
+.rng.sm{height:44px}
+.rng.sm::-webkit-slider-runnable-track{height:14px;border-radius:7px;background:linear-gradient(to right,var(--live) calc(20px + (100% - 40px) * var(--p)),var(--line) 0)}
+.rng.sm::-webkit-slider-thumb{width:40px;height:40px;margin-top:-13px;border-width:7px}
+.rng.div{--za:.3333;--zb:.5556}
+.rng.div::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--line) calc(27px + (100% - 54px) * var(--za)),var(--live) 0,var(--live) calc(27px + (100% - 54px) * var(--zb)),var(--line) 0)}
+.ticks{position:relative;height:20px;margin-top:6px;font:500 15px/1 var(--f-num);font-variant-numeric:tabular-nums;color:var(--ink-3)}
+.ticks span{position:absolute;top:0;left:calc(27px + (100% - 54px) * var(--t));transform:translateX(-50%);white-space:nowrap}
+.mk{position:absolute;top:8px;left:calc(27px + (100% - 54px) * var(--t));width:2px;height:12px;margin-left:-1px;background:var(--ink-3);pointer-events:none}
+.mk.be{top:-18px;height:39px;width:2px;background:var(--cmp)}
+.mk.be b{position:absolute;bottom:100%;left:-1px;transform:translateX(-50%);margin-bottom:6px;white-space:nowrap;font:600 15px/1 var(--f-ko);color:var(--cmp-ink)}
+
+/* 큰 판독값 */
+.big{margin-top:36px;font:600 92px/1 var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:-.045em;color:var(--live-text);white-space:nowrap}
+.big small{font:500 22px/1 var(--f-ko);letter-spacing:0;color:var(--ink-2);margin-left:14px}
+.cmpline{margin-top:16px;font:500 20px/1.45 var(--f-ko);color:var(--ink-2)}
+.cmpline b{font:700 20px/1 var(--f-num);font-variant-numeric:tabular-nums;color:var(--cmp-ink)}
+.reads{margin-top:28px}
+.reads>div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:13px 0 12px;border-top:1px solid var(--line)}
+.reads dt{font:500 17px/1.3 var(--f-ko);color:var(--ink-2)}
+.reads dd{font:600 23px/1 var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:-.015em;white-space:nowrap}
+.reads dd small{font:500 15px/1 var(--f-ko);color:var(--ink-3);margin-left:4px}
+.reads dd.c{color:var(--cmp-ink)}
+.reads dd.l{color:var(--live-text)}
+
+/* 스테퍼: − 값 + 와 멈춤 눈금 */
+.stp{display:flex;align-items:stretch;margin-top:14px;width:max-content;border:1.5px solid var(--line);border-radius:16px;background:var(--white);box-shadow:var(--shadow-btn)}
+.stp button{position:relative;width:78px;height:78px;border:0;padding:0;background:none;color:var(--ink);cursor:pointer;border-radius:14px}
+.stp button::before,.stp button.plus::after{content:"";position:absolute;left:50%;top:50%;width:22px;height:3px;margin:-1.5px 0 0 -11px;border-radius:2px;background:currentColor}
+.stp button.plus::after{transform:rotate(90deg)}
+.stp button:hover{background:var(--bg)}
+.stp button:active{background:var(--line-2)}
+.stp button[aria-disabled=true]{color:var(--slate);cursor:default;background:none}
+.stp output{display:flex;align-items:baseline;justify-content:center;width:212px;border-left:1.5px solid var(--line);border-right:1.5px solid var(--line);font:600 54px/78px var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:-.03em;color:var(--live-text)}
+.stp output small{font:600 22px/1 var(--f-ko);color:var(--ink-2);margin-left:6px}
+.det{display:flex;margin-top:12px;width:368px}
+.det button{flex:1;border:0;background:none;padding:14px 0 0;position:relative;font:500 14px/1 var(--f-num);color:var(--ink-3);cursor:pointer}
+.det button::before{content:"";position:absolute;left:50%;top:0;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--line)}
+.det button.cur{color:var(--live-ink);font-weight:600}
+.det button.cur::before{background:var(--live)}
+.det button.base::after{content:"";position:absolute;left:50%;top:-3px;width:14px;height:14px;margin-left:-7px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--cmp)}
+
+/* 토글: 먹색 트랙 + 슬라이더와 같은 손잡이 */
+.tgl{display:flex;align-items:center;justify-content:space-between;margin-top:22px}
+.tgl .tl{border:0;background:none;padding:8px 0;font:600 21px/1 var(--f-ko);letter-spacing:-.02em;color:var(--ink-3);cursor:pointer}
+.tgl .tl[aria-pressed=true]{color:var(--ink)}
+.tgl .sw{position:relative;flex:none;width:108px;height:56px}
+.tgl .sw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+.tgl .sw i{position:absolute;inset:0;border-radius:28px;background:var(--ink)}
+.tgl .sw i::after{content:"";position:absolute;left:6px;top:6px;width:44px;height:44px;border-radius:50%;background:var(--white);box-shadow:inset 0 0 0 9px var(--live);transition:transform .32s var(--ease)}
+.tgl .sw input:checked+i::after{transform:translateX(52px)}
+.tgl .sw input:focus-visible+i{outline:3px solid var(--cmp-ink);outline-offset:4px}
+
+/* 이미지 슬롯 */
+.ph{position:relative;background:repeating-linear-gradient(135deg,transparent 0 15px,var(--line) 15px 16px) var(--line-2)}
+.ph figcaption{position:absolute;left:14px;bottom:12px;padding:6px 9px 5px;background:var(--paper);font:500 13px/1 var(--f-num);letter-spacing:.03em;color:var(--ink-2)}
+
+/* ── 01 표지 ─────────────────────────────────────── */
+.s01-h{position:absolute;left:84px;top:168px;font:800 128px/1.05 var(--f-ko);letter-spacing:-.058em}
+.s01-h em{font:600 1em/1 var(--f-num);font-style:normal;letter-spacing:-.06em;margin-right:.05em;color:var(--live-text)}
+.s01-sub{position:absolute;left:90px;top:460px;width:600px;font:400 23px/1.52 var(--f-ko);color:var(--ink-2)}
+.s01-ctl{left:90px;top:584px;width:560px}
+.s01-ctl .lab{margin-top:18px}
+.s01-ctl .lab b{font-size:28px}
+.s01-ctl .ticks span{left:calc(20px + (100% - 40px) * var(--t))}
+.s01-out{margin-top:16px;font:500 17px/1.4 var(--f-ko);color:var(--ink-2)}
+.s01-out b{font:600 18px/1 var(--f-num);font-variant-numeric:tabular-nums;color:var(--ink)}
+.s01-plate{left:780px;top:118px;width:732px;height:616px}
+.s01-leg{position:absolute;left:780px;top:752px;display:flex;gap:26px;align-items:center;font:500 13px/1 var(--f-num);letter-spacing:.03em;color:var(--ink-3)}
+.s01-leg b{font-weight:600;letter-spacing:.12em;color:var(--ink-2)}
+.s01-leg i{display:inline-block;width:26px;height:0;margin-right:8px;vertical-align:4px;border-top:3px solid var(--live)}
+.s01-leg i.c{border-top:2.5px dashed var(--cmp)} .s01-leg i.s{border-top:1.5px solid var(--slate)}
+.s01-meta{position:absolute;left:88px;right:88px;top:796px;display:flex;gap:44px;padding-top:16px;border-top:1px solid var(--line);font:500 15px/1.3 var(--f-ko);color:var(--ink-2)}
+.s01-meta b{font-weight:700;color:var(--ink)}
+.s01-meta span:last-child{margin-left:auto;color:var(--ink-3)}
+
+/* ── 02 오늘의 실험 ───────────────────────────────── */
+.s02-h{position:absolute;left:84px;top:128px;font:800 108px/1 var(--f-ko);letter-spacing:-.058em}
+.s02-p{position:absolute;left:90px;top:268px;width:500px;font:400 23px/1.52 var(--f-ko);color:var(--ink-2)}
+.s02-parts{position:absolute;left:90px;top:610px;width:520px;font:500 16px/1.4 var(--f-ko);color:var(--ink-2)}
+.s02-parts li{display:grid;grid-template-columns:92px 1fr auto;align-items:baseline;padding:12px 0 11px;border-top:1px solid var(--line)}
+.s02-parts li:last-child{border-bottom:1px solid var(--line)}
+.s02-parts b{font:600 13px/1 var(--f-num);letter-spacing:.14em;color:var(--ink-3)}
+.s02-parts strong{font-weight:700;color:var(--ink)}
+.s02-parts .num{color:var(--ink-3);font-size:15px}
+.s02-list{position:absolute;left:712px;top:128px;width:800px}
+.s02-list li{display:grid;grid-template-columns:98px 1fr 176px 40px;align-items:center;height:118px;border-top:1px solid var(--line)}
+.s02-list li:last-child{border-bottom:1px solid var(--line)}
+.s02-list .no{font:600 13px/1 var(--f-num);letter-spacing:.16em;color:var(--cmp-ink)}
+.s02-list strong{font:700 27px/1.28 var(--f-ko);letter-spacing:-.035em}
+.s02-list .cg{display:flex;align-items:center;gap:12px;font:500 15px/1 var(--f-ko);color:var(--ink-2)}
+.s02-list .cg svg{width:56px;height:28px;flex:none}
+.s02-list .pg{font:500 16px/1 var(--f-num);color:var(--ink-3);text-align:right}
+.g-bg{fill:var(--line)} .g-live{fill:var(--live)} .g-kn{fill:var(--white);stroke:var(--live);stroke-width:3}
+.g-ink{fill:var(--ink)} .g-kw{fill:var(--white);stroke:var(--live);stroke-width:3.5}
+.g-box{fill:var(--white);stroke:var(--slate-2);stroke-width:1.5} .g-st{stroke:var(--ink-2);stroke-width:1.6;fill:none}
+.g-ax{stroke:var(--slate-2);stroke-width:1.5;fill:none} .g-dash{stroke:var(--live);stroke-width:1.2;stroke-dasharray:2 2;fill:none}
+.g-cmp{stroke:var(--cmp);stroke-width:2.5;fill:none} .g-ll{stroke:var(--live);stroke-width:2.5;fill:none}
+
+/* ── 03 · 07 간지 (먹색) ──────────────────────────── */
+.s03-f{position:absolute;left:66px;top:96px;font:300 384px/1 var(--f-num);letter-spacing:-.04em;color:var(--on-dark);white-space:nowrap}
+.s03-f .op{margin:0 .04em}
+.s03-f i{font-style:normal;color:var(--live)}
+.s03-f sup{display:inline-block;font-size:.46em;vertical-align:top;margin:.02em 0 0 .04em;line-height:1;color:var(--cmp)}
+.s03-h{position:absolute;left:88px;top:560px;font:700 58px/1.18 var(--f-ko);letter-spacing:-.045em}
+.s03-p{position:absolute;left:90px;top:722px;font:500 17px/1.5 var(--f-ko);color:var(--on-dark-2)}
+.s03-p b{font:600 13px/1 var(--f-num);letter-spacing:.14em;color:var(--cmp);margin-right:8px}
+.s03-spec{position:absolute;left:992px;top:566px;width:520px}
+.s03-spec svg{display:block;width:520px;height:150px}
+.s03-spec p{margin-top:16px;font:500 17px/1.5 var(--f-num);color:var(--on-dark-2)}
+.s03-spec p b{color:var(--live);font-weight:600}
+.dk-ax{stroke:var(--on-dark-3);stroke-width:1}
+.dk-tk{fill:var(--on-dark-3);font-size:13px;font-weight:500}
+.dk-dot{fill:var(--on-dark-slate)} .dk-dot.hi{fill:var(--live)} .dk-cmp{stroke:var(--cmp);stroke-width:1.5;stroke-dasharray:4 4;fill:none}
+.slide.is-active .dk-dot{animation:rise .5s var(--ease) both;animation-delay:calc(var(--i) * 38ms + .25s)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.s07-n{position:absolute;right:86px;top:84px;font:300 400px/1 var(--f-num);letter-spacing:-.05em;color:var(--on-dark);white-space:nowrap}
+.s07-n span{font:600 72px/1 var(--f-ko);letter-spacing:-.02em;margin-left:14px;color:var(--on-dark-2)}
+.s07-h{position:absolute;left:88px;top:250px;font:700 58px/1.18 var(--f-ko);letter-spacing:-.045em}
+.s07-p{position:absolute;left:90px;top:410px;width:420px;font:400 19px/1.6 var(--f-ko);color:var(--on-dark-2)}
+.s07-p b{font:600 19px/1 var(--f-num);color:var(--on-dark)}
+.s07-ticks{position:absolute;left:88px;top:600px;width:1424px;height:150px}
+.s07-ticks svg{display:block;width:1424px;height:150px}
+.slide.is-active .s07-ticks svg{animation:wipe 1.8s var(--ease-draw) .3s both}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.tk-int{stroke:var(--live);stroke-width:2} .tk-pr{stroke:var(--on-dark-slate);stroke-width:2}
+.s07-leg{position:absolute;left:88px;top:770px;width:1424px;display:flex;gap:28px;font:500 14px/1 var(--f-ko);color:var(--on-dark-2)}
+.s07-leg i{display:inline-block;width:12px;height:12px;margin-right:8px;vertical-align:-1px;background:var(--live)}
+.s07-leg i.p{background:var(--on-dark-slate)}
+.s07-leg span:last-child{margin-left:auto;font-family:var(--f-num);color:var(--on-dark-3)}
+.s03-p,.s07-leg{white-space:nowrap}
+
+/* ── 04 단리와 복리 ───────────────────────────────── */
+.s04-plate{left:88px;top:232px;width:1000px;height:560px}
+.s04-notes{position:absolute;left:1160px;top:236px;width:352px}
+.s04-notes li{padding:18px 0 20px;border-top:1px solid var(--line)}
+.s04-notes li:last-child{border-bottom:1px solid var(--line)}
+.s04-notes .no{font:600 12px/1 var(--f-num);letter-spacing:.16em;color:var(--ink-3)}
+.s04-notes strong{display:block;margin-top:9px;font:700 20px/1.35 var(--f-ko)}
+.s04-notes .v{display:block;margin-top:10px;font:600 34px/1 var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.s04-notes .v.c{color:var(--cmp-ink)} .s04-notes .v.l{color:var(--live-text)}
+.s04-notes p{margin-top:9px;font:400 16px/1.5 var(--f-ko);color:var(--ink-2)}
+
+/* ── 05 스테퍼 · 시작 나이 ─────────────────────────── */
+.s05-ctl{left:88px;top:240px;width:560px}
+.s05-ctl .lab{margin-top:22px}
+.s05-ctl .big{margin-top:34px;font-size:78px}
+.split{display:flex;height:14px;margin-top:22px;width:520px;border-radius:2px;overflow:hidden;background:var(--line)}
+.split i{display:block;height:100%}
+.split .pd{background:var(--slate)} .split .it{background:var(--live)}
+.split-l{display:flex;justify-content:space-between;width:520px;margin-top:9px;font:500 15px/1.3 var(--f-ko);color:var(--ink-2)}
+.split-l b{font:600 15px/1 var(--f-num);font-variant-numeric:tabular-nums;color:var(--ink)}
+.split-l b.l{color:var(--live-ink)}
+.s05-plate{left:700px;top:224px;width:812px;height:580px}
+
+/* ── 06 드래그 점 · 두 배가 되는 시간 ───────────────── */
+.s06-plate{left:88px;top:216px;width:920px;height:588px}
+.s06-plate svg{touch-action:none;cursor:crosshair}
+.knob{cursor:grab;outline:none}
+.knob:active{cursor:grabbing}
+.knob:focus-visible .ring{stroke:var(--cmp-ink);stroke-width:3;fill:none}
+.ring{fill:none;stroke:none}
+.hit{fill:transparent}
+.ct{fill:none;stroke:var(--ink-2);stroke-width:1.3}
+.ct2{fill:none;stroke:var(--line);stroke-width:1}
+.ctl-t{fill:var(--ink-2);font-size:14px;font-weight:600}
+.s06-ctl{left:1088px;top:240px;width:424px}
+.s06-ctl .big{margin-top:12px;font-size:100px}
+.s06-pre{margin-top:30px;font:500 19px/1.2 var(--f-ko);color:var(--ink-2)}
+.s06-rule{margin-top:22px;padding:16px 0 0;border-top:2px solid var(--cmp)}
+.s06-rule p{font:500 17px/1.5 var(--f-ko);color:var(--ink-2)}
+.s06-rule b{font:600 22px/1.3 var(--f-num);font-variant-numeric:tabular-nums;color:var(--cmp-ink)}
+
+/* ── 08 슬라이더 · 금리 (승인 장면) ─────────────────── */
+.s08-h{top:96px;font-size:52px}
+.s08-sub{top:166px}
+.s08-ctl{left:88px;top:262px;width:620px}
+.s08-plate{left:792px;top:118px;width:720px;height:640px}
+.s08-fig{left:792px;top:772px}
+
+/* ── 09 쇼피스 · 6,416만 원 ───────────────────────── */
+.s09-pre{position:absolute;left:90px;top:200px;font:500 30px/1.4 var(--f-ko);letter-spacing:-.03em;color:var(--ink-2)}
+.s09-pre b{font:600 30px/1 var(--f-num);color:var(--ink)}
+.s09-n{position:absolute;left:62px;top:262px;font:600 330px/1 var(--f-num);letter-spacing:-.065em;color:var(--live-text);white-space:nowrap}
+.s09-n span{font:700 104px/1 var(--f-ko);letter-spacing:-.04em;margin-left:22px;color:var(--ink)}
+.s09-eq{position:absolute;left:90px;top:650px;display:flex;align-items:baseline;gap:18px;font:500 26px/1 var(--f-num);font-variant-numeric:tabular-nums;color:var(--ink)}
+.s09-eq i{font-style:normal;color:var(--ink-3)}
+.s09-eq small{font:500 17px/1 var(--f-ko);color:var(--ink-3);margin-left:4px}
+.s09-facts{position:absolute;left:90px;right:88px;top:730px;display:grid;grid-template-columns:repeat(3,1fr);gap:40px;padding-top:18px;border-top:1px solid var(--line)}
+.s09-facts dt{font:500 14px/1 var(--f-ko);color:var(--ink-3)}
+.s09-facts dd{margin-top:10px;font:600 20px/1.2 var(--f-num);font-variant-numeric:tabular-nums}
+.s09-facts dd small{font:500 15px/1 var(--f-ko);color:var(--ink-3);margin-left:3px}
+
+/* ── 10 월 상환액의 해부 ──────────────────────────── */
+.s10-f{position:absolute;left:84px;top:250px;display:flex;align-items:center;gap:34px;font:300 106px/1 var(--f-num);letter-spacing:-.02em;white-space:nowrap}
+.s10-f .frac{display:inline-flex;flex-direction:column;align-items:center}
+.s10-f .fn{padding:0 26px 20px}
+.s10-f .fd{padding:20px 26px 0;border-top:3px solid var(--ink)}
+.s10-f sup{display:inline-block;font-size:.52em;vertical-align:top;margin-left:.05em;line-height:1}
+.tok{position:relative;font-style:normal;transition:color .45s var(--ease)}
+.tok::after{content:attr(data-k);position:absolute;right:-.5em;top:-.08em;font:600 17px/1 var(--f-num);color:var(--slate-2)}
+.tok.on::after{color:var(--live-ink)}
+.s10[data-at="1"] .tok[data-step="1"],.s10[data-at="2"] .tok[data-step="2"],.s10[data-at="3"] .tok[data-step="3"]{color:var(--live-text)}
+.s10-legend{position:absolute;left:1020px;top:236px;width:492px}
+.s10-legend li{display:grid;grid-template-columns:44px 1fr;padding:18px 0 19px;border-top:1px solid var(--line)}
+.s10-legend li:last-child{border-bottom:1px solid var(--line)}
+.s10-legend .k{font:600 15px/1.6 var(--f-num);color:var(--live-ink)}
+.s10-legend b{font:600 24px/1.3 var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.s10-legend p{grid-column:2;margin-top:6px;font:400 16px/1.5 var(--f-ko);color:var(--ink-2)}
+.s10-res{position:absolute;left:88px;top:612px;width:1424px;height:190px}
+.s10-m{position:absolute;left:0;top:6px;font:300 30px/1 var(--f-num);color:var(--ink-2)}
+.s10-m b{display:block;margin-top:12px;font:600 74px/1 var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:-.04em;color:var(--live-text)}
+.s10-m small{font:500 20px/1 var(--f-ko);color:var(--ink-2);margin-left:10px;letter-spacing:0}
+.s10-bar{position:absolute;left:452px;top:18px;width:972px;height:64px;display:flex}
+.s10-bar i{position:relative;display:block;height:100%;font-style:normal}
+.s10-bar .in{background:var(--live)} .s10-bar .pr{flex:1;background:var(--slate)}
+.s10-bar span{position:absolute;left:16px;top:50%;transform:translateY(-50%);white-space:nowrap;font:600 17px/1 var(--f-num);font-variant-numeric:tabular-nums;color:var(--ink)}
+.s10-cap{position:absolute;left:452px;top:104px;width:972px;font:500 18px/1.55 var(--f-ko);color:var(--ink-2)}
+.s10-cap b{color:var(--ink);font-weight:700}
+
+/* ── 11 30년의 이정표 ─────────────────────────────── */
+.s11-plate{position:absolute;left:88px;top:236px;width:1424px;height:330px}
+.s11-plate svg{display:block;width:1424px;height:330px;overflow:visible}
+.ev{position:absolute;width:300px;padding-top:10px;font:400 16px/1.45 var(--f-ko);color:var(--ink-2)}
+.ev::before{content:"";position:absolute;left:0;bottom:100%;height:var(--lh);border-left:1px dashed var(--slate-2)}
+.ev.r{text-align:right}.ev.r::before{left:auto;right:0}
+.ev .when{display:block;font:600 13px/1 var(--f-num);letter-spacing:.08em;color:var(--ink-3)}
+.ev strong{display:block;margin-top:8px;font:700 20px/1.35 var(--f-ko);letter-spacing:-.025em;color:var(--ink)}
+.ev.hi strong{color:var(--live-ink)}
+.a-int{fill:var(--live-soft)} .a-pr{fill:var(--slate)} .a-edge{fill:none;stroke:var(--live);stroke-width:2.5}
+.a-t{fill:var(--ink);font-size:19px;font-weight:700}
+.a-t2{fill:var(--ink);font-size:15px;font-weight:500}
+
+/* ── 12 토글 · 상환 방식 ──────────────────────────── */
+.s12-plate{left:88px;top:232px;width:1000px;height:568px}
+.s12-ctl{left:1140px;top:240px;width:372px}
+.s12-ctl .reads{margin-top:30px}
+.s12-ctl .reads>div{display:block;padding:14px 0 13px}
+.s12-ctl .reads dt{display:flex;justify-content:space-between;align-items:baseline}
+.s12-ctl .reads dd{margin-top:10px;font-size:32px;color:var(--live-text)}
+.s12-ctl .reads dd.alt{margin-top:7px;font:500 15px/1.3 var(--f-ko);color:var(--cmp-ink)}
+.s12-ctl .reads dd.alt b{font:600 15px/1 var(--f-num);font-variant-numeric:tabular-nums}
+.s12-v{margin-top:20px;padding:16px 0 0;border-top:2px solid var(--cmp);font:500 17px/1.55 var(--f-ko);color:var(--ink-2)}
+.s12-v b{font:700 17px/1 var(--f-num);font-variant-numeric:tabular-nums;color:var(--ink)}
+.b-pr{fill:var(--slate)} .b-in{fill:var(--live-soft)} .b-cap{stroke:var(--live);stroke-width:3;fill:none} .b-gh{stroke:var(--cmp);stroke-width:3;fill:none}
+
+/* ── 13 두 시나리오 · 고정 vs 변동 ──────────────────── */
+.s13-plate{left:88px;top:220px;width:940px;height:384px}
+.s13-ctl{left:88px;top:632px;width:940px}
+.s13-ctl .lab{margin-top:14px;margin-bottom:34px}
+.s13-side{position:absolute;left:1092px;top:224px;width:420px}
+.scn{padding:2px 0 16px 22px;border-left:4px solid var(--cmp)}
+.scn+.scn{margin-top:22px;border-left-color:var(--live)}
+.scn h3{display:flex;align-items:baseline;gap:12px;font:700 22px/1.2 var(--f-ko);letter-spacing:-.02em}
+.scn h3 b{font:600 13px/1 var(--f-num);letter-spacing:.14em;color:var(--cmp-ink)}
+.scn.b h3 b{color:var(--live-ink)}
+.scn h3 span{margin-left:auto;font:600 18px/1 var(--f-num);font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.scn .reads{margin-top:12px}
+.scn .reads>div{padding:10px 0 9px}
+.scn .reads dd{font-size:21px}
+.verdict{margin-top:24px;padding-top:16px;border-top:1px solid var(--ink)}
+.verdict p{font:500 16px/1.4 var(--f-ko);color:var(--ink-2)}
+.verdict .vn{margin-top:8px;font:700 26px/1.25 var(--f-ko);letter-spacing:-.03em;color:var(--ink)}
+.verdict .vn b{font:600 30px/1 var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.verdict .vn.a b{color:var(--cmp-ink)} .verdict .vn.b b{color:var(--live-text)}
+.vbars{margin-top:14px;display:grid;grid-template-columns:22px 1fr;gap:7px 10px;align-items:center;font:600 12px/1 var(--f-num);color:var(--ink-3)}
+.vbars i{display:block;height:10px;border-radius:1px}
+.vbars .a{background:var(--cmp)} .vbars .b{background:var(--live)}
+
+/* ── 14 수강생의 말 (먹색) ────────────────────────── */
+.s14-q{position:absolute;left:88px;top:168px;width:1010px;font:700 62px/1.32 var(--f-ko);letter-spacing:-.045em}
+.s14-q em{font:600 1em/1 var(--f-num);font-style:normal;letter-spacing:-.04em;color:var(--live)}
+.s14-by{position:absolute;left:90px;top:610px;font:500 18px/1.6 var(--f-ko);color:var(--on-dark-2)}
+.s14-by b{display:block;font-weight:700;color:var(--on-dark)}
+.s14-stat{position:absolute;left:1196px;top:176px;width:316px}
+.s14-stat svg{display:block;width:316px;height:300px}
+.s14-stat p{margin-top:18px;font:500 16px/1.55 var(--f-ko);color:var(--on-dark-2)}
+.sl-ln{stroke:var(--on-dark-3);stroke-width:2} .sl-a{fill:var(--cmp)} .sl-b{fill:var(--live)}
+.sl-t{font-size:44px;font-weight:600;letter-spacing:-.03em} .sl-ta{fill:var(--cmp)} .sl-tb{fill:var(--live)}
+.sl-k{fill:var(--on-dark-3);font-size:14px;font-weight:500}
+.s14-foot{position:absolute;left:88px;right:88px;top:770px;padding-top:16px;border-top:1px solid var(--dark-line);font:500 14px/1.4 var(--f-ko);color:var(--on-dark-3)}
+
+/* ── 15 사람 ─────────────────────────────────────── */
+.s15-lead{position:absolute;left:88px;top:212px;width:552px}
+.s15-lead .ph{width:552px;height:414px}
+.s15-lead .who{margin-top:22px}
+.who .role{font:600 12px/1 var(--f-num);letter-spacing:.16em;text-transform:uppercase;color:var(--cmp-ink)}
+.who .role b{font:600 14px/1 var(--f-ko);letter-spacing:0;margin-left:8px;color:var(--ink-2)}
+.who strong{display:block;margin-top:10px;font:800 34px/1.1 var(--f-ko);letter-spacing:-.04em}
+.who p{margin-top:10px;font:400 17px/1.55 var(--f-ko);color:var(--ink-2)}
+.s15-crew{position:absolute;left:720px;top:212px;width:792px}
+.s15-crew li{display:grid;grid-template-columns:256px 1fr;gap:34px;padding-bottom:30px}
+.s15-crew li+li{padding-top:30px;border-top:1px solid var(--line)}
+.s15-crew .ph{width:256px;height:192px}
+.s15-crew .who strong{font-size:28px}
+.s15-note{position:absolute;left:720px;top:742px;width:792px;padding-top:16px;border-top:1px solid var(--ink);font:500 16px/1.5 var(--f-ko);color:var(--ink-2)}
+.s15-note b{color:var(--ink)}
+
+/* ── 16 결과표 ───────────────────────────────────── */
+.s16-t{position:absolute;left:88px;top:214px;width:1424px;border-collapse:collapse;font:400 18px/1.4 var(--f-ko)}
+.s16-t th{padding:0 16px 12px 0;text-align:left;font:600 12px/1 var(--f-num);letter-spacing:.16em;color:var(--ink-3);border-bottom:1px solid var(--ink)}
+.s16-t td{height:92px;padding:0 16px 0 0;vertical-align:middle;border-bottom:1px solid var(--line)}
+.s16-t .no{font:600 13px/1 var(--f-num);letter-spacing:.14em;color:var(--cmp-ink);width:100px}
+.s16-t .cg{width:190px}
+.s16-t .cg span{display:flex;align-items:center;gap:12px;color:var(--ink-2);font-size:16px}
+.s16-t .cg svg{width:56px;height:28px;flex:none}
+.s16-t .ch{width:330px;color:var(--ink-2)}
+.s16-t .rs{font-weight:500;color:var(--ink)}
+.s16-t .rs b{font:600 22px/1 var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:var(--live-text);margin-right:4px}
+.s16-t .pg{width:40px;text-align:right;font:500 16px/1 var(--f-num);color:var(--ink-3)}
+.s16-c{position:absolute;left:88px;top:742px;width:1424px;display:flex;align-items:baseline;gap:22px;padding-top:4px}
+.s16-c b{font:600 12px/1 var(--f-num);letter-spacing:.16em;color:var(--live-ink)}
+.s16-c p{font:700 32px/1.3 var(--f-ko);letter-spacing:-.035em}
+
+/* ── 17 다음 강의 (먹색) ──────────────────────────── */
+.s17-h{position:absolute;left:84px;top:150px;font:800 118px/1.06 var(--f-ko);letter-spacing:-.058em}
+.s17-h em{font-style:normal;color:var(--live)}
+.s17-p{position:absolute;left:90px;top:430px;width:720px;font:400 23px/1.55 var(--f-ko);color:var(--on-dark-2)}
+.s17-p b{font:600 23px/1 var(--f-num);color:var(--on-dark)}
+.s17-hw{position:absolute;left:88px;top:604px;width:720px;padding:22px 0 0;border-top:2px solid var(--live)}
+.s17-hw b{font:600 12px/1 var(--f-num);letter-spacing:.16em;color:var(--live)}
+.s17-hw p{margin-top:12px;font:600 23px/1.5 var(--f-ko);letter-spacing:-.02em}
+.s17-info{position:absolute;left:944px;top:440px;width:568px}
+.s17-info>div{display:grid;grid-template-columns:96px 1fr;padding:15px 0 14px;border-top:1px solid var(--dark-line)}
+.s17-info>div:last-child{border-bottom:1px solid var(--dark-line)}
+.s17-info dt{font:600 12px/1.9 var(--f-num);letter-spacing:.14em;color:var(--on-dark-3)}
+.s17-info dd{font:500 19px/1.5 var(--f-ko);color:var(--on-dark)}
+.s17-info dd .num{color:var(--on-dark)}
+
+/* ── 18 부록 ─────────────────────────────────────── */
+.s18-cols{position:absolute;left:88px;top:196px;width:1424px;display:grid;grid-template-columns:1fr 1fr;gap:0 64px}
+.s18-cols li{display:grid;grid-template-columns:40px 1fr;padding:15px 0 14px;border-top:1px solid var(--line)}
+.s18-cols .k{font:600 13px/1.7 var(--f-num);color:var(--cmp-ink)}
+.s18-cols strong{font:700 17px/1.4 var(--f-ko)}
+.s18-cols code{display:block;margin-top:6px;font:500 17px/1.45 var(--f-num);font-variant-numeric:tabular-nums;color:var(--ink)}
+.s18-cols code i{color:var(--live-ink);font-style:normal}
+.s18-cols p{grid-column:2;margin-top:5px;font:400 15px/1.5 var(--f-ko);color:var(--ink-2)}
+.s18-foot{position:absolute;left:88px;right:88px;top:790px;padding-top:14px;border-top:1px solid var(--ink);font:500 14px/1.5 var(--f-ko);color:var(--ink-3)}
+
+@media (prefers-reduced-motion:reduce){.live::before{animation:none}.draw{transition:none}}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 01 · 표지 -->
+<section class="slide" data-title="표지" data-lab="cover">
+  <div class="kick">Lecture 03<b>가계 금융 8강 · 시민 금융 강좌</b></div>
+  <div class="run">LAB NOTE · 2027 SPRING</div>
+  <h1 class="s01-h">금리 <em>1%p</em>가<br>바꾸는 30년</h1>
+  <p class="s01-sub">주택담보대출 3억 원을 30년 동안 갚을 때, 금리 한 칸이 얼마인지 손으로 움직여 계산합니다.</p>
+  <div class="ctl s01-ctl">
+    <div class="ctl-row"><span class="live">LIVE<span>오른쪽 곡선이 따라 움직입니다</span></span><span class="keys"><kbd>←</kbd><kbd>→</kbd><i>값</i><kbd>Esc</kbd><i>넘기기로</i></span></div>
+    <div class="lab"><span>대출 금리</span><b data-o="rate">5.0%</b></div>
+    <div class="rw"><input class="rng sm" type="range" min="2" max="7" step="0.1" value="5" aria-label="표지 곡선의 대출 금리"></div>
+    <div class="ticks"><span style="--t:0">2%</span><span style="--t:.2">3%</span><span style="--t:.4">4%</span><span style="--t:.6">5%</span><span style="--t:.8">6%</span><span style="--t:1">7%</span></div>
+    <p class="s01-out">월 <b data-o="pay">1,610,465</b>원 · 30년 이자 <b data-o="int">2억 7,977만</b> 원</p>
+  </div>
+  <div class="plate s01-plate"><svg viewBox="0 0 732 616" role="img" aria-label="금리 2~7%의 남은 원금 곡선. 3억 원에서 30년 뒤 0원으로 줄어든다. 주황 곡선이 슬라이더 금리, 시안 점선이 기준 4.0%"></svg></div>
+  <div class="s01-leg"><b>FIG. 0</b><span>남은 원금 · 3억 원 · 30년</span><span><i></i>슬라이더 금리</span><span><i class="c"></i>기준 4.0%</span><span><i class="s"></i>2 · 3 · 5 · 6 · 7%</span></div>
+  <div class="s01-meta"><span>강사 <b>정하윤</b></span><span>온새 시민경제학교 3층 실습실</span><span class="num">2027. 3. 18 (목) 19:30 · 90분</span><span>실험 5개 · 18장</span><span>가상 강좌 · 예시 계산</span></div>
+  <aside class="notes"><p>인사 후 바로 슬라이더를 잡고 5.0%에서 7%까지 밀었다가 되돌립니다. “오늘은 이 손잡이 다섯 개로 90분을 씁니다.”</p><p>슬라이더를 잡으면 ←/→가 값을 바꿉니다. 넘기기 전에 Esc를 한 번 누르세요. R은 이 장을 5.0%로 되돌립니다.</p></aside>
+</section>
+
+<!-- 02 · 오늘의 실험 (목차) -->
+<section class="slide" data-theme="paper" data-title="오늘의 실험">
+  <div class="kick">Contents<b>목차</b></div><div class="run">가계 금융 03 · 금리와 시간</div>
+  <h2 class="s02-h">오늘의 실험</h2>
+  <p class="s02-p">계산기 대신 손잡이 다섯 개를 씁니다. 숫자를 바꾸면 곡선과 막대가 그 자리에서 다시 계산됩니다.</p>
+  <ol class="s02-parts">
+    <li><b>PART 1</b><strong>복리 — 시간이 돈을 키우는 방식</strong><span class="num">03–06</span></li>
+    <li><b>PART 2</b><strong>대출 — 같은 식이 거꾸로 돌 때</strong><span class="num">07–13</span></li>
+    <li><b>정리</b><strong>결과표 · 다음 강의 · 계산식</strong><span class="num">14–18</span></li>
+  </ol>
+  <ol class="s02-list">
+    <li><span class="no">EXP 01</span><strong>언제 시작하느냐가<br>얼마를 바꾸나</strong><span class="cg"><svg viewBox="0 0 56 28" aria-hidden="true"><rect class="g-box" x="1" y="4" width="54" height="20" rx="5"/><path class="g-st" d="M6 14h8M42 14h8M46 10v8M19 4v20M37 4v20"/></svg>스테퍼</span><span class="pg">05</span></li>
+    <li><span class="no">EXP 02</span><strong>돈이 두 배가 되는 데<br>몇 년 걸리나</strong><span class="cg"><svg viewBox="0 0 56 28" aria-hidden="true"><path class="g-ax" d="M3 2v24h50"/><path class="g-dash" d="M31 11v15M3 11h28"/><circle class="g-live" cx="31" cy="11" r="5"/></svg>드래그 점</span><span class="pg">06</span></li>
+    <li><span class="no">EXP 03</span><strong>금리 1%p는<br>한 달에 얼마인가</strong><span class="cg"><svg viewBox="0 0 56 28" aria-hidden="true"><rect class="g-bg" x="2" y="11" width="52" height="6" rx="3"/><rect class="g-live" x="2" y="11" width="32" height="6" rx="3"/><circle class="g-kn" cx="34" cy="14" r="8"/></svg>슬라이더</span><span class="pg">08</span></li>
+    <li><span class="no">EXP 04</span><strong>갚는 방식만 바꾸면<br>무엇이 달라지나</strong><span class="cg"><svg viewBox="0 0 56 28" aria-hidden="true"><rect class="g-ink" x="6" y="3" width="44" height="22" rx="11"/><circle class="g-kw" cx="38" cy="14" r="7.5"/></svg>토글</span><span class="pg">12</span></li>
+    <li><span class="no">EXP 05</span><strong>고정과 변동,<br>어느 쪽이 덜 내나</strong><span class="cg"><svg viewBox="0 0 56 28" aria-hidden="true"><path class="g-cmp" d="M2 11h52"/><path class="g-ll" d="M2 19h18V6h34"/></svg>두 시나리오</span><span class="pg">13</span></li>
+  </ol>
+  <aside class="notes"><p>오늘 순서는 복리 → 대출 → 정리입니다. 실험마다 손잡이 모양이 다르다는 점을 짚습니다.</p><p>주황은 언제나 ‘지금 바꾸는 값’, 시안은 ‘비교 기준’이라고 색 약속을 먼저 말해 둡니다.</p></aside>
+</section>
+
+<!-- 03 · PART 1 간지 -->
+<section class="slide" data-theme="dark" data-title="PART 1 · 복리">
+  <div class="kick">Part 1<b>복리</b></div><div class="run">가계 금융 03 · 금리와 시간</div>
+  <div class="s03-f" role="img" aria-label="1 더하기 r의 n제곱">(1<span class="op">+</span><i>r</i>)<sup>n</sup></div>
+  <h2 class="s03-h">시간은 이자에<br>이자를 붙입니다</h2>
+  <p class="s03-p"><b>EXP 01</b>시작 나이 · 스테퍼　　<b>EXP 02</b>두 배가 되는 시간 · 드래그 점</p>
+  <div class="s03-spec">
+    <svg viewBox="0 0 520 150" aria-hidden="true"></svg>
+    <p class="num">r = 0.04 · n = 30 → (1.04)<sup>30</sup> = <b>3.2434</b></p>
+  </div>
+  <aside class="notes"><p>식 하나만 남깁니다. r은 금리, n은 기간이고, 기간이 지수에 있다는 것이 오늘 강의의 절반입니다.</p><p>아래 점 31개는 100만 원이 연 4%로 0~30년 동안 불어나는 모양입니다. 30년이면 3.24배, 4장에서 단리와 비교합니다.</p></aside>
+</section>
+
+<!-- 04 · 단리와 복리 -->
+<section class="slide" data-title="단리와 복리">
+  <div class="kick">Part 1<b>복리의 원리</b></div><div class="run">가계 금융 03 · 금리와 시간</div>
+  <h2 class="h1">100만 원을 30년 두면, 이자의 이자가 104만 원입니다</h2>
+  <p class="sub">연 4.0% · 단리는 원금에만 이자가 붙고, 복리는 쌓인 이자에도 붙습니다</p>
+  <div class="plate s04-plate"><svg viewBox="0 0 1000 560" role="img" aria-label="100만 원, 연 4%, 30년. 단리 220만 원, 복리 324만 3,398원. 차이 104만 3,398원"></svg></div>
+  <ol class="s04-notes">
+    <li data-step="1"><span class="no">01 · 단리</span><strong>해마다 4만 원씩, 30번</strong><span class="v c num">220만 원</span><p>100만 + 4만 × 30. 직선으로 늘어납니다.</p></li>
+    <li data-step="2"><span class="no">02 · 복리</span><strong>작년 이자에도 4%가 붙습니다</strong><span class="v l num">324만 3,398원</span><p>100만 × (1.04)<sup>30</sup> = 100만 × 3.2434</p></li>
+    <li data-step="3"><span class="no">03 · 차이</span><strong>원금보다 큰 ‘이자의 이자’</strong><span class="v num">104만 3,398원</span><p>앞의 20년보다 마지막 10년에 더 많이 벌어집니다.</p></li>
+  </ol>
+  <aside class="notes"><p>→ 세 번: 단리 직선 → 복리 곡선 → 두 선 사이의 면적.</p><p>숫자는 220만 원 대 324만 원. 차이 104만 원이 원금 100만 원보다 크다는 점을 말합니다. 이 차이를 다음 장에서 ‘시작 나이’로 직접 만져 봅니다.</p></aside>
+</section>
+
+<!-- 05 · EXP 01 스테퍼: 시작 나이 -->
+<section class="slide" data-theme="paper" data-title="EXP 01 · 시작 나이" data-lab="savings">
+  <div class="kick">EXP. 01<b>변수 — 시작 나이</b></div><div class="run">가계 금융 03 · 금리와 시간</div>
+  <h2 class="h1">10년 늦게 시작하면 1억 1,988만 원이 덜 쌓입니다</h2>
+  <p class="sub">매달 말 30만 원 · 연 4.0% 월복리 · 60세까지 적립 · 세전</p>
+  <div class="ctl s05-ctl">
+    <div class="ctl-row"><span class="live">LIVE<span>−/+로 5년씩</span></span><span class="keys"><kbd>←</kbd><kbd>→</kbd><i>5년</i><kbd>Esc</kbd><i>넘기기로</i></span></div>
+    <div class="lab"><span>적립 시작 나이</span></div>
+    <div class="stp-g" role="group" aria-label="적립 시작 나이" data-keys="own">
+      <div class="stp">
+        <button type="button" class="minus" aria-label="5년 일찍"></button>
+        <output data-o="age" aria-live="polite">35<small>세</small></output>
+        <button type="button" class="plus" aria-label="5년 늦게"></button>
+      </div>
+      <div class="det" data-o="det"></div>
+    </div>
+    <div class="lab" style="margin-top:34px"><span>60세 잔고</span></div>
+    <div class="big" style="margin-top:12px" data-o="fv">1<i class="u">억</i> 5,424<i class="u">만</i><small>원</small></div>
+    <div class="split"><i class="pd" data-o="pdBar" style="width:58.4%"></i><i class="it" data-o="itBar"></i></div>
+    <div class="split-l"><span>낸 돈 <b data-o="paid">9,000만</b> 원</span><span>이자 <b class="l" data-o="int">6,424만</b> 원</span></div>
+    <p class="cmpline" data-step="1">25세에 시작했다면 <b data-o="base">2억 7,412만</b> 원 · 차이 <b data-o="diff">1억 1,988만</b> 원</p>
+  </div>
+  <div class="plate s05-plate"><svg viewBox="0 0 812 580" role="img" aria-label="나이별 적립 잔고 곡선. 35세 시작 60세 1억 5,424만 원, 25세 시작 2억 7,412만 원"></svg></div>
+  <aside class="notes"><p>35세 시작이 기본값입니다. 60세 잔고 1억 5,424만 원, 그중 낸 돈 9,000만 원, 이자 6,424만 원.</p><p>→ 한 번이면 25세 기준선(시안)이 켜집니다. 그다음 −를 두 번 눌러 25세로 내려 보입니다. 덜 낸 돈은 3,600만 원인데 잔고 차이는 1억 1,988만 원입니다. 버튼에 포커스가 있으면 ←/→가 나이를 바꿉니다. Esc로 빠져나와 넘기고, R은 35세로 되돌립니다.</p></aside>
+</section>
+
+<!-- 06 · EXP 02 드래그 점: 두 배가 되는 시간 -->
+<section class="slide" data-title="EXP 02 · 두 배가 되는 시간" data-lab="double">
+  <div class="kick">EXP. 02<b>변수 — 수익률 × 기간</b></div><div class="run">가계 금융 03 · 금리와 시간</div>
+  <h2 class="h1">연 4%면 18년 만에 두 배가 됩니다</h2>
+  <p class="sub">연 복리 배수 지도 · 점을 끌면 수익률과 기간이 함께 바뀝니다</p>
+  <div class="plate s06-plate"><svg viewBox="0 0 920 588" role="group" aria-label="연 수익률과 기간에 따른 원금 배수 지도" data-keys="own" data-no-advance></svg></div>
+  <div class="ctl s06-ctl">
+    <div class="ctl-row"><span class="live">LIVE<span>점을 끌어 보세요</span></span><span class="keys"><kbd>←</kbd><kbd>→</kbd><i>1년</i><kbd>↑</kbd><kbd>↓</kbd><i>0.1%p</i></span></div>
+    <p class="s06-pre">원금의</p>
+    <div class="big" data-o="mult">2.03<i class="u">배</i></div>
+    <dl class="reads">
+      <div><dt>기간</dt><dd data-o="yr">18<small>년</small></dd></div>
+      <div><dt>연 수익률</dt><dd class="l" data-o="rt">4.0<small>%</small></dd></div>
+      <div><dt>실제로 두 배가 되는 기간</dt><dd data-o="dbl">17.7<small>년</small></dd></div>
+    </dl>
+    <div class="s06-rule" data-step="1"><p>72의 법칙 — 72를 수익률로 나눈 어림값</p><b data-o="r72">72 ÷ 4.0 = 18.0년 · 실제와 0.3년 차이</b></div>
+  </div>
+  <aside class="notes"><p>점은 (18년, 연 4.0%)에 있고 원금의 2.03배입니다. 점을 오른쪽 위로 끌면 굵은 등고선(×2, ×4, ×8…)을 넘어갑니다.</p><p>→ 한 번이면 72의 법칙 곡선(시안 점선)이 켜집니다. ×2 등고선과 거의 겹친다는 것이 요점입니다. 점을 클릭한 뒤에는 ←/→가 1년, ↑/↓가 0.1%p를 바꿉니다. Esc로 빠져나와 넘기고, R은 기본값으로 되돌립니다.</p></aside>
+</section>
+
+<!-- 07 · PART 2 간지 -->
+<section class="slide" data-theme="dark" data-title="PART 2 · 대출">
+  <div class="kick">Part 2<b>대출</b></div><div class="run">가계 금융 03 · 금리와 시간</div>
+  <div class="s07-n num">360<span>회</span></div>
+  <h2 class="s07-h">같은 식이<br>거꾸로 돕니다</h2>
+  <p class="s07-p">3억 원을 연 5.0%, 30년 원리금 균등으로 빌리면 <b>1,610,465</b>원을 360번 냅니다. 처음에는 대부분이 이자이고, 끝으로 갈수록 원금이 됩니다.</p>
+  <div class="s07-ticks"><svg viewBox="0 0 1424 150" role="img" aria-label="360회 납부 각각의 이자와 원금 비중. 1회차 이자 78%, 360회차 이자 0.4%"></svg></div>
+  <div class="s07-leg"><span><i></i>이자</span><span><i class="p"></i>원금</span><span>한 줄 = 한 달 · 1회차 2027.04 → 360회차 2057.03</span></div>
+  <aside class="notes"><p>아래 360줄이 30년 동안의 납부 한 번 한 번입니다. 주황이 이자, 회색이 원금입니다.</p><p>첫 달은 161만 원 가운데 125만 원이 이자입니다. 이 줄무늬가 어떻게 생기는지 10장에서 식으로, 11장에서 이정표로 봅니다.</p></aside>
+</section>
+
+<!-- 08 · EXP 03 슬라이더: 금리 (승인 장면) -->
+<section class="slide" data-title="EXP 03 · 금리 1%p" data-lab="rate">
+  <div class="kick">EXP. 03<b>변수 — 대출 금리</b></div><div class="run">가계 금융 03 · 금리와 시간</div>
+  <h2 class="h1 s08-h">금리 1%p가 바꾸는 한 달</h2>
+  <p class="sub s08-sub">주택담보대출 3억 원 · 30년 · 원리금 균등 상환</p>
+  <div class="ctl s08-ctl">
+    <div class="ctl-row"><span class="live">LIVE<span>직접 움직여 보세요</span></span><span class="keys"><kbd>←</kbd><kbd>→</kbd><i>0.1%p</i><kbd>Esc</kbd><i>넘기기로</i></span></div>
+    <div class="lab"><span>대출 금리</span><b data-o="rate">5.0%</b></div>
+    <div class="rw"><input class="rng" type="range" min="2" max="7" step="0.1" value="5" aria-label="대출 금리"></div>
+    <div class="ticks"><span style="--t:0">2%</span><span style="--t:.2">3%</span><span style="--t:.4">4%</span><span style="--t:.6">5%</span><span style="--t:.8">6%</span><span style="--t:1">7%</span></div>
+    <div class="big" data-o="pay">1,610,465<small>원 / 월</small></div>
+    <p class="cmpline" data-step="1" data-o="cmp">기준 4.0%보다 <b>+178,219원</b> 더</p>
+    <dl class="reads">
+      <div><dt>30년 동안 내는 이자</dt><dd data-o="int">2억 7,977만<small>원</small></dd></div>
+      <div data-step="1"><dt>기준 4.0% 대비</dt><dd class="c" data-o="dint">+6,416만<small>원</small></dd></div>
+    </dl>
+  </div>
+  <div class="plate s08-plate"><svg viewBox="0 0 720 640" role="img" aria-label="금리 2~7%의 월 상환액 곡선. 5.0%에서 1,610,465원, 기준 4.0%에서 1,432,246원"></svg></div>
+  <p class="fig s08-fig"><b>FIG. 3</b>금리별 월 상환액 · 3억 원 · 360회 · 원리금 균등 · 원 단위 반올림</p>
+  <aside class="notes"><p>5.0%에서 시작합니다. 월 1,610,465원. 슬라이더를 2%에서 7%까지 천천히 밀며 곡선 위 점을 따라갑니다.</p><p>→ 한 번이면 기준 4.0%(시안)와 그 사이 띠가 켜집니다. 1%p 차이는 한 달 178,219원, 30년 6,416만 원입니다. 슬라이더를 잡은 동안 ←/→는 0.1%p씩 움직입니다. 넘기기 전에 Esc, R은 5.0%로 되돌립니다.</p></aside>
+</section>
+
+<!-- 09 · 쇼피스: 6,416만 원 -->
+<section class="slide" data-theme="paper" data-title="1%p의 값">
+  <div class="kick">EXP. 03 결과<b>금리 4.0% → 5.0%</b></div><div class="run">가계 금융 03 · 금리와 시간</div>
+  <p class="s09-pre">금리가 <b>1%p</b> 오르면, 30년 동안 이자를 이만큼 더 냅니다</p>
+  <div class="s09-n num">6,416<span>만 원</span></div>
+  <p class="s09-eq"><span>178,219<small>원</small></span><i>×</i><span>360<small>회</small></span><i>=</i><span>64,158,840<small>원</small></span></p>
+  <dl class="s09-facts">
+    <div><dt>월 상환액</dt><dd class="num">1,432,246 → 1,610,465<small>원</small></dd></div>
+    <div><dt>30년 동안 내는 이자</dt><dd class="num">2억 1,561만 → 2억 7,977만<small>원</small></dd></div>
+    <div><dt>조건</dt><dd class="num">3억 원 · 30년 · 원리금 균등<small> · 예시</small></dd></div>
+  </dl>
+  <aside class="notes"><p>잠시 멈춥니다. 슬라이더에서 본 한 달 178,219원이 360번 쌓이면 6,416만 원입니다.</p><p>“1%p”라는 말을 들으면 이 숫자를 떠올리자고 말합니다. 다음 장에서 월 상환액이 어떻게 계산되는지 엽니다.</p></aside>
+</section>
+
+<!-- 10 · 월 상환액의 해부 -->
+<section class="slide s10" data-title="월 상환액의 해부">
+  <div class="kick">Part 2<b>원리금 균등 공식</b></div><div class="run">가계 금융 03 · 금리와 시간</div>
+  <h2 class="h1">월 1,610,465원은 세 개의 숫자로 정해집니다</h2>
+  <div class="s10-f num" role="img" aria-label="M은 P 곱하기 i를, 1 빼기 1 더하기 i의 마이너스 n제곱으로 나눈 값">
+    <span>M</span><span>=</span>
+    <span class="frac">
+      <span class="fn"><i class="tok" data-step="1" data-build="custom" data-k="1">P</i> · <i class="tok" data-step="2" data-build="custom" data-k="2">i</i></span>
+      <span class="fd">1 − (1 + <i class="tok" data-step="2" data-build="custom" data-k="2">i</i>)<sup class="tok" data-step="3" data-build="custom" data-k="3">−n</sup></span>
+    </span>
+  </div>
+  <ol class="s10-legend">
+    <li data-step="1"><span class="k">1</span><b class="num">P = 300,000,000원</b><p>빌린 돈입니다. 360번에 걸쳐 0원까지 줄어듭니다.</p></li>
+    <li data-step="2"><span class="k">2</span><b class="num">i = 5.0% ÷ 12 = 0.4167%</b><p>한 달 이자율입니다. 연 금리를 12로 나눕니다.</p></li>
+    <li data-step="3"><span class="k">3</span><b class="num">n = 30년 × 12 = 360회</b><p>갚는 횟수입니다. 길수록 한 달 몫은 줄고 이자 합계는 늘어납니다.</p></li>
+  </ol>
+  <div class="s10-res" data-step="4">
+    <p class="s10-m">M =<b>1,610,465<small>원 / 월</small></b></p>
+    <div class="s10-bar"><i class="in" style="width:77.6%"><span>첫 달 이자 1,250,000원 = 3억 × 0.4167%</span></i><i class="pr"><span>원금 360,465원</span></i></div>
+    <p class="s10-cap"><b>첫 달 상환액의 78%가 이자입니다.</b> 남은 원금이 줄어드는 만큼 이자 몫도 줄고, 같은 1,610,465원 안에서 원금 몫이 커집니다.</p>
+  </div>
+  <aside class="notes"><p>→ 네 번: P → i → n → 결과. 지금 설명하는 글자가 주황으로 바뀝니다.</p><p>마지막 단계의 막대가 핵심입니다. 첫 달 1,610,465원 중 1,250,000원이 이자(3억 × 0.4167%)이고 원금은 360,465원뿐입니다.</p></aside>
+</section>
+
+<!-- 11 · 30년의 이정표 (타임라인) -->
+<section class="slide" data-theme="paper" data-title="30년의 이정표">
+  <div class="kick">Part 2<b>상환 타임라인</b></div><div class="run">가계 금융 03 · 금리와 시간</div>
+  <h2 class="h1">처음 10년 동안 낸 돈의 71%는 이자입니다</h2>
+  <p class="sub">3억 원 · 연 5.0% · 30년 원리금 균등 · 2027년 4월 첫 납부 · 전체 높이 = 매달 1,610,465원</p>
+  <div class="s11-plate"><svg viewBox="0 0 1424 330" role="img" aria-label="360개월 동안 매달 상환액의 이자와 원금 구성. 처음 10년 이자 1억 3,728만 원, 원금 5,597만 원"></svg></div>
+  <div class="ev" style="left:90px;top:596px;--lh:30px"><span class="when num">1회차 · 2027.04</span><strong>이자 125만 원, 원금 36만 원</strong>첫 달은 이자가 78%입니다.</div>
+  <div class="ev" data-step="1" style="left:422px;top:690px;--lh:124px"><span class="when num">85회차 · 2034.04</span><strong>낸 이자가 1억 원을 넘습니다</strong>그동안 갚은 원금은 3,668만 원입니다.</div>
+  <div class="ev hi r" data-step="2" style="left:557px;top:596px;--lh:30px"><span class="when num">195회차 · 2043.06</span><strong>처음으로 원금이 이자보다 많습니다</strong>16년 3개월이 걸립니다.</div>
+  <div class="ev" data-step="3" style="left:1043px;top:690px;--lh:124px"><span class="when num">242회차 · 2047.05</span><strong>빌린 돈의 절반을 갚습니다</strong>남은 원금이 1억 5천만 원 아래로 내려갑니다.</div>
+  <div class="ev r" data-step="4" style="left:1210px;top:596px;--lh:30px"><span class="when num">360회차 · 2057.03</span><strong>완납 · 총 5억 7,977만 원</strong>그중 이자가 2억 7,977만 원입니다.</div>
+  <aside class="notes"><p>가로 한 칸이 한 달이고, 전체 높이는 늘 1,610,465원입니다. 위쪽 주황(이자)이 줄고 아래 회색(원금)이 느는 모양을 먼저 봅니다.</p><p>→ 네 번: 85회차 이자 1억 → 195회차 원금이 이자를 넘음 → 242회차 절반 상환 → 360회차 완납. 원금이 이자를 넘기까지 16년이 넘게 걸린다는 점을 강조합니다.</p></aside>
+</section>
+
+<!-- 12 · EXP 04 토글: 상환 방식 -->
+<section class="slide" data-title="EXP 04 · 상환 방식" data-lab="method">
+  <div class="kick">EXP. 04<b>변수 — 상환 방식</b></div><div class="run">가계 금융 03 · 금리와 시간</div>
+  <h2 class="h1">원금 균등으로 바꾸면 이자가 5,414만 원 줄어듭니다</h2>
+  <p class="sub">3억 원 · 30년 · 연 5.0% · 막대 = 그해 한 달 평균 상환액(원금 + 이자)</p>
+  <div class="plate s12-plate"><svg viewBox="0 0 1000 568" role="img" aria-label="해마다 한 달 평균 상환액. 원리금 균등은 매달 1,610,465원, 원금 균등은 첫 달 2,083,333원에서 마지막 달 836,806원"></svg></div>
+  <div class="ctl s12-ctl">
+    <div class="ctl-row"><span class="live">LIVE<span>방식을 바꿔 보세요</span></span><span class="keys"><kbd>←</kbd><kbd>→</kbd><i>방식</i><kbd>Esc</kbd></span></div>
+    <div class="tgl" data-keys="own">
+      <button type="button" class="tl" data-v="0" aria-pressed="true">원리금 균등</button>
+      <span class="sw"><input type="checkbox" role="switch" aria-label="원금 균등 상환으로 보기"><i></i></span>
+      <button type="button" class="tl" data-v="1" aria-pressed="false">원금 균등</button>
+    </div>
+    <dl class="reads">
+      <div><dt>첫 달 상환액</dt><dd data-o="first">1,610,465<small>원</small></dd><dd class="alt" data-step="1" data-o="aFirst">원금 균등 <b>2,083,333</b>원</dd></div>
+      <div><dt>마지막 달 상환액</dt><dd data-o="last">1,610,465<small>원</small></dd><dd class="alt" data-step="1" data-o="aLast">원금 균등 <b>836,806</b>원</dd></div>
+      <div><dt>30년 동안 내는 이자</dt><dd data-o="int">2억 7,977만<small>원</small></dd><dd class="alt" data-step="1" data-o="aInt">원금 균등 <b>2억 2,563만</b> 원</dd></div>
+    </dl>
+    <p class="s12-v" data-step="1" data-o="verdict">원금 균등으로 바꾸면 이자 <b>−5,414만</b> 원, 대신 첫 달 <b>+472,868</b>원</p>
+  </div>
+  <aside class="notes"><p>원리금 균등에서 시작합니다. 막대 높이가 30년 내내 같고, 주황(이자)만 줄어듭니다.</p><p>→ 한 번이면 다른 방식의 막대 윗선(시안)과 비교 숫자가 켜집니다. 그다음 토글을 눌러 원금 균등으로 바꿉니다. 이자는 5,414만 원 줄지만 첫 달은 472,868원 더 냅니다. 토글에 포커스가 있으면 ←/→가 방식을 바꿉니다. Esc로 빠져나와 넘기고, R은 원리금 균등으로 되돌립니다.</p></aside>
+</section>
+
+<!-- 13 · EXP 05 두 시나리오: 고정 vs 변동 -->
+<section class="slide" data-theme="paper" data-title="EXP 05 · 고정 vs 변동" data-lab="fixvar">
+  <div class="kick">EXP. 05<b>두 시나리오 — 고정 vs 변동</b></div><div class="run">가계 금융 03 · 금리와 시간</div>
+  <h2 class="h1">변동금리는 3년 뒤 0.96%p만 올라도 본전입니다</h2>
+  <p class="sub">3억 원 · 30년 · A 고정 5.0% / B 변동 4.2%로 시작해 37회차부터 바뀐 금리로 다시 계산</p>
+  <div class="plate s13-plate"><svg viewBox="0 0 940 384" role="img" aria-label="두 시나리오의 월 상환액 경로. A 고정 1,610,465원, B 변동 1,467,052원에서 37회차부터 1,633,127원"></svg></div>
+  <div class="ctl s13-ctl">
+    <div class="ctl-row"><span class="live">LIVE<span>B의 3년 뒤 금리를 움직여 보세요</span></span><span class="keys"><kbd>←</kbd><kbd>→</kbd><i>0.1%p</i><kbd>Esc</kbd><i>넘기기로</i></span></div>
+    <div class="lab"><span>B · 3년 뒤 금리 변화</span><b data-o="shock">+1.0%p<small>→ 5.2%</small></b></div>
+    <div class="rw">
+      <input class="rng div" type="range" min="-1.5" max="3" step="0.1" value="1" aria-label="변동금리 시나리오의 3년 뒤 금리 변화">
+      <span class="mk" style="--t:.3333" aria-hidden="true"></span>
+      <span class="mk be" data-step="1" data-o="be" style="--t:.5467" aria-hidden="true"><b>손익분기 +0.96%p</b></span>
+    </div>
+    <div class="ticks"><span style="--t:0">−1.5</span><span style="--t:.1111">−1.0</span><span style="--t:.2222">−0.5</span><span style="--t:.3333">0</span><span style="--t:.4444">+0.5</span><span style="--t:.5556">+1.0</span><span style="--t:.6667">+1.5</span><span style="--t:.7778">+2.0</span><span style="--t:.8889">+2.5</span><span style="--t:1">+3.0%p</span></div>
+  </div>
+  <div class="s13-side">
+    <div class="scn a"><h3><b>A</b>고정금리<span>5.0%</span></h3>
+      <dl class="reads"><div><dt>월 상환액</dt><dd>1,610,465<small>원</small></dd></div><div><dt>30년 이자</dt><dd>2억 7,977만<small>원</small></dd></div></dl></div>
+    <div class="scn b"><h3><b>B</b>변동금리<span data-o="bRate">4.2 → 5.2%</span></h3>
+      <dl class="reads"><div><dt>월 상환액</dt><dd class="l" data-o="bPay">1,467,052 → 1,633,127<small>원</small></dd></div><div><dt>30년 이자</dt><dd class="l" data-o="bInt">2억 8,195만<small>원</small></dd></div></dl></div>
+    <div class="verdict"><p>30년 이자 차이</p><p class="vn a" data-o="vn"><b>218만 원</b> A 고정이 덜 냅니다</p>
+      <div class="vbars"><span>A</span><i class="a" data-o="barA" style="width:66.6%"></i><span>B</span><i class="b" data-o="barB" style="width:67.1%"></i></div></div>
+  </div>
+  <aside class="notes"><p>B는 처음 3년 동안 매달 143,413원 덜 내지만, 3년 뒤 금리가 1.0%p 오르면 30년 이자가 A보다 218만 원 많아집니다.</p><p>→ 한 번이면 손익분기 표시(+0.96%p)가 켜집니다. 슬라이더를 0으로 내리면 B가 5,163만 원 유리하고, +2.0%p로 올리면 5,881만 원 불리합니다. 슬라이더를 잡은 동안 ←/→는 0.1%p씩 움직이고, Esc로 빠져나와 넘깁니다. R은 +1.0%p로 되돌립니다.</p></aside>
+</section>
+
+<!-- 14 · 수강생의 말 (인용) -->
+<section class="slide" data-theme="dark" data-title="수강생의 말">
+  <div class="kick">Voice<b>수강생의 말</b></div><div class="run">가계 금융 03 · 금리와 시간</div>
+  <blockquote class="s14-q">“<em>1%p</em>라는 말이 처음으로 한 달 생활비로 들렸어요. 제 손으로 밀어 보기 전까지는 그냥 뉴스였습니다.”</blockquote>
+  <p class="s14-by"><b>2기 수강생 · 34세 · 맞벌이 · 가상 인물</b>EXP 03을 자기 대출 조건(2억 4천만 원 · 4.7%)으로 다시 돌려 본 뒤</p>
+  <div class="s14-stat">
+    <svg viewBox="0 0 316 300" aria-hidden="true">
+      <line class="sl-ln" x1="40" y1="216" x2="276" y2="62"/>
+      <circle class="sl-a" cx="40" cy="216" r="8"/><circle class="sl-b" cx="276" cy="62" r="9"/>
+      <text class="sl-t sl-ta" x="40" y="268" text-anchor="middle">31%</text>
+      <text class="sl-t sl-tb" x="276" y="38" text-anchor="middle">88%</text>
+      <text class="sl-k ko" x="40" y="292" text-anchor="middle">수강 전</text>
+      <text class="sl-k ko" x="276" y="112" text-anchor="middle">수강 후</text>
+    </svg>
+    <p>자기 대출 금리를 소수점 첫째 자리까지 아는 수강생 비율</p>
+  </div>
+  <p class="s14-foot">가상 설문 · 2기 수강생 120명 · 1강 전과 8강 후 같은 질문 · 예시 수치</p>
+  <aside class="notes"><p>인용을 그대로 읽습니다. 숫자를 직접 움직이는 경험이 왜 이 강의의 방식인지 설명하는 장입니다.</p><p>오른쪽 숫자는 2기 120명 설문입니다. 자기 금리를 소수점까지 아는 사람이 31%에서 88%로 늘었습니다.</p></aside>
+</section>
+
+<!-- 15 · 강의를 만든 사람들 -->
+<section class="slide" data-title="강의를 만든 사람들">
+  <div class="kick">Team<b>강의를 만든 사람들</b></div><div class="run">가계 금융 03 · 금리와 시간</div>
+  <h2 class="h1">세 사람이 강의와 계산 모델을 함께 만듭니다</h2>
+  <div class="s15-lead">
+    <figure class="ph"><figcaption>이미지 교체 · 4:3</figcaption></figure>
+    <div class="who"><span class="role">Lecturer<b>강사</b></span><strong>정하윤</strong><p>가계금융 연구원. 은행 여신 심사 11년, 가계부채 상담 1,400건. 2025년부터 시민 금융 강좌를 맡고 있습니다.</p></div>
+  </div>
+  <ul class="s15-crew">
+    <li><figure class="ph"><figcaption>이미지 교체 · 4:3</figcaption></figure><div class="who"><span class="role">Model<b>실험 설계</b></span><strong>김도현</strong><p>계산 모델과 차트를 만듭니다. 슬라이드의 모든 숫자를 부록 공식으로 다시 계산해 맞춥니다.</p></div></li>
+    <li><figure class="ph"><figcaption>이미지 교체 · 4:3</figcaption></figure><div class="who"><span class="role">Assistant<b>조교</b></span><strong>이서윤</strong><p>수강생 과제를 읽고 답합니다. 질문 게시판과 실습 시간의 개인 상담을 맡습니다.</p></div></li>
+  </ul>
+  <p class="s15-note"><b>계산 원칙</b> — 공개된 표준 공식만 씁니다. 식과 가정은 18장에 모두 적었고, 월 상환액은 원 단위로 반올림합니다.</p>
+  <aside class="notes"><p>세 사람을 한 줄씩 소개합니다. 강사, 실험 설계, 조교입니다.</p><p>숫자를 검증하는 사람이 따로 있다는 점을 짚고, 질문은 조교에게 보내면 된다고 안내합니다. 사진은 이미지 자리를 바꿔 넣습니다.</p></aside>
+</section>
+
+<!-- 16 · 오늘의 결과표 -->
+<section class="slide" data-theme="paper" data-title="오늘의 결과표">
+  <div class="kick">Summary<b>오늘의 결과표</b></div><div class="run">가계 금융 03 · 금리와 시간</div>
+  <h2 class="h1">다섯 번 손잡이를 돌려 얻은 숫자</h2>
+  <table class="s16-t">
+    <thead><tr><th>실험</th><th>손잡이</th><th>바꾼 것</th><th>결과</th><th style="text-align:right">장</th></tr></thead>
+    <tbody>
+      <tr><td class="no">EXP 01</td><td class="cg"><span><svg viewBox="0 0 56 28" aria-hidden="true"><rect class="g-box" x="1" y="4" width="54" height="20" rx="5"/><path class="g-st" d="M6 14h8M42 14h8M46 10v8M19 4v20M37 4v20"/></svg>스테퍼</span></td><td class="ch">적립 시작 25세 → 35세 · 월 30만 원 · 연 4.0%</td><td class="rs"><b>−1억 1,988만</b> 원 — 60세 잔고 2억 7,412만 → 1억 5,424만 원</td><td class="pg">05</td></tr>
+      <tr><td class="no">EXP 02</td><td class="cg"><span><svg viewBox="0 0 56 28" aria-hidden="true"><path class="g-ax" d="M3 2v24h50"/><path class="g-dash" d="M31 11v15M3 11h28"/><circle class="g-live" cx="31" cy="11" r="5"/></svg>드래그 점</span></td><td class="ch">연 4.0% · 18년 · 연 복리</td><td class="rs"><b>× 2.03</b>— 72 ÷ 4 = 18년, 실제 두 배는 17.7년</td><td class="pg">06</td></tr>
+      <tr><td class="no">EXP 03</td><td class="cg"><span><svg viewBox="0 0 56 28" aria-hidden="true"><rect class="g-bg" x="2" y="11" width="52" height="6" rx="3"/><rect class="g-live" x="2" y="11" width="32" height="6" rx="3"/><circle class="g-kn" cx="34" cy="14" r="8"/></svg>슬라이더</span></td><td class="ch">대출 금리 4.0% → 5.0% · 3억 원 · 30년</td><td class="rs"><b>+6,416만</b> 원 — 한 달 178,219원 × 360회</td><td class="pg">08</td></tr>
+      <tr><td class="no">EXP 04</td><td class="cg"><span><svg viewBox="0 0 56 28" aria-hidden="true"><rect class="g-ink" x="6" y="3" width="44" height="22" rx="11"/><circle class="g-kw" cx="38" cy="14" r="7.5"/></svg>토글</span></td><td class="ch">원리금 균등 → 원금 균등 · 연 5.0%</td><td class="rs"><b>−5,414만</b> 원 — 대신 첫 달 472,868원 더</td><td class="pg">12</td></tr>
+      <tr><td class="no">EXP 05</td><td class="cg"><span><svg viewBox="0 0 56 28" aria-hidden="true"><path class="g-cmp" d="M2 11h52"/><path class="g-ll" d="M2 19h18V6h34"/></svg>두 시나리오</span></td><td class="ch">고정 5.0% 대 변동 4.2%, 3년 뒤 +1.0%p</td><td class="rs"><b>+218만</b> 원 — 변동이 더 냄, 손익분기 +0.96%p</td><td class="pg">13</td></tr>
+    </tbody>
+  </table>
+  <div class="s16-c"><b>결론</b><p>금리와 시간은 더해지지 않고 곱해집니다.</p></div>
+  <aside class="notes"><p>오늘 돌린 다섯 개의 손잡이를 한 표로 봅니다. 결과 열의 주황 숫자만 읽어도 됩니다.</p><p>결론 한 문장: 금리와 시간은 곱해진다. (1+r)<sup>n</sup>에서 r과 n이 둘 다 지수 안팎에서 서로를 키웁니다.</p></aside>
+</section>
+
+<!-- 17 · 다음 강의 (클로징) -->
+<section class="slide" data-theme="dark" data-title="다음 강의">
+  <div class="kick">Next · Lecture 04<b>다음 강의</b></div><div class="run">가계 금융 03 · 금리와 시간</div>
+  <h2 class="s17-h">다음 주에는<br><em>물가</em>를 넣습니다</h2>
+  <p class="s17-p">명목금리 <b>5.0%</b>에 물가가 <b>3.0%</b> 오르면, 실제로 남는 이자는 얼마일까요. 4강에서는 슬라이더가 하나 더 늘어납니다.</p>
+  <div class="s17-hw"><b>HOMEWORK · 과제</b><p>내 대출 조건을 08장 슬라이더에 넣고, 기준 4.0% 대비 한 달 차이와 30년 이자 차이를 적어 오세요.</p></div>
+  <dl class="s17-info">
+    <div><dt>DATE</dt><dd class="num">2027. 3. 25 (목) 19:30 – 21:00</dd></div>
+    <div><dt>PLACE</dt><dd>온새 시민경제학교 3층 실습실</dd></div>
+    <div><dt>ASK</dt><dd class="num">lab@onsae-school.example</dd></div>
+    <div><dt>FILE</dt><dd>이 파일 하나 · 브라우저로 열면 바로 실험할 수 있습니다</dd></div>
+  </dl>
+  <aside class="notes"><p>다음 주 4강 예고와 과제를 말하고 질문을 받습니다.</p><p>과제는 각자 대출 조건으로 EXP 03을 다시 돌려 오는 것입니다. 파일은 이 HTML 하나라서 메일로 보내면 바로 열린다고 안내합니다.</p></aside>
+</section>
+
+<!-- 18 · 부록: 계산식과 가정 -->
+<section class="slide" data-theme="paper" data-title="부록 · 계산식과 가정">
+  <div class="kick">Appendix<b>계산식과 가정</b></div><div class="run">가계 금융 03 · 금리와 시간</div>
+  <h2 class="h1">이 덱의 모든 숫자는 아래 여섯 식에서 나옵니다</h2>
+  <ol class="s18-cols">
+    <li><span class="k">1</span><div><strong>원리금 균등 월 상환액 · 08 · 10 · 11장</strong><code>M = P · <i>i</i> / (1 − (1 + <i>i</i>)<sup>−n</sup>),  <i>i</i> = 연 금리 ÷ 12</code></div><p>월 상환액은 원 단위 반올림. 총이자 = M × n − P.</p></li>
+    <li><span class="k">4</span><div><strong>적립식 복리 · 05장</strong><code>FV = m · ((1 + <i>i</i>)<sup>N</sup> − 1) / <i>i</i></code></div><p>매달 말 납입, 월복리, 세금·수수료 미반영.</p></li>
+    <li><span class="k">2</span><div><strong>k회차 뒤 남은 원금 · 01 · 11장</strong><code>B<sub>k</sub> = P(1 + <i>i</i>)<sup>k</sup> − M((1 + <i>i</i>)<sup>k</sup> − 1) / <i>i</i></code></div><p>k회차 이자 = B<sub>k−1</sub> × <i>i</i>, 원금 = M − 이자.</p></li>
+    <li><span class="k">5</span><div><strong>연 복리 배수 · 03 · 04 · 06장</strong><code>(1 + r)<sup>t</sup>,  두 배 기간 t = ln 2 / ln(1 + r)</code></div><p>72의 법칙은 t ≈ 72 ÷ (연 수익률 %)인 어림값.</p></li>
+    <li><span class="k">3</span><div><strong>원금 균등 · 12장</strong><code>k회차 = P/n + (P − (k − 1)P/n) · <i>i</i>,  총이자 = P · <i>i</i> · (n + 1) / 2</code></div><p>원금은 매달 833,333원으로 같고, 이자만 줄어듭니다.</p></li>
+    <li><span class="k">6</span><div><strong>변동금리 재산정 · 13장</strong><code>M₀ = M(P, r₀, 360),  M₁ = M(B<sub>36</sub>, r₀ + Δ, 324)</code></div><p>총이자 = 36 · M₀ + 324 · M₁ − P. 손익분기 Δ는 이분법으로 구합니다.</p></li>
+  </ol>
+  <p class="s18-foot">가정 — 금리는 정해진 시점 외에는 바뀌지 않습니다. 세금·중도상환수수료·보험료·우대금리는 넣지 않았습니다. 강좌·기관·인물·설문은 모두 가상이며 수치는 예시 계산입니다.</p>
+  <aside class="notes"><p>질문이 수식으로 가면 이 장을 엽니다. 숫자를 바꾸고 싶으면 파일 맨 아래 DATA 객체를 고치면 됩니다.</p><p>18 Enter로 바로 올 수 있습니다. 모든 계산은 이 여섯 식뿐이라고 말합니다.</p></aside>
+</section>
+
+</div>
+<script id="deck-engine">
+/*! deck_engine.js v1.0 · design-diversity 'HTML 발표' 공통 엔진 · 2026-11-28
+ * 팩은 이 파일을 <script id="deck-engine">에, deck_base.css를 <style id="deck-base">에 그대로 인라인한다.
+ * (python3 check_deck.py <slug> --sync 가 넣어 준다.) 수정 금지. 확장은 팩 스크립트에서 이벤트·API로 한다.
+ *
+ * 마크업  <div class="deck"><section class="slide" data-title="시장 규모" [data-theme="dark"] [data-steps="n"] [data-num="off"]>
+ *           … <aside class="notes">발표자 노트</aside></section> …</div>
+ * 캔버스  논리 1600×900px. 뷰포트에 맞춰 scale하고 남는 쪽은 --deck-letterbox로 채운다.
+ * 빌드    [data-step="1..n"]: 현재 단계 ≥ n이면 .on. 슬라이드에는 data-at="현재 단계".
+ *         기본 연출은 페이드(특이성 0). data-build="custom"이면 .on만 붙고 연출은 팩 CSS 몫. JS 전용 단계 수는 slide[data-steps].
+ * 조작    → Space PageDown ↓ 클릭 스와이프: 다음 빌드, 끝나면 다음 장 / ← PageUp ↑: 이전(앞 장은 빌드 완료 상태로)
+ *         Home End · 숫자+Enter 그 장 · F 전체화면 · S 발표자 보기(노트·다음 장·경과 시간·'새 창으로')
+ *         G 전체 장 그리드(화살표·Enter·클릭) · B 또는 . 화면 가림 · Esc 닫기
+ *         글쇠는 e.code 기준이라 한글 입력 상태에서도 동작한다.
+ *         input·select·textarea·contenteditable·[data-keys="own"]에 포커스가 있으면 키·스와이프를 가로채지 않는다.
+ *         a·button·label·input·[data-no-advance] 클릭은 넘기지 않는다.
+ * 주소    #/7(1부터) 동기화, 딥링크로 열 수 있다.
+ * 모드    ?export: 전 장을 최종 빌드로 세로 적층, 전환·애니메이션 없음(렌더·PDF용). 인쇄(@page 1600×900)도 같은 상태로 바꾼다.
+ *         prefers-reduced-motion: 전환 없음, 장에 들어가면 빌드가 끝난 상태.
+ * 이벤트  슬라이드 요소에서 발생하고 버블링된다. e.detail =
+ *         slidechange {index, from, prev, slide, step, steps, total, dir, instant}
+ *         stepchange  {index, from(직전 단계, -1=장 진입), slide, step, steps, total, dir, instant}
+ *         instant=true면 애니메이션·타이머 없이 그 단계의 최종 상태를 그린다(export·인쇄·그리드·뒤로 가기·reduced-motion).
+ *         핸들러는 (slide, step)만으로 상태를 다시 그릴 수 있어야 한다(멱등). 엔진 시작은 DOMContentLoaded라
+ *         팩 스크립트가 엔진 뒤에 있어도 첫 이벤트를 받는다.
+ * API     Deck.go(i[,step]) next() prev() · index step total steps(i) slides exporting reduced
+ *         Deck.on(type, fn(detail, e)) · grid([bool]) presenter([bool]) fullscreen()
+ * CSS 훅  .slide.is-active|is-past|is-future · .deck[data-theme=현재 장 data-theme] · .deck.is-grid
+ *         html.deck-export · html.deck-presenting · html[data-deck-ready]
+ */
+(() => {
+'use strict';
+const D = document, H = D.documentElement, W = window;
+const EXP = new URLSearchParams(location.search).has('export');
+const RMQ = W.matchMedia('(prefers-reduced-motion: reduce)'), RM = () => RMQ.matches;
+const OWN = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-keys="own"]';
+const pad = n => String(n).padStart(2, '0');
+const mk = (tag, cls, html) => { const e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fire = (type, sl, d) => sl.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: d }));
+const PANEL = '<header><b class="dp-pos"></b><button type="button" class="dp-time" title="눌러서 0부터 다시">00:00</button></header>' +
+  '<p class="dp-step"></p><div class="dp-notes"></div><p class="dp-next"></p>' +
+  '<footer><button type="button" class="dp-pop">새 창으로</button><button type="button" class="dp-close">닫기 · S</button></footer>';
+let deck, slides = [], STEPS = [], N = 0, cur = -1, step = 0;
+let isGrid = false, gsel = 0, gcols = 5, pres = false, pw = null, t0 = 0, timer = 0;
+let buf = '', bufT = 0, swiped = 0, tx = 0, ty = 0, panel, live, gotoEl, bar, gl;
+
+const stepsOf = sl => Math.max(+sl.dataset.steps || 0, ...[...sl.querySelectorAll('[data-step]')].map(e => +e.dataset.step || 0));
+function paint(i, s) {
+  const sl = slides[i]; sl.dataset.at = s;
+  sl.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
+}
+function finalize(i) {
+  const sl = slides[i], d = { index: i, slide: sl, step: STEPS[i], steps: STEPS[i], total: N, dir: 0, instant: true };
+  paint(i, STEPS[i]);
+  fire('slidechange', sl, Object.assign({ from: -1, prev: null }, d));
+  fire('stepchange', sl, Object.assign({}, d, { from: -1 }));
+}
+function go(i, s = 0, o = {}) {
+  if (!N || EXP) return;
+  i = Math.max(0, Math.min(N - 1, i | 0));
+  const max = STEPS[i], inst = !!o.instant || EXP || RM();
+  s = RM() ? max : Math.max(0, Math.min(max, s | 0));
+  const base = { index: i, slide: slides[i], step: s, steps: max, total: N, instant: inst };
+  if (i !== cur) {
+    const from = cur, dir = o.dir != null ? o.dir : Math.sign(i - from);
+    slides.forEach((sl, k) => {
+      const a = k === i;
+      sl.classList.toggle('is-active', a); sl.classList.toggle('is-past', k < i); sl.classList.toggle('is-future', k > i);
+      sl.inert = !a && !isGrid; sl.setAttribute('aria-hidden', String(!a));
+    });
+    cur = i; step = s; paint(i, s);
+    deck.dataset.theme = slides[i].dataset.theme || '';
+    fire('slidechange', slides[i], Object.assign({ from, prev: slides[from] || null, dir }, base));
+    fire('stepchange', slides[i], Object.assign({ from: -1, dir }, base));
+    live.textContent = `${i + 1} / ${N} · ${slides[i].dataset.title || ''}`;
+    if (location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+  } else if (s !== step) {
+    const from = step; step = s; paint(i, s);
+    fire('stepchange', slides[i], Object.assign({ from, dir: Math.sign(s - from) }, base));
+  }
+  if (bar) bar.style.width = ((cur + 1) / N * 100) + '%';
+  fillPanel();
+}
+function next() { if (step < STEPS[cur] && !RM()) go(cur, step + 1); else if (cur < N - 1) go(cur + 1, 0, { dir: 1 }); }
+function prev() { if (step > 0 && !RM()) go(cur, step - 1); else if (cur > 0) go(cur - 1, STEPS[cur - 1], { dir: -1, instant: true }); }
+const hashIdx = () => { const m = /^#\/(\d+)/.exec(location.hash); return m ? Math.max(0, Math.min(N - 1, m[1] - 1)) : null; };
+
+function fit() {
+  if (EXP || !deck) return;
+  const aw = innerWidth - (pres ? panel.offsetWidth : 0);
+  deck.style.setProperty('--deck-scale', Math.min(aw / 1600, innerHeight / 900));
+  deck.style.setProperty('--deck-cx', aw / 2 + 'px');
+}
+
+/* G — 슬라이드 자체를 축소 배치한다(복제 없음). 다른 장은 최종 빌드 상태로 보인다. */
+function grid(v = !isGrid) {
+  if (EXP || v === isGrid) return;
+  isGrid = v; deck.classList.toggle('is-grid', v);
+  if (v) {
+    slides.forEach((sl, i) => { sl.inert = false; if (i !== cur) finalize(i); });
+    gsel = cur; layout();
+  } else {
+    slides.forEach((sl, i) => { sl.style.transform = ''; sl.inert = i !== cur; sl.classList.remove('is-sel'); });
+    gl.textContent = '';
+  }
+}
+function layout() {
+  gcols = N <= 12 ? 4 : N <= 20 ? 5 : 6;
+  const gap = 20, lab = 30, mx = 60, tw = (1600 - mx * 2 - gap * (gcols - 1)) / gcols, sc = tw / 1600, th = 900 * sc;
+  const rows = Math.ceil(N / gcols), top = Math.max(20, (900 - rows * (th + lab) - (rows - 1) * gap / 2) / 2);
+  deck.style.setProperty('--deck-gsc', sc); gl.textContent = '';
+  slides.forEach((sl, i) => {
+    const x = mx + (i % gcols) * (tw + gap), y = top + Math.floor(i / gcols) * (th + lab + gap / 2);
+    sl.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
+    const l = gl.appendChild(mk('span', '', `${pad(i + 1)}  ${sl.dataset.title || ''}`));
+    l.style.cssText = `left:${x}px;top:${y + th + 7}px;width:${tw}px`;
+  });
+  select(gsel);
+}
+const select = i => { gsel = Math.max(0, Math.min(N - 1, i)); slides.forEach((sl, k) => sl.classList.toggle('is-sel', k === gsel)); };
+function pick(i) { grid(false); if (i !== cur) go(i, 0); }
+
+/* S — 발표자 보기: 화면 오른쪽 패널, '새 창으로'를 누르면 별도 창(듀얼 모니터용) */
+const panels = () => [pres && panel, pw && !pw.closed && pw.document.querySelector('.deck-panel')].filter(Boolean);
+function fillPanel() {
+  const ps = panels(); if (!ps.length) return;
+  const sl = slides[cur], nx = slides[cur + 1], n = sl.querySelector('.notes');
+  ps.forEach(p => {
+    p.querySelector('.dp-pos').textContent = `${pad(cur + 1)} / ${pad(N)} · ${sl.dataset.title || ''}`;
+    p.querySelector('.dp-step').textContent = STEPS[cur] ? `빌드 ${step} / ${STEPS[cur]}` : '빌드 없음';
+    p.querySelector('.dp-notes').innerHTML = n ? n.innerHTML : '<p>노트 없음</p>';
+    p.querySelector('.dp-next').textContent = nx ? `다음 → ${pad(cur + 2)} · ${nx.dataset.title || ''}` : '마지막 장';
+  });
+  clock();
+}
+function clock() {
+  const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  panels().forEach(p => { p.querySelector('.dp-time').textContent = `${pad(s / 60 | 0)}:${pad(s % 60)}`; });
+}
+function startClock() { if (!t0) t0 = Date.now(); clearInterval(timer); timer = setInterval(clock, 1000); }
+function presenter(v = !pres) {
+  if (EXP) return;
+  pres = v; panel.hidden = !v; H.classList.toggle('deck-presenting', v);
+  if (v) startClock(); else if (!pw || pw.closed) clearInterval(timer);
+  fit(); fillPanel();
+}
+function wire(p, win) {
+  p.querySelector('.dp-time').onclick = () => { t0 = Date.now(); clock(); };
+  p.querySelector('.dp-pop').onclick = popout;
+  p.querySelector('.dp-close').onclick = () => (win === W ? presenter(false) : win.close());
+}
+function popout() {
+  try {
+    const w = W.open('', 'deck-presenter', 'width=960,height=680');
+    if (!w) return;
+    const css = (D.getElementById('deck-base') || {}).textContent || '';
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 보기 · ${D.title}</title><style>${css}</style></head><body class="deck-pw"><aside class="deck-panel" aria-label="발표자 보기">${PANEL}</aside></body></html>`);
+    w.document.close();
+    pw = w; wire(w.document.querySelector('.deck-panel'), w);
+    w.addEventListener('keydown', onKey);
+    w.addEventListener('pagehide', () => { if (pw === w) pw = null; });
+    presenter(false); startClock(); fillPanel();
+  } catch (e) { pw = null; }
+}
+function fullscreen() {
+  if (D.fullscreenElement || D.webkitFullscreenElement) (D.exitFullscreen || D.webkitExitFullscreen).call(D);
+  else { const f = H.requestFullscreen || H.webkitRequestFullscreen, r = f && f.call(H); if (r && r.catch) r.catch(() => {}); }
+}
+function setBuf(v) {
+  buf = v.slice(-3); gotoEl.textContent = buf ? '→ ' + buf : ''; gotoEl.classList.toggle('on', !!buf);
+  clearTimeout(bufT); if (buf) bufT = setTimeout(() => setBuf(''), 2500);
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target && e.target.closest ? e.target : null, c = e.code, k = e.key;
+  if (t && t.closest(OWN)) return;
+  if (t && t.closest('button,a[href],summary') && (k === 'Enter' || c === 'Space')) return;
+  if (isGrid) {
+    const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: gcols, ArrowUp: -gcols }[c];
+    if (mv) select(gsel + mv);
+    else if (k === 'Enter' || c === 'Space') pick(gsel);
+    else if (c === 'Escape' || c === 'KeyG') grid(false);
+    else return;
+    return e.preventDefault();
+  }
+  const dg = /^(?:Digit|Numpad)(\d)$/.exec(c);
+  if (dg) { setBuf(buf + dg[1]); return e.preventDefault(); }
+  if (k === 'Enter' && buf) { go(+buf - 1, 0); setBuf(''); return e.preventDefault(); }
+  if (k === 'Backspace' && buf) { setBuf(buf.slice(0, -1)); return e.preventDefault(); }
+  switch (c) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': case 'Space': next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': prev(); break;
+    case 'Home': go(0); break;
+    case 'End': go(N - 1); break;
+    case 'KeyF': fullscreen(); break;
+    case 'KeyS': if (pw && !pw.closed) { pw.close(); pw = null; } else presenter(); break;
+    case 'KeyG': grid(); break;
+    case 'KeyB': case 'Period': H.classList.toggle('deck-black'); break;
+    case 'Escape': if (buf) setBuf(''); else if (H.classList.contains('deck-black')) H.classList.remove('deck-black'); else if (pres) presenter(false); else return; break;
+    default: return;
+  }
+  e.preventDefault();
+}
+
+function init() {
+  deck = D.querySelector('.deck'); if (!deck) return;
+  slides = [...deck.children].filter(e => e.classList.contains('slide')); N = slides.length; STEPS = slides.map(stepsOf);
+  deck.setAttribute('role', 'region'); deck.setAttribute('aria-roledescription', '프레젠테이션'); deck.setAttribute('aria-label', D.title);
+  slides.forEach((sl, i) => {
+    sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', '슬라이드');
+    sl.setAttribute('aria-label', `${i + 1} / ${N} · ${sl.dataset.title || ''}`);
+    if (sl.dataset.num !== 'off') sl.appendChild(mk('span', 'deck-num', `${pad(i + 1)} / ${pad(N)}`)).setAttribute('aria-hidden', 'true');
+  });
+  live = D.body.appendChild(mk('div', 'deck-sr')); live.setAttribute('aria-live', 'polite');
+  if (EXP) { H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); H.dataset.deckReady = '1'; return; }
+  const ui = deck.appendChild(mk('div', 'deck-ui', '<div class="deck-progress"><i></i></div><div class="deck-goto" aria-hidden="true"></div>'));
+  bar = ui.querySelector('i'); gotoEl = ui.querySelector('.deck-goto');
+  gl = deck.appendChild(mk('div', 'deck-gl')); gl.setAttribute('aria-hidden', 'true');
+  panel = D.body.appendChild(mk('aside', 'deck-panel', PANEL)); panel.hidden = true; panel.setAttribute('aria-label', '발표자 보기'); wire(panel, W);
+  W.addEventListener('resize', fit); D.addEventListener('fullscreenchange', fit);
+  D.addEventListener('keydown', onKey);
+  D.addEventListener('click', e => {
+    const t = e.target; if (!t.closest || Date.now() - swiped < 500) return;
+    if (isGrid) { const sl = t.closest('.slide'); if (sl) pick(slides.indexOf(sl)); return; }
+    if (t.closest('.deck-panel,a,button,input,select,textarea,label,summary,[data-no-advance],[data-keys="own"]')) return;
+    if (String(W.getSelection ? W.getSelection() : '')) return;
+    next();
+  });
+  D.addEventListener('touchstart', e => { const p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  D.addEventListener('touchend', e => {
+    if (isGrid || (e.target.closest && e.target.closest(OWN + ',.deck-panel'))) return;
+    const p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = Date.now(); dx < 0 ? next() : prev(); }
+  }, { passive: true });
+  W.addEventListener('hashchange', () => { const h = hashIdx(); if (h != null && h !== cur) go(h, 0); });
+  W.addEventListener('beforeprint', () => { if (isGrid) grid(false); H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); });
+  W.addEventListener('afterprint', () => { H.classList.remove('deck-export'); const i = cur, s = step; cur = -1; go(i, s, { instant: true, dir: 0 }); });
+  fit();
+  const h = hashIdx(); go(h == null ? 0 : h, 0, { dir: 0 });
+  H.dataset.deckReady = '1';
+}
+
+W.Deck = {
+  go: (i, s) => go(i, s || 0), next, prev,
+  get index() { return cur; }, get step() { return step; }, get total() { return N; },
+  steps: i => STEPS[i == null ? cur : i] || 0, get slides() { return slides; },
+  exporting: EXP, get reduced() { return RM(); },
+  on: (type, fn) => D.addEventListener(type, e => fn(e.detail, e)),
+  grid: v => grid(v), presenter: v => presenter(v), fullscreen
+};
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+})();
+</script>
+<script>
+/* ── 데이터: 모델 기본값·범위·차트 조건은 여기 한 곳에서 고친다 ──
+   본문 제목·노트·16장 결과표의 숫자는 이 값으로 계산한 결과를 손으로 적은 것이다. 값을 바꾸면 함께 고친다. */
+const DATA = {
+  loan:    { P: 3e8, n: 360, rate: 5.0, base: 4.0, min: 2, max: 7 },                   // 01 · 07 · 08 · 10 · 11
+  savings: { m: 3e5, rate: 4.0, endAge: 60, age: 35, baseAge: 25, ages: [25, 30, 35, 40, 45] }, // 05 · 매달 말 납입
+  double:  { years: 18, rate: 4.0, maxYears: 40, maxRate: 12, major: [2, 4, 8, 16, 32], minor: [1.5, 3, 6, 12, 24, 48] }, // 06 · 연 복리
+  method:  { rate: 5.0, mode: 0 },                                                       // 12 · 0 = 원리금 균등, 1 = 원금 균등
+  fixvar:  { fixed: 5.0, variable: 4.2, reset: 36, shock: 1.0, min: -1.5, max: 3.0 },    // 13 · reset회차까지 변동 시작금리
+  simple:  { P: 1e6, rate: 4.0, years: 30 },                                             // 03 · 04
+  cover:   { rates: [2, 3, 4, 5, 6, 7], base: 4, rate: 5.0 },                            // 01 · 회색 곡선 금리
+  start:   [2027, 4]                                                                     // 07 · 11 · 첫 납부 연·월
+};
+
+/* ── 계산식: 부록 18장과 같은 식이다 ── */
+const FIN = {
+  // (1) 원리금 균등 월 상환액  M = P·i / (1 − (1+i)^−n),  i = 연 금리 ÷ 12
+  pay(P, r, n) { const i = r / 1200; return i ? P * i / (1 - Math.pow(1 + i, -n)) : P / n; },
+  // (2) k회차 뒤 남은 원금  B_k = P(1+i)^k − M((1+i)^k − 1)/i
+  bal(P, r, n, k) { const i = r / 1200, g = Math.pow(1 + i, k), M = FIN.pay(P, r, n); return i ? P * g - M * (g - 1) / i : P - M * k; },
+  // (4) 적립식 복리(매달 말 납입)  FV = m·((1+i)^N − 1)/i
+  fv(m, r, N) { const i = r / 1200; return i ? m * (Math.pow(1 + i, N) - 1) / i : m * N; },
+  // 총이자 = 반올림한 월 상환액 × n − P
+  interest(P, r, n) { return Math.round(FIN.pay(P, r, n)) * n - P; },
+  // 회차별 [이자, 원금] (원리금 균등)
+  rows(P, r, n) { const i = r / 1200, M = FIN.pay(P, r, n), out = []; let B = P; for (let k = 1; k <= n; k++) { const it = B * i; out.push([it, M - it]); B -= M - it; } return out; }
+};
+
+/* ── 공용 ── */
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const nf = new Intl.NumberFormat('ko-KR');
+const won = v => nf.format(Math.round(v));
+function man(v) { // 원 → "2억 7,977만" (만 원 단위 반올림)
+  const m = Math.round(Math.abs(v) / 1e4), e = Math.floor(m / 1e4), r = m % 1e4;
+  return (v < 0 && m ? '−' : '') + (e ? e + '억' + (r ? ' ' + nf.format(r) + '만' : '') : nf.format(r) + '만');
+}
+function manH(v) { // 큰 판독값용: 단위 글자를 작게
+  const m = Math.round(Math.abs(v) / 1e4), e = Math.floor(m / 1e4), r = m % 1e4;
+  return e ? `${e}<i class="u">억</i>${r ? ' ' + nf.format(r) + '<i class="u">만</i>' : ''}` : `${nf.format(r)}<i class="u">만</i>`;
+}
+const sgn = (v, f = won) => (v > 0 ? '+' : v < 0 ? '−' : '') + f(Math.abs(v));
+const lin = (d0, d1, r0, r1) => v => r0 + (v - d0) / (d1 - d0) * (r1 - r0);
+const P2 = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('');
+const at = (el, o) => { for (const k in o) el.setAttribute(k, o[k]); return el; };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const still = () => Deck.exporting || Deck.reduced;
+const outs = sl => { const o = {}; $$('[data-o]', sl).forEach(e => { o[e.dataset.o] = e; }); return o; };
+const fmtD = k => { const t = DATA.start[0] * 12 + DATA.start[1] - 1 + (k - 1); return Math.floor(t / 12) + '.' + String(t % 12 + 1).padStart(2, '0'); };
+function tween(L, from, to, frame, ms = 420) { // 스테퍼·토글·리셋용. 직접 끄는 조작은 즉시 그린다
+  cancelAnimationFrame(L._raf);
+  if (still() || !ms || from === to) { frame(to); return; }
+  const t0 = performance.now();
+  const f = t => { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3); frame(from + (to - from) * e); if (k < 1) L._raf = requestAnimationFrame(f); };
+  L._raf = requestAnimationFrame(f);
+}
+const LABS = {};
+function lab(name, init) { const sl = $(`[data-lab="${name}"]`); if (sl) { const L = init(sl); L.slide = sl; LABS[name] = L; } }
+
+/* ── 01 · 표지: 남은 원금 B_k (식 2). 슬라이더는 주황 곡선의 금리만 바꾼다 ── */
+lab('cover', sl => {
+  const D = DATA.loan, C = DATA.cover, svg = $('svg', sl), r = $('.rng', sl);
+  const X = lin(0, 30, 70, 712), Y = lin(0, D.P, 560, 34);
+  const path = rate => { const pts = []; for (let k = 0; k <= D.n; k += 3) pts.push([X(k / 12), Y(Math.max(0, FIN.bal(D.P, rate, D.n, k)))]); return P2(pts); };
+  let s = '';
+  [1, 2, 3].forEach(v => { s += `<line class="gl" x1="70" x2="712" y1="${Y(v * 1e8)}" y2="${Y(v * 1e8)}"/><text class="tk" x="58" y="${Y(v * 1e8) + 5}" text-anchor="end">${v}억</text>`; });
+  [0, 5, 10, 15, 20, 25, 30].forEach(t => { s += `<line class="ax" x1="${X(t)}" x2="${X(t)}" y1="560" y2="567"/><text class="tk" x="${X(t)}" y="588" text-anchor="middle">${t ? t + '년' : '0'}</text>`; });
+  s += `<line class="ax" x1="70" x2="712" y1="560" y2="560"/><text class="at ko" x="70" y="16">남은 원금</text>`;
+  C.rates.forEach(rt => { if (rt !== C.base) s += `<path class="ln-sl" d="${path(rt)}"/>`; });
+  s += `<path class="ln-cmp" d="${path(C.base)}"/><path class="ln-live" data-o="curve"/>` +
+    `<line class="hl-live" data-o="probe" y2="560"/><circle class="dot" r="9" data-o="pdot"/><text class="t-live halo" data-o="ptxt" font-size="15" text-anchor="start"></text>`;
+  svg.innerHTML = s;
+  const o = outs(sl), L = { def: C.rate, v: C.rate };
+  L.draw = v => {
+    L.v = v; r.value = v.toFixed(1); r.style.setProperty('--p', (v - D.min) / (D.max - D.min));
+    const M = Math.round(FIN.pay(D.P, v, D.n)), b20 = FIN.bal(D.P, v, D.n, 240);
+    o.rate.textContent = v.toFixed(1) + '%'; o.pay.textContent = won(M); o.int.textContent = man(M * D.n - D.P);
+    o.curve.setAttribute('d', path(v));
+    const px = X(20), py = Y(b20);
+    at(o.probe, { x1: px, x2: px, y1: py }); at(o.pdot, { cx: px, cy: py });
+    at(o.ptxt, { x: px + 16, y: py - 16 }); o.ptxt.textContent = `20년 뒤 ${man(b20)} 원 남음`;
+    r.setAttribute('aria-valuetext', `${v.toFixed(1)}%, 월 ${won(M)}원`);
+  };
+  L.get = () => L.v; L.set = (v, inst) => tween(L, L.v, v, L.draw, inst ? 0 : 420); L.reset = inst => L.set(L.def, inst);
+  r.addEventListener('input', () => { cancelAnimationFrame(L._raf); L.draw(+r.value); });
+  L.draw(L.v); return L;
+});
+
+/* ── 03 · 간지: (1.04)^t, t = 0…30 점 31개 (식 5) ── */
+(() => {
+  const svg = $('.s03-spec svg'), S = DATA.simple, n = S.years, top = Math.pow(1 + S.rate / 100, n);
+  const X = t => 14 + t * 16.4, Y = v => 112 - (v - 1) / (top - 1) * 96;
+  let s = `<line class="dk-ax" x1="6" x2="514" y1="122" y2="122"/><line class="dk-cmp" x1="${X(0)}" y1="${Y(1)}" x2="${X(n)}" y2="${Y(1 + S.rate / 100 * n)}"/>`;
+  for (let t = 0; t <= n; t++) s += `<circle class="dk-dot${t === n ? ' hi' : ''}" style="--i:${t}" cx="${X(t)}" cy="${Y(Math.pow(1 + S.rate / 100, t))}" r="${t === n ? 6.5 : 4}"/>`;
+  [0, 10, 20, 30].forEach(t => { s += `<text class="dk-tk" x="${X(t)}" y="144" text-anchor="middle">${t ? t + '년' : '0'}</text>`; });
+  svg.innerHTML = s;
+})();
+
+/* ── 04 · 단리 100만 + 4만·t / 복리 100만·(1.04)^t (식 5) ── */
+(() => {
+  const svg = $('.s04-plate svg'), S = DATA.simple, n = S.years, k = S.rate / 100;
+  const X = lin(0, n, 84, 860), Y = lin(0, 350e4, 512, 30);
+  const simp = t => S.P * (1 + k * t), comp = t => S.P * Math.pow(1 + k, t);
+  const pts = f => { const a = []; for (let t = 0; t <= n; t += .25) a.push([X(t), Y(f(t))]); return a; };
+  let s = '';
+  [100, 200, 300].forEach(v => { s += `<line class="gl" x1="84" x2="860" y1="${Y(v * 1e4)}" y2="${Y(v * 1e4)}"/><text class="tk" x="72" y="${Y(v * 1e4) + 5}" text-anchor="end">${v}만</text>`; });
+  [0, 5, 10, 15, 20, 25, 30].forEach(t => { s += `<line class="ax" x1="${X(t)}" x2="${X(t)}" y1="512" y2="519"/><text class="tk" x="${X(t)}" y="540" text-anchor="middle">${t ? t + '년' : '0'}</text>`; });
+  s += `<line class="ax" x1="84" x2="860" y1="512" y2="512"/><text class="at ko" x="84" y="14">잔액</text>`;
+  s += `<line class="hair" x1="84" x2="860" y1="${Y(S.P)}" y2="${Y(S.P)}"/><text class="t-mute ko" x="92" y="${Y(S.P) - 10}" font-size="14">원금 100만 원</text>`;
+  const sp = pts(simp), cp = pts(comp);
+  s += `<path class="band" data-step="3" d="${P2(cp)}L${sp.slice().reverse().map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join('L')}Z"/>`;
+  s += `<text class="t-ink ko" data-step="3" x="${X(24.5)}" y="${Y((simp(24.5) + comp(24.5)) / 2) + 6}" font-size="16" text-anchor="middle">이자의 이자</text>`;
+  s += `<path class="ln-cmp solid draw" data-step="1" data-build="custom" pathLength="1" d="${P2(sp)}"/>`;
+  s += `<g data-step="1"><circle class="dot-c" cx="${X(n)}" cy="${Y(simp(n))}" r="6"/><text class="t-cmp" x="${X(n) + 14}" y="${Y(simp(n)) + 5}" font-size="16">220만</text></g>`;
+  s += `<path class="ln-live draw" data-step="2" data-build="custom" pathLength="1" d="${P2(cp)}"/>`;
+  s += `<g data-step="2"><circle class="dot" cx="${X(n)}" cy="${Y(comp(n))}" r="8"/><text class="t-live" x="${X(n) + 14}" y="${Y(comp(n)) + 5}" font-size="16">324.3만</text></g>`;
+  svg.innerHTML = s;
+})();
+
+/* ── 05 · EXP 01 스테퍼: 60세 잔고 FV = m·((1+i)^N − 1)/i, N = (60 − 시작 나이) × 12 (식 4) ── */
+lab('savings', sl => {
+  const D = DATA.savings, svg = $('svg', sl), grp = $('.stp-g', sl);
+  const X = lin(25, D.endAge, 76, 640), Y = lin(0, 3e8, 524, 30);
+  const curve = a => { const N = (D.endAge - a) * 12, pts = []; for (let k = 0; k < N; k += 2) pts.push([X(a + k / 12), Y(FIN.fv(D.m, D.rate, k))]); pts.push([X(D.endAge), Y(FIN.fv(D.m, D.rate, N))]); return pts; };
+  let s = '';
+  [1, 2, 3].forEach(v => { s += `<line class="gl" x1="76" x2="640" y1="${Y(v * 1e8)}" y2="${Y(v * 1e8)}"/><text class="tk" x="64" y="${Y(v * 1e8) + 5}" text-anchor="end">${v}억</text>`; });
+  for (let a = 25; a <= D.endAge; a += 5) s += `<line class="ax" x1="${X(a)}" x2="${X(a)}" y1="524" y2="531"/><text class="tk" x="${X(a)}" y="552" text-anchor="middle">${a}세</text>`;
+  s += `<line class="ax" x1="76" x2="640" y1="524" y2="524"/><text class="at ko" x="76" y="14">60세까지 쌓이는 돈</text>`;
+  s += `<path class="f-paid" data-o="paidA"/><path class="f-int" data-o="intA"/>`;
+  const baseFV = FIN.fv(D.m, D.rate, (D.endAge - D.baseAge) * 12), baseY = Y(baseFV);
+  s += `<g data-step="1"><path class="ln-cmp" d="${P2(curve(D.baseAge))}"/><circle class="dot-c" cx="${X(D.endAge)}" cy="${baseY}" r="6"/><text class="t-cmp" x="652" y="${baseY + 5}" font-size="15">${D.baseAge}세 ${man(baseFV)}</text></g>`;
+  s += `<path class="ln-live" data-o="curve"/><circle class="dot" r="8" data-o="end"/><circle class="dot" r="6" data-o="st"/>`;
+  s += `<text class="t-live" data-o="fvT" x="652" font-size="15"></text><text class="t-mute ko" data-o="paidT" x="652" font-size="14"></text>`;
+  svg.innerHTML = s;
+  const o = outs(sl), det = o.det;
+  det.innerHTML = D.ages.map(a => `<button type="button" data-age="${a}"${a === D.baseAge ? ' class="base"' : ''}>${a}</button>`).join('');
+  const L = { def: D.age, v: D.age, tgt: D.age };
+  L.draw = a => {
+    L.v = a;
+    const N = (D.endAge - a) * 12, fv = FIN.fv(D.m, D.rate, N), paid = D.m * N, base = FIN.fv(D.m, D.rate, (D.endAge - D.baseAge) * 12);
+    const c = curve(a), x0 = X(a), x1 = X(D.endAge), y0 = Y(0), yp = Y(paid), yf = Y(fv);
+    o.curve.setAttribute('d', P2(c));
+    o.paidA.setAttribute('d', `M${x0},${y0}L${x1},${yp}L${x1},${y0}Z`);
+    o.intA.setAttribute('d', P2(c) + `L${x1},${yp}L${x0},${y0}Z`);
+    at(o.end, { cx: x1, cy: yf }); at(o.st, { cx: x0, cy: y0 });
+    let ty = yf + 5; if (Math.abs(ty - baseY - 5) < 22) ty = baseY + 27;
+    at(o.fvT, { y: ty }); o.fvT.textContent = `${Math.round(a)}세 ${man(fv)}`;
+    at(o.paidT, { y: Math.max(yp + 5, ty + 22) }); o.paidT.textContent = `낸 돈 ${man(paid)}`;
+    o.age.innerHTML = Math.round(a) + '<small>세</small>';
+    o.fv.innerHTML = manH(fv) + '<small>원</small>';
+    o.paid.textContent = man(paid); o.int.textContent = man(fv - paid);
+    o.pdBar.style.width = (paid / fv * 100).toFixed(2) + '%'; o.itBar.style.width = ((fv - paid) / fv * 100).toFixed(2) + '%';
+    o.base.textContent = man(base); o.diff.textContent = man(base - fv);
+  };
+  const mark = () => {
+    $$('button', det).forEach(b => b.classList.toggle('cur', +b.dataset.age === L.tgt));
+    const i = D.ages.indexOf(L.tgt);
+    $('.minus', sl).setAttribute('aria-disabled', String(i <= 0)); $('.plus', sl).setAttribute('aria-disabled', String(i >= D.ages.length - 1));
+  };
+  L.get = () => L.tgt;
+  L.set = (a, inst) => { L.tgt = a; mark(); tween(L, L.v, a, L.draw, inst ? 0 : 420); };
+  L.reset = inst => L.set(L.def, inst);
+  const stepBy = d => { const i = clamp(D.ages.indexOf(L.tgt) + d, 0, D.ages.length - 1); if (D.ages[i] !== L.tgt) L.set(D.ages[i]); };
+  $('.minus', sl).addEventListener('click', () => stepBy(-1));
+  $('.plus', sl).addEventListener('click', () => stepBy(1));
+  det.addEventListener('click', e => { const b = e.target.closest('[data-age]'); if (b) L.set(+b.dataset.age); });
+  grp.addEventListener('keydown', e => {
+    const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.code];
+    if (d) { stepBy(d); e.preventDefault(); } else if (e.code === 'Home') { L.set(D.ages[0]); e.preventDefault(); } else if (e.code === 'End') { L.set(D.ages[D.ages.length - 1]); e.preventDefault(); }
+  });
+  mark(); L.draw(L.v); return L;
+});
+
+/* ── 06 · EXP 02 드래그 점: 배수 (1+r)^t, 두 배 기간 ln2 / ln(1+r), 72의 법칙 72 / r% (식 5) ── */
+lab('double', sl => {
+  const D = DATA.double, svg = $('svg', sl), PX = [76, 896], PY = [28, 532];
+  const X = lin(0, D.maxYears, PX[0], PX[1]), Y = lin(0, D.maxRate, PY[1], PY[0]);
+  const Xi = lin(PX[0], PX[1], 0, D.maxYears), Yi = lin(PY[1], PY[0], 0, D.maxRate);
+  const contour = m => { const pts = [], r0 = (Math.pow(m, 1 / D.maxYears) - 1) * 100; for (let j = 0; j <= 160; j++) { const r = r0 + (D.maxRate - r0) * Math.pow(j / 160, 1.6); pts.push([X(Math.log(m) / Math.log(1 + r / 100)), Y(r)]); } return pts; };
+  let s = '';
+  for (let y = 5; y <= D.maxYears; y += 5) s += `<line class="ax" x1="${X(y)}" x2="${X(y)}" y1="${PY[1]}" y2="${PY[1] + 7}"/><text class="tk" x="${X(y)}" y="${PY[1] + 28}" text-anchor="middle">${y}년</text>`;
+  for (let r = 2; r <= D.maxRate; r += 2) s += `<line class="ax" x1="${PX[0] - 7}" x2="${PX[0]}" y1="${Y(r)}" y2="${Y(r)}"/><text class="tk" x="${PX[0] - 12}" y="${Y(r) + 5}" text-anchor="end">${r}%</text>`;
+  s += `<path class="ax" d="M${PX[0]},${PY[0]}V${PY[1]}H${PX[1]}" fill="none"/><text class="at ko" x="${PX[0]}" y="14">연 수익률</text><text class="at ko" x="${PX[1]}" y="${PY[1] + 50}" text-anchor="end">기간</text>`;
+  D.minor.forEach(m => { s += `<path class="ct2" d="${P2(contour(m))}"/>`; });
+  D.major.forEach(m => { const c = contour(m), e = c[c.length - 1]; s += `<path class="ct" d="${P2(c)}"/><text class="ctl-t" x="${e[0].toFixed(1)}" y="${PY[0] - 9}" text-anchor="middle">×${m}</text>`; });
+  const r72 = []; for (let R = 72 / D.maxYears; R <= D.maxRate + 1e-9; R += .05) r72.push([X(72 / R), Y(R)]);
+  s += `<g data-step="1"><path class="ln-cmp" d="${P2(r72)}"/><text class="t-cmp ko" x="${X(72 / 2.6) + 12}" y="${Y(2.6) - 12}" font-size="15">72 ÷ r (어림)</text></g>`;
+  s += `<line class="hl-live" data-o="hx"/><line class="hl-live" data-o="hy"/>` +
+    `<g data-o="tx"><rect class="tag" width="60" height="26" rx="4"/><text class="tag-t" x="30" y="18" text-anchor="middle"></text></g>` +
+    `<g data-o="ty"><rect class="tag" width="60" height="26" rx="4"/><text class="tag-t" x="30" y="18" text-anchor="middle"></text></g>` +
+    `<g class="knob" data-o="knob" tabindex="0" role="slider" aria-label="수익률과 기간 점. 좌우 화살표 1년, 상하 화살표 0.1%p" aria-valuemin="1" aria-valuemax="${D.maxYears}">` +
+    `<circle class="hit" r="30"/><circle class="ring" r="20"/><circle class="dot" r="12"/></g>`;
+  svg.innerHTML = s;
+  const o = outs(sl), L = { def: [D.years, D.rate], v: [D.years, D.rate] };
+  L.draw = ([t, r]) => {
+    L.v = [t, r];
+    const x = X(t), y = Y(r), mult = Math.pow(1 + r / 100, t), dbl = Math.log(2) / Math.log(1 + r / 100), r72v = 72 / r;
+    at(o.knob, { transform: `translate(${x.toFixed(1)},${y.toFixed(1)})`, 'aria-valuenow': Math.round(t), 'aria-valuetext': `${Math.round(t)}년, 연 ${r.toFixed(1)}%, ${mult.toFixed(2)}배` });
+    at(o.hx, { x1: x, x2: x, y1: y, y2: PY[1] }); at(o.hy, { x1: PX[0], x2: x, y1: y, y2: y });
+    o.tx.setAttribute('transform', `translate(${clamp(x - 30, PX[0] + 2, PX[1] - 60).toFixed(1)},${PY[1] - 32})`); $('text', o.tx).textContent = Math.round(t) + '년';
+    o.ty.setAttribute('transform', `translate(${PX[0] + 6},${clamp(y - 13, PY[0], PY[1] - 64).toFixed(1)})`); $('text', o.ty).textContent = r.toFixed(1) + '%';
+    o.mult.innerHTML = mult.toFixed(2) + '<i class="u">배</i>';
+    o.yr.innerHTML = Math.round(t) + '<small>년</small>'; o.rt.innerHTML = r.toFixed(1) + '<small>%</small>'; o.dbl.innerHTML = dbl.toFixed(1) + '<small>년</small>';
+    o.r72.textContent = `72 ÷ ${r.toFixed(1)} = ${r72v.toFixed(1)}년 · 실제와 ${Math.abs(r72v - dbl).toFixed(1)}년 차이`;
+  };
+  const snap = (t, r) => [clamp(Math.round(t), 1, D.maxYears), clamp(Math.round(r * 10) / 10, .5, D.maxRate)];
+  L.get = () => L.v.slice();
+  L.set = (v, inst) => { const a = L.v.slice(); tween(L, 0, 1, k => L.draw(k === 1 ? v : [a[0] + (v[0] - a[0]) * k, a[1] + (v[1] - a[1]) * k]), inst ? 0 : 420); };
+  L.reset = inst => L.set(L.def.slice(), inst);
+  let drag = false;
+  const move = e => { const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse()); L.draw(snap(Xi(p.x), Yi(p.y))); };
+  svg.addEventListener('pointerdown', e => { if (e.button) return; cancelAnimationFrame(L._raf); drag = true; svg.setPointerCapture(e.pointerId); move(e); o.knob.focus({ preventScroll: true }); e.preventDefault(); });
+  svg.addEventListener('pointermove', e => { if (drag) move(e); });
+  ['pointerup', 'pointercancel'].forEach(t => svg.addEventListener(t, () => { drag = false; }));
+  o.knob.addEventListener('keydown', e => {
+    const big = e.shiftKey ? 10 : 1, [t, r] = L.v;
+    const m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, .1 * big], ArrowDown: [0, -.1 * big] }[e.code];
+    if (m) { L.draw(snap(t + m[0] * big, r + m[1])); e.preventDefault(); }
+  });
+  L.draw(L.v); return L;
+});
+
+/* ── 07 · 간지: 360회 각 회차의 이자·원금 비중 (식 2) ── */
+(() => {
+  const D = DATA.loan, svg = $('.s07-ticks svg'), rows = FIN.rows(D.P, 5.0, D.n), M = FIN.pay(D.P, 5.0, D.n), H = 150, w = 1424 / D.n;
+  let a = '', b = '';
+  rows.forEach(([it], k) => { const x = (k * w + w / 2).toFixed(2), yi = (it / M * H).toFixed(1); a += `M${x},0V${yi}`; b += `M${x},${yi}V${H}`; });
+  svg.innerHTML = `<path class="tk-int" d="${a}"/><path class="tk-pr" d="${b}"/>`;
+})();
+
+/* ── 08 · EXP 03 슬라이더: 월 상환액 M(r) (식 1), 총이자 = M × 360 − P ── */
+lab('rate', sl => {
+  const D = DATA.loan, svg = $('svg', sl), r = $('.rng', sl), PX = [92, 692], PY = [44, 560];
+  const X = lin(D.min, D.max, PX[0], PX[1]), Y = lin(100e4, 210e4, PY[1], PY[0]);
+  let s = '';
+  [120, 140, 160, 180, 200].forEach(v => { s += `<line class="gl" x1="${PX[0]}" x2="${PX[1]}" y1="${Y(v * 1e4)}" y2="${Y(v * 1e4)}"/><text class="tk" x="${PX[0] - 12}" y="${Y(v * 1e4) + 5}" text-anchor="end">${v}만</text>`; });
+  for (let x = D.min; x <= D.max; x++) s += `<line class="ax" x1="${X(x)}" x2="${X(x)}" y1="${PY[1]}" y2="${PY[1] + 7}"/><text class="tk" x="${X(x)}" y="${PY[1] + 28}" text-anchor="middle">${x}%</text>`;
+  s += `<line class="ax" x1="${PX[0]}" x2="${PX[1]}" y1="${PY[1]}" y2="${PY[1]}"/><text class="at ko" x="${PX[0]}" y="18">월 상환액</text><text class="at ko" x="${PX[1]}" y="${PY[1] + 52}" text-anchor="end">대출 금리 (연)</text>`;
+  const pts = []; for (let x = D.min; x <= D.max + 1e-9; x += .05) pts.push([X(x), Y(FIN.pay(D.P, x, D.n))]);
+  const xb = X(D.base), yb = Y(FIN.pay(D.P, D.base, D.n));
+  s += `<g data-step="1"><rect class="band" data-o="band" y="${PY[0]}" height="${PY[1] - PY[0]}"/><line class="vl-cmp" x1="${xb}" x2="${xb}" y1="${PY[0]}" y2="${PY[1]}"/>` +
+    `<text class="t-cmp ko" x="${xb}" y="${PY[0] - 10}" font-size="15" text-anchor="middle">기준 ${D.base.toFixed(1)}%</text><text class="t-live" data-o="dlt" y="${PY[0] + 26}" font-size="15" text-anchor="middle"></text></g>`;
+  s += `<path class="ln-ink" d="${P2(pts)}"/><circle class="dot-c" data-step="1" cx="${xb}" cy="${yb}" r="7"/>`;
+  s += `<line class="vl-live" data-o="cur" y1="${PY[0]}" y2="${PY[1]}"/><line class="hl-live" data-o="hl" x1="${PX[0]}"/>` +
+    `<g data-o="tag"><rect class="tag" x="${PX[0] + 6}" width="78" height="26" rx="4"/><text class="tag-t" x="${PX[0] + 45}" y="18" text-anchor="middle"></text></g><circle class="dot" r="10" data-o="dot"/>`;
+  svg.innerHTML = s;
+  const o = outs(sl), L = { def: D.rate, v: D.rate }, Mb = Math.round(FIN.pay(D.P, D.base, D.n));
+  L.draw = v => {
+    L.v = v; r.value = v.toFixed(1); r.style.setProperty('--p', (v - D.min) / (D.max - D.min));
+    const M = Math.round(FIN.pay(D.P, v, D.n)), d = M - Mb, x = X(v), y = Y(M);
+    o.rate.textContent = v.toFixed(1) + '%';
+    o.pay.innerHTML = won(M) + '<small>원 / 월</small>';
+    o.cmp.innerHTML = d ? `기준 ${D.base.toFixed(1)}%보다 <b>${sgn(d)}원</b> ${d > 0 ? '더' : '덜'}` : `기준 ${D.base.toFixed(1)}%와 같습니다`;
+    o.int.innerHTML = man(M * D.n - D.P) + '<small>원</small>';
+    o.dint.innerHTML = sgn(d * D.n, man) + '<small>원</small>';
+    at(o.cur, { x1: x, x2: x }); at(o.hl, { x2: x, y1: y, y2: y }); at(o.dot, { cx: x, cy: y });
+    o.tag.setAttribute('transform', `translate(0,${(y - 13).toFixed(1)})`); $('text', o.tag).textContent = (M / 1e4).toFixed(1) + '만';
+    at(o.band, { x: Math.min(x, xb), width: Math.abs(x - xb) });
+    at(o.dlt, { x: (x + xb) / 2, opacity: Math.abs(v - D.base) >= .45 ? 1 : 0 }); o.dlt.textContent = sgn(v - D.base, a => a.toFixed(1)) + '%p';
+    r.setAttribute('aria-valuetext', `${v.toFixed(1)}%, 월 ${won(M)}원`);
+  };
+  L.get = () => L.v; L.set = (v, inst) => tween(L, L.v, v, L.draw, inst ? 0 : 420); L.reset = inst => L.set(L.def, inst);
+  r.addEventListener('input', () => { cancelAnimationFrame(L._raf); L.draw(+r.value); });
+  L.draw(L.v); return L;
+});
+
+/* ── 11 · 타임라인: 회차별 이자·원금 (식 2) ── */
+(() => {
+  const D = DATA.loan, svg = $('.s11-plate svg'), rows = FIN.rows(D.P, 5.0, D.n), M = FIN.pay(D.P, 5.0, D.n);
+  const W = 1424, T = 40, B = 262, w = W / D.n, xk = k => (k - .5) * w;
+  let a = `M0,${B}`, e = '', ten = [0, 0];
+  rows.forEach(([it, pr], k) => { const y = (B - pr / M * (B - T)).toFixed(1), seg = `L${(k * w).toFixed(2)},${y}L${((k + 1) * w).toFixed(2)},${y}`; a += seg; e += k ? seg : `M0,${y}` + seg.slice(seg.indexOf('L', 1)); if (k < 120) { ten[0] += it; ten[1] += pr; } });
+  a += `L${W},${B}Z`;
+  let s = `<rect class="a-int" x="0" y="${T}" width="${W}" height="${B - T}"/><path class="a-pr" d="${a}"/><path class="a-edge" d="${e}"/>`;
+  for (let t = 0; t <= 30; t += 5) s += `<line class="ax" x1="${t * 12 * w}" x2="${t * 12 * w}" y1="${T - 8}" y2="${T}"/><text class="tk" x="${clamp(t * 12 * w, 14, W - 30)}" y="${T - 16}" text-anchor="${t === 0 ? 'start' : t === 30 ? 'end' : 'middle'}">${t ? t + '년 · ' : ''}${DATA.start[0] + t}</text>`;
+  s += `<line class="ax" x1="0" x2="${W}" y1="${B}" y2="${B}"/>`;
+  s += `<line class="hair" x1="${120 * w}" x2="${120 * w}" y1="${T}" y2="${B}"/>`;
+  s += `<text class="a-t ko" x="18" y="${T + 34}">처음 10년 · 낸 돈의 ${Math.round(ten[0] / (ten[0] + ten[1]) * 100)}%가 이자</text>`;
+  s += `<text class="a-t2 ko" x="18" y="${T + 58}">이자 ${man(ten[0])} 원 · 원금 ${man(ten[1])} 원</text>`;
+  [[1, 0], [85, 1], [195, 2], [242, 3], [360, 4]].forEach(([k, st]) => { s += `<line class="hair"${st ? ` data-step="${st}"` : ''} x1="${xk(k)}" x2="${xk(k)}" y1="${T}" y2="330" style="stroke:var(--ink-2)"/>`; });
+  svg.innerHTML = s;
+})();
+
+/* ── 12 · EXP 04 토글: 원리금 균등(식 1) ↔ 원금 균등(식 3). 막대 = 그해 12회차 평균 ── */
+lab('method', sl => {
+  const D = DATA.loan, r = DATA.method.rate, n = D.n, P = D.P, i = r / 1200, svg = $('svg', sl), box = $('.tgl', sl), cb = $('input', box);
+  const ann = FIN.rows(P, r, n), ep = []; for (let k = 1; k <= n; k++) ep.push([(P - (k - 1) * P / n) * i, P / n]);
+  const yr = rows => { const out = []; for (let y = 0; y < 30; y++) { let a = 0, b = 0; for (let m = 0; m < 12; m++) { a += rows[y * 12 + m][0]; b += rows[y * 12 + m][1]; } out.push([a / 12, b / 12]); } return out; };
+  const A = yr(ann), E = yr(ep), PX = [84, 984], PY = [36, 504], X = lin(0, 30, PX[0], PX[1]), Y = lin(0, 220e4, PY[1], PY[0]), bw = 20, slot = (PX[1] - PX[0]) / 30;
+  let s = '';
+  [50, 100, 150, 200].forEach(v => { s += `<line class="gl" x1="${PX[0]}" x2="${PX[1]}" y1="${Y(v * 1e4)}" y2="${Y(v * 1e4)}"/><text class="tk" x="${PX[0] - 12}" y="${Y(v * 1e4) + 5}" text-anchor="end">${v}만</text>`; });
+  [1, 5, 10, 15, 20, 25, 30].forEach(y => { s += `<text class="tk" x="${X(y - 1) + slot / 2}" y="${PY[1] + 26}" text-anchor="middle">${y === 1 ? '1년 차' : y}</text>`; });
+  s += `<text class="at ko" x="${PX[0]}" y="16">한 달 평균 상환액</text>`;
+  s += `<g font-size="14"><rect class="b-in" x="520" y="4" width="12" height="12"/><text class="t-mute ko" x="538" y="15">이자</text><rect class="b-pr" x="584" y="4" width="12" height="12"/><text class="t-mute ko" x="602" y="15">원금</text>` +
+    `<line class="b-cap" x1="652" x2="676" y1="10" y2="10"/><text class="t-live ko" x="684" y="15" data-o="capL">원리금 균등</text>` +
+    `<g data-step="1"><line class="b-gh" x1="780" x2="804" y1="10" y2="10"/><text class="t-cmp ko" x="812" y="15" data-o="ghL">원금 균등</text></g></g>`;
+  for (let y = 0; y < 30; y++) s += `<rect class="b-pr" data-b="p" x="${(X(y) + (slot - bw) / 2).toFixed(1)}" width="${bw}"/><rect class="b-in" data-b="i" x="${(X(y) + (slot - bw) / 2).toFixed(1)}" width="${bw}"/>`;
+  s += `<path class="b-cap" data-o="cap"/><path class="b-gh" data-step="1" data-o="ghost"/><line class="ax" x1="${PX[0]}" x2="${PX[1]}" y1="${PY[1]}" y2="${PY[1]}"/>`;
+  svg.innerHTML = s;
+  const o = outs(sl), bp = $$('[data-b="p"]', svg), bi = $$('[data-b="i"]', svg);
+  const V = { first: [Math.round(FIN.pay(P, r, n)), Math.round(P / n + P * i)], last: [Math.round(FIN.pay(P, r, n)), Math.round(P / n + P / n * i)], int: [FIN.interest(P, r, n), P * i * (n + 1) / 2] };
+  const NAME = ['원리금 균등', '원금 균등'], L = { def: DATA.method.mode, v: DATA.method.mode, tgt: DATA.method.mode };
+  const mix = (a, b, k) => a + (b - a) * k;
+  L.draw = k => {
+    L.v = k;
+    let gh = '', cp = '';
+    for (let y = 0; y < 30; y++) {
+      const it = mix(A[y][0], E[y][0], k), pr = mix(A[y][1], E[y][1], k), yp = Y(pr), yt = Y(pr + it), x = X(y) + (slot - bw) / 2;
+      at(bp[y], { y: yp.toFixed(1), height: (PY[1] - yp).toFixed(1) }); at(bi[y], { y: yt.toFixed(1), height: (yp - yt).toFixed(1) });
+      const g = mix(E[y][0] + E[y][1], A[y][0] + A[y][1], k); gh += `M${(x - 3).toFixed(1)},${Y(g).toFixed(1)}h${bw + 6}`; cp += `M${x.toFixed(1)},${yt.toFixed(1)}h${bw}`;
+    }
+    o.ghost.setAttribute('d', gh); o.cap.setAttribute('d', cp);
+    o.first.innerHTML = won(mix(V.first[0], V.first[1], k)) + '<small>원</small>';
+    o.last.innerHTML = won(mix(V.last[0], V.last[1], k)) + '<small>원</small>';
+    o.int.innerHTML = man(mix(V.int[0], V.int[1], k)) + '<small>원</small>';
+  };
+  const label = () => {
+    const m = L.tgt, a = 1 - m, dI = V.int[a] - V.int[m], dF = V.first[a] - V.first[m];
+    cb.checked = !!m; $$('.tl', box).forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === m)));
+    o.ghL.textContent = NAME[a]; o.capL.textContent = NAME[m];
+    o.aFirst.innerHTML = `${NAME[a]} <b>${won(V.first[a])}</b>원`; o.aLast.innerHTML = `${NAME[a]} <b>${won(V.last[a])}</b>원`; o.aInt.innerHTML = `${NAME[a]} <b>${man(V.int[a])}</b> 원`;
+    o.verdict.innerHTML = `${NAME[a]}으로 바꾸면 이자 <b>${sgn(dI, man)}</b> 원, 대신 첫 달 <b>${sgn(dF)}</b>원`;
+  };
+  L.get = () => L.tgt; L.set = (m, inst) => { L.tgt = m; label(); tween(L, L.v, m, L.draw, inst ? 0 : 520); }; L.reset = inst => L.set(L.def, inst);
+  cb.addEventListener('change', () => L.set(cb.checked ? 1 : 0));
+  $$('.tl', box).forEach(b => b.addEventListener('click', () => L.set(+b.dataset.v)));
+  box.addEventListener('keydown', e => { const m = { ArrowLeft: 0, ArrowUp: 0, ArrowRight: 1, ArrowDown: 1 }[e.code]; if (m != null) { L.set(m); e.preventDefault(); } });
+  label(); L.draw(L.v); return L;
+});
+
+/* ── 13 · EXP 05 두 시나리오: A = 식 1, B = 식 6 (37회차부터 남은 원금으로 재산정) ── */
+lab('fixvar', sl => {
+  const D = DATA.loan, F = DATA.fixvar, P = D.P, n = D.n, k = F.reset, svg = $('svg', sl), r = $('.rng', sl);
+  const MA = Math.round(FIN.pay(P, F.fixed, n)), IA = MA * n - P;
+  const B = d => { const M0 = Math.round(FIN.pay(P, F.variable, n)), M1 = Math.round(FIN.pay(FIN.bal(P, F.variable, n, k), F.variable + d, n - k)); return { M0, M1, I: k * M0 + (n - k) * M1 - P }; };
+  let lo = F.min, hi = F.max; for (let j = 0; j < 60; j++) { const m = (lo + hi) / 2; if (B(m).I < IA) lo = m; else hi = m; } const BE = lo;
+  const PX = [84, 836], PY = [30, 330], X = lin(0, n, PX[0], PX[1]), Y = lin(120e4, 200e4, PY[1], PY[0]), Z = v => (v - F.min) / (F.max - F.min);
+  let s = '';
+  [120, 140, 160, 180, 200].forEach(v => { s += `<line class="gl" x1="${PX[0]}" x2="${PX[1]}" y1="${Y(v * 1e4)}" y2="${Y(v * 1e4)}"/><text class="tk" x="${PX[0] - 12}" y="${Y(v * 1e4) + 5}" text-anchor="end">${v}만</text>`; });
+  for (let t = 0; t <= 30; t += 5) s += `<line class="ax" x1="${X(t * 12)}" x2="${X(t * 12)}" y1="${PY[1]}" y2="${PY[1] + 7}"/><text class="tk" x="${X(t * 12)}" y="${PY[1] + 28}" text-anchor="middle">${t ? t + '년' : '0'}</text>`;
+  s += `<line class="ax" x1="${PX[0]}" x2="${PX[1]}" y1="${PY[1]}" y2="${PY[1]}"/><text class="at ko" x="${PX[0]}" y="14">월 상환액</text>`;
+  s += `<line class="hair" x1="${X(k)}" x2="${X(k)}" y1="${PY[0]}" y2="${PY[1]}"/><text class="t-mute ko" x="${X(k) + 8}" y="${PY[1] - 10}" font-size="13">${k + 1}회차 재산정</text>`;
+  s += `<line class="ln-cmp solid" x1="${PX[0]}" x2="${PX[1]}" y1="${Y(MA)}" y2="${Y(MA)}"/><path class="ln-live" data-o="bp"/>`;
+  s += `<text class="t-live" data-o="jump" font-size="14"></text><text class="t-cmp" data-o="aT" x="${PX[1] + 10}" font-size="14">A ${(MA / 1e4).toFixed(1)}만</text><text class="t-live" data-o="bT" x="${PX[1] + 10}" font-size="14"></text>`;
+  svg.innerHTML = s;
+  const o = outs(sl), L = { def: F.shock, v: F.shock }, maxI = 4.2e8;
+  L.draw = d => {
+    L.v = d; r.value = d.toFixed(1);
+    const z = Z(0), p = Z(d); r.style.setProperty('--za', Math.min(z, p)); r.style.setProperty('--zb', Math.max(z, p));
+    const b = B(d), r1 = F.variable + d, yA = Y(MA), y0 = Y(b.M0), y1 = Y(b.M1), dI = b.I - IA;
+    o.bp.setAttribute('d', `M${PX[0]},${y0.toFixed(1)}H${X(k).toFixed(1)}V${y1.toFixed(1)}H${PX[1]}`);
+    let yb = y1 + 5; const ya = yA + 5; if (Math.abs(yb - ya) < 20) yb = ya + (yb >= ya ? 20 : -20);
+    at(o.bT, { y: yb }); o.bT.textContent = `B ${(b.M1 / 1e4).toFixed(1)}만`; at(o.aT, { y: ya });
+    at(o.jump, { x: X(k) + 10, y: (Math.min(y0, y1) + Math.abs(y1 - y0) / 2 + 5).toFixed(1), opacity: Math.abs(y1 - y0) > 24 ? 1 : 0 }); o.jump.textContent = sgn(b.M1 - b.M0) + '원';
+    o.shock.innerHTML = `${sgn(d, a => a.toFixed(1))}%p<small>→ ${r1.toFixed(1)}%</small>`;
+    o.bRate.textContent = `${F.variable.toFixed(1)} → ${r1.toFixed(1)}%`;
+    o.bPay.innerHTML = `${won(b.M0)} → ${won(b.M1)}<small>원</small>`; o.bInt.innerHTML = man(b.I) + '<small>원</small>';
+    o.vn.className = 'vn ' + (dI > 0 ? 'a' : 'b');
+    o.vn.innerHTML = Math.round(Math.abs(dI) / 1e4) ? `<b>${man(Math.abs(dI))} 원</b> ${dI > 0 ? 'A 고정이' : 'B 변동이'} 덜 냅니다` : `<b>0원</b> 두 시나리오가 같습니다`;
+    o.barA.style.width = (IA / maxI * 100).toFixed(1) + '%'; o.barB.style.width = (b.I / maxI * 100).toFixed(1) + '%';
+    r.setAttribute('aria-valuetext', `${sgn(d, a => a.toFixed(1))}%p, B 30년 이자 ${man(b.I)}원`);
+  };
+  o.be.style.setProperty('--t', Z(BE).toFixed(4)); $('b', o.be).textContent = `손익분기 ${sgn(BE, a => a.toFixed(2))}%p`;
+  L.get = () => L.v; L.set = (v, inst) => tween(L, L.v, v, L.draw, inst ? 0 : 420); L.reset = inst => L.set(L.def, inst);
+  r.addEventListener('input', () => { cancelAnimationFrame(L._raf); L.draw(+r.value); });
+  L.draw(L.v); return L;
+});
+
+/* ── 실험 장 공통 키: Esc = 컨트롤에서 포커스 빼기(이후 →로 넘김) · R = 지금 장 기본값 ── */
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target instanceof Element ? e.target : null;
+  if (e.code === 'Escape' && t && t !== document.body && t.closest('.slide')) { t.blur(); e.preventDefault(); return; }
+  if (e.code === 'KeyR' && !Deck.exporting) { const sl = Deck.slides[Deck.index], L = sl && LABS[sl.dataset.lab]; if (L) { L.reset(); e.preventDefault(); } }
+});
+/* 인쇄는 기본값으로 찍고, 끝나면 발표 중이던 값으로 돌린다 */
+let SAVED = null;
+addEventListener('beforeprint', () => { SAVED = {}; for (const k in LABS) { SAVED[k] = LABS[k].get(); LABS[k].reset(true); } });
+addEventListener('afterprint', () => { if (SAVED) for (const k in LABS) LABS[k].set(SAVED[k], true); SAVED = null; });
+</script>
+</body>
+</html>

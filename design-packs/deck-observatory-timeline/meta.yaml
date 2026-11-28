@@ -1,0 +1,26 @@
+slug: deck-observatory-timeline
+display_name: Observatory Timeline
+track: deck
+family: data-observatory
+summary: 시장·데이터 리포트(가상 리서치사의 전기차 충전 인프라 연간 리포트) 20장 브라우저 발표 덱 — 인디고 블랙 위 나트륨 앰버 한 색과 1px 계측기 선으로 그리고, 바닥의 시간 막대 하나가 선·계측 띠·지도 점·누적 막대·사건 연표·예측 구간과 큰 숫자·연도를 한 순간으로 함께 움직인다.
+axes: { color: dark-single-accent, type: mono-numeric, layout: strict-grid, space: balanced, motion: time-scrub }
+use_case: 시장·데이터 리포트 (연간 리포트 · 데이터 브리핑 · 산업 동향 발표)
+sources:
+  - { title: "Information is Beautiful Awards", url: "https://informationisbeautifulawards.com", type: gallery }
+  - { title: "The Pudding — How to implement scrollytelling", url: "https://pudding.cool/process/scrollytelling-sticky/", type: article }
+  - { title: "data.europa.eu Data Visualisation Guide — animated transitions", url: "https://data.europa.eu/apps/data-visualisation-guide/scrollytelling-animated-transition", type: guide }
+license: "디자인 명세·토큰·템플릿은 이 저장소 라이선스를 따른다. 특정 리서치사·매체의 리포트를 복제하지 않은 일반 양식이다. 회사·인물·사건·수치는 모두 가상이며, 시·도 이름만 실제 지명이다."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 20
+preview_slide: 1
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [1, 5, 6, 8, 10, 12, 16]
+export_years: { 1: 2026, 5: 2026, 6: 2026, 8: 2026, 10: 2026, 12: 2026, 16: 2030 }
+fonts:
+  - { name: Pretendard Variable, role: "한글 제목·본문 (700 제목, 400~600 본문·인용)", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: IBM Plex Mono, role: "숫자·연도·라벨·축 (300 간지 외곽선, 400 쇼피스, 500 판독 숫자)", license: OFL-1.1, url: "https://fonts.google.com/specimen/IBM+Plex+Mono" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

@@ -1,0 +1,1457 @@
+<!doctype html>
+<!--
+  가격의 바다 · 경제학 원론 4강 — design-diversity 'HTML 발표' 팩 deck-zoom-atlas (v5)
+  고치는 법
+  · 색·폰트: 팩 <style> 맨 위 :root 토큰만 바꾼다. 본문 CSS에는 hex를 쓰지 않는다. 해도 SVG도 클래스로 같은 토큰을 쓴다.
+  · 구조: 모든 장 뒤에 해도 한 장(.atlas.live)이 깔려 있고, 슬라이드에는 글(HUD)만 있다.
+    해도 장은 <section class="slide map" data-cam="A1 A2">처럼 단계마다 카메라 이름을 적는다(0단계, 1단계 …).
+    카메라 이름은 맨 아래 스크립트의 CAM 표에 있다: x·y(해도 좌표, 1600×900) · s(배율) · r(회전°) · show(켤 층) · ship(배 위치).
+    data-cam이 없는 장(data-theme="paper"|"coral")은 불투명한 종이 장이고, 그동안 해도는 뒤에서 멈춰 있다.
+  · 장 추가·삭제: <section class="slide" …> 블록을 통째로 복사하거나 지운다. 장 번호·진행 막대·그리드는 엔진이 다시 센다.
+    해도 장을 더하면 CAM 표에 카메라를 하나 더하고 data-cam에 그 이름을 쓴다. 카메라가 멀리 갈수록 비행이 길어진다.
+  · 노트: 장마다 <aside class="notes">에 쓴다. S 키를 누르면 발표자 보기에 뜬다.
+  · 빌드: 요소에 data-step="1..n"을 주면 →를 누를 때마다 나타난다. 카메라만 움직이는 단계 수는 section의 data-steps다.
+  · 숫자: 수요·공급식, 표, 항해 일지, 상한은 맨 아래 스크립트의 DATA 객체 한 곳에 있다(해도 카드·07장 표 차트·14장 도해가 여기서 그려진다).
+    HUD 글 속 숫자(310개, 3,600원 …)는 직접 쓴 글이므로 DATA를 바꾸면 함께 고친다.
+  · ?export(인쇄·렌더): 해도 장마다 해도를 복제해 그 장의 카메라 상태를 정지 화면으로 그린다(.snap). 그리드(G)도 같다.
+  · 엔진(style#deck-base, script#deck-engine)은 고치지 않는다. 갱신은 python3 check_deck.py deck-zoom-atlas --sync.
+  · 조작: →·Space 다음 · ← 이전 · 숫자+Enter 이동 · F 전체화면 · S 발표자 보기 · G 그리드 · B 화면 가림 · 주소에 ?export 붙이면 인쇄용
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>가격의 바다 — 경제학 원론 4강</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+KR:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@1,8..60,400;1,8..60,500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style id="deck-base">
+/*! deck_base.css v1.0 · design-diversity 'HTML 발표' 공통 엔진 CSS · 2026-11-28
+ * <style id="deck-base">에 그대로 인라인한다(수정 금지). 팩 CSS는 그 뒤 <style>에서 덮어쓴다.
+ * 팩이 :root에서 재정의하는 변수
+ *   --deck-letterbox 레터박스 · --deck-ui-fg 장 번호·진행 막대 색 · --deck-accent 그리드 선택 테두리 · --deck-focus 포커스 링
+ *   --deck-dur / --deck-ease 장 전환 · --deck-step-dur 기본 빌드 페이드 · --deck-ui-font 장 번호 글꼴
+ *   --deck-panel-bg / --deck-panel-fg / --deck-panel-w 발표자 보기 · --deck-grid-bg 그리드 바탕
+ * 단계 요소의 기본 페이드는 :where()라 특이성이 0이다. 팩 규칙이 언제나 이기므로 단계 요소에 opacity를 직접 주지 않는다.
+ */
+:root{--deck-letterbox:#0b0b0c;--deck-ui-fg:currentColor;--deck-accent:#ffd21f;--deck-focus:#ffd21f;--deck-dur:.42s;--deck-ease:cubic-bezier(.2,.7,.2,1);--deck-step-dur:.45s;--deck-ui-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--deck-panel-bg:#141414;--deck-panel-fg:#ececec;--deck-panel-w:400px;--deck-grid-bg:#0b0b0c}
+html,body{margin:0;height:100%}
+body{background:var(--deck-letterbox);overflow:hidden}
+.deck{position:absolute;left:var(--deck-cx,50%);top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--deck-scale,1));transform-origin:50% 50%;overflow:hidden}
+.slide{position:absolute;left:0;top:0;width:1600px;height:900px;box-sizing:border-box;overflow:hidden;opacity:0;visibility:hidden;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s linear var(--deck-dur)}
+.slide.is-active{opacity:1;visibility:visible;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s}
+.slide>.notes{display:none}
+:where(.slide [data-step]:not([data-build=custom])){opacity:0;transition:opacity var(--deck-step-dur) var(--deck-ease)}
+:where(.slide [data-step].on:not([data-build=custom])){opacity:1}
+.deck-num{position:absolute;right:48px;bottom:30px;z-index:5;font:500 14px/1 var(--deck-ui-font);letter-spacing:.08em;color:var(--deck-ui-fg);opacity:.6;pointer-events:none}
+.deck-ui{position:absolute;left:0;right:0;bottom:0;z-index:20;color:var(--deck-ui-fg);pointer-events:none}
+.deck-progress{position:absolute;left:0;right:0;bottom:0;height:4px}
+.deck-progress i{display:block;width:0;height:100%;background:currentColor;opacity:.45;transition:width .5s var(--deck-ease)}
+.deck-goto{position:absolute;left:48px;bottom:22px;padding:6px 12px;font:600 18px/1.2 var(--deck-ui-font);background:var(--deck-panel-bg);color:var(--deck-panel-fg);opacity:0;transition:opacity .15s}
+.deck-goto.on{opacity:1}
+.deck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.deck :focus-visible,.deck-panel :focus-visible{outline:3px solid var(--deck-focus);outline-offset:3px}
+.deck-black .deck{visibility:hidden}
+/* G — 그리드 */
+.deck.is-grid{background:var(--deck-grid-bg)}
+.deck.is-grid .slide{opacity:1;visibility:visible;transform-origin:0 0;cursor:pointer;transition:opacity .25s}
+.deck.is-grid .slide.is-active{transition:transform .4s var(--deck-ease)}
+.deck.is-grid .slide *{pointer-events:none}
+.deck.is-grid .slide.is-sel{outline:calc(4px / var(--deck-gsc,.2)) solid var(--deck-accent)}
+.deck.is-grid .deck-ui{display:none}
+.deck-gl{position:absolute;inset:0;z-index:30;display:none;pointer-events:none;font:500 13px/1.2 var(--deck-ui-font);color:var(--deck-panel-fg)}
+.deck.is-grid .deck-gl{display:block}
+.deck-gl span{position:absolute;white-space:pre;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+/* S — 발표자 보기 */
+.deck-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;box-sizing:border-box;width:var(--deck-panel-w);padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--deck-panel-bg);color:var(--deck-panel-fg);font:16px/1.6 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:auto;word-break:keep-all;overflow-wrap:break-word}
+.deck-panel[hidden]{display:none}
+.deck-panel header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dp-pos{font:600 13px/1.4 var(--deck-ui-font);letter-spacing:.04em}
+.dp-time{font:600 36px/1 var(--deck-ui-font);font-variant-numeric:tabular-nums;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.dp-step,.dp-next{margin:0;font:500 13px/1.4 var(--deck-ui-font);opacity:.7}
+.dp-next{padding-top:12px;border-top:1px solid}
+.dp-notes{flex:1;font-size:20px;line-height:1.65;overflow:auto}
+.dp-notes p{margin:0 0 .7em}
+.deck-panel footer{display:flex;gap:8px}
+.deck-panel footer button{padding:8px 12px;font:500 13px/1 system-ui,sans-serif;color:inherit;background:none;border:1px solid;border-radius:2px;cursor:pointer;opacity:.8}
+body.deck-pw{overflow:auto;background:var(--deck-panel-bg)}
+.deck-pw .deck-panel{position:static;width:auto;min-height:100vh}
+.deck-pw .dp-pop{display:none}
+/* ?export · 인쇄 — 전 장 최종 빌드, 세로 적층, 장마다 쪽 나눔 */
+html.deck-export,html.deck-export body{height:auto;overflow:visible}
+html.deck-export .deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}
+html.deck-export .slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page}
+html.deck-export .slide [data-step]:not([data-build=custom]){opacity:1}
+html.deck-export *,html.deck-export *::before,html.deck-export *::after{transition:none!important;animation:none!important}
+html.deck-export .deck-ui,html.deck-export .deck-gl,html.deck-export .deck-panel{display:none}
+@page{size:1600px 900px;margin:0}
+@media print{html,body{height:auto;overflow:visible}.deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}.slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide [data-step]:not([data-build=custom]){opacity:1}.deck-ui,.deck-gl,.deck-panel,.deck-sr{display:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.deck *,.deck *::before,.deck *::after{transition-duration:0s!important;animation:none!important}.slide{transition:none!important}}
+</style>
+<style>
+/* ── 토큰 ─────────────────────────────────────────── */
+:root{
+  --abyss:#061420; --sheet:#0A1E2D; --sea:#0C2233; --sea-1:#0E2A3F; --sea-2:#11354B; --sea-3:#154259; --sea-4:#1A5068; --land:#0F2E39;
+  --coast:#6CCBD6; --teal:#6CC4CF; --teal-2:#3FA3B1; --teal-3:#9BDCE3; --sound:#86C2CC; --water:#8FCFD8;
+  --aqua:#7FE0E8; --aqua-2:#A5ECF2; --foam:#E8F1F2; --mist:#B8CDD1; --mist-2:#86A7AE;
+  --hud:rgba(10,28,43,.95); --card:#0A1C2B; --line:rgba(232,241,242,.34); --line-2:rgba(232,241,242,.14);
+  --coral:#FF7A66; --coral-2:#FFB3A6; --coral-3:#FF9C8C; --coral-a:rgba(255,122,102,.14); --shell:#FFF4EC;
+  --paper:#E7EFEF; --paper-2:#D4E2E3; --rule:#A3BCC1; --ink:#0C2233; --ink-2:#3A5561; --ink-3:#4D6B76;
+  --coral-ink:#BF402D; --teal-ink:#1C7682; --coral-deep:#EE6A55; --hatch:rgba(12,34,51,.13);
+  --f-serif:'Noto Serif KR','Fraunces',serif;
+  --f-disp:'Fraunces','Noto Serif KR',serif;
+  --f-sans:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo',sans-serif;
+  --f-mono:'IBM Plex Mono','Pretendard Variable',Pretendard,monospace;
+  --f-sound:'Source Serif 4','Noto Serif KR',serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --deck-letterbox:#040D15; --deck-ui-fg:var(--foam); --deck-ui-font:var(--f-mono); --deck-accent:var(--coral);
+  --deck-focus:var(--coral); --deck-dur:.5s; --deck-grid-bg:var(--abyss); --deck-panel-bg:var(--card); --deck-panel-fg:var(--foam);
+}
+
+/* ── 슬라이드 공통 ────────────────────────────────── */
+.slide{font-family:var(--f-sans);color:var(--foam);-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:break-word;letter-spacing:-.005em}
+.slide.map{background:transparent}
+.slide[data-theme=paper]{background:var(--paper);color:var(--ink);--deck-ui-fg:var(--ink)}
+.slide[data-theme=coral]{background:var(--coral);color:var(--ink);--deck-ui-fg:var(--ink)}
+.deck[data-theme=paper],.deck[data-theme=coral]{--deck-ui-fg:var(--ink)}
+:where(.slide) :where(h1,h2,h3,p,ol,ul,li,dl,dt,dd,figure,blockquote,table,th,td){margin:0;padding:0}
+:where(.slide) :where(ol,ul){list-style:none}
+.slide>:not(.snap):not(.notes){z-index:2}
+.num{font-family:var(--f-disp);font-variant-numeric:lining-nums tabular-nums}
+@keyframes hudIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.slide.arrive .hud-in{animation:hudIn .7s var(--ease) var(--hd,0s) both}
+.slide.map [data-step]{transition-delay:var(--sd,0s)}
+.slide[data-at]:not([data-at="0"]) .only0{opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+
+/* HUD — 해도 장의 글 */
+.tk{position:absolute;left:40px;top:32px;padding:8px 12px 7px;background:var(--hud);font:500 13px/1 var(--f-mono);letter-spacing:.08em;color:var(--mist);text-transform:uppercase}
+.tk b{color:var(--coral-2);font-weight:500}
+.hud{position:absolute;box-sizing:border-box;padding:26px 32px 28px;background:var(--hud);border-left:4px solid var(--coral)}
+.hk{font:500 13px/1.35 var(--f-mono);letter-spacing:.07em;color:var(--teal);text-transform:uppercase}
+.ht{font:600 38px/1.28 var(--f-serif);letter-spacing:-.025em;color:var(--foam);margin-top:12px}
+.hd{font:400 19px/1.65 var(--f-sans);color:var(--mist);margin-top:14px}
+.hd b{color:var(--foam);font-weight:600}
+.hx{font:500 15px/1.55 var(--f-mono);color:var(--coral-2);margin-top:16px;padding-top:13px;border-top:1px solid var(--line-2)}
+/* 간지 블록 */
+.dv{position:absolute;box-sizing:border-box;padding:30px 38px 32px;background:var(--hud);outline:1px solid var(--line);outline-offset:-7px}
+.dv-n{font:500 italic 186px/.8 var(--f-disp);color:var(--coral-2);margin:14px 0 0 -8px;letter-spacing:-.04em}
+.dv-t{font:600 52px/1.2 var(--f-serif);letter-spacing:-.035em;margin-top:20px}
+.dv-d{font:400 19px/1.65 var(--f-sans);color:var(--mist);margin-top:18px}
+.dv-l{margin-top:18px;border-top:1px solid var(--line-2)}
+.dv-l li{display:grid;grid-template-columns:44px 1fr auto;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line-2);font:500 18px/1.3 var(--f-sans)}
+.dv-l b{font:600 15px var(--f-mono);color:var(--coral)}
+.dv-l em{font:500 13px var(--f-mono);font-style:normal;color:var(--mist-2)}
+.dv-c{font:500 13px/1.4 var(--f-mono);letter-spacing:.04em;color:var(--teal);margin-top:16px}
+
+/* ── 해도 레이어 ──────────────────────────────────── */
+.atlas{position:absolute;inset:0;overflow:hidden;background:var(--abyss)}
+.atlas .cam{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+.world{position:absolute;left:-140px;top:-90px;width:2400px;height:1080px;overflow:visible}
+.snap{display:none;z-index:0}
+html.deck-export .snap,.deck.is-grid .snap{display:block}
+html.deck-export .atlas.live,.deck.is-grid .atlas.live{display:none}
+.world text{font-family:var(--f-sans);fill:var(--foam);stroke:none}
+.world .m,.world .m text{font-family:var(--f-mono);fill:var(--teal)}
+.world .sf{font-family:var(--f-disp)}
+.world .halo{paint-order:stroke;stroke:var(--sea);stroke-width:5px;stroke-linejoin:round}
+.world .ws{fill:var(--sheet)}
+.world .we{fill:none;stroke:var(--teal);stroke-opacity:.22}
+.world .mg{fill:var(--mist-2)}
+.world .sea{fill:var(--sea)}
+.world .b0{fill:var(--sea-1)} .world .b1{fill:var(--sea-2)} .world .b2{fill:var(--sea-3)} .world .b3{fill:var(--sea-4)}
+.world .bl{fill:none;stroke:var(--teal-2);stroke-width:2;stroke-opacity:.6}
+.world .bl0{stroke-opacity:.45;stroke-dasharray:7 6}
+.world .grd{fill:none;stroke:var(--foam);stroke-opacity:.08}
+.world .tk1{fill:none;stroke:var(--foam);stroke-opacity:.4;stroke-width:5}
+.world .ld{fill:var(--land);stroke:var(--coast);stroke-width:2.2;stroke-linejoin:round}
+.world .lh{fill:url(#za-hatch)}
+.world .shl{fill:none;stroke:var(--teal-3);stroke-opacity:.5;stroke-dasharray:.1 4;stroke-linecap:round;stroke-width:1.2}
+.world .el{fill:none;stroke:var(--teal);stroke-opacity:.4;stroke-width:.9}
+.world .fr{fill:none;stroke:var(--teal);stroke-opacity:.75}
+.world .zb{fill:var(--teal);fill-opacity:.6}
+.world .ct-bg{fill:var(--sea);fill-opacity:.95;stroke:var(--teal);stroke-opacity:.85}
+.world .ct-in{fill:none;stroke:var(--teal);stroke-opacity:.35;stroke-width:.7}
+.world .cp{fill:none;stroke:var(--teal)}
+.world .cp-a{fill:var(--teal)}
+.world .cp-b{fill:var(--foam)}
+.world .dev{fill:none;stroke:var(--coral);stroke-opacity:.8;stroke-dasharray:3 3}
+.world .sd text{font-family:var(--f-sound);font-style:italic;fill:var(--sound)}
+.world .cl-v{paint-order:stroke;stroke-width:5px}
+.world .cl-v.v0{stroke:var(--sea-1)} .world .cl-v.v1{stroke:var(--sea-2)} .world .cl-v.v2{stroke:var(--sea-3)}
+.world .wtr{font-family:var(--f-sound);font-style:italic;fill:var(--water);letter-spacing:2.4px}
+.world .ftr{fill:none;stroke:var(--foam);stroke-width:.9;stroke-linecap:round}
+.world .lt{fill:var(--coral)} .world .lt-o{fill:var(--sea);stroke:var(--foam);stroke-width:.8} .world .lt-d{fill:var(--foam)}
+.world .rk{fill:none;stroke:var(--foam);stroke-opacity:.7;stroke-width:.8;stroke-linecap:round}
+.world .rk-d{fill:var(--foam);fill-opacity:.7}
+/* 항로 · 항적 · 배 */
+.world .rt{fill:none;stroke:var(--coral);stroke-width:3;stroke-linecap:round;stroke-dasharray:.1 9.5;opacity:.6;transition:opacity .6s}
+.world .wk{fill:none;stroke:var(--coral);stroke-width:1.7;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:opacity .6s}
+.world .nx{fill:none;stroke:var(--coral-2);stroke-width:2;stroke-dasharray:9 7;opacity:0;transition:opacity .6s}
+.world .lb{transform:scale(var(--ks,1))}
+.world .shp{fill:var(--shell);stroke:var(--sea);stroke-width:1.6;stroke-linejoin:round}
+.world .sp-r{fill:none;stroke:var(--coral);stroke-width:1.4;stroke-dasharray:2 3;opacity:0}
+.atlas.aground .world .sp-r{opacity:1}
+.world .nd-c{fill:var(--sea);fill-opacity:.55;stroke:var(--coral);stroke-width:1.6}
+.world .nd-x{fill:none;stroke:var(--coral);stroke-width:1.2}
+.world .nd-d{fill:var(--coral)}
+.world .ping{fill:none;stroke:var(--coral);stroke-width:.9;opacity:0;transform-box:fill-box;transform-origin:center}
+.world .arr .ping{animation:zaPing 1.25s .1s ease-out 2}
+.world .arr .ping+.ping{animation-delay:.5s}
+@keyframes zaPing{0%{transform:scale(.6);opacity:.95}100%{transform:scale(2.9);opacity:0}}
+.atlas[data-show~=fu] .nl2{opacity:0}
+.world .nlb{font-family:var(--f-disp);font-weight:600;fill:var(--coral-2);paint-order:stroke;stroke:var(--sea);stroke-width:6px;stroke-opacity:.6;stroke-linejoin:round}
+/* 의미론적 줌 — 가까이 가야 보이는 층 */
+.world .zd{opacity:0;transition:opacity .45s}
+.atlas[data-z="1"] .zd,.atlas[data-z="2"] .zd{opacity:1;transition:opacity .8s var(--lag,.8s)}
+.world .zd2{opacity:0;transition:opacity .35s}
+.atlas[data-z="2"] .zd2{opacity:1;transition:opacity .6s var(--lag,.8s)}
+/* 관측 카드 */
+.world .cd{opacity:0;transition:opacity .35s}
+.atlas[data-f="1"] .c1,.atlas[data-f="2"] .c2,.atlas[data-f="3"] .c3{opacity:1;transition:opacity .6s var(--lag,1.1s)}
+.world .cd-bg{fill:var(--card);stroke:var(--teal);stroke-opacity:.6;stroke-width:.8}
+.world .cd-mk{fill:var(--coral)}
+.world .cd-id{font-size:6.2px}
+.world .cd-t{font-size:8.6px;font-weight:600}
+.world .cd-g{fill:none;stroke:var(--foam);stroke-opacity:.09;stroke-width:.6}
+.world .cd-ax{fill:none;stroke:var(--foam);stroke-opacity:.75;stroke-width:.9}
+.world .cd-al{font-size:5.6px;fill-opacity:.85}
+.world .cd-tk{font-size:5.8px}
+.world .cd-dr{fill:none;stroke-width:.6;stroke-dasharray:2 2;stroke-opacity:.7}
+.world .cd-ln{fill:none;stroke-width:2.2;stroke-linecap:round}
+.world .kD{stroke:var(--coral)} .world .kS{stroke:var(--aqua)} .world .kW{stroke:var(--foam)}
+.world .fD{fill:var(--coral-2)} .world .fS{fill:var(--aqua-2)} .world .fW{fill:var(--foam)}
+.world .cd-pt{fill:var(--card);stroke-width:1.2}
+.world .cd-pf{stroke:none}
+.world .cd-ar{fill:none;stroke:var(--foam);stroke-width:.8;stroke-linecap:round;stroke-linejoin:round}
+.world .cd-tag{font-family:var(--f-disp);font-size:9.5px;font-weight:600}
+.world .cd-ld{stroke:var(--coral);stroke-width:.8}
+.world .z2t{font-size:4.6px;font-weight:500}
+.world .z2m{font-family:var(--f-mono);font-size:4.4px;fill:var(--mist)}
+/* 해설 층: show 목록으로 켠다 */
+.world .fin,.world .pq,.world .shd,.world .shs,.world .e1,.world .e2,.world .ceil,.world .gap,.world .cur,.world .wp,.world .fu,.world .rt2,.world .s5h{opacity:0;transition:opacity .4s}
+.atlas[data-show~=fin] .fin,.atlas[data-show~=pq] .pq,.atlas[data-show~=cur] .cur,.atlas[data-show~=plan] .wp,.atlas[data-show~=plan] .rt2,.atlas[data-show~=fu] .fu,.atlas[data-show~=next] .s5h{opacity:1;transition:opacity .6s var(--lag,.6s)}
+.atlas[data-show~=plan] .rt{opacity:1}
+.atlas[data-show~=fin] .rt{opacity:.28}
+.atlas[data-show~=fin] .wk{opacity:.32}
+.atlas[data-show~=next] .nx{opacity:1;transition:opacity .8s var(--lag,.6s)}
+.world .crv{fill:none;stroke-width:calc(4.5px * var(--kw,1));stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 0s .45s}
+.atlas[data-show~=fin] .crv{stroke-dashoffset:0;transition:stroke-dashoffset 1.4s calc(var(--lag,.6s) + .15s) cubic-bezier(.5,0,.2,1)}
+.world .gd{fill:none;stroke:var(--foam);stroke-opacity:.55;stroke-dasharray:5 6;stroke-width:calc(1px * var(--kw,1))}
+.world .eE{fill:var(--shell);stroke:var(--sea);stroke-width:2}
+.world .tg{font-family:var(--f-disp);font-weight:600}
+.world .shd,.world .shs{transform:translateX(0)}
+.atlas[data-show~=shD] .shd{opacity:1;transform:translateX(var(--dx));transition:opacity .3s var(--lag,.4s),transform 1.5s calc(var(--lag,.4s) + .2s) cubic-bezier(.6,0,.2,1)}
+.atlas[data-show~=shS] .shs{opacity:1;transform:translateX(var(--dx));transition:opacity .3s var(--lag,.4s),transform 1.5s calc(var(--lag,.4s) + .2s) cubic-bezier(.6,0,.2,1)}
+.atlas[data-show~=shD] .e1,.atlas[data-show~=shS] .e2{opacity:1;transition:opacity .5s calc(var(--lag,.4s) + 1.5s)}
+.atlas[data-show~=ghost] .e1{opacity:.4}
+.world .crv2{fill:none;stroke-width:calc(3.4px * var(--kw,1));stroke-dasharray:10 7;stroke-linecap:round}
+.world .sha{fill:none;stroke:var(--foam);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.atlas[data-show~=ceil] .ceil,.atlas[data-show~=gap] .gap{opacity:1;transition:opacity .6s var(--lag,.4s)}
+.world .cln{fill:none;stroke:var(--coral);stroke-width:2.2;stroke-dasharray:8 5}
+.world .gbr{fill:none;stroke:var(--foam);stroke-width:1.1}
+.world .fuG{opacity:0;transition:opacity .45s}
+.world .fuG.on{opacity:.72}
+.world .fuG.now{opacity:1;transition:opacity .6s var(--lag,.4s)}
+.world .fuB{fill:none;stroke:var(--coral-2);stroke-width:1.6}
+.world .fuE{fill:var(--shell);stroke:var(--sea);stroke-width:1.6}
+.world .cur path{fill:none;stroke:var(--teal-3);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.world .cur .flow{stroke-dasharray:6 8;animation:zaFlow 1.6s linear infinite}
+@keyframes zaFlow{to{stroke-dashoffset:-28}}
+.world .wpc{fill:var(--sea);stroke:var(--coral);stroke-width:1.4}
+.world .wpt{font-family:var(--f-disp);font-size:13px;font-weight:600;fill:var(--coral-2)}
+.world .rt2{fill:none;stroke:var(--coral);stroke-width:2.4;stroke-linecap:round;stroke-dasharray:.1 8}
+.world .s5l{fill:none;stroke:var(--teal);stroke-opacity:.6;stroke-width:1.6;stroke-dasharray:6 5}
+.world .s5f{fill:var(--land);fill-opacity:.7}
+.world .s5c{fill:none;stroke:var(--teal-2);stroke-opacity:.5;stroke-width:1.2;stroke-dasharray:4 4}
+.world .s5q{font-family:var(--f-sound);font-style:italic;fill:var(--mist-2)}
+/* 화면 고정 장치: 미니맵 · 수심 범례 · 축척 */
+.chrome{position:absolute;inset:0;pointer-events:none}
+.mini{position:absolute;right:48px;top:40px;width:240px;height:135px;background:var(--card);outline:1px solid var(--line);overflow:hidden}
+.mini svg{position:absolute;inset:0;width:100%;height:100%}
+.mini .mc{fill:var(--teal-2)} .mini .mr{fill:none;stroke:var(--coral);stroke-width:9;stroke-linecap:round;stroke-dasharray:.1 30}
+.mini .mf{fill:none;stroke:var(--line);stroke-width:6}
+.mini i{position:absolute;box-sizing:border-box;border:1.5px solid var(--coral);background:var(--coral-a)}
+.mini b{position:absolute;left:8px;bottom:6px;font:500 11px/1 var(--f-mono);color:var(--mist)}
+.key{position:absolute;right:48px;bottom:64px;width:240px;box-sizing:border-box;padding:13px 16px 12px;background:var(--hud);font:500 12px/1 var(--f-mono);color:var(--mist);transition:opacity .4s}
+.atlas[data-chrome=mini] .key{opacity:0}
+.dep{display:flex;height:9px;outline:1px solid var(--line)}
+.dep i{flex:1}
+.dep i:nth-child(1){background:var(--sea-4)} .dep i:nth-child(2){background:var(--sea-3)} .dep i:nth-child(3){background:var(--sea-2)} .dep i:nth-child(4){background:var(--sea-1)} .dep i:nth-child(5){background:var(--sea)}
+.depl{display:flex;justify-content:space-between;margin-top:6px}
+.sc{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.sc b{font-weight:500;color:var(--foam)}
+.sc i{display:block;height:7px;border:1px solid var(--foam);border-top:0;box-sizing:border-box}
+.pos{display:flex;justify-content:space-between;margin-top:10px;color:var(--teal);font-size:11px}
+
+/* ── 종이 장 ──────────────────────────────────────── */
+.pk{position:absolute;left:80px;top:56px;font:500 14px/1 var(--f-mono);letter-spacing:.08em;color:var(--ink-2);text-transform:uppercase}
+.pk b{color:var(--coral-ink);font-weight:500}
+.ph1{position:absolute;left:80px;top:94px;font:600 48px/1.24 var(--f-serif);letter-spacing:-.035em;color:var(--ink)}
+.loc{position:absolute;right:80px;top:42px;width:128px;height:72px;outline:1px solid var(--rule)}
+.loc svg{display:block;width:100%;height:100%}
+.loc .lc{fill:var(--rule)} .loc .lr{fill:none;stroke:var(--coral-ink);stroke-width:12;stroke-linecap:round;stroke-dasharray:.1 34}
+.loc .ld{fill:var(--coral-ink)} .loc .lo{fill:none;stroke:var(--coral-ink);stroke-width:7}
+.ph{position:absolute;box-sizing:border-box;overflow:hidden;background:var(--paper-2)}
+.ph::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,transparent 0 21px,var(--hatch) 21px 22px)}
+.ph.r43{aspect-ratio:4/3}
+.ph figcaption{position:absolute;left:16px;bottom:14px;right:16px;display:flex;justify-content:space-between;font:500 13px/1.3 var(--f-mono);letter-spacing:.04em;color:var(--ink-2)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pnote{font:500 13px/1.5 var(--f-mono);letter-spacing:.03em;color:var(--ink-3)}
+
+/* 01 · 표지 */
+.s01-t{position:absolute;left:72px;bottom:94px;width:700px}
+.s01-k{font:500 14px/1 var(--f-mono);letter-spacing:.08em;color:var(--coral-2);text-transform:uppercase}
+.s01-t h1{font:600 86px/1.13 var(--f-serif);letter-spacing:-.04em;margin-top:22px}
+.s01-d{font:400 21px/1.6 var(--f-sans);color:var(--mist);margin-top:24px}
+.s01-by{display:flex;gap:22px;margin-top:22px;font:500 13px/1 var(--f-mono);letter-spacing:.05em;color:var(--teal)}
+.s01-by span+span::before{content:"";display:inline-block;width:4px;height:4px;background:var(--coral);margin:0 14px 2px -11px}
+/* 02 · 오늘의 질문 */
+.s02-big{position:absolute;left:62px;top:150px;display:flex;align-items:baseline;color:var(--ink)}
+.s02-big .num{font-size:300px;font-weight:600;line-height:1;letter-spacing:-.045em}
+.s02-big .u{font:600 76px/1 var(--f-serif);margin-left:10px;letter-spacing:-.03em}
+.s02-cap{position:absolute;left:80px;top:478px;width:800px;padding-top:16px;border-top:2px solid var(--ink)}
+.s02-ph{left:1000px;top:138px;width:520px}
+.s02-q{position:absolute;left:1000px;top:560px;width:520px;font:600 44px/1.25 var(--f-serif);letter-spacing:-.035em}
+.s02-a{position:absolute;left:1000px;top:632px;width:520px;font:400 21px/1.62 var(--f-sans);color:var(--ink-2)}
+.s02-a b{color:var(--coral-ink);font-weight:700}
+.s02-f{position:absolute;left:80px;bottom:62px}
+.s02-m{position:absolute;left:80px;top:560px;display:flex;gap:56px}
+.s02-m div{display:flex;flex-direction:column;gap:8px}
+.s02-m b{font:600 40px/1 var(--f-disp);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
+.s02-m b small{font:600 16px var(--f-serif);margin-left:4px}
+.s02-m span{font:500 13px/1.3 var(--f-mono);color:var(--ink-3)}
+/* 03 · 오늘의 항로 */
+.s03-l{left:64px;bottom:72px;width:560px}
+.s03-o{margin-top:18px;border-top:1px solid var(--line-2)}
+.s03-o li{display:grid;grid-template-columns:44px 140px 1fr 32px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line-2)}
+.s03-o b{font:600 17px var(--f-disp);color:var(--coral)}
+.s03-o strong{font:600 21px/1.2 var(--f-serif);letter-spacing:-.02em}
+.s03-o span{font:400 16px var(--f-sans);color:var(--mist)}
+.s03-o em{font:500 13px var(--f-mono);font-style:normal;color:var(--mist-2);text-align:right}
+/* 04 · 제1부 간지 */
+.s04-dv{left:1010px;top:204px;width:542px;height:648px}
+/* 05 · 06 · 08 — 관측 */
+.s05-h,.s06-h,.s08-h{left:48px;bottom:64px;width:500px}
+/* 07 · 표 */
+.s07-tb{position:absolute;left:80px;top:262px;width:760px;border-collapse:collapse}
+.s07-tb th{font:500 13px/1.3 var(--f-mono);letter-spacing:.06em;color:var(--ink-3);text-align:right;padding:0 18px 12px 0;border-bottom:2px solid var(--ink);vertical-align:bottom}
+.s07-tb th:first-child,.s07-tb td:first-child{text-align:left}
+.s07-tb td{height:76px;border-bottom:1px solid var(--rule);text-align:right;padding-right:18px;font:600 34px/1 var(--f-disp);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.02em;color:var(--ink)}
+.s07-tb td small{font:600 15px var(--f-serif);margin-left:3px;letter-spacing:0}
+.s07-tb td.gp{font:600 19px/1.2 var(--f-sans);letter-spacing:-.01em}
+.s07-tb td.gp i{display:block;font:500 12px/1.4 var(--f-mono);font-style:normal;color:var(--ink-3);margin-top:4px}
+.s07-tb .sur{color:var(--teal-ink)} .s07-tb .sho{color:var(--coral-ink)}
+.s07-hl{position:absolute;left:68px;top:450px;width:778px;height:76px;background:var(--paper-2);border-left:4px solid var(--coral-ink)}
+.s07-ch{position:absolute;left:900px;top:236px;width:640px;height:560px}
+.s07-ch svg{display:block;width:100%;height:100%;overflow:visible}
+.ch-ax{fill:none;stroke:var(--ink);stroke-width:1.2}
+.ch-g{fill:none;stroke:var(--rule);stroke-width:1}
+.ch-t{font:500 13px var(--f-mono);fill:var(--ink-3)}
+.ch-t.b{fill:var(--ink);font-weight:600}
+.ch-l{fill:none;stroke-width:3.4;stroke-linecap:round}
+.ch-l.d{stroke:var(--coral-ink)} .ch-l.s{stroke:var(--teal-ink)}
+.ch-lt{font:600 20px var(--f-disp)}
+.ch-lt.d{fill:var(--coral-ink)} .ch-lt.s{fill:var(--teal-ink)}
+.ch-gap{fill:none;stroke-width:2}
+.ch-gap.sur{stroke:var(--teal-ink)} .ch-gap.sho{stroke:var(--coral-ink)}
+.ch-gt{font:600 14px var(--f-sans)}
+.ch-gt.sur{fill:var(--teal-ink)} .ch-gt.sho{fill:var(--coral-ink)}
+.ch-e{fill:var(--ink)} .ch-et{font:600 18px var(--f-disp);fill:var(--ink)}
+.s07-ch [data-build=custom]{opacity:0;transition:opacity .5s var(--ease)}
+.s07-ch [data-build=custom].on{opacity:1}
+.s07-ch .draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .9s cubic-bezier(.5,0,.2,1)}
+.s07-ch .on .draw{stroke-dashoffset:0}
+.s07-n{position:absolute;left:80px;bottom:62px}
+/* 09 · 정리 */
+.s09-h{left:636px;top:172px;width:328px;padding:20px 24px 22px}
+.s09-h .ht{font-size:31px}
+.s09-h .hd{font-size:16px;line-height:1.6}
+.s09-h .hx{font-size:14px}
+/* 10 · 항해 일지 */
+.s10-h{right:48px;top:204px;width:384px;bottom:64px}
+.log{margin-top:20px;border-top:1px solid var(--line-2)}
+.log li{display:grid;grid-template-columns:62px 1fr auto;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--line-2)}
+.log time{font:500 13px var(--f-mono);color:var(--mist-2)}
+.log b{font:600 26px/1 var(--f-disp);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
+.log b small{font:600 13px var(--f-serif);margin-left:3px}
+.log span{font:500 14px var(--f-mono);color:var(--coral-2)}
+.log li.eq b,.log li.eq span{color:var(--aqua-2)}
+/* 11 · 인용 */
+.s11-ph{left:80px;top:150px;width:520px;background:var(--coral-deep)}
+.s11-ph figcaption{color:var(--ink)}
+.s11 .pk{color:var(--ink)}
+.s11-q{position:absolute;left:680px;top:146px;width:840px;font:600 48px/1.42 var(--f-serif);letter-spacing:-.035em;color:var(--ink)}
+.s11-q mark{background:none;color:inherit;box-shadow:inset 0 -.22em 0 var(--shell)}
+.s11-by{position:absolute;left:680px;top:560px;width:840px;font:500 15px/1.6 var(--f-mono);letter-spacing:.02em;color:var(--ink)}
+.s11-f{position:absolute;left:80px;right:80px;bottom:70px;display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--ink)}
+.s11-f div{padding:16px 0 0;display:flex;flex-direction:column;gap:8px}
+.s11-f b{font:600 46px/1 var(--f-disp);letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
+.s11-f b small{font:600 18px var(--f-serif);margin-left:4px}
+.s11-f span{font:500 13px/1.3 var(--f-mono);letter-spacing:.03em}
+/* 12 · 제2부 */
+.s12-dv{left:48px;top:118px;width:520px;height:734px}
+.s12-h{left:48px;bottom:64px;width:560px}
+.sh-r{display:grid;grid-template-columns:26px 1fr;gap:4px 12px;padding:13px 0;border-top:1px solid var(--line-2);margin-top:4px}
+.sh-r b{font:600 15px/1.5 var(--f-mono);color:var(--coral)}
+.sh-r strong{font:600 19px/1.4 var(--f-sans)}
+.sh-r span{grid-column:2;font:500 14px/1.5 var(--f-mono);color:var(--mist)}
+.sh-r span em{font-style:normal;color:var(--aqua-2)}
+/* 13 · 상한 암초 */
+.s13-h{left:40px;top:84px;width:500px}
+/* 14 · 요약 */
+.s14-t{position:absolute;left:80px;top:232px;width:1440px;border-collapse:collapse}
+.s14-t th{font:500 13px/1.3 var(--f-mono);letter-spacing:.06em;color:var(--ink-3);text-align:left;padding:0 0 12px;border-bottom:2px solid var(--ink)}
+.s14-t td{height:104px;border-bottom:1px solid var(--rule);vertical-align:middle}
+.s14-t .g{width:136px}
+.s14-t .g svg{display:block;width:104px;height:66px}
+.s14-t .n{width:250px}
+.s14-t .n b{display:block;font:600 14px var(--f-mono);color:var(--coral-ink)}
+.s14-t .n strong{font:600 26px/1.3 var(--f-serif);letter-spacing:-.025em}
+.s14-t .r{font:500 21px/1.5 var(--f-sans);color:var(--ink);padding-right:30px}
+.s14-t .v{width:330px;font:600 24px/1.3 var(--f-disp);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.01em}
+.s14-t .v small{font:600 15px var(--f-serif)}
+.s14-t .p{width:60px;text-align:right;font:500 14px var(--f-mono);color:var(--ink-3)}
+.gl-ax{fill:none;stroke:var(--ink-3);stroke-width:1.2}
+.gl-d{fill:none;stroke:var(--coral-ink);stroke-width:2.6;stroke-linecap:round}
+.gl-s{fill:none;stroke:var(--teal-ink);stroke-width:2.6;stroke-linecap:round}
+.gl-x{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-dasharray:4 3}
+.gl-e{fill:var(--ink)}
+.gl-a{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.s14-n{position:absolute;left:80px;bottom:62px}
+/* 15 · 마무리 */
+.s15-t{position:absolute;left:72px;top:170px;width:470px}
+.s15-k{font:500 14px/1 var(--f-mono);letter-spacing:.08em;color:var(--coral-2);text-transform:uppercase}
+.s15-t h2{font:600 56px/1.25 var(--f-serif);letter-spacing:-.04em;margin-top:24px}
+.s15-f{margin-top:36px;border-top:1px solid var(--line)}
+.s15-f div{display:grid;grid-template-columns:64px 1fr;padding:12px 0;border-bottom:1px solid var(--line-2);font:500 15px/1.4 var(--f-mono)}
+.s15-f dt{color:var(--teal)} .s15-f dd{color:var(--foam)}
+.s15-n{font:400 18px/1.6 var(--f-sans);color:var(--mist);margin-top:26px}
+.s15-n b{color:var(--coral-2);font-weight:600}
+/* 16 · 과제 */
+.s16-h{left:48px;bottom:64px;width:600px}
+.hw{margin-top:16px}
+.hw li{display:grid;grid-template-columns:30px 1fr;padding:11px 0;border-top:1px solid var(--line-2);font:400 18px/1.55 var(--f-sans);color:var(--foam)}
+.hw b{font:600 16px/1.7 var(--f-disp);color:var(--coral)}
+.hw code{font:500 15px var(--f-mono);color:var(--aqua-2)}
+/* 17 · 기호 부록 */
+.s17-h{left:48px;bottom:64px;width:430px;padding:22px 28px 24px}
+.s17-h .ht{font-size:32px}
+.lead{position:absolute;left:0;top:0;width:1600px;height:900px;overflow:visible;pointer-events:none}
+.lead path{fill:none;stroke:var(--coral);stroke-width:1.3}
+.lead circle{fill:none;stroke:var(--coral);stroke-width:1.6}
+.cal{position:absolute;box-sizing:border-box;width:250px;padding:12px 16px 13px;background:var(--card);border-left:3px solid var(--coral)}
+.cal b{display:block;font:600 18px/1.3 var(--f-sans);color:var(--foam)}
+.cal span{display:block;margin-top:5px;font:500 12.5px/1.5 var(--f-mono);color:var(--mist)}
+/* 18 · 부록 */
+.s18-c{position:absolute;left:80px;top:208px;width:900px;columns:2;column-gap:56px}
+.s18-c div{break-inside:avoid;padding:13px 0 14px;border-top:1px solid var(--rule)}
+.s18-c dt{font:600 19px/1.3 var(--f-serif);letter-spacing:-.02em}
+.s18-c dd{font:400 15.5px/1.6 var(--f-sans);color:var(--ink-2);margin-top:5px}
+.s18-x{position:absolute;left:1040px;top:208px;width:480px}
+.s18-x h3{font:500 13px/1 var(--f-mono);letter-spacing:.08em;color:var(--ink-3);text-transform:uppercase;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+.s18-x p{display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--rule);font:500 16px/1.4 var(--f-mono);color:var(--ink)}
+.s18-x p span{font:400 14px var(--f-sans);color:var(--ink-3)}
+.s18-x .sp{height:30px}
+.s18-n{position:absolute;left:80px;right:80px;bottom:62px}
+
+@media (prefers-reduced-motion:reduce){.slide.arrive .hud-in{animation:none}.world .cur .flow{animation:none}}
+</style>
+</head>
+<body>
+<svg class="za-defs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id="za-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 .5H5" style="stroke:var(--teal);stroke-opacity:.2"/></pattern>
+    <clipPath id="za-clip" clipPathUnits="userSpaceOnUse"><rect x="22" y="22" width="1556" height="856"/></clipPath>
+    <clipPath id="za-clip5" clipPathUnits="userSpaceOnUse"><rect x="1668" y="-52" width="544" height="1004"/></clipPath>
+  </defs>
+</svg>
+<div class="deck">
+
+<div class="atlas live" aria-hidden="true"></div>
+
+<!-- 01 · 표지 -->
+<section class="slide map s01" data-theme="sea" data-title="표지 · 가격의 바다" data-cam="COVER">
+  <div class="s01-t hud-in">
+    <p class="s01-k">Lecture 04 · 경제학 원론 · 2027.03.04 목</p>
+    <h1>가격은 어떻게<br>제자리를 찾나</h1>
+    <p class="s01-d">해도 한 장 위를 세 섬 따라 옮겨 다니며 수요·공급·균형을 읽습니다.</p>
+    <p class="s01-by"><span>강의 윤해람</span><span>75분</span><span>가상 강의 · 예시 수치</span></p>
+  </div>
+  <aside class="notes"><p>강의 제목과 오늘의 방식을 소개합니다. 해도 한 장 위를 카메라가 옮겨 다니고, 가까이 갈수록 수심 숫자와 관측 기록이 드러난다고 말합니다.</p><p>표지는 30초 안에 넘깁니다. 화면 왼쪽 위 표제(해도 제4호)가 오늘 강의 번호입니다.</p></aside>
+</section>
+
+<!-- 02 · 오늘의 질문 -->
+<section class="slide s02" data-theme="paper" data-title="오늘의 질문">
+  <p class="pk">오늘의 질문 · <b>Question</b></p>
+  <div class="loc" data-loc="C" aria-hidden="true"></div>
+  <div class="s02-big"><span class="num">3,200</span><span class="u">원</span></div>
+  <p class="s02-cap pnote">포구 마을 빵집 거리 · 소금빵 한 개 · 평일 값 · 가상 사례</p>
+  <div class="s02-m">
+    <div><b>470<small>개</small></b><span>평일 하루 판매</span></div>
+    <div><b>6<small>곳</small></b><span>거리의 빵집</span></div>
+    <div><b>07:00</b><span>첫 오븐</span></div>
+  </div>
+  <figure class="ph r43 s02-ph"><figcaption><span>이미지 교체 · 4:3</span><span>소금빵 진열대</span></figcaption></figure>
+  <h2 class="s02-q">이 값은 누가 정했을까요</h2>
+  <p class="s02-a" data-step="1">아무도 정하지 않았습니다. 하루 <b>470개</b>를 사려는 사람과 470개를 내놓는 가게들이 같은 값에서 만났을 뿐입니다.</p>
+  <p class="s02-f pnote">답은 09장 · 해도 한 장으로 확인합니다</p>
+  <aside class="notes"><p>소금빵 3,200원을 크게 보여 주고 “이 값은 누가 정했을까요”를 묻습니다. 학생 답을 두세 개 듣습니다.</p><p>→를 누르면 답이 열립니다. 470개는 08장 균형점과 09장 전체 해도에서 다시 나옵니다.</p></aside>
+</section>
+
+<!-- 03 · 오늘의 항로 (목차) -->
+<section class="slide map s03" data-theme="sea" data-title="오늘의 항로" data-cam="ROUTE">
+  <div class="hud s03-l hud-in">
+    <p class="hk">목차 · 오늘의 항로</p>
+    <h2 class="ht">다섯 지점을 들른다</h2>
+    <ol class="s03-o">
+      <li><b>01</b><strong>수요의 섬</strong><span>사려는 마음</span><em>05</em></li>
+      <li><b>02</b><strong>공급의 섬</strong><span>팔려는 마음</span><em>06</em></li>
+      <li><b>03</b><strong>균형의 섬</strong><span>둘이 만나는 값</span><em>08</em></li>
+      <li><b>04</b><strong>해류</strong><span>곡선이 움직일 때</span><em>12</em></li>
+      <li><b>05</b><strong>상한 암초</strong><span>값을 묶으면</span><em>13</em></li>
+    </ol>
+    <p class="hx">세 섬 순회 <span data-nm="L0 L1 L2"></span>해리 · 제1부 40분 · 제2부 25분 · 질문 10분</p>
+  </div>
+  <aside class="notes"><p>해도 위에 번호 도장 다섯 개가 찍힙니다. 전반은 세 섬(수요·공급·균형), 후반은 해류와 암초입니다.</p><p>75분을 제1부 40분, 제2부 25분, 질문 10분으로 나눈다고 안내합니다.</p></aside>
+</section>
+
+<!-- 04 · 제1부 간지 -->
+<section class="slide map s04" data-theme="sea" data-title="제1부 · 세 섬" data-cam="D1">
+  <div class="tk hud-in">Lecture 04 · 가격의 바다</div>
+  <div class="dv s04-dv hud-in">
+    <p class="hk">제1부 · Part I</p>
+    <div class="dv-n" aria-hidden="true">I</div>
+    <h2 class="dv-t">세 섬을<br>차례로 들른다</h2>
+    <p class="dv-d">수요의 섬에서 사려는 마음을, 공급의 섬에서 팔려는 마음을 잰 뒤 균형의 섬에서 둘을 만나게 합니다.</p>
+    <ol class="dv-l"><li><b>01</b>수요의 섬<em>05</em></li><li><b>02</b>공급의 섬<em>06</em></li><li><b>03</b>균형의 섬<em>08</em></li></ol>
+    <p class="dv-c">출항 포구 → 수요의 섬 · <span data-nm="L0"></span>해리 · 침로 <span data-brg="L0"></span></p>
+  </div>
+  <aside class="notes"><p>배가 출항 포구를 떠나 수요의 섬에 닿습니다. 도착하면 섬에서 링이 두 번 퍼집니다.</p><p>제1부는 세 섬을 차례로 들른다고 말하고 바로 넘깁니다.</p></aside>
+</section>
+
+<!-- 05 · 관측 A-1 · 수요곡선 -->
+<section class="slide map s05" data-theme="sea" data-title="관측 A-1 · 수요곡선" data-cam="A1 A2" data-steps="1">
+  <div class="tk hud-in">Lecture 04 · 제1부 · <b>01 수요의 섬</b></div>
+  <div class="hud s05-h hud-in">
+    <p class="hk">관측 A-1 · 37°30′N 126°19′E</p>
+    <h2 class="ht">값이 내리면<br>사려는 사람이 늘어난다</h2>
+    <p class="hd">4,000원에 <b>310개</b>, 3,000원에 <b>510개</b>. 값이 1,000원 내리면 200개를 더 삽니다.</p>
+    <p class="hx" data-step="1">가까이 보면 다섯 값이 한 줄에 선다 · Qd = 1,110 − 0.2P</p>
+  </div>
+  <aside class="notes"><p>카드의 두 점을 짚습니다. 4,000원에 310개, 3,000원에 510개. 1,000원 내리면 200개 더 산다는 뜻입니다.</p><p>→를 누르면 카드 안으로 한 번 더 들어가 다섯 값(2,800~3,600원)이 한 줄에 서는 것을 보여 줍니다.</p></aside>
+</section>
+
+<!-- 06 · 관측 B-1 · 공급곡선 -->
+<section class="slide map s06" data-theme="sea" data-title="관측 B-1 · 공급곡선" data-cam="B1 B2" data-steps="1">
+  <div class="tk hud-in">Lecture 04 · 제1부 · <b>02 공급의 섬</b></div>
+  <div class="hud s06-h hud-in">
+    <p class="hk">관측 B-1 · 37°32′N 126°58′E</p>
+    <h2 class="ht">값이 오르면<br>내놓는 빵이 늘어난다</h2>
+    <p class="hd">3,000원에 <b>430개</b>, 4,000원에 <b>630개</b>. 값이 1,000원 오르면 가게들이 200개를 더 굽습니다.</p>
+    <p class="hx" data-step="1">버터값이 그대로면 비쌀수록 오븐을 더 돌린다 · Qs = 0.2P − 170</p>
+  </div>
+  <aside class="notes"><p>카메라가 배를 따라 북쪽 해협을 건너 공급의 섬으로 갑니다. 3,000원에 430개, 4,000원에 630개.</p><p>→로 공급표를 확대합니다. 기울기가 수요와 반대라는 점만 짚습니다.</p></aside>
+</section>
+
+<!-- 07 · 가격별 수요량과 공급량 (표) -->
+<section class="slide s07" data-theme="paper" data-title="가격별 수요량과 공급량">
+  <p class="pk">제1부 · <b>관측 기록 정리</b></p>
+  <div class="loc" data-loc="C" aria-hidden="true"></div>
+  <h2 class="ph1">3,200원에서만 남는 빵도 모자란 빵도 없다</h2>
+  <div class="s07-hl" data-step="3"></div>
+  <table class="s07-tb">
+    <thead><tr><th>가격</th><th>사려는 양 Qd</th><th>내놓는 양 Qs</th><th>차이 Qs − Qd</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="s07-ch"><svg viewBox="0 0 640 560" role="img" aria-label="가격별 수요곡선과 공급곡선, 차이 막대"></svg></div>
+  <p class="s07-n pnote">하루 판매량 · 포구 빵집 거리 6곳 합계 · 가상 수치 · 1,000원당 200개 기울기</p>
+  <aside class="notes"><p>→ 세 번: 사려는 양, 내놓는 양, 차이 순서로 엽니다.</p><p>3,600원 줄은 160개가 남고, 2,800원 줄은 160개가 모자랍니다. 3,200원 줄에서만 차이가 0입니다.</p></aside>
+</section>
+
+<!-- 08 · 관측 C-1 · 균형점 -->
+<section class="slide map s08" data-theme="sea" data-title="관측 C-1 · 균형점" data-cam="C1 C2" data-steps="1">
+  <div class="tk hud-in">Lecture 04 · 제1부 · <b>03 균형의 섬</b></div>
+  <div class="hud s08-h hud-in">
+    <p class="hk">관측 C-1 · 37°16′N 126°43′E</p>
+    <h2 class="ht">사려는 양과 내놓는 양이<br>같아지는 값</h2>
+    <p class="hd">3,200원에서 양쪽 모두 <b>470개</b>. 이 값이 균형가격, 470개가 균형거래량입니다.</p>
+    <p class="hx" data-step="1">3,600원은 160개 남고 2,800원은 160개 모자란다 · 그래서 값은 여기로 돌아온다</p>
+  </div>
+  <aside class="notes"><p>배가 공급곡선을 따라 남쪽으로 내려와 균형의 섬에 닿습니다. 3,200원에서 양쪽 모두 470개입니다.</p><p>→로 ×4.6까지 확대하면 위는 남는 구간, 아래는 모자란 구간이 보입니다.</p></aside>
+</section>
+
+<!-- 09 · 정리: 세 섬은 한 장의 그림 -->
+<section class="slide map s09" data-theme="sea" data-title="세 섬은 한 장의 그림" data-cam="FIN0 FIN1" data-steps="1">
+  <div class="hud s09-h hud-in">
+    <p class="hk">정리 · 해도 제4호 전체</p>
+    <h2 class="ht">세 섬은<br>한 장의 그림이었다</h2>
+    <p class="hd">수요의 섬에서 균형의 섬으로 이어지는 해안이 수요곡선, 공급의 섬에서 내려오는 항로가 공급곡선입니다.</p>
+    <p class="hx" data-step="1">P* 3,200원 · Q* 470개 — 두 곡선이 만나는 곳</p>
+  </div>
+  <aside class="notes"><p>오늘 강의의 핵심 장입니다. 전체로 빠지면 세 섬을 잇는 선이 그대로 수요곡선과 공급곡선이 됩니다.</p><p>→로 P*·Q* 보조선을 긋고, 02장 질문(3,200원은 누가 정했나)에 답합니다.</p></aside>
+</section>
+
+<!-- 10 · 가격이 돌아오는 길 -->
+<section class="slide map s10" data-theme="sea" data-title="가격이 돌아오는 길" data-cam="F0 F1 F2 F3" data-steps="3">
+  <div class="tk hud-in">Lecture 04 · 제1부 · <b>균형으로 가는 길</b></div>
+  <div class="hud s10-h hud-in">
+    <p class="hk">항해 일지 · 균형의 섬 북쪽</p>
+    <h2 class="ht">남는 빵이<br>값을 끌어내린다</h2>
+    <ol class="log">
+      <li><time>07:00</time><b>3,600<small>원</small></b><span>160개 남음</span></li>
+      <li data-step="1"><time>09:00</time><b>3,400<small>원</small></b><span>80개 남음</span></li>
+      <li data-step="2"><time>10:30</time><b>3,300<small>원</small></b><span>40개 남음</span></li>
+      <li data-step="3" class="eq"><time>12:00</time><b>3,200<small>원</small></b><span>균형 · 0</span></li>
+    </ol>
+    <p class="hd">남은 빵을 치우려고 값을 내리면 사려는 사람은 늘고 굽는 양은 줄어 틈이 좁아집니다.</p>
+  </div>
+  <aside class="notes"><p>아침 7시 3,600원으로 시작하면 160개가 남습니다. 카메라는 멈추고 배만 내려갑니다.</p><p>→ 세 번: 3,400원 80개, 3,300원 40개, 정오 3,200원에 틈이 닫힙니다.</p></aside>
+</section>
+
+<!-- 11 · 빵집 주인의 말 (인용) -->
+<section class="slide s11" data-theme="coral" data-title="빵집 주인의 말">
+  <p class="pk">현장 · Field note</p>
+  <figure class="ph r43 s11-ph"><figcaption><span>이미지 교체 · 4:3</span><span>빵집 주인</span></figcaption></figure>
+  <blockquote class="s11-q">“남은 빵은 저녁이면 값이 내려가고, 모자란 날은 다음 날 오븐을 한 번 더 돌립니다. <mark>값은 그렇게 매일 고쳐집니다.</mark>”</blockquote>
+  <p class="s11-by">포구 빵집 거리, 12년째 소금빵을 굽는 가게 주인 · 가상 인터뷰 · 2027.02</p>
+  <div class="s11-f">
+    <div><b>470<small>개</small></b><span>평일 하루 판매</span></div>
+    <div><b>3,200<small>원</small></b><span>평일 값</span></div>
+    <div><b>550<small>개</small></b><span>주말 하루 판매</span></div>
+    <div><b>3,600<small>원</small></b><span>주말 값</span></div>
+  </div>
+  <aside class="notes"><p>빵집 주인의 말 한 줄로 앞의 그림을 사람 이야기로 바꿉니다.</p><p>아래 주말 숫자(550개 · 3,600원)는 다음 장에서 수요곡선이 오른쪽으로 옮겨 간 결과로 다시 나옵니다.</p></aside>
+</section>
+
+<!-- 12 · 제2부 간지 → 곡선의 이동 -->
+<section class="slide map s12" data-theme="sea" data-title="제2부 · 움직이는 바다" data-cam="H0 H1 H2" data-steps="2">
+  <div class="tk hud-in" style="left:auto;right:300px">Lecture 04 · 제2부</div>
+  <div class="dv s12-dv hud-in only0">
+    <p class="hk">제2부 · Part II</p>
+    <div class="dv-n" aria-hidden="true" style="font-size:168px">II</div>
+    <h2 class="dv-t">해류가 바뀌면<br>균형도 옮겨 간다</h2>
+    <p class="dv-d">곡선 자체가 움직이는 두 경우를 봅니다. 주말 관광객과 버터값입니다.</p>
+    <ol class="dv-l"><li><b>04</b>해류 · 곡선의 이동<em>12</em></li><li><b>05</b>상한 암초 · 값을 묶으면<em>13</em></li></ol>
+  </div>
+  <div class="hud s12-h" data-step="1">
+    <p class="hk">04 · 해류 · 곡선의 이동</p>
+    <h2 class="ht">곡선이 옮겨 가면<br>균형도 옮겨 간다</h2>
+    <div class="sh-r" data-step="1"><b>D′</b><strong>주말 관광객 · 수요 +160개</strong><span>E′ <em>3,600원 · 550개</em> — 값도 양도 오른다</span></div>
+    <div class="sh-r" data-step="2"><b>S″</b><strong>버터값 상승 · 공급 −160개</strong><span>E″ <em>3,600원 · 390개</em> — 값은 오르고 양은 준다</span></div>
+  </div>
+  <aside class="notes"><p>제2부 간지입니다. 해도 위로 관광객 해류가 흐릅니다. →를 누르면 간지가 걷히고 수요곡선이 오른쪽으로 160개만큼 옮겨 갑니다.</p><p>→ 한 번 더: 이번에는 버터값 때문에 공급곡선이 왼쪽으로. 값은 둘 다 3,600원이지만 팔리는 양은 550개와 390개로 반대입니다.</p></aside>
+</section>
+
+<!-- 13 · 상한 암초 -->
+<section class="slide map s13" data-theme="sea" data-title="상한 암초" data-cam="R0 R1 R2" data-steps="2">
+  <div class="tk hud-in">Lecture 04 · 제2부 · <b>05 상한 암초</b></div>
+  <div class="hud s13-h hud-in">
+    <p class="hk">관측 R-1 · 37°12′N 126°46′E</p>
+    <h2 class="ht">값을 묶으면<br>줄이 생긴다</h2>
+    <p class="hd">값을 2,800원 위로 못 올리게 묶으면, 배는 암초 줄에 막혀 균형의 섬에 닿지 못합니다.</p>
+    <p class="hx" data-step="2">2,800원 · 사려는 양 550개 · 내놓는 양 390개 → 160개 모자란다</p>
+  </div>
+  <aside class="notes"><p>균형의 섬 남쪽 암초 줄로 내려옵니다. →를 누르면 2,800원 상한선이 그어집니다.</p><p>→ 한 번 더: 그 값에서는 550개를 사려 하고 390개만 나와 160개가 모자랍니다. 배가 암초에 걸린 채 멈춥니다.</p></aside>
+</section>
+
+<!-- 14 · 요약 -->
+<section class="slide s14" data-theme="paper" data-title="해도 한 장 요약">
+  <p class="pk">정리 · <b>Summary</b></p>
+  <div class="loc" data-loc="all" aria-hidden="true"></div>
+  <h2 class="ph1">해도 한 장에 남길 다섯 가지</h2>
+  <table class="s14-t">
+    <thead><tr><th>도해</th><th>지점</th><th>규칙</th><th>오늘의 숫자</th><th style="text-align:right">장</th></tr></thead>
+    <tbody>
+      <tr><td class="g" data-glyph="D"></td><td class="n"><b>01</b><strong>수요의 섬</strong></td><td class="r">값이 내리면 더 산다</td><td class="v">1,000<small>원</small> ↓ → 200<small>개</small> ↑</td><td class="p">05</td></tr>
+      <tr><td class="g" data-glyph="S"></td><td class="n"><b>02</b><strong>공급의 섬</strong></td><td class="r">값이 오르면 더 내놓는다</td><td class="v">1,000<small>원</small> ↑ → 200<small>개</small> ↑</td><td class="p">06</td></tr>
+      <tr><td class="g" data-glyph="E"></td><td class="n"><b>03</b><strong>균형의 섬</strong></td><td class="r">남지도 모자라지도 않는 값으로 돌아온다</td><td class="v">3,200<small>원</small> · 470<small>개</small></td><td class="p">08</td></tr>
+      <tr><td class="g" data-glyph="shift"></td><td class="n"><b>04</b><strong>해류</strong></td><td class="r">곡선이 옮겨 가면 균형도 옮겨 간다</td><td class="v">주말 3,600<small>원</small> · 550<small>개</small></td><td class="p">12</td></tr>
+      <tr><td class="g" data-glyph="ceil"></td><td class="n"><b>05</b><strong>상한 암초</strong></td><td class="r">값을 균형 아래로 묶으면 모자람이 남는다</td><td class="v">2,800<small>원</small> · 160<small>개</small> 모자람</td><td class="p">13</td></tr>
+    </tbody>
+  </table>
+  <p class="s14-n pnote">수요 Qd = 1,110 − 0.2P · 공급 Qs = 0.2P − 170 · 가상 수치</p>
+  <aside class="notes"><p>다섯 가지를 한 장으로 묶습니다. 오른쪽 장 번호를 불러 주면 학생이 뒤로 찾아갈 수 있습니다.</p><p>시험에 나오는 건 04와 05입니다. 곡선 위의 이동과 곡선 자체의 이동을 구분하라고 말합니다.</p></aside>
+</section>
+
+<!-- 15 · 마무리 · 전체 해도 -->
+<section class="slide map s15" data-theme="sea" data-title="마무리 · 전체 해도" data-cam="END">
+  <div class="s15-t hud-in">
+    <p class="s15-k">마무리 · 해도 제4호</p>
+    <h2>값을 정하는 건<br>남고 모자람이다</h2>
+    <dl class="s15-f">
+      <div><dt>수요</dt><dd>Qd = 1,110 − 0.2P</dd></div>
+      <div><dt>공급</dt><dd>Qs = 0.2P − 170</dd></div>
+      <div><dt>균형</dt><dd>3,200원 · 470개</dd></div>
+    </dl>
+    <p class="s15-n">남으면 내리고 모자라면 오른다. 그 왕복이 멈추는 곳이 <b>균형</b>입니다.</p>
+  </div>
+  <aside class="notes"><p>해도 전체를 한 장의 물건처럼 보여 줍니다. 오늘의 결론 한 문장을 읽습니다.</p><p>오른쪽 끝에 다음 해도(제5호)의 가장자리가 보입니다. 다음 장에서 그쪽으로 갑니다.</p></aside>
+</section>
+
+<!-- 16 · 과제 · 다음 항해 -->
+<section class="slide map s16" data-theme="sea" data-title="과제 · 다음 항해" data-cam="NEXT">
+  <div class="tk hud-in">Lecture 04 → 05 · <b>다음 항해</b></div>
+  <div class="hud s16-h hud-in">
+    <p class="hk">과제 · 3월 11일 수업 전 제출</p>
+    <h2 class="ht">다음 시간, 탄력성 해협으로</h2>
+    <ol class="hw">
+      <li><b>1</b><span>동네 가게 한 곳을 골라 값과 하루 판매량을 세 번 적어 온다.</span></li>
+      <li><b>2</b><span>오늘의 수요곡선을 식 하나로 다시 그린다. <code>Qd = 1,110 − 0.2P</code></span></li>
+      <li><b>3</b><span>주말 수요가 160개가 아니라 80개 늘면 E′는 어디인가.</span></li>
+    </ol>
+    <p class="hx">힌트 · 3번의 답은 3,200원과 3,600원 사이에 있다</p>
+  </div>
+  <aside class="notes"><p>과제 세 가지와 제출일을 안내합니다. 3번 답은 3,400원 · 510개입니다(학생에게는 말하지 않습니다).</p><p>배가 해도 동쪽 끝을 넘어 아직 측량하지 않은 제5호, 탄력성 해협으로 향합니다.</p></aside>
+</section>
+
+<!-- 17 · 부록 A · 해도 기호 -->
+<section class="slide map s17" data-theme="sea" data-title="부록 A · 해도 기호" data-cam="LEG">
+  <div class="tk hud-in">Lecture 04 · 부록</div>
+  <div class="hud s17-h hud-in">
+    <p class="hk">부록 A · Chart symbols</p>
+    <h2 class="ht">해도 기호 읽는 법</h2>
+    <p class="hd">이 해도의 등대·지명·수심은 모두 가상입니다. 실제 항해에 쓰지 않습니다.</p>
+  </div>
+  <svg class="lead" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+  <div class="cals"></div>
+  <aside class="notes"><p>질문이 나오면 이 장으로 옵니다. 수요의 섬 근처를 ×2.8로 확대해 기호를 하나씩 짚습니다.</p><p>숫자 아래첨자는 소수점입니다(7₅ = 7.5m). 등대 표기 Fl(2) 10s는 10초에 두 번 번쩍인다는 뜻입니다.</p></aside>
+</section>
+
+<!-- 18 · 부록 B · 용어와 식 -->
+<section class="slide s18" data-theme="paper" data-title="부록 B · 용어와 식">
+  <p class="pk">부록 B · <b>Glossary</b></p>
+  <h2 class="ph1">용어와 식</h2>
+  <dl class="s18-c">
+    <div><dt>수요량 Qd</dt><dd>주어진 값에서 사람들이 사려고 하는 양. 값이 내리면 늘어난다.</dd></div>
+    <div><dt>공급량 Qs</dt><dd>주어진 값에서 가게들이 내놓으려는 양. 값이 오르면 늘어난다.</dd></div>
+    <div><dt>균형가격 P*</dt><dd>수요량과 공급량이 같아지는 값. 이 해도에서는 3,200원.</dd></div>
+    <div><dt>균형거래량 Q*</dt><dd>균형가격에서 실제로 사고파는 양. 470개.</dd></div>
+    <div><dt>초과공급</dt><dd>균형보다 비쌀 때 남는 양. 3,600원이면 160개.</dd></div>
+    <div><dt>초과수요</dt><dd>균형보다 쌀 때 모자란 양. 2,800원이면 160개.</dd></div>
+    <div><dt>곡선 위의 이동</dt><dd>값이 바뀌어 같은 곡선 위에서 양이 바뀌는 것. 05·06장.</dd></div>
+    <div><dt>곡선의 이동</dt><dd>값 말고 다른 이유(관광객, 버터값)로 곡선 전체가 옮겨 가는 것. 12장.</dd></div>
+    <div><dt>가격 상한</dt><dd>값을 일정 수준 위로 못 올리게 묶는 규칙. 균형보다 낮으면 모자람이 생긴다.</dd></div>
+    <div><dt>해리</dt><dd>바다에서 쓰는 거리 단위. 1해리 = 1,852m. 이 해도에서 25단위.</dd></div>
+  </dl>
+  <div class="s18-x">
+    <h3>식 · 이 해도의 숫자</h3>
+    <p>Qd = 1,110 − 0.2P<span>수요</span></p>
+    <p>Qs = 0.2P − 170<span>공급</span></p>
+    <p>P* = 1,280 ÷ 0.4 = 3,200<span>균형가격</span></p>
+    <p>Q* = 1,110 − 640 = 470<span>균형거래량</span></p>
+    <div class="sp"></div>
+    <h3>곡선의 이동</h3>
+    <p>Qd′ = 1,270 − 0.2P<span>E′ 3,600원 · 550개</span></p>
+    <p>Qs″ = 0.2P − 330<span>E″ 3,600원 · 390개</span></p>
+    <p>P ≤ 2,800<span>550 − 390 = 160 모자람</span></p>
+  </div>
+  <p class="s18-n pnote">가상 강의 · 예시 수치 · 인물·가게·해역·좌표는 모두 지어낸 것이다 · 해도는 개념도이며 항해용이 아니다</p>
+  <aside class="notes"><p>용어와 식입니다. 숫자를 바꿀 때는 스크립트의 DATA 객체와 이 장의 식을 함께 고칩니다.</p><p>질문 시간에 필요하면 17장 해도 기호로 돌아갑니다.</p></aside>
+</section>
+
+</div>
+<script id="deck-engine">
+/*! deck_engine.js v1.0 · design-diversity 'HTML 발표' 공통 엔진 · 2026-11-28
+ * 팩은 이 파일을 <script id="deck-engine">에, deck_base.css를 <style id="deck-base">에 그대로 인라인한다.
+ * (python3 check_deck.py <slug> --sync 가 넣어 준다.) 수정 금지. 확장은 팩 스크립트에서 이벤트·API로 한다.
+ *
+ * 마크업  <div class="deck"><section class="slide" data-title="시장 규모" [data-theme="dark"] [data-steps="n"] [data-num="off"]>
+ *           … <aside class="notes">발표자 노트</aside></section> …</div>
+ * 캔버스  논리 1600×900px. 뷰포트에 맞춰 scale하고 남는 쪽은 --deck-letterbox로 채운다.
+ * 빌드    [data-step="1..n"]: 현재 단계 ≥ n이면 .on. 슬라이드에는 data-at="현재 단계".
+ *         기본 연출은 페이드(특이성 0). data-build="custom"이면 .on만 붙고 연출은 팩 CSS 몫. JS 전용 단계 수는 slide[data-steps].
+ * 조작    → Space PageDown ↓ 클릭 스와이프: 다음 빌드, 끝나면 다음 장 / ← PageUp ↑: 이전(앞 장은 빌드 완료 상태로)
+ *         Home End · 숫자+Enter 그 장 · F 전체화면 · S 발표자 보기(노트·다음 장·경과 시간·'새 창으로')
+ *         G 전체 장 그리드(화살표·Enter·클릭) · B 또는 . 화면 가림 · Esc 닫기
+ *         글쇠는 e.code 기준이라 한글 입력 상태에서도 동작한다.
+ *         input·select·textarea·contenteditable·[data-keys="own"]에 포커스가 있으면 키·스와이프를 가로채지 않는다.
+ *         a·button·label·input·[data-no-advance] 클릭은 넘기지 않는다.
+ * 주소    #/7(1부터) 동기화, 딥링크로 열 수 있다.
+ * 모드    ?export: 전 장을 최종 빌드로 세로 적층, 전환·애니메이션 없음(렌더·PDF용). 인쇄(@page 1600×900)도 같은 상태로 바꾼다.
+ *         prefers-reduced-motion: 전환 없음, 장에 들어가면 빌드가 끝난 상태.
+ * 이벤트  슬라이드 요소에서 발생하고 버블링된다. e.detail =
+ *         slidechange {index, from, prev, slide, step, steps, total, dir, instant}
+ *         stepchange  {index, from(직전 단계, -1=장 진입), slide, step, steps, total, dir, instant}
+ *         instant=true면 애니메이션·타이머 없이 그 단계의 최종 상태를 그린다(export·인쇄·그리드·뒤로 가기·reduced-motion).
+ *         핸들러는 (slide, step)만으로 상태를 다시 그릴 수 있어야 한다(멱등). 엔진 시작은 DOMContentLoaded라
+ *         팩 스크립트가 엔진 뒤에 있어도 첫 이벤트를 받는다.
+ * API     Deck.go(i[,step]) next() prev() · index step total steps(i) slides exporting reduced
+ *         Deck.on(type, fn(detail, e)) · grid([bool]) presenter([bool]) fullscreen()
+ * CSS 훅  .slide.is-active|is-past|is-future · .deck[data-theme=현재 장 data-theme] · .deck.is-grid
+ *         html.deck-export · html.deck-presenting · html[data-deck-ready]
+ */
+(() => {
+'use strict';
+const D = document, H = D.documentElement, W = window;
+const EXP = new URLSearchParams(location.search).has('export');
+const RMQ = W.matchMedia('(prefers-reduced-motion: reduce)'), RM = () => RMQ.matches;
+const OWN = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-keys="own"]';
+const pad = n => String(n).padStart(2, '0');
+const mk = (tag, cls, html) => { const e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fire = (type, sl, d) => sl.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: d }));
+const PANEL = '<header><b class="dp-pos"></b><button type="button" class="dp-time" title="눌러서 0부터 다시">00:00</button></header>' +
+  '<p class="dp-step"></p><div class="dp-notes"></div><p class="dp-next"></p>' +
+  '<footer><button type="button" class="dp-pop">새 창으로</button><button type="button" class="dp-close">닫기 · S</button></footer>';
+let deck, slides = [], STEPS = [], N = 0, cur = -1, step = 0;
+let isGrid = false, gsel = 0, gcols = 5, pres = false, pw = null, t0 = 0, timer = 0;
+let buf = '', bufT = 0, swiped = 0, tx = 0, ty = 0, panel, live, gotoEl, bar, gl;
+
+const stepsOf = sl => Math.max(+sl.dataset.steps || 0, ...[...sl.querySelectorAll('[data-step]')].map(e => +e.dataset.step || 0));
+function paint(i, s) {
+  const sl = slides[i]; sl.dataset.at = s;
+  sl.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
+}
+function finalize(i) {
+  const sl = slides[i], d = { index: i, slide: sl, step: STEPS[i], steps: STEPS[i], total: N, dir: 0, instant: true };
+  paint(i, STEPS[i]);
+  fire('slidechange', sl, Object.assign({ from: -1, prev: null }, d));
+  fire('stepchange', sl, Object.assign({}, d, { from: -1 }));
+}
+function go(i, s = 0, o = {}) {
+  if (!N || EXP) return;
+  i = Math.max(0, Math.min(N - 1, i | 0));
+  const max = STEPS[i], inst = !!o.instant || EXP || RM();
+  s = RM() ? max : Math.max(0, Math.min(max, s | 0));
+  const base = { index: i, slide: slides[i], step: s, steps: max, total: N, instant: inst };
+  if (i !== cur) {
+    const from = cur, dir = o.dir != null ? o.dir : Math.sign(i - from);
+    slides.forEach((sl, k) => {
+      const a = k === i;
+      sl.classList.toggle('is-active', a); sl.classList.toggle('is-past', k < i); sl.classList.toggle('is-future', k > i);
+      sl.inert = !a && !isGrid; sl.setAttribute('aria-hidden', String(!a));
+    });
+    cur = i; step = s; paint(i, s);
+    deck.dataset.theme = slides[i].dataset.theme || '';
+    fire('slidechange', slides[i], Object.assign({ from, prev: slides[from] || null, dir }, base));
+    fire('stepchange', slides[i], Object.assign({ from: -1, dir }, base));
+    live.textContent = `${i + 1} / ${N} · ${slides[i].dataset.title || ''}`;
+    if (location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+  } else if (s !== step) {
+    const from = step; step = s; paint(i, s);
+    fire('stepchange', slides[i], Object.assign({ from, dir: Math.sign(s - from) }, base));
+  }
+  if (bar) bar.style.width = ((cur + 1) / N * 100) + '%';
+  fillPanel();
+}
+function next() { if (step < STEPS[cur] && !RM()) go(cur, step + 1); else if (cur < N - 1) go(cur + 1, 0, { dir: 1 }); }
+function prev() { if (step > 0 && !RM()) go(cur, step - 1); else if (cur > 0) go(cur - 1, STEPS[cur - 1], { dir: -1, instant: true }); }
+const hashIdx = () => { const m = /^#\/(\d+)/.exec(location.hash); return m ? Math.max(0, Math.min(N - 1, m[1] - 1)) : null; };
+
+function fit() {
+  if (EXP || !deck) return;
+  const aw = innerWidth - (pres ? panel.offsetWidth : 0);
+  deck.style.setProperty('--deck-scale', Math.min(aw / 1600, innerHeight / 900));
+  deck.style.setProperty('--deck-cx', aw / 2 + 'px');
+}
+
+/* G — 슬라이드 자체를 축소 배치한다(복제 없음). 다른 장은 최종 빌드 상태로 보인다. */
+function grid(v = !isGrid) {
+  if (EXP || v === isGrid) return;
+  isGrid = v; deck.classList.toggle('is-grid', v);
+  if (v) {
+    slides.forEach((sl, i) => { sl.inert = false; if (i !== cur) finalize(i); });
+    gsel = cur; layout();
+  } else {
+    slides.forEach((sl, i) => { sl.style.transform = ''; sl.inert = i !== cur; sl.classList.remove('is-sel'); });
+    gl.textContent = '';
+  }
+}
+function layout() {
+  gcols = N <= 12 ? 4 : N <= 20 ? 5 : 6;
+  const gap = 20, lab = 30, mx = 60, tw = (1600 - mx * 2 - gap * (gcols - 1)) / gcols, sc = tw / 1600, th = 900 * sc;
+  const rows = Math.ceil(N / gcols), top = Math.max(20, (900 - rows * (th + lab) - (rows - 1) * gap / 2) / 2);
+  deck.style.setProperty('--deck-gsc', sc); gl.textContent = '';
+  slides.forEach((sl, i) => {
+    const x = mx + (i % gcols) * (tw + gap), y = top + Math.floor(i / gcols) * (th + lab + gap / 2);
+    sl.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
+    const l = gl.appendChild(mk('span', '', `${pad(i + 1)}  ${sl.dataset.title || ''}`));
+    l.style.cssText = `left:${x}px;top:${y + th + 7}px;width:${tw}px`;
+  });
+  select(gsel);
+}
+const select = i => { gsel = Math.max(0, Math.min(N - 1, i)); slides.forEach((sl, k) => sl.classList.toggle('is-sel', k === gsel)); };
+function pick(i) { grid(false); if (i !== cur) go(i, 0); }
+
+/* S — 발표자 보기: 화면 오른쪽 패널, '새 창으로'를 누르면 별도 창(듀얼 모니터용) */
+const panels = () => [pres && panel, pw && !pw.closed && pw.document.querySelector('.deck-panel')].filter(Boolean);
+function fillPanel() {
+  const ps = panels(); if (!ps.length) return;
+  const sl = slides[cur], nx = slides[cur + 1], n = sl.querySelector('.notes');
+  ps.forEach(p => {
+    p.querySelector('.dp-pos').textContent = `${pad(cur + 1)} / ${pad(N)} · ${sl.dataset.title || ''}`;
+    p.querySelector('.dp-step').textContent = STEPS[cur] ? `빌드 ${step} / ${STEPS[cur]}` : '빌드 없음';
+    p.querySelector('.dp-notes').innerHTML = n ? n.innerHTML : '<p>노트 없음</p>';
+    p.querySelector('.dp-next').textContent = nx ? `다음 → ${pad(cur + 2)} · ${nx.dataset.title || ''}` : '마지막 장';
+  });
+  clock();
+}
+function clock() {
+  const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  panels().forEach(p => { p.querySelector('.dp-time').textContent = `${pad(s / 60 | 0)}:${pad(s % 60)}`; });
+}
+function startClock() { if (!t0) t0 = Date.now(); clearInterval(timer); timer = setInterval(clock, 1000); }
+function presenter(v = !pres) {
+  if (EXP) return;
+  pres = v; panel.hidden = !v; H.classList.toggle('deck-presenting', v);
+  if (v) startClock(); else if (!pw || pw.closed) clearInterval(timer);
+  fit(); fillPanel();
+}
+function wire(p, win) {
+  p.querySelector('.dp-time').onclick = () => { t0 = Date.now(); clock(); };
+  p.querySelector('.dp-pop').onclick = popout;
+  p.querySelector('.dp-close').onclick = () => (win === W ? presenter(false) : win.close());
+}
+function popout() {
+  try {
+    const w = W.open('', 'deck-presenter', 'width=960,height=680');
+    if (!w) return;
+    const css = (D.getElementById('deck-base') || {}).textContent || '';
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 보기 · ${D.title}</title><style>${css}</style></head><body class="deck-pw"><aside class="deck-panel" aria-label="발표자 보기">${PANEL}</aside></body></html>`);
+    w.document.close();
+    pw = w; wire(w.document.querySelector('.deck-panel'), w);
+    w.addEventListener('keydown', onKey);
+    w.addEventListener('pagehide', () => { if (pw === w) pw = null; });
+    presenter(false); startClock(); fillPanel();
+  } catch (e) { pw = null; }
+}
+function fullscreen() {
+  if (D.fullscreenElement || D.webkitFullscreenElement) (D.exitFullscreen || D.webkitExitFullscreen).call(D);
+  else { const f = H.requestFullscreen || H.webkitRequestFullscreen, r = f && f.call(H); if (r && r.catch) r.catch(() => {}); }
+}
+function setBuf(v) {
+  buf = v.slice(-3); gotoEl.textContent = buf ? '→ ' + buf : ''; gotoEl.classList.toggle('on', !!buf);
+  clearTimeout(bufT); if (buf) bufT = setTimeout(() => setBuf(''), 2500);
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target && e.target.closest ? e.target : null, c = e.code, k = e.key;
+  if (t && t.closest(OWN)) return;
+  if (t && t.closest('button,a[href],summary') && (k === 'Enter' || c === 'Space')) return;
+  if (isGrid) {
+    const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: gcols, ArrowUp: -gcols }[c];
+    if (mv) select(gsel + mv);
+    else if (k === 'Enter' || c === 'Space') pick(gsel);
+    else if (c === 'Escape' || c === 'KeyG') grid(false);
+    else return;
+    return e.preventDefault();
+  }
+  const dg = /^(?:Digit|Numpad)(\d)$/.exec(c);
+  if (dg) { setBuf(buf + dg[1]); return e.preventDefault(); }
+  if (k === 'Enter' && buf) { go(+buf - 1, 0); setBuf(''); return e.preventDefault(); }
+  if (k === 'Backspace' && buf) { setBuf(buf.slice(0, -1)); return e.preventDefault(); }
+  switch (c) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': case 'Space': next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': prev(); break;
+    case 'Home': go(0); break;
+    case 'End': go(N - 1); break;
+    case 'KeyF': fullscreen(); break;
+    case 'KeyS': if (pw && !pw.closed) { pw.close(); pw = null; } else presenter(); break;
+    case 'KeyG': grid(); break;
+    case 'KeyB': case 'Period': H.classList.toggle('deck-black'); break;
+    case 'Escape': if (buf) setBuf(''); else if (H.classList.contains('deck-black')) H.classList.remove('deck-black'); else if (pres) presenter(false); else return; break;
+    default: return;
+  }
+  e.preventDefault();
+}
+
+function init() {
+  deck = D.querySelector('.deck'); if (!deck) return;
+  slides = [...deck.children].filter(e => e.classList.contains('slide')); N = slides.length; STEPS = slides.map(stepsOf);
+  deck.setAttribute('role', 'region'); deck.setAttribute('aria-roledescription', '프레젠테이션'); deck.setAttribute('aria-label', D.title);
+  slides.forEach((sl, i) => {
+    sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', '슬라이드');
+    sl.setAttribute('aria-label', `${i + 1} / ${N} · ${sl.dataset.title || ''}`);
+    if (sl.dataset.num !== 'off') sl.appendChild(mk('span', 'deck-num', `${pad(i + 1)} / ${pad(N)}`)).setAttribute('aria-hidden', 'true');
+  });
+  live = D.body.appendChild(mk('div', 'deck-sr')); live.setAttribute('aria-live', 'polite');
+  if (EXP) { H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); H.dataset.deckReady = '1'; return; }
+  const ui = deck.appendChild(mk('div', 'deck-ui', '<div class="deck-progress"><i></i></div><div class="deck-goto" aria-hidden="true"></div>'));
+  bar = ui.querySelector('i'); gotoEl = ui.querySelector('.deck-goto');
+  gl = deck.appendChild(mk('div', 'deck-gl')); gl.setAttribute('aria-hidden', 'true');
+  panel = D.body.appendChild(mk('aside', 'deck-panel', PANEL)); panel.hidden = true; panel.setAttribute('aria-label', '발표자 보기'); wire(panel, W);
+  W.addEventListener('resize', fit); D.addEventListener('fullscreenchange', fit);
+  D.addEventListener('keydown', onKey);
+  D.addEventListener('click', e => {
+    const t = e.target; if (!t.closest || Date.now() - swiped < 500) return;
+    if (isGrid) { const sl = t.closest('.slide'); if (sl) pick(slides.indexOf(sl)); return; }
+    if (t.closest('.deck-panel,a,button,input,select,textarea,label,summary,[data-no-advance],[data-keys="own"]')) return;
+    if (String(W.getSelection ? W.getSelection() : '')) return;
+    next();
+  });
+  D.addEventListener('touchstart', e => { const p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  D.addEventListener('touchend', e => {
+    if (isGrid || (e.target.closest && e.target.closest(OWN + ',.deck-panel'))) return;
+    const p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = Date.now(); dx < 0 ? next() : prev(); }
+  }, { passive: true });
+  W.addEventListener('hashchange', () => { const h = hashIdx(); if (h != null && h !== cur) go(h, 0); });
+  W.addEventListener('beforeprint', () => { if (isGrid) grid(false); H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); });
+  W.addEventListener('afterprint', () => { H.classList.remove('deck-export'); const i = cur, s = step; cur = -1; go(i, s, { instant: true, dir: 0 }); });
+  fit();
+  const h = hashIdx(); go(h == null ? 0 : h, 0, { dir: 0 });
+  H.dataset.deckReady = '1';
+}
+
+W.Deck = {
+  go: (i, s) => go(i, s || 0), next, prev,
+  get index() { return cur; }, get step() { return step; }, get total() { return N; },
+  steps: i => STEPS[i == null ? cur : i] || 0, get slides() { return slides; },
+  exporting: EXP, get reduced() { return RM(); },
+  on: (type, fn) => D.addEventListener(type, e => fn(e.detail, e)),
+  grid: v => grid(v), presenter: v => presenter(v), fullscreen
+};
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+})();
+</script>
+<script>
+/* ═════ 1. 데이터 — 숫자는 여기 한 곳에서 고친다 ═════ */
+const DATA = {
+  econ: { a: 1110, b: 0.2, c: -170, d: 0.2 },      // 수요 Qd = a − b·P,  공급 Qs = c + d·P  (P 원 · Q 개/일)
+  shift: { demand: 160, supply: -160 },             // 12장: 주말 관광객 +160개 · 버터값 상승 −160개
+  ceiling: 2800,                                     // 13장: 가격 상한
+  table: [3600, 3400, 3200, 3000, 2800],             // 07장 표(비싼 값부터)
+  cards: { A: [4000, 3000], B: [3000, 4000] },        // 05·06장 관측 카드의 두 점
+  funnel: [['07:00', 3600], ['09:00', 3400], ['10:30', 3300], ['12:00', 3200]], // 10장 항해 일지
+  nodes: { S0: [150, 432], A: [380, 300], B: [1165, 258], C: [860, 640] },     // 해도 좌표(1600×900)
+  curves: {                                          // 해도 위 수요·공급 곡선이 지나는 점(Catmull-Rom)
+    D: [[300, 172], [380, 300], [590, 498], [860, 640], [1060, 730], [1200, 782], [1330, 828]],
+    S: [[1215, 160], [1165, 258], [1010, 450], [860, 640], [690, 772], [600, 840]]
+  },
+  wonPx: 0.3,                                        // 해도 위 가격 축: 1원 = 0.3 (균형점 y 640)
+  nmPx: 25                                           // 1해리 = 25 해도 단위
+};
+const Qd = (P, k = 0) => DATA.econ.a + k - DATA.econ.b * P;
+const Qs = (P, k = 0) => DATA.econ.c + k + DATA.econ.d * P;
+const PSTAR = (DATA.econ.a - DATA.econ.c) / (DATA.econ.b + DATA.econ.d);
+const fmt = n => Math.round(n).toLocaleString('ko-KR');
+
+/* ═════ 2. 카메라 — 장마다 data-cam에 이름을 쓴다 ═════
+   x·y 화면 가운데에 올 해도 좌표 · s 배율 · r 회전(°) · f 관측 카드(1·2·3) · z 상세 단계(없으면 배율로 정함)
+   show 켤 층(plan 항로 · fin 곡선 · pq 보조선 · fu 깔때기 · cur 해류 · shD/shS 곡선 이동 · ceil/gap 상한 · next 다음 해도)
+   ship 배 위치 · sail 배가 따라갈 항로(L0~L2, 항적이 남는다) · wake 그려 둘 항적 수 · chrome full|mini(범례 끔) */
+const CAM = {
+  COVER0: { x: 800, y: 450, s: 1.14, r: -2.4 },
+  COVER:  { x: 800, y: 450, s: 1, ship: 'S0', wake: 0, enter: 'COVER0', dur: 2600 },
+  ROUTE:  { x: 800, y: 450, s: 1, ship: 'S0', wake: 0, show: 'plan' },
+  D1:     { x: 530, y: 378, s: 2.0, ship: 'A', sail: 'L0', wake: 1, chrome: 'mini', dur: 2800 },
+  A1:     { x: 520, y: 330, s: 2.8, f: 1, ship: 'A', wake: 1 },
+  A2:     { x: 549, y: 312, s: 4.3, f: 1, z: 2, ship: 'A', wake: 1, chrome: 'mini' },
+  B1:     { x: 1032, y: 288, s: 2.8, f: 2, ship: 'B', sail: 'L1', wake: 2, track: 1, bank: -4, dur: 3400 },
+  B2:     { x: 972, y: 270, s: 3.8, f: 2, z: 2, ship: 'B', wake: 2, chrome: 'mini' },
+  C1:     { x: 1000, y: 668, s: 2.8, f: 3, ship: 'C', sail: 'L2', wake: 3, dur: 3000 },
+  C2:     { x: 1030, y: 642, s: 4.6, f: 3, z: 2, ship: 'C', wake: 3, chrome: 'mini' },
+  FIN0:   { x: 800, y: 450, s: 1, ship: 'C', wake: 3, show: 'fin', dur: 2600 },
+  FIN1:   { x: 800, y: 450, s: 1, ship: 'C', wake: 3, show: 'fin pq' },
+  F0:     { x: 880, y: 582, s: 2.4, ship: 'F0', wake: 3, show: 'fin fu', fu: 0, chrome: 'mini' },
+  F1:     { x: 880, y: 582, s: 2.4, ship: 'F1', wake: 3, show: 'fin fu', fu: 1, chrome: 'mini' },
+  F2:     { x: 880, y: 582, s: 2.4, ship: 'F2', wake: 3, show: 'fin fu', fu: 2, chrome: 'mini' },
+  F3:     { x: 880, y: 582, s: 2.4, ship: 'C', wake: 3, show: 'fin fu', fu: 3, chrome: 'mini' },
+  H0:     { x: 640, y: 590, s: 1.35, ship: 'C', wake: 3, show: 'fin cur', chrome: 'mini' },
+  H1:     { x: 760, y: 560, s: 1.65, ship: 'E1', wake: 3, show: 'fin cur shD', chrome: 'mini' },
+  H2:     { x: 760, y: 560, s: 1.65, ship: 'E2', wake: 3, show: 'fin shS ghost', chrome: 'mini' },
+  R0:     { x: 820, y: 690, s: 2.0, ship: 'R0', wake: 3, show: 'fin' },
+  R1:     { x: 820, y: 690, s: 2.0, ship: 'R0', wake: 3, show: 'fin ceil' },
+  R2:     { x: 820, y: 690, s: 2.0, ship: 'R1', wake: 3, show: 'fin ceil gap', aground: 1 },
+  END:    { x: 330, y: 452, s: 0.56, r: 2.2, ship: 'C', wake: 3, show: 'fin pq', chrome: 'mini', dur: 3000 },
+  NEXT:   { x: 1640, y: 452, s: 0.98, ship: 'N', wake: 3, show: 'fin next', chrome: 'mini', dur: 2800 },
+  LEG:    { x: 600, y: 300, s: 2.8, ship: 'A', wake: 3, chrome: 'mini' }
+};
+
+/* ═════ 3. 해도 — 스크립트가 그린다(시드 고정, 매번 같은 해도) ═════ */
+const G = (() => {
+  let seed = 20270304;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, TAU = Math.PI * 2, r1 = n => Math.round(n * 10) / 10;
+  const N = DATA.nodes, A = N.A, B = N.B, C = N.C;
+  // ── 지형: 섬 = 타원 × 조화 잡음, 등심선 = 같은 식을 바깥으로 키우며 잔굴곡을 줄인 고리
+  const ISL = [
+    { c: A, r: [122, 80], h: [[2, .13, .5], [3, .11, 2.2], [5, .05, 1.1], [7, .03, 4], [11, .014, .7], [17, .008, 2]] },
+    { c: B, r: [112, 74], h: [[2, .12, 2.6], [3, .09, .4], [4, .06, 3.3], [7, .03, 1.5], [12, .013, 5], [19, .007, 1]] },
+    { c: C, r: [92, 62], h: [[2, .1, 1.4], [3, .12, 5.2], [5, .05, .3], [8, .025, 2.4], [13, .012, 4.4]] },
+    { c: [700, 96], r: [30, 19], k: .5, h: [[2, .18, 1], [3, .1, 3], [7, .03, 2]] },
+    { c: [1352, 446], r: [26, 17], k: .5, h: [[2, .15, 4], [3, .12, 1], [6, .03, 1]] },
+    { c: [104, 404], r: [24, 16], k: .5, h: [[2, .2, 2], [4, .08, 5]] }];
+  const LV = [[150, .5], [104, .62], [62, .76], [28, .9]];
+  const ring = (I, g, dm) => { const p = []; for (let i = 0; i < 120; i++) { const a = i / 120 * TAU; let f = 1; for (const [k, am, ph] of I.h) f += am * Math.pow(dm, k) * Math.sin(k * a + ph); p.push([r1(I.c[0] + (I.r[0] * f + g) * Math.cos(a)), r1(I.c[1] + (I.r[1] * f + g) * Math.sin(a))]); } return p; };
+  const PD = p => 'M' + p.map(q => q[0] + ' ' + q[1]).join('L') + 'Z';
+  const inside = (p, x, y) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const a = p[i], b = p[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+  const bands = LV.map(([g, dm]) => ISL.map(I => ring(I, g * (I.k || 1), dm))), coast = ISL.map(I => ring(I, 0, 1)), shore = ISL.map(I => ring(I, 8, 1));
+  const cd = coast.map(PD).join('');
+  // ── 곡선: Catmull-Rom → 3차 베지어
+  const segs = p => p.slice(0, -1).map((a, i) => { const z = p[i - 1] || a, b = p[i + 1], n = p[i + 2] || b; return [a, [r1(a[0] + (b[0] - z[0]) / 6), r1(a[1] + (b[1] - z[1]) / 6)], [r1(b[0] - (n[0] - a[0]) / 6), r1(b[1] - (n[1] - a[1]) / 6)], b]; });
+  const dOf = s => 'M' + s[0][0] + s.map(g => 'C' + g[1] + ' ' + g[2] + ' ' + g[3]).join('');
+  const rev = s => s.slice().reverse().map(g => [g[3], g[2], g[1], g[0]]);
+  const bz = (g, t) => [0, 1].map(i => { const u = 1 - t; return u * u * u * g[0][i] + 3 * u * u * t * g[1][i] + 3 * u * t * t * g[2][i] + t * t * t * g[3][i]; });
+  const poly = sg => { const p = []; sg.forEach((g, j) => { for (let i = j ? 1 : 0; i <= 50; i++) p.push(bz(g, i / 50)); }); const c = [0]; for (let i = 1; i < p.length; i++) c.push(c[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); return { p, c, L: c[c.length - 1] }; };
+  const at = (pl, t) => { const d = Math.max(0, Math.min(1, t)) * pl.L; let i = 1; while (i < pl.c.length - 1 && pl.c[i] < d) i++; const a = pl.p[i - 1], b = pl.p[i], k = (d - pl.c[i - 1]) / ((pl.c[i] - pl.c[i - 1]) || 1); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI]; };
+  const xAt = (sg, y) => { const p = poly(sg).p; for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i]; if ((a[1] - y) * (b[1] - y) <= 0 && a[1] !== b[1]) return r1(a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1])); } return NaN; };
+  const DD = segs(DATA.curves.D), SS = segs(DATA.curves.S);
+  const L0 = segs([N.S0, [226, 396], [300, 340], A]), L1 = segs([A, [540, 206], [790, 160], [1030, 152], [1128, 196], B]), L2 = SS.slice(1, 3);
+  const legs = { L0: poly(L0), L1: poly(L1), L2: poly(L2) };
+  const Y = P => r1(C[1] - (P - PSTAR) * DATA.wonPx);
+  const LN = []; [L0, L1, DD, SS].forEach(s => s.forEach(g => { for (let t = 0; t <= 1; t += .08) LN.push(bz(g, t)); }));
+  const F = [], ex = (a, b, c, d) => F.push([a, b, c, d]);   // 수심 숫자·격자 좌표가 비켜 갈 자리
+  const lon = x => { const m = x / 20; return (m >= 60 ? '127°' + String(m - 60).padStart(2, '0') : '126°' + String(m).padStart(2, '0')) + '′E'; }, lat = y => '37°' + String(42 - y / 25).padStart(2, '0') + '′N';
+
+  // ── 시트: 제4호 여백 주기
+  let sheet = `<rect class="ws" x="-120" y="-80" width="1740" height="1060"/><rect class="we" x="-120" y="-80" width="1740" height="1060"/>
+    <text class="sf mg" x="800" y="-36" text-anchor="middle" font-size="22" font-weight="600" letter-spacing="1">가격의 바다 — 경제학 원론 강의 해도 제4호</text>
+    <text class="m" x="800" y="-14" text-anchor="middle" font-size="11" fill-opacity=".7">LECTURE CHART No. 4 · 2027 측량 · 가상 해역</text>
+    <text class="m" x="800" y="944" text-anchor="middle" font-size="12" fill-opacity=".8">축척 1 : 250 000 · 수심 단위 m · 수요·공급 곡선은 개념도 · 항해용 아님</text>
+    <text class="m" transform="translate(-58 450) rotate(-90)" text-anchor="middle" font-size="12" fill-opacity=".7">LECTURE 04 · 2027.03.04 · 윤해람</text>
+    <text class="m" transform="translate(1606 450) rotate(90)" text-anchor="middle" font-size="12" fill-opacity=".7">제5호 탄력성 해협에 잇닿음 →</text>
+    <g class="sf mg" font-size="30" font-weight="600"><text x="-96" y="-36">4</text><text x="1580" y="-36">4</text><text x="-96" y="958">4</text><text x="1580" y="958">4</text></g>`;
+  // 제5호: 측량 전이라 해안선·등심선이 파선이고 수심 대신 물음표. 북쪽은 가파른 해안(등심선 촘촘), 남쪽은 완만한 해안(등심선 성김)
+  const off = (p, dy) => p.map(q => [q[0], q[1] + dy]), cv = p => dOf(segs(p));
+  const s5n = [[1640, 226], [1700, 204], [1760, 236], [1830, 210], [1900, 246], [1968, 222], [2040, 256], [2110, 230], [2180, 262], [2240, 244]];
+  const s5s = [[1640, 712], [1720, 738], [1800, 720], [1880, 764], [1960, 742], [2040, 786], [2120, 768], [2240, 800]];
+  let s5q = '';
+  [[1730, 300], [1830, 352], [1940, 318], [2060, 360], [2160, 312], [1760, 430], [1890, 548], [2010, 600], [2130, 470], [1700, 610], [1820, 640], [2190, 640]].forEach(([x, y]) => { s5q += `<text x="${x}" y="${y}">?</text>`; });
+  sheet += `<rect class="ws" x="1640" y="-80" width="600" height="1060"/><rect class="we" x="1640" y="-80" width="600" height="1060"/>
+    <g clip-path="url(#za-clip5)"><rect class="sea" x="1668" y="-52" width="544" height="1004"/>
+    <path class="s5f" d="${cv(s5n)}L2240 -60L1640 -60Z"/><path class="lh" d="${cv(s5n)}L2240 -60L1640 -60Z"/><path class="s5f" d="${cv(s5s)}L2240 960L1640 960Z"/><path class="lh" d="${cv(s5s)}L2240 960L1640 960Z"/>
+    <path class="s5c" d="${cv(off(s5n, 10))}${cv(off(s5n, 19))}${cv(off(s5n, 27))}"/><path class="s5c" d="${cv(off(s5s, -44))}${cv(off(s5s, -96))}${cv(off(s5s, -156))}"/>
+    <path class="s5l" d="${cv(s5n)}"/><path class="s5l" d="${cv(s5s)}"/>
+    <path class="grd" d="M1700 -52V952M1800 -52V952M1900 -52V952M2000 -52V952M2100 -52V952M2200 -52V952" stroke-dasharray="2 10"/>
+    <g class="s5q" font-size="15" text-anchor="middle">${s5q}</g>
+    <text class="wtr" x="1940" y="482" text-anchor="middle" font-size="28">탄력성 해협</text>
+    <text class="m" x="1940" y="510" text-anchor="middle" font-size="11">미측량 · 측선 간격 100 · 다음 강의</text>
+    <g class="s5h"><text class="m halo" x="1690" y="292" font-size="11">가파른 해안 — 값이 바뀌어도 양은 꿈쩍 않는다</text><text class="m halo" x="1690" y="586" font-size="11">완만한 해안 — 값이 조금만 바뀌어도 크게 움직인다</text></g>
+    </g><rect class="fr" x="1660" y="-60" width="560" height="1020"/><rect class="fr" x="1668" y="-52" width="544" height="1004"/>
+    <g><rect class="ct-bg" x="1690" y="20" width="304" height="86"/><rect class="ct-in" x="1694" y="24" width="296" height="78"/><text x="1708" y="56" class="sf" font-size="23" font-weight="600">탄력성 해협</text><text x="1976" y="55" text-anchor="end" class="m" font-size="11">CHART No. 5</text><text x="1708" y="76" class="m" font-size="10.5">측량 예정 · 2027.03.11 · 5강</text><text x="1708" y="92" class="m" font-size="10.5" fill-opacity=".7">가파른 해안과 완만한 해안</text></g>`;
+
+  // ── 바다: 등심선 4겹(선을 먼저 긋고 면을 덮어 합집합의 바깥 선만 남긴다)
+  let sea = `<rect class="sea" x="14" y="14" width="1572" height="872"/><g clip-path="url(#za-clip)">`;
+  bands.forEach((b, l) => { const d = b.map(PD).join(''); sea += `<path class="bl${l ? '' : ' bl0'}" d="${d}"/><path class="b${l}" d="${d}"/>`; });
+  let gv = '', gh = ''; for (let x = 200; x < 1600; x += 200) gv += `M${x} 0V900`; for (let y = 150; y < 900; y += 150) gh += `M0 ${y}H1600`;
+  sea += `<path class="grd" d="${gv + gh}"/><g class="zd"><path class="tk1" d="${gv}" stroke-dasharray="1 24"/><path class="tk1" d="${gh}" stroke-dasharray="1 19"/></g>`;
+  let cl = '';
+  [0, 1, 2].forEach(i => [0, 1, 2].forEach(l => { [18 + i * 23 + l * 9, 78 + i * 17 + l * 11].forEach(n => { const q = bands[l][i][n % 120]; if (q[0] < 40 || q[0] > 1560 || q[1] < 40 || q[1] > 860) return; cl += `<text x="${q[0]}" y="${q[1] + 2.4}" text-anchor="middle" class="m cl-v v${l}" font-size="6.6">${[200, 100, 30][l]}</text>`; ex(q[0] - 10, q[1] - 6, q[0] + 10, q[1] + 4); }); }));
+  let land = `<path class="shl" d="${ISL.map(I => PD(ring(I, 9 * (I.k ? .7 : 1), .95))).join('')}"/><path class="ld" d="${cd}"/><path class="lh" d="${cd}"/><path class="el" d="${ISL.slice(0, 3).map(I => PD(ring(I, -22, .7)) + PD(ring(I, -42, .5))).join('')}"/></g>`;
+
+  // ── 도곽: 이중 테두리 · 얼룩 눈금 · 위경도
+  let zb = '', tk = '', fl = '';
+  for (let x = 100; x < 1500; x += 200) zb += `M${x} 14h100v8h-100zM${x} 878h100v8h-100z`;
+  for (let y = 75; y < 800; y += 150) zb += `M14 ${y}h8v75h-8zM1578 ${y}h8v75h-8z`;
+  for (let x = 200; x < 1600; x += 200) { tk += `M${x} 22v9M${x} 878v-9`; fl += `<text x="${x}" y="45" text-anchor="middle">${lon(x)}</text>`; }
+  for (let y = 150; y < 900; y += 150) { tk += `M22 ${y}h9M1578 ${y}h-9`; fl += (y > 150 && y < 600 ? `<text x="35" y="${y - 6}">${lat(y)}</text>` : '') + (y > 150 ? `<text x="1565" y="${y - 6}" text-anchor="end">${lat(y)}</text>` : ''); }
+  let frame = `<g class="fr"><rect x="14" y="14" width="1572" height="872"/><rect x="22" y="22" width="1556" height="856"/><path d="${tk}"/></g><path class="zb" d="${zb}"/><g class="m" font-size="12.5" fill-opacity=".85">${fl}</g>`;
+  frame += `<g><rect class="ct-bg" x="40" y="56" width="356" height="94"/><rect class="ct-in" x="44" y="60" width="348" height="86"/><text x="60" y="97" class="sf" font-size="27" font-weight="600">가격의 바다</text><text x="378" y="96" text-anchor="end" class="m" font-size="11.5">CHART No. 4</text><text x="60" y="118" class="m" font-size="10.5">축척 1 : 250 000 · 수심 m · 가상 해역</text><text x="60" y="134" class="m" font-size="10.5" fill-opacity=".7">LECTURE 04 개념 지도 · 2027 측량</text></g>`;
+  ex(36, 22, 400, 154);
+  // 나침반 장미: 5° 눈금 · 자차 표시
+  let cp = '', ct = '', st = ''; const RC = [1440, 600];
+  for (let a = 0; a < 360; a += 5) { const q = a * Math.PI / 180, sx = Math.sin(q), sy = -Math.cos(q), n = a % 30 ? (a % 10 ? 4 : 7) : 11; cp += `M${r1(sx * 76)} ${r1(sy * 76)}L${r1(sx * (76 - n))} ${r1(sy * (76 - n))}`; if (a % 30 == 0 && a) ct += `<text x="${r1(sx * 59)}" y="${r1(sy * 59 + 2.8)}" text-anchor="middle" class="m" font-size="7.5">${a}</text>`; }
+  for (let i = 0; i < 8; i++) { const q = i * TAU / 8, L = i % 2 ? 27 : 48, w = i % 2 ? 5 : 8, tx = r1(Math.sin(q) * L), ty = r1(-Math.cos(q) * L), px = r1(Math.cos(q) * w), py = r1(Math.sin(q) * w); st += `<path class="cp-a" d="M${tx} ${ty}L${px} ${py}L0 0Z"/><path class="cp-b" d="M${tx} ${ty}L${-px} ${-py}L0 0Z"/>`; }
+  frame += `<g transform="translate(${RC})"><g class="cp"><circle r="76"/><circle r="50" stroke-opacity=".45"/><path d="${cp}"/></g>${st}${ct}<text y="-83" text-anchor="middle" class="sf" font-size="17" font-weight="600">N</text><path class="dev" d="M0 50V-50M0-50l-4.5 10" transform="rotate(-7)"/><text x="-12" y="-28" text-anchor="end" class="m" font-size="6.5" transform="rotate(-7)">자차 7°W</text></g>`;
+  ex(RC[0] - 92, RC[1] - 92, RC[0] + 92, RC[1] + 92);
+
+  // ── 해설 층 좌표를 먼저 정하고, 그 글자 자리를 수심 숫자·격자 좌표가 비켜 가게 한다
+  const FU = DATA.funnel.map(([t, P]) => { const y = Y(P), xd = xAt(DD, y), xs = xAt(SS, y); return { t, P, y, xd, xs, mid: [r1((xd + xs) / 2), y], gap: Qs(P) - Qd(P) }; });
+  const P1 = (DATA.econ.a + DATA.shift.demand - DATA.econ.c) / (DATA.econ.b + DATA.econ.d), P2 = (DATA.econ.a - DATA.econ.c - DATA.shift.supply) / (DATA.econ.b + DATA.econ.d);
+  const y1 = Y(P1), y2 = Y(P2), E1 = [xAt(SS, y1), y1], E2 = [xAt(DD, y2), y2], dx1 = r1(E1[0] - xAt(DD, y1)), dx2 = r1(E2[0] - xAt(SS, y2));
+  const yc = Y(DATA.ceiling), cs = xAt(SS, yc), cdx = xAt(DD, yc);
+  FU.forEach(f => { const x0 = Math.min(f.xd, f.xs), x1 = Math.max(f.xd, f.xs); ex(x0 - 96, f.y - 18, x1 + 4, f.y + 8); });
+  ex(E1[0] - 6, E1[1] - 22, E1[0] + 150, E1[1] + 8); ex(E2[0] - 150, E2[1] - 24, E2[0] + 6, E2[1] + 8);
+  ex(cs - 124, yc - 40, cdx + 104, yc + 22); ex(C[0] - 120, C[1] + 14, C[0] - 14, C[1] + 36);
+
+  // ── 상한 암초 줄(2,800원 선) · 출항 포구
+  let reef = '<g class="zd">';
+  for (let x = cs - 70; x < cdx + 60; x += 24 + rnd() * 16) { const y = r1(yc + (rnd() - .5) * 10); reef += `<g transform="translate(${r1(x)} ${y})"><path class="rk" d="M-2.6 0H2.6M0-2.6V2.6"/><circle class="rk-d" cx="-1.9" cy="-1.9" r=".55"/><circle class="rk-d" cx="1.9" cy="-1.9" r=".55"/><circle class="rk-d" cx="-1.9" cy="1.9" r=".55"/><circle class="rk-d" cx="1.9" cy="1.9" r=".55"/></g>`; ex(x - 5, y - 6, x + 5, y + 6); }
+  reef += `<text class="m halo" x="${r1(cdx + 64)}" y="${yc + 3}" font-size="7">상한 암초 줄</text></g>`;
+  const S0 = N.S0;
+  let port = `<g transform="translate(${S0})"><path class="ftr" d="M0-4.6V5M-4.2 1.4Q-4 5 0 5Q4 5 4.2 1.4M-2.4-2.2H2.4"/><circle class="ftr" cy="-6" r="1.4"/></g><text class="m halo" x="${S0[0] + 10}" y="${S0[1] + 18}" font-size="9">출항 · 강의실 포구</text>`;
+  ex(S0[0] - 8, S0[1] - 12, S0[0] + 112, S0[1] + 22);
+
+  // ── 항로(계획) · 항적
+  let route = `<path class="rt" d="${dOf(L0) + dOf(L1) + dOf(L2)}"/>` + [L0, L1, L2].map(sg => `<path class="wk" pathLength="1" d="${dOf(sg)}"/>`).join('');
+
+  // ── 확대해야 보이는 것: 등대 · 정박지 · 지명 · 격자 좌표 · 암초
+  const light = (x, y, t, e) => { ex(e ? x - 96 : x - 4, y - 8, e ? x + 6 : x + 98, y + 10); return `<g transform="translate(${x} ${y})"><path class="lt" d="M2.4 2.2L12 6.5Q10.4 10.4 6 9.4Z"/><circle class="lt-o" r="2.3"/><circle class="lt-d" r=".8"/><text x="${e ? -7 : 15}" y="2.6" ${e ? 'text-anchor="end" ' : ''}class="m" font-size="6.8">${t}</text></g>`; };
+  const anchor = (x, y, t) => { ex(x - 8, y - 12, x + 78, y + 10); return `<g transform="translate(${x} ${y})"><path class="ftr" d="M0-4.6V5M-4.2 1.4Q-4 5 0 5Q4 5 4.2 1.4M-2.4-2.2H2.4"/><circle class="ftr" cy="-6" r="1.4"/><text x="9" y="3" font-size="8.4" font-weight="500">${t}</text></g>`; };
+  const water = (x, y, t) => { ex(x - 48, y - 10, x + 48, y + 5); return `<text class="wtr" x="${x}" y="${y}" text-anchor="middle" font-size="9">${t}</text>`; };
+  const PTS = { light: [392, 214], anchor: [506, 410], rock: [742, 300] };
+  let feat = '<g class="zd">' + light(392, 214, 'Fl(2) 10s 31m 12M') + light(1150, 338, 'Fl 4s 22m 9M') + light(764, 622, '청산 등대 Fl 10s 18M', 1)
+    + anchor(506, 410, '예산 포구 정박지') + anchor(1128, 414, '생산 포구 정박지') + anchor(966, 848, '청산항 정박지')
+    + water(600, 452, '선호 수로') + water(832, 262, '잉여 해협') + water(1250, 600, '한계 여울')
+    + `<g transform="translate(742 300)"><circle class="ftr" r="8" stroke-dasharray=".1 2.6"/><path class="ftr" d="M-2.6 0H2.6M0-2.6V2.6"/></g><text x="756" y="303" class="m" font-size="6.8">암초 0.8</text>`;
+  ex(728, 286, 800, 318);
+  ['A-1 · 37°30′N 126°19′E', 'B-1 · 37°32′N 126°58′E', 'C-1 · 37°16′N 126°43′E'].forEach((t, i) => { const p = [A, B, C][i]; feat += `<text x="${p[0]}" y="${p[1] + 42}" text-anchor="middle" class="m" font-size="6.8">${t}</text>`; ex(p[0] - 50, p[1] - 44, p[0] + 50, p[1] + 46); });
+  for (let x = 200; x < 1600; x += 200) for (let y = 150; y < 900; y += 150) { if (shore.some(p => inside(p, x + 30, y - 6)) || F.some(r => x + 60 > r[0] && x < r[2] && y > r[1] && y - 12 < r[3])) continue; feat += `<text x="${x + 4}" y="${y - 4}" class="m" font-size="6" fill-opacity=".7">${lat(y)} ${lon(x)}</text>`; ex(x, y - 12, x + 66, y); }
+  feat += '</g>';
+
+  // ── 관측 카드(확대했을 때만): 직선 수요·공급과 그 위의 점
+  const CW = 200, CH = 140, cx = q => r1(36 + (q - 250) / 440 * 150), cy = p => r1(120 - (p - 2400) / 1800 * 76);
+  const CP = { A: [494, 246], B: [896, 200], C: [968, 572] };
+  const lnD = `M${cx(Qd(4200))} ${cy(4200)}L${cx(Qd(2400))} ${cy(2400)}`, lnS = `M${cx(Qs(2400))} ${cy(2400)}L${cx(Qs(4200))} ${cy(4200)}`;
+  const base = (id, t) => `<rect class="cd-bg" width="${CW}" height="${CH}"/><path class="cd-mk" d="M0 0h10v2.4H2.4V10H0Z"/><text class="m cd-id" x="14" y="15">${id}</text><text class="cd-t" x="14" y="28">${t}</text>
+    <path class="cd-g" d="M36 ${cy(3000)}H190M36 ${cy(3600)}H190M${cx(390)} 40V120M${cx(550)} 40V120"/><path class="cd-ax" d="M36 40V120H190"/><g class="m cd-al"><text x="32" y="46" text-anchor="end">가격</text><text x="190" y="131" text-anchor="end">수량</text></g>`;
+  const drop = (q, p, k) => `<path class="cd-dr ${k}" d="M36 ${cy(p)}H${cx(q)}V120"/>`;
+  const tick = (q, p, k) => `<g class="m cd-tk ${k || ''}"><text x="32" y="${r1(cy(p) + 2)}" text-anchor="end">${fmt(p)}</text><text x="${cx(q)}" y="129" text-anchor="middle">${fmt(q)}</text></g>`;
+  const dot = (q, p, k, f) => `<circle class="cd-pt ${k}" cx="${cx(q)}" cy="${cy(p)}" r="2.6"/>` + (f ? `<circle class="cd-pf ${f}" cx="${cx(q)}" cy="${cy(p)}" r="1.3"/>` : '');
+  const arw = (xa, ya, xb, yb) => { const L = Math.hypot(xb - xa, yb - ya), ux = (xb - xa) / L, uy = (yb - ya) / L, nx = -uy, ny = ux, o = 9, a = [r1(xa + ux * 8 + nx * o), r1(ya + uy * 8 + ny * o)], b = [r1(xb - ux * 8 + nx * o), r1(yb - uy * 8 + ny * o)];
+    return `<path class="cd-ar" d="M${a}L${b}M${b}l${r1(-ux * 5 + nx * 2.6)} ${r1(-uy * 5 + ny * 2.6)}M${b}l${r1(-ux * 5 - nx * 2.6)} ${r1(-uy * 5 - ny * 2.6)}"/>`; };
+  const lead = (x1, x2, y) => `<path class="cd-ld" d="M${x1} ${y}H${x2}"/>`;
+  const z2pts = (fn, k, f) => DATA.table.map(P => { const q = fn(P); return dot(q, P, k, f) + `<text class="z2t ${f}" x="${r1(cx(q) + (k === 'kD' ? 4 : -4))}" y="${r1(cy(P) - 3)}" text-anchor="${k === 'kD' ? 'start' : 'end'}">${fmt(P)} · ${fmt(q)}</text>`; }).join('');
+  const [a1, a2] = DATA.cards.A, [b1, b2] = DATA.cards.B;
+  let cards = `<g class="cd c1" transform="translate(${CP.A})">${lead(A[0] + 34 - CP.A[0], 0, A[1] - CP.A[1])}${base('관측 A-1 · 37°30′N 126°19′E', '수요곡선 · 1,000원 내리면 200개 더 산다')}
+    <path class="cd-ln kD" d="${lnD}"/>${drop(Qd(a1), a1, 'kD')}${drop(Qd(a2), a2, 'kD')}${arw(cx(Qd(a1)), cy(a1), cx(Qd(a2)), cy(a2))}
+    ${dot(Qd(a1), a1, 'kD')}${dot(Qd(a2), a2, 'kD', 'fD')}${tick(Qd(a1), a1)}${tick(Qd(a2), a2)}<text class="cd-tag fD" x="170" y="114">D</text>
+    <g class="zd2">${z2pts(Qd, 'kD', 'fD')}<text class="z2m" x="186" y="46" text-anchor="end">Qd = ${fmt(DATA.econ.a)} − ${DATA.econ.b}P</text><text class="z2m" x="186" y="52.5" text-anchor="end">기울기 · 1,000원당 ${fmt(DATA.econ.b * 1000)}개</text></g></g>`;
+  cards += `<g class="cd c2" transform="translate(${CP.B})">${lead(CW, B[0] - 34 - CP.B[0], B[1] - CP.B[1])}${base('관측 B-1 · 37°32′N 126°58′E', '공급곡선 · 1,000원 오르면 200개 더 낸다')}
+    <path class="cd-ln kS" d="${lnS}"/>${drop(Qs(b1), b1, 'kS')}${drop(Qs(b2), b2, 'kS')}${arw(cx(Qs(b1)), cy(b1), cx(Qs(b2)), cy(b2))}
+    ${dot(Qs(b1), b1, 'kS')}${dot(Qs(b2), b2, 'kS', 'fS')}${tick(Qs(b1), b1)}${tick(Qs(b2), b2)}<text class="cd-tag fS" x="176" y="48">S</text>
+    <g class="zd2">${z2pts(Qs, 'kS', 'fS')}<text class="z2m" x="${cx(Qs(b2)) - 6}" y="104" text-anchor="end">Qs = ${DATA.econ.d}P − ${fmt(-DATA.econ.c)}</text><text class="z2m" x="${cx(Qs(b2)) - 6}" y="110.5" text-anchor="end">기울기 · 1,000원당 ${fmt(DATA.econ.d * 1000)}개</text></g></g>`;
+  const qE = Qd(PSTAR), hi = DATA.table[0], lo = DATA.table[DATA.table.length - 1];
+  const brk = (P, k, f, t, up) => { const xa = cx(Math.min(Qd(P), Qs(P))), xb = cx(Math.max(Qd(P), Qs(P))), y = cy(P); return `<path class="cd-dr ${k}" style="stroke-dasharray:none;stroke-opacity:1" d="M${xa} ${y}H${xb}M${xa} ${y - 2}v4M${xb} ${y - 2}v4"/><text class="z2t ${f}" x="${r1((xa + xb) / 2)}" y="${r1(up ? y - 2.6 : y + 6.4)}" text-anchor="middle">${t}</text>`; };
+  cards += `<g class="cd c3" transform="translate(${CP.C})">${lead(C[0] + 34 - CP.C[0], 0, C[1] - CP.C[1])}${base('관측 C-1 · 37°16′N 126°43′E', `균형점 · ${fmt(PSTAR)}원에서 사고파는 양이 같다`)}
+    <path class="cd-ln kD" d="${lnD}"/><path class="cd-ln kS" d="${lnS}"/>${drop(qE, PSTAR, 'kW')}
+    <g class="zd2">${brk(hi, 'kS', 'fS', `${fmt(Qs(hi) - Qd(hi))}개 남는다`, 1)}${brk(lo, 'kD', 'fD', `${fmt(Qd(lo) - Qs(lo))}개 모자란다`, 0)}
+      <path class="cd-ar" d="M${cx(qE) - 2.2} ${cy(PSTAR) - 8}l2.2 3 2.2-3M${cx(qE) - 2.2} ${cy(PSTAR) + 8}l2.2-3 2.2 3"/>
+      <g class="m" font-size="5"><text x="32" y="${r1(cy(hi) + 1.8)}" text-anchor="end">${fmt(hi)}</text><text x="32" y="${r1(cy(lo) + 1.8)}" text-anchor="end">${fmt(lo)}</text></g></g>
+    <circle class="eE" style="stroke-width:.9" cx="${cx(qE)}" cy="${cy(PSTAR)}" r="3.1"/>${tick(qE, PSTAR, 'fW')}<text class="cd-tag fD" x="170" y="114">D</text><text class="cd-tag fS" x="176" y="48">S</text><text class="cd-tag fW" x="${cx(qE) + 6}" y="${cy(PSTAR) + 3}" font-size="8.5">E</text></g>`;
+  Object.values(CP).forEach(c => ex(c[0] - 76, c[1] - 4, c[0] + CW + 12, c[1] + CH + 4));
+
+  // ── 해설 층: 곡선(fin) · 보조선(pq)
+  const fin = `<g class="fin"><path class="crv kD" pathLength="1" d="${dOf(DD)}"/><path class="crv kS" pathLength="1" d="${dOf(rev(SS))}"/>
+    <g font-size="22"><text class="tg fD halo" x="1226" y="818">D 수요</text><text class="tg fS halo" x="1196" y="150" text-anchor="end">S 공급</text></g></g>
+    <g class="pq"><path class="gd" d="M22 ${C[1]}H${C[0]}V878"/><circle class="eE" cx="${C[0]}" cy="${C[1]}" r="9"/>
+    <text class="tg fW halo" x="${C[0] - 22}" y="${C[1] + 30}" text-anchor="end" font-size="19">E 균형점</text>
+    <g class="m halo" font-size="13.5"><text x="560" y="${C[1] - 9}">P* ${fmt(PSTAR)}원</text><text x="${C[0] + 10}" y="866">Q* ${fmt(qE)}개</text><text transform="translate(52 214) rotate(-90)" text-anchor="middle">가격 P →</text><text x="1090" y="866" text-anchor="middle">수량 Q →</text></g></g>`;
+
+  // ── 깔때기(10장): 값마다 남는 틈, 아래로 갈수록 좁아진다
+  let fu = '<g class="fu">';
+  FU.forEach((f, i) => {
+    const last = i === FU.length - 1, x0 = Math.min(f.xd, f.xs), x1 = Math.max(f.xd, f.xs);
+    fu += `<g class="fuG">` + (last ? `<circle class="fuE" cx="${C[0]}" cy="${C[1]}" r="6"/>` : `<path class="fuB" d="M${x0} ${f.y}H${x1}M${x0} ${f.y - 5}v10M${x1} ${f.y - 5}v10"/>`)
+      + `<text class="m halo" x="${last ? C[0] + 16 : x0 - 9}" y="${f.y + (last ? 20 : 3)}" text-anchor="${last ? 'start' : 'end'}" font-size="7.4">${f.t} · ${fmt(f.P)}원${last ? ' · 균형' : ''}</text>`
+      + (last ? '' : `<text class="halo" x="${f.mid[0]}" y="${f.y - 7}" text-anchor="middle" font-size="8" font-weight="600" style="fill:var(--coral-2)">${fmt(f.gap)}개 남는다</text>`)
+      + '</g>';
+  });
+  fu += '</g>';
+
+  // ── 곡선의 이동(12장): 수요 오른쪽 · 공급 왼쪽, 새 균형 E′·E″
+  const ya = 704, xa1 = xAt(DD, ya), xa2 = xAt(SS, 470);
+  const shift = `<g class="shd" style="--dx:${dx1}px"><path class="crv2 kD" d="${dOf(DD)}"/><text class="tg fD halo" x="1226" y="818" font-size="22">D′ 주말</text></g>
+    <g class="e1"><path class="sha" d="M${xa1 + 8} ${ya}H${xa1 + dx1 - 10}M${xa1 + dx1 - 16} ${ya - 5}l6 5-6 5"/><text class="m halo" x="${r1(xa1 + dx1 / 2)}" y="${ya - 8}" text-anchor="middle" font-size="9">+${DATA.shift.demand}개 · 주말 관광객</text>
+      <circle class="eE" cx="${E1[0]}" cy="${E1[1]}" r="7"/><text class="tg fW halo" x="${E1[0] + 14}" y="${E1[1] - 8}" font-size="14">E′ ${fmt(P1)}원 · ${fmt(Qd(P1, DATA.shift.demand))}개</text></g>
+    <g class="shs" style="--dx:${dx2}px"><path class="crv2 kS" d="${dOf(rev(SS))}"/><text class="tg fS halo" x="1196" y="150" text-anchor="end" font-size="22">S″ 버터값</text></g>
+    <g class="e2"><path class="sha" d="M${xa2 - 8} 470H${xa2 + dx2 + 10}M${xa2 + dx2 + 16} 465l-6 5 6 5"/><text class="m halo" x="${r1(xa2 + dx2 / 2)}" y="462" text-anchor="middle" font-size="9">${DATA.shift.supply}개 · 버터값 상승</text>
+      <circle class="eE" cx="${E2[0]}" cy="${E2[1]}" r="7"/><text class="tg fW halo" x="${E2[0] - 14}" y="${E2[1] - 10}" text-anchor="end" font-size="14">E″ ${fmt(P2)}원 · ${fmt(Qd(P2))}개</text></g>`;
+
+  // ── 상한(13장): 2,800원 선과 모자란 틈
+  const ceil = `<g class="ceil"><path class="cln" d="M${cs - 120} ${yc}H${cdx + 100}"/><text class="m halo" x="${cs - 118}" y="${yc - 9}" font-size="9" style="fill:var(--coral-2)">가격 상한 ${fmt(DATA.ceiling)}원</text></g>
+    <g class="gap"><path class="gbr" d="M${cs} ${yc - 12}V${yc - 20}H${cdx}V${yc - 12}"/><circle class="cd-pt kS" cx="${cs}" cy="${yc}" r="4"/><circle class="cd-pt kD" cx="${cdx}" cy="${yc}" r="4"/>
+      <text class="halo" x="${r1((cs + cdx) / 2)}" y="${yc - 28}" text-anchor="middle" font-size="11" font-weight="600" style="fill:var(--coral-2)">${fmt(Qd(DATA.ceiling) - Qs(DATA.ceiling))}개 모자란다</text>
+      <text class="m halo" x="${cs - 8}" y="${yc + 16}" text-anchor="end" font-size="8" style="fill:var(--aqua-2)">공급 ${fmt(Qs(DATA.ceiling))}개</text><text class="m halo" x="${cdx + 8}" y="${yc + 16}" font-size="8" style="fill:var(--coral-2)">수요 ${fmt(Qd(DATA.ceiling))}개</text></g>`;
+
+  // ── 해류(12장): 동쪽으로 흐르는 관광객 해류
+  let cur = '<g class="cur">';
+  [[450, 690, -4], [520, 560, 6], [1010, 520, -10], [1060, 690, 4], [700, 470, 2], [1180, 610, -6]].forEach(([x, y, r]) => { cur += `<g transform="translate(${x} ${y}) rotate(${r})"><path class="flow" d="M-44 0H38"/><path d="M30-5L40 0 30 5M-40-5l6 5M-30-5l6 5"/><text class="m" x="-4" y="-7" text-anchor="middle" font-size="6.4">2.4kn</text></g>`; });
+  cur += `<text class="m halo" x="560" y="520" font-size="9" style="fill:var(--teal-3)">관광객 해류 · 토·일</text></g>`;
+
+  // ── 목차(03장): 다섯 지점 도장
+  const W4 = E1, W5 = [r1((cs + cdx) / 2), yc];
+  let wp = `<path class="rt2" d="M${C[0]} ${C[1]}L${W4[0]} ${W4[1]}M${C[0]} ${C[1]}L${W5[0]} ${W5[1]}"/><g class="wp">`;
+  [[A, -1], [B, -1], [C, -1], [W4, 1], [W5, 1]].forEach(([p, o], i) => { const x = r1(p[0] + (o < 0 ? -34 : 26)), y = r1(p[1] + (o < 0 ? -32 : -26)); wp += `<path class="cd-ld" d="M${p[0]} ${p[1]}L${x} ${y}"/><circle class="wpc" cx="${x}" cy="${y}" r="15"/><text class="wpt" x="${x}" y="${y + 4.6}" text-anchor="middle">${String(i + 1).padStart(2, '0')}</text>`; });
+  wp += '</g>';
+
+  // ── 다음 항해(16장): 제4호에서 제5호로
+  const NX = segs([C, [1080, 600], [1330, 520], [1560, 474], [1720, 462], [1900, 470]]);
+  const nx = `<path class="nx" d="${dOf(NX)}"/><g class="s5h"><text class="m halo" x="1500" y="456" text-anchor="middle" font-size="10" style="fill:var(--coral-2)">다음 항해 · 5강</text></g>`;
+
+  // ── 수심 숫자: 등심선 띠에 맞는 값을 흩뿌리고, 라벨·항로·섬 위는 비운다
+  let snd = '<g class="zd sd" font-size="8.6" text-anchor="middle">'; const SD = [];
+  for (let y = 58; y < 860; y += 52) for (let x = 52; x < 1560; x += 58) {
+    const px = r1(x + (rnd() - .5) * 30), py = r1(y + (rnd() - .5) * 26), sk = rnd(), u = rnd();
+    if (sk < .2 || F.some(r => px > r[0] - 9 && px < r[2] + 9 && py > r[1] - 5 && py < r[3] + 9) || LN.some(q => (q[0] - px) ** 2 + (q[1] - py) ** 2 < 210) || shore.some(p => inside(p, px, py))) continue;
+    let l = -1; bands.forEach((b, i) => { if (b.some(p => inside(p, px, py))) l = i; });
+    const v = l < 0 ? 210 + u * 430 : l == 0 ? 102 + u * 96 : l == 1 ? 31 + u * 66 : l == 2 ? 10.5 + u * 19 : 2 + u * 7.8;
+    SD.push([px, py, v]);
+    snd += `<text x="${px}" y="${py}">${v < 10 ? Math.floor(v) + `<tspan dy="2" font-size="6.2">${Math.floor(v * 10) % 10}</tspan>` : Math.round(v)}</text>`;
+  }
+  snd += '</g>';
+
+  // ── 노드 · 이름표 · 배 (이름표와 배는 배율을 일부만 따라간다)
+  let nodes = '';
+  [A, B, C].forEach(([x, y], i) => {
+    nodes += `<g class="nd"><g class="lb" style="transform-origin:${x}px ${y}px"><g transform="translate(${x} ${y})"><circle class="ping" r="16"/><circle class="ping" r="16"/><circle class="nd-c" r="16"/><path class="nd-x" d="M-23 0h-9M23 0h9M0-23v-9M0 23v9"/><circle class="nd-d" r="6.5"/></g></g></g>`;
+    nodes += `<g class="lb" style="transform-origin:${x + 26}px ${y - 14}px"><text class="nlb nl${i}" x="${x + 26}" y="${y - 14}" font-size="25">${['01 수요', '02 공급', '03 균형'][i]}</text></g>`;
+  });
+  const ship = `<g class="ship"><g class="lb" style="transform-origin:0 0"><circle class="sp-r" r="20"/><path class="shp" d="M14 0L-9 8.5L-4.5 0L-9-8.5Z"/></g></g>`;
+
+  const svg = sheet + sea + `<g class="zd">${cl}</g>` + snd + land + frame + reef + port + route + feat + nx + fin + fu + shift + ceil + cur + wp + nodes + cards + ship;
+  const r2 = p => [r1(p[0]), r1(p[1])];
+  const legEnd = k => at(legs[k], 1)[2];
+  const pts = {
+    S0: [...S0, -35], A: [...A, legEnd('L0')], B: [...B, legEnd('L1')], C: [...C, legEnd('L2')],
+    F0: [FU[0].mid[0], FU[0].y + 13, 90], F1: [FU[1].mid[0], FU[1].y + 13, 90], F2: [FU[2].mid[0], FU[2].y + 13, 90],
+    E1: [...r2(E1), -50], E2: [...r2(E2), -130], R0: [W5[0], yc + 46, -90], R1: [W5[0], yc + 20, -62], N: [1712, 462, 4]
+  };
+  const sd = (tx, ty, okV, okP) => SD.filter(s => okV(s[2]) && okP(s[0], s[1], 60)).reduce((m, s) => !m || Math.hypot(s[0] - tx, s[1] - ty) < Math.hypot(m[0] - tx, m[1] - ty) ? s : m, null);
+  return { svg, cd, legs, at, pts, PTS, sd, bands, mini: dOf(L0) + dOf(L1) + dOf(L2) };
+})();
+
+/* ═════ 4. 카메라 런타임 ═════ */
+const DECK = document.querySelector('.deck'), LIVE = DECK.querySelector('.atlas.live'), HTML = document.documentElement;
+LIVE.innerHTML = `<div class="cam"><svg class="world" viewBox="-140 -90 2400 1080" width="2400" height="1080">${G.svg}</svg></div>
+  <div class="chrome"><div class="mini"><svg viewBox="0 0 1600 900"><path class="mc" d="${G.cd}"/><path class="mr" d="${G.mini}"/><rect class="mf" x="3" y="3" width="1594" height="894"/></svg><i></i><b></b></div>
+  <div class="key"><div class="dep"><i></i><i></i><i></i><i></i><i></i></div><div class="depl"><span>0</span><span>10</span><span>30</span><span>100</span><span>200 m</span></div><div class="sc"><b></b><i></i></div><div class="pos"><span></span><span></span></div></div></div>`;
+const TEMPLATE = LIVE.cloneNode(true);
+const RF = new WeakMap();
+function refs(root) {
+  let r = RF.get(root); if (r) return r;
+  const q = s => root.querySelector(s), qa = s => [...root.querySelectorAll(s)];
+  r = { cam: q('.cam'), ship: q('.ship'), wk: qa('.wk'), fu: qa('.fuG'), nd: qa('.nd'), mini: q('.mini i'), mz: q('.mini b'), sb: q('.sc i'), sbl: q('.sc b'), p1: q('.pos span'), p2: q('.pos span+span') };
+  RF.set(root, r); return r;
+}
+const ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const zOf = st => st.z != null ? st.z : st.s >= 4 ? 2 : st.s >= 1.8 ? 1 : 0;
+const coord = (x, y) => { const la = 42 - y / 25, lo = x / 20; return [`37°${la.toFixed(1).padStart(4, '0')}′N`, `${lo >= 60 ? 127 : 126}°${(lo >= 60 ? lo - 60 : lo).toFixed(1).padStart(4, '0')}′E`]; };
+function paintCam(root, c) {
+  const R = refs(root), s = c.s, r = c.r || 0;
+  R.cam.style.transform = `translate(800px,450px) rotate(${r.toFixed(3)}deg) scale(${s.toFixed(4)}) translate(${(-c.x).toFixed(2)}px,${(-c.y).toFixed(2)}px)`;
+  root.style.setProperty('--ks', Math.pow(s, -.55).toFixed(4));
+  root.style.setProperty('--kw', Math.pow(s, -.6).toFixed(4));
+  const m = R.mini.style; m.width = 100 / s + '%'; m.height = 100 / s + '%'; m.left = (c.x / 16 - 50 / s) + '%'; m.top = (c.y / 9 - 50 / s) + '%'; m.transform = `rotate(${(-r).toFixed(2)}deg)`;
+  R.mz.textContent = '×' + s.toFixed(1);
+  const n = [10, 5, 2, 1, .5].find(v => DATA.nmPx * v * s <= 150) || .5;
+  R.sb.style.width = (DATA.nmPx * n * s).toFixed(1) + 'px'; R.sbl.textContent = n + ' 해리';
+  const [la, lo] = coord(c.x, c.y); R.p1.textContent = la; R.p2.textContent = lo;
+}
+function layers(root, st, lag) {
+  root.style.setProperty('--lag', lag + 'ms');
+  root.dataset.z = zOf(st); root.dataset.f = st.f || 0; root.dataset.show = st.show || ''; root.dataset.chrome = st.chrome || 'full';
+  const fu = st.fu == null ? -1 : st.fu;
+  refs(root).fu.forEach((g, i) => { g.classList.toggle('on', i <= fu); g.classList.toggle('now', i === fu); });
+  root.classList.toggle('aground', !!st.aground);
+}
+const setShip = (root, x, y, a) => refs(root).ship.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})`);
+const setWake = (root, n) => refs(root).wk.forEach((p, i) => { p.style.strokeDashoffset = i < n ? 0 : 1; });
+function applyStatic(root, st) {
+  layers(root, st, 0); paintCam(root, { x: st.x, y: st.y, s: st.s, r: st.r || 0 }); setWake(root, st.wake || 0);
+  const p = G.pts[st.ship || 'S0']; setShip(root, p[0], p[1], p[2]);
+}
+let camNow = null, shipNow = null, raf = 0;
+function goLive(st, inst) {
+  cancelAnimationFrame(raf);
+  const R = refs(LIVE);
+  R.cam.style.willChange = '';
+  const to = { x: st.x, y: st.y, s: st.s, r: st.r || 0 }, sp = G.pts[st.ship || 'S0'];
+  if (inst || !camNow) { applyStatic(LIVE, st); camNow = to; shipNow = sp.slice(); return 0; }
+  const from = { ...camNow }, dist = Math.hypot(to.x - from.x, to.y - from.y), zr = Math.abs(Math.log(to.s / from.s)) + Math.abs(to.r - from.r) / 30;
+  const still = dist < 1 && zr < .005, leg = st.sail ? G.legs[st.sail] : null, li = leg ? +st.sail.slice(1) : -1;
+  const s0 = shipNow || sp, sMove = Math.hypot(sp[0] - s0[0], sp[1] - s0[1]);
+  const dur = still ? (leg || sMove > 1 ? 1500 : 0) : (st.dur || clamp(900 + dist * 1.25 + zr * 700, 1000, 3200));
+  layers(LIVE, st, Math.round(still ? 120 : dur * .68));
+  if (leg) R.wk.forEach((p, i) => { if (i !== li) p.style.strokeDashoffset = i < li ? 0 : 1; }); else setWake(LIVE, st.wake || 0);
+  if (!dur) { camNow = to; return 0; }
+  const sMin = Math.min(from.s, to.s), sFit = Math.min(1600 / (Math.abs(to.x - from.x) + 520), 900 / (Math.abs(to.y - from.y) + 300));
+  const hop = st.hop != null ? st.hop : (sFit < sMin * .9 ? Math.log(sMin / sFit) * .85 : 0);
+  const mh = Math.atan2(sp[1] - s0[1], sp[0] - s0[0]) * 180 / Math.PI, lerpA = (a, b, k) => a + ((((b - a) % 360) + 540) % 360 - 180) * k;
+  const t0 = performance.now();
+  if (!still) R.cam.style.willChange = 'transform';
+  const frame = t => {
+    const k = Math.min(1, (t - t0) / dur), e = ease(k), w = e * e * (3 - 2 * e);
+    let sh;
+    if (leg) sh = G.at(leg, e);
+    else { const hk = clamp((k - .75) / .25, 0, 1); sh = [s0[0] + (sp[0] - s0[0]) * e, s0[1] + (sp[1] - s0[1]) * e, sMove > 2 ? lerpA(mh, sp[2], hk * hk) : lerpA(s0[2], sp[2], e)]; }
+    let cx = from.x + (to.x - from.x) * e, cy = from.y + (to.y - from.y) * e;
+    if (st.track && leg) { const p0 = G.at(leg, 0), p1 = G.at(leg, 1); cx = sh[0] + (from.x - p0[0]) * (1 - w) + (to.x - p1[0]) * w; cy = sh[1] + (from.y - p0[1]) * (1 - w) + (to.y - p1[1]) * w; }
+    camNow = { x: cx, y: cy, s: Math.exp(Math.log(from.s) + (Math.log(to.s) - Math.log(from.s)) * e - hop * Math.sin(Math.PI * e)), r: from.r + (to.r - from.r) * e + (st.bank || 0) * Math.sin(Math.PI * e) };
+    paintCam(LIVE, camNow); setShip(LIVE, sh[0], sh[1], sh[2]); shipNow = sh;
+    if (leg) R.wk[li].style.strokeDashoffset = 1 - e;
+    if (k < 1) { raf = requestAnimationFrame(frame); return; }
+    R.cam.style.willChange = ''; shipNow = sp.slice(); setShip(LIVE, sp[0], sp[1], sp[2]);
+    if (leg) { const nd = R.nd[li]; nd.classList.remove('arr'); void nd.getBoundingClientRect(); nd.classList.add('arr'); }
+  };
+  raf = requestAnimationFrame(frame);
+  return dur;
+}
+/* export · 그리드 · 인쇄: 장마다 해도를 복제해 그 장의 카메라 상태를 정지 화면으로 그린다 */
+function snap(sl, key) {
+  let s = sl.querySelector(':scope > .snap');
+  if (!s) { s = TEMPLATE.cloneNode(true); s.classList.remove('live'); s.classList.add('snap'); s.setAttribute('data-bleed', ''); sl.insertBefore(s, sl.firstChild); }
+  applyStatic(s, CAM[key]);
+}
+const camKey = (sl, step) => { const k = (sl.dataset.cam || '').split(/\s+/).filter(Boolean); return k.length ? k[Math.min(step, k.length - 1)] : null; };
+const snapMode = () => HTML.classList.contains('deck-export') || DECK.classList.contains('is-grid');
+Deck.on('stepchange', d => {
+  const sl = d.slide, key = camKey(sl, d.step);
+  if (!key) return;
+  if (snapMode()) { snap(sl, key); return; }
+  const st = CAM[key];
+  if (d.from === -1 && !d.instant && st.enter) { camNow = null; goLive(CAM[st.enter], true); }
+  const dur = goLive(st, d.instant);
+  if (d.from === -1) {
+    sl.classList.remove('arrive'); sl.style.setProperty('--sd', '0ms');
+    if (!d.instant) { sl.style.setProperty('--hd', Math.max(250, dur * .62) + 'ms'); void sl.offsetWidth; sl.classList.add('arrive'); }
+  } else sl.style.setProperty('--sd', Math.round(dur * .5) + 'ms');
+});
+new MutationObserver(() => { if (DECK.classList.contains('is-grid')) Deck.slides.forEach(sl => { const k = camKey(sl, +sl.dataset.at || 0); if (k) snap(sl, k); }); }).observe(DECK, { attributes: true, attributeFilter: ['class'] });
+
+/* ═════ 5. HUD 계산값 · 종이 장 ═════ */
+document.querySelectorAll('[data-nm]').forEach(e => { e.textContent = (e.dataset.nm.split(' ').reduce((a, k) => a + G.legs[k].L, 0) / DATA.nmPx).toFixed(1); });
+document.querySelectorAll('[data-brg]').forEach(e => { const p = G.legs[e.dataset.brg].p, a = p[0], b = p[p.length - 1]; e.textContent = String(Math.round((Math.atan2(b[0] - a[0], a[1] - b[1]) * 180 / Math.PI + 360) % 360)).padStart(3, '0') + '°'; });
+document.querySelectorAll('.loc').forEach(e => { const p = DATA.nodes[e.dataset.loc]; e.innerHTML = `<svg viewBox="0 0 1600 900"><path class="lc" d="${G.cd}"/><path class="lr" d="${G.mini}"/>${p ? `<circle class="lo" cx="${p[0]}" cy="${p[1]}" r="58"/><circle class="ld" cx="${p[0]}" cy="${p[1]}" r="26"/>` : ''}</svg>`; });
+
+/* 07 · 표와 차트 */
+(() => {
+  const sl = document.querySelector('.s07'), tb = sl.querySelector('tbody'), sv = sl.querySelector('.s07-ch svg');
+  tb.innerHTML = DATA.table.map(P => { const d = Qd(P), s = Qs(P), g = s - d; const cls = g > 0 ? 'sur' : g < 0 ? 'sho' : ''; return `<tr><td>${fmt(P)}<small>원</small></td><td data-step="1">${fmt(d)}<small>개</small></td><td data-step="2">${fmt(s)}<small>개</small></td><td class="gp ${cls}" data-step="3">${g > 0 ? `+${fmt(g)} 남는다` : g < 0 ? `${fmt(g).replace('-', '−')} 모자란다` : '0 · 균형'}<i>${g > 0 ? '값이 내려간다' : g < 0 ? '값이 올라간다' : '여기서 멈춘다'}</i></td></tr>`; }).join('');
+  const X = q => 70 + (q - 350) / 240 * 520, Yp = p => 470 - (p - 2700) / 1000 * 420;
+  let s = `<path class="ch-ax" d="M70 30V470H600"/>`;
+  DATA.table.forEach(P => { s += `<path class="ch-g" d="M70 ${Yp(P)}H600"/><text class="ch-t${P === PSTAR ? ' b' : ''}" x="60" y="${Yp(P) + 4}" text-anchor="end">${fmt(P)}</text>`; });
+  [390, 470, 550].forEach(q => { s += `<path class="ch-g" d="M${X(q)} 470V30"/><text class="ch-t${q === Qd(PSTAR) ? ' b' : ''}" x="${X(q)}" y="494" text-anchor="middle">${q}</text>`; });
+  s += `<text class="ch-t" x="70" y="16">가격(원)</text><text class="ch-t" x="600" y="520" text-anchor="end">하루 수량(개)</text>`;
+  s += `<g data-step="1" data-build="custom"><path class="ch-l d draw" pathLength="1" d="M${X(Qd(3700))} ${Yp(3700)}L${X(Qd(2700))} ${Yp(2700)}"/><text class="ch-lt d" x="${X(Qd(2700)) + 10}" y="${Yp(2700) - 8}">D</text></g>`;
+  s += `<g data-step="2" data-build="custom"><path class="ch-l s draw" pathLength="1" d="M${X(Qs(2700))} ${Yp(2700)}L${X(Qs(3700))} ${Yp(3700)}"/><text class="ch-lt s" x="${X(Qs(3700)) + 10}" y="${Yp(3700) + 8}">S</text></g>`;
+  let g3 = '';
+  DATA.table.forEach(P => { const d = Qd(P), q = Qs(P), gap = q - d; if (!gap) return; const c = gap > 0 ? 'sur' : 'sho', x0 = X(Math.min(d, q)), x1 = X(Math.max(d, q)), y = Yp(P); g3 += `<path class="ch-gap ${c}" d="M${x0} ${y}H${x1}M${x0} ${y - 6}v12M${x1} ${y - 6}v12"/>`; if (Math.abs(gap) > 100) g3 += `<text class="ch-gt ${c}" x="${(x0 + x1) / 2}" y="${y - 10}" text-anchor="middle">${gap > 0 ? `${gap}개 남음` : `${-gap}개 모자람`}</text>`; });
+  g3 += `<circle class="ch-e" cx="${X(Qd(PSTAR))}" cy="${Yp(PSTAR)}" r="7"/><text class="ch-et" x="${X(Qd(PSTAR)) + 16}" y="${Yp(PSTAR) + 6}">E ${fmt(PSTAR)}원 · ${Qd(PSTAR)}개</text>`;
+  s += `<g data-step="3" data-build="custom">${g3}</g>`;
+  sv.innerHTML = s;
+})();
+
+/* 14 · 요약 도해 */
+document.querySelectorAll('[data-glyph]').forEach(td => {
+  const k = td.dataset.glyph, ax = '<path class="gl-ax" d="M8 4V60H100"/>', D = 'M18 10L88 54', S = 'M18 54L88 10';
+  const body = {
+    D: `<path class="gl-d" d="${D}"/><path class="gl-a" d="M44 20l14 9M58 29l-6 .4M58 29l-2.6-5"/>`,
+    S: `<path class="gl-s" d="${S}"/><path class="gl-a" d="M44 44l14-9M58 35l-6-.4M58 35l-2.6 5"/>`,
+    E: `<path class="gl-d" d="${D}"/><path class="gl-s" d="${S}"/><circle class="gl-e" cx="53" cy="32" r="4"/>`,
+    shift: `<path class="gl-d" d="${D}" style="opacity:.35"/><path class="gl-d" d="M34 10L104 54" style="stroke-dasharray:5 4"/><path class="gl-s" d="${S}"/><path class="gl-a" d="M50 22h14M64 22l-4-3M64 22l-4 3"/>`,
+    ceil: `<path class="gl-d" d="${D}"/><path class="gl-s" d="${S}"/><path class="gl-x" d="M8 46H100"/><path class="gl-a" d="M40 40H66M40 37v6M66 37v6"/>`
+  }[k];
+  td.innerHTML = `<svg viewBox="0 0 104 66" aria-hidden="true">${ax}${body}</svg>`;
+});
+
+/* 17 · 해도 기호 — 카메라 LEG에서 기호의 화면 위치를 계산해 지시선을 긋는다 */
+(() => {
+  const sl = document.querySelector('.s17'), c = CAM.LEG, R = n => Math.round(n * 10) / 10;
+  const scr = p => [R((p[0] - c.x) * c.s + 800), R((p[1] - c.y) * c.s + 450)];
+  const half = [800 / c.s, 450 / c.s], inView = (x, y, m) => Math.abs(x - c.x) < half[0] - m && Math.abs(y - c.y) < half[1] - m;
+  const inV = (x, y) => inView(x, y, 26), sdA = G.sd(c.x - 300, c.y - 110, v => v < 10, inV) || G.sd(c.x, c.y, v => v < 30, inV);
+  const items = [
+    { p: G.PTS.light, o: [44, -128], t: '등대 · Fl(2) 10s 31m 12M', d: '10초에 두 번 번쩍 · 높이 31m · 12해리 밖에서 보인다' },
+    { p: DATA.nodes.A, o: [-130, 70], t: '관측점 · A-1', d: '항로가 들르는 지점 · 확대하면 관측 카드가 열린다' },
+    { p: G.PTS.rock, o: [44, -150], t: '암초 · 0.8', d: '물 밑 0.8m에 바위 · 점선 원은 위험 구역' },
+    { p: G.PTS.anchor, o: [70, -150], t: '정박지 · 예산 포구', d: '닻 기호 · 배를 세워 둘 수 있는 곳' }
+  ];
+  if (sdA) { const sm = sdA[2] < 10; items.push({ p: [sdA[0], sdA[1] - 3], o: [44, 54], t: `수심 숫자 · ${sm ? Math.floor(sdA[2]) + '.' + Math.floor(sdA[2] * 10) % 10 : Math.round(sdA[2])}m`, d: sm ? '아래첨자는 소수점 · 단위 m · 기울임 세리프' : '기본 수준면 아래 깊이 · 단위 m · 기울임 세리프' }); }
+  const rp = G.bands[2][0].reduce((m, q) => q[0] > m[0] ? q : m);   // 수요의 섬 30m 등심선의 동쪽 끝
+  items.push({ p: rp, o: [36, 60], t: '등심선 · 30m', d: '같은 깊이를 이은 선 · 안쪽일수록 얕다 · 200m는 파선' });
+  let ld = '', html = '';
+  items.forEach(it => {
+    const [x, y] = scr(it.p), w = 250, h = 68, bx = Math.max(40, Math.min(1560 - w, x + it.o[0])), by = Math.max(84, Math.min(836 - h, y + it.o[1]));
+    const qx = Math.max(bx, Math.min(bx + w, x)), qy = Math.max(by, Math.min(by + h, y)), L = Math.hypot(qx - x, qy - y) || 1;
+    ld += `<circle cx="${x}" cy="${y}" r="9"/><path d="M${R(x + (qx - x) / L * 9)} ${R(y + (qy - y) / L * 9)}L${qx} ${qy}"/>`;
+    html += `<div class="cal" style="left:${bx}px;top:${by}px"><b>${it.t}</b><span>${it.d}</span></div>`;
+  });
+  sl.querySelector('.lead').innerHTML = ld; sl.querySelector('.cals').innerHTML = html;
+})();
+</script>
+</body>
+</html>

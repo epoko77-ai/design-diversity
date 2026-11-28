@@ -1,0 +1,25 @@
+slug: deck-kinetic-manifesto
+display_name: Kinetic Manifesto
+track: deck
+family: kinetic-typography
+summary: 브랜드 선언(가상 가구·의류 브랜드 「오래」의 LESS, BUT KEPT.) 19장 브라우저 발표 덱 — 울트라마린과 본 화이트 두 색이 장마다 자리를 바꾸고, Anton 대문자와 Pretendard 가변 굵기가 음절 단위로 솟고·화면을 채우고·흐르고·가늘어지고·바뀌고·색면째 뒤집히며 원칙 다섯과 숫자를 선언한다.
+axes: { color: duotone-mono, type: condensed-display, layout: poster-asymmetric, space: dramatic-scale, motion: kinetic-type }
+use_case: 브랜드 선언 · 크리에이티브 쇼케이스 (리브랜딩 발표 · 브랜드 데이 · 런칭 키노트 오프닝)
+sources:
+  - { title: "Motion — scroll & text animation patterns", url: "https://motion.dev/motion/scroll-animations/", type: article }
+  - { title: "Designing and building the Vercel Ship conference platform", url: "https://vercel.com/blog/designing-and-building-the-vercel-ship-conference-platform", type: article }
+license: "디자인 명세·토큰·템플릿은 이 저장소 라이선스를 따른다. 특정 브랜드·캠페인의 선언문이나 모션을 복제하지 않은 일반 양식이다. 브랜드 오래(ORAE)·인물·고객·수치는 모두 가상."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 19
+preview_slide: 1
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [1, 3, 5, 6, 7, 10, 16, 18]
+fonts:
+  - { name: Anton, role: "라틴 디스플레이 — 표어·화면 채움 단어·마키 띠·쇼피스·지표 숫자·원칙 번호 (400, 대문자)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Anton" }
+  - { name: Pretendard Variable, role: "한글 전부 — 가변 굵기 110~900 변화(06 적게·16 인용 강조), 제목 900, 본문 500", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: IBM Plex Mono, role: "머리띠·키커·차트 라벨·출처·수선 기록 라벨 (500)", license: OFL-1.1, url: "https://fonts.google.com/specimen/IBM+Plex+Mono" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

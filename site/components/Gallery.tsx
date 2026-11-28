@@ -35,6 +35,12 @@ function saveScroll() {
 function PackCard({ p }: { p: CatalogPack }) {
   const isPremium = p.category === "premium";
   const pageCount = p.pages?.length ?? 0;
+  const v5Label =
+    p.track === "deck"
+      ? `HTML 발표 · ${p.slide_count ?? pageCount}장`
+      : p.track === "web"
+        ? "v5 · 웹 템플릿"
+        : "v5 · 네이티브 템플릿";
   return (
     <Link
       href={`/pack/${p.slug}/`}
@@ -42,7 +48,7 @@ function PackCard({ p }: { p: CatalogPack }) {
       prefetch={false}
       onClick={saveScroll}
     >
-      <div className="card-thumb">
+      <div className={`card-thumb${p.track === "deck" ? " card-thumb-deck" : ""}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={previewSrc(p)}
@@ -52,7 +58,7 @@ function PackCard({ p }: { p: CatalogPack }) {
         {isPremium && <span className="premium-badge">PREMIUM</span>}
         {isV5(p) && (
           <span className="v5-badge">
-            {p.track === "web" ? "v5 · 웹 템플릿" : "v5 · 네이티브 템플릿"}
+            {v5Label}
           </span>
         )}
       </div>
@@ -177,6 +183,7 @@ export default function Gallery({ packs }: { packs: CatalogPack[] }) {
 
   const pptPacks = filtered.filter((p) => p.track === "ppt");
   const webPacks = filtered.filter((p) => p.track === "web");
+  const deckPacks = filtered.filter((p) => p.track === "deck");
 
   function toggleAxis(axis: keyof Axes, value: string) {
     setAxisFilters((prev) => ({
@@ -201,6 +208,12 @@ export default function Gallery({ packs }: { packs: CatalogPack[] }) {
       label: "웹사이트",
       short: "웹",
       sub: `${packs.filter((p) => p.track === "web").length}`,
+    },
+    {
+      id: "deck",
+      label: "HTML 발표",
+      short: "발표",
+      sub: `${packs.filter((p) => p.track === "deck").length}`,
     },
   ];
 
@@ -313,6 +326,24 @@ export default function Gallery({ packs }: { packs: CatalogPack[] }) {
                 </p>
                 <div className="grid">
                   {webPacks.map((p) => (
+                    <PackCard p={p} key={p.slug} />
+                  ))}
+                </div>
+              </div>
+            )}
+            {deckPacks.length > 0 && (
+              <div className="track-group">
+                <div className="track-head">
+                  <span className="badge badge-deck">HTML 발표</span>
+                  <h2>HTML 발표 디자인 팩</h2>
+                  <span className="track-count">{deckPacks.length}팩</span>
+                </div>
+                <p className="track-desc">
+                  브라우저에서 바로 발표하는 단일 파일 HTML 덱. 키보드로 넘기고,
+                  장면마다 움직이는 연출까지 명세된 스타일.
+                </p>
+                <div className="grid">
+                  {deckPacks.map((p) => (
                     <PackCard p={p} key={p.slug} />
                   ))}
                 </div>

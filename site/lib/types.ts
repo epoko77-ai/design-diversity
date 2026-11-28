@@ -18,7 +18,7 @@ export type PackPage = {
 
 export type CatalogPack = {
   slug: string;
-  track: "ppt" | "web";
+  track: "ppt" | "web" | "deck";
   family: string;
   display_name: string;
   summary: string;
@@ -60,4 +60,5 @@ export const AXIS_LABELS: Record<keyof Axes, string> = {
 export const TRACK_LABELS: Record<string, string> = {
   ppt: "PPT",
   web: "웹",
+  deck: "HTML 발표",
 };

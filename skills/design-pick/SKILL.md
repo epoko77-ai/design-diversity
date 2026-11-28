@@ -2,7 +2,7 @@
 name: design-pick
 description: >-
   Claude로 PPT·발표자료나 웹사이트를 만들 때, AI 기본 미감(보라 그라디언트·둥근 카드·천편일률)으로
-  수렴하지 않도록 90가지 검증된 디자인 스타일 팩 중 하나를 골라 그 명세대로 생성하게 하는 스킬.
+  수렴하지 않도록 100가지 검증된 디자인 스타일 팩 중 하나를 골라 그 명세대로 생성하게 하는 스킬.
   사용자가 "PPT/슬라이드/덱/발표자료" 또는 "웹사이트/랜딩페이지/UI"를 만들어 달라고 하면서
   "디자인 팩", "특정 스타일로", "다양하게", "뻔하지 않게", "고급스럽게", "○○ 느낌으로", "design-pick"
   을 언급하거나, 팩 슬러그(예: web-swiss-grid, ppt-mckinsey-ghost-deck)를 직접 지정하면
@@ -15,7 +15,7 @@ description: >-
 # Design Pick — 디자인 팩으로 다양한 PPT·웹 만들기
 
 AI에게 발표자료나 웹페이지를 맡기면 결과물이 매번 비슷하다 — 같은 그라디언트, 같은 둥근 카드.
-이 스킬은 서로 뚜렷이 구별되는 **90가지 디자인 팩**(PPT 60 + 웹 30) 중 하나를 골라, 그 팩의
+이 스킬은 서로 뚜렷이 구별되는 **100가지 디자인 팩**(PPT 60 + 웹 30 + HTML 발표 10) 중 하나를 골라, 그 팩의
 정밀 명세대로 생성하게 한다. 각 팩은 색·타이포·레이아웃·차트·다이어그램·"하지 말 것"까지
 절대값으로 규정돼 있어, AI가 일관되고 또렷한 스타일의 결과물을 낸다.
 
@@ -24,7 +24,7 @@ AI에게 발표자료나 웹페이지를 맡기면 결과물이 매번 비슷하
 1. **무엇을 만들지 파악** — PPT(발표자료/슬라이드/덱)인지 웹(웹사이트/랜딩/UI)인지 확인.
 2. **팩 선택**
    - **느낌만 말했으면**(예: "고급스러운 다크 톤") → 아래 카탈로그에서 트랙이 맞는 팩 중
-     어울리는 **2~3개를 이유와 함께 추천**하고 사용자가 고르게 한다. 절대 90개를 나열하지 않는다.
+     어울리는 **2~3개를 이유와 함께 추천**하고 사용자가 고르게 한다. 절대 100개를 나열하지 않는다.
 3. **명세 로드** — 고른 팩의 명세 파일 `references/{slug}.md` 를 읽는다.
    **템플릿이 있는 팩**(카탈로그의 `.pptx`/`HTML` 표시)은 references 머리말의 템플릿을 내려받아
    출발점으로 삼는다 — PPT는 원형 슬라이드를 골라 텍스트·차트 데이터만 교체, 웹은 HTML의 텍스트·`:root` 토큰·이미지 슬롯만 교체.
@@ -164,6 +164,21 @@ PPT 팩으로 `.pptx` 를 만들 때는 **반드시 편집 가능한 네이티�
 - `web-aurora-french-modernism` ★ — 오로라 프렌치 모더니즘: 프렌치 모더니즘 색면 원페이지(가상 협업 캔버스 「aplat」) — 종이 바탕 위에 시안→노랑→핑크 회화적 오로라를 그리드 열로 잘라 낸…  · gradient/heavy-display/full-bleed/balanced/snappy · HTML
 - `web-orbital-warm-editorial` ★ — 오비탈 웜 에디토리얼: 따뜻한 크림 캔버스의 원페이지 템플릿(가상 가계부 앱 「달무리」). 앱 게이지에서 페이지로 뻗어 나가는 동심원 궤도와 코랄·앰버 행성, 세…  · earth/mixed/block-grid/airy/playful · HTML
 - `web-acid-display-tech-zine` ★ — 애시드 디스플레이 테크 진: 가상 격월간 테크 진 「HOTFIX」 18호 원페이지. 짙은 캔버스에 애시드 민트·울트라바이올렛 듀오가 부딪치고, 확장폭 Archivo 9…  · dark/heavy-display/asymmetric/balanced/snappy · HTML
+
+## 카탈로그 — HTML 발표 (발표 10)
+
+`발표덱` = 브라우저에서 바로 발표하는 단일 파일 HTML 덱(16~20장, 단계 빌드·발표자 보기·인쇄)
+
+- `deck-acetate-overlay` — Acetate Overlay Briefing: 정책·공공 브리핑(가상 지자체 돌봄 공백 해소 계획 주민 설명회) 19장 브라우저 발표 덱 — 라이트 테이블 위 흰 밑그림에 '필요(주홍)…  · cool-institutional/sans-with-hand-notes/layered-overlay/balanced/physical-slide · 발표덱
+- `deck-code-stepper` — Code Stepper Talk: 개발 컨퍼런스 기술 토크(가상 예매 서비스 플랫폼팀의 캐시·동시성 개선기) 19장 브라우저 발표 덱 — 따뜻한 흰 주광 에디터 위에서 함수…  · warm-light-syntax/mono-grotesk-contrast/editor-split/balanced/morph · 발표덱
+- `deck-exploded-launch` — Exploded Launch: 제품 런칭(가상 브랜드 반디공작의 손전등 「반디 L2」 공개) 19장 브라우저 발표 덱 — 토마토 레드 전면에 mm 좌표로 그린 정밀 측면…  · vivid-primary/mixed/strict-grid/balanced/mechanical · 발표덱
+- `deck-explorable-lab` — Explorable Lab: 강의·정책 시뮬레이션(가상 시민 금융 강좌 「금리 1%p가 바꾸는 30년」) 18장 브라우저 발표 덱 — 쿨그레이 실험지 위에서 발표자가…  · cool-neutral-duo-accent/tabular-grotesk/split-instrument/airy/direct-manipulation · 발표덱
+- `deck-flap-board` — Flap Board Pitch: 투자 피치(가상 물류사 시리즈 B 로드쇼) 18장 브라우저 발표 덱 — 신호 옐로 바탕 위 무광 블랙 스플릿플랩 보드가 글자 단위로 반쪽씩…  · vivid-primary/heavy-display/block-grid/balanced/mechanical · 발표덱
+- `deck-kinetic-manifesto` — Kinetic Manifesto: 브랜드 선언(가상 가구·의류 브랜드 「오래」의 LESS, BUT KEPT.) 19장 브라우저 발표 덱 — 울트라마린과 본 화이트 두 색이…  · duotone-mono/condensed-display/poster-asymmetric/dramatic-scale/kinetic-type · 발표덱
+- `deck-observatory-timeline` — Observatory Timeline: 시장·데이터 리포트(가상 리서치사의 전기차 충전 인프라 연간 리포트) 20장 브라우저 발표 덱 — 인디고 블랙 위 나트륨 앰버 한 색과 1…  · dark-single-accent/mono-numeric/strict-grid/balanced/time-scrub · 발표덱
+- `deck-proof-compare` — Proof Compare Review: 디자인·카피 리뷰(가상 SaaS 「한장」 리뉴얼 2차 교정 회의) 18장 브라우저 발표 덱 — 교정지 백색 위에서 붉은 펜이 지우고 청연필…  · paper-two-ink/serif-editorial-handwritten/split-compare/airy/wipe-reveal · 발표덱
+- `deck-scrolly-brief` — Scrolly Brief: 데이터 브리핑(가상 리서치 조직의 생활물가 브리프) 19장 브라우저 발표 덱 — 순백·잉크 위에 형광펜 노랑 한 점, 차트는 제자리에 고정…  · mono-highlight/editorial-grotesk/sticky-split/airy/scroll-driven · 발표덱
+- `deck-zoom-atlas` — Zoom Atlas Lecture: 강의·개념 지도(가상 경제학 원론 4강 「가격의 바다」) 18장 브라우저 발표 덱 — 심해 네이비 해도 한 장이 모든 장 뒤에 깔리고 카메…  · dark-cartographic/serif-editorial/spatial-canvas/layered-dense/camera-zoom · 발표덱
 
 ## 출처·라이선스
 

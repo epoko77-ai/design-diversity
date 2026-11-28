@@ -1,0 +1,25 @@
+slug: deck-exploded-launch
+display_name: Exploded Launch
+track: deck
+family: exploded-technical-drawing
+summary: 제품 런칭(가상 브랜드 반디공작의 손전등 「반디 L2」 공개) 19장 브라우저 발표 덱 — 토마토 레드 전면에 mm 좌표로 그린 정밀 측면 도면이 축을 따라 여섯 부품으로 풀리고, 번호 콜아웃·반단면·조립 순서·경쟁 비교·재조립과 가격 공개로 변주된다.
+axes: { color: vivid-primary, type: mixed, layout: strict-grid, space: balanced, motion: mechanical }
+use_case: 제품 런칭 (하드웨어 · 생활 기기 공개 발표)
+sources:
+  - { title: "Exploded-view drawing — Wikipedia", url: "https://en.wikipedia.org/wiki/Exploded-view_drawing", type: article }
+  - { title: "ISO 128 — 제도 선 종류·단면 표시 관례 (Wikipedia)", url: "https://en.wikipedia.org/wiki/ISO_128", type: article }
+license: "디자인 명세·토큰·템플릿은 이 저장소 라이선스를 따른다. 특정 제조사의 제품·도면을 복제하지 않은 일반 제도 양식이다. 회사·인물·제품·수치는 모두 가상."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 19
+preview_slide: 5
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [1, 5, 7, 8, 10, 12, 14, 16, 17]
+fonts:
+  - { name: Pretendard Variable, role: "한글 제목·본문·콜아웃 이름 (800 제목, 500~700 본문)", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Inter Tight, role: "카운터·지표·가격 숫자 (600~700, tabular-nums)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Inter+Tight" }
+  - { name: IBM Plex Mono, role: "키커·치수·사양·도면 각인·표제란 (400~600)", license: OFL-1.1, url: "https://fonts.google.com/specimen/IBM+Plex+Mono" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

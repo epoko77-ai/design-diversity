@@ -21,7 +21,7 @@
 - 팩 **슬러그를 직접 지정**하면(예: `web-swiss-grid`) 그 팩으로 바로 생성하고,
 - 고른 팩의 정밀 명세(색·타이포·레이아웃·차트·다이어그램·"하지 말 것")를 그대로 적용합니다.
 
-90개 팩(PPT 60 + 웹 30 — PPT는 모두 편집 가능한 네이티브 .pptx 템플릿, 웹은 모두 단일 HTML 원페이지 템플릿 포함)의 명세가 스킬 안에 `references/`로 번들돼 있어, 설치 후엔 네트워크
+100개 팩(PPT 60 + 웹 30 + HTML 발표 10 — PPT는 모두 편집 가능한 네이티브 .pptx 템플릿, 웹은 단일 HTML 원페이지 템플릿, HTML 발표는 브라우저에서 바로 발표하는 단일 HTML 덱 포함)의 명세가 스킬 안에 `references/`로 번들돼 있어, 설치 후엔 네트워크
 없이 동작합니다.
 
 ## 설치
@@ -35,7 +35,7 @@ cp -r skills/design-pick ~/.claude/skills/
 
 ## 쓰는 법
 
-1. **둘러보고 고르기 (시각적)** — [카탈로그 사이트](https://design-diversity.vercel.app)에서 90팩의
+1. **둘러보고 고르기 (시각적)** — [카탈로그 사이트](https://design-diversity.vercel.app)에서 100팩의
    미리보기를 보고 마음에 드는 팩의 슬러그를 확인합니다.
 2. **Claude Code에서 적용** — 스킬이 설치된 상태에서 이렇게 요청합니다:
 
@@ -89,14 +89,53 @@ v5로 리뉴얼된 PPT 팩은 `prompt.md`·`tokens.json`에 더해 **`template.p
   폰트 레지스트리(`scripts/pptx_kit/fonts/fonts.json`)는 `make_fonts.py`로 로컬에서 생성하며 커밋하지 않습니다. 레지스트리가 없으면 `check_pack.py`가 팩별 폰트를 미등록으로 보고합니다.
 - **팩 발행(관리자)**: `python3 scripts/promote_v5.py <slug...>` — 작업 폴더의 완성본을 `design-packs/`로 반영하고 `catalog.json`을 갱신합니다(멱등). 페이지는 1600x900 WebP로 변환됩니다.
 - **웹 30팩**: 단일 HTML 템플릿(`design-packs/web-*/template/index.html`), 사이트에서 라이브 데모·HTML 다운로드 제공. 발행은 `python3 scripts/promote_web.py <slug...>`.
+- **HTML 발표 10팩**: 단일 HTML 덱(`design-packs/deck-*/template/index.html`). 발행은 `python3 -I scripts/promote_deck.py <slug...>`.
+
+## HTML 발표 10팩
+
+브라우저에서 바로 여는 **단일 파일 HTML 발표 덱**입니다(18~20장). 설치할 것도, 변환할 것도 없이
+파일을 열면 곧 발표입니다. 슬라이드마다 그 스타일 고유의 연출(모핑·스크롤 연동·줌·직접 조작 등)이
+들어 있습니다. 서비스·기관·인물 이름과 수치는 모두 가상입니다.
+
+**여는 법** — [카탈로그 사이트](https://design-diversity.vercel.app)의 팩 상세에서 **라이브 덱 열기**를
+누르거나, **HTML 덱 다운로드**로 받은 `.html` 파일을 브라우저로 엽니다. 웹폰트는 인터넷이 연결돼 있으면
+자동으로 불러옵니다(오프라인 발표라면 팩 상세의 폰트 목록을 미리 설치).
+
+**키 조작**
+
+| 키 | 동작 |
+| --- | --- |
+| `←` `→` / `Space` | 이전 · 다음 |
+| `F` | 전체화면 |
+| `S` | 발표자 보기 |
+| `G` | 그리드(전체 장 보기) |
+| 숫자 + `Enter` | 해당 장으로 이동 |
+
+**PDF로 저장** — 덱 주소 끝에 `?export`를 붙여 열면(예: `.../templates/deck/deck-code-stepper/?export`)
+장이 세로로 쌓입니다. 브라우저 인쇄에서 PDF로 저장하세요.
+
+**10팩**
+
+| 슬러그 | 한 줄 설명 |
+| --- | --- |
+| `deck-acetate-overlay` | 정책·공공 브리핑 — 라이트 테이블 위 투명 아세테이트를 한 장씩 겹쳐 올리는 물리적 슬라이드 |
+| `deck-code-stepper` | 개발 컨퍼런스 기술 토크 — 함수가 v0→v4로 바뀔 때 바뀐 줄만 제자리에서 미끄러지는 코드 에디터 모핑 |
+| `deck-exploded-launch` | 하드웨어 제품 런칭 — 토마토 레드 전면에 mm 좌표로 정밀 분해된 부품 도해 |
+| `deck-explorable-lab` | 강의·정책 시뮬레이션 — 슬라이더를 직접 움직여 시나리오를 비교하는 조작형 덱 |
+| `deck-flap-board` | 투자 피치(IR 로드쇼) — 공항 전광판처럼 숫자가 철컥 넘어가는 플랩 보드 |
+| `deck-kinetic-manifesto` | 브랜드 선언·리브랜딩 — 거대한 압축 활자가 화면을 움직이는 키네틱 타이포 |
+| `deck-observatory-timeline` | 시장·데이터 리포트 — 어두운 관측소 화면에서 시간축을 스크럽하는 타임라인 |
+| `deck-proof-compare` | 디자인·카피 리뷰 — 교정지 위에서 전/후를 와이프로 가르는 비교 덱 |
+| `deck-scrolly-brief` | 데이터 브리핑 — 차트는 고정, 문단이 올라오며 한 겹씩 강조가 얹히는 스크롤리텔링 |
+| `deck-zoom-atlas` | 강의·개념 지도 — 한 장의 큰 지도를 카메라처럼 확대·이동하며 설명하는 공간 캔버스 |
 
 ## 저장소 구성
 
 | 경로 | 내용 |
 | --- | --- |
-| `skills/design-pick/` | **소비자 스킬** — 설치해서 쓰는 본체. SKILL.md + 90팩 명세 references. |
-| `design-packs/` | 90팩 원본 자산 — 각 폴더에 `prompt.md`·`tokens.json`·`preview.png`·`meta.yaml`. |
-| `catalog.json` | 90팩 머신리더블 인덱스 (schema v2 — `category`/`pages` 포함). |
+| `skills/design-pick/` | **소비자 스킬** — 설치해서 쓰는 본체. SKILL.md + 100팩 명세 references. |
+| `design-packs/` | 100팩 원본 자산 — 각 폴더에 `prompt.md`·`tokens.json`·`preview.png`·`meta.yaml`. |
+| `catalog.json` | 100팩 머신리더블 인덱스 (schema v2 — `category`/`pages` 포함). |
 | `site/` | Next.js 15 카탈로그 웹사이트(둘러보기·picker). |
 | `.claude/` | 이 카탈로그를 **만든** 빌드 하네스(에이전트 7 + 스킬 8). "어떻게 만들었나" 아카이브. |
 

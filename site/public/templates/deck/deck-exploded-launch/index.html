@@ -1,0 +1,1547 @@
+<!doctype html>
+<!--
+  반디공작 · 반디 L2 신제품 공개 — design-diversity 'HTML 발표' 팩 deck-exploded-launch (v5)
+  고치는 법
+  · 색·폰트: 팩 <style> 맨 위 :root 토큰만 바꾼다. 본문 CSS에는 hex를 쓰지 않는다.
+    장 바탕은 data-theme 셋 중 하나다 — tomato(토마토 레드 전면, 기본) · paper(흰 도면 장) · ink(잉크 장).
+    바탕이 바뀌면 부품 채움·선·글자 색이 장 단위 변수(--pf --ps --ln --lnb --tx …)로 함께 바뀐다.
+  · 장 추가·삭제: <section class="slide" data-title="…"> 블록을 통째로 복사하거나 지운다. 장 번호·진행 막대·그리드는 엔진이 다시 센다.
+    paper 장에는 스크립트가 도면 테두리와 표제란을 자동으로 붙인다(척도는 section의 data-scale).
+  · 노트: 장마다 <aside class="notes">에 쓴다. S 키를 누르면 발표자 보기에 뜬다.
+  · 빌드: 요소에 data-step="1..n"을 주면 →를 누를 때마다 차례로 나타난다. 분해도 장의 단계 수는 section의 data-steps다.
+  · 제품 그림: 맨 아래 스크립트 '제품 도면' 절의 부품 함수 6개(lens·head·module·body·cell·tail)가 mm 좌표로 그린다.
+    다른 제품으로 바꾸려면 이 함수의 윤곽 점과 EXT(부품별 x 범위)를 고치고, DATA.parts의 이름·사양·무게·가격을 고친다.
+  · 분해·조립 연출: section의 data-rig 이름과 같은 RIG 항목이 단계별 부품 위치(mm)를 정한다. 콜아웃 문구는 DATA.parts에 있다.
+  · 차트·비교표·연표·무게 데이터: 맨 아래 스크립트의 DATA 객체 한 곳에 있다. 본문 숫자도 함께 고친다.
+  · 엔진(style#deck-base, script#deck-engine)은 고치지 않는다. 갱신은 python3 check_deck.py deck-exploded-launch --sync.
+  · 조작: →·Space 다음 · ← 이전 · 숫자+Enter 이동 · F 전체화면 · S 발표자 보기 · G 그리드 · B 화면 가림 · 주소에 ?export 붙이면 인쇄용
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>반디 L2 — 숨길 것이 없는 손전등</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter+Tight:wght@600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style id="deck-base">
+/*! deck_base.css v1.0 · design-diversity 'HTML 발표' 공통 엔진 CSS · 2026-11-28
+ * <style id="deck-base">에 그대로 인라인한다(수정 금지). 팩 CSS는 그 뒤 <style>에서 덮어쓴다.
+ * 팩이 :root에서 재정의하는 변수
+ *   --deck-letterbox 레터박스 · --deck-ui-fg 장 번호·진행 막대 색 · --deck-accent 그리드 선택 테두리 · --deck-focus 포커스 링
+ *   --deck-dur / --deck-ease 장 전환 · --deck-step-dur 기본 빌드 페이드 · --deck-ui-font 장 번호 글꼴
+ *   --deck-panel-bg / --deck-panel-fg / --deck-panel-w 발표자 보기 · --deck-grid-bg 그리드 바탕
+ * 단계 요소의 기본 페이드는 :where()라 특이성이 0이다. 팩 규칙이 언제나 이기므로 단계 요소에 opacity를 직접 주지 않는다.
+ */
+:root{--deck-letterbox:#0b0b0c;--deck-ui-fg:currentColor;--deck-accent:#ffd21f;--deck-focus:#ffd21f;--deck-dur:.42s;--deck-ease:cubic-bezier(.2,.7,.2,1);--deck-step-dur:.45s;--deck-ui-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--deck-panel-bg:#141414;--deck-panel-fg:#ececec;--deck-panel-w:400px;--deck-grid-bg:#0b0b0c}
+html,body{margin:0;height:100%}
+body{background:var(--deck-letterbox);overflow:hidden}
+.deck{position:absolute;left:var(--deck-cx,50%);top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--deck-scale,1));transform-origin:50% 50%;overflow:hidden}
+.slide{position:absolute;left:0;top:0;width:1600px;height:900px;box-sizing:border-box;overflow:hidden;opacity:0;visibility:hidden;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s linear var(--deck-dur)}
+.slide.is-active{opacity:1;visibility:visible;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s}
+.slide>.notes{display:none}
+:where(.slide [data-step]:not([data-build=custom])){opacity:0;transition:opacity var(--deck-step-dur) var(--deck-ease)}
+:where(.slide [data-step].on:not([data-build=custom])){opacity:1}
+.deck-num{position:absolute;right:48px;bottom:30px;z-index:5;font:500 14px/1 var(--deck-ui-font);letter-spacing:.08em;color:var(--deck-ui-fg);opacity:.6;pointer-events:none}
+.deck-ui{position:absolute;left:0;right:0;bottom:0;z-index:20;color:var(--deck-ui-fg);pointer-events:none}
+.deck-progress{position:absolute;left:0;right:0;bottom:0;height:4px}
+.deck-progress i{display:block;width:0;height:100%;background:currentColor;opacity:.45;transition:width .5s var(--deck-ease)}
+.deck-goto{position:absolute;left:48px;bottom:22px;padding:6px 12px;font:600 18px/1.2 var(--deck-ui-font);background:var(--deck-panel-bg);color:var(--deck-panel-fg);opacity:0;transition:opacity .15s}
+.deck-goto.on{opacity:1}
+.deck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.deck :focus-visible,.deck-panel :focus-visible{outline:3px solid var(--deck-focus);outline-offset:3px}
+.deck-black .deck{visibility:hidden}
+/* G — 그리드 */
+.deck.is-grid{background:var(--deck-grid-bg)}
+.deck.is-grid .slide{opacity:1;visibility:visible;transform-origin:0 0;cursor:pointer;transition:opacity .25s}
+.deck.is-grid .slide.is-active{transition:transform .4s var(--deck-ease)}
+.deck.is-grid .slide *{pointer-events:none}
+.deck.is-grid .slide.is-sel{outline:calc(4px / var(--deck-gsc,.2)) solid var(--deck-accent)}
+.deck.is-grid .deck-ui{display:none}
+.deck-gl{position:absolute;inset:0;z-index:30;display:none;pointer-events:none;font:500 13px/1.2 var(--deck-ui-font);color:var(--deck-panel-fg)}
+.deck.is-grid .deck-gl{display:block}
+.deck-gl span{position:absolute;white-space:pre;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+/* S — 발표자 보기 */
+.deck-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;box-sizing:border-box;width:var(--deck-panel-w);padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--deck-panel-bg);color:var(--deck-panel-fg);font:16px/1.6 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:auto;word-break:keep-all;overflow-wrap:break-word}
+.deck-panel[hidden]{display:none}
+.deck-panel header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dp-pos{font:600 13px/1.4 var(--deck-ui-font);letter-spacing:.04em}
+.dp-time{font:600 36px/1 var(--deck-ui-font);font-variant-numeric:tabular-nums;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.dp-step,.dp-next{margin:0;font:500 13px/1.4 var(--deck-ui-font);opacity:.7}
+.dp-next{padding-top:12px;border-top:1px solid}
+.dp-notes{flex:1;font-size:20px;line-height:1.65;overflow:auto}
+.dp-notes p{margin:0 0 .7em}
+.deck-panel footer{display:flex;gap:8px}
+.deck-panel footer button{padding:8px 12px;font:500 13px/1 system-ui,sans-serif;color:inherit;background:none;border:1px solid;border-radius:2px;cursor:pointer;opacity:.8}
+body.deck-pw{overflow:auto;background:var(--deck-panel-bg)}
+.deck-pw .deck-panel{position:static;width:auto;min-height:100vh}
+.deck-pw .dp-pop{display:none}
+/* ?export · 인쇄 — 전 장 최종 빌드, 세로 적층, 장마다 쪽 나눔 */
+html.deck-export,html.deck-export body{height:auto;overflow:visible}
+html.deck-export .deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}
+html.deck-export .slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page}
+html.deck-export .slide [data-step]:not([data-build=custom]){opacity:1}
+html.deck-export *,html.deck-export *::before,html.deck-export *::after{transition:none!important;animation:none!important}
+html.deck-export .deck-ui,html.deck-export .deck-gl,html.deck-export .deck-panel{display:none}
+@page{size:1600px 900px;margin:0}
+@media print{html,body{height:auto;overflow:visible}.deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}.slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide [data-step]:not([data-build=custom]){opacity:1}.deck-ui,.deck-gl,.deck-panel,.deck-sr{display:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.deck *,.deck *::before,.deck *::after{transition-duration:0s!important;animation:none!important}.slide{transition:none!important}}
+</style>
+<style>
+/* ── 토큰 ─────────────────────────────────────────── */
+:root{
+  --tomato:#E2432A; --tomato-hi:#EC6A50; --tomato-deep:#C0341F; --tomato-lt:#F7B6A5; --tomato-lt2:#EE9C86;
+  --beam-1:#EE6448; --beam-2:#F58A6E; --beam-cool-1:#F6C9B2; --beam-cool-2:#FCE6D6;
+  --cream:#FFF1E0; --cream-2:#F3D9BF; --cream-hi:#FFFBF5; --glass:#FBE3D6;
+  --ink:#170B09; --ink-2:#2A1A16; --ink-3:#3D2722; --ink-line:#4A332D; --ink-mute:#B8A195;
+  --paper:#FCFAF6; --paper-2:#EEE6DA; --white:#FFFFFF; --rule:#D8CCBD; --mute:#6B5750;
+  --slot-line:rgba(23,11,9,.13); --slot-line-d:rgba(255,241,224,.08);
+  --f-head:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo',sans-serif;
+  --f-num:'Inter Tight','Pretendard Variable',Pretendard,sans-serif;
+  --f-mono:'IBM Plex Mono','Pretendard Variable',Pretendard,monospace;
+  --ease:cubic-bezier(.2,.7,.2,1); --ease-pop:cubic-bezier(.3,1.22,.4,1);
+  --deck-letterbox:#0F0706; --deck-ui-fg:var(--ink); --deck-ui-font:var(--f-mono);
+  --deck-accent:var(--tomato); --deck-focus:var(--ink); --deck-dur:.36s; --deck-grid-bg:var(--ink);
+  --deck-panel-bg:var(--ink); --deck-panel-fg:var(--cream);
+}
+
+/* ── 장 바탕별 변수 ───────────────────────────────── */
+.slide{
+  --bg:var(--tomato); --fg:var(--cream); --tx:var(--ink); --sub:var(--ink);
+  --ln:var(--ink); --lnb:var(--ink); --pf:var(--cream); --ps:var(--cream-2); --ph:var(--cream-hi);
+  --pi:var(--tomato-lt); --pis:var(--tomato-lt2); --pk:var(--ink); --pkh:var(--ink-3); --pg:var(--glass);
+  --acc:var(--ink); --acc-big:var(--cream); --b1:var(--beam-1); --b2:var(--beam-2);
+  --slot:var(--tomato-hi); --sl:var(--slot-line); --rl:var(--ink);
+  --deck-ui-fg:var(--ink); --deck-focus:var(--ink);
+  background:var(--bg); color:var(--tx); font-family:var(--f-head); -webkit-font-smoothing:antialiased;
+  letter-spacing:-.01em; word-break:keep-all; overflow-wrap:break-word;
+}
+.slide[data-theme=paper]{
+  --fg:var(--ink); --tx:var(--ink); --sub:var(--mute); --bg:var(--paper);
+  --pf:var(--paper); --ps:var(--paper-2); --ph:var(--white); --acc:var(--tomato-deep); --acc-big:var(--tomato);
+  --b1:var(--tomato-lt); --b2:var(--glass); --slot:var(--paper-2); --rl:var(--rule); --deck-focus:var(--tomato-deep);
+}
+.slide[data-theme=ink]{
+  --bg:var(--ink); --fg:var(--cream); --tx:var(--cream); --sub:var(--ink-mute); --lnb:var(--cream);
+  --pk:var(--tomato); --pkh:var(--tomato-hi); --acc:var(--tomato); --acc-big:var(--tomato);
+  --b1:var(--beam-cool-1); --b2:var(--beam-cool-2); --slot:var(--ink-2); --sl:var(--slot-line-d); --rl:var(--ink-line);
+  --deck-ui-fg:var(--cream); --deck-focus:var(--tomato);
+}
+.deck[data-theme=ink]{--deck-ui-fg:var(--cream)}
+.deck-num{opacity:1;font-size:15px;font-weight:600}
+:where(.slide) :where(h1,h2,h3,p,ol,ul,li,dl,dt,dd,figure,blockquote,table){margin:0;padding:0}
+:where(.slide) :where(ol,ul){list-style:none}
+
+/* 공통 머리 */
+.kick{position:absolute;left:80px;top:54px;font:500 15px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--tx)}
+.run{position:absolute;right:80px;top:54px;font:500 15px/1 var(--f-mono);letter-spacing:.06em;color:var(--tx)}
+.h1{position:absolute;left:80px;top:92px;font:800 54px/1.14 var(--f-head);letter-spacing:-.045em;color:var(--fg)}
+.lede{font:500 20px/1.6 var(--f-head);color:var(--sub);letter-spacing:-.015em}
+.mono{font-family:var(--f-mono)}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+/* 부품 카운터(분해도 장 우상단) */
+.cnt{position:absolute;right:80px;top:54px;text-align:right;font:500 15px/1 var(--f-mono);letter-spacing:.08em;color:var(--tx);text-transform:uppercase}
+.cnt b{display:block;margin-top:14px;font:700 56px/1 var(--f-num);letter-spacing:-.03em;color:var(--fg);font-variant-numeric:tabular-nums;text-transform:none}
+.cnt b small{font:500 17px/1 var(--f-mono);letter-spacing:.02em;color:var(--tx);margin-left:8px}
+.cap{position:absolute;left:80px;bottom:62px;max-width:1100px;font:700 30px/1.3 var(--f-head);letter-spacing:-.03em;color:var(--fg)}
+/* 이미지 슬롯 */
+.ph{position:absolute;background:var(--slot) repeating-linear-gradient(135deg,transparent 0 15px,var(--sl) 15px 16px)}
+.ph span{position:absolute;left:18px;bottom:16px;font:500 13px/1 var(--f-mono);letter-spacing:.06em;color:var(--tx)}
+.slide[data-theme=ink] .ph span{color:var(--ink-mute)}
+
+/* ── 제도 선 위계 (SVG) ───────────────────────────── */
+.rig{position:absolute;left:0;top:0;width:1600px;height:900px;overflow:visible}
+.rig path,.rig rect,.rig circle,.rig polyline,.rig ellipse{vector-effect:non-scaling-stroke;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.rig pattern path,.rig pattern rect{vector-effect:none}
+.rig .pf{fill:var(--pf)} .rig .ps{fill:var(--ps)} .rig .ph{fill:var(--ph)} .rig .pi{fill:var(--pi)} .rig .pis{fill:var(--pis)}
+.rig .pk{fill:var(--pk)} .rig .pkh{fill:var(--pkh)} .rig .pg{fill:var(--pg)} .rig .bgf{fill:var(--bg)} .rig .lnf{fill:var(--ln)}
+.rig .o{stroke:var(--ln);stroke-width:var(--lw,2.2px)}                    /* 외곽선 */
+.rig .d{stroke:var(--ln);stroke-width:var(--lwd,1.1px)}                   /* 세부선 */
+.rig .t{stroke:var(--ln);stroke-width:var(--lwt,.75px)}                   /* 널링·나사산 */
+.rig .hd{stroke:var(--ln);stroke-width:var(--lwd,1.1px);stroke-dasharray:6 4;stroke-linecap:butt}   /* 숨은선 */
+.rig .cl{stroke:var(--lnb);stroke-width:1px;stroke-dasharray:26 6 4 6;stroke-linecap:butt}          /* 중심선 */
+.rig .pl{stroke:var(--lnb);stroke-width:1.1px;stroke-dasharray:22 5 4 5 4 5;stroke-linecap:butt}   /* 가상선(이웃 부품) */
+.rig .hl{stroke:var(--ph);stroke-width:1.4px}
+.rig .plus{stroke:var(--pf);stroke-width:1.8px}
+.rig .sp{stroke:var(--ln);stroke-width:var(--lwd,1.1px)}
+.rig .eng{fill:var(--ln);font-family:var(--f-mono);font-weight:600;letter-spacing:.04em;text-anchor:middle}
+.rig .eng.lt{fill:var(--pf)}
+.pt{transition:transform .95s var(--ease-pop),opacity .5s var(--ease)}
+.snap,.snap *{transition:none!important}
+/* 콜아웃 · 치수 */
+.rig .ld{stroke:var(--lnb);stroke-width:1.2px}
+.rig .ldd{fill:var(--ln)}
+.rig .bl{fill:var(--tx)}
+.rig .bn{fill:var(--bg);font:600 14px/1 var(--f-mono);text-anchor:middle}
+.rig .cn{fill:var(--tx);font:700 19px/1 var(--f-head);letter-spacing:-.02em}
+.rig .cs{fill:var(--tx);font:500 14px/1 var(--f-mono);letter-spacing:.01em}
+.rig .dim{stroke:var(--lnb);stroke-width:1px}
+.rig .dima{fill:var(--lnb)}
+.rig .dimt{fill:var(--tx);font:500 15px/1 var(--f-mono);letter-spacing:.02em;text-anchor:middle}
+.co{opacity:0;transform:translateY(6px);transition:opacity .4s var(--ease),transform .4s var(--ease)}
+.co.on{opacity:1;transform:none;transition-delay:.6s}
+.fade{opacity:0;transition:opacity .5s var(--ease)}
+.fade.on{opacity:1;transition-delay:.3s}
+
+/* ── 도면 테두리 · 표제란 (paper 장, 스크립트가 붙인다) ── */
+.sheet{position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none}
+.sheet .fr1{fill:none;stroke:var(--rule);stroke-width:1px}
+.sheet .fr2{fill:none;stroke:var(--ink);stroke-width:1.6px}
+.sheet .tk{stroke:var(--ink);stroke-width:1px}
+.sheet text{fill:var(--mute);font:500 11px/1 var(--f-mono);text-anchor:middle}
+.tb{position:absolute;right:28px;bottom:28px;height:38px;display:flex;border-top:1.6px solid var(--ink);border-left:1.6px solid var(--ink);font:500 12px/1 var(--f-mono);letter-spacing:.04em;color:var(--ink)}
+.tb span{display:flex;align-items:center;gap:8px;padding:0 12px;border-right:1px solid var(--rule)}
+.tb span:last-child{border-right:0;width:96px}
+.tb i{font-style:normal;color:var(--mute)}
+.slide[data-theme=paper] .deck-num{right:44px;bottom:40px}
+
+/* ── 01 표지 ─────────────────────────────────────── */
+.s01-h{position:absolute;left:80px;top:116px;font:800 112px/1.02 var(--f-head);letter-spacing:-.06em;color:var(--fg)}
+.s01-sub{position:absolute;left:80px;top:372px;width:640px;font:500 24px/1.5 var(--f-head);letter-spacing:-.02em;color:var(--tx)}
+.s01-note{position:absolute;left:80px;top:640px;width:390px;font:500 14px/1.75 var(--f-mono);letter-spacing:.01em;color:var(--tx)}
+.s01-note li:first-child{font-weight:600;letter-spacing:.1em;margin-bottom:4px}
+.s01.is-active .cl-g,.s01.is-active .dims{animation:wipe 1.2s var(--ease) .3s both}
+.s01.is-active .xray{animation:fadein .9s var(--ease) 1.1s both}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+
+/* ── 02 목차 — 부품표 ───────────────────────────── */
+.s02-h{position:absolute;left:80px;top:92px;font:800 54px/1.14 var(--f-head);letter-spacing:-.045em}
+.s02-meta{position:absolute;right:80px;top:116px;font:500 15px/1 var(--f-mono);letter-spacing:.04em;color:var(--mute)}
+.bom{position:absolute;left:80px;top:208px;width:1440px;border-collapse:collapse}
+.bom th{font:500 13px/1 var(--f-mono);letter-spacing:.08em;color:var(--mute);text-align:left;padding:0 0 14px;border-bottom:2px solid var(--ink)}
+.bom td{height:104px;border-bottom:1px solid var(--rule);vertical-align:middle}
+.bom .no{width:112px}
+.bom .no b{display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border:1.6px solid var(--ink);border-radius:50%;font:600 17px/1 var(--f-mono)}
+.bom .bi{width:360px;font:800 40px/1 var(--f-head);letter-spacing:-.045em}
+.bom .ds{font:500 21px/1.4 var(--f-head);color:var(--mute);letter-spacing:-.015em}
+.bom .pg,.bom .tm{width:150px;font:500 18px/1 var(--f-mono);text-align:right}
+.bom .tm{width:170px;color:var(--mute)}
+.bom .bi{color:var(--ink)}
+.bom .hot .no b{background:var(--ink);color:var(--paper)}
+
+/* ── 03 문제 ────────────────────────────────────── */
+.s03-h{position:absolute;left:80px;top:92px;font:800 66px/1.14 var(--f-head);letter-spacing:-.05em;color:var(--fg)}
+.s03-p{position:absolute;left:80px;top:290px;width:560px}
+.s03-stats{position:absolute;left:80px;top:560px;display:flex;gap:64px}
+.s03-stats b{display:block;font:700 72px/1 var(--f-num);letter-spacing:-.04em;color:var(--cream);font-variant-numeric:tabular-nums}
+.s03-stats b small{font:700 30px/1 var(--f-head);margin-left:6px;letter-spacing:-.02em}
+.s03-stats span{display:block;margin-top:14px;font:500 16px/1.5 var(--f-head);color:var(--ink-mute);max-width:250px}
+.s03-src{position:absolute;left:80px;bottom:64px;font:500 13px/1 var(--f-mono);color:var(--ink-mute);letter-spacing:.03em}
+.rig .lab{fill:var(--acc);font:600 15px/1 var(--f-mono);letter-spacing:.02em}
+.rig .labs{fill:var(--sub);font:500 13px/1 var(--f-mono)}
+.rig .glue{stroke:var(--acc);stroke-width:2.4px}
+.rig .hatch-x{stroke:var(--acc);stroke-width:1px}
+
+/* ── 04 수리 기록 차트 ──────────────────────────── */
+.s04-p{position:absolute;left:80px;top:170px;width:960px}
+.s04-chart{position:absolute;left:80px;top:290px;width:1060px;height:470px;overflow:visible}
+.c-lab{font:700 24px/1 var(--f-head);fill:var(--ink);letter-spacing:-.03em}
+.c-track{fill:var(--paper-2)}
+.c-bar{fill:var(--ink)} .c-bar.hot{fill:var(--tomato)}
+.bar rect{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);transition:transform .8s var(--ease) calc(var(--i)*90ms)}
+.bar.on rect{transform:none}
+.c-val{opacity:0;transition:opacity .4s var(--ease) calc(.5s + var(--i)*90ms)} .c-val.on{opacity:1}
+.c-pct{font:600 28px/1 var(--f-num);fill:var(--ink);letter-spacing:-.03em}
+.c-n{font:500 15px/1 var(--f-mono);fill:var(--mute)}
+.tag{opacity:0;transform:translateX(-8px);transition:opacity .4s var(--ease) calc(var(--i)*110ms),transform .4s var(--ease) calc(var(--i)*110ms)} .tag.on{opacity:1;transform:none}
+.tag .bl{fill:var(--tomato-deep)} .tag .bn{fill:var(--paper);font:600 14px/1 var(--f-mono);text-anchor:middle}
+.c-tag{font:700 18px/1 var(--f-head);fill:var(--tomato-deep);letter-spacing:-.02em}
+.s04-side{position:absolute;left:1210px;top:300px;width:310px;border-top:2px solid var(--ink);padding-top:22px}
+.s04-side b{display:block;font:700 112px/1 var(--f-num);letter-spacing:-.05em;color:var(--tomato)}
+.s04-side b small{font:800 44px/1 var(--f-head);letter-spacing:-.03em;margin-left:4px}
+.s04-side p{margin-top:16px;font:600 20px/1.5 var(--f-head);letter-spacing:-.02em}
+.s04-side p.mono{margin-top:22px;font:500 14px/1.7 var(--f-mono);color:var(--mute);letter-spacing:.01em}
+
+/* ── 05 전체 분해 ───────────────────────────────── */
+.s05 .cl-g{transition:opacity .5s} .s05[data-at="0"] .cl-g{opacity:.45}
+
+/* ── 06 나사 0개 ────────────────────────────────── */
+.s06-tag{position:absolute;right:80px;top:96px;display:grid;grid-template-columns:auto auto auto;border:1.6px solid var(--ink);font:500 14px/1 var(--f-mono);letter-spacing:.04em;color:var(--ink)}
+.s06-tag span{padding:13px 16px;border-right:1px solid var(--ink)}
+.s06-tag span:last-child{border-right:0;font-weight:600}
+.s06-tag b{font:700 22px/1 var(--f-num);margin-left:8px;vertical-align:-2px}
+.s06-cap{position:absolute;left:80px;bottom:64px;width:1200px;font:600 24px/1.45 var(--f-head);letter-spacing:-.025em;color:var(--ink)}
+
+/* ── 07 헤드 단면 ───────────────────────────────── */
+.s07 .sec{opacity:0;transition:opacity .7s var(--ease)} .s07 .sec.on{opacity:1}
+.rig .hb{fill:var(--pf)} .rig .hln{stroke:var(--ln);fill:none}
+.kp .off{transition:transform .9s var(--ease) .35s,opacity .9s var(--ease) .35s}
+.slide.is-active .kp .off,html.deck-export .kp .off{transform:translateY(var(--dy));opacity:.28}
+.kp .on-part{--pf:var(--tomato);--ps:var(--tomato-deep);--ph:var(--tomato-hi)}
+.kp-l{position:absolute;left:80px;top:716px;font:500 13px/1 var(--f-mono);letter-spacing:.06em;color:var(--mute)}
+
+/* ── 08 모듈 교체 ───────────────────────────────── */
+.beam{transition:opacity .5s var(--ease)}
+.rig .b1{fill:var(--b1)} .rig .b2{fill:var(--b2)}
+.rig .bc1{fill:var(--beam-cool-1)} .rig .bc2{fill:var(--beam-cool-2)}
+.rig .bt{fill:var(--ink);font:600 15px/1 var(--f-mono);letter-spacing:.06em}
+.s08 .co-rot,.s08 .co-new{transition:opacity .4s var(--ease)}
+.s08[data-at="3"] .co-rot,.s08[data-at="3"] .co-new,.s08[data-at="0"] .co-rot{opacity:0;transition-delay:0s}
+
+/* ── 09 런타임 차트 ─────────────────────────────── */
+.s09-chart{position:absolute;left:80px;top:232px;width:1000px;height:540px;overflow:visible}
+.r-grid{stroke:var(--ink-line);stroke-width:1px}
+.r-ax{stroke:var(--cream);stroke-width:1.4px}
+.r-tk{fill:var(--ink-mute);font:500 14px/1 var(--f-mono);letter-spacing:.02em}
+.r-l{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.r-turbo{stroke:var(--cream);stroke-width:2.6px}
+.r-base{stroke:var(--tomato);stroke-width:5px}
+.r-low{stroke:var(--cream);stroke-width:1.6px;stroke-dasharray:3 6}
+.r-arr{fill:var(--tomato)}
+.r-sw{stroke:var(--tomato);stroke-width:2px;stroke-dasharray:6 5}
+.draw{stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset 1.3s var(--ease)} .draw.on{stroke-dashoffset:0}
+.r-lb{fill:var(--cream);font:600 17px/1 var(--f-head);letter-spacing:-.01em}
+.r-lb.hot{fill:var(--tomato);font-size:20px;font-weight:700}
+.r-lbs{fill:var(--ink-mute);font:500 13px/1 var(--f-mono)}
+.s09-spec{position:absolute;left:1150px;top:240px;width:370px}
+.s09-spec div{display:flex;justify-content:space-between;align-items:baseline;padding:15px 0;border-bottom:1px solid var(--ink-line)}
+.s09-spec div:first-child{border-top:2px solid var(--cream)}
+.s09-spec dt{font:500 14px/1 var(--f-mono);color:var(--ink-mute);letter-spacing:.03em}
+.s09-spec dd{font:600 28px/1 var(--f-num);color:var(--cream);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.s09-spec dd small{font:600 15px/1 var(--f-head);margin-left:4px;letter-spacing:0}
+
+/* ── 10 재질·무게 ───────────────────────────────── */
+.wb{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);transition:transform .7s var(--ease) calc(var(--i)*90ms)}
+.wbar.on .wb{transform:none}
+.wbar .wt{opacity:0;transition:opacity .4s var(--ease) calc(.4s + var(--i)*90ms)} .wbar.on .wt{opacity:1}
+.rig .wfill{fill:var(--cream)} .rig .wfill.hot{fill:var(--tomato)}
+.rig .wsep{stroke:var(--ink);stroke-width:2px}
+.rig .wn{fill:var(--cream);font:600 15px/1 var(--f-head)}
+.rig .wg{fill:var(--cream);font:500 14px/1 var(--f-mono)}
+
+/* ── 11 인용 ────────────────────────────────────── */
+.s11-q{position:absolute;left:760px;top:196px;width:760px;font:700 46px/1.38 var(--f-head);letter-spacing:-.045em;color:var(--fg)}
+.s11-q::before{content:"";display:block;width:64px;height:4px;background:var(--ink);margin-bottom:34px}
+.s11-by{position:absolute;left:760px;top:560px;font:500 17px/1.5 var(--f-mono);letter-spacing:.02em;color:var(--ink)}
+.s11-facts{position:absolute;left:760px;top:660px;width:760px;display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid var(--ink)}
+.s11-facts div{padding-top:18px}
+.s11-facts b{display:block;font:700 44px/1 var(--f-num);letter-spacing:-.04em;color:var(--ink);font-variant-numeric:tabular-nums}
+.s11-facts b small{font:700 20px/1 var(--f-head);margin-left:4px;letter-spacing:-.02em}
+.s11-facts span{display:block;margin-top:10px;font:500 15px/1.4 var(--f-head);color:var(--ink)}
+
+/* ── 12 조립 순서 ───────────────────────────────── */
+.s12 .pnl{opacity:.32;transition:opacity .45s var(--ease)} .s12 .pnl.on{opacity:1}
+.rig .pbox{fill:none;stroke:var(--rule);stroke-width:1px}
+.pnl .pbox{transition:stroke .3s} .pnl.on .pbox{stroke:var(--ink);stroke-width:1.6px}
+.rig .pn{fill:var(--ink);font:700 22px/1 var(--f-head);letter-spacing:-.025em}
+.rig .pt-t{fill:var(--tomato-deep);font:600 16px/1 var(--f-mono);text-anchor:end}
+.rig .pbl{fill:var(--ink)} .rig .pbn{fill:var(--paper);font:600 17px/1 var(--f-num);text-anchor:middle}
+.rig .mv{stroke:var(--tomato-deep);stroke-width:2px} .rig .mva{fill:var(--tomato-deep)}
+
+/* ── 13 개발 연표 ───────────────────────────────── */
+.rig .tl{stroke:var(--ink);stroke-width:2px}
+.rig .tld{fill:var(--ink)} .rig .tlr{fill:var(--tomato);stroke:var(--ink);stroke-width:2px}
+.rig .tdate{fill:var(--ink);font:600 15px/1 var(--f-mono);letter-spacing:.04em}
+.rig .tt{fill:var(--cream);font:700 24px/1 var(--f-head);letter-spacing:-.03em}
+.rig .td{fill:var(--ink);font:500 15px/1 var(--f-head)}
+.rig .tchip{fill:var(--ink);font:600 14px/1 var(--f-mono);letter-spacing:.02em}
+.rig .tbig{fill:var(--cream);font:700 76px/1 var(--f-num);letter-spacing:-.045em}
+
+/* ── 14 경쟁 비교 ───────────────────────────────── */
+.rig .rowsep{stroke:var(--ink);stroke-width:1px}
+.rig .rk{fill:var(--ink);font:500 13px/1 var(--f-mono);letter-spacing:.06em}
+.rig .rn{fill:var(--cream);font:700 26px/1 var(--f-head);letter-spacing:-.03em}
+.rig .rs{fill:var(--ink);font:500 14px/1.4 var(--f-head)}
+.rig .th{fill:var(--ink);font:500 13px/1 var(--f-mono);letter-spacing:.06em;text-anchor:middle}
+.rig .tv{fill:var(--cream);font:700 40px/1 var(--f-num);letter-spacing:-.03em;text-anchor:middle}
+.rig .tv small{font-size:20px}
+.rig .tdash{fill:var(--ink);font:500 22px/1 var(--f-mono);text-anchor:middle}
+.rig .band{fill:var(--ink)}
+.rig .tdash.on-band{fill:var(--cream)}
+.tvg .tv{opacity:0;transition:opacity .4s var(--ease) calc(.7s + var(--i)*80ms)} .tvg.on .tv{opacity:1}
+.tvg .tdash{transition:opacity .2s} .tvg.on .tdash{opacity:0}
+.rig .stamp{fill:none;stroke:var(--ink);stroke-width:2px}
+.rig .stampt{fill:var(--ink);font:700 18px/1 var(--f-head);letter-spacing:-.01em;text-anchor:middle}
+.rig .scr{fill:var(--cream);stroke:var(--ink);stroke-width:1px}
+.row-a.shake{animation:shake .45s var(--ease) 2}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-6px)}45%{transform:translateX(6px)}70%{transform:translateX(-3px)}88%{transform:translateX(2px)}}
+
+/* ── 15 만든 사람들 ─────────────────────────────── */
+.s15-p{position:absolute;top:230px;width:440px}
+.s15-p .ph{position:relative;width:440px;height:330px}
+.s15-p p{margin-top:22px;font:500 14px/1 var(--f-mono);letter-spacing:.06em;color:var(--tomato)}
+.s15-p h3{margin-top:10px;font:700 28px/1.2 var(--f-head);letter-spacing:-.03em;color:var(--cream)}
+.s15-p span{display:block;margin-top:10px;font:500 17px/1.55 var(--f-head);color:var(--ink-mute)}
+.s15-ft{position:absolute;left:80px;bottom:62px;font:500 14px/1 var(--f-mono);color:var(--ink-mute);letter-spacing:.04em}
+
+/* ── 16 출시 ────────────────────────────────────── */
+.s16-pr{position:absolute;left:80px;top:572px}
+.s16-pr p{font:800 52px/1.1 var(--f-head);letter-spacing:-.045em;color:var(--cream)}
+.s16-pr b{display:block;margin-top:6px;font:700 140px/1 var(--f-num);letter-spacing:-.055em;color:var(--cream);font-variant-numeric:tabular-nums}
+.s16-pr b small{font:800 56px/1 var(--f-head);letter-spacing:-.03em;margin-left:8px}
+.s16-pre{position:absolute;left:820px;top:672px;width:620px;border-top:2px solid var(--ink);padding-top:18px;font:600 21px/1.65 var(--f-head);letter-spacing:-.02em;color:var(--ink)}
+.s16-pre span{font:500 15px/1 var(--f-mono);letter-spacing:.04em;display:block;margin-bottom:8px}
+.s16-pr,.s16-pre{opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.s16-pr.on,.s16-pre.on{opacity:1;transform:none}
+.s16-pre.on{transition-delay:.25s}
+.s16 .beam{opacity:0} .s16 .beam.on{opacity:1;transition:opacity .6s var(--ease) 1s}
+
+/* ── 17 구성품 ──────────────────────────────────── */
+.it{transform-box:fill-box;transform-origin:center;transform:translate(var(--sx),var(--sy)) scale(.2);opacity:0;transition:transform 1s var(--ease-pop) calc(.35s + var(--i)*80ms),opacity .3s var(--ease) calc(.35s + var(--i)*80ms)}
+.it.on{transform:none;opacity:1}
+.lid{transition:transform .9s var(--ease-pop)} .lid.on{transform:translateY(-412px)}
+.rig .box{fill:var(--paper-2);stroke:var(--ink);stroke-width:2px}
+.rig .boxin{fill:var(--rule);stroke:var(--ink);stroke-width:1.4px}
+.rig .boxt{fill:var(--ink);font:800 30px/1 var(--f-head);letter-spacing:-.04em;text-anchor:middle}
+.rig .boxs{fill:var(--mute);font:500 13px/1 var(--f-mono);letter-spacing:.06em;text-anchor:middle}
+.rig .iname{fill:var(--ink);font:700 18px/1 var(--f-head);letter-spacing:-.02em}
+.rig .ispec{fill:var(--mute);font:500 13px/1 var(--f-mono)}
+.rig .cord{stroke:var(--ink);stroke-width:2.4px}
+.rig .boxsh{fill:var(--rule)} .rig .lit{fill:var(--tomato)}
+.rig .eng2{fill:var(--ink);font:600 11px/1 var(--f-mono);letter-spacing:.08em}
+.rig .rope{stroke:var(--ink);stroke-width:7px} .rig .ropei{stroke:var(--paper);stroke-width:3px}
+.rig .ring{stroke:var(--ink);stroke-width:2.6px}
+.rig .orng{stroke:var(--ink);stroke-width:6px} .rig .orng-h{stroke:var(--paper);stroke-width:1.4px}
+.rig .cardf{stroke:var(--rule);stroke-width:1px}
+.rig .oring{stroke:var(--ink);fill:none}
+.rig .card{fill:var(--white);stroke:var(--ink);stroke-width:1.4px}
+.rig .cardt{fill:var(--ink);font:600 11px/1 var(--f-mono);letter-spacing:.06em}
+
+/* ── 18 클로징 ──────────────────────────────────── */
+.s18-h{position:absolute;left:80px;top:150px;font:800 92px/1.08 var(--f-head);letter-spacing:-.055em;color:var(--cream)}
+.s18-cta{position:absolute;left:80px;top:560px;width:560px}
+.s18-cta p{font:700 26px/1.4 var(--f-head);letter-spacing:-.03em;color:var(--cream)}
+.s18-cta b{display:block;margin-top:14px;font:600 34px/1 var(--f-num);letter-spacing:-.02em;color:var(--tomato)}
+.s18-cta span{display:block;margin-top:22px;font:500 15px/1.8 var(--f-mono);color:var(--ink-mute);letter-spacing:.02em}
+.s18-qa{position:absolute;right:80px;top:150px;font:500 15px/1.7 var(--f-mono);color:var(--ink-mute);text-align:right;letter-spacing:.04em}
+
+/* ── 19 부록 ────────────────────────────────────── */
+.s19-h{position:absolute;left:80px;top:92px;font:800 44px/1.14 var(--f-head);letter-spacing:-.04em}
+.spec{position:absolute;left:80px;top:184px;width:700px;border-collapse:collapse}
+.spec th,.spec td{border-bottom:1px solid var(--rule);padding:0;height:43px;vertical-align:middle;text-align:left}
+.spec th{width:170px;font:500 13px/1 var(--f-mono);color:var(--mute);letter-spacing:.04em}
+.spec td{font:500 16px/1.35 var(--f-head);letter-spacing:-.01em}
+.spec tr:first-child th,.spec tr:first-child td{border-top:2px solid var(--ink)}
+.parts{position:absolute;left:840px;top:184px;width:680px;border-collapse:collapse}
+.parts th{font:500 12px/1 var(--f-mono);color:var(--mute);letter-spacing:.06em;text-align:left;padding:0 0 12px;border-bottom:2px solid var(--ink)}
+.parts td{height:54px;border-bottom:1px solid var(--rule);font:600 18px/1 var(--f-head);letter-spacing:-.02em;vertical-align:middle}
+.parts td.n{width:56px}
+.parts td.n b{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--paper);font:600 13px/1 var(--f-mono)}
+.parts td.m{font:500 13px/1.3 var(--f-mono);color:var(--mute);letter-spacing:0;width:210px}
+.parts td.p{text-align:right;font:600 20px/1 var(--f-num);letter-spacing:-.02em;width:110px}
+.parts td.t{text-align:right;font:500 14px/1 var(--f-mono);color:var(--tomato-deep);width:84px}
+.s19-ft{position:absolute;left:840px;top:592px;width:680px;font:500 14px/1.75 var(--f-mono);color:var(--mute);letter-spacing:.01em}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 01 · 표지 -->
+<section class="slide s01" data-theme="tomato" data-title="표지">
+  <div class="kick">반디공작 · 신제품 공개 · 2027.02.18 서울</div>
+  <div class="run">도면 BD-L2-00 · 단위 mm · 가상 브랜드</div>
+  <h1 class="s01-h">숨길 것이 없는<br>손전등</h1>
+  <p class="s01-sub">반디 L2 — 부품 여섯, 나사 0개. 손으로 돌려 열고, 닳은 부품만 바꿉니다.</p>
+  <svg class="rig" id="rig-cover" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+  <ol class="s01-note"><li>주기 NOTES</li><li>1. 모든 결합은 나사산 3곳과 O-링 3개로 한다.</li><li>2. 나사와 접착제를 쓰지 않는다.</li><li>3. 점선은 몸통 안의 셀과 광원 모듈이다.</li></ol>
+  <aside class="notes"><p>인사 후 그림을 가리킵니다. “오늘은 이 손전등을 끝까지 열어 보겠습니다.”</p><p>점선이 몸통 안의 셀과 광원 모듈입니다. 숨길 것이 없다는 말을 그림으로 먼저 보여 주고 30초 안에 넘깁니다.</p></aside>
+</section>
+
+<!-- 02 · 오늘의 부품표 (목차) -->
+<section class="slide s02" data-theme="paper" data-title="오늘의 부품표" data-scale="—">
+  <div class="kick">목차 · 부품표 Bill of Materials</div>
+  <h2 class="s02-h">오늘의 부품표</h2>
+  <p class="s02-meta">항목 5 · 19장 · 25분</p>
+  <table class="bom">
+    <thead><tr><th>품번</th><th>항목</th><th>내용</th><th style="text-align:right">장</th><th style="text-align:right">시각</th></tr></thead>
+    <tbody>
+      <tr><td class="no"><b>01</b></td><td class="bi">문제</td><td class="ds">손전등은 왜 고장 나면 통째로 버려지나</td><td class="pg">03 – 04</td><td class="tm">00:00</td></tr>
+      <tr class="hot"><td class="no"><b>02</b></td><td class="bi">분해</td><td class="ds">여섯 부품을 한 축 위에 풀어 봅니다</td><td class="pg">05 – 08</td><td class="tm">04:00</td></tr>
+      <tr><td class="no"><b>03</b></td><td class="bi">성능</td><td class="ds">1,200루멘, 기본 밝기 9시간, 무게 160 g</td><td class="pg">09 – 10</td><td class="tm">11:00</td></tr>
+      <tr><td class="no"><b>04</b></td><td class="bi">조립</td><td class="ds">베타 테스터 320명과 공구 없는 16초</td><td class="pg">11 – 13</td><td class="tm">15:00</td></tr>
+      <tr><td class="no"><b>05</b></td><td class="bi">출시</td><td class="ds">비교, 가격, 구성품 — 3월 14일 89,000원</td><td class="pg">14 – 19</td><td class="tm">19:00</td></tr>
+    </tbody>
+  </table>
+  <aside class="notes"><p>25분 동안 다섯 항목을 봅니다. 가운데 ‘분해’가 오늘의 본론이라 검은 원으로 표시했습니다.</p><p>질문은 마지막 장에서 받겠다고 말합니다. 시각은 실제 발표 시각에 맞춰 고칩니다.</p></aside>
+</section>
+
+<!-- 03 · 문제: 통째로 버려진다 -->
+<section class="slide s03" data-theme="ink" data-title="문제 · 통째로 버려진다">
+  <div class="kick">01 · 문제 Problem</div><div class="run">반디 L2 · 공개 2027.02.18</div>
+  <h2 class="s03-h">고장 나면<br>통째로 버립니다</h2>
+  <p class="s03-p lede">시중 손전등 대부분은 헤드와 몸통이 접착돼 있고, 셀은 기판에 납땜돼 있습니다. 셀 하나가 닳아도 열 방법이 없습니다.</p>
+  <div class="s03-stats">
+    <div><b>310<small>만 개</small></b><span>한 해 국내에서 버려지는 손전등</span></div>
+    <div><b>2.3<small>년</small></b><span>버리기 전까지 평균 사용 기간</span></div>
+  </div>
+  <p class="s03-src">가상 추정 · 반디공작 시장 조사 2026 · 예시 수치</p>
+  <svg class="rig" id="rig-sealed" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+  <aside class="notes"><p>오른쪽 그림은 흔한 손전등의 속입니다. 접착 세 곳, 보증 스티커 아래 나사, 납땜된 셀.</p><p>숫자는 둘만 말합니다. 한 해 310만 개, 평균 2.3년. 고장의 대부분이 부품 하나라는 점은 다음 장에서 보여 줍니다.</p></aside>
+</section>
+
+<!-- 04 · 문제: 반디 L1 수리 기록 -->
+<section class="slide s04" data-theme="paper" data-title="L1 수리 기록 2,140건" data-scale="—">
+  <div class="kick">01 · 문제 — 반디 L1 수리 기록</div><div class="run">반디 L2 · 공개 2027.02.18</div>
+  <h2 class="h1">고장 2,140건 중 71%는 배터리였습니다</h2>
+  <p class="s04-p lede">2025년 전작 반디 L1의 수리 접수를 사유별로 나눴습니다. 대부분 부품 하나만 바꾸면 되는 고장이었습니다.</p>
+  <svg class="s04-chart" id="chart-repair" viewBox="0 0 1060 470" aria-hidden="true"></svg>
+  <div class="s04-side" data-step="2">
+    <b class="num">79<small>%</small></b>
+    <p>1,690건은 열 수 없어서 새 제품으로 바꿔 드렸습니다.</p>
+    <p class="mono">교환된 L1 1,690개 × 172 g<br>= 폐기물 약 290 kg</p>
+  </div>
+  <aside class="notes"><p>→ 한 번에 막대가 자랍니다. 배터리 71%, 스위치 18%, 렌즈 7%, 광원 4%.</p><p>→ 한 번 더 누르면 오른쪽에 L2에서 바꾸는 부품 번호가 붙습니다. L1은 열 수 없어서 79%를 통째로 교환했다는 점을 강조합니다.</p></aside>
+</section>
+
+<!-- 05 · 분해: 전체 분해도 -->
+<section class="slide s05" data-theme="tomato" data-title="전체 분해도" data-rig="explode" data-steps="3">
+  <div class="kick">02 · 분해 Exploded view</div>
+  <div class="cnt"><span>Exploded view</span><b><i>0</i><small>/ 6 부품</small></b></div>
+  <h2 class="h1">여섯 부품이 한 축 위에 있습니다</h2>
+  <svg class="rig" id="rig-explode" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+  <p class="cap"></p>
+  <aside class="notes"><p>→ 세 번에 나눠 풉니다. 헤드와 렌즈, 광원 모듈, 바디·셀·테일 순서입니다. 우상단 숫자가 부품 수입니다.</p><p>마지막에 “부품 여섯, 나사 0개”를 말하고 멈춥니다. 번호 1~6은 이후 모든 장에서 같은 부품을 가리킵니다.</p></aside>
+</section>
+
+<!-- 06 · 분해: 나사 0개 (쇼피스) -->
+<section class="slide s06" data-theme="tomato" data-title="나사 0개">
+  <div class="kick">02 · 분해 — 결합 방식</div>
+  <h2 class="h1">이 나사가 하나도 없습니다</h2>
+  <div class="s06-tag"><span>품번 —</span><span>M3 × 12 십자 팬 헤드</span><span>수량<b>0</b></span></div>
+  <svg class="rig" id="rig-screw" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+  <p class="s06-cap">여섯 부품은 나사산 3곳과 O-링 3개로만 맞물립니다. 접착 0곳, 공구 0개.</p>
+  <aside class="notes"><p>12 mm짜리 나사를 화면 가득 키웠습니다. 반디 L2 부품표에는 이 줄이 없습니다.</p><p>나사가 없으니 드라이버도 필요 없고, 보증 스티커도 없습니다. 잠깐 멈췄다가 넘깁니다.</p></aside>
+</section>
+
+<!-- 07 · 분해: 헤드 확대 단면 -->
+<section class="slide s07" data-theme="paper" data-title="헤드 단면 A–A" data-steps="2" data-scale="3 : 1">
+  <div class="kick">02 · 분해 — 부품 2 · 반단면 A–A</div><div class="run">척도 3 : 1 · 단위 mm</div>
+  <h2 class="h1">헤드 하나가 방열판이자 렌즈 틀입니다</h2>
+  <svg class="rig" id="rig-head" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+  <p class="kp-l">위치도 Key plan · 부품 2</p>
+  <aside class="notes"><p>왼쪽 아래 위치도에서 다른 부품이 물러나고 헤드만 남습니다. → 한 번에 위쪽 절반을 잘라 속을 보여 줍니다.</p><p>→ 한 번 더 누르면 치수와 번호가 붙습니다. 렌즈, O-링, 방열 핀 6개, 벽 두께 1.6, 암나사 M24 순서로 짚습니다.</p></aside>
+</section>
+
+<!-- 08 · 분해: 광원 모듈 교체 -->
+<section class="slide s08" data-theme="tomato" data-title="광원 모듈 교체" data-rig="swap" data-steps="3">
+  <div class="kick">02 · 분해 — 부품 3 · 광원 모듈</div>
+  <div class="cnt"><span>Module swap</span><b><i>0</i><small>초</small></b></div>
+  <h2 class="h1">색온도는 모듈째 바꿔 끼웁니다</h2>
+  <svg class="rig" id="rig-swap" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+  <p class="cap"></p>
+  <aside class="notes"><p>처음엔 따뜻한 2,700K로 켜져 있습니다. → 헤드를 반 바퀴 돌려 뺍니다. → 모듈을 뽑고 5,000K 모듈을 넣습니다.</p><p>→ 헤드를 닫으면 빛 색이 바뀝니다. 우상단 시계가 20초에서 멈춥니다. 모듈 값은 24,000원입니다.</p></aside>
+</section>
+
+<!-- 09 · 성능: 사용 시간 -->
+<section class="slide s09" data-theme="ink" data-title="사용 시간">
+  <div class="kick">03 · 성능 Runtime</div><div class="run">반디 L2 · 공개 2027.02.18</div>
+  <h2 class="h1">기본 밝기로 9시간, 셀을 바꾸면 다시 9시간</h2>
+  <svg class="s09-chart" id="chart-run" viewBox="0 0 1000 540" aria-hidden="true"></svg>
+  <dl class="s09-spec">
+    <div><dt>최대 밝기</dt><dd>1,200<small>lm</small></dd></div>
+    <div><dt>빔 거리</dt><dd>220<small>m</small></dd></div>
+    <div><dt>색온도</dt><dd>2,700 / 5,000<small>K</small></dd></div>
+    <div><dt>연색 지수</dt><dd>95<small>CRI</small></dd></div>
+    <div><dt>방수</dt><dd>2<small>m · IP68</small></dd></div>
+    <div><dt>낙하</dt><dd>1.5<small>m</small></dd></div>
+  </dl>
+  <aside class="notes"><p>→ 터보부터 그립니다. 1,200루멘은 3분, 이후 600루멘으로 1시간 50분.</p><p>→ 기본 300루멘은 9시간입니다. → 마지막으로 셀을 4초 만에 바꾸면 그 자리에서 다시 시작한다는 점을 보여 줍니다.</p></aside>
+</section>
+
+<!-- 10 · 성능: 재질과 무게 -->
+<section class="slide s10" data-theme="ink" data-title="재질과 무게" data-rig="mat" data-steps="3">
+  <div class="kick">03 · 성능 — 재질과 수치</div>
+  <div class="cnt"><span>Materials</span><b><i>5</i><small>종 재질</small></b></div>
+  <h2 class="h1">160 g 중 70 g은 셀입니다</h2>
+  <svg class="rig" id="rig-mat" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+  <aside class="notes"><p>→ 금속 세 부품이 먼저 밝아집니다. 6061-T6 알루미늄, 경질 아노다이징.</p><p>→ 렌즈·모듈·셀이 이어집니다. → 마지막 막대에서 무게의 절반 가까이가 셀이라는 점, 그래서 셀을 바꿀 수 있어야 한다는 점을 말합니다.</p></aside>
+</section>
+
+<!-- 11 · 조립: 베타 테스터의 말 -->
+<section class="slide s11" data-theme="tomato" data-title="베타 테스터의 말">
+  <div class="kick">04 · 조립 — 베타 테스트</div><div class="run">반디 L2 · 공개 2027.02.18</div>
+  <div class="ph" style="left:80px;top:196px;width:600px;height:450px"><span>이미지 교체 · 4:3</span></div>
+  <blockquote class="s11-q">캠핑장에서 렌즈를 깨뜨렸는데, 렌즈만 9,000원에 갈았습니다. 손전등을 버리지 않은 건 처음이에요.</blockquote>
+  <p class="s11-by">권○○ · 베타 테스터 · 야간 산행 14년</p>
+  <div class="s11-facts">
+    <div><b>320<small>명</small></b><span>90일 베타 테스트</span></div>
+    <div><b>41<small>건</small></b><span>수리 요청</span></div>
+    <div><b>93<small>%</small></b><span>38건은 직접 부품 교체</span></div>
+  </div>
+  <aside class="notes"><p>베타 테스터 한 분의 말을 그대로 읽습니다. 렌즈 값 9,000원은 부록의 부품 가격표와 같습니다.</p><p>90일 동안 수리 요청 41건 중 38건을 사용자가 직접 해결했습니다.</p></aside>
+</section>
+
+<!-- 12 · 조립: 공구 없이 16초 -->
+<section class="slide s12" data-theme="paper" data-title="조립 순서" data-rig="assy" data-steps="4" data-scale="1 : 3">
+  <div class="kick">04 · 조립 — 공구 없이 16초</div>
+  <div class="cnt"><span>Assembly</span><b><i>0</i><small>초</small></b></div>
+  <h2 class="h1">네 번 끼우고 돌리면 끝입니다</h2>
+  <svg class="rig" id="rig-assy" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+  <aside class="notes"><p>→ 네 번에 나눠 조립합니다. 렌즈와 모듈 8초, 헤드 4초, 셀 2초, 테일 2초.</p><p>3번과 4번을 합친 4초가 셀 교체 시간입니다. 마지막 칸에서 불이 켜집니다.</p></aside>
+</section>
+
+<!-- 13 · 조립: 개발 과정 -->
+<section class="slide s13" data-theme="tomato" data-title="개발 과정">
+  <div class="kick">04 · 조립 — 개발 과정</div><div class="run">반디 L2 · 공개 2027.02.18</div>
+  <h2 class="h1">부품 11개에서 6개까지 18개월</h2>
+  <svg class="rig" id="rig-time" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+  <aside class="notes"><p>시제품 세 번 동안 부품이 11개에서 8개, 6개로 줄었고 나사는 8개에서 0개가 됐습니다.</p><p>2월 18일 오늘 공개하고 3월 14일 출시합니다. 부품 공급은 2037년 3월까지 약속합니다.</p></aside>
+</section>
+
+<!-- 14 · 출시: 경쟁 대비 -->
+<section class="slide s14" data-theme="tomato" data-title="경쟁 대비" data-rig="vs" data-steps="3">
+  <div class="kick">05 · 출시 — 같은 축, 같은 축척</div><div class="run">경쟁 제품은 유형명 · 예시 수치</div>
+  <h2 class="h1">같은 손전등, 열리는 방식이 다릅니다</h2>
+  <svg class="rig" id="rig-vs" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+  <aside class="notes"><p>→ 접착형은 열리지 않습니다. → 나사형은 열리지만 부품 11개에 나사 8개, 육각 렌치가 필요합니다.</p><p>→ 반디 L2는 여섯 부품, 나사와 접착 0입니다. 오른쪽 표의 마지막 열, 직접 교체할 수 있는 부품 수를 짚습니다.</p></aside>
+</section>
+
+<!-- 15 · 출시: 만든 사람들 -->
+<section class="slide s15" data-theme="ink" data-title="만든 사람들">
+  <div class="kick">05 · 출시 — 만든 사람들</div><div class="run">반디 L2 · 공개 2027.02.18</div>
+  <h2 class="h1">광학, 기구, 수리를 한 책상에서</h2>
+  <div class="s15-p" style="left:80px"><div class="ph"><span>이미지 교체 · 4:3</span></div><p>산업디자인</p><h3>윤채원</h3><span>L1 수리 기록 2,140건을 직접 읽고 부품을 나눴습니다.</span></div>
+  <div class="s15-p" style="left:580px"><div class="ph"><span>이미지 교체 · 4:3</span></div><p>광학 설계</p><h3>문태오</h3><span>모듈 하나에 1,200루멘과 CRI 95를 맞췄습니다.</span></div>
+  <div class="s15-p" style="left:1080px"><div class="ph"><span>이미지 교체 · 4:3</span></div><p>수리 서비스</p><h3>장하린</h3><span>부품 10년 공급을 약속하고 재고를 설계합니다.</span></div>
+  <p class="s15-ft">반디공작 · 서울 성수 · 24명 · 가상 인물</p>
+  <aside class="notes"><p>세 사람을 소개합니다. 디자이너는 수리 기록에서, 광학은 모듈에서, 서비스는 10년 부품 공급에서 출발했습니다.</p><p>사진 자리는 실제 팀 사진으로 바꿉니다.</p></aside>
+</section>
+
+<!-- 16 · 출시: 재조립 · 출시일 · 가격 -->
+<section class="slide s16" data-theme="tomato" data-title="출시일과 가격" data-rig="launch" data-steps="2">
+  <div class="kick">05 · 출시 Launch</div>
+  <div class="cnt"><span>Assembled</span><b><i>6</i><small>/ 6 부품</small></b></div>
+  <h2 class="h1">다시 끼우면, 켜집니다</h2>
+  <svg class="rig" id="rig-launch" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+  <div class="s16-pr" data-step="2" data-build="custom"><p>3월 14일 출시</p><b class="num">89,000<small>원</small></b></div>
+  <div class="s16-pre" data-step="2" data-build="custom"><span>사전 예약 · 2월 18일 – 3월 13일</span>사전 예약가 79,000원 · 부품 10년 공급<br>셀 1개 장착 · 구성품 여섯 가지</div>
+  <aside class="notes"><p>→ 여섯 부품이 한 번에 모이고 빛이 켜집니다. 잠깐 멈춥니다.</p><p>→ 출시일과 가격을 공개합니다. 3월 14일, 89,000원. 오늘부터 사전 예약가 79,000원입니다.</p></aside>
+</section>
+
+<!-- 17 · 출시: 구성품 -->
+<section class="slide s17" data-theme="paper" data-title="구성품" data-steps="2" data-scale="1 : 4">
+  <div class="kick">05 · 출시 — 구성품</div><div class="run">상자 1 · 구성품 6</div>
+  <h2 class="h1">상자를 열면 여섯 가지가 나옵니다</h2>
+  <svg class="rig" id="rig-box" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+  <aside class="notes"><p>→ 뚜껑이 열리고 구성품이 펼쳐집니다. → 번호와 이름이 붙습니다.</p><p>예비 O-링 3개와 분해도 카드를 꼭 짚습니다. 분해도 카드는 이 발표의 5번 장과 같은 그림입니다.</p></aside>
+</section>
+
+<!-- 18 · 클로징 -->
+<section class="slide s18" data-theme="ink" data-title="클로징">
+  <div class="kick">반디 L2 · 사전 예약</div>
+  <h2 class="s18-h">열어 보고,<br>고쳐 쓰세요.</h2>
+  <p class="s18-qa">질문 받겠습니다<br>Q&amp;A · 10분</p>
+  <svg class="rig" id="rig-close" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+  <div class="s18-cta">
+    <p>사전 예약 2월 18일 – 3월 13일<br>사전 예약가 79,000원</p>
+    <b>bandi.example/l2</b>
+    <span>부품 10년 공급 · 2037년 3월까지<br>문의 hello@bandi.example</span>
+  </div>
+  <aside class="notes"><p>마지막 문장을 읽고 멈춥니다. 사전 예약 주소를 한 번 더 말합니다.</p><p>부품은 2037년 3월까지 공급합니다. 이어서 질문을 받습니다.</p></aside>
+</section>
+
+<!-- 19 · 부록: 사양과 부품 가격 -->
+<section class="slide s19" data-theme="paper" data-title="부록 · 사양과 부품 가격" data-scale="—">
+  <div class="kick">부록 Appendix</div><div class="run">가상 브랜드 · 예시 수치</div>
+  <h2 class="s19-h">사양표와 교체 부품 가격</h2>
+  <table class="spec">
+    <tr><th>전장 · 지름</th><td>118 mm · 헤드 Ø34 · 바디 Ø26</td></tr>
+    <tr><th>무게</th><td>160 g (셀 포함) · 셀 70 g</td></tr>
+    <tr><th>최대 밝기 · 빔 거리</th><td>1,200 lm · 220 m</td></tr>
+    <tr><th>색온도 · 연색</th><td>2,700 K / 5,000 K (모듈 교체) · CRI 95</td></tr>
+    <tr><th>사용 시간</th><td>터보 1시간 50분 · 기본 300 lm 9시간 · 야간 40 lm 60시간</td></tr>
+    <tr><th>셀</th><td>21700 리튬이온 · 5,000 mAh · 3.6 V · 교체 4초</td></tr>
+    <tr><th>방수 · 내충격</th><td>IP68 · 수심 2 m 30분 · 1.5 m 낙하</td></tr>
+    <tr><th>재질</th><td>6061-T6 알루미늄 경질 아노다이징 · 사파이어 렌즈</td></tr>
+    <tr><th>결합</th><td>나사산 3곳 · O-링 3개 · 나사 0 · 접착 0</td></tr>
+    <tr><th>보증 · 부품 공급</th><td>2년 · 부품 10년 (2037년 3월까지)</td></tr>
+  </table>
+  <table class="parts">
+    <thead><tr><th></th><th>교체 부품</th><th>재질</th><th style="text-align:right">가격</th><th style="text-align:right">교체</th></tr></thead>
+    <tbody id="parts-rows"></tbody>
+  </table>
+  <p class="s19-ft">예비 O-링 3개 세트 3,000원 · 가격은 부가세 포함.<br>교체 시간은 베타 테스터 320명 중앙값입니다.<br>수치는 모두 가상 브랜드의 예시입니다.</p>
+  <aside class="notes"><p>질문용 부록입니다. 사양과 부품 여섯 개의 가격·교체 시간을 한 장에 모았습니다.</p><p>렌즈 9,000원, 모듈 24,000원, 셀 15,000원은 본문 숫자와 같습니다.</p></aside>
+</section>
+
+</div>
+<script id="deck-engine">
+/*! deck_engine.js v1.0 · design-diversity 'HTML 발표' 공통 엔진 · 2026-11-28
+ * 팩은 이 파일을 <script id="deck-engine">에, deck_base.css를 <style id="deck-base">에 그대로 인라인한다.
+ * (python3 check_deck.py <slug> --sync 가 넣어 준다.) 수정 금지. 확장은 팩 스크립트에서 이벤트·API로 한다.
+ *
+ * 마크업  <div class="deck"><section class="slide" data-title="시장 규모" [data-theme="dark"] [data-steps="n"] [data-num="off"]>
+ *           … <aside class="notes">발표자 노트</aside></section> …</div>
+ * 캔버스  논리 1600×900px. 뷰포트에 맞춰 scale하고 남는 쪽은 --deck-letterbox로 채운다.
+ * 빌드    [data-step="1..n"]: 현재 단계 ≥ n이면 .on. 슬라이드에는 data-at="현재 단계".
+ *         기본 연출은 페이드(특이성 0). data-build="custom"이면 .on만 붙고 연출은 팩 CSS 몫. JS 전용 단계 수는 slide[data-steps].
+ * 조작    → Space PageDown ↓ 클릭 스와이프: 다음 빌드, 끝나면 다음 장 / ← PageUp ↑: 이전(앞 장은 빌드 완료 상태로)
+ *         Home End · 숫자+Enter 그 장 · F 전체화면 · S 발표자 보기(노트·다음 장·경과 시간·'새 창으로')
+ *         G 전체 장 그리드(화살표·Enter·클릭) · B 또는 . 화면 가림 · Esc 닫기
+ *         글쇠는 e.code 기준이라 한글 입력 상태에서도 동작한다.
+ *         input·select·textarea·contenteditable·[data-keys="own"]에 포커스가 있으면 키·스와이프를 가로채지 않는다.
+ *         a·button·label·input·[data-no-advance] 클릭은 넘기지 않는다.
+ * 주소    #/7(1부터) 동기화, 딥링크로 열 수 있다.
+ * 모드    ?export: 전 장을 최종 빌드로 세로 적층, 전환·애니메이션 없음(렌더·PDF용). 인쇄(@page 1600×900)도 같은 상태로 바꾼다.
+ *         prefers-reduced-motion: 전환 없음, 장에 들어가면 빌드가 끝난 상태.
+ * 이벤트  슬라이드 요소에서 발생하고 버블링된다. e.detail =
+ *         slidechange {index, from, prev, slide, step, steps, total, dir, instant}
+ *         stepchange  {index, from(직전 단계, -1=장 진입), slide, step, steps, total, dir, instant}
+ *         instant=true면 애니메이션·타이머 없이 그 단계의 최종 상태를 그린다(export·인쇄·그리드·뒤로 가기·reduced-motion).
+ *         핸들러는 (slide, step)만으로 상태를 다시 그릴 수 있어야 한다(멱등). 엔진 시작은 DOMContentLoaded라
+ *         팩 스크립트가 엔진 뒤에 있어도 첫 이벤트를 받는다.
+ * API     Deck.go(i[,step]) next() prev() · index step total steps(i) slides exporting reduced
+ *         Deck.on(type, fn(detail, e)) · grid([bool]) presenter([bool]) fullscreen()
+ * CSS 훅  .slide.is-active|is-past|is-future · .deck[data-theme=현재 장 data-theme] · .deck.is-grid
+ *         html.deck-export · html.deck-presenting · html[data-deck-ready]
+ */
+(() => {
+'use strict';
+const D = document, H = D.documentElement, W = window;
+const EXP = new URLSearchParams(location.search).has('export');
+const RMQ = W.matchMedia('(prefers-reduced-motion: reduce)'), RM = () => RMQ.matches;
+const OWN = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-keys="own"]';
+const pad = n => String(n).padStart(2, '0');
+const mk = (tag, cls, html) => { const e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fire = (type, sl, d) => sl.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: d }));
+const PANEL = '<header><b class="dp-pos"></b><button type="button" class="dp-time" title="눌러서 0부터 다시">00:00</button></header>' +
+  '<p class="dp-step"></p><div class="dp-notes"></div><p class="dp-next"></p>' +
+  '<footer><button type="button" class="dp-pop">새 창으로</button><button type="button" class="dp-close">닫기 · S</button></footer>';
+let deck, slides = [], STEPS = [], N = 0, cur = -1, step = 0;
+let isGrid = false, gsel = 0, gcols = 5, pres = false, pw = null, t0 = 0, timer = 0;
+let buf = '', bufT = 0, swiped = 0, tx = 0, ty = 0, panel, live, gotoEl, bar, gl;
+
+const stepsOf = sl => Math.max(+sl.dataset.steps || 0, ...[...sl.querySelectorAll('[data-step]')].map(e => +e.dataset.step || 0));
+function paint(i, s) {
+  const sl = slides[i]; sl.dataset.at = s;
+  sl.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
+}
+function finalize(i) {
+  const sl = slides[i], d = { index: i, slide: sl, step: STEPS[i], steps: STEPS[i], total: N, dir: 0, instant: true };
+  paint(i, STEPS[i]);
+  fire('slidechange', sl, Object.assign({ from: -1, prev: null }, d));
+  fire('stepchange', sl, Object.assign({}, d, { from: -1 }));
+}
+function go(i, s = 0, o = {}) {
+  if (!N || EXP) return;
+  i = Math.max(0, Math.min(N - 1, i | 0));
+  const max = STEPS[i], inst = !!o.instant || EXP || RM();
+  s = RM() ? max : Math.max(0, Math.min(max, s | 0));
+  const base = { index: i, slide: slides[i], step: s, steps: max, total: N, instant: inst };
+  if (i !== cur) {
+    const from = cur, dir = o.dir != null ? o.dir : Math.sign(i - from);
+    slides.forEach((sl, k) => {
+      const a = k === i;
+      sl.classList.toggle('is-active', a); sl.classList.toggle('is-past', k < i); sl.classList.toggle('is-future', k > i);
+      sl.inert = !a && !isGrid; sl.setAttribute('aria-hidden', String(!a));
+    });
+    cur = i; step = s; paint(i, s);
+    deck.dataset.theme = slides[i].dataset.theme || '';
+    fire('slidechange', slides[i], Object.assign({ from, prev: slides[from] || null, dir }, base));
+    fire('stepchange', slides[i], Object.assign({ from: -1, dir }, base));
+    live.textContent = `${i + 1} / ${N} · ${slides[i].dataset.title || ''}`;
+    if (location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+  } else if (s !== step) {
+    const from = step; step = s; paint(i, s);
+    fire('stepchange', slides[i], Object.assign({ from, dir: Math.sign(s - from) }, base));
+  }
+  if (bar) bar.style.width = ((cur + 1) / N * 100) + '%';
+  fillPanel();
+}
+function next() { if (step < STEPS[cur] && !RM()) go(cur, step + 1); else if (cur < N - 1) go(cur + 1, 0, { dir: 1 }); }
+function prev() { if (step > 0 && !RM()) go(cur, step - 1); else if (cur > 0) go(cur - 1, STEPS[cur - 1], { dir: -1, instant: true }); }
+const hashIdx = () => { const m = /^#\/(\d+)/.exec(location.hash); return m ? Math.max(0, Math.min(N - 1, m[1] - 1)) : null; };
+
+function fit() {
+  if (EXP || !deck) return;
+  const aw = innerWidth - (pres ? panel.offsetWidth : 0);
+  deck.style.setProperty('--deck-scale', Math.min(aw / 1600, innerHeight / 900));
+  deck.style.setProperty('--deck-cx', aw / 2 + 'px');
+}
+
+/* G — 슬라이드 자체를 축소 배치한다(복제 없음). 다른 장은 최종 빌드 상태로 보인다. */
+function grid(v = !isGrid) {
+  if (EXP || v === isGrid) return;
+  isGrid = v; deck.classList.toggle('is-grid', v);
+  if (v) {
+    slides.forEach((sl, i) => { sl.inert = false; if (i !== cur) finalize(i); });
+    gsel = cur; layout();
+  } else {
+    slides.forEach((sl, i) => { sl.style.transform = ''; sl.inert = i !== cur; sl.classList.remove('is-sel'); });
+    gl.textContent = '';
+  }
+}
+function layout() {
+  gcols = N <= 12 ? 4 : N <= 20 ? 5 : 6;
+  const gap = 20, lab = 30, mx = 60, tw = (1600 - mx * 2 - gap * (gcols - 1)) / gcols, sc = tw / 1600, th = 900 * sc;
+  const rows = Math.ceil(N / gcols), top = Math.max(20, (900 - rows * (th + lab) - (rows - 1) * gap / 2) / 2);
+  deck.style.setProperty('--deck-gsc', sc); gl.textContent = '';
+  slides.forEach((sl, i) => {
+    const x = mx + (i % gcols) * (tw + gap), y = top + Math.floor(i / gcols) * (th + lab + gap / 2);
+    sl.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
+    const l = gl.appendChild(mk('span', '', `${pad(i + 1)}  ${sl.dataset.title || ''}`));
+    l.style.cssText = `left:${x}px;top:${y + th + 7}px;width:${tw}px`;
+  });
+  select(gsel);
+}
+const select = i => { gsel = Math.max(0, Math.min(N - 1, i)); slides.forEach((sl, k) => sl.classList.toggle('is-sel', k === gsel)); };
+function pick(i) { grid(false); if (i !== cur) go(i, 0); }
+
+/* S — 발표자 보기: 화면 오른쪽 패널, '새 창으로'를 누르면 별도 창(듀얼 모니터용) */
+const panels = () => [pres && panel, pw && !pw.closed && pw.document.querySelector('.deck-panel')].filter(Boolean);
+function fillPanel() {
+  const ps = panels(); if (!ps.length) return;
+  const sl = slides[cur], nx = slides[cur + 1], n = sl.querySelector('.notes');
+  ps.forEach(p => {
+    p.querySelector('.dp-pos').textContent = `${pad(cur + 1)} / ${pad(N)} · ${sl.dataset.title || ''}`;
+    p.querySelector('.dp-step').textContent = STEPS[cur] ? `빌드 ${step} / ${STEPS[cur]}` : '빌드 없음';
+    p.querySelector('.dp-notes').innerHTML = n ? n.innerHTML : '<p>노트 없음</p>';
+    p.querySelector('.dp-next').textContent = nx ? `다음 → ${pad(cur + 2)} · ${nx.dataset.title || ''}` : '마지막 장';
+  });
+  clock();
+}
+function clock() {
+  const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  panels().forEach(p => { p.querySelector('.dp-time').textContent = `${pad(s / 60 | 0)}:${pad(s % 60)}`; });
+}
+function startClock() { if (!t0) t0 = Date.now(); clearInterval(timer); timer = setInterval(clock, 1000); }
+function presenter(v = !pres) {
+  if (EXP) return;
+  pres = v; panel.hidden = !v; H.classList.toggle('deck-presenting', v);
+  if (v) startClock(); else if (!pw || pw.closed) clearInterval(timer);
+  fit(); fillPanel();
+}
+function wire(p, win) {
+  p.querySelector('.dp-time').onclick = () => { t0 = Date.now(); clock(); };
+  p.querySelector('.dp-pop').onclick = popout;
+  p.querySelector('.dp-close').onclick = () => (win === W ? presenter(false) : win.close());
+}
+function popout() {
+  try {
+    const w = W.open('', 'deck-presenter', 'width=960,height=680');
+    if (!w) return;
+    const css = (D.getElementById('deck-base') || {}).textContent || '';
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 보기 · ${D.title}</title><style>${css}</style></head><body class="deck-pw"><aside class="deck-panel" aria-label="발표자 보기">${PANEL}</aside></body></html>`);
+    w.document.close();
+    pw = w; wire(w.document.querySelector('.deck-panel'), w);
+    w.addEventListener('keydown', onKey);
+    w.addEventListener('pagehide', () => { if (pw === w) pw = null; });
+    presenter(false); startClock(); fillPanel();
+  } catch (e) { pw = null; }
+}
+function fullscreen() {
+  if (D.fullscreenElement || D.webkitFullscreenElement) (D.exitFullscreen || D.webkitExitFullscreen).call(D);
+  else { const f = H.requestFullscreen || H.webkitRequestFullscreen, r = f && f.call(H); if (r && r.catch) r.catch(() => {}); }
+}
+function setBuf(v) {
+  buf = v.slice(-3); gotoEl.textContent = buf ? '→ ' + buf : ''; gotoEl.classList.toggle('on', !!buf);
+  clearTimeout(bufT); if (buf) bufT = setTimeout(() => setBuf(''), 2500);
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target && e.target.closest ? e.target : null, c = e.code, k = e.key;
+  if (t && t.closest(OWN)) return;
+  if (t && t.closest('button,a[href],summary') && (k === 'Enter' || c === 'Space')) return;
+  if (isGrid) {
+    const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: gcols, ArrowUp: -gcols }[c];
+    if (mv) select(gsel + mv);
+    else if (k === 'Enter' || c === 'Space') pick(gsel);
+    else if (c === 'Escape' || c === 'KeyG') grid(false);
+    else return;
+    return e.preventDefault();
+  }
+  const dg = /^(?:Digit|Numpad)(\d)$/.exec(c);
+  if (dg) { setBuf(buf + dg[1]); return e.preventDefault(); }
+  if (k === 'Enter' && buf) { go(+buf - 1, 0); setBuf(''); return e.preventDefault(); }
+  if (k === 'Backspace' && buf) { setBuf(buf.slice(0, -1)); return e.preventDefault(); }
+  switch (c) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': case 'Space': next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': prev(); break;
+    case 'Home': go(0); break;
+    case 'End': go(N - 1); break;
+    case 'KeyF': fullscreen(); break;
+    case 'KeyS': if (pw && !pw.closed) { pw.close(); pw = null; } else presenter(); break;
+    case 'KeyG': grid(); break;
+    case 'KeyB': case 'Period': H.classList.toggle('deck-black'); break;
+    case 'Escape': if (buf) setBuf(''); else if (H.classList.contains('deck-black')) H.classList.remove('deck-black'); else if (pres) presenter(false); else return; break;
+    default: return;
+  }
+  e.preventDefault();
+}
+
+function init() {
+  deck = D.querySelector('.deck'); if (!deck) return;
+  slides = [...deck.children].filter(e => e.classList.contains('slide')); N = slides.length; STEPS = slides.map(stepsOf);
+  deck.setAttribute('role', 'region'); deck.setAttribute('aria-roledescription', '프레젠테이션'); deck.setAttribute('aria-label', D.title);
+  slides.forEach((sl, i) => {
+    sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', '슬라이드');
+    sl.setAttribute('aria-label', `${i + 1} / ${N} · ${sl.dataset.title || ''}`);
+    if (sl.dataset.num !== 'off') sl.appendChild(mk('span', 'deck-num', `${pad(i + 1)} / ${pad(N)}`)).setAttribute('aria-hidden', 'true');
+  });
+  live = D.body.appendChild(mk('div', 'deck-sr')); live.setAttribute('aria-live', 'polite');
+  if (EXP) { H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); H.dataset.deckReady = '1'; return; }
+  const ui = deck.appendChild(mk('div', 'deck-ui', '<div class="deck-progress"><i></i></div><div class="deck-goto" aria-hidden="true"></div>'));
+  bar = ui.querySelector('i'); gotoEl = ui.querySelector('.deck-goto');
+  gl = deck.appendChild(mk('div', 'deck-gl')); gl.setAttribute('aria-hidden', 'true');
+  panel = D.body.appendChild(mk('aside', 'deck-panel', PANEL)); panel.hidden = true; panel.setAttribute('aria-label', '발표자 보기'); wire(panel, W);
+  W.addEventListener('resize', fit); D.addEventListener('fullscreenchange', fit);
+  D.addEventListener('keydown', onKey);
+  D.addEventListener('click', e => {
+    const t = e.target; if (!t.closest || Date.now() - swiped < 500) return;
+    if (isGrid) { const sl = t.closest('.slide'); if (sl) pick(slides.indexOf(sl)); return; }
+    if (t.closest('.deck-panel,a,button,input,select,textarea,label,summary,[data-no-advance],[data-keys="own"]')) return;
+    if (String(W.getSelection ? W.getSelection() : '')) return;
+    next();
+  });
+  D.addEventListener('touchstart', e => { const p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  D.addEventListener('touchend', e => {
+    if (isGrid || (e.target.closest && e.target.closest(OWN + ',.deck-panel'))) return;
+    const p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = Date.now(); dx < 0 ? next() : prev(); }
+  }, { passive: true });
+  W.addEventListener('hashchange', () => { const h = hashIdx(); if (h != null && h !== cur) go(h, 0); });
+  W.addEventListener('beforeprint', () => { if (isGrid) grid(false); H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); });
+  W.addEventListener('afterprint', () => { H.classList.remove('deck-export'); const i = cur, s = step; cur = -1; go(i, s, { instant: true, dir: 0 }); });
+  fit();
+  const h = hashIdx(); go(h == null ? 0 : h, 0, { dir: 0 });
+  H.dataset.deckReady = '1';
+}
+
+W.Deck = {
+  go: (i, s) => go(i, s || 0), next, prev,
+  get index() { return cur; }, get step() { return step; }, get total() { return N; },
+  steps: i => STEPS[i == null ? cur : i] || 0, get slides() { return slides; },
+  exporting: EXP, get reduced() { return RM(); },
+  on: (type, fn) => D.addEventListener(type, e => fn(e.detail, e)),
+  grid: v => grid(v), presenter: v => presenter(v), fullscreen
+};
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+})();
+</script>
+<script>
+/* ── 데이터: 부품·차트·비교·연표·무게는 여기 한 곳에서 고친다 ── */
+const DATA = {
+  parts: {   // 번호 · 이름 · 사양 · 재질 · 무게(g) · 교체 부품 값(원) · 교체 시간
+    lens:   { n: 1, name: '사파이어 렌즈', spec: 'Ø30.6 × 2.4 · 긁힘 경도 9H', mat: '사파이어 · AR 코팅', g: 5, price: 9000, swap: '30초', short: '렌즈' },
+    head:   { n: 2, name: '방열 일체형 헤드', spec: '핀 6개 · 벽 1.6 mm', mat: '6061-T6 · 경질 아노다이징', g: 34, price: 29000, swap: '10초', short: '헤드' },
+    module: { n: 3, name: '1,200루멘 모듈', spec: '2,700 / 5,000 K 교체', mat: '구리 방열부 · PC 광학', g: 11, price: 24000, swap: '20초', short: '모듈' },
+    body:   { n: 4, name: '한 손 그립 바디', spec: '다이아몬드 널링 · IP68', mat: '6061-T6 · 널링 0.8 mm', g: 30, price: 25000, swap: '15초', short: '바디' },
+    cell:   { n: 5, name: '교체형 21700 셀', spec: '5,000 mAh · 교체 4초', mat: '리튬이온 · 3.6 V', g: 70, price: 15000, swap: '4초', short: '셀' },
+    tail:   { n: 6, name: '테일 스위치', spec: '3단 밝기 · 잠금', mat: '6061-T6 · 실리콘 부츠', g: 10, price: 11000, swap: '6초', short: '테일' }
+  },
+  // 04 · L1 수리 접수 [사유, 건수, 해당 L2 부품, 꼬리표]
+  repair: [['배터리 수명', 1520, 'cell', '셀만 교체 · 4초'], ['스위치 고장', 385, 'tail', '테일만 교체'], ['렌즈 파손', 150, 'lens', '렌즈만 교체'], ['광원 고장', 85, 'module', '모듈만 교체']],
+  repairTotal: 2140,
+  // 09 · 사용 시간 [시간(h), 밝기(lm)]
+  runtime: {
+    turbo: [[0, 1200], [0.05, 1200], [0.05, 600], [1.83, 600], [1.9, 0]],
+    base: [[0, 300], [9, 300], [9.06, 0]],
+    low: [[0, 40], [10, 40]]
+  },
+  // 05 · 단계별 자막
+  explodeCap: ['돌려서 열면 끝입니다. 공구는 필요 없습니다.', '헤드를 반 바퀴 돌리면 렌즈까지 함께 빠집니다.', '광원 모듈은 통째로 갈아 끼웁니다.', '부품 여섯, 나사 0개.'],
+  // 08 · 단계별 자막과 누적 시간(초)
+  swapCap: ['지금은 따뜻한 2,700K입니다.', '헤드를 반 바퀴 돌려 뺍니다.', '모듈을 뽑고 5,000K 모듈을 밀어 넣습니다.', '20초 · 모듈 24,000원 · 헤드는 그대로'],
+  swapSec: [0, 4, 16, 20],
+  // 12 · 조립 단계 [제목, 초]
+  assy: [['렌즈와 모듈을 헤드에 넣는다', 8], ['헤드를 바디에 반 바퀴 돌려 닫는다', 4], ['셀을 + 쪽부터 밀어 넣는다', 2], ['테일을 반 바퀴 돌려 잠근다', 2]],
+  // 13 · 개발 연표 [개월(2025.09 기준), 날짜, 제목, 설명, 부품 수, 나사 수]
+  time: [[0, '2025.09', 'L1 수리 기록 분석', '접수 2,140건 · 사유 4가지', 0, 0], [5, '2026.02', '시제품 P1', '헤드 나사 고정 · 셀 홀더', 11, 8], [9, '2026.06', '시제품 P2', '방열부와 헤드를 하나로', 8, 2], [13, '2026.10', '시제품 P3', '나사산 3곳 · O-링 3개', 6, 0], [17.6, '2027.02 – 03', '공개 2.18 · 출시 3.14', '부품 공급 2037.03까지', 6, 0]],
+  // 14 · 비교 [유형, 이름, 설명, 부품, 나사, 접착, 직접 교체]
+  vs: [['유형 A', '접착형', '보급형 대부분 · 셀 납땜', '14', '6', '3곳', '0'], ['유형 B', '나사형', '육각 렌치 필요 · 18650 셀', '11', '8', '1곳', '2'], ['반디 L2', '나사산형', '돌려서 연다 · 21700 셀', '6', '0', '0', '6']],
+  // 17 · 구성품 [이름, 사양]
+  box: [['반디 L2 본체', '21700 셀 장착'], ['셀 충전 독', 'USB-C · 2시간 40분'], ['USB-C 케이블', '1 m'], ['손목끈', '파라코드'], ['예비 O-링 3개', 'Ø29 · Ø24 · Ø23'], ['분해도 카드', 'A5 · 부품 번호 1–6']]
+};
+
+/* ── 제도 도구 (mm 좌표, 축 = y 0, 빛은 왼쪽으로 나간다) ── */
+const fx = n => Math.round(n * 100) / 100;
+const xy = (x, y) => fx(x) + ',' + fx(y);
+const path = (d, c) => `<path class="${c}" d="${d}"/>`;
+const line = (x1, y1, x2, y2, c) => `<path class="${c}" d="M${xy(x1, y1)}L${xy(x2, y2)}"/>`;
+const vline = (x, r, c) => line(x, -r, x, r, c);
+const rect = (x, y, w, h, c, rx) => `<rect class="${c}" x="${fx(x)}" y="${fx(y)}" width="${fx(w)}" height="${fx(h)}"${rx ? ` rx="${rx}"` : ''}/>`;
+const circ = (x, y, r, c) => `<circle class="${c}" cx="${fx(x)}" cy="${fx(y)}" r="${fx(r)}"/>`;
+const text = (x, y, s, c, size, anchor) => `<text class="${c}" x="${fx(x)}" y="${fx(y)}"${size ? ` font-size="${size}"` : ''}${anchor ? ` style="text-anchor:${anchor}"` : ''}>${s}</text>`;
+const topE = pts => pts.map(([x, r]) => xy(x, -r));
+const botE = pts => pts.slice().reverse().map(([x, r]) => xy(x, r));
+const prof = (pts, front) => 'M' + topE(pts).join('L') + 'L' + botE(pts).join('L') + (front ? 'L' + front.map(([x, y]) => xy(x, y)).join('L') : '') + 'Z';
+const band = (pts, a, b) => 'M' + pts.map(([x, r]) => xy(x, a * r)).join('L') + 'L' + pts.slice().reverse().map(([x, r]) => xy(x, b * r)).join('L') + 'Z';
+const zig = (x0, x1, n, a) => { let d = 'M' + xy(x0, -a); for (let i = 1; i <= n * 2; i++) d += 'L' + xy(x0 + (x1 - x0) * i / (n * 2), i % 2 ? a : -a); return d; };
+let UID = 0; const uid = p => p + (++UID);
+/* 단면 해칭: 45° 선, 화면에서 간격 8px · 굵기 1.1px가 되도록 축척 K에 맞춘다 */
+function hatch(K, gap = 8) {
+  const id = uid('ht'), w = fx(gap / K);
+  return { id, def: `<defs><pattern id="${id}" width="${w}" height="${w}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="hb" width="${w}" height="${w}"/><path class="hln" d="M${fx(gap / K / 2)},0V${w}" style="stroke-width:${fx(1.1 / K)}px"/></pattern></defs>` };
+}
+/* 원통 채움: 실루엣 + 평면 명암 띠(아래 그늘, 위 반사). 그라디언트를 쓰지 않는다. */
+function solid(pts, o = {}) {
+  const bp = o.bandPts || pts;
+  return path(prof(pts, o.front), o.fill || 'pf') + (o.lod === 0 ? '' : path(band(bp, .46, .9), o.shade || 'ps') + path(band(bp, -.76, -.6), o.hi || 'ph'));
+}
+/* 널링: 원통 위 나선을 정투영한 곡선(x = x0 + a·φ/π, y = −r·cos φ) 두 방향을 교차시킨다 */
+function knurlLines(x0, x1, r, pitch, adv) {
+  const id = uid('kn'); let s = `<defs><clipPath id="${id}"><rect x="${x0}" y="${-r}" width="${fx(x1 - x0)}" height="${2 * r}"/></clipPath></defs><g clip-path="url(#${id})">`;
+  for (const dir of [1, -1]) for (let s0 = x0 - adv; s0 <= x1 + adv; s0 += pitch) {
+    let d = ''; for (let i = 0; i <= 14; i++) { const ph = Math.PI * i / 14; d += (i ? 'L' : 'M') + xy(s0 + dir * adv * i / 14, -r * Math.cos(ph)); }
+    s += path(d, 't');
+  }
+  return s + '</g>';
+}
+
+/* ── 제품 도면: 반디 L2 (전장 118 mm) — 부품마다 조립 위치 그대로 그린다 ── */
+const EXT = { lens: [1.0, 4.6], head: [0, 44], module: [5.2, 36], body: [34, 109.5], cell: [35.5, 105.5], tail: [101, 118] };
+const R = { lens: 15.3, head: 17, module: 10.9, body: 13, cell: 10.5, tail: 13.6 };
+const ORDER = ['lens', 'head', 'module', 'body', 'cell', 'tail'];     // 축 위 분해 순서
+const ZORD = ['cell', 'module', 'body', 'lens', 'head', 'tail'];      // 그리는 순서(뒤 → 앞)
+const HEAD_OUT = (() => {
+  const p = [[0, 17]];
+  for (let i = 0; i < 6; i++) { const g = 3.4 + i * 2.4; p.push([g, 17], [g, 15], [g + 1.2, 15], [g + 1.2, 17]); }   // 방열 핀 6개
+  p.push([19.6, 17], [20.3, 16.75], [27.5, 13.95], [28.3, 13.6]);
+  for (let j = 0; j < 5; j++) { const s = 29.8 + j * 1.5; p.push([s, 13.6], [s + .3, 13.15], [s + .9, 13.15], [s + 1.2, 13.6]); } // 손끝 홈
+  p.push([43.4, 13.6], [44, 13]);
+  return p;
+})();
+// 크라운 베젤: 톱니 6개를 측면에서 본 앞 가장자리(투영 높이 ±4.4 · ±12 · ±16.4)
+const HEAD_FRONT = [[0, 17], [0, 16.4], [.8, 16.4], [.8, 12], [0, 12], [0, 4.4], [.8, 4.4], [.8, -4.4], [0, -4.4], [0, -12], [.8, -12], [.8, -16.4], [0, -16.4]];
+const HEAD_IN = (() => {
+  const p = [[0, 14.4], [1, 14.4], [1, 15.4], [5.2, 15.4], [5.2, 11.2], [29, 11.2], [29, 11.4], [31, 11.4]];
+  for (let t = 0; t < 12; t++) p.push([31.5 + t, 12], [32 + t, 11.4]);   // 암나사 M24 × 1.0
+  p.push([44, 12.2]);
+  return p;
+})();
+const MOD = [[5.2, 10.2], [5.6, 10.9], [6.4, 10.9], [6.4, 10.5], [15, 6.8], [15, 10.8], [16.2, 10.8], [16.2, 10.1], [17.6, 10.1], [17.6, 10.8], [28.6, 10.8], [29, 10.4]];
+const BODY = (() => {
+  const p = [[34, 10.9], [34.5, 11.35]];
+  for (let t = 0; t < 7; t++) { const x = 34.6 + t; p.push([x + .5, 11.9], [x + 1, 11.35]); }          // 수나사(앞)
+  p.push([41.6, 11.9], [42.2, 11.9], [42.2, 11.3], [43.2, 11.3], [43.2, 11.9], [43.6, 11.9], [43.6, 12.6], [44, 13]);
+  p.push([49.2, 13], [49.4, 12.6], [50, 12.6], [50.2, 13], [79.8, 13], [80, 12.6], [80.6, 12.6], [80.8, 13]);
+  p.push([96.4, 13], [96.6, 13.3], [100.4, 13.3], [100.6, 13], [101, 13], [101, 12.4], [101.4, 11.9], [102, 11.9], [102, 11.3], [103, 11.3], [103, 11.9]);
+  for (let t = 0; t < 6; t++) { const x = 103.4 + t; p.push([x + .5, 11.35], [x + 1, 11.9]); }        // 수나사(뒤)
+  p.push([109.5, 11.2]);
+  return p;
+})();
+const CLIP = 'M100.2,-13.3L100.2,-15.5L67.6,-15.5Q64.6,-15.5 64.6,-13.2L65.8,-13.2Q66,-14.5 67.8,-14.5L99.2,-14.5L99.2,-13.3Z';
+const CELL = [[36.5, 9.8], [37, 10.5], [104.8, 10.5], [105.5, 9.8]];
+const TAIL = [[101, 12.9], [101.7, 13.6], [112.8, 13.6], [113.5, 12.9], [113.5, 8.9], [114.6, 8.9], [114.6, 7.9]];
+const BOOT = 'M114.3,-7.6L115.6,-7.6C117.6,-7.6 118,-4.4 118,0C118,4.4 117.6,7.6 115.6,7.6L114.3,7.6Z';
+const LENS = [[1, 14.9], [1.4, 15.3], [3, 15.3], [3.4, 14.9]];
+
+const DRAW = {
+  lens(o) {
+    return path(prof(LENS), 'pg') + rect(1.55, -13.8, .45, 7.2, 'ph') + rect(1.55, -4.6, .45, 2, 'ph') +
+      (o.lod ? vline(1.4, 15.1, 't') + vline(3, 15.1, 't') : '') + path(prof(LENS), 'o') +
+      rect(3.5, -15.1, 1.1, 30.2, 'pk d', .5);                                         // O-링
+  },
+  head(o) {
+    const bp = [[.8, 17]].concat(HEAD_OUT.slice(1));
+    let s = solid(HEAD_OUT, { front: HEAD_FRONT, bandPts: bp, lod: o.lod });
+    if (o.lod) {
+      for (let i = 0; i < 6; i++) { const g = 3.4 + i * 2.4; s += rect(g, -15, 1.2, 30, 'ps') + path(`M${xy(g, -15)}L${xy(g + 1.2, -15)}`, 't') + vline(g, 15, 'd') + vline(g + 1.2, 15, 'd'); }
+      s += line(.8, -12, .8, -4.4, 'd') + line(.8, 4.4, .8, 12, 'd') + vline(3.4, 17, 'd') + vline(19.6, 17, 'd') + vline(28.3, 13.6, 'd');
+      for (let j = 0; j < 5; j++) { const x = 29.8 + j * 1.5; s += vline(x + .3, 13.15, 't') + vline(x + .9, 13.15, 't'); }
+      s += vline(43.4, 13.6, 'd');
+    }
+    if (o.hid) s += path('M' + topE(HEAD_IN).join('L'), 'hd') + path('M' + HEAD_IN.map(([x, r]) => xy(x, r)).join('L'), 'hd');
+    return s + path(prof(HEAD_OUT, HEAD_FRONT), 'o');
+  },
+  module(o) {
+    const rr = x => 10.5 - (x - 6.4) * (3.7 / 8.6);
+    let s = solid(MOD, { fill: 'pi', shade: 'pis', lod: o.lod });
+    if (o.lod) {
+      [7.9, 9.6, 11.3, 13].forEach(x => s += vline(x, rr(x), 't'));
+      s += vline(6.4, 10.9, 'd') + vline(15, 10.8, 'd') + vline(28.6, 10.8, 'd') + rect(16.3, -10.95, 1.2, 21.9, 'pk d', .5);
+      s += text(22.9, -.9, '1200 lm', 'eng', 2.2) + text(22.9, 2.8, o.label || '2700K', 'eng', 2.2);
+    }
+    s += path(prof(MOD), 'o') + rect(29, -10.2, 1.4, 20.4, 'pk d') + rect(30.4, -6.6, 1.1, 3, 'pk') + rect(30.4, -1.6, .8, 3.2, 'pk') + rect(30.4, 3.4, 1.1, 2.8, 'pk');
+    return s + rect(31.4, -3.7, .5, 7.4, 'pk') + path(zig(31.9, 36, 6, 3.3), 'sp');
+  },
+  body(o) {
+    let s = solid(BODY, { lod: o.lod });
+    if (o.lod) {
+      for (let t = 0; t < 7; t++) s += line(35.1 + t, -11.9, 35.6 + t, 11.9, 't');
+      for (let t = 0; t < 6; t++) s += line(104.4 + t, -11.9, 104.9 + t, 11.9, 't');
+      s += vline(44, 13, 'd') + vline(49.3, 12.8, 'd') + vline(50.1, 12.8, 'd') + vline(79.9, 12.8, 'd') + vline(80.7, 12.8, 'd') + vline(96.6, 13.3, 'd') + vline(100.4, 13.3, 'd') + vline(101, 12.4, 'd');
+      s += knurlLines(50.2, 79.8, 13, o.lod > 1 ? Math.min(1.7, Math.max(1, 6.6 / o.K)) : Math.max(1.6, 6.6 / o.K), 8);
+      s += text(88.6, -.3, 'BANDI L2', 'eng', 2.5) + text(88.6, 3.1, '1200 lm · IP68', 'eng', 1.45);
+    }
+    s += rect(42.25, -12.2, .9, 24.4, 'pk d', .4) + rect(102.05, -12.2, .9, 24.4, 'pk d', .4);
+    return s + path(prof(BODY), 'o') + path(CLIP, 'pk o') + (o.lod ? line(68, -15.1, 99, -15.1, 'hl') : '');
+  },
+  cell(o) {
+    let s = rect(35.5, -3.4, 1.2, 6.8, 'pf o', .3) + path(prof(CELL), 'pk');
+    if (o.lod) {
+      s += rect(38, -8.4, 13.4, .9, 'pkh') + rect(92.6, -8.4, 11.6, .9, 'pkh') + rect(52, -10.5, 40, 21, 'pf') + rect(52, 4.7, 40, 4.8, 'ps') + rect(52, -7.9, 40, 1.7, 'ph');
+      s += vline(52, 10.5, 'd') + vline(92, 10.5, 'd') + text(72, 1.7, '21700', 'eng', 4.6) + text(72, 7.3, '5000 mAh · 3.6 V', 'eng', 1.8);
+      s += line(39.8, 0, 42.6, 0, 'plus') + line(41.2, -1.4, 41.2, 1.4, 'plus') + vline(37.4, 10.1, 'hl');
+    }
+    return s + path(prof(CELL), 'o');
+  },
+  tail(o) {
+    let s = solid(TAIL, { lod: o.lod });
+    if (o.lod) s += rect(103.6, -11.7, 7.8, 4.2, 'ps d', 2.1) + rect(103.6, 7.5, 7.8, 4.2, 'ps d', 2.1) + vline(101.7, 13.6, 'd') + vline(112.8, 13.6, 'd') + circ(112.1, 0, 1, 'pk d');
+    if (o.hid && o.K) {   // 부분 단면: 앞쪽 위 1/4을 깨어 벽 두께 · 암나사 · 스프링을 보인다
+      const HT = hatch(o.K, 7), brk = 'M109.2,-13.6C108.4,-11 110,-8.6 109.1,-6.2S108.6,-2.8 109.2,-1.2';
+      const cut = 'M101,-12.9L101.7,-13.6L109.2,-13.6C108.4,-11 110,-8.6 109.1,-6.2S108.6,-2.8 109.2,-1.2L101,-1.2Z';
+      let wall = 'M101,-12.9L101.7,-13.6L109.4,-13.6L109.4,-12';
+      for (let t = 0; t < 8; t++) wall += `L${fx(108.9 - t)},-11.4L${fx(108.4 - t)},-12`;
+      wall += 'L101,-12Z';
+      s += HT.def + path(cut, 'ps') + `<path d="${wall}" style="fill:url(#${HT.id})"/>` + path(wall, 'd');
+      for (let t = 0; t < 8; t++) s += line(108.65 - t, -11.4, 108.95 - t, -1.2, 't');
+      s += rect(110.4, -9, 1, 7.8, 'pk') + path(brk, 't');
+    }
+    s += path(prof(TAIL), 'o') + path(BOOT, 'pk o');
+    return s + (o.lod ? path('M115.9,-6.1C116.9,-5.5 117.4,-3.9 117.5,-2.1', 'hl') : '');
+  }
+};
+/* 숨은선(점선): 몸통 안의 셀·모듈·나사산 — 조립 상태에서만 쓴다 */
+function xray() {
+  return '<g class="xray">' + path(prof([[1, 15.3], [3.4, 15.3]]), 'hd') + path(prof(MOD), 'hd') + rect(31.9, -3.3, 4.1, 6.6, 'hd') + line(31.9, 3.3, 36, -3.3, 'hd') +
+    line(34, -11.9, 44, -11.9, 'hd') + line(34, 11.9, 44, 11.9, 'hd') + vline(34, 11.9, 'hd') +
+    path(prof([[35.5, 3.4], [36.5, 3.4], [36.5, 10.5], [105.5, 10.5]]), 'hd') +
+    line(101, -11.9, 109.5, -11.9, 'hd') + line(101, 11.9, 109.5, 11.9, 'hd') + vline(109.5, 11.9, 'hd') +
+    rect(105.6, -3, 5, 6, 'hd') + line(105.6, 3, 110.6, -3, 'hd') + rect(110.6, -9, 1, 18, 'hd') + '</g>';
+}
+/* 제품 한 대를 그린다. o = {K, x0, y0, pre, only, xray, cl:[x0,x1] mm, ptc:{부품:클래스}, label} */
+function product(o) {
+  const K = o.K, lod = o.lod != null ? o.lod : K >= 4 ? 2 : K >= 2 ? 1 : 0, q = Object.assign({ lod }, o);
+  const lw = K >= 8 ? 2.6 : K >= 4 ? 2.2 : K >= 2.5 ? 1.6 : 1.1, lwd = K >= 4 ? 1.1 : K >= 2 ? .8 : .6, lwt = K >= 4 ? .75 : .5;
+  let s = `<g class="inst${o.cls ? ' ' + o.cls : ''}" transform="translate(${fx(o.x0)} ${fx(o.y0)}) scale(${K})" style="--lw:${lw}px;--lwd:${lwd}px;--lwt:${lwt}px">`;
+  if (o.cl !== false) {
+    const [a, b] = o.cl || [-8, 126], c0 = Math.max(a, (60 - o.x0) / K), c1 = Math.min(b, (1540 - o.x0) / K);
+    s += `<g class="cl-g">${line(c0, 0, c1, 0, 'cl')}</g>`;
+  }
+  ZORD.filter(p => !o.only || o.only.includes(p)).forEach(p => {
+    const body = o.pos ? `<g transform="translate(${fx(o.pos[p] || 0)} 0)">${DRAW[p](q)}</g>` : DRAW[p](q);
+    s += `<g class="pt${o.ptc && o.ptc[p] ? ' ' + o.ptc[p] : ''}" data-p="${(o.pre || '') + p}"${o.dy && o.dy[p] ? ` style="--dy:${o.dy[p]}px"` : ''}>${body}</g>`;
+  });
+  return s + (o.xray ? xray() : '') + (o.after || '') + '</g>';
+}
+/* 축 위 분해 위치(mm 이동량): 부품을 ORDER 순서로 gap 간격에 늘어놓고 가운데를 맞춘다 */
+function explodeDX(gap, ext = EXT, order = ORDER, center) {
+  const total = order.reduce((s, p) => s + ext[p][1] - ext[p][0], 0) + gap * (order.length - 1);
+  const c = center != null ? center : (Math.min(...order.map(p => ext[p][0])) + Math.max(...order.map(p => ext[p][1]))) / 2;
+  let x = c - total / 2; const out = {};
+  order.forEach(p => { out[p] = x - ext[p][0]; x += ext[p][1] - ext[p][0] + gap; });
+  return out;
+}
+const CEN = p => (EXT[p][0] + EXT[p][1]) / 2;
+
+/* ── 치수·콜아웃 (px 좌표) ── */
+function arrow(x, y, dir) {
+  const a = 10, w = 3.4, P = { l: [[x, y], [x + a, y - w], [x + a, y + w]], r: [[x, y], [x - a, y - w], [x - a, y + w]], u: [[x, y], [x - w, y + a], [x + w, y + a]], d: [[x, y], [x - w, y - a], [x + w, y - a]] }[dir];
+  return `<path class="dima" d="M${P.map(q => q.map(fx).join(',')).join('L')}Z"/>`;
+}
+function dimH(x1, x2, y, label, e1, e2) {
+  let s = path(`M${fx(x1)},${y}H${fx(x2)}`, 'dim') + arrow(x1, y, 'l') + arrow(x2, y, 'r');
+  [[x1, e1], [x2, e2 == null ? e1 : e2]].forEach(([x, e]) => { if (e != null) s += path(e > y ? `M${fx(x)},${fx(e - 6)}V${y - 8}` : `M${fx(x)},${fx(e + 6)}V${y + 8}`, 'dim'); });
+  return s + text((x1 + x2) / 2, y - 10, label, 'dimt');
+}
+function dimV(x, y1, y2, label, e1, e2) {
+  let s = path(`M${fx(x)},${fx(y1)}V${fx(y2)}`, 'dim') + arrow(x, y1, 'u') + arrow(x, y2, 'd');
+  [[y1, e1], [y2, e2 == null ? e1 : e2]].forEach(([y, e]) => { if (e != null) s += path(e > x ? `M${fx(e - 6)},${fx(y)}H${x - 8}` : `M${fx(e + 6)},${fx(y)}H${x + 8}`, 'dim'); });
+  return s + `<text class="dimt" transform="translate(${fx(x - 11)} ${fx((y1 + y2) / 2)}) rotate(-90)">${label}</text>`;
+}
+/* 번호 콜아웃: x 부품 중심(px), y0 축, r 부품 반지름(px), side −1 위 / 1 아래, align 'l'이면 글을 왼쪽에 */
+function callout({ x, y0, r, side, n, name, spec, step, align, len = 128, cls = '' }) {
+  const yd = y0 + side * r * .5, yc = y0 + side * (len + 14), tx = align === 'l' ? x - 26 : x + 26, an = align === 'l' ? 'end' : 'start';
+  return `<g class="co ${cls}" data-step="${step}" data-build="custom">${circ(x, yd, 3.2, 'ldd')}${path(`M${fx(x)},${fx(yd)}V${fx(y0 + side * len)}`, 'ld')}` +
+    `${circ(x, yc, 14, 'bl')}${text(x, yc + 5, n, 'bn')}${text(tx, yc + 6, name, 'cn', null, an)}${text(tx, yc + 29, spec, 'cs', null, an)}</g>`;
+}
+const partCo = (p, x, y0, K, side, step, align, len, txt) => callout({ x, y0, r: R[p] * K, side, n: DATA.parts[p].n, name: DATA.parts[p].name, spec: txt || DATA.parts[p].spec, step, align, len });
+/* 빔: 렌즈 앞(x) 에서 왼쪽 끝(xl)까지 두 톤 평면 빛 */
+function beam(x, y, r, xl, spread, cls = '', tones = ['b1', 'b2']) {
+  return `<g class="beam ${cls}">${path(`M${fx(x)},${fx(y - r)}L${fx(xl)},${fx(y - spread)}L${fx(xl)},${fx(y + spread)}L${fx(x)},${fx(y + r)}Z`, tones[0])}` +
+    `${path(`M${fx(x)},${fx(y - r * .62)}L${fx(xl)},${fx(y - spread * .42)}L${fx(xl)},${fx(y + spread * .42)}L${fx(x)},${fx(y + r * .62)}Z`, tones[1])}</g>`;
+}
+
+/* ── RIG: 장마다 단계별 부품 위치(mm). at(p, step) → {x, y, o} ── */
+const RIG = {};
+function setRig(sl, step, instant) {
+  const rg = RIG[sl.dataset.rig]; if (!rg) return;
+  if (instant) sl.classList.add('snap');
+  sl.querySelectorAll('.pt[data-p]').forEach(g => {
+    const v = rg.at(g.dataset.p, step) || {};
+    g.style.transform = `translate(${fx(v.x || 0)}px,${fx(v.y || 0)}px)`;
+    g.style.opacity = v.o == null ? '' : v.o;
+    g.style.transitionDelay = (v.d || 0) + 's';
+  });
+  if (rg.after) rg.after(sl, step, instant);
+  if (instant) { void sl.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => sl.classList.remove('snap'))); }
+}
+const $ = (sel, root = document) => root.querySelector(sel);
+const fmt = n => n.toLocaleString('ko-KR');
+const setCnt = (sl, v) => { const i = $('.cnt i', sl); if (i) i.textContent = v; };
+const setCap = (sl, v) => { const c = $('.cap', sl); if (c) c.textContent = v; };
+
+/* 01 · 표지: 조립 상태 + 숨은선 + 치수 + 주기 */
+(function () {
+  const K = 8.4, x0 = 529, y0 = 630, X = x => x0 + x * K, Y = y => y0 + y * K;
+  let s = product({ K, x0, y0, xray: true, cl: [-6, 124] });
+  s += `<g class="dims">${dimH(X(0), X(118), 818, '118', Y(17), Y(7.6))}${dimV(489, Y(-17), Y(17), 'Ø34', X(0))}` +
+    `${path(`M${fx(X(60))},${fx(Y(-13))}L${fx(X(60) + 46)},${fx(Y(-13) - 58)}H${fx(X(60) + 118)}`, 'dim')}${circ(X(60), Y(-13), 3, 'dima')}${text(X(60) + 52, Y(-13) - 66, 'Ø26 널링', 'dimt', null, 'start')}</g>`;
+  $('#rig-cover').innerHTML = s;
+})();
+
+/* 03 · 문제: 붙어 있는 덩어리 */
+(function () {
+  const K = 6.2, x0 = 772, y0 = 470, X = x => x0 + x * K, Y = y => y0 + y * K;
+  const SEALED = [[0, 15.2], [1.2, 16], [27, 16], [33, 12.5], [106, 12.5], [106.6, 12.9], [117.4, 12.9], [118, 12], [118, 6.4], [120, 5.6]];
+  let g = solid(SEALED, {}) + vline(1.2, 16, 'd') + vline(27, 16, 'd') + vline(33, 12.5, 'd') + vline(106.6, 12.9, 'd') + vline(117.4, 12.9, 'd');
+  [58, 60, 62].forEach(x => g += vline(x, 12.5, 't'));
+  g += path(prof([[40, 9.2], [102, 9.2]]), 'hd') + rect(80, -6, 13, 12, 'pf d') + line(80, -6, 93, 6, 't') + line(80, 6, 93, -6, 't');
+  const hid = uid('hx'); g += `<defs><clipPath id="${hid}"><rect x="40" y="-9.2" width="62" height="18.4"/></clipPath></defs><g clip-path="url(#${hid})">`;
+  for (let x = 36; x < 108; x += 2.2) g += line(x, -9.2, x + 6, 9.2, 'hatch-x');
+  g += '</g>' + path(prof(SEALED), 'o');
+  let s = `<g class="inst" transform="translate(${x0} ${y0}) scale(${K})" style="--lw:2.2px;--lwd:1.1px;--lwt:.75px">${line(-6, 0, 124, 0, 'cl')}${g}</g>`;
+  [[1.2, 16], [33, 14.5], [106.3, 12.9]].forEach(([x, r]) => s += path(`M${fx(X(x) - 7)},${fx(Y(-r) - 14)}l7,-6l7,6l-7,6z`, 'glue'));
+  const lab = (x, y, tx, ty, t1, t2, an) => path(`M${fx(x)},${fx(y)}L${fx(tx)},${fx(ty)}H${fx(an === 'end' ? tx - 22 : tx + 22)}`, 'ld') + circ(x, y, 3, 'ldd') +
+    text(an === 'end' ? tx - 30 : tx + 30, ty - 6, t1, 'lab', null, an) + text(an === 'end' ? tx - 30 : tx + 30, ty + 16, t2, 'labs', null, an);
+  s += lab(X(1.2), Y(-16) - 22, X(1.2) + 40, 278, '접착 ① 렌즈 테두리', '열면 렌즈가 깨진다', 'start');
+  s += lab(X(33), Y(-14.5) - 22, X(33) + 40, 278, '접착 ② 헤드와 몸통', '돌려도 열리지 않는다', 'start');
+  s += lab(X(106.3), Y(-12.9) - 22, X(106.3) - 10, 330, '접착 ③ 꼬리', '스위치 고장 = 폐기', 'end');
+  s += lab(X(86.5), Y(6), X(86.5) - 18, 700, '나사 6개 · 보증 스티커 아래', '열면 보증이 끝난다', 'end');
+  s += lab(X(55), Y(4), X(55) - 52, 636, '셀 내장 · 기판에 납땜', '셀이 닳으면 통째로 버린다', 'end');
+  $('#rig-sealed').innerHTML = s;
+})();
+
+/* 04 · L1 수리 사유 막대 */
+(function () {
+  const k = 520 / DATA.repair[0][1]; let s = '';
+  DATA.repair.forEach(([lab, n, part, tag], i) => {
+    const y = 26 + i * 108, w = n * k, pct = Math.round(n / DATA.repairTotal * 100);
+    s += text(0, y + 35, lab, 'c-lab') + rect(210, y, 520, 52, 'c-track');
+    s += `<g class="bar" data-step="1" data-build="custom" style="--i:${i}">${rect(210, y, w, 52, 'c-bar' + (i ? '' : ' hot'))}</g>`;
+    s += `<g class="c-val" data-step="1" data-build="custom" style="--i:${i}"><text x="${fx(210 + w + 16)}" y="${y + 37}"><tspan class="c-pct">${pct}%</tspan><tspan class="c-n" dx="10">${fmt(n)}건</tspan></text></g>`;
+    s += `<g class="tag" data-step="2" data-build="custom" style="--i:${i}">${circ(905, y + 26, 15, 'bl')}${text(905, y + 31, DATA.parts[part].n, 'bn')}${text(930, y + 33, tag, 'c-tag')}</g>`;
+  });
+  $('#chart-repair').innerHTML = s;
+})();
+
+/* 05 · 전체 분해: 렌즈·헤드 → 모듈 → 바디·셀·테일 */
+(function () {
+  const K = 5.15, y0 = 482, x0 = 800 - 59 * K, DX = explodeDX(7.5), STAGE = [[], ['head', 'lens'], ['module'], ['tail', 'body', 'cell']];
+  const at = p => STAGE.findIndex(st => st.includes(p));
+  RIG.explode = {
+    at: (p, s) => s >= at(p) ? { x: DX[p], d: STAGE[at(p)].indexOf(p) * .07 } : { x: 0 },
+    after: (sl, s) => { setCnt(sl, [0, 2, 3, 6][s]); setCap(sl, DATA.explodeCap[s]); }
+  };
+  const side = { lens: -1, head: 1, module: -1, body: 1, cell: -1, tail: 1 };
+  let s = product({ K, x0, y0, hid: true, cl: [DX.lens - 4, 118 + DX.tail + 4] });
+  ORDER.forEach(p => s += partCo(p, x0 + (CEN(p) + DX[p]) * K, y0, K, side[p], at(p), p === 'tail' ? 'l' : 'r'));
+  $('#rig-explode').innerHTML = s;
+})();
+
+/* 06 · 나사 M3 × 12 (×80) */
+(function () {
+  const K = 80, x0 = 296, y0 = 520, X = x => x0 + x * K, Y = y => y0 + y * K;
+  const HP = [[0, 1.95], [.12, 2.32], [.36, 2.6], [.75, 2.76], [1.2, 2.8], [2.1, 2.8]];
+  const top = [[2.1, 1.5], [2.35, 1.5]], bot = [[2.1, 1.5], [2.6, 1.5]];
+  for (let i = 0; i < 23; i++) { top.push([2.6 + i * .5, 1.18], [2.85 + i * .5, 1.5]); bot.push([2.85 + i * .5, 1.18], [3.1 + i * .5, 1.5]); }
+  top.push([14, 1.24], [14.1, .95]); bot.push([14, 1.24], [14.1, .95]);
+  const shank = 'M' + topE(top).join('L') + 'L' + bot.slice().reverse().map(([x, r]) => xy(x, r)).join('L') + 'Z';
+  const cid = uid('sc');
+  let g = `<defs><clipPath id="${cid}"><path d="${shank}"/></clipPath></defs>` + path(shank, 'pf') + `<g clip-path="url(#${cid})">${rect(2, .66, 12.2, .72, 'ps')}${rect(2, -1.12, 12.2, .22, 'ph')}`;
+  for (let i = 0; i < 23; i++) g += line(2.6 + i * .5, -1.18, 2.85 + i * .5, 1.18, 't');
+  g += '</g>';
+  for (let i = 0; i < 23; i++) g += line(2.85 + i * .5, -1.5, 3.1 + i * .5, 1.5, 'd');
+  g += path(shank, 'o') + solid(HP, {}) + line(1.9, -2.8, 1.9, 2.8, 't');
+  g += line(0, -1.25, 1.45, -.28, 'hd') + line(0, 1.25, 1.45, .28, 'hd') + line(1.45, -.28, 1.45, .28, 'hd') + path(prof(HP), 'o');
+  let s = `<g class="inst" transform="translate(${x0} ${y0}) scale(${K})" style="--lw:3px;--lwd:1.6px;--lwt:1px">${line(-.6, 0, 14.7, 0, 'cl')}${g}</g>`;
+  s += dimH(X(2.1), X(14.1), Y(-1.5) - 52, '12', Y(-1.5), Y(-.95));
+  s += dimV(X(14.1) + 64, Y(-1.5), Y(1.5), 'M3', X(14.1));
+  s += dimV(X(0) - 44, Y(-2.8), Y(2.8), 'Ø5.6', X(.6));
+  s += dimH(X(0), X(2.1), Y(-2.8) - 34, '2.1', Y(-1.95), Y(-2.8));
+  s += path(`M${fx(X(9.35))},${fx(Y(1.5) + 6)}L${fx(X(9.35) + 50)},${fx(Y(1.5) + 64)}H${fx(X(9.35) + 214)}`, 'dim') + text(X(9.35) + 58, Y(1.5) + 56, '피치 0.5 · 나사산 23', 'dimt', null, 'start');
+  $('#rig-screw').innerHTML = s;
+})();
+
+/* 07 · 헤드 반단면 A–A (×12) + 위치도 */
+(function () {
+  const K = 12, x0 = 520, y0 = 506, X = x => x0 + x * K, Y = y => y0 + y * K, HT = hatch(K), hid = HT.id;
+  // 단면부 = 바깥 윤곽(위) − 안 윤곽(위)
+  const sec = 'M' + xy(0, -14.4) + 'L' + topE(HEAD_OUT).join('L') + 'L' + HEAD_IN.slice().reverse().map(([x, r]) => xy(x, -r)).join('L') + 'Z';
+  const inner = 'M' + xy(0, 0) + 'L' + topE(HEAD_IN).join('L') + 'L' + xy(44, 0) + 'Z';
+  let g = HT.def;
+  g += line(-4, 0, 50, 0, 'cl') + DRAW.head({ lod: 2, K });
+  let c = rect(-1.2, -17.6, 46.4, 17.6, 'bgf') + path(inner, 'ps') + `<path d="${sec}" style="fill:url(#${hid})"/>`;
+  c += rect(1, -15.3, 2.4, 15.3, 'pg') + line(1.4, -12.6, 2.9, -11.1, 't') + line(1.4, -11.4, 2.9, -9.9, 't') + line(1.4, -5.2, 2.9, -3.7, 't') + line(1.4, -4, 2.9, -2.5, 't') + rect(1, -15.3, 2.4, 15.3, 'd');
+  c += circ(4.05, -14.75, .6, 'pk') + line(5.2, -11.2, 5.2, 0, 'd') + line(29, -11.2, 29, 0, 'd') + line(31, -11.4, 31, 0, 't');
+  for (let t = 0; t < 12; t++) c += line(32 + t, -11.4, 31.55 + t, 0, 't');
+  c += path(sec, 'o') + line(0, 0, 44, 0, 'd');
+  g += `<g class="sec" data-step="1" data-build="custom">${c}</g>`;
+  g += `<g class="sec" data-step="1" data-build="custom">${path('M' + xy(5.2, 0) + 'L' + topE(MOD).join('L') + 'L' + xy(29, 0), 'pl')}${path('M' + xy(34, 0) + 'L' + topE(BODY.filter(([x]) => x <= 44.2)).join('L'), 'pl')}</g>`;
+  let s = `<g class="inst" transform="translate(${x0} ${y0}) scale(${K})" style="--lw:2.6px;--lwd:1.2px;--lwt:.8px">${g}</g>`;
+  // 단면 표시 A–A
+  s += `<g class="sec" data-step="1" data-build="custom">${path(`M${X(-3)},${Y(-21)}V${Y(-17.6)}M${X(47)},${Y(-21)}V${Y(-17.6)}`, 'dim')}${arrow(X(-3), Y(-17.6), 'd')}${arrow(X(47), Y(-17.6), 'd')}` +
+    `${text(X(-3) - 14, Y(-21) + 4, 'A', 'cn', null, 'middle')}${text(X(47) + 14, Y(-21) + 4, 'A', 'cn', null, 'middle')}</g>`;
+  // 치수 · 번호
+  const nb = (n, x, y, tx, ty, t1, t2, an) => path(`M${fx(x)},${fx(y)}L${fx(tx)},${fx(ty)}`, 'ld') + circ(x, y, 3, 'ldd') + circ(tx, ty, 14, 'bl') + text(tx, ty + 5, n, 'bn') +
+    text(an === 'end' ? tx - 24 : tx + 24, ty + 1, t1, 'cn', null, an) + text(an === 'end' ? tx - 24 : tx + 24, ty + 24, t2, 'cs', null, an);
+  let d = dimH(X(0), X(44), Y(-17) - 64, '44', Y(-17), Y(-13.6)) + dimV(X(0) - 54, Y(-17), Y(17), 'Ø34', X(0)) + dimV(X(44) + 46, Y(-13.6), Y(13.6), 'Ø27.2', X(44));
+  d += nb(1, X(2.2), Y(-8), 420, 272, '사파이어 렌즈', 'Ø30.6 × 2.4 · 9H', 'end');
+  d += nb(2, X(4.05), Y(-14.75), 420, 372, 'O-링', 'Ø29 × 1.2 · 수심 2 m', 'end');
+  d += nb(3, X(10.6), Y(15.6), 420, 636, '방열 핀 6개', '간격 2.4 · 깊이 2.0', 'end');
+  d += nb(4, X(38), Y(-12.8), 1180, 300, '벽 두께 1.6', '6061-T6 경질 아노다이징', 'start');
+  d += nb(5, X(40.5), Y(-11.7), 1180, 420, '암나사 M24 × 1.0', '반 바퀴에 잠기는 2줄 나사', 'start');
+  d += nb(6, X(20), Y(0) - 40, 1180, 540, '광원 모듈 자리', 'Ø22.4 · 가상선', 'start');
+  s += `<g class="co" data-step="2" data-build="custom">${d}</g>`;
+  // 위치도: 헤드만 남고 다른 부품은 축 밖으로 물러난다
+  const kK = 1.1, dy = { lens: -9, module: 9, body: -9, cell: 9, tail: -9 };
+  s += product({ K: kK, x0: 250 - 59 * kK, y0: 786, pre: 'kp.', lod: 0, pos: explodeDX(10), cl: [-90, 208], cls: 'kp', ptc: { head: 'on-part', lens: 'off', module: 'off', body: 'off', cell: 'off', tail: 'off' }, dy });
+  $('#rig-head').innerHTML = s;
+})();
+
+/* 08 · 광원 모듈 교체: 헤드 빼기 → 모듈 바꾸기 → 헤드 닫기 */
+(function () {
+  const K = 7.2, x0 = 640, y0 = 500, X = x => x0 + x * K, Y = y => y0 + y * K;
+  RIG.swap = {
+    at: (p, s) => {
+      if (p === 'head' || p === 'lens') return { x: s === 1 || s === 2 ? -44 : 0 };
+      if (p === 'module') return s >= 2 ? { y: 31, o: .6 } : {};
+      if (p === 'module2') return s >= 2 ? { y: 0, o: 1, d: .3 } : { y: -27, o: 0 };
+      return {};
+    },
+    after: (sl, s) => {
+      setCnt(sl, DATA.swapSec[s]); setCap(sl, DATA.swapCap[s]);
+      sl.querySelector('.bw').style.opacity = s === 0 ? 1 : 0; sl.querySelector('.bc').style.opacity = s === 3 ? 1 : 0;
+      sl.querySelector('.bc').style.transitionDelay = s === 3 ? '.9s' : '0s';
+    }
+  };
+  let s = `<g class="bw beam">${beam(X(1), y0, 13.8 * K, 80, 230)}${text(110, y0 + 6, '2,700K', 'bt')}</g>` +
+    `<g class="bc beam">${beam(X(1), y0, 13.8 * K, 80, 230, '', ['bc1', 'bc2'])}${text(110, y0 + 6, '5,000K', 'bt')}</g>`;
+  let p = product({ K, x0, y0, cl: [-40, 124] });
+  // 새 모듈(5,000K)을 같은 자리에 하나 더 그린다
+  p = p.replace('<g class="pt" data-p="module">', `<g class="pt" data-p="module2">${DRAW.module({ lod: 2, K, label: '5000K' })}</g><g class="pt" data-p="module">`);
+  s += p;
+  // 콜아웃: 1 회전 화살표 · 2 모듈 이름표
+  const hx = X(36.6 - 44), ry = 13.6 * K + 20;
+  s += `<g class="co co-rot" data-step="1" data-build="custom">${path(`M${fx(hx - 16)},${fx(y0 - ry)}A18 ${fx(ry)} 0 0 0 ${fx(hx - 16)},${fx(y0 + ry)}`, 'ld')}${arrow(hx - 16, y0 + ry, 'r')}` +
+    `${text(hx - 40, y0 - ry - 18, '반 바퀴 · 4초', 'cn', null, 'end')}${text(hx - 40, y0 - ry + 6, '헤드와 렌즈가 함께 빠진다', 'cs', null, 'end')}</g>`;
+  const oy = y0 + 31 * K;
+  s += `<g class="co" data-step="2" data-build="custom">${circ(X(30), oy, 3.2, 'ldd')}${path(`M${fx(X(30))},${fx(oy)}H${fx(X(40))}`, 'ld')}${circ(X(40) + 14, oy, 14, 'bl')}${text(X(40) + 14, oy + 5, 3, 'bn')}` +
+    `${text(X(40) + 40, oy + 1, '2,700K 모듈 · 보관', 'cn')}${text(X(40) + 40, oy + 24, '다시 끼우면 따뜻한 빛', 'cs')}</g>`;
+  s += callout({ x: X(20.6), y0, r: 10.9 * K, side: -1, n: 3, name: '5,000K 모듈', spec: 'CRI 95 · 1,200 lm · 24,000원', step: 2, len: 200, cls: 'co-new' });
+  $('#rig-swap').innerHTML = s;
+})();
+
+/* 09 · 사용 시간 곡선 */
+(function () {
+  const X = h => 80 + h * 90, Y = lm => 448 - lm * .31, P = pts => 'M' + pts.map(([h, l]) => xy(X(h), Y(l))).join('L');
+  let s = '';
+  [300, 600, 900, 1200].forEach(v => s += line(X(0), Y(v), X(10), Y(v), 'r-grid') + text(X(0) - 12, Y(v) + 5, fmt(v), 'r-tk', null, 'end'));
+  for (let h = 0; h <= 10; h++) s += text(X(h), Y(0) + 30, h === 10 ? '10시간' : h, 'r-tk', null, 'middle');
+  s += line(X(0), Y(0), X(10), Y(0), 'r-ax') + line(X(0), Y(0), X(0), Y(1260), 'r-ax') + text(X(0), Y(1260) - 14, '밝기 lm', 'r-tk', null, 'start');
+  const R_ = DATA.runtime;
+  s += `<path class="r-l r-turbo draw" pathLength="1" data-step="1" data-build="custom" d="${P(R_.turbo)}"/>`;
+  s += `<g class="fade" data-step="1" data-build="custom">${text(X(.12), Y(1200) + 6, '터보 1,200 lm · 3분', 'r-lb', null, 'start')}${text(X(1.95) + 10, Y(600) + 2, '→ 600 lm · 1시간 50분', 'r-lb', null, 'start')}</g>`;
+  s += `<path class="r-l r-base draw" pathLength="1" data-step="2" data-build="custom" d="${P(R_.base)}"/>`;
+  s += `<g class="fade" data-step="2" data-build="custom">${text(X(3.4), Y(300) - 18, '기본 300 lm · 9시간', 'r-lb hot', null, 'start')}</g>`;
+  s += `<path class="r-l r-low" data-step="3" d="${P(R_.low)}"/>`;
+  s += `<g data-step="3">${text(X(3.4), Y(40) - 14, '야간 40 lm · 60시간 →', 'r-lb', null, 'start')}${line(X(9.06), Y(0), X(9.06), Y(300), 'r-sw')}${path(`M${X(9.12)},${Y(300)}H${X(10) + 8}`, 'r-l r-base')}` +
+    `${path(`M${X(10) + 8},${Y(300) - 7}l10,7l-10,7z`, 'r-arr')}${text(X(9.06) - 10, Y(300) - 48, '셀 교체 4초', 'r-lb hot', null, 'end')}${text(X(9.06) - 10, Y(300) - 26, '그 자리에서 다시 9시간', 'r-lbs', null, 'end')}</g>`;
+  $('#chart-run').innerHTML = s;
+})();
+
+/* 10 · 재질과 무게: 금속 → 비금속 → 무게 막대 */
+(function () {
+  const K = 4.4, y0 = 380, x0 = 800 - 59 * K, DX = explodeDX(10), METAL = ['head', 'body', 'tail'];
+  RIG.mat = {
+    at: (p, s) => ({ x: DX[p], o: s === 0 ? .3 : s === 1 && !METAL.includes(p) ? .3 : 1 }),
+    after: () => {}
+  };
+  const side = { lens: -1, head: 1, module: -1, body: 1, cell: -1, tail: 1 };
+  let s = product({ K, x0, y0, hid: true, cl: [DX.lens - 4, 118 + DX.tail + 4] });
+  ORDER.forEach(p => s += partCo(p, x0 + (CEN(p) + DX[p]) * K, y0, K, side[p], METAL.includes(p) ? 1 : 2, p === 'tail' ? 'l' : 'r', 118, DATA.parts[p].mat));
+  // 무게 막대: 1 g = 9 px
+  let x = 80, w = '';
+  ORDER.forEach((p, i) => {
+    const g = DATA.parts[p].g, ww = g * 9;
+    w += `<g style="--i:${i}">${rect(x, 690, ww, 36, 'wb wfill' + (p === 'cell' ? ' hot' : ''))}${line(x, 684, x, 732, 'wsep')}` +
+      `<g class="wt">${text(x + 8, 674, g + ' g', 'wg')}${text(x + 8, 756, DATA.parts[p].short, 'wn')}</g></g>`;
+    x += ww;
+  });
+  s += `<g class="wbar" data-step="3" data-build="custom">${w}${line(1520, 684, 1520, 732, 'wsep')}</g>`;
+  $('#rig-mat').innerHTML = s;
+})();
+
+/* 12 · 조립 4칸: 칸마다 부품이 제자리로 들어간다 */
+(function () {
+  const K = 3.2, B = [[80, 196], [820, 196], [80, 524], [820, 524]];
+  const PNL = [
+    { only: ['lens', 'head', 'module'], start: { lens: -18, module: 30 }, c: 22 },
+    { only: ['lens', 'head', 'module', 'body'], start: { lens: -22, head: -22, module: -22 }, c: 55 },
+    { only: ['lens', 'head', 'module', 'body', 'cell'], start: { cell: 80 }, c: 92 },
+    { only: ZORD, start: { tail: 22 }, c: 70 }
+  ];
+  RIG.assy = {
+    at: (p, s) => { const n = +p[1], part = p.slice(3); return s >= n ? { x: 0 } : { x: PNL[n - 1].start[part] || 0 }; },
+    after: (sl, s) => setCnt(sl, DATA.assy.slice(0, s).reduce((a, b) => a + b[1], 0))
+  };
+  let s = '';
+  PNL.forEach((pn, i) => {
+    const [bx, by] = B[i], ax = by + 196, x0 = bx + 350 - pn.c * K, X = x => x0 + x * K, [t, sec] = DATA.assy[i];
+    let g = rect(bx, by, 700, 296, 'pbox') + circ(bx + 38, by + 40, 19, 'pbl') + text(bx + 38, by + 46, i + 1, 'pbn') + text(bx + 70, by + 48, t, 'pn') + text(bx + 676, by + 47, sec + '초', 'pt-t');
+    const ph = { lens: path(prof(LENS), 'pl'), module: path(prof(MOD), 'pl'), head: path(prof(HEAD_OUT, HEAD_FRONT), 'pl'), cell: path(prof(CELL), 'pl'), tail: path(prof(TAIL), 'pl') + path(BOOT, 'pl') };
+    const ghost = Object.entries(pn.start).filter(([p]) => ph[p] && !(i === 1 && p !== 'head')).map(([p, dx]) => `<g transform="translate(${dx} 0)">${ph[p]}</g>`).join('');
+    g += product({ K, x0, y0: ax, pre: `p${i + 1}.`, only: pn.only, cl: [(bx + 18 - x0) / K, (bx + 682 - x0) / K], after: ghost });
+    // 이동 방향 표시
+    const mv = (x1, x2, y) => path(`M${fx(x1)},${fx(y)}H${fx(x2)}`, 'mv') + arrow(x2, y, x2 > x1 ? 'r' : 'l').replace('dima', 'mva');
+    const rot = (x, r) => path(`M${fx(x - 7)},${fx(ax - r)}A11 ${fx(r)} 0 0 0 ${fx(x - 7)},${fx(ax + r)}`, 'mv') + arrow(x - 7, ax + r, 'r').replace('dima', 'mva');
+    if (i === 0) g += mv(X(-30), X(-6), ax - 64) + mv(X(64), X(40), ax - 64);
+    if (i === 1) g += mv(X(-30), X(-6), ax - 66) + rot(X(40), 14.5 * K + 10);
+    if (i === 2) g += mv(X(192), X(160), ax - 54);
+    if (i === 3) g += mv(X(146), X(126), ax - 62) + rot(X(124), 14.5 * K + 10) + `<g class="fade" data-step="4" data-build="custom">${beam(X(1), ax, 13.8 * K, bx + 24, 70)}</g>`;
+    s += `<g class="pnl" data-step="${i + 1}" data-build="custom">${g}</g>`;
+  });
+  $('#rig-assy').innerHTML = s;
+})();
+
+/* 13 · 개발 연표 */
+(function () {
+  const ax = 600, XS = [112, 410, 728, 1040, 1520];
+  let s = line(80, ax, 1520, ax, 'tl') + path(`M1508,${ax - 7}L1522,${ax}L1508,${ax + 7}`, 'tl');
+  // 시제품 실루엣: P1 11개 · P2 8개 (블록), P3 = 실제 L2 6부품
+  const blocks = { 11: [[6, 30], [3, 26], [14, 24], [3, 16], [22, 32], [5, 20], [58, 24], [50, 18], [4, 16], [14, 26], [6, 12]], 8: [[5, 30], [28, 32], [20, 22], [5, 20], [62, 24], [52, 18], [15, 26], [7, 12]] };
+  DATA.time.forEach(([m, date, title, desc, parts, screws], i) => {
+    const x = XS[i], last = i === DATA.time.length - 1, an = last ? 'end' : 'start', tx = last ? 1520 : x;
+    s += circ(x, ax, last ? 11 : 8, last ? 'tlr' : 'tld');
+    s += text(tx, ax + 46, date, 'tdate', null, an) + text(tx, ax + 82, title, 'tt', null, an) + text(tx, ax + 110, desc, 'td', null, an);
+    const my = 440;
+    if (blocks[parts]) {
+      const bl = blocks[parts], tw = bl.reduce((a, b) => a + b[0] * 1.4, 0) + (bl.length - 1) * 5; let bx = x - 30;
+      s += line(bx - 8, my, bx + tw + 8, my, 'cl');
+      bl.forEach(([w, h]) => { s += `<g class="inst" style="--lw:1.4px">${rect(bx, my - h * 1.4 / 2, w * 1.4, h * 1.4, 'pf o', 1)}</g>`; bx += w * 1.4 + 5; });
+      for (let k = 0; k < screws; k++) s += circ(x - 24 + k * 13, my - 52, 4.2, 'pk');
+      s += text(x - 30, my + 74, `부품 ${parts} · 나사 ${screws}`, 'tchip', null, 'start');
+    } else if (parts === 6 && !last) {
+      const kK = 1.1; s += product({ K: kK, x0: x - 30 + 86.45 * kK, y0: my, lod: 0, pos: explodeDX(10), cl: [-90, 208] });
+      s += text(x - 30, my + 74, '부품 6 · 나사 0', 'tchip', null, 'start');
+    } else if (i === 0) {
+      s += text(x, my + 20, '2,140', 'tbig', null, 'start') + text(x, my + 74, '건 · 수리 사유 4가지', 'tchip', null, 'start');
+    } else {
+      s += beam(1520 - 118 * 1.2 + 1.2, my, 17, 1342, 34) + product({ K: 1.2, x0: 1520 - 118 * 1.2, y0: my, lod: 0, cl: false });
+    }
+  });
+  $('#rig-time').innerHTML = s;
+})();
+
+/* 14 · 경쟁 대비: 같은 축, 같은 축척 */
+(function () {
+  const K = 2.7, rows = [318, 500, 682], cx = 670, colX = [1132, 1232, 1332, 1446];
+  // 유형 B: 부품 11개 · 나사 8개
+  const BP = {
+    bezel: [[0, 15.4], [.6, 16], [4, 16]], lens: [[1, 14.5], [3.2, 14.5]], refl: [[3.2, 14], [17, 6]], led: [[17, 9], [19, 9]],
+    sink: [[4, 16], [22, 16], [28, 12.8], [30, 12.8]], drv: [[30, 11], [34, 11]], tube: [[30, 12.8], [104, 12.8]], batt: [[36, 9.3], [101, 9.3]],
+    plate: [[101, 9], [104, 9]], tcap: [[104, 13.2], [118, 13.2], [118, 7]], sw: [[114, 6.2], [119, 6.2], [120, 5]]
+  };
+  const BF = { lens: 'pg', refl: 'pi', led: 'pk', drv: 'pk', batt: 'pk', sw: 'pk' };
+  const BZ = ['batt', 'plate', 'led', 'refl', 'drv', 'lens', 'tube', 'sink', 'bezel', 'tcap', 'sw'], BO = ['bezel', 'lens', 'refl', 'led', 'sink', 'drv', 'tube', 'batt', 'plate', 'tcap', 'sw'];
+  const BE = {}; BO.forEach(p => BE[p] = [BP[p][0][0], BP[p][BP[p].length - 1][0]]);
+  const DXB = explodeDX(6.4, BE, BO, 60), DXC = explodeDX(9.6);
+  RIG.vs = {
+    at: (p, s) => p.startsWith('b.') ? (s >= 2 ? { x: DXB[p.slice(2)], d: BO.indexOf(p.slice(2)) * .03 } : {}) : p.startsWith('c.') ? (s >= 3 ? { x: DXC[p.slice(2)], d: ORDER.indexOf(p.slice(2)) * .05 } : {}) : {},
+    after: (sl, s, inst) => { const a = sl.querySelector('.row-a'); a.classList.remove('shake'); if (s === 1 && !inst) { void a.getBBox(); a.classList.add('shake'); } }
+  };
+  let s = '';
+  // 표 머리 · 구분선 · L2 행 띠
+  s += rect(1080, rows[2] - 80, 440, 160, 'band');
+  ['부품', '나사', '접착', '직접 교체'].forEach((h, i) => s += text(colX[i], 222, h, 'th'));
+  s += line(80, 236, 1520, 236, 'rowsep') + line(80, 409, 1520, 409, 'rowsep') + line(80, 591, 1520, 591, 'rowsep');
+  DATA.vs.forEach(([k, n, d, ...v], i) => {
+    const y = rows[i];
+    s += text(80, y - 26, k, 'rk') + text(80, y + 8, n, 'rn') + text(80, y + 36, d, 'rs');
+    s += `<g class="tvg" data-step="${i + 1}" data-build="custom">${v.map((t, j) => `${text(colX[j], y + 14, t, 'tv').replace('class="tv"', `class="tv" style="--i:${j}"`)}${text(colX[j], y + 8, '—', i === 2 ? 'tdash on-band' : 'tdash')}`).join('')}</g>`;
+  });
+  // A: 접착형 — 흔들리기만 한다
+  const SEALED = [[0, 15.2], [1.2, 16], [27, 16], [33, 12.5], [106, 12.5], [106.6, 12.9], [117.4, 12.9], [118, 12], [118, 6.4], [120, 5.6]];
+  s += `<g class="row-a"><g class="inst" transform="translate(${cx - 60 * K} ${rows[0]}) scale(${K})" style="--lw:1.6px;--lwd:.8px;--lwt:.5px">${line(-4, 0, 124, 0, 'cl')}${solid(SEALED, {})}${vline(1.2, 16, 'd')}${vline(33, 12.5, 'd')}${vline(106.6, 12.9, 'd')}${path(prof(SEALED), 'o')}</g></g>`;
+  s += `<g class="co" data-step="1" data-build="custom"><g transform="translate(966 ${rows[0] - 4}) rotate(-5)">${rect(-92, -22, 184, 44, 'stamp', 3)}${text(0, 7, '열리지 않음 · 접착 3곳', 'stampt')}</g></g>`;
+  // B: 나사형
+  let b = `<g class="inst" transform="translate(${cx - 60 * K} ${rows[1]}) scale(${K})" style="--lw:1.6px;--lwd:.8px;--lwt:.5px">${line(-90, 0, 210, 0, 'cl')}`;
+  BZ.forEach(p => { b += `<g class="pt" data-p="b.${p}">${solid(BP[p], { fill: BF[p] || 'pf', shade: BF[p] === 'pi' ? 'pis' : 'ps', lod: BF[p] === 'pk' ? 0 : 1 })}${path(prof(BP[p]), 'o')}</g>`; });
+  // 나사 8개(분해 뒤에 나타난다): 베젤 2 · 방열부 2 · 드라이버 2 · 꼬리 2
+  let sc = '';
+  [['bezel', 2], ['sink', 13], ['drv', 32], ['tcap', 110]].forEach(([p, xm]) => [-1, 1].forEach(sd => {
+    const x = xm + DXB[p], y = sd * 22;
+    sc += `<g>${rect(x - .8, sd > 0 ? y - 3.6 : y - 1.4, 1.6, 5, 'scr')}${rect(x - 2, sd > 0 ? y + 1.4 : y - 3, 4, 1.6, 'scr', .6)}</g>`;
+  }));
+  b += `<g class="co" data-step="2" data-build="custom">${sc}</g></g>`;
+  s += b;
+  // C: 반디 L2
+  s += product({ K, x0: cx - 59 * K, y0: rows[2], pre: 'c.', cl: [-90, 210] });
+  $('#rig-vs').innerHTML = s;
+})();
+
+/* 16 · 다시 조립 → 빛 → 출시일·가격 */
+(function () {
+  const K = 4.4, y0 = 366, x0 = 800 - 59 * K, DX = explodeDX(10), SHIFT = 62;
+  RIG.launch = {
+    at: (p, s) => s >= 1 ? { x: SHIFT, d: Math.abs(ORDER.indexOf(p) - 2.5) * .04 } : { x: DX[p] },
+    after: (sl, s) => { const c = sl.querySelector('.cnt'); c.querySelector('span').textContent = s ? 'Assembled' : 'Exploded'; setCnt(sl, 6); }
+  };
+  let s = beam(x0 + (SHIFT + 1) * K, y0, 13.8 * K, 80, 176).replace('<g class="beam ', '<g data-step="1" data-build="custom" class="beam ');
+  s += product({ K, x0, y0, hid: true, cl: [DX.lens - 4, 118 + DX.tail + 4] });
+  $('#rig-launch').innerHTML = s;
+})();
+
+/* 17 · 구성품: 세로 축으로 분해 — 뚜껑은 위로, 구성품은 옆으로, 상자는 아래 */
+(function () {
+  const BX = 800, cy = 430, BOXY = 726;
+  let s = path(`M${BX},178V198M${BX},248V300M${BX},596V650`, 'cl');
+  // 상자 본체(앞면도) + 인쇄된 축소 도면
+  s += `<g style="--lw:2px;--lwd:1px;--lwt:.7px">${rect(572, 652, 456, 148, 'box')}${rect(580, 652, 440, 12, 'boxin')}${rect(572, 760, 456, 40, 'boxsh')}` +
+    `${product({ K: 1.15, x0: BX - 59 * 1.15, y0: 700, lod: 0, cl: false })}${text(BX, 748, '반디 L2', 'boxt')}${text(BX, 780, '구성품 6 · BD-L2 · 숨길 것이 없는 손전등', 'boxs')}${rect(572, 652, 456, 148, 'o')}</g>`;
+  s += `<g class="lid" data-step="1" data-build="custom">${rect(560, 614, 480, 42, 'box', 3)}${rect(560, 614, 480, 8, 'boxsh')}${text(BX, 642, 'BANDI WORKS · 열어 보세요', 'boxs')}${rect(560, 614, 480, 42, 'o', 3)}</g>`;
+  const items = [];
+  // ① 본체 (1 : 4 — 다른 구성품과 같은 축척)
+  items.push({ x: 80, w: 354, draw: product({ K: 3, x0: 80, y0: cy, cl: false }) });
+  // ② 셀 충전 독: 측면도 84 × 18 mm, 셀 홈은 숨은선
+  const DK = `M470,${cy + 30}V${cy - 8}L478,${cy - 16}H714L722,${cy - 8}V${cy + 30}Z`;
+  items.push({ x: 470, w: 252, draw: `<g style="--lw:2px;--lwd:1px;--lwt:.7px">${path(DK, 'pf')}${rect(470, cy + 12, 252, 18, 'ps')}${rect(478, cy - 12, 236, 3, 'ph')}` +
+    `${path(`M492,${cy - 16}V${cy + 4}H700V${cy - 16}`, 'hd')}${rect(495, cy - 14, 5, 12, 'pk')}${rect(692, cy - 14, 5, 12, 'pk')}${rect(664, cy + 4, 28, 11, 'pk', 3)}${circ(644, cy + 9.5, 3.6, 'lit')}` +
+    `${text(500, cy + 23, 'BANDI DOCK', 'eng2')}${path(DK, 'o')}${rect(480, cy + 30, 232, 6, 'pk', 2)}</g>` });
+  // ③ USB-C 케이블 1 m: 감은 고리 + 묶음끈 + 플러그 둘
+  let cab = `<ellipse class="bgf" cx="840" cy="${cy}" rx="64" ry="46"/>`;
+  for (let k = 0; k < 4; k++) cab += `<ellipse class="cord" cx="840" cy="${cy}" rx="${64 - k * 7}" ry="${46 - k * 6}"/>`;
+  cab += rect(896, cy - 25, 13, 50, 'lit o', 3) + line(899, cy - 20, 906, cy - 20, 't') + line(899, cy + 20, 906, cy + 20, 't');
+  cab += path(`M793,${cy - 30}C785,${cy - 46} 782,${cy - 58} 786,${cy - 70}`, 'cord') + rect(776, cy - 100, 20, 32, 'pk', 4) + rect(780, cy - 114, 12, 15, 'pf d', 2);
+  cab += path(`M898,${cy + 30}C906,${cy + 42} 912,${cy + 50} 920,${cy + 52}`, 'cord') + rect(918, cy + 42, 30, 20, 'pk', 4) + rect(947, cy + 46, 14, 12, 'pf d', 2);
+  items.push({ x: 766, w: 196, draw: cab });
+  // ④ 손목끈: 두 줄 파라코드 + 조임쇠 + 쪼개진 고리
+  const RP = `M1030,${cy + 34}C990,${cy + 8} 984,${cy - 70} 1030,${cy - 70}C1076,${cy - 70} 1070,${cy + 8} 1030,${cy + 34}`;
+  items.push({ x: 990, w: 80, draw: path(RP, 'rope') + path(RP, 'ropei') + rect(1018, cy + 28, 24, 30, 'ps o', 7) + line(1022, cy + 39, 1038, cy + 39, 't') + line(1022, cy + 47, 1038, cy + 47, 't') + `<path class="ring" d="M1040,${cy + 74}A10 10 0 1 1 1036,${cy + 66}"/>` });
+  // ⑤ 예비 O-링 3개 (윗면도) — 고무 띠 + 가운데 반사선
+  const orng = (x, y, r) => circ(x, y, r, 'orng') + `<path class="orng-h" d="M${fx(x - r * .7)},${fx(y - r * .7)}A${r} ${r} 0 0 1 ${fx(x + r * .7)},${fx(y - r * .7)}"/>`;
+  items.push({ x: 1124, w: 180, draw: orng(1168, cy, 43) + orng(1266, cy - 34, 36) + orng(1268, cy + 44, 33) });
+  // ⑥ 분해도 카드 A5 — 이 발표 5장과 같은 그림
+  items.push({ x: 1330, w: 190, draw: `${rect(1330, cy - 67, 190, 134, 'card')}${rect(1337, cy - 60, 176, 120, 'cardf')}${text(1346, cy - 40, 'BD-L2 분해도', 'cardt')}${text(1504, cy - 40, 'A5', 'cardt', null, 'end')}` +
+    `${product({ K: .58, x0: 1425 - 59 * .58, y0: cy + 4, lod: 0, pos: explodeDX(10), cl: [-90, 208] })}${line(1346, cy + 34, 1460, cy + 34, 't')}${line(1346, cy + 44, 1428, cy + 44, 't')}` });
+  items.forEach((it, i) => {
+    const icx = it.x + it.w / 2;
+    s += `<g class="it" data-step="1" data-build="custom" style="--i:${i};--sx:${fx(BX - icx)}px;--sy:${BOXY - cy}px">${it.draw}</g>`;
+    const [nm, sp] = DATA.box[i];
+    s += `<g class="co" data-step="2" data-build="custom">${circ(it.x + 14, cy + 120, 14, 'bl')}${text(it.x + 14, cy + 125, i + 1, 'bn')}${text(it.x + 38, cy + 126, nm, 'iname')}${text(it.x + 38, cy + 150, sp, 'ispec')}</g>`;
+  });
+  $('#rig-box').innerHTML = s;
+})();
+
+/* 18 · 클로징: 조립된 L2와 빛 */
+(function () {
+  const K = 4.6, x0 = 1500 - 118 * K, y0 = 560;
+  $('#rig-close').innerHTML = beam(x0 + K, y0, 13.8 * K, 700, 150, '', ['bc1', 'bc2']) + product({ K, x0, y0, cl: false });
+})();
+
+/* 19 · 부품 가격표 */
+$('#parts-rows').innerHTML = ORDER.map(p => { const d = DATA.parts[p]; return `<tr><td class="n"><b>${d.n}</b></td><td>${d.name}</td><td class="m">${d.mat}</td><td class="p">${fmt(d.price)}원</td><td class="t">${d.swap}</td></tr>`; }).join('');
+
+/* ── paper 장: 도면 테두리 · 구역 눈금 · 표제란 ── */
+document.querySelectorAll('.slide[data-theme=paper]').forEach((sl, k, all) => {
+  const idx = [...document.querySelectorAll('.deck > .slide')].indexOf(sl) + 1;
+  let s = '<rect class="fr1" x="16" y="16" width="1568" height="868"/><rect class="fr2" x="28" y="28" width="1544" height="844"/>';
+  for (let i = 1; i < 8; i++) { const x = 28 + i * 193; s += `<path class="tk" d="M${x},16V28M${x},872V884"/>`; }
+  for (let i = 0; i < 8; i++) { const x = 28 + i * 193 + 96.5; s += `<text x="${x}" y="25.5">${i + 1}</text><text x="${x}" y="881.5">${i + 1}</text>`; }
+  for (let i = 1; i < 4; i++) { const y = 28 + i * 211; s += `<path class="tk" d="M16,${y}H28M1572,${y}H1584"/>`; }
+  'ABCD'.split('').forEach((c, i) => { const y = 28 + i * 211 + 109; s += `<text x="22" y="${y}">${c}</text><text x="1578" y="${y}">${c}</text>`; });
+  sl.insertAdjacentHTML('afterbegin', `<svg class="sheet" viewBox="0 0 1600 900" aria-hidden="true">${s}</svg>`);
+  sl.insertAdjacentHTML('beforeend', `<div class="tb" aria-hidden="true"><span>반디공작 <i>BANDI WORKS</i></span><span><i>도면</i> BD-L2-${String(idx).padStart(2, '0')}</span><span><i>척도</i> ${sl.dataset.scale || '—'}</span><span><i>단위</i> mm</span><span><i>장</i></span></div>`);
+});
+
+/* ── 엔진 연결 ── */
+Deck.on('stepchange', d => setRig(d.slide, d.step, d.instant || d.from === -1));
+</script>
+</body>
+</html>

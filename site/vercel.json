@@ -1,5 +1,6 @@
 {
   "rewrites": [
-    { "source": "/templates/web/:slug/index.html", "destination": "/templates/web/:slug/" }
+    { "source": "/templates/web/:slug/index.html", "destination": "/templates/web/:slug/" },
+    { "source": "/templates/deck/:slug/index.html", "destination": "/templates/deck/:slug/" }
   ]
 }
