@@ -11,33 +11,30 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="hero">
-        <div className="wrap">
-          <h1>AI도 매번 다른 PPT와 웹사이트를 만들 수 있습니다</h1>
-          <p>
-            AI에게 발표자료나 웹페이지를 맡기면 결과물이 늘 비슷합니다. 같은
-            그라디언트, 같은 둥근 카드. 문제는 AI의 한계가 아니라 “어떤
-            디자인으로”를 알려주지 않은 것뿐입니다. 서로 뚜렷하게 구별되는{" "}
-            <b>100가지 디자인 스타일</b>을 AI가 그대로 재현하는 지시문
-            <code> prompt.md</code>로 정리해 뒀습니다. 그중 20개는 표지·본문·차트
-            등 5~7개 상세 페이지까지 명세한 <b>프리미엄 팩</b>입니다. 골라서
-            복사해 붙여넣기만 하세요.
-          </p>
-          <div className="stats">
-            <span>
-              <b>{packs.length}</b> 팩
-            </span>
-            <span>
-              프레젠테이션(PPT) <b>{pptCount}</b>
-            </span>
-            <span>
-              웹사이트 <b>{webCount}</b>
-            </span>
+      <section className="hero hero-compact">
+        <div className="wrap hero-row">
+          <div className="hero-copy">
+            <h1>
+              골라서 내려받고, <span className="hero-hl">글만 바꾸세요.</span>
+            </h1>
+            <p>
+              AI 티 안 나는 디자인 팩 {packs.length}종 — 파워포인트에서 바로 여는
+              편집 가능한 <b>.pptx 템플릿</b>과 웹 템플릿.
+            </p>
+          </div>
+          <div className="hero-side">
+            <div className="stats">
+              <span><b>{pptCount}</b> PPT</span>
+              <span><b>{webCount}</b> 웹</span>
+            </div>
+            <a className="hero-link" href="#how">사용법 보기 ↓</a>
           </div>
         </div>
       </section>
 
-      <section className="usage">
+      <Gallery packs={packs} />
+
+      <section className="usage" id="how">
         <div className="wrap">
           <h2>어떻게 쓰나요</h2>
           <ol className="usage-steps">
@@ -68,7 +65,7 @@ export default function HomePage() {
                 </div>
                 <div className="usage-eg">
                   <span className="usage-eg-tag web">웹</span>
-                  “design-pick 스킬로 <i>web-velvet-dark-boutique</i> 팩을 적용해
+                  “design-pick 스킬로 <i>web-swiss-grid</i> 팩을 적용해
                   제품 소개 웹사이트를 만들어줘”
                 </div>
               </div>
@@ -83,7 +80,7 @@ export default function HomePage() {
             >
               GitHub 저장소
             </a>
-            에서 받아 Claude Code에 설치합니다. 100개 팩 명세가 스킬에 번들돼
+            에서 받아 Claude Code에 설치합니다. 팩 명세가 스킬에 번들돼
             있어, 느낌만 말해도 어울리는 팩을 추천받을 수 있습니다.
           </p>
           <div className="usage-alt">
@@ -156,10 +153,10 @@ export default function HomePage() {
               </p>
             </li>
             <li>
-              <h3>폰트 임베딩 권고</h3>
+              <h3>무료 폰트 설치</h3>
               <p>
-                본문 한글 + 영문 라벨 글꼴은 <code>.pptx</code>에 임베딩합니다.
-                받는 사람의 PC에 폰트가 없어도 디자인이 깨지지 않습니다.
+                템플릿은 Pretendard 등 무료(OFL) 폰트를 씁니다. 팩 상세 페이지의
+                <b>필요한 폰트</b> 목록을 먼저 설치한 뒤 파일을 여세요.
               </p>
             </li>
           </ul>
@@ -171,7 +168,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <Gallery packs={packs} />
     </>
   );
 }

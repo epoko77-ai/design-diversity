@@ -84,6 +84,7 @@ function PackCard({ p }: { p: CatalogPack }) {
 export default function Gallery({ packs }: { packs: CatalogPack[] }) {
   const [track, setTrack] = useState<string>("all");
   const [premiumOnly, setPremiumOnly] = useState<boolean>(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [axisFilters, setAxisFilters] = useState<
     Partial<Record<keyof Axes, string>>
   >({});
@@ -183,16 +184,18 @@ export default function Gallery({ packs }: { packs: CatalogPack[] }) {
   const hasAxisFilter = Object.values(axisFilters).some(Boolean);
   const premiumCount = packs.filter((p) => p.category === "premium").length;
 
-  const SEG: { id: string; label: string; sub: string }[] = [
-    { id: "all", label: "전체", sub: `${packs.length}` },
+  const SEG: { id: string; label: string; short: string; sub: string }[] = [
+    { id: "all", label: "전체", short: "전체", sub: `${packs.length}` },
     {
       id: "ppt",
       label: "프레젠테이션 · PPT",
+      short: "PPT",
       sub: `${packs.filter((p) => p.track === "ppt").length}`,
     },
     {
       id: "web",
       label: "웹사이트",
+      short: "웹",
       sub: `${packs.filter((p) => p.track === "web").length}`,
     },
   ];
@@ -200,65 +203,72 @@ export default function Gallery({ packs }: { packs: CatalogPack[] }) {
   return (
     <section className="catalog">
       <div className="wrap">
-        {/* prominent PPT / Website separation */}
-        <div className="seg" role="tablist" aria-label="트랙 선택">
-          {SEG.map((s) => (
+        {/* toolbar — track tabs + premium toggle + collapsible style filters (one row) */}
+        <div className="toolbar">
+          <div className="seg" role="tablist" aria-label="트랙 선택">
+            {SEG.map((s) => (
+              <button
+                key={s.id}
+                role="tab"
+                aria-selected={track === s.id}
+                className="seg-btn"
+                onClick={() => setTrack(s.id)}
+              >
+                <span className="seg-label-full">{s.label}</span>
+                <span className="seg-label-short">{s.short}</span>
+                <span className="seg-count">{s.sub}</span>
+              </button>
+            ))}
+          </div>
+          <div className="toolbar-right">
             <button
-              key={s.id}
-              role="tab"
-              aria-selected={track === s.id}
-              className="seg-btn"
-              onClick={() => setTrack(s.id)}
+              className={`cat-toggle${premiumOnly ? " cat-toggle-on" : ""}`}
+              aria-pressed={premiumOnly}
+              onClick={() => setPremiumOnly((v) => !v)}
+              title="표지·본문·차트·다이어그램 등 상세 페이지까지 명세한 심화 팩"
             >
-              {s.label}
-              <span className="seg-count">{s.sub}</span>
+              <span className="cat-toggle-star">★</span>
+              프리미엄
+              <span className="cat-toggle-count">{premiumCount}</span>
             </button>
-          ))}
+            <button
+              className={`filter-toggle${filtersOpen || hasAxisFilter ? " on" : ""}`}
+              aria-expanded={filtersOpen}
+              onClick={() => setFiltersOpen((v) => !v)}
+            >
+              스타일 필터{hasAxisFilter ? " · 적용됨" : ""}
+              <span aria-hidden="true">{filtersOpen ? "▴" : "▾"}</span>
+            </button>
+          </div>
         </div>
 
-        {/* category toggle — premium */}
-        <div className="cat-bar">
-          <button
-            className={`cat-toggle${premiumOnly ? " cat-toggle-on" : ""}`}
-            aria-pressed={premiumOnly}
-            onClick={() => setPremiumOnly((v) => !v)}
-          >
-            <span className="cat-toggle-star">★</span>
-            프리미엄 팩만 보기
-            <span className="cat-toggle-count">{premiumCount}</span>
-          </button>
-          <span className="cat-bar-note">
-            프리미엄 팩은 표지·본문·차트·다이어그램 등 5~7개 상세 페이지를
-            모두 명세·렌더한 심화 팩입니다.
-          </span>
-        </div>
-
-        {/* axis filters */}
-        <div className="filters-inline">
-          {AXIS_ORDER.map((axis) => (
-            <div className="filter-row" key={axis}>
-              <span className="filter-label">{AXIS_LABELS[axis]}</span>
-              {axisOptions[axis].map((value) => (
-                <button
-                  key={value}
-                  className="chip"
-                  aria-pressed={axisFilters[axis] === value}
-                  onClick={() => toggleAxis(axis, value)}
-                >
-                  {value}
-                </button>
-              ))}
-            </div>
-          ))}
-          {hasAxisFilter && (
-            <button
-              className="chip chip-reset"
-              onClick={() => setAxisFilters({})}
-            >
-              축 필터 초기화
-            </button>
-          )}
-        </div>
+        {filtersOpen && (
+          <div className="filters-inline">
+            {AXIS_ORDER.map((axis) => (
+              <div className="filter-row" key={axis}>
+                <span className="filter-label">{AXIS_LABELS[axis]}</span>
+                {axisOptions[axis].map((value) => (
+                  <button
+                    key={value}
+                    className="chip"
+                    aria-pressed={axisFilters[axis] === value}
+                    onClick={() => toggleAxis(axis, value)}
+                  >
+                    {value}
+                  </button>
+                ))}
+              </div>
+            ))}
+            {hasAxisFilter && (
+              <button
+                className="chip chip-reset"
+                onClick={() => setAxisFilters({})}
+              >
+                축 필터 초기화
+              </button>
+            )}
+          </div>
+        )}
 
         {filtered.length === 0 && (
           <p style={{ padding: "48px 0", color: "var(--ink-faint)" }}>
