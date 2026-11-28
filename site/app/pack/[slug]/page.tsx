@@ -279,7 +279,7 @@ export default async function PackPage({
                 <div className="web-actions">
                   <a
                     className="tpl-dl"
-                    href={`/templates/web/${pack.slug}/index.html`}
+                    href={`/templates/web/${pack.slug}/`}
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -287,7 +287,7 @@ export default async function PackPage({
                   </a>
                   <a
                     className="tpl-dl tpl-dl-alt"
-                    href={`/templates/web/${pack.slug}/index.html`}
+                    href={`/templates/web/${pack.slug}/`}
                     download={`${pack.slug}.html`}
                   >
                     HTML 템플릿 다운로드
