@@ -2,7 +2,7 @@ slug: web-bauhaus-geometric
 display_name: Bauhaus Geometric
 track: web
 family: bauhaus
-summary: 바우하우스 조형 원리 — 원·삼각형·사각형 기본 도형, 빨강·노랑·파랑 3원색, 격자 정렬·대각 구성의 기하 추상 웹 스타일.
+summary: 바우하우스 기하 조형 원페이지(가상 디자인 학교 「원방각 조형학교」 모집) — 종이 바탕에 원(파랑)·사각(빨강)·삼각(노랑) 고정 대응, 글자를 품은 세 도형 포스터 히어로, 도형이 내비 표식·섹션 경계(반원·톱니·성가퀴 띠)·데이터(8시간 단위 도형, 48 도형 행렬, 사분원 파이, 순환표)가 되는 구성. 단일 파일 HTML 템플릿 8섹션 포함.
 axes: { color: vivid-primary, type: heavy-display, layout: block-grid, space: balanced, motion: snappy }
 sources:
   - { title: "PRINT Mag — Swiss Style Principles, Typefaces & Designers", url: "https://www.printmag.com/featured/swiss-style-principles-typefaces-designers/", type: article }
@@ -11,4 +11,12 @@ sources:
 license: "1920년대 디자인 운동의 공개 조형 원리(도형·3원색·그리드). 원작 포스터·작품 복제 없음. 본 팩이 배포하는 것은 디자인 명세·토큰."
 source_depth: partial
 status: pass
-risk_notes: "sources_confidence: medium — 바우하우스 전용 1차 자료는 인접 운동 자료(스위스 스타일)로 검증. curator_directive 반영: 기하 추상·삼원색·격자 정렬을 끝까지 밀어 memphis(무작위 키치)·swiss-grid(무채)와 분리."
+spec_version: v5
+template: template/index.html
+template_sections: 8
+fonts:
+  - { name: Archivo, role: "라틴·숫자·라벨 (wdth 100–125, wght 400–900)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Archivo" }
+  - { name: Pretendard Variable, role: "한글 전부 — 제목·본문·히어로 글자", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Futura / system sans, role: "폴백", license: "system font", url: "" }
+risk_notes: "sources_confidence: medium — 바우하우스 전용 1차 자료는 인접 운동 자료(스위스 스타일)로 검증. curator_directive 반영: 기하 추상·삼원색·격자 정렬을 끝까지 밀어 memphis(무작위 키치)·swiss-grid(무채)·de-stijl(검정 격자선)과 분리. v5: 도형-색 대응(원=파랑·사각=빨강·삼각=노랑)은 1923년 바이마르 색·도형 설문에서 가져온 역사적 관행. 학교명 '원방각(圓方角)'은 전통 개념어에서 딴 가상 이름이며 실존 기관과 무관."
+qa: {check_web: pass, render: pass, visual_review: pass}

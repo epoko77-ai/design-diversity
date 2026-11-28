@@ -2,11 +2,20 @@ slug: web-cinematic-marque-reveal
 display_name: 시네마틱 마퀴 리빌
 track: web
 family: cinematic-marque-reveal
-summary: 영화 예고편식 웹 — 잉크 블랙·21:9 풀블리드 키 비주얼·클립 마스크 순차 리빌·거대 와이드 헤비 디스플레이(Anton)·시그널 컬러 하나·스텝 스냅 페이싱.
+summary: 영화 타이틀 시퀀스식 신제품 공개 원페이지(가상 오디오 브랜드 VAUREL의 헤드폰 NOCTURNE) — 잉크 블랙 레터박스 + 21:9 프레임, 콘텐츠 폭을 채우는 Anton 마퀴, 장면 슬레이트·타임코드, 시그널 오렌지-레드 한 색, 3단계 클립 리빌. 단일 파일 HTML 템플릿 8섹션 포함.
 axes: { color: dark, type: heavy-display, layout: full-bleed, space: airy, motion: snappy }
 sources:
   - { title: "Design.md — Ferrari Website Case Study", url: "https://getdesign.md/ferrari/design-md", type: article }
   - { title: "A Fresh Website — 10 Best Automotive Website Examples 2025", url: "https://a-fresh.website/blog/10-best-automotive-website-examples-2025", type: article }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 폰트는 공개 웹폰트(Anton OFL · Archivo OFL). 영감 브랜드(자동차 브랜드 등)의 로고·워드마크·고유색 미복제 — 시그널 컬러는 본 팩 지정값 #ff4d2e. 키 비주얼은 placeholder 규격만."
+license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 폰트는 공개 웹폰트(Anton OFL · Archivo OFL · Pretendard OFL). 영감 브랜드(자동차 브랜드 등)의 로고·워드마크·고유색 미복제 — 시그널 컬러는 본 팩 지정값 #ff4d2e. 템플릿의 브랜드(VAUREL)·제품·인물·상영관은 가상. 키 비주얼은 SVG·CSS 자리 표시만."
 source_depth: full
 status: pass
+spec_version: v5
+template: template/index.html
+template_sections: 8
+fonts:
+  - { name: Anton, role: "라틴 마퀴·거대 숫자 (한글 없음)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Anton" }
+  - { name: Archivo, role: "라틴 본문·라벨·워드마크 (wdth 62–125 가변)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Archivo" }
+  - { name: Pretendard Variable, role: "한글 제목·본문 (Archivo 스택 폴백)", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Arial Narrow, role: "폴백", license: "system font", url: "" }
+qa: {check_web: pass, render: pass, visual_review: pass}

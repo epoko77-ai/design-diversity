@@ -3,19 +3,21 @@ display_name: 데 스틸 네오플라스틱
 track: web
 family: de-stijl
 category: premium
-spec_version: v3.1-2026-08-16
+spec_version: v5
 reference_mode: historical_canon
-summary: 굵은 순흑 수직·수평 선이 페이지를 비대칭 직사각형 면으로 분할하고 소수의 면만 삼원색으로 채우는 정적·모션 없는 1917년 신조형주의 웹 스타일.
+summary: 1917년 신조형주의 원페이지(가상 건축사사무소 「가로세로」) — 화면 전체를 순흑 수직·수평 선이 비대칭 직사각형 면으로 나누고 일부 면만 빨강·노랑·파랑으로 채운다. 모든 섹션이 같은 축선 A–E를 공유해 페이지가 하나의 구성으로 읽히고, '가로로 긴 면엔 가로쓰기·세로로 긴 면엔 세로쓰기' 방향 규칙이 시그니처(히어로 가로/세로·세로 섹션 라벨·월 단위 비례 공정 띠). 곡선·사선·모션 0. 단일 파일 HTML 템플릿 7섹션 포함.
 axes: { color: vivid-primary, type: heavy-display, layout: asymmetric, space: balanced, motion: none }
-pages:
-  - { id: hero, label: 히어로 (면 분할 구성), kind: hero }
-  - { id: features, label: 기능 그리드, kind: features }
-  - { id: content, label: 콘텐츠 상세, kind: content }
-  - { id: gallery, label: 갤러리, kind: gallery }
-  - { id: cta-footer, label: CTA·푸터, kind: cta-footer }
 sources:
   - { title: "designmd.app — De Stijl Abstrato", url: "https://designmd.app", type: official }
   - { title: "De Stijl / Neoplasticism — design canon overview", url: "https://en.wikipedia.org/wiki/De_Stijl", type: article }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 데 스틸/신조형주의는 퍼블릭 도메인 역사 양식으로 brand_inspiration 영감 출처이며 특정 작품 사본을 포함하지 않는다. 폰트는 공개 웹폰트(Archivo Black·Archivo, OFL)로 명세한다. 색값은 본 팩 자체 지정값."
+license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 데 스틸/신조형주의는 퍼블릭 도메인 역사 양식으로 영감 출처이며 특정 작품 사본을 포함하지 않는다. 폰트는 공개 웹폰트(Archivo Black·Archivo·Pretendard, OFL)로 명세한다. 색값은 본 팩 자체 지정값. 템플릿의 브랜드·인물·건물은 모두 가상."
 source_depth: full
 status: pass
+template: template/index.html
+template_sections: 7
+fonts:
+  - { name: Archivo Black, role: "라틴 디스플레이·숫자", license: OFL-1.1, url: "https://fonts.google.com/specimen/Archivo+Black" }
+  - { name: Archivo, role: "라틴 본문·라벨 (500/700/800)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Archivo" }
+  - { name: Pretendard Variable, role: "한글 (디스플레이 900·본문 500·캡션 700)", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Arial Black / Helvetica, role: "폴백", license: "system font", url: "" }
+qa: {check_web: pass, render: pass, visual_review: pass}

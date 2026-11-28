@@ -2,7 +2,7 @@ slug: web-archive-library
 display_name: Archive / Library
 track: web
 family: archive
-summary: 디지털 아카이브·도서관 카탈로그 미감 — 빽빽한 인덱스 행·세리프+모노 혼합·종이빛 베이지·메타데이터 라벨.
+summary: 디지털 아카이브·도서관 카탈로그 원페이지(가상 근대 인쇄물 기록관) — 종이빛 베이지 세 톤, Spectral 세리프 + IBM Plex Mono 메타, 인덱스 행 목록, 색인 카드(테라코타 표제선·로드 구멍)를 히어로·서랍장·거대 청구기호·출납표·콜로폰에 변주. 단일 파일 HTML 템플릿 7섹션 + 푸터 포함.
 axes: { color: earth, type: mixed, layout: strict-grid, space: dense, motion: none }
 sources:
   - { title: "Carbon Design System", url: "https://carbondesignsystem.com/", type: official }
@@ -11,3 +11,13 @@ sources:
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template/index.html
+template_sections: 7
+fonts:
+  - { name: Spectral, role: "라틴 세리프 — 제목·표제·본문·거대 청구기호", license: OFL-1.1, url: "https://fonts.google.com/specimen/Spectral" }
+  - { name: IBM Plex Mono, role: "라틴 모노 — 번호·청구기호·메타 라벨", license: OFL-1.1, url: "https://fonts.google.com/specimen/IBM+Plex+Mono" }
+  - { name: Noto Serif KR, role: "한글 세리프 폴백 — h1·h2·본문 한글", license: OFL-1.1, url: "https://fonts.google.com/noto/specimen/Noto+Serif+KR" }
+  - { name: IBM Plex Sans KR, role: "한글 모노 문맥 폴백 — 라벨·셀 한글", license: OFL-1.1, url: "https://fonts.google.com/specimen/IBM+Plex+Sans+KR" }
+  - { name: Georgia / ui-monospace, role: "폴백", license: "system font", url: "" }
+qa: {check_web: pass, render: pass, visual_review: pass}

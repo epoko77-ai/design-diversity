@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gyeol — 고정폭 한국어 조판 라이브러리 문서</title>
+<meta name="description" content="gyeol은 터미널·로그·영수증처럼 고정폭으로 출력하는 곳에서 한글을 두 칸으로 세어 줄을 맞추는 오픈소스 라이브러리다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================
+   Monospace Docs v5 — 토큰은 전부 여기서 바꾼다
+   ========================================================== */
+:root{
+  /* color — 원본 팩 팔레트 6키 */
+  --bg:#ffffff;
+  --surface:#f6f6f4;
+  --text:#171717;
+  --muted:#737373;
+  --accent:#1a56db;
+  --border:#e2e2df;
+  /* 파생 (원본 팔레트에서 계산) */
+  --muted-2:#646462;      /* 회색 면(#f6f6f4) 위 보조 텍스트 — AA 5.2:1 */
+  --tick:#bdbdb8;         /* 눈금자 잔눈금 */
+  --accent-wash:#e3eafb;  /* 텍스트 선택 영역 */
+
+  /* type — 전면 모노. 한글 글리프만 IBM Plex Sans KR로 폴백 */
+  --font:"IBM Plex Mono","IBM Plex Sans KR",ui-monospace,"SFMono-Regular",Menlo,monospace;
+  --fs-display:clamp(1.875rem,3.5vw,2.75rem);
+  --fs-figure:clamp(2.5rem,4.4vw,3.5rem);
+  --fs-h2:clamp(1.25rem,1.7vw,1.5rem);
+  --fs-h3:1.0625rem;
+  --fs-body:.9375rem;
+  --fs-code:.875rem;
+  --fs-label:.8125rem;
+  --fs-micro:.75rem;
+  --lh-body:1.65;
+
+  /* space & layout */
+  --gutter:24px;
+  --content:1200px;
+  --sidebar:240px;
+  --measure:720px;
+  --sec:48px;                         /* 문서 영역 — 빽빽하게 */
+  --band:clamp(64px,8vw,112px);       /* 쇼피스 띠 — 넉넉하게 */
+  --nav-h:56px;
+
+  /* shape & motion */
+  --radius:0px;
+  --hair:1px solid var(--border);
+  --rule:1px solid var(--text);
+  --dur:80ms;
+  --ease:linear;
+}
+@media (max-width:599px){ :root{ --gutter:16px; --sec:40px; } }
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--nav-h) + 16px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);font-size:var(--fs-body);line-height:var(--lh-body);word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;font-feature-settings:"zero" 0}
+::selection{background:var(--accent-wash)}
+h1,h2,h3,p,dl,dd,ol,ul,figure,pre{margin:0}
+ol,ul{padding:0;list-style:none}
+a{color:var(--accent);text-decoration:none;transition:color var(--dur) var(--ease),background-color var(--dur) var(--ease)}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+p a,dd a,td a.inline{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--radius)}
+button{font:inherit;color:inherit}
+code,kbd,pre{font-family:var(--font)}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.wrap{max-width:calc(var(--content) + var(--gutter)*2);margin:0 auto;padding:0 var(--gutter)}
+.muted{color:var(--muted)}
+.skip{position:absolute;left:var(--gutter);top:-48px;background:var(--bg);border:var(--rule);padding:6px 12px;z-index:30}
+.skip:focus{top:8px}
+
+/* ---------- 셀 렌더러 (한글 = 2칸, 영문·숫자 = 1칸) ---------- */
+[data-cells]{white-space:pre;font-family:var(--font);--lh:1.6em}
+[data-cells] .ln{display:block;height:var(--lh);line-height:var(--lh);white-space:nowrap}
+[data-cells] .cells{display:inline-block;vertical-align:top}
+.c{display:inline-block;width:1ch;text-align:center;font-style:normal;vertical-align:top}
+[data-cells] .c{height:var(--lh)}
+.c.w{width:2ch}
+[data-cells] .g{display:inline-block;width:3ch;font-weight:400;color:var(--muted);user-select:none}
+[data-cells] .n{display:inline-block;margin-left:1ch;font-weight:400;color:var(--muted);font-size:.8em}
+.cm{color:var(--muted)}
+.k{font-weight:600}
+
+/* ---------- 눈금자 (시그니처 모티프) ---------- */
+.ruler{position:relative;height:1.9em;--g:0;--major:10}
+.rl-box{position:absolute;top:0;bottom:0;left:calc(var(--g) * 1ch);width:calc(var(--n) * 1ch + 1px);
+  background:
+    repeating-linear-gradient(90deg,var(--text) 0 1px,transparent 1px calc((100% - 1px) / var(--n) * var(--major))) left bottom/100% 9px no-repeat,
+    repeating-linear-gradient(90deg,var(--muted) 0 1px,transparent 1px calc((100% - 1px) / var(--n) * 5)) left bottom/100% 6px no-repeat,
+    repeating-linear-gradient(90deg,var(--tick) 0 1px,transparent 1px calc((100% - 1px) / var(--n))) left bottom/100% 4px no-repeat,
+    linear-gradient(var(--border),var(--border)) left bottom/100% 1px no-repeat}
+.ruler.fluid .rl-box{left:0;width:100%}
+.rl-n{position:absolute;top:0;font-size:max(10px,.62em);line-height:1;color:var(--muted);letter-spacing:0}
+.rl-n.end{transform:translateX(-100%)}
+.ticks{flex:1;min-width:24px;height:10px;align-self:flex-end;
+  background:
+    repeating-linear-gradient(90deg,var(--text) 0 1px,transparent 1px 10ch) left bottom/100% 9px no-repeat,
+    repeating-linear-gradient(90deg,var(--tick) 0 1px,transparent 1px 1ch) left bottom/100% 4px no-repeat,
+    linear-gradient(var(--text),var(--text)) left bottom/100% 1px no-repeat}
+.sec-head{display:flex;align-items:flex-end;gap:12px;font-size:var(--fs-label);line-height:1;margin-bottom:32px}
+.sec-head .no{font-weight:600;white-space:nowrap}
+.sec-head .name{color:var(--muted);white-space:nowrap}
+
+/* ---------- 공통 컴포넌트 ---------- */
+.kicker{font-size:var(--fs-label);color:var(--muted);font-weight:500}
+.h2{font-size:var(--fs-h2);font-weight:600;line-height:1.35;letter-spacing:-.01em}
+.h2 .hash{color:var(--muted);font-weight:400;margin-right:.6ch}
+.h3{font-size:var(--fs-h3);font-weight:600;line-height:1.4}
+.btn{display:inline-flex;align-items:center;gap:1ch;min-height:44px;padding:0 18px;border:var(--hair);background:var(--bg);color:var(--text);font-size:var(--fs-label);font-weight:500;text-decoration:none;cursor:pointer;border-radius:var(--radius)}
+.btn:hover{background:var(--surface);border-color:var(--muted);text-decoration:none}
+.btn:active{border-color:var(--text)}
+.btn-primary{border-color:var(--accent);color:var(--accent)}
+.btn-primary:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-primary:active{box-shadow:inset 0 0 0 1px #fff}
+.btn[aria-disabled="true"]{color:var(--muted);border-color:var(--border);background:var(--surface);cursor:not-allowed}
+.badge{display:inline-flex;align-items:center;height:20px;padding:0 6px;border:var(--hair);font-size:var(--fs-micro);font-weight:500;line-height:1;color:var(--muted);white-space:nowrap;vertical-align:middle}
+.badge.ink{border-color:var(--text);color:var(--text)}
+.badge.new{border-color:var(--accent);color:var(--accent)}
+kbd{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 5px;border:var(--hair);font-size:var(--fs-micro);color:var(--muted);background:var(--bg)}
+code.inl{font-size:var(--fs-code);background:var(--surface);padding:1px 5px;border:var(--hair)}
+
+/* 코드 블록 — 회색 면, 4면 헤어라인, 직각, 좌상단 언어 라벨 */
+.code{--muted:var(--muted-2);border:var(--hair);background:var(--surface);container-type:inline-size}
+.code-head{display:flex;align-items:center;justify-content:space-between;height:36px;padding:0 6px 0 14px;border-bottom:var(--hair);font-size:var(--fs-micro);color:var(--muted)}
+.code-head .lang{font-weight:500}
+.code pre{padding:14px 14px 16px;overflow-x:auto;font-size:var(--fs-code)}
+.code pre[data-cells]{--lh:1.7em}
+.copy{height:26px;padding:0 10px;border:1px solid transparent;background:transparent;font-size:var(--fs-micro);color:var(--muted);cursor:pointer}
+.copy:hover{border-color:var(--border);background:var(--bg);color:var(--text)}
+.copy.done{color:var(--accent)}
+
+/* 표 — 모든 셀 헤어라인, 머리행 회색 면 */
+.tbl-wrap{overflow-x:auto;border:var(--hair)}
+table{border-collapse:collapse;width:100%;font-size:var(--fs-label);line-height:1.55}
+th,td{border:var(--hair);padding:10px 12px;text-align:left;vertical-align:top}
+.tbl-wrap th:first-child,.tbl-wrap td:first-child{border-left:0}
+.tbl-wrap th:last-child,.tbl-wrap td:last-child{border-right:0}
+.tbl-wrap tr:first-child th{border-top:0}
+.tbl-wrap tr:last-child td{border-bottom:0}
+thead th{background:var(--surface);font-weight:600;color:var(--text);white-space:nowrap}
+td code{font-size:var(--fs-label);white-space:nowrap}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ---------- 내비게이션 ---------- */
+.nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:var(--hair)}
+.nav .wrap{display:flex;align-items:center;gap:28px;height:var(--nav-h)}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--text);font-weight:600;font-size:1rem;text-decoration:none}
+.brand:hover{text-decoration:none}
+.brand svg{display:block}
+.nav-links{display:flex;gap:22px;font-size:var(--fs-label)}
+.nav-links a{color:var(--text)}
+.nav-links a[aria-current="page"]{color:var(--accent)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.search{display:flex;align-items:center;gap:8px;width:240px;height:34px;padding:0 6px 0 12px;border:var(--hair);background:var(--bg)}
+.search:focus-within{border-color:var(--text)}
+.search input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:var(--fs-label);color:var(--text);outline:none}
+.search input::placeholder{color:var(--muted)}
+.nav-toc{display:none;font-size:var(--fs-label);color:var(--text)}
+
+/* ---------- 히어로 ---------- */
+.hero{padding:48px 0 0}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,600px);gap:64px;align-items:start}
+.hero-copy{padding-top:8px}
+.hero .kicker{margin-bottom:22px}
+.h1{font-size:var(--fs-display);font-weight:600;line-height:1;letter-spacing:0;margin-bottom:28px}
+.h1-ruler{width:calc(13ch + 1px);height:10px;margin-bottom:0;
+  background:
+    repeating-linear-gradient(90deg,var(--text) 0 1px,transparent 1px 5ch) left bottom/100% 10px no-repeat,
+    repeating-linear-gradient(90deg,var(--tick) 0 1px,transparent 1px 1ch) left bottom/100% 5px no-repeat}
+.h1 [data-cells]{display:block;--lh:1.42em}
+.h1 [data-cells] .cells{border-left:var(--hair)}
+.h1 [data-cells] .ln:first-child .cells{border-top:var(--hair)}
+.h1 .c{box-shadow:inset -1px -1px 0 var(--border)}
+.h1 .c.w{background:linear-gradient(var(--tick),var(--tick)) center bottom/1px 6px no-repeat}
+.h1 [data-cells] .n{font-size:var(--fs-micro);vertical-align:bottom;line-height:1.6;margin-left:12px}
+.lead{max-width:34em;color:var(--text);margin-bottom:28px}
+.install{max-width:470px;border:var(--hair);margin-bottom:24px}
+.tabs{display:flex;border-bottom:var(--hair);background:var(--surface)}
+.tab{height:34px;padding:0 14px;border:0;border-right:var(--hair);background:transparent;font-size:var(--fs-micro);color:var(--muted-2);cursor:pointer}
+.tab:hover{color:var(--text)}
+.tab[aria-selected="true"]{background:var(--bg);color:var(--text);font-weight:600;box-shadow:0 1px 0 var(--bg)}
+.cmd{display:flex;align-items:center;justify-content:space-between;gap:12px;height:48px;padding:0 6px 0 16px;font-size:var(--fs-code)}
+.cmd .p{color:var(--muted);margin-right:1ch;user-select:none}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+
+.spec{border:var(--hair);background:var(--bg)}
+.spec-head{display:flex;justify-content:space-between;align-items:center;height:38px;padding:0 14px;border-bottom:var(--hair);background:var(--surface);font-size:var(--fs-micro);color:var(--muted-2)}
+.spec-head b{font-weight:600;color:var(--text)}
+.spec-body{padding:16px 20px 18px;container-type:inline-size}
+.spec-inner{position:relative;font-size:min(18px,calc(100cqi / 27.6));}
+.spec-inner .ruler{--g:3}
+.spec-inner [data-cells]{--lh:1.45em}
+.spec-inner .guide{position:absolute;top:1.9em;bottom:0;left:calc(34.5ch - .5px);width:1px;background:var(--accent)}
+.spec-cap{display:flex;justify-content:space-between;gap:16px;padding:10px 14px;border-top:var(--hair);font-size:var(--fs-micro);color:var(--muted)}
+.spec-cap .key{display:inline-flex;align-items:center;gap:8px}
+.spec-cap .key::before{content:"";width:1px;height:12px;background:var(--accent)}
+
+.datasheet{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 24px;margin-top:48px;padding-bottom:56px}
+.datasheet div{border-top:var(--rule);padding-top:12px}
+.datasheet dt{font-size:var(--fs-micro);color:var(--muted);margin-bottom:4px}
+.datasheet dd{font-size:var(--fs-body);font-weight:500;line-height:1.45}
+.datasheet dd small{display:block;font-size:var(--fs-micro);font-weight:400;color:var(--muted)}
+
+/* ---------- 띠(회색 면) ---------- */
+.band{--muted:var(--muted-2);background:var(--surface);border-top:var(--hair);border-bottom:var(--hair);padding:var(--band) 0}
+
+/* 쇼피스 A — 칸 지도 */
+.how-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:56px;align-items:start}
+.how-copy .h2{margin-bottom:18px}
+.how-copy p{margin-bottom:28px;max-width:32em}
+.rules{border-top:var(--rule)}
+.rules li{display:grid;grid-template-columns:4ch 1fr;gap:0 12px;padding:14px 0;border-bottom:var(--hair);font-size:var(--fs-label);line-height:1.6}
+.rules b{font-weight:600}
+.rules .ix{color:var(--muted)}
+.rules span{display:block;color:var(--muted)}
+.cellmap{background:var(--bg);border:var(--hair);padding:22px 24px 8px;container-type:inline-size}
+.cm-body{position:relative;font-size:min(22px,calc(100cqi / 29.4))}
+.cm-body .ruler{--g:3}
+.cm-body [data-cells]{--lh:1.75em}
+.cm-body .cells{border-left:var(--hair)}
+.cm-body .ln:first-child .cells{border-top:var(--hair)}
+.cm-body .c{box-shadow:inset -1px -1px 0 var(--border)}
+.cm-body .c.w{background:linear-gradient(var(--tick),var(--tick)) center bottom/1px 5px no-repeat}
+.cm-body .c.hl{background:var(--accent);color:#fff;box-shadow:inset -1px -1px 0 var(--accent)}
+.cm-body .c.gh{color:var(--muted);background:none;box-shadow:inset 0 0 0 1px var(--bg),inset 0 0 0 2px var(--muted);opacity:.85}
+.cm-body .ln.full .n{color:var(--text);font-weight:600}
+.cm-body .n{width:3ch;text-align:right}
+.cm-body .limit{position:absolute;top:1.9em;bottom:0;left:calc(43ch + .5px);width:1px;background:var(--accent)}
+.cm-notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;margin-top:20px;border-top:var(--hair);font-size:var(--fs-micro);line-height:1.6}
+.cm-notes div{padding:12px 0 14px}
+.cm-notes dt{font-weight:600;margin-bottom:2px}
+.cm-notes dd{color:var(--muted)}
+
+/* ---------- 문서 영역 (사이드바 + 본문) ---------- */
+.docs{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr);gap:56px;padding-top:var(--band);padding-bottom:var(--band)}
+.toc{position:sticky;top:calc(var(--nav-h) + 24px);align-self:start;max-height:calc(100vh - var(--nav-h) - 48px);overflow:auto;border-right:var(--hair);padding-right:16px}
+.toc summary{display:none}
+.ver{display:flex;flex-direction:column;gap:4px;margin-bottom:22px;font-size:var(--fs-micro);color:var(--muted)}
+.ver select{width:100%;appearance:none;-webkit-appearance:none;height:34px;padding:0 28px 0 10px;border:var(--hair);border-radius:var(--radius);background:var(--bg) linear-gradient(var(--text),var(--text)) no-repeat;background-size:0 0;font:inherit;font-size:var(--fs-label);color:var(--text);cursor:pointer}
+.ver .sel{position:relative}
+.ver .sel::after{content:"▾";position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:var(--fs-micro);color:var(--muted);pointer-events:none}
+.toc-group{font-size:var(--fs-micro);color:var(--muted);margin:18px 0 6px;padding-left:10px}
+.toc-group:first-of-type{margin-top:0}
+.toc a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;color:var(--text);font-size:var(--fs-label);line-height:1.4}
+.toc a:hover{background:var(--surface);text-decoration:none}
+.toc a[aria-current="true"]{background:var(--surface);color:var(--accent);font-weight:500}
+.docs-main{max-width:880px;min-width:0}
+.docs-main > section + section{margin-top:calc(var(--band) * .9)}
+.docs-main .h2{margin-bottom:10px}
+.intro{color:var(--muted);margin-bottom:32px;max-width:var(--measure)}
+.step{display:grid;grid-template-columns:48px minmax(0,1fr);gap:0 8px;padding:24px 0 28px;border-top:var(--rule)}
+.step:last-child{padding-bottom:0}
+.step .ix{font-size:var(--fs-label);color:var(--muted);line-height:1.6}
+.step .h3{margin-bottom:6px}
+.step p{color:var(--text);margin-bottom:16px;max-width:var(--measure)}
+.step .code + .code{border-top:0}
+.out .code-head{background:var(--bg)}
+.out{background:var(--bg)}
+.note{display:grid;grid-template-columns:auto 1fr;gap:0 14px;margin-top:20px;padding:14px 16px;border:var(--hair);font-size:var(--fs-label);line-height:1.6}
+.note b{font-weight:600}
+.api-detail{margin-top:40px;border-top:var(--rule);padding-top:24px}
+.api-detail .sig{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:8px}
+.api-detail .sig code{font-size:1rem;font-weight:600}
+.api-detail p{margin-bottom:18px;max-width:var(--measure)}
+.api-detail .tbl-wrap{margin-bottom:20px}
+.ex{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.ex .code + .code{border-left:0}
+.ex .ruler{--g:0}
+.out-inner{padding:14px 14px 16px;font-size:var(--fs-code)}
+.out-inner [data-cells]{--lh:1.7em}
+
+/* 쇼피스 B — 벤치마크 */
+.bench-top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:end;margin-bottom:56px}
+.figure{font-size:var(--fs-figure);font-weight:300;line-height:1;letter-spacing:-.03em}
+.figure small{font-size:.42em;font-weight:400;letter-spacing:0;color:var(--muted);margin-left:.4ch}
+.figure-cap{font-size:var(--fs-micro);color:var(--muted);margin-top:12px}
+.bench-top .h2{margin-bottom:12px}
+.bench-top p{max-width:36em}
+.bars{--n:60}
+.bar-row{display:grid;grid-template-columns:22ch minmax(0,1fr) 9ch;align-items:center;gap:0 16px;height:76px;border-top:var(--hair)}
+.bar-row:last-of-type{border-bottom:var(--hair)}
+.bar-row .lab{font-size:var(--fs-label);line-height:1.35}
+.bar-row .lab small{display:block;color:var(--muted);font-size:var(--fs-micro)}
+.bar-row .val{font-size:var(--fs-body);text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.track{position:relative;height:36px}
+.track i{position:absolute;left:0;top:0;bottom:0;width:calc(var(--ms) / 120 * 100%);background:var(--text)}
+.track::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100% / 60 - 1px),var(--surface) calc(100% / 60 - 1px) calc(100% / 60))}
+.bar-row.ours .track i{background:var(--accent)}
+.bar-row.ours .val{color:var(--accent)}
+.axis{display:grid;grid-template-columns:22ch minmax(0,1fr) 9ch;gap:0 16px;margin-top:6px;font-size:var(--fs-label)}
+.axis .ruler{--n:60;--major:10}
+.axis .unit{font-size:var(--fs-micro);color:var(--muted);align-self:end;text-align:right}
+.fn{margin-top:28px;font-size:var(--fs-micro);color:var(--muted);line-height:1.7;max-width:60em}
+.fn b{color:var(--text);font-weight:600}
+
+/* 변경 기록 */
+.split{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr);gap:56px}
+.split-aside .h2{margin-bottom:10px}
+.split-aside p{font-size:var(--fs-label);color:var(--muted);margin-bottom:14px}
+.log{border-top:var(--rule)}
+.log > li{display:grid;grid-template-columns:18ch minmax(0,1fr);gap:0 24px;padding:20px 0;border-bottom:var(--hair)}
+.log .v{font-weight:600;font-size:var(--fs-body);line-height:1.5}
+.log .v small{display:block;font-weight:400;font-size:var(--fs-micro);color:var(--muted);margin:2px 0 6px}
+.log ul li{display:grid;grid-template-columns:2ch 1fr;gap:0 8px;font-size:var(--fs-label);line-height:1.65;padding:2px 0}
+.log .op{color:var(--muted);font-weight:600}
+.log .op.add{color:var(--text)}
+.log-key{display:flex;gap:16px;font-size:var(--fs-micro);color:var(--muted)}
+
+/* FAQ */
+.faq{border-top:var(--rule)}
+.faq details{border-bottom:var(--hair)}
+.faq summary{display:grid;grid-template-columns:4ch 1fr 2ch;gap:0 8px;align-items:baseline;padding:18px 0;cursor:pointer;list-style:none;font-weight:500}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover .q{text-decoration:underline;text-underline-offset:3px}
+.faq summary .ix{color:var(--muted);font-weight:400;font-size:var(--fs-label)}
+.faq summary .pm::after{content:"+";color:var(--muted)}
+.faq details[open] summary .pm::after{content:"−"}
+.faq .a{padding:0 0 22px calc(4ch + 8px);max-width:calc(var(--measure) + 5ch);color:var(--text)}
+.faq .a p + p{margin-top:10px}
+
+/* CTA */
+.cta{padding:var(--band) 0}
+.cta-box{border:var(--rule)}
+.cta-box > .ticks{display:block;height:12px;margin:0;border:0}
+.cta-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:48px;padding:48px 48px 40px}
+.cta .h2{font-size:clamp(1.375rem,2.2vw,1.875rem);margin-bottom:14px;line-height:1.3}
+.cta p{color:var(--muted);max-width:30em}
+.cta .install{max-width:none;margin-bottom:16px}
+.cta .cmd{height:56px;font-size:1rem}
+.cta-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:var(--hair)}
+.cta-stats div{padding:16px 24px 18px;border-right:var(--hair)}
+.cta-stats div:first-child{padding-left:48px}
+.cta-stats div:last-child{border-right:0}
+.cta-stats dt{font-size:var(--fs-micro);color:var(--muted)}
+.cta-stats dd{font-size:1.0625rem;font-weight:500;font-variant-numeric:tabular-nums}
+
+/* 푸터 — 흰 바탕 유지 */
+.foot{border-top:var(--hair);padding:40px 0 32px;font-size:var(--fs-label)}
+.foot .ruler{--n:80;--major:10;height:22px;margin-bottom:6px}
+.foot-eof{display:flex;justify-content:space-between;font-size:var(--fs-micro);color:var(--muted);margin-bottom:36px}
+.foot-grid{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:32px}
+.foot-grid p{color:var(--muted);max-width:26em;margin:10px 0 14px}
+.foot h2{font-size:var(--fs-micro);font-weight:500;color:var(--muted);margin-bottom:10px}
+.foot li{padding:3px 0}
+.foot li a{color:var(--text)}
+.copyright{margin-top:40px;padding-top:16px;border-top:var(--hair);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:var(--fs-micro);color:var(--muted)}
+
+/* ---------- 반응형 ---------- */
+@media (max-width:1099px){
+  .hero-grid{grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:40px}
+  .datasheet{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 24px}
+  .search{width:180px}
+  .nav-links{gap:16px}
+}
+@media (max-width:899px){
+  .nav-links{display:none}
+  .nav-toc{display:inline}
+  .hero{padding-top:36px}
+  .hero-grid{grid-template-columns:minmax(0,1fr);gap:36px}
+  .lead{max-width:none}
+  .how-grid,.bench-top,.split,.cta-grid{grid-template-columns:minmax(0,1fr);gap:32px}
+  .docs{grid-template-columns:minmax(0,1fr);gap:28px}
+  .toc{position:static;max-height:none;border-right:0;padding-right:0;border:var(--hair)}
+  .toc summary{display:flex;justify-content:space-between;align-items:center;height:44px;padding:0 14px;cursor:pointer;list-style:none;font-size:var(--fs-label);font-weight:600}
+  .toc summary::-webkit-details-marker{display:none}
+  .toc summary::after{content:"+";color:var(--muted);font-weight:400}
+  .toc details[open] summary::after{content:"−"}
+  .toc details[open] summary{border-bottom:var(--hair)}
+  .toc nav{padding:14px 10px 12px}
+  .toc .ver{padding:0 10px}
+  .ex{grid-template-columns:minmax(0,1fr)}
+  .ex .code + .code{border-left:var(--hair);border-top:0}
+  .cta-grid{padding:36px 28px 32px}
+  .cta-stats div:first-child{padding-left:28px}
+  .foot-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .foot-grid > div:first-child{grid-column:1 / -1}
+}
+@media (max-width:599px){
+  .search{display:none}
+  .nav .wrap{gap:14px}
+  .datasheet{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .datasheet div:last-child{grid-column:1 / -1}
+  .spec-cap{flex-direction:column;gap:4px}
+  .cm-notes{grid-template-columns:minmax(0,1fr)}
+  .cellmap{padding:16px 14px 6px}
+  .bar-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"lab val" "track track";height:auto;padding:12px 0 14px;gap:8px 12px}
+  .bar-row .lab{grid-area:lab}.bar-row .val{grid-area:val}.bar-row .track{grid-area:track;height:22px}
+  .axis{grid-template-columns:minmax(0,1fr)}
+  .axis > span:first-child{display:none}
+  .axis .unit{text-align:left}
+  .log > li{grid-template-columns:minmax(0,1fr);gap:10px}
+  .faq summary{grid-template-columns:3ch 1fr 2ch}
+  .tbl-wrap thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .tbl-wrap table,.tbl-wrap tbody,.tbl-wrap tr,.tbl-wrap td{display:block;width:100%}
+  .tbl-wrap tr{padding:10px 14px 12px;border-bottom:var(--hair)}
+  .tbl-wrap tr:last-child{border-bottom:0}
+  .tbl-wrap td,.tbl-wrap td:first-child,.tbl-wrap td:last-child,.tbl-wrap tr:last-child td{border:0;padding:3px 0;text-align:left;white-space:normal}
+  .tbl-wrap td::before{content:attr(data-label);display:inline-block;min-width:8ch;margin-right:1ch;font-size:var(--fs-micro);color:var(--muted)}
+  .tbl-wrap td:first-child::before{display:none}
+  .tbl-wrap td:first-child{font-weight:600;padding-bottom:4px}
+  .step{grid-template-columns:minmax(0,1fr);padding:20px 0 24px}
+  .step .ix{margin-bottom:4px}
+  .code pre{font-size:.8125rem}
+  .faq .a{padding-left:0}
+  .cta-grid{padding:28px 18px 26px}
+  .cta-stats{grid-template-columns:minmax(0,1fr)}
+  .cta-stats div,.cta-stats div:first-child{padding:12px 18px;border-right:0;border-bottom:var(--hair)}
+  .cta-stats div:last-child{border-bottom:0}
+  .cta .cmd{font-size:var(--fs-code)}
+  .foot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .copyright{flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#start">본문으로 건너뛰기</a>
+
+<!-- 01 내비게이션 -->
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="gyeol 홈">
+      <svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><rect x=".5" y=".5" width="21" height="11" fill="none" stroke="currentColor"/><line x1="11" y1="0" x2="11" y2="12" stroke="currentColor"/><rect x="1" y="1" width="10" height="10" fill="currentColor"/></svg>
+      gyeol
+    </a>
+    <span class="badge ink">v2.4.0</span>
+    <nav class="nav-links" aria-label="주 메뉴">
+      <a href="#start" aria-current="page">문서</a>
+      <a href="#api">API</a>
+      <a href="#how">작동 방식</a>
+      <a href="#changelog">변경 기록</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-right">
+      <label class="search"><span class="sr">문서 검색</span><input type="search" placeholder="문서 검색" id="q"><kbd aria-hidden="true">/</kbd></label>
+      <a class="nav-toc" href="#toc">목차</a>
+      <a class="btn" href="#get" style="min-height:34px;padding:0 12px">저장소 ↗</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- 02 히어로 — 데이터시트 -->
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="kicker">// 고정폭 환경을 위한 한국어 조판 라이브러리</p>
+      <h1 class="h1" id="hero-title">
+        <span class="sr">한글은 두 칸을 쓴다.</span>
+        <span class="h1-ruler" aria-hidden="true" style="display:block"></span>
+        <span data-cells data-count data-nosr aria-hidden="true">한글은
+두 칸을 쓴다.</span>
+      </h1>
+      <p class="lead">터미널 표, 로그, 영수증 프린터, 커밋 메시지. 고정폭으로 출력하는 곳에서 한글은 영문의 두 배 폭을 차지한다. gyeol은 글자 수 대신 칸 수를 세어 줄을 맞추고, 어절이 잘리지 않게 줄을 바꾼다.</p>
+      <div class="install">
+        <div class="tabs" role="tablist" aria-label="패키지 관리자">
+          <button class="tab" role="tab" aria-selected="true" data-cmd="npm install gyeol">npm</button>
+          <button class="tab" role="tab" aria-selected="false" data-cmd="pnpm add gyeol">pnpm</button>
+          <button class="tab" role="tab" aria-selected="false" data-cmd="yarn add gyeol">yarn</button>
+        </div>
+        <div class="cmd"><code><span class="p">$</span><span class="cmd-text">npm install gyeol</span></code><button class="copy" type="button" data-copy="npm install gyeol">복사</button></div>
+      </div>
+      <div class="actions">
+        <a class="btn btn-primary" href="#start">빠른 시작 <span aria-hidden="true">→</span></a>
+        <a class="btn" href="#api">API 레퍼런스</a>
+      </div>
+    </div>
+
+    <figure class="spec" aria-labelledby="spec-cap">
+      <div class="spec-head"><span><b>specimen.js</b> · 같은 데이터, 두 가지 채움</span><span>폭 40칸</span></div>
+      <div class="spec-body">
+        <div class="spec-inner">
+          <div class="ruler" data-ruler="40"></div>
+          <pre data-cells data-gutter>// a. padEnd() — 글자 수로 채움
++---------+-------+-------+
+| 이름      | 역할    |    커밋 |
+| 윤서진     | 메인테이너 | 1,204 |
+| 박도하     | 리뷰어   |   387 |
+| Mina K. | 문서    |    96 |
++---------+-------+-------+
+// 끝 칸: 33·35·33·29 — 어긋남
+
+// b. gyeol.table() — 칸 수로 채움
++---------+------------+-------+
+| 이름    | 역할       |  커밋 |
+| 윤서진  | 메인테이너 | 1,204 |
+| 박도하  | 리뷰어     |   387 |
+| Mina K. | 문서       |    96 |
++---------+------------+-------+
+// 끝 칸: 모두 32 — 정렬</pre>
+          <i class="guide" aria-hidden="true"></i>
+        </div>
+      </div>
+      <figcaption class="spec-cap" id="spec-cap"><span class="key">32번째 칸 — 표가 닫혀야 하는 자리</span><span>padEnd()는 한글을 1칸으로 센다</span></figcaption>
+    </figure>
+  </div>
+
+  <dl class="wrap datasheet">
+    <div><dt>최신 버전</dt><dd>v2.4.0<small>2026.11.12 배포</small></dd></div>
+    <div><dt>크기</dt><dd>3.8 kB<small>min + gzip</small></dd></div>
+    <div><dt>의존성</dt><dd>0<small>ESM · CommonJS · 타입 포함</small></dd></div>
+    <div><dt>폭 기준</dt><dd>유니코드 15.1<small>East Asian Width 표</small></dd></div>
+    <div><dt>라이선스</dt><dd>MIT<small>기여자 38명</small></dd></div>
+  </dl>
+</section>
+
+<!-- 03 쇼피스 A — 칸 지도 -->
+<section class="band" id="how" aria-labelledby="how-title">
+  <div class="wrap">
+    <div class="sec-head"><span class="no">§ 01</span><span class="ticks" aria-hidden="true"></span><span class="name">작동 방식</span></div>
+    <div class="how-grid">
+      <div class="how-copy">
+        <h2 class="h2" id="how-title">한 문단이 40칸에 놓이기까지</h2>
+        <p><code class="inl">wrap(text, 40)</code>이 하는 일을 칸 단위로 펼쳤다. 눈금 한 칸이 고정폭 글자 하나의 자리이고, 한글은 두 칸을 차지한다. 줄 끝 숫자는 그 줄이 쓴 칸 수다.</p>
+        <ol class="rules">
+          <li><span class="ix">01</span><div><b>어절 경계</b><span>줄은 공백에서만 바뀐다. 한 어절이 폭보다 길 때만 어절 안에서 자른다.</span></div></li>
+          <li><span class="ix">02</span><div><b>수 + 단위</b><span>'한 칸', '18 ms', '1만 행'처럼 수와 단위는 한 덩어리로 옮긴다.</span></div></li>
+          <li><span class="ix">03</span><div><b>금칙</b><span>닫는 괄호·마침표·쉼표는 줄 머리에 오지 않는다.</span></div></li>
+        </ol>
+      </div>
+      <figure class="cellmap" aria-labelledby="cm-cap">
+        <div class="cm-body">
+          <div class="ruler" data-ruler="40"></div>
+          <pre data-cells data-grid data-cols="40" data-gutter data-count data-hl="3:0-3" data-ghost="2:35:한">gyeol은 글자 수 대신 칸 수를 센다.
+한글과 한자는 두 칸, 영문과 숫자는
+한 칸, 결합 문자는 영 칸이다. 그래서
+한글이 섞인 1만 행짜리 표도 18 ms 안에
+줄이 맞고, 줄바꿈은 언제나 어절 경계에서
+일어난다.</pre>
+          <i class="limit" aria-hidden="true"></i>
+        </div>
+        <dl class="cm-notes" id="cm-cap">
+          <div><dt>03행 — 수 + 단위</dt><dd>'한 칸'을 한 덩어리로 넘겼다. 단순 줄바꿈이었다면 점선 칸처럼 '한'이 02행 끝에 남는다.</dd></div>
+          <div><dt>05행 — 40 / 40</dt><dd>폭을 정확히 채웠다. 한글을 1칸으로 세는 계산이었다면 이 줄은 23칸으로 오판돼 다음 어절까지 끌어온다.</dd></div>
+        </dl>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 04·05 문서 영역 — 빠른 시작 + API -->
+<div class="wrap docs">
+  <aside class="toc" id="toc" aria-label="문서 목차">
+    <details open>
+      <summary>목차</summary>
+      <label class="ver"><span>문서 버전</span><span class="sel"><select aria-label="문서 버전"><option>v2.4.0 (최신)</option><option>v2.3.1</option><option>v1.9.4</option></select></span></label>
+      <nav>
+        <p class="toc-group">// 시작하기</p>
+        <a href="#install" aria-current="true">설치</a>
+        <a href="#measure">폭 재기</a>
+        <a href="#table-out">표 출력</a>
+        <p class="toc-group">// API</p>
+        <a href="#api">함수 목록</a>
+        <a href="#api-wrap">wrap() <span class="badge new">2.4</span></a>
+        <p class="toc-group">// 더 보기</p>
+        <a href="#how">작동 방식</a>
+        <a href="#bench">벤치마크</a>
+        <a href="#changelog">변경 기록</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+    </details>
+  </aside>
+
+  <div class="docs-main">
+    <section id="start" aria-labelledby="start-title">
+      <div class="sec-head"><span class="no">§ 02</span><span class="ticks" aria-hidden="true"></span><span class="name">빠른 시작</span></div>
+      <h2 class="h2" id="start-title"><span class="hash" aria-hidden="true">##</span>세 단계면 첫 표가 맞는다</h2>
+      <p class="intro">설치부터 한글이 섞인 표를 출력하기까지. 예제는 모두 그대로 복사해 실행할 수 있다.</p>
+
+      <div class="step" id="install">
+        <span class="ix">01</span>
+        <div>
+          <h3 class="h3">설치</h3>
+          <p>의존성이 없고 ESM과 CommonJS를 모두 내보낸다. 타입 정의가 함께 들어 있다.</p>
+          <div class="code"><div class="code-head"><span class="lang">bash</span><button class="copy" type="button" data-copy="npm install gyeol">복사</button></div><pre data-cells><span class="cm">$</span> npm install gyeol</pre></div>
+        </div>
+      </div>
+
+      <div class="step" id="measure">
+        <span class="ix">02</span>
+        <div>
+          <h3 class="h3">폭 재기</h3>
+          <p><code class="inl">width()</code>는 문자열이 차지하는 칸 수를 돌려준다. 한글·한자·전각 문자는 2, 영문·숫자·공백은 1, 결합 문자는 0이다.</p>
+          <div class="code"><div class="code-head"><span class="lang">js</span><button class="copy" type="button">복사</button></div><pre data-cells><span class="k">import</span> { width } <span class="k">from</span> 'gyeol'
+
+width('결')         <span class="cm">// 2</span>
+width('gyeol')      <span class="cm">// 5</span>
+width('한글 abc')   <span class="cm">// 8 — 2 + 2 + 1 + 3</span></pre></div>
+        </div>
+      </div>
+
+      <div class="step" id="table-out">
+        <span class="ix">03</span>
+        <div>
+          <h3 class="h3">표 출력</h3>
+          <p>2차원 배열을 넘기면 칸 단위로 정렬한 표 문자열이 나온다. 열마다 정렬 방향을 정할 수 있다.</p>
+          <div class="code"><div class="code-head"><span class="lang">js</span><button class="copy" type="button">복사</button></div><pre data-cells><span class="k">import</span> { table } <span class="k">from</span> 'gyeol'
+
+<span class="k">const</span> rows = [
+  ['이름', '역할', '커밋'],
+  ['윤서진', '메인테이너', '1,204'],
+  ['박도하', '리뷰어', '387'],
+  ['Mina K.', '문서', '96'],
+]
+
+console.log(table(rows, {
+  align: ['left', 'left', 'right'],
+}))</pre></div>
+          <div class="code out"><div class="code-head"><span class="lang">출력 · 32칸</span><span>stdout</span></div><pre data-cells>+---------+------------+-------+
+| 이름    | 역할       |  커밋 |
++---------+------------+-------+
+| 윤서진  | 메인테이너 | 1,204 |
+| 박도하  | 리뷰어     |   387 |
+| Mina K. | 문서       |    96 |
++---------+------------+-------+</pre></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="api" aria-labelledby="api-title">
+      <div class="sec-head"><span class="no">§ 03</span><span class="ticks" aria-hidden="true"></span><span class="name">API 레퍼런스</span></div>
+      <h2 class="h2" id="api-title"><span class="hash" aria-hidden="true">##</span>함수는 여섯 개다</h2>
+      <p class="intro">모든 함수는 순수 함수이고 입력 문자열을 바꾸지 않는다. 폭 단위는 언제나 '칸'이다.</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th scope="col">시그니처</th><th scope="col">하는 일</th><th scope="col">반환</th><th scope="col">도입</th></tr></thead>
+          <tbody>
+            <tr><td><code>width(str, opts?)</code></td><td>문자열이 차지하는 칸 수. 한글·한자·전각 2, 결합 문자 0.</td><td><code>number</code></td><td class="num">1.0</td></tr>
+            <tr><td><code>pad(str, cells, opts?)</code></td><td>칸 기준으로 공백을 채운다. <code>align</code>: left · right · center.</td><td><code>string</code></td><td class="num">1.0</td></tr>
+            <tr><td><a class="inline" href="#api-wrap"><code>wrap(str, cells, opts?)</code></a></td><td>어절 경계에서 줄을 바꾼다. 수 + 단위 붙임, 금칙 처리.</td><td><code>string[]</code></td><td class="num">1.2 <span class="badge new">2.4 옵션</span></td></tr>
+            <tr><td><code>truncate(str, cells, tail?)</code></td><td>칸 기준 말줄임. 결합 문자 시퀀스는 자르지 않는다.</td><td><code>string</code></td><td class="num">1.0</td></tr>
+            <tr><td><code>table(rows, opts?)</code></td><td>2차원 배열을 칸 단위로 정렬한 표 문자열로 바꾼다.</td><td><code>string</code></td><td class="num">2.0</td></tr>
+            <tr><td><code>segment(str)</code></td><td>어절 · 문장부호 · 공백 단위로 나눈다.</td><td><code>Segment[]</code></td><td class="num">2.1</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="api-detail" id="api-wrap">
+        <div class="sig"><code>wrap(str, cells, opts?)</code><span class="badge">string[]</span><span class="badge new">2.4 — kinsoku 'strict'</span></div>
+        <p>문자열을 <code class="inl">cells</code> 칸 폭에 맞춰 줄 배열로 나눈다. 줄은 어절 경계에서만 바뀌고, 수와 단위는 함께 움직인다.</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th scope="col">옵션</th><th scope="col">타입</th><th scope="col">기본값</th><th scope="col">설명</th></tr></thead>
+            <tbody>
+              <tr><td><code>keepWords</code></td><td><code>boolean</code></td><td><code>true</code></td><td>어절 중간에서 자르지 않는다. 한 어절이 폭보다 길 때만 자른다.</td></tr>
+              <tr><td><code>unitGlue</code></td><td><code>boolean</code></td><td><code>true</code></td><td>수와 단위(ms, kB, 칸, 행, 원) 사이에서 줄을 바꾸지 않는다.</td></tr>
+              <tr><td><code>kinsoku</code></td><td><code>'off' | 'loose' | 'strict'</code></td><td><code>'loose'</code></td><td>'strict'는 닫는 괄호·마침표·쉼표를 줄 머리에 두지 않는다. <span class="badge new">2.4</span></td></tr>
+              <tr><td><code>indent</code></td><td><code>number</code></td><td><code>0</code></td><td>둘째 줄부터 들여쓸 칸 수.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="ex">
+          <div class="code"><div class="code-head"><span class="lang">js</span><button class="copy" type="button">복사</button></div><pre data-cells>wrap('1만 행짜리 표도 18 ms 안에 정렬한다.', 16)
+<span class="cm">// → 3줄</span></pre></div>
+          <div class="code out"><div class="code-head"><span class="lang">출력 · 폭 16칸</span><span>15 · 10 · 9</span></div>
+            <div class="out-inner"><div class="ruler" data-ruler="16" data-step="4" style="--major:4"></div><pre data-cells>1만 행짜리 표도
+18 ms 안에
+정렬한다.</pre></div>
+          </div>
+        </div>
+        <div class="note"><b>참고</b><span>폭 계산은 유니코드 15.1 East Asian Width 표를 따른다. ①, ° 같은 '모호한 폭' 문자는 터미널마다 1칸 또는 2칸으로 그려진다. 대상 환경에 맞춰 <code class="inl">width(s, { ambiguous: 2 })</code>처럼 정한다.</span></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- 06 쇼피스 B — 벤치마크 -->
+<section class="band" id="bench" aria-labelledby="bench-title">
+  <div class="wrap">
+    <div class="sec-head"><span class="no">§ 04</span><span class="ticks" aria-hidden="true"></span><span class="name">벤치마크</span></div>
+    <div class="bench-top">
+      <div>
+        <p class="figure">18<small>ms</small></p>
+        <p class="figure-cap">gyeol 2.4 · table() · 10,000행 × 6열</p>
+      </div>
+      <div>
+        <h2 class="h2" id="bench-title">한글이 절반 가까이 섞인 1만 행 표를 18 ms에 정렬한다</h2>
+        <p>정규식으로 폭을 재는 방식보다 6.2배, 직전 버전 2.3보다 42% 빠르다. 2.4부터 어절 단위로 폭 계산 결과를 캐시한다.</p>
+      </div>
+    </div>
+    <figure class="bars" aria-labelledby="bench-fn">
+      <div class="bar-row ours"><span class="lab">gyeol 2.4<small>어절 캐시</small></span><span class="track" style="--ms:18"><i></i></span><span class="val">18 ms</span></div>
+      <div class="bar-row"><span class="lab">gyeol 2.3<small>캐시 없음</small></span><span class="track" style="--ms:31"><i></i></span><span class="val">31 ms</span></div>
+      <div class="bar-row"><span class="lab">Intl.Segmenter<small>직접 구현</small></span><span class="track" style="--ms:74"><i></i></span><span class="val">74 ms</span></div>
+      <div class="bar-row"><span class="lab">정규식 폭 계산<small>문자 범위 매칭</small></span><span class="track" style="--ms:112"><i></i></span><span class="val">112 ms</span></div>
+      <div class="axis" aria-hidden="true"><span></span><div class="ruler fluid" data-ruler="60" data-scale="2"></div><span class="unit">ms</span></div>
+      <figcaption class="fn" id="bench-fn"><b>주:</b> 10,000행 × 6열, 셀 문자열의 한글 비율 48%. 8코어 노트북 · 메모리 16 GB, 5회 측정 중앙값. 막대 한 칸 = 2 ms, 짧을수록 빠르다. <b>출처:</b> 저장소 <code>bench/table.mjs</code></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 07 변경 기록 -->
+<section class="wrap" id="changelog" aria-labelledby="log-title" style="padding-top:var(--band);padding-bottom:var(--band)">
+  <div class="sec-head"><span class="no">§ 05</span><span class="ticks" aria-hidden="true"></span><span class="name">변경 기록</span></div>
+  <div class="split">
+    <div class="split-aside">
+      <h2 class="h2" id="log-title">변경 기록</h2>
+      <p>유의적 버전을 따른다. 2.x는 2027년 12월까지 보안 수정을 받는다.</p>
+      <p class="log-key"><span>+ 추가</span><span>~ 변경</span><span>− 제거</span></p>
+      <a href="#changelog">전체 기록 보기 →</a>
+    </div>
+    <ol class="log">
+      <li><div class="v">v2.4.0<small>2026.11.12</small><span class="badge new">최신</span></div>
+        <ul>
+          <li><span class="op add">+</span><span><code>wrap()</code>에 <code>kinsoku: 'strict'</code> 추가. 닫는 괄호·마침표를 줄 머리에 두지 않는다.</span></li>
+          <li><span class="op">~</span><span><code>table()</code> 어절 캐시 도입. 1만 행 기준 31 ms → 18 ms(42% 단축).</span></li>
+          <li><span class="op">~</span><span>수와 단위 사이 줄바꿈 금지를 기본값으로 바꿨다.</span></li>
+        </ul></li>
+      <li><div class="v">v2.3.0<small>2026.08.03</small><span class="badge">minor</span></div>
+        <ul>
+          <li><span class="op">~</span><span>유니코드 15.1 East Asian Width 표 반영.</span></li>
+          <li><span class="op add">+</span><span><code>truncate()</code>가 결합 문자 시퀀스를 자르지 않는다.</span></li>
+        </ul></li>
+      <li><div class="v">v2.0.0<small>2026.02.20</small><span class="badge ink">major</span></div>
+        <ul>
+          <li><span class="op">−</span><span>CommonJS 기본 내보내기 제거. <code>require('gyeol').default</code> 대신 이름 내보내기를 쓴다.</span></li>
+          <li><span class="op add">+</span><span><code>table()</code> 추가.</span></li>
+        </ul></li>
+      <li><div class="v">v1.0.0<small>2025.06.09</small><span class="badge">첫 안정판</span></div>
+        <ul>
+          <li><span class="op add">+</span><span><code>width()</code> · <code>pad()</code> · <code>truncate()</code></span></li>
+        </ul></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 08 FAQ -->
+<section class="band" id="faq" aria-labelledby="faq-title">
+  <div class="wrap">
+    <div class="sec-head"><span class="no">§ 06</span><span class="ticks" aria-hidden="true"></span><span class="name">FAQ</span></div>
+    <div class="split">
+      <div class="split-aside">
+        <h2 class="h2" id="faq-title">자주 묻는 질문</h2>
+        <p>여기 없는 질문은 토론 게시판에 남긴다. 평균 첫 답변 시간은 하루 안쪽이다.</p>
+      </div>
+      <div class="faq">
+        <details open>
+          <summary><span class="ix">Q1</span><span class="q">브라우저의 word-break: keep-all로 충분하지 않나요?</span><span class="pm" aria-hidden="true"></span></summary>
+          <div class="a"><p>브라우저는 비례폭 글꼴로 줄을 그리고, CSS는 화면 안에서만 작동한다. 터미널·로그 파일·영수증처럼 문자열을 칸 단위로 내보내는 곳에는 CSS가 닿지 않는다. gyeol은 출력 전에 문자열 단계에서 칸을 센다.</p></div>
+        </details>
+        <details>
+          <summary><span class="ix">Q2</span><span class="q">이모지와 결합 문자는 몇 칸으로 세나요?</span><span class="pm" aria-hidden="true"></span></summary>
+          <div class="a"><p>이모지 표현 시퀀스는 2칸, 결합 문자는 0칸이다. 피부색 수식자나 결합 시퀀스는 하나의 글자로 묶어 센다.</p></div>
+        </details>
+        <details>
+          <summary><span class="ix">Q3</span><span class="q">터미널마다 폭이 다르게 나오면 어떻게 하나요?</span><span class="pm" aria-hidden="true"></span></summary>
+          <div class="a"><p>'모호한 폭' 문자만 환경마다 다르다. 기본값은 1칸이고, 한국어 로케일 터미널을 대상으로 하면 <code class="inl">ambiguous: 2</code>를 준다.</p></div>
+        </details>
+        <details>
+          <summary><span class="ix">Q4</span><span class="q">라이선스와 지원 범위는?</span><span class="pm" aria-hidden="true"></span></summary>
+          <div class="a"><p>MIT 라이선스다. 2.x는 2027년 12월까지 보안 수정을 받고, 3.0은 2027년 상반기에 베타를 연다.</p></div>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 CTA -->
+<section class="cta" id="get" aria-labelledby="get-title">
+  <div class="wrap">
+    <div class="cta-box">
+      <span class="ticks" aria-hidden="true"></span>
+      <div class="cta-grid">
+        <div>
+          <p class="kicker" style="margin-bottom:14px">// 시작하기</p>
+          <h2 class="h2" id="get-title">표 하나만 고쳐 보면 차이가 보인다</h2>
+          <p>설치는 한 줄이고 의존성은 없다. 빠른 시작의 세 단계가 첫 표를 정렬하는 데까지 안내한다.</p>
+        </div>
+        <div>
+          <div class="install"><div class="cmd"><code><span class="p">$</span>npm install gyeol</code><button class="copy" type="button" data-copy="npm install gyeol">복사</button></div></div>
+          <div class="actions">
+            <a class="btn btn-primary" href="#start">빠른 시작 읽기 <span aria-hidden="true">→</span></a>
+            <a class="btn" href="#get">저장소 보기 ↗</a>
+          </div>
+        </div>
+      </div>
+      <dl class="cta-stats">
+        <div><dt>주간 내려받기</dt><dd>214,380</dd></div>
+        <div><dt>기여자</dt><dd>38명</dd></div>
+        <div><dt>열린 이슈</dt><dd>12건</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- 10 푸터 -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="ruler fluid" data-ruler="80"></div>
+    <div class="foot-eof" aria-hidden="true"><span>// 이 페이지의 끝</span><span>80칸 · EOF</span></div>
+    <div class="foot-grid">
+      <div>
+        <a class="brand" href="#top" aria-label="gyeol 홈"><svg width="22" height="12" viewBox="0 0 22 12" aria-hidden="true"><rect x=".5" y=".5" width="21" height="11" fill="none" stroke="currentColor"/><line x1="11" y1="0" x2="11" y2="12" stroke="currentColor"/><rect x="1" y="1" width="10" height="10" fill="currentColor"/></svg>gyeol</a>
+        <p>고정폭 환경을 위한 한국어 조판 라이브러리. 윤서진·박도하가 관리하고 기여자 38명이 함께 만든다.</p>
+        <span class="badge ink">v2.4.0</span>
+      </div>
+      <div><h2>문서</h2><ul><li><a href="#start">빠른 시작</a></li><li><a href="#api">API 레퍼런스</a></li><li><a href="#how">작동 방식</a></li><li><a href="#changelog">변경 기록</a></li></ul></div>
+      <div><h2>커뮤니티</h2><ul><li><a href="#faq">토론 게시판</a></li><li><a href="#faq">기여 안내</a></li><li><a href="#faq">행동 강령</a></li></ul></div>
+      <div><h2>프로젝트</h2><ul><li><a href="#get">저장소</a></li><li><a href="#get">후원</a></li><li><a href="#get">보안 취약점 신고</a></li></ul></div>
+    </div>
+    <div class="copyright"><span>// MIT License · © 2025–2026 gyeol 기여자</span><span>이 문서는 v2.4.0 기준이다</span></div>
+  </div>
+</footer>
+
+<script>
+(()=>{
+  const WIDE=/[ᄀ-ᅟ⺀-〾ぁ-㏿㐀-䶿一-鿿ꥠ-꥿가-힣豈-﫿︰-﹏＀-｠￠-￦]/;
+  const esc=c=>c===' '?'&nbsp;':c==='<'?'&lt;':c==='>'?'&gt;':c==='&'?'&amp;':c;
+  const flat=(node,cls,out)=>{for(const n of node.childNodes){if(n.nodeType===3){for(const ch of n.nodeValue)out.push([ch,cls]);}else if(n.nodeType===1){flat(n,n.className||cls,out);}}return out;};
+  /* 셀 렌더러: 한글은 2칸, 그 외 1칸 고정폭 셀로 다시 그린다 */
+  document.querySelectorAll('[data-cells]').forEach(el=>{
+    const src=el.textContent.replace(/^\n+/,'').replace(/\s+$/,'');
+    el.dataset.src=src;
+    const chars=flat(el,'',[]);
+    while(chars.length&&chars[0][0]==='\n')chars.shift();
+    while(chars.length&&/\s/.test(chars[chars.length-1][0]))chars.pop();
+    const lines=[[]];
+    for(const c of chars){c[0]==='\n'?lines.push([]):lines[lines.length-1].push(c);}
+    const cols=+el.dataset.cols||0,grid=el.hasAttribute('data-grid'),gut=el.hasAttribute('data-gutter'),cnt=el.hasAttribute('data-count');
+    let hl=null,gh=null;
+    if(el.dataset.hl){const[l,r]=el.dataset.hl.split(':');const[a,b]=r.split('-').map(Number);hl={l:+l-1,a,b};}
+    if(el.dataset.ghost){const[l,c,ch]=el.dataset.ghost.split(':');gh={l:+l-1,c:+c,ch};}
+    let html='';
+    lines.forEach((ln,i)=>{
+      let col=0,row='';
+      const cmLine=ln.length>1&&ln[0][0]==='/'&&ln[1][0]==='/';
+      for(const[ch,cls]of ln){
+        const wd=WIDE.test(ch)?2:1;
+        let k='c'+(wd>1?' w':'')+(cls?' '+cls:(cmLine?' cm':''));
+        if(hl&&hl.l===i&&col>=hl.a&&col<=hl.b)k+=' hl';
+        row+=`<i class="${k}">${esc(ch)}</i>`;col+=wd;
+      }
+      const used=col;
+      if(grid)while(col<cols){if(gh&&gh.l===i&&gh.c===col){row+=`<i class="c w gh">${gh.ch}</i>`;col+=2;}else{row+='<i class="c e"></i>';col++;}}
+      html+=`<span class="ln${cnt&&used===cols?' full':''}">${gut?`<b class="g">${String(i+1).padStart(2,'0')}</b>`:''}<span class="cells">${row}</span>${cnt?`<b class="n">${used}</b>`:''}</span>`;
+    });
+    el.innerHTML=html;el.setAttribute('aria-hidden','true');
+    if(!el.hasAttribute('data-nosr')){const sr=document.createElement('span');sr.className='sr';sr.textContent=src;el.parentNode.insertBefore(sr,el);}
+  });
+  /* 표: 좁은 화면에서 행을 쌓을 때 쓸 열 이름 */
+  document.querySelectorAll('table').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>c.dataset.label=h[i]||''));});
+  /* 눈금자 */
+  document.querySelectorAll('[data-ruler]').forEach(el=>{
+    const n=+el.dataset.ruler,step=+(el.dataset.step||10),k=+(el.dataset.scale||1);
+    let h='';
+    for(let i=0;i<=n;i+=step)h+=`<span class="rl-n${i===n?' end':''}" style="left:${(i/n*100).toFixed(4)}%">${i*k}</span>`;
+    el.style.setProperty('--n',n);el.innerHTML=`<span class="rl-box">${h}</span>`;el.setAttribute('aria-hidden','true');
+  });
+  /* 복사 */
+  document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{
+    const pre=b.closest('.code')?.querySelector('pre');
+    const t=b.dataset.copy||(pre&&pre.dataset.src)||'';
+    const done=()=>{b.textContent='복사됨';b.classList.add('done');setTimeout(()=>{b.textContent='복사';b.classList.remove('done');},1600);};
+    if(navigator.clipboard)navigator.clipboard.writeText(t).then(done).catch(()=>{});
+  }));
+  /* 패키지 관리자 탭 */
+  const tabs=document.querySelectorAll('.tab');
+  tabs.forEach(t=>t.addEventListener('click',()=>{
+    tabs.forEach(x=>x.setAttribute('aria-selected',x===t));
+    const box=t.closest('.install');box.querySelector('.cmd-text').textContent=t.dataset.cmd;box.querySelector('.copy').dataset.copy=t.dataset.cmd;
+  }));
+  /* 목차: 좁은 화면에서는 접는다 + 현재 위치 표시 */
+  const mq=matchMedia('(max-width: 899px)'),det=document.querySelector('.toc details');
+  const sync=()=>{det.open=!mq.matches;};sync();mq.addEventListener('change',sync);
+  const links=[...document.querySelectorAll('.toc nav a')];
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+e.target.id));links.forEach(a=>{if(a.hasAttribute('aria-current'))a.setAttribute('aria-current','true');});}});},{rootMargin:'-30% 0px -60% 0px'});
+  links.forEach(a=>{const s=document.querySelector(a.getAttribute('href'));if(s)io.observe(s);});
+  /* '/' 로 검색 */
+  addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement.tagName!=='INPUT'){const q=document.getElementById('q');if(q&&q.offsetParent){e.preventDefault();q.focus();}}});
+})();
+</script>
+</body>
+</html>

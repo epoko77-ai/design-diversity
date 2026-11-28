@@ -2,11 +2,22 @@ slug: web-atelier-archive-serif
 display_name: 아틀리에 아카이브 세리프
 track: web
 family: atelier-archive-serif
-summary: 미술관 도록 미감의 갤러리 웹 — 12열 엄격 그리드·좌측 세리프 작품 인덱스·우측 단일 작품 이미지·세리프+산세리프+모노 3겹 타이포·무채 잉크.
+summary: 미술관 도록 미감의 공방 아카이브·판매 원페이지(가상 공방 「삼결」 도자·가죽·직물) — 웜 오프화이트 단일 배경 12/6/4열 그리드, 반단면 실측도 도판과 치수선 시그니처, 번호·연도·치수가 정렬된 작품 인덱스(도판 연동), 세리프+산세리프+모노 3겹 타이포·무채 잉크. 단일 파일 HTML 템플릿 9섹션 포함.
 axes: { color: mono, type: mixed, layout: strict-grid, space: airy, motion: none }
 sources:
   - { title: "Subframe — Museum Website Design Examples", url: "https://www.subframe.com/tips/museum-website-design-examples", type: article }
   - { title: "Axiell — The Definitive Museum Guide to Fonts", url: "https://www.axiell.com/blog-post/the-definitive-museum-guide-to-fonts/", type: article }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 폰트는 공개 웹폰트(Source Serif 4 OFL · Spectral OFL · Inter OFL · IBM Plex Mono OFL). 작품 이미지는 placeholder 규격만 — 실제 작품·브랜드 자산 미포함."
+license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰·템플릿이며 원자산 사본이 아님. 폰트는 공개 웹폰트(OFL). 작품 이미지는 SVG 실측도·placeholder 슬롯만 — 실제 작품·브랜드 자산 미포함. 공방·인물·주소는 가상."
 source_depth: full
 status: pass
+spec_version: v5
+template: template/index.html
+template_sections: 9
+fonts:
+  - { name: Source Serif 4, role: "라틴 세리프 — 제목·본문·거대 숫자 (opsz 가변)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Source+Serif+4" }
+  - { name: Noto Serif KR, role: "한글 세리프 — 제목·본문", license: OFL-1.1, url: "https://fonts.google.com/noto/specimen/Noto+Serif+KR" }
+  - { name: Inter, role: "라틴 산세리프 — 라벨·내비·버튼", license: OFL-1.1, url: "https://fonts.google.com/specimen/Inter" }
+  - { name: Pretendard Variable, role: "한글 산세리프 — 라벨·내비·버튼", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: IBM Plex Mono, role: "번호·연도·치수·도록 캡션", license: OFL-1.1, url: "https://fonts.google.com/specimen/IBM+Plex+Mono" }
+  - { name: Spectral / Georgia, role: "폴백", license: "OFL-1.1 / system font", url: "" }
+qa: {check_web: pass, render: pass, visual_review: pass}

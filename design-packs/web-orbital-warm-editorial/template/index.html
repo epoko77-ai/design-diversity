@@ -1,0 +1,873 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>달무리 — 월급날에서 월급날까지, 한 바퀴 가계부</title>
+<meta name="description" content="월급날을 기준으로 한 달의 돈을 세 개의 궤도로 나눠 보여 주는 가계부 앱 달무리.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,400..500&family=Inter:wght@400;500;600&family=Noto+Serif+KR:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* ============================================================
+   달무리 · Orbital Warm Editorial (v5 web template)
+   토큰은 :root 한 곳에서만 바꾼다. 본문 CSS에는 hex를 쓰지 않는다.
+   ============================================================ */
+:root{
+  /* 색 — 원본 팩 팔레트 7색 */
+  --bg:#F4ECDD;          /* 크림 캔버스 */
+  --surface:#FFFFFF;     /* 흰 표면 */
+  --ink:#2B2620;         /* 잉크: 본문·헤딩·다크 섹션 */
+  --meta:#7A6E5E;        /* 메타 그레이: 흰 표면 위 캡션만 (5.1:1) */
+  --coral:#EB7B4C;       /* 장식·면 전용 (크림 위 텍스트 금지) */
+  --amber:#F3A623;       /* 장식·면 전용 (크림 위 텍스트 금지) */
+  --coral-text:#B04818;  /* 텍스트용 코랄 (크림 4.7:1 / 흰 5.6:1) */
+  --line:#E3D8C2;        /* 보더·궤도 링 */
+  /* 파생 — 팔레트에서만 섞는다 */
+  --ink-soft:color-mix(in srgb, var(--ink) 74%, transparent);
+  --on-dark:var(--bg);
+  --on-dark-soft:color-mix(in srgb, var(--bg) 72%, transparent);
+  --coral-hover:color-mix(in srgb, var(--coral) 90%, var(--ink));
+  --coral-text-active:color-mix(in srgb, var(--coral-text) 86%, var(--ink));
+  --ring:color-mix(in srgb, var(--ink) 15%, transparent);
+  --ring-dark:color-mix(in srgb, var(--bg) 16%, transparent);
+  /* 폰트 — Fraunces(라틴·숫자) + Noto Serif KR(한글) / Inter(라틴) + Pretendard(한글) */
+  --font-display:"Fraunces","Noto Serif KR",Georgia,serif;
+  --font-body:"Inter","Pretendard Variable",Pretendard,system-ui,sans-serif;
+  /* 타이포 스케일 */
+  --fs-hero:clamp(3.4rem,9vw,8.25rem);
+  --fs-giant:clamp(9rem,30vw,26rem);
+  --fs-cta:clamp(2.25rem,4.8vw,4.25rem);
+  --fs-h2:clamp(2rem,3.9vw,3.4rem);
+  --fs-quote:clamp(1.5rem,2.5vw,2.125rem);
+  --fs-h3:1.375rem;
+  --fs-lead:clamp(1.0625rem,1.35vw,1.1875rem);
+  --fs-body:1.0625rem;
+  --fs-small:.9375rem;
+  --fs-label:.8125rem;
+  --fs-ui:.8125rem;
+  /* 간격 — 8px 단위 */
+  --s1:8px; --s2:16px; --s3:24px; --s4:32px; --s5:48px; --s6:64px; --s7:96px;
+  --sec:clamp(88px,10vw,140px);
+  --max:1180px; --px:24px; --gap:24px;
+  /* 형태 — 반경은 두 단계만 */
+  --r-pill:999px; --r-card:16px; --r-sm:12px;
+  --stroke:1.5px;
+  --shadow:0 8px 24px rgb(43 38 32 / .08);
+  /* 모션 */
+  --dur:360ms; --dur-fast:240ms; --ease:cubic-bezier(.34,1.15,.64,1);
+}
+@media (min-width:768px){ :root{ --px:40px; } }
+@media (min-width:1120px){ :root{ --px:56px; } }
+
+*,*::before,*::after{ box-sizing:border-box; }
+html{ -webkit-text-size-adjust:100%; scroll-behavior:smooth; scroll-padding-top:88px; }
+body{ margin:0; background:var(--bg); color:var(--ink); font:400 var(--fs-body)/1.7 var(--font-body); word-break:keep-all; overflow-wrap:break-word; -webkit-font-smoothing:antialiased; }
+img,svg{ display:block; }
+img{ max-width:100%; }
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure,blockquote{ margin:0; }
+ul,ol{ padding:0; list-style:none; }
+a{ color:inherit; text-decoration:none; }
+button{ font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+.nw{ white-space:nowrap; }
+.num{ font-variant-numeric:lining-nums tabular-nums; }
+.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+:focus-visible{ outline:2px solid var(--coral-text); outline-offset:3px; border-radius:4px; }
+.dark :focus-visible{ outline-color:var(--amber); }
+.cta-panel :focus-visible{ outline-color:var(--ink); }
+.skip{ position:absolute; left:16px; top:-60px; z-index:100; background:var(--ink); color:var(--surface); padding:10px 18px; border-radius:var(--r-pill); font-size:var(--fs-small); }
+.skip:focus{ top:12px; }
+
+.wrap{ width:100%; max-width:calc(var(--max) + var(--px) * 2); margin-inline:auto; padding-inline:var(--px); }
+.g12{ display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); column-gap:var(--gap); }
+.sec{ padding-block:var(--sec); position:relative; }
+.white{ background:var(--surface); }
+.dark{ background:var(--ink); color:var(--on-dark); }
+
+/* ---------- 키커: 궤도 글리프(점이 섹션마다 45°씩 전진) ---------- */
+.kicker{ display:inline-flex; align-items:center; gap:10px; font:600 var(--fs-label)/1.2 var(--font-body); letter-spacing:.12em; text-transform:uppercase; color:var(--coral-text); }
+.dark .kicker{ color:var(--coral); }
+.og{ --a:0deg; position:relative; width:14px; height:14px; flex:none; border:var(--stroke) solid currentColor; border-radius:50%; }
+.og::after{ content:""; position:absolute; left:50%; top:50%; width:6px; height:6px; margin:-3px 0 0 -3px; border-radius:50%; background:var(--amber); transform:rotate(var(--a)) translateX(6.5px); }
+
+/* ---------- 타이포 ---------- */
+.h2{ font:500 var(--fs-h2)/1.16 var(--font-display); letter-spacing:-.025em; }
+.h3{ font:500 var(--fs-h3)/1.3 var(--font-display); letter-spacing:-.01em; }
+.lead{ font-size:var(--fs-lead); line-height:1.7; color:var(--ink-soft); }
+.dark .lead{ color:var(--on-dark-soft); }
+.small{ font-size:var(--fs-small); line-height:1.65; }
+.label{ font:600 var(--fs-label)/1.3 var(--font-body); letter-spacing:.08em; }
+.serif{ font-family:var(--font-display); }
+
+/* ---------- 버튼·링크 ---------- */
+.btn{ display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:52px; padding:13px 30px; border-radius:var(--r-pill); font:600 1rem/1 var(--font-body); white-space:nowrap; transition:transform var(--dur) var(--ease), background-color var(--dur-fast) ease, color var(--dur-fast) ease, box-shadow var(--dur) var(--ease); }
+.btn-primary{ background:var(--coral); color:var(--ink); }
+.btn-primary:hover{ background:var(--coral-hover); transform:scale(1.04); box-shadow:var(--shadow); }
+.btn-ghost{ box-shadow:inset 0 0 0 var(--stroke) var(--ink); color:var(--ink); }
+.btn-ghost:hover{ background:color-mix(in srgb, var(--ink) 6%, transparent); transform:scale(1.04); }
+.btn-ink{ background:var(--ink); color:var(--surface); }
+.btn-ink:hover{ transform:scale(1.04); box-shadow:var(--shadow); }
+.btn:active{ transform:scale(.97); transition-duration:120ms; }
+.btn .arr{ transition:transform var(--dur) var(--ease); }
+.btn:hover .arr{ transform:translateX(3px); }
+.link{ color:var(--coral-text); font-weight:600; background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat; padding-bottom:2px; transition:background-size var(--dur-fast) ease, color var(--dur-fast) ease; }
+.link:hover{ background-size:100% 1.5px; color:var(--ink); }
+.link:active{ color:var(--coral-text-active); }
+.tag{ display:inline-flex; align-items:center; gap:6px; padding:5px 14px; border-radius:var(--r-pill); box-shadow:inset 0 0 0 var(--stroke) var(--coral-text); color:var(--coral-text); font:500 .85rem/1.3 var(--font-body); white-space:nowrap; }
+
+/* ============ 내비 ============ */
+.nav{ position:sticky; top:0; z-index:50; background:var(--bg); border-bottom:1px solid var(--line); }
+.nav-in{ height:72px; display:flex; align-items:center; justify-content:space-between; gap:var(--s3); }
+.brand{ display:inline-flex; align-items:center; gap:10px; font:600 1.375rem/1 var(--font-display); letter-spacing:-.02em; }
+.brand svg{ width:28px; height:28px; }
+.brand em{ font:italic 400 .95rem/1 "Fraunces",Georgia,serif; color:var(--ink-soft); letter-spacing:0; }
+.menu{ display:flex; gap:var(--s1); padding:8px 12px; background:var(--surface); border-radius:var(--r-pill); box-shadow:var(--shadow); }
+.menu a{ padding:6px 16px; border-radius:var(--r-pill); font:500 .92rem/1.6 var(--font-body); transition:background-color var(--dur-fast) ease, color var(--dur-fast) ease; }
+.menu a:hover{ background:color-mix(in srgb, var(--amber) 38%, var(--surface)); }
+.menu a[aria-current="true"]{ background:color-mix(in srgb, var(--amber) 38%, var(--surface)); color:var(--ink); font-weight:600; }
+.nav-cta{ min-height:44px; padding:10px 24px; font-size:.95rem; }
+.burger{ display:none; width:44px; height:44px; border-radius:50%; box-shadow:inset 0 0 0 var(--stroke) var(--ink); align-items:center; justify-content:center; }
+.burger span{ display:block; width:16px; height:1.5px; background:var(--ink); position:relative; }
+.burger span::before,.burger span::after{ content:""; position:absolute; left:0; width:16px; height:1.5px; background:var(--ink); }
+.burger span::before{ top:-5px; } .burger span::after{ top:5px; }
+.sheet{ position:fixed; inset:72px 0 0; z-index:49; background:var(--bg); padding:40px var(--px); display:none; overflow:hidden; }
+.sheet.open{ display:block; }
+.sheet a{ display:block; font:500 1.8rem/1.3 var(--font-display); padding-block:14px; }
+.sheet .deco{ position:absolute; right:-60px; bottom:-60px; width:260px; height:260px; border-radius:50%; border:var(--stroke) solid var(--coral); }
+.sheet .deco::after{ content:""; position:absolute; width:48px; height:48px; border-radius:50%; background:var(--amber); left:20px; top:30px; }
+
+/* ============ 히어로 ============ */
+.hero{ position:relative; overflow:clip; }
+.hero-grid{ display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); column-gap:var(--gap); align-items:center; min-height:min(calc(100svh - 72px), 860px); padding-block:40px 56px; }
+.hero-copy{ position:relative; z-index:3; padding-block:24px; }
+.hero h1{ margin-top:var(--s3); font:500 var(--fs-hero)/1.04 var(--font-display); letter-spacing:-.045em; }
+.hero h1 .l2{ display:inline-block; position:relative; padding-right:.06em; }
+.hero h1 .l2 svg{ position:absolute; left:-11%; top:-26%; width:124%; height:156%; overflow:visible; pointer-events:none; }
+.hero .lead{ margin-top:var(--s4); max-width:30em; }
+.hero-actions{ margin-top:var(--s4); display:flex; flex-wrap:wrap; gap:var(--s2); }
+.proof{ margin-top:var(--s5); display:grid; grid-template-columns:repeat(3,auto); justify-content:start; gap:0; max-width:560px; border-top:1px solid var(--line); }
+.proof li{ padding:16px 28px 0 0; margin-right:28px; border-right:1px solid var(--line); font-size:var(--fs-ui); line-height:1.5; color:var(--ink-soft); }
+.proof li:last-child{ border-right:0; margin-right:0; }
+.proof b{ display:block; font:500 1.5rem/1.2 var(--font-display); color:var(--ink); letter-spacing:-.02em; margin-bottom:2px; }
+
+.stage{ position:relative; height:660px; z-index:1; }
+.orbits{ position:absolute; left:50%; top:161px; width:1100px; height:1100px; transform:translate(-50%,-50%); pointer-events:none; z-index:0; }
+.orbits svg{ width:100%; height:100%; overflow:visible; }
+.spin{ transform-box:view-box; transform-origin:50% 50%; animation:orbit 60s linear infinite; }
+.spin.slow{ animation-duration:90s; animation-direction:reverse; }
+@keyframes orbit{ to{ transform:rotate(360deg); } }
+.planet-label{ position:absolute; z-index:2; display:flex; align-items:center; gap:8px; padding:7px 14px 7px 10px; background:var(--surface); border-radius:var(--r-pill); box-shadow:var(--shadow); font:500 var(--fs-ui)/1.2 var(--font-body); white-space:nowrap; transform:translate(-50%,0); }
+.planet-label i{ width:10px; height:10px; border-radius:50%; flex:none; }
+.planet-label b{ font-weight:600; }
+.planet-label span{ color:var(--ink-soft); }
+
+/* 앱 목업 — 세로 알약 캡슐 기기 */
+.phone{ position:relative; z-index:1; width:300px; height:640px; margin-inline:auto; padding:9px; border-radius:var(--r-pill); background:var(--ink); box-shadow:var(--shadow); }
+.screen{ height:100%; border-radius:var(--r-pill); background:var(--surface); overflow:hidden; display:flex; flex-direction:column; align-items:center; font-family:var(--font-body); }
+.scr-top{ margin-top:30px; font:600 .75rem/1 var(--font-body); letter-spacing:.06em; color:var(--ink-soft); }
+.gauge{ position:relative; width:200px; height:200px; margin-top:12px; }
+.gauge svg{ width:100%; height:100%; transform:rotate(-90deg); }
+.gauge .c{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.gauge .c b{ font:400 1.875rem/1 "Fraunces",Georgia,serif; letter-spacing:-.02em; }
+.gauge .c span{ margin-top:6px; font-size:.75rem; color:var(--ink-soft); }
+.scr-sum{ width:100%; padding:10px 26px 6px; display:flex; justify-content:space-between; align-items:baseline; }
+.scr-sum span{ font-size:.75rem; color:var(--ink-soft); }
+.scr-sum b{ font:500 1.375rem/1 "Fraunces",Georgia,serif; }
+.rows{ width:100%; padding:0 26px; }
+.rows li{ display:grid; grid-template-columns:10px 1fr auto; align-items:center; column-gap:10px; padding:9px 0 8px; border-top:1px solid var(--line); font-size:.8125rem; line-height:1.3; }
+.rows li i{ width:10px; height:10px; border-radius:50%; }
+.rows li em{ font-style:normal; font-size:.75rem; color:var(--ink-soft); }
+.rows .bar{ grid-column:2 / 4; height:5px; margin-top:6px; border-radius:var(--r-pill); background:var(--line); overflow:hidden; }
+.rows .bar::after{ content:""; display:block; height:100%; width:var(--p); border-radius:inherit; background:var(--c); }
+.scr-next{ margin-top:18px; padding:6px 12px; border-radius:var(--r-pill); background:var(--bg); font-size:.6875rem; color:var(--ink-soft); }
+.scr-btn{ margin-top:auto; margin-bottom:34px; padding:10px 22px; border-radius:var(--r-pill); background:var(--coral); color:var(--ink); font:600 .8125rem/1 var(--font-body); }
+
+/* ============ 기능 — 모듈러 그리드 ============ */
+.sec-head{ align-items:end; row-gap:var(--s3); margin-bottom:var(--s6); }
+.sec-head .t{ grid-column:1 / 8; }
+.sec-head .t .h2{ margin-top:var(--s2); }
+.sec-head .d{ grid-column:9 / 13; }
+.mods{ display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:var(--gap); }
+.mod{ position:relative; background:var(--bg); border-radius:var(--r-card); padding:32px; transition:transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+.mod:hover{ transform:translateY(-4px) rotate(1.5deg); box-shadow:var(--shadow); }
+.mod.pill{ border-radius:var(--r-pill); padding:36px 56px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:40px; align-items:center; min-height:232px; }
+.mod.pill:hover{ transform:translateY(-4px); }
+.mod .no{ font:600 var(--fs-label)/1 var(--font-body); letter-spacing:.12em; color:var(--coral-text); }
+.mod .h3{ margin-top:10px; }
+.mod p{ margin-top:12px; font-size:var(--fs-small); line-height:1.65; color:var(--ink-soft); }
+.m-a{ grid-column:1 / 9; } .m-b{ grid-column:9 / 13; grid-row:1 / 3; display:flex; flex-direction:column; }
+.m-c{ grid-column:1 / 5; } .m-d{ grid-column:5 / 9; } .m-e{ grid-column:1 / 9; }
+.m-f{ grid-column:9 / 13; display:grid; place-items:center; min-height:232px; }
+/* A: 월급날 트랙 */
+.track{ font-size:.75rem; color:var(--ink-soft); }
+.track .ends{ display:flex; justify-content:space-between; font-weight:600; color:var(--ink); }
+.track .rail{ position:relative; height:14px; margin:30px 0 34px; border-radius:var(--r-pill); background:var(--surface); box-shadow:inset 0 0 0 1px var(--line); }
+.track .fill{ position:absolute; inset:0 auto 0 0; width:61%; border-radius:inherit; background:var(--coral); }
+.track .tick{ position:absolute; left:52%; top:-24px; transform:translateX(-50%); white-space:nowrap; }
+.track .tick::after{ content:""; position:absolute; left:50%; top:20px; width:1.5px; height:20px; background:var(--ink); }
+.track .now{ position:absolute; left:61%; top:50%; width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:50%; background:var(--surface); box-shadow:inset 0 0 0 3px var(--ink), var(--shadow); }
+.track .now span{ position:absolute; top:32px; left:50%; transform:translateX(-50%); white-space:nowrap; font-weight:600; color:var(--ink); }
+/* B: 알림 */
+.notes{ margin-top:auto; padding-top:28px; display:grid; gap:12px; }
+.note{ background:var(--surface); border-radius:var(--r-sm); padding:14px 16px; font-size:.8125rem; line-height:1.5; box-shadow:var(--shadow); }
+.note .top{ display:flex; justify-content:space-between; font-size:.75rem; color:var(--meta); margin-bottom:4px; }
+.note b{ font-weight:600; }
+.note:nth-child(2){ margin-left:16px; }
+/* C: 봉투 */
+.env{ margin-top:24px; display:flex; gap:4px; height:36px; }
+.env span{ border-radius:var(--r-pill); }
+.env-legend{ margin-top:14px; display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; font-size:.75rem; color:var(--ink-soft); }
+.env-legend b{ color:var(--ink); font-weight:600; }
+.env-legend i{ display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:1px; }
+/* D: 구독 */
+.subs{ margin-top:20px; }
+.subs li{ display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-top:1px solid var(--line); font-size:.8125rem; }
+.subs li span{ color:var(--ink-soft); font-size:.75rem; }
+.subs .sum{ font-weight:600; color:var(--coral-text); }
+/* E: 겹친 궤도 */
+.venn{ width:100%; max-width:320px; justify-self:center; }
+.venn text{ font-family:var(--font-body); font-size:12px; fill:var(--ink); }
+.venn .s{ font-family:"Fraunces","Noto Serif KR",serif; font-size:17px; }
+
+/* ============ 새는 돈 — 쇼피스 (다크) ============ */
+.leak .g12{ align-items:end; row-gap:var(--s5); }
+.leak .left{ grid-column:1 / 8; position:relative; }
+.leak .right{ grid-column:8 / 13; }
+.leak h2{ margin-top:var(--s2); font:500 clamp(1.5rem,2.4vw,2rem)/1.35 var(--font-display); letter-spacing:-.02em; max-width:18em; }
+.giant{ position:relative; display:flex; align-items:flex-end; gap:var(--s4); margin-top:var(--s6); }
+.giant .n{ font:300 var(--fs-giant)/.78 "Fraunces",Georgia,serif; font-variation-settings:"opsz" 144; letter-spacing:-.06em; margin-left:-.05em; }
+.giant .u{ padding-bottom:.5em; font:500 clamp(1.5rem,3vw,2.75rem)/1.2 var(--font-display); }
+.giant .u small{ display:block; font:500 var(--fs-small)/1.4 var(--font-body); color:var(--on-dark-soft); }
+.nw-wrap{ position:relative; display:block; }
+.nw-wrap svg{ position:absolute; left:-10%; top:-14%; width:122%; height:124%; overflow:visible; pointer-events:none; }
+.nw-wrap .sat{ position:absolute; right:-6%; top:6%; width:clamp(14px,1.7vw,24px); aspect-ratio:1; border-radius:50%; background:var(--amber); }
+.breakdown li{ display:grid; grid-template-columns:1fr auto; align-items:baseline; padding:18px 0 14px; border-top:1px solid var(--ring-dark); }
+.breakdown li span{ font-size:var(--fs-small); }
+.breakdown li b{ font:400 1.75rem/1 "Fraunces",Georgia,serif; letter-spacing:-.02em; }
+.breakdown li b small{ font:500 .875rem/1 var(--font-body); margin-left:4px; color:var(--on-dark-soft); }
+.breakdown .bar{ grid-column:1 / -1; height:8px; margin-top:12px; border-radius:var(--r-pill); background:var(--ring-dark); }
+.breakdown .bar i{ display:block; height:100%; border-radius:inherit; background:var(--c); width:var(--w); }
+.breakdown .total{ border-top:1.5px solid var(--on-dark); }
+.breakdown .total b{ color:var(--amber); }
+.leak .note-src{ margin-top:var(--s3); font-size:var(--fs-ui); color:var(--on-dark-soft); line-height:1.6; }
+.strip{ grid-column:1 / 13; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--gap); margin-top:var(--s6); padding-top:var(--s4); border-top:1px solid var(--ring-dark); }
+.strip b{ display:block; font:400 clamp(2rem,3.4vw,2.75rem)/1 "Fraunces",Georgia,serif; letter-spacing:-.03em; color:var(--on-dark); }
+.strip span{ display:block; margin-top:10px; font-size:var(--fs-small); color:var(--on-dark-soft); }
+
+/* ============ 머니 클래스 — 8주 달 위상 ============ */
+.class .g12{ align-items:start; }
+.class .side{ grid-column:1 / 5; position:sticky; top:112px; }
+.class .side .h2{ margin-top:var(--s2); }
+.class .side .lead{ margin-top:var(--s3); }
+.class .tags{ margin-top:var(--s4); display:flex; flex-wrap:wrap; gap:8px; }
+.class .side .btn{ margin-top:var(--s4); }
+.weeks{ grid-column:6 / 13; border-bottom:1px solid var(--line); }
+.week{ display:grid; grid-template-columns:44px 84px minmax(0,1fr) auto; column-gap:var(--s3); align-items:start; padding:22px 0; border-top:1px solid var(--line); }
+.week svg{ width:40px; height:40px; }
+.week .wk{ padding-top:4px; font:600 var(--fs-label)/1.4 var(--font-body); letter-spacing:.06em; color:var(--coral-text); }
+.week .wk span{ display:block; font-weight:500; letter-spacing:0; color:var(--ink-soft); }
+.week h3{ font:500 1.25rem/1.35 var(--font-display); letter-spacing:-.01em; }
+.week p{ margin-top:6px; font-size:var(--fs-small); line-height:1.6; color:var(--ink-soft); }
+.week .who{ padding-top:4px; font-size:var(--fs-ui); color:var(--ink-soft); text-align:right; white-space:nowrap; }
+.week.full h3::after{ content:"중간 점검"; margin-left:10px; vertical-align:3px; padding:3px 10px; border-radius:var(--r-pill); background:var(--amber); color:var(--ink); font:600 .75rem/1 var(--font-body); }
+
+/* ============ 쓰는 사람들 ============ */
+.voices .g12{ align-items:center; row-gap:var(--s6); }
+.portrait{ grid-column:1 / 6; position:relative; max-width:420px; }
+.slot{ position:relative; overflow:hidden; background:var(--bg); display:grid; place-items:end center; }
+.slot svg{ position:absolute; inset:0; width:100%; height:100%; }
+.slot figcaption{ position:relative; margin-bottom:28px; padding:6px 14px; border-radius:var(--r-pill); background:var(--surface); font:500 .75rem/1.2 var(--font-body); color:var(--meta); letter-spacing:.04em; }
+.slot-portrait{ aspect-ratio:3 / 4; border-radius:var(--r-pill); }
+.portrait .d1{ position:absolute; right:-36px; top:18%; width:120px; height:48px; border-radius:var(--r-pill); background:var(--coral); }
+.portrait .d2{ position:absolute; left:-28px; bottom:14%; width:80px; height:80px; border-radius:50%; border:var(--stroke) solid var(--amber); }
+.voice{ grid-column:7 / 13; }
+.qmark{ display:block; height:.5em; font:italic 400 7rem/1 "Fraunces",Georgia,serif; color:var(--coral); }
+.voice blockquote{ margin-top:var(--s3); font:500 var(--fs-quote)/1.5 var(--font-display); letter-spacing:-.02em; }
+.voice .who{ margin-top:var(--s4); display:flex; align-items:center; gap:12px; font-size:var(--fs-small); }
+.voice .who b{ font-weight:600; }
+.voice .who span{ color:var(--ink-soft); }
+.saved{ margin-top:var(--s5); padding-top:var(--s3); border-top:1px solid var(--line); display:grid; grid-template-columns:auto 1fr; gap:var(--s4); align-items:end; }
+.saved .cap{ font-size:var(--fs-ui); line-height:1.5; color:var(--ink-soft); max-width:12em; }
+.saved .cap b{ display:block; font:500 1.5rem/1.2 var(--font-display); color:var(--ink); }
+.bars{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; align-items:end; height:132px; max-width:360px; }
+.bars li{ display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:8px; font-size:.75rem; color:var(--meta); }
+.bars li i{ width:100%; max-width:30px; height:var(--h); border-radius:var(--r-pill); background:color-mix(in srgb, var(--coral) 45%, var(--surface)); }
+.bars li:last-child i{ background:var(--coral); }
+.bars li:last-child{ color:var(--ink); font-weight:600; }
+.more{ grid-column:1 / 13; display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:var(--gap); }
+.qcard{ background:var(--bg); border-radius:var(--r-card); padding:32px; transition:transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+.qcard:hover{ transform:translateY(-4px) rotate(1.5deg); box-shadow:var(--shadow); }
+.qcard:nth-child(1){ grid-column:2 / 7; }
+.qcard:nth-child(2){ grid-column:7 / 12; margin-top:32px; }
+.qcard p{ font:500 1.1875rem/1.6 var(--font-display); letter-spacing:-.01em; }
+.qcard .who{ margin-top:var(--s3); display:flex; align-items:center; gap:12px; font-size:var(--fs-ui); color:var(--ink-soft); }
+.qcard .who b{ color:var(--ink); font-weight:600; font-size:.95rem; }
+.ava{ width:48px; height:48px; flex:none; border-radius:50%; background:var(--line); display:grid; place-items:center; font:500 1rem/1 var(--font-display); color:var(--ink); }
+.ava.c{ background:color-mix(in srgb, var(--coral) 55%, var(--surface)); }
+.ava.a{ background:color-mix(in srgb, var(--amber) 55%, var(--surface)); }
+
+/* ============ 요금 — 알약 행 ============ */
+.plans{ display:grid; gap:16px; }
+.plan{ display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr) minmax(0,1.9fr) auto; align-items:center; column-gap:var(--s4); min-height:132px; padding:24px 32px 24px 56px; border-radius:var(--r-pill); background:var(--surface); transition:transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+.plan:hover{ transform:translateY(-4px); box-shadow:var(--shadow); }
+.plan h3{ font:500 1.625rem/1.2 var(--font-display); letter-spacing:-.02em; display:flex; align-items:center; gap:10px; }
+.plan .sub{ margin-top:6px; font-size:var(--fs-ui); color:var(--ink-soft); }
+.plan .price{ font:400 2.25rem/1 "Fraunces",Georgia,serif; letter-spacing:-.03em; }
+.plan .price small{ font:500 .875rem/1 var(--font-body); letter-spacing:0; margin-left:4px; color:var(--ink-soft); }
+.plan ul{ display:flex; flex-wrap:wrap; gap:6px 18px; font-size:var(--fs-small); }
+.plan ul li{ display:flex; align-items:center; gap:8px; }
+.plan ul li::before{ content:""; width:8px; height:8px; border-radius:50%; box-shadow:inset 0 0 0 1.5px var(--coral-text); flex:none; }
+.plan.feat{ background:var(--ink); color:var(--on-dark); }
+.plan.feat .sub,.plan.feat .price small{ color:var(--on-dark-soft); }
+.plan.feat ul li::before{ background:var(--amber); box-shadow:none; }
+.badge{ padding:4px 10px; border-radius:var(--r-pill); background:var(--amber); color:var(--ink); font:600 .75rem/1 var(--font-body); letter-spacing:.02em; }
+.plan-note{ margin-top:var(--s3); font-size:var(--fs-ui); color:var(--ink-soft); }
+.pricing .wm{ position:absolute; right:max(24px, calc(50% - 700px)); top:72px; width:min(36vw,420px); aspect-ratio:1; border-radius:50%; border:var(--stroke) solid var(--coral); opacity:.16; pointer-events:none; }
+
+/* ============ FAQ · 보안 ============ */
+.faq .g12{ align-items:start; row-gap:var(--s5); }
+.faq .side{ grid-column:1 / 5; }
+.safe{ margin-top:var(--s5); display:grid; gap:20px; }
+.safe li{ display:grid; grid-template-columns:28px 1fr; gap:14px; font-size:var(--fs-small); line-height:1.6; color:var(--ink-soft); }
+.safe li b{ display:block; color:var(--ink); font-weight:600; }
+.safe .og{ margin-top:4px; width:18px; height:18px; color:var(--coral-text); }
+.qa{ grid-column:6 / 13; border-bottom:1px solid var(--line); }
+.qa details{ border-top:1px solid var(--line); }
+.qa summary{ list-style:none; display:grid; grid-template-columns:1fr 36px; gap:var(--s3); align-items:center; padding:24px 0; cursor:pointer; font:500 1.25rem/1.4 var(--font-display); letter-spacing:-.01em; transition:color var(--dur-fast) ease; }
+.qa summary::-webkit-details-marker{ display:none; }
+.qa summary:hover{ color:var(--coral-text); }
+.qa summary i{ position:relative; width:36px; height:36px; border-radius:50%; box-shadow:inset 0 0 0 var(--stroke) var(--ink); transition:transform var(--dur) var(--ease), background-color var(--dur-fast) ease; }
+.qa summary i::before,.qa summary i::after{ content:""; position:absolute; left:50%; top:50%; width:12px; height:1.5px; margin:-.75px 0 0 -6px; background:var(--ink); }
+.qa summary i::after{ transform:rotate(90deg); }
+.qa details[open] summary i{ transform:rotate(45deg); background:var(--amber); box-shadow:none; }
+.qa details p{ padding:0 60px 26px 0; font-size:var(--fs-body); color:var(--ink-soft); max-width:40em; }
+
+/* ============ CTA — 코랄 알약 패널 ============ */
+.cta{ padding-block:var(--sec) calc(var(--sec) * .8); overflow:clip; }
+.cta-wrap{ position:relative; }
+.cta-panel{ position:relative; overflow:hidden; display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:var(--s5); align-items:center; min-height:380px; padding:56px clamp(48px,8vw,112px); border-radius:var(--r-pill); background:var(--coral); color:var(--ink); }
+.cta-panel .rings{ position:absolute; right:-330px; top:50%; width:760px; height:760px; transform:translateY(-50%); pointer-events:none; }
+.cta-panel > *:not(.rings){ position:relative; }
+.cta-panel .k{ display:inline-flex; align-items:center; gap:10px; font:600 var(--fs-label)/1.2 var(--font-body); letter-spacing:.12em; }
+.cta-panel h2{ margin-top:var(--s2); font:500 var(--fs-cta)/1.1 var(--font-display); letter-spacing:-.035em; }
+.cta-panel p{ margin-top:var(--s3); max-width:28em; font-size:var(--fs-lead); line-height:1.65; }
+.cta-act{ display:grid; grid-template-columns:auto 1fr; gap:var(--s3); align-items:center; justify-self:end; }
+.cta-act .btns{ display:grid; gap:12px; }
+.btn-line{ box-shadow:inset 0 0 0 var(--stroke) var(--ink); color:var(--ink); }
+.btn-line:hover{ background:color-mix(in srgb, var(--ink) 8%, transparent); transform:scale(1.04); }
+.qr{ width:120px; padding:12px; background:var(--surface); border-radius:var(--r-sm); }
+.qr svg{ width:96px; height:96px; }
+.qr span{ display:block; margin-top:8px; font:500 .6875rem/1.2 var(--font-body); color:var(--meta); text-align:center; letter-spacing:.04em; }
+.cta .d1{ position:absolute; left:calc(var(--px) - 30px); top:-30px; width:96px; height:96px; border-radius:50%; border:var(--stroke) solid var(--amber); }
+.cta .d2{ position:absolute; right:calc(var(--px) + 14%); bottom:-20px; width:48px; height:48px; border-radius:50%; background:var(--amber); }
+
+/* ============ 푸터 (다크) — 궤도 지평선 ============ */
+.foot{ position:relative; overflow:clip; padding-top:var(--s7); }
+.foot .g12{ row-gap:var(--s5); position:relative; z-index:1; }
+.foot .about{ grid-column:1 / 5; }
+.foot .about .brand{ color:var(--on-dark); }
+.foot .about em{ color:var(--on-dark-soft); }
+.foot .about p{ margin-top:var(--s3); font-size:var(--fs-small); color:var(--on-dark-soft); max-width:24em; }
+.foot .col{ grid-column:span 2; }
+.foot .col:nth-of-type(1){ grid-column:7 / 9; }
+.foot h4{ font:600 var(--fs-label)/1.2 var(--font-body); letter-spacing:.12em; color:var(--coral); }
+.foot .col ul{ margin-top:var(--s2); display:grid; gap:10px; font-size:.95rem; }
+.foot .col a{ color:var(--on-dark); transition:color var(--dur-fast) ease; }
+.foot .col a:hover{ color:var(--amber); }
+.horizon{ position:relative; height:260px; margin-top:var(--s6); pointer-events:none; }
+.horizon svg{ position:absolute; left:50%; bottom:0; width:1600px; height:420px; transform:translateX(-50%); }
+.legal{ position:relative; z-index:1; display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px 32px; padding-block:24px 32px; border-top:1px solid var(--ring-dark); font-size:.85rem; color:var(--on-dark-soft); }
+.socials{ display:flex; gap:12px; margin-top:var(--s3); }
+.socials a{ width:40px; height:40px; border-radius:50%; box-shadow:inset 0 0 0 var(--stroke) var(--on-dark-soft); display:grid; place-items:center; font:600 .75rem/1 var(--font-body); color:var(--on-dark); transition:background-color var(--dur-fast) ease, color var(--dur-fast) ease, box-shadow var(--dur-fast) ease; }
+.socials a:hover{ background:var(--coral); color:var(--ink); box-shadow:none; }
+
+/* ---------- 스크롤 등장 ---------- */
+html.js .rv{ opacity:0; transform:translateY(16px); transition:opacity var(--dur) var(--ease), transform var(--dur) var(--ease); transition-delay:calc(var(--i, 0) * 80ms); }
+html.js .rv.in{ opacity:1; transform:none; }
+
+/* ============ 반응형 ============ */
+@media (max-width:1119px){
+  .menu{ display:none; }
+  .burger{ display:inline-flex; }
+  .nav-cta{ display:none; }
+  .hero-grid{ grid-template-columns:1fr; min-height:0; padding-block:56px 0; }
+  .hero-copy{ padding-block:0; }
+  .stage{ height:660px; margin-top:32px; clip-path:inset(0 -100vw); }
+  .planet-label{ display:none; }
+  .sec-head .t{ grid-column:1 / 13; } .sec-head .d{ grid-column:1 / 10; }
+  .m-a,.m-e{ grid-column:1 / 13; }
+  .m-b{ grid-column:1 / 7; grid-row:span 2; }
+  .m-c,.m-d{ grid-column:7 / 13; }
+  .m-f{ display:none; }
+  .portrait .d1{ right:-12px; }
+  .leak .left,.leak .right{ grid-column:1 / 13; }
+  .class .side{ grid-column:1 / 13; position:static; }
+  .weeks{ grid-column:1 / 13; margin-top:var(--s5); }
+  .portrait{ grid-column:1 / 6; }
+  .voice{ grid-column:6 / 13; }
+  .qcard:nth-child(1){ grid-column:1 / 7; } .qcard:nth-child(2){ grid-column:7 / 13; }
+  .plan{ grid-template-columns:minmax(0,1fr) auto; row-gap:18px; border-radius:var(--r-card); padding:28px 32px; }
+  .plan ul{ grid-column:1 / -1; }
+  .plan .price{ text-align:right; }
+  .plan .btn{ grid-column:1 / -1; justify-self:start; }
+  .faq .side,.qa{ grid-column:1 / 13; }
+  .cta-panel{ grid-template-columns:1fr; border-radius:48px; padding:56px; }
+  .cta-act{ justify-self:start; }
+  .foot .about{ grid-column:1 / 13; }
+  .foot .col,.foot .col:nth-of-type(1){ grid-column:span 4; }
+}
+@media (max-width:767px){
+  :root{ --gap:16px; }
+  .brand em{ display:none; }
+  .hero-grid{ padding-top:40px; }
+  .proof{ grid-template-columns:1fr; max-width:none; }
+  .proof li{ border-right:0; margin-right:0; padding:14px 0; border-bottom:1px solid var(--line); display:flex; align-items:baseline; gap:12px; }
+  .proof b{ font-size:1.25rem; margin:0; min-width:5.2em; }
+  .stage{ height:660px; transform:scale(.86); transform-origin:50% 0; margin-bottom:-92px; }
+  :root{ --fs-giant:46vw; }
+  .sec-head{ margin-bottom:var(--s5); }
+  .sec-head .d{ grid-column:1 / 13; }
+  .mods{ grid-template-columns:1fr; }
+  .m-a,.m-b,.m-c,.m-d,.m-e{ grid-column:auto; }
+  .m-f{ display:none; }
+  .mod{ padding:28px 24px; }
+  .mod.pill{ border-radius:var(--r-card); grid-template-columns:1fr; padding:28px 24px; gap:28px; min-height:140px; }
+  .giant{ gap:12px; }
+  .strip{ grid-template-columns:1fr; gap:20px; }
+  .week{ grid-template-columns:40px minmax(0,1fr); row-gap:6px; column-gap:16px; }
+  .week svg{ grid-row:1 / 3; }
+  .week .wk{ padding-top:0; display:flex; gap:8px; }
+  .week h3,.week .who{ grid-column:2; }
+  .week .who{ text-align:left; padding-top:0; }
+  .week h3{ grid-row:2; }
+  .week .who{ grid-row:3; }
+  .portrait{ grid-column:1 / 13; width:100%; max-width:300px; justify-self:center; }
+  .portrait .d1{ right:-20px; } .portrait .d2{ left:-16px; }
+  .voice{ grid-column:1 / 13; }
+  .saved{ grid-template-columns:1fr; }
+  .qcard:nth-child(1),.qcard:nth-child(2){ grid-column:1 / 13; margin-top:0; }
+  .qcard{ padding:28px 24px; }
+  .plan{ padding:28px 24px; }
+  .plan .price{ text-align:left; grid-column:1 / -1; }
+  .qa details p{ padding-right:0; }
+  .cta-panel{ padding:40px 28px; border-radius:var(--r-card); min-height:0; }
+  .cta-panel .rings{ right:-360px; }
+  .cta-act{ grid-template-columns:1fr; }
+  .qr{ display:none; }
+  .foot .col,.foot .col:nth-of-type(1){ grid-column:span 6; }
+  .horizon{ height:180px; }
+  .horizon svg{ width:1000px; height:280px; }
+}
+@media (prefers-reduced-motion:reduce){
+  html{ scroll-behavior:auto; }
+  *,*::before,*::after{ animation:none !important; transition-property:opacity !important; transition-duration:240ms !important; }
+  .spin{ animation:none; }
+  .btn:hover,.mod:hover,.qcard:hover,.plan:hover,.btn:active{ transform:none; }
+  html.js .rv{ opacity:1; transform:none; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<!-- ===================== 내비 ===================== -->
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="달무리 홈">
+      <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.25" fill="none" stroke="var(--ink)" stroke-width="1.5"/><circle cx="14" cy="14" r="6" fill="var(--coral)"/><circle cx="23.5" cy="6.6" r="3" fill="var(--amber)"/></svg>
+      달무리 <em>Dalmuri</em>
+    </a>
+    <nav class="menu" aria-label="주요 메뉴">
+      <a href="#features">하는 일</a>
+      <a href="#leak">새는 돈</a>
+      <a href="#class">머니 클래스</a>
+      <a href="#pricing">요금</a>
+      <a href="#faq">자주 묻는 질문</a>
+    </nav>
+    <a class="btn btn-primary nav-cta" href="#start">앱 내려받기</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="sheet" aria-label="메뉴 열기"><span></span></button>
+  </div>
+  <div class="sheet" id="sheet">
+    <nav aria-label="모바일 메뉴">
+      <a href="#features">하는 일</a>
+      <a href="#leak">새는 돈</a>
+      <a href="#class">머니 클래스</a>
+      <a href="#pricing">요금</a>
+      <a href="#faq">자주 묻는 질문</a>
+      <a href="#start">앱 내려받기</a>
+    </nav>
+    <div class="deco" aria-hidden="true"></div>
+  </div>
+</header>
+
+<main id="main">
+<!-- ===================== 히어로 ===================== -->
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="kicker"><i class="og" style="--a:-90deg"></i>월급날 기준 가계부 · 달무리 3.0</span>
+      <h1 id="hero-title">한 달은,<br><span class="l2">한 바퀴.<svg viewBox="0 0 120 50" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="60" cy="26" rx="57" ry="21" fill="none" stroke="var(--coral)" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-dasharray="300 18" stroke-linecap="round" transform="rotate(-4 60 26)"/></svg></span></h1>
+      <p class="lead">월급이 들어온 날부터 다음 월급날까지. 달무리는 고정비·생활비·흔들리는 돈을 세 개의 궤도로 나눠, 이번 달 돈이 어디쯤 돌고 있는지 한 화면에 보여 줍니다.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#start">앱 내려받기</a>
+        <a class="btn btn-ghost" href="#features">궤도 읽는 법 <span class="arr" aria-hidden="true">→</span></a>
+      </div>
+      <ul class="proof">
+        <li><b class="num">41만 명</b>이번 달 궤도를 그린 사람</li>
+        <li><b class="num">38만 원</b>매달 찾아낸 새는 돈</li>
+        <li><b>송금 권한 0</b>읽기 전용 연결</li>
+      </ul>
+    </div>
+
+    <div class="stage">
+      <div class="orbits" aria-hidden="true">
+        <svg viewBox="0 0 1100 1100">
+          <circle cx="550" cy="550" r="215" fill="none" stroke="var(--ring)" stroke-width="1.5"/>
+          <circle cx="550" cy="550" r="300" fill="none" stroke="var(--ring)" stroke-width="1.5"/>
+          <circle cx="550" cy="550" r="390" fill="none" stroke="var(--coral)" stroke-width="2.5" stroke-dasharray="0.1 11" stroke-linecap="round"/>
+          <circle cx="550" cy="550" r="490" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+          <!-- 궤도 위 장식 알약 (원본: 코랄 면 pill · 앰버 면 원) -->
+          <rect x="-80" y="-32" width="160" height="64" rx="32" fill="var(--coral)" transform="translate(320 983) rotate(28)"/>
+          <circle cx="795" cy="974" r="24" fill="var(--amber)"/>
+          <!-- 라벨 붙은 행성 -->
+          <circle cx="740" cy="449" r="13" fill="var(--coral)"/>
+          <circle cx="822" cy="677" r="17" fill="var(--amber)"/>
+          <circle cx="251" cy="801" r="15" fill="var(--bg)" stroke="var(--coral)" stroke-width="2"/>
+          <g class="spin"><circle cx="348" cy="476" r="6" fill="var(--coral)"/></g>
+          <g class="spin slow"><rect x="-50" y="-14" width="100" height="28" rx="14" fill="none" stroke="var(--amber)" stroke-width="1.5" transform="translate(304 378) rotate(55)"/></g>
+        </svg>
+      </div>
+      <span class="planet-label" style="left:calc(50% + 250px); top:12px"><i style="background:var(--coral)"></i><b>고정비</b> 128만<span>· 안쪽 궤도</span></span>
+      <span class="planet-label" style="left:calc(50% + 272px); top:314px"><i style="background:var(--amber)"></i><b>생활비</b> 96만<span>· 가운데</span></span>
+      <span class="planet-label" style="left:calc(50% - 299px); top:440px"><i style="box-shadow:inset 0 0 0 2px var(--coral)"></i><b>흔들리는 돈</b> 48만</span>
+
+      <figure class="phone" aria-label="달무리 앱 화면 예시: 11월 궤도, 다음 월급날까지 12일, 남은 생활비 41만 2천 원">
+        <div class="screen">
+          <p class="scr-top">11월 궤도 · 윤서</p>
+          <div class="gauge">
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <circle cx="100" cy="100" r="88" fill="none" stroke="var(--line)" stroke-width="11"/>
+              <circle cx="100" cy="100" r="88" fill="none" stroke="var(--coral)" stroke-width="11" pathLength="100" stroke-dasharray="100 0" stroke-linecap="round"/>
+              <circle cx="100" cy="100" r="71" fill="none" stroke="var(--line)" stroke-width="11"/>
+              <circle cx="100" cy="100" r="71" fill="none" stroke="var(--amber)" stroke-width="11" pathLength="100" stroke-dasharray="57 100" stroke-linecap="round"/>
+              <circle cx="100" cy="100" r="54" fill="none" stroke="var(--line)" stroke-width="11"/>
+              <circle cx="100" cy="100" r="54" fill="none" stroke="var(--coral-text)" stroke-width="11" pathLength="100" stroke-dasharray="74 100" stroke-linecap="round"/>
+            </svg>
+            <div class="c"><b class="num">D-12</b><span>월급날 11.25</span></div>
+          </div>
+          <div class="scr-sum"><span>남은 생활비</span><b class="num">412,000원</b></div>
+          <ul class="rows">
+            <li><i style="background:var(--coral)"></i>고정비<em class="num">128만 · 완료</em><span class="bar" style="--p:100%;--c:var(--coral)"></span></li>
+            <li><i style="background:var(--amber)"></i>생활비<em class="num">54.8 / 96만</em><span class="bar" style="--p:57%;--c:var(--amber)"></span></li>
+            <li><i style="background:var(--coral-text)"></i>흔들리는 돈<em class="num">35.5 / 48만</em><span class="bar" style="--p:74%;--c:var(--coral-text)"></span></li>
+            <li><i style="box-shadow:inset 0 0 0 2px var(--ink)"></i>모으는 돈<em class="num">48만 · 25일</em></li>
+          </ul>
+          <p class="scr-next">11.25 · 모으는 돈 48만 원 자동 이체</p>
+          <span class="scr-btn">+ 기록</span>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 기능 ===================== -->
+<section class="sec white" id="features" aria-labelledby="f-title">
+  <div class="wrap">
+    <div class="g12 sec-head">
+      <div class="t"><span class="kicker"><i class="og" style="--a:-45deg"></i>How it works · 하는 일</span>
+        <h2 class="h2" id="f-title">가계부를 쓰는 대신,<br>궤도를 봅니다.</h2></div>
+      <p class="d lead">영수증을 옮겨 적는 일은 앱이 합니다. 사람은 한 달에 두 번, 월급날과 보름 점검일에만 궤도를 보고 다음 바퀴를 고칩니다.</p>
+    </div>
+
+    <div class="mods">
+      <article class="mod pill m-a rv">
+        <div>
+          <span class="no">01 · 월급날 리셋</span>
+          <h3 class="h3">1일이 아니라, 월급날에 한 달이 시작됩니다</h3>
+          <p>25일에 받는 사람은 25일부터, 10일에 받는 사람은 10일부터. 궤도는 각자의 월급날을 기준으로 돕니다.</p>
+        </div>
+        <div class="track" aria-label="10월 25일부터 11월 25일까지, 오늘 11월 13일, 61% 경과">
+          <div class="ends"><span>10.25 월급</span><span>11.25 다음 월급</span></div>
+          <div class="rail"><span class="fill"></span><span class="tick">11.10 보름 점검</span><span class="now"><span>오늘 11.13 · D-12</span></span></div>
+        </div>
+      </article>
+
+      <article class="mod m-b rv" style="--i:1">
+        <span class="no">02 · 흔들림 알림</span>
+        <h3 class="h3">지출이 흔들릴 때만, 조용히 한 번</h3>
+        <p>매일 오는 리포트는 없습니다. 바깥 궤도가 평소보다 빨리 돌 때만 알려 드립니다.</p>
+        <div class="notes" aria-label="알림 예시">
+          <div class="note"><div class="top"><span>달무리</span><span>오후 9:12</span></div><b>흔들리는 돈 74%</b> — 남은 12일, 하루 10,400원이면 궤도 안입니다.</div>
+          <div class="note"><div class="top"><span>달무리</span><span>일요일</span></div><b>배달 이번 주 4회 · 87,400원</b> — 지난달 같은 주보다 2회 많습니다.</div>
+        </div>
+      </article>
+
+      <article class="mod m-c rv">
+        <span class="no">03 · 봉투 나누기</span>
+        <h3 class="h3">월급을 네 개의 봉투로</h3>
+        <div class="env" aria-hidden="true"><span style="flex:40;background:var(--coral)"></span><span style="flex:30;background:var(--amber)"></span><span style="flex:15;background:var(--coral-text)"></span><span style="flex:15;box-shadow:inset 0 0 0 1.5px var(--ink)"></span></div>
+        <ul class="env-legend num">
+          <li><i style="background:var(--coral)"></i>고정비 <b>128만</b></li>
+          <li><i style="background:var(--amber)"></i>생활비 <b>96만</b></li>
+          <li><i style="background:var(--coral-text)"></i>흔들리는 돈 <b>48만</b></li>
+          <li><i style="box-shadow:inset 0 0 0 1.5px var(--ink)"></i>모으는 돈 <b>48만</b></li>
+        </ul>
+      </article>
+
+      <article class="mod m-d rv" style="--i:1">
+        <span class="no">04 · 잊힌 구독 찾기</span>
+        <h3 class="h3">석 달 안 쓴 구독부터</h3>
+        <ul class="subs num">
+          <li>영상 스트리밍 <span>13,900원 · 94일 미사용</span></li>
+          <li>운동 앱 연간권 <span>월 7,500원 · 121일</span></li>
+          <li>클라우드 200GB <span>4,400원 · 103일</span></li>
+          <li class="sum">끊으면 매달 <span class="sum">25,800원</span></li>
+        </ul>
+      </article>
+
+      <article class="mod pill m-e rv">
+        <div>
+          <span class="no">05 · 같이 쓰는 궤도</span>
+          <h3 class="h3">둘이 버는 집은, 궤도를 겹쳐 봅니다</h3>
+          <p>각자의 카드는 각자 보고, 생활비 궤도만 함께 봅니다. 누가 더 썼는지가 아니라 이번 달이 어디쯤인지를.</p>
+        </div>
+        <svg class="venn" viewBox="0 0 320 170" role="img" aria-label="윤서와 재훈의 궤도가 겹치는 부분, 공동 생활비 96만 원">
+          <defs><clipPath id="vc"><circle cx="118" cy="85" r="74"/></clipPath></defs>
+          <circle cx="202" cy="85" r="74" fill="var(--amber)" clip-path="url(#vc)"/>
+          <circle cx="118" cy="85" r="74" fill="none" stroke="var(--coral-text)" stroke-width="1.5"/>
+          <circle cx="202" cy="85" r="74" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+          <circle cx="44" cy="85" r="5" fill="var(--coral)"/><circle cx="276" cy="85" r="5" fill="var(--ink)"/>
+          <text x="78" y="80" text-anchor="middle">윤서</text><text x="78" y="98" text-anchor="middle" fill-opacity=".7">개인 카드</text>
+          <text x="242" y="80" text-anchor="middle">재훈</text><text x="242" y="98" text-anchor="middle" fill-opacity=".7">개인 카드</text>
+          <text class="s" x="160" y="84" text-anchor="middle">96만</text><text x="160" y="102" text-anchor="middle">공동 생활비</text>
+        </svg>
+      </article>
+
+      <div class="m-f" aria-hidden="true">
+        <svg viewBox="0 0 200 200" width="200" height="200"><circle cx="100" cy="100" r="70" fill="none" stroke="var(--amber)" stroke-width="1.5"/><circle cx="100" cy="100" r="96" fill="none" stroke="var(--line)" stroke-width="1.5"/><g class="spin"><circle cx="170" cy="100" r="9" fill="var(--coral)"/></g><g class="spin slow"><circle cx="4" cy="100" r="5" fill="var(--amber)"/></g></svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 새는 돈 (쇼피스 · 다크) ===================== -->
+<section class="sec dark leak" id="leak" aria-labelledby="l-title">
+  <div class="wrap g12">
+    <div class="left">
+      <span class="kicker"><i class="og" style="--a:0deg"></i>Leak report · 새는 돈</span>
+      <h2 id="l-title">가입하고 90일, 한 사람이 찾아낸 새는 돈은 매달 평균 38만 원이었습니다.</h2>
+      <div class="giant" aria-hidden="true">
+        <span class="nw-wrap"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><ellipse cx="50" cy="50" rx="48" ry="40" fill="none" stroke="var(--coral)" stroke-width="2" vector-effect="non-scaling-stroke" transform="rotate(-8 50 50)" stroke-dasharray="250 9" pathLength="270"/></svg><i class="sat"></i><span class="n num">38</span></span>
+        <span class="u">만 원<small>1인 평균 · 매달</small></span>
+      </div>
+    </div>
+    <div class="right">
+      <ul class="breakdown num" aria-label="새는 돈 항목별 평균">
+        <li><span>충동 결제</span><b>14<small>만 원</small></b><span class="bar" style="--w:37%;--c:var(--coral)"><i></i></span></li>
+        <li><span>잊힌 구독</span><b>11<small>만 원</small></b><span class="bar" style="--w:29%;--c:var(--coral)"><i></i></span></li>
+        <li><span>겹친 보험</span><b>9<small>만 원</small></b><span class="bar" style="--w:24%;--c:var(--coral)"><i></i></span></li>
+        <li><span>수수료·연체</span><b>4<small>만 원</small></b><span class="bar" style="--w:10%;--c:var(--coral)"><i></i></span></li>
+        <li class="total"><span>합계</span><b>38<small>만 원</small></b></li>
+      </ul>
+      <p class="note-src">2026년 1–9월 신규 가입자 12,400명의 가입 후 90일 기록. 달무리 살림연구팀 집계, 1인 월평균.</p>
+    </div>
+    <div class="strip num">
+      <div><b>4.2개</b><span>한 사람이 찾아낸 새는 항목</span></div>
+      <div><b>73%</b><span>첫 30일 안에 하나 이상 정리</span></div>
+      <div><b>12,400명</b><span>조사한 신규 가입자</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 머니 클래스 ===================== -->
+<section class="sec class" id="class" aria-labelledby="c-title">
+  <div class="wrap g12">
+    <div class="side">
+      <span class="kicker"><i class="og" style="--a:45deg"></i>Money class · 머니 클래스</span>
+      <h2 class="h2" id="c-title">달이 한 번 차고<br>기우는 동안,<br>돈 공부 8주.</h2>
+      <p class="lead">한 주에 40분짜리 강의 두 편. 강의가 끝나면 그 주의 숙제가 내 궤도에 바로 붙습니다.</p>
+      <div class="tags num"><span class="tag">16강</span><span class="tag">총 640분</span><span class="tag">정원 300명</span><span class="tag">12월 1일 개강</span></div>
+      <a class="btn btn-primary" href="#pricing">클래스 신청 <span class="arr" aria-hidden="true">→</span></a>
+    </div>
+    <ol class="weeks">
+      <li class="week rv"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="var(--coral)" stroke-width="1.5"/></svg>
+        <span class="wk">1주<span>삭</span></span><div><h3>내 돈의 지도 그리기</h3><p>지난 3개월 카드 내역으로 첫 궤도를 그립니다. 누구나 무료로 듣는 두 강.</p></div><span class="who">오하린 · 2강</span></li>
+      <li class="week rv"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4A16 16 0 0 1 20 36A8 16 0 0 0 20 4Z" fill="var(--coral)"/><circle cx="20" cy="20" r="16" fill="none" stroke="var(--coral)" stroke-width="1.5"/></svg>
+        <span class="wk">2주<span>초승달</span></span><div><h3>고정비부터 줄이는 이유</h3><p>통신·보험·구독. 한 번 줄이면 매달 저절로 줄어드는 돈입니다.</p></div><span class="who">오하린 · 2강</span></li>
+      <li class="week rv"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4A16 16 0 0 1 20 36Z" fill="var(--coral)"/><circle cx="20" cy="20" r="16" fill="none" stroke="var(--coral)" stroke-width="1.5"/></svg>
+        <span class="wk">3주<span>상현달</span></span><div><h3>비상금, 생활비 석 달 치</h3><p>생활비가 96만 원이면 288만 원. 얼마를 어디에 둘지 정합니다.</p></div><span class="who">문태경 · 2강</span></li>
+      <li class="week rv"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4A16 16 0 0 1 20 36A8 16 0 0 1 20 4Z" fill="var(--coral)"/><circle cx="20" cy="20" r="16" fill="none" stroke="var(--coral)" stroke-width="1.5"/></svg>
+        <span class="wk">4주<span>차오르는 달</span></span><div><h3>신용점수를 읽는 법</h3><p>점수가 오르고 내리는 다섯 가지 이유와, 지금 바로 할 수 있는 한 가지.</p></div><span class="who">문태경 · 2강</span></li>
+      <li class="week full rv"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="var(--amber)" stroke="var(--coral)" stroke-width="1.5"/></svg>
+        <span class="wk">5주<span>보름달</span></span><div><h3>첫 투자 전에 확인할 것</h3><p>상품보다 먼저, 내 궤도에 매달 남는 돈부터 셉니다.</p></div><span class="who">문태경 · 2강</span></li>
+      <li class="week rv"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4A16 16 0 0 0 20 36A8 16 0 0 0 20 4Z" fill="var(--coral)"/><circle cx="20" cy="20" r="16" fill="none" stroke="var(--coral)" stroke-width="1.5"/></svg>
+        <span class="wk">6주<span>기우는 달</span></span><div><h3>연말정산과 세금 달력</h3><p>1월에 돌려받는 돈은 11월에 준비합니다. 공제 항목 체크리스트 포함.</p></div><span class="who">서지안 · 2강</span></li>
+      <li class="week rv"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4A16 16 0 0 0 20 36Z" fill="var(--coral)"/><circle cx="20" cy="20" r="16" fill="none" stroke="var(--coral)" stroke-width="1.5"/></svg>
+        <span class="wk">7주<span>하현달</span></span><div><h3>함께 쓰는 돈의 규칙</h3><p>맞벌이 생활비, 부모님 용돈, 형제 모임 통장까지 규칙 세 줄로.</p></div><span class="who">서지안 · 2강</span></li>
+      <li class="week rv"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4A16 16 0 0 0 20 36A8 16 0 0 1 20 4Z" fill="var(--coral)"/><circle cx="20" cy="20" r="16" fill="none" stroke="var(--coral)" stroke-width="1.5"/></svg>
+        <span class="wk">8주<span>그믐달</span></span><div><h3>다음 궤도 설계</h3><p>8주 동안의 기록으로 내년 열두 바퀴의 봉투를 미리 나눕니다.</p></div><span class="who">오하린 · 2강</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===================== 쓰는 사람들 ===================== -->
+<section class="sec white voices" id="voices" aria-labelledby="v-title">
+  <div class="wrap g12">
+    <div class="portrait">
+      <figure class="slot slot-portrait">
+        <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="var(--line)" stroke-width="1.5"><circle cx="150" cy="430" r="120"/><circle cx="150" cy="430" r="190"/><circle cx="150" cy="430" r="260"/></g><circle cx="150" cy="165" r="54" fill="var(--line)"/></svg>
+        <figcaption>이미지 교체 · 3:4</figcaption>
+      </figure>
+      <span class="d1" aria-hidden="true"></span><span class="d2" aria-hidden="true"></span>
+    </div>
+    <div class="voice">
+      <span class="kicker"><i class="og" style="--a:90deg"></i>Voices · 쓰는 사람들</span>
+      <h2 class="sr" id="v-title">달무리를 쓰는 사람들의 이야기</h2>
+      <span class="qmark" aria-hidden="true">“</span>
+      <blockquote>월급날마다 궤도를 다시 그려요. 여섯 바퀴를 돌고 나니 모으는 돈 궤도에 288만 원이 쌓여 있었어요. 생활비 석 달 치, 비상금이 다 찬 거죠.</blockquote>
+      <p class="who"><b>정윤서</b><span>34세 · 맞벌이 2인 가구 · 플러스 6개월째</span></p>
+      <div class="saved">
+        <p class="cap"><b class="num">288만 원</b>윤서의 모으는 돈, 6월부터 매달 48만 원</p>
+        <ol class="bars num" aria-label="누적 저축 6월 48만, 7월 96만, 8월 144만, 9월 192만, 10월 240만, 11월 288만">
+          <li><i style="--h:16%"></i>6월</li><li><i style="--h:30%"></i>7월</li><li><i style="--h:44%"></i>8월</li><li><i style="--h:58%"></i>9월</li><li><i style="--h:72%"></i>10월</li><li><i style="--h:86%"></i>11월</li>
+        </ol>
+      </div>
+    </div>
+    <div class="more">
+      <figure class="qcard rv">
+        <p>구독 일곱 개 중 네 개를 끊었습니다. 쓰는 줄 알았던 것들이었어요. 한 달에 3만 1천 원이 돌아왔습니다.</p>
+        <figcaption class="who"><span class="ava c" aria-hidden="true">도</span><span><b>박도현</b><br>29세 · 입사 2년 차 · 무료 플랜</span></figcaption>
+      </figure>
+      <figure class="qcard rv" style="--i:1">
+        <p>딸 둘과 생활비 궤도를 같이 봅니다. 누가 얼마 썼냐는 말 대신, 이번 달 어디쯤이냐고 묻게 됐어요.</p>
+        <figcaption class="who"><span class="ava a" aria-hidden="true">미</span><span><b>한미정</b><br>52세 · 4인 가족 · 가족 플랜</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== 요금 ===================== -->
+<section class="sec pricing" id="pricing" aria-labelledby="p-title">
+  <span class="wm" aria-hidden="true"></span>
+  <div class="wrap">
+    <div class="g12 sec-head">
+      <div class="t"><span class="kicker"><i class="og" style="--a:135deg"></i>Pricing · 요금</span>
+        <h2 class="h2" id="p-title">궤도는 무료로 그리고,<br>클래스는 플러스에서.</h2></div>
+      <p class="d lead">모든 요금제에 광고가 없습니다. 연간 결제는 두 달 치를 빼 드립니다.</p>
+    </div>
+    <div class="plans">
+      <article class="plan rv">
+        <div><h3>무료</h3><p class="sub">혼자 쓰는 기본 궤도</p></div>
+        <p class="price num">0원</p>
+        <ul><li>계좌·카드 3개 연결</li><li>세 개의 궤도</li><li>월급날 리셋</li><li>클래스 1주 차 2강</li></ul>
+        <a class="btn btn-ghost" href="#start">무료로 시작</a>
+      </article>
+      <article class="plan feat rv" style="--i:1">
+        <div><h3>플러스 <span class="badge">가장 많이 씀</span></h3><p class="sub">새는 돈까지 찾아 주는 궤도</p></div>
+        <p class="price num">3,900원<small>/ 월</small></p>
+        <ul><li>연결 무제한</li><li>흔들림 알림</li><li>잊힌 구독 찾기</li><li>머니 클래스 16강 전체</li></ul>
+        <a class="btn btn-primary" href="#start">플러스 30일 무료</a>
+      </article>
+      <article class="plan rv" style="--i:2">
+        <div><h3>가족</h3><p class="sub">최대 4명이 겹쳐 보는 궤도</p></div>
+        <p class="price num">6,900원<small>/ 월</small></p>
+        <ul><li>플러스 기능 전부</li><li>같이 쓰는 궤도</li><li>구성원별 보기 권한</li></ul>
+        <a class="btn btn-ghost" href="#start">가족 플랜 보기</a>
+      </article>
+    </div>
+    <p class="plan-note num">연간 결제: 플러스 39,000원 · 가족 69,000원(각 10개월 값). 부가세 포함, 2026년 12월 1일 기준.</p>
+  </div>
+</section>
+
+<!-- ===================== FAQ · 보안 ===================== -->
+<section class="sec white faq" id="faq" aria-labelledby="q-title">
+  <div class="wrap g12">
+    <div class="side">
+      <span class="kicker"><i class="og" style="--a:180deg"></i>FAQ · 자주 묻는 질문</span>
+      <h2 class="h2" id="q-title" style="margin-top:16px">돈 이야기는,<br>조심스럽게.</h2>
+      <ul class="safe">
+        <li><i class="og" style="--a:-90deg"></i><span><b>읽기 전용 연결</b>조회만 합니다. 송금·결제 권한은 요청하지 않습니다.</span></li>
+        <li><i class="og" style="--a:30deg"></i><span><b>국내 서버 암호화 저장</b>모든 내역은 AES-256으로 암호화해 국내 데이터센터에 둡니다.</span></li>
+        <li><i class="og" style="--a:150deg"></i><span><b>언제든 완전 삭제</b>탈퇴하면 7일 안에 모든 내역을 지우고 메일로 알려 드립니다.</span></li>
+      </ul>
+    </div>
+    <div class="qa">
+      <details open><summary>월급날이 매달 조금씩 바뀌면요?<i aria-hidden="true"></i></summary><p>입금이 들어온 날을 자동으로 찾아 그달의 시작일로 잡습니다. 주말이나 공휴일 때문에 당겨져도 궤도는 그날부터 다시 돕니다.</p></details>
+      <details><summary>현금으로 쓴 돈은 어떻게 기록하나요?<i aria-hidden="true"></i></summary><p>화면 아래 ‘+ 기록’ 버튼을 누르고 금액과 궤도만 고르면 됩니다. 평균 4초 걸립니다.</p></details>
+      <details><summary>수입이 일정하지 않은 프리랜서도 쓸 수 있나요?<i aria-hidden="true"></i></summary><p>지난 6개월 평균 수입으로 궤도를 그리고, 입금이 들어올 때마다 바깥 궤도의 폭을 다시 계산합니다.</p></details>
+      <details><summary>머니 클래스는 무료 플랜에서 들을 수 없나요?<i aria-hidden="true"></i></summary><p>1주 차 두 강은 누구나 들을 수 있습니다. 나머지 14강은 플러스와 가족 플랜에 포함됩니다.</p></details>
+      <details><summary>해지하면 기록은 어떻게 되나요?<i aria-hidden="true"></i></summary><p>무료 플랜으로 돌아가며 기록은 그대로 남습니다. 연결한 계좌·카드가 3개를 넘으면 직접 고른 3개만 계속 갱신합니다.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CTA ===================== -->
+<section class="cta" id="start" aria-labelledby="s-title">
+  <div class="wrap cta-wrap">
+    <span class="d1" aria-hidden="true"></span>
+    <div class="cta-panel">
+      <svg class="rings" viewBox="0 0 760 760" aria-hidden="true"><g fill="none" stroke="var(--ink)" stroke-opacity=".16" stroke-width="1.5"><circle cx="380" cy="380" r="150"/><circle cx="380" cy="380" r="240"/><circle cx="380" cy="380" r="330"/></g><circle cx="380" cy="380" r="56" fill="var(--amber)"/><circle cx="170" cy="230" r="10" fill="var(--ink)" fill-opacity=".5"/></svg>
+      <div>
+        <span class="k"><i class="og" style="--a:225deg"></i>다음 월급날까지 D-12</span>
+        <h2 id="s-title">다음 월급날,<br>첫 바퀴를 그립니다.</h2>
+        <p>가입은 2분. 첫 궤도는 지난 3개월 내역으로 바로 그려집니다. 플러스는 첫 30일 무료입니다.</p>
+      </div>
+      <div class="cta-act">
+        <div class="btns">
+          <a class="btn btn-ink" href="#top">앱 내려받기 <span class="arr" aria-hidden="true">→</span></a>
+          <a class="btn btn-line" href="#features">웹에서 먼저 보기</a>
+        </div>
+        <div class="qr">
+          <svg viewBox="0 0 25 25" shape-rendering="crispEdges" aria-hidden="true"><g fill="var(--ink)"><path d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM18 0h7v7h-7zm1 1v5h5V1zm1 1h3v3h-3zM0 18h7v7H0zm1 1v5h5v-5zm1 1h3v3H2z" fill-rule="evenodd"/><path d="M9 0h2v2H9zM12 1h2v1h-2zM9 3h1v3H9zM11 4h3v2h-3zM15 2h2v3h-2zM8 8h3v2H8zM12 8h2v1h-2zM15 7h2v2h-2zM18 9h3v1h-3zM22 8h3v2h-3zM0 9h2v2H0zM3 9h3v1H3zM2 11h2v2H2zM5 12h3v1H5zM9 11h2v3H9zM12 10h3v2h-3zM16 11h2v2h-2zM19 11h2v3h-2zM23 11h2v2h-2zM0 14h3v1H0zM4 15h2v2H4zM7 14h2v2H7zM11 15h3v1h-3zM15 14h3v2h-3zM21 15h2v2h-2zM9 17h2v3H9zM12 18h3v1h-3zM16 17h2v2h-2zM19 18h2v2h-2zM22 19h3v1h-3zM8 21h3v1H8zM12 20h2v3h-2zM15 21h3v2h-3zM19 22h2v3h-2zM22 22h3v1h-3zM9 23h2v2H9zM16 24h2v1h-2z"/></g></svg>
+          <span>QR 교체</span>
+        </div>
+      </div>
+    </div>
+    <span class="d2" aria-hidden="true"></span>
+  </div>
+</section>
+</main>
+
+<!-- ===================== 푸터 (다크) ===================== -->
+<footer class="dark foot" aria-label="사이트 정보">
+  <div class="wrap g12">
+    <div class="about">
+      <a class="brand" href="#top" aria-label="달무리 홈"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.25" fill="none" stroke="var(--bg)" stroke-width="1.5"/><circle cx="14" cy="14" r="6" fill="var(--coral)"/><circle cx="23.5" cy="6.6" r="3" fill="var(--amber)"/></svg>달무리 <em>Dalmuri</em></a>
+      <p>월급날에서 월급날까지, 한 달의 돈을 세 개의 궤도로 보여 주는 가계부입니다. 서울 마포구에서 열네 명이 만듭니다.</p>
+      <div class="socials"><a href="#top" aria-label="블로그">B</a><a href="#top" aria-label="뉴스레터">N</a><a href="#top" aria-label="영상 채널">V</a></div>
+    </div>
+    <nav class="col" aria-label="제품"><h4>제품</h4><ul><li><a href="#features">하는 일</a></li><li><a href="#leak">새는 돈 리포트</a></li><li><a href="#pricing">요금</a></li><li><a href="#start">앱 내려받기</a></li></ul></nav>
+    <nav class="col" aria-label="배우기"><h4>배우기</h4><ul><li><a href="#class">머니 클래스</a></li><li><a href="#voices">쓰는 사람들</a></li><li><a href="#faq">자주 묻는 질문</a></li></ul></nav>
+    <nav class="col" aria-label="회사"><h4>회사</h4><ul><li><a href="#top">소개</a></li><li><a href="#top">채용 3건</a></li><li><a href="#top">개인정보처리방침</a></li><li><a href="#top">이용약관</a></li></ul></nav>
+  </div>
+  <div class="horizon" aria-hidden="true">
+    <svg viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax meet"><g fill="none" stroke-width="1.5"><circle cx="800" cy="480" r="230" stroke="var(--ring-dark)"/><circle cx="800" cy="480" r="340" stroke="var(--coral)" stroke-opacity=".55" stroke-dasharray="0.1 11" stroke-linecap="round" stroke-width="2.5"/><circle cx="800" cy="480" r="460" stroke="var(--ring-dark)"/><circle cx="800" cy="480" r="600" stroke="var(--ring-dark)"/></g><circle cx="800" cy="480" r="150" fill="var(--amber)"/><circle cx="1088" cy="300" r="12" fill="var(--coral)"/><rect x="380" y="214" width="120" height="44" rx="22" fill="var(--coral)" transform="rotate(-38 440 236)"/></svg>
+  </div>
+  <div class="wrap legal">
+    <span>© 2026 주식회사 달무리 · 대표 한소은 · 사업자등록번호 000-00-00000</span>
+    <span>달무리는 계좌를 조회만 하며, 송금·결제 권한을 갖지 않습니다.</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var b=document.querySelector('.burger'), s=document.getElementById('sheet');
+  b.addEventListener('click',function(){ var o=b.getAttribute('aria-expanded')==='true'; b.setAttribute('aria-expanded',String(!o)); b.setAttribute('aria-label',o?'메뉴 열기':'메뉴 닫기'); s.classList.toggle('open',!o); });
+  s.addEventListener('click',function(e){ if(e.target.tagName==='A'){ b.setAttribute('aria-expanded','false'); s.classList.remove('open'); } });
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduce && 'IntersectionObserver' in window){
+    document.documentElement.classList.add('js');
+    var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }); },{threshold:.25});
+    document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
+  }
+  var links=[].slice.call(document.querySelectorAll('.menu a'));
+  if('IntersectionObserver' in window){
+    var so=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ links.forEach(function(a){ a.setAttribute('aria-current', a.getAttribute('href')==='#'+e.target.id ? 'true':'false'); }); } }); },{rootMargin:'-45% 0px -50% 0px'});
+    ['features','leak','class','pricing','faq'].forEach(function(id){ var el=document.getElementById(id); if(el) so.observe(el); });
+  }
+})();
+</script>
+</body>
+</html>

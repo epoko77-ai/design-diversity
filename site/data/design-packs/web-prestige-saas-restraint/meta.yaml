@@ -2,11 +2,21 @@ slug: web-prestige-saas-restraint
 display_name: 프레스티지 SaaS 리스트레인트
 track: web
 family: prestige-saas-restraint
-summary: 오프화이트 배경에 미디엄 그로테스크 헤드라인·세리프 악센트 한 단어·잉크 슬레이트 네이비 단색·비대칭 제품 스크린샷·스냅 마이크로인터랙션의 절제된 프리미엄 SaaS 웹 스타일.
+summary: 절제된 프리미엄 SaaS 원페이지(가상 재무·법무 SaaS 「Ostrel」) — 오프화이트 바탕, 미디엄 그로테스크 헤드라인 속 세리프 한 단어, 슬레이트 네이비 단색, 가장자리 밖으로 넘쳐 잘리는 HTML/CSS 제품 화면, 회계 합계의 '마감 이중선' 시그니처. 단일 파일 HTML 템플릿 8섹션 포함.
 axes: { color: mono, type: mixed, layout: asymmetric, space: airy, motion: snappy }
 sources:
   - { title: "Framiq — Best SaaS Landing Pages 2026", url: "https://framiq.app/blog/best-saas-landing-pages-2026", type: article }
   - { title: "Ariel Digital Marketing — Design Psychology of Premium Web Design 2026", url: "https://www.arieldigitalmarketing.com/blog/design-psychology-premium-web-design-2026/", type: article }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 폰트는 공개 웹폰트(Geist·Inter·Source Serif 4, OFL). 제품 스크린샷은 placeholder 규격만. 슬레이트 네이비는 본 팩 자체 지정값."
+license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰·템플릿이며 원자산 사본이 아님. 브랜드·고객사·인물은 모두 가상. 제품 화면은 HTML/CSS 목업. 슬레이트 네이비는 본 팩 자체 지정값."
 source_depth: full
 status: pass
+spec_version: v5
+template: template/index.html
+template_sections: 8
+fonts:
+  - { name: Geist, role: "라틴 디스플레이·수치", license: OFL-1.1, url: "https://fonts.google.com/specimen/Geist" }
+  - { name: Inter, role: "라틴 본문·라벨", license: OFL-1.1, url: "https://fonts.google.com/specimen/Inter" }
+  - { name: Pretendard Variable, role: "한글 헤드라인·본문", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Source Serif 4, role: "라틴 세리프 악센트(이탤릭)·마감 수치", license: OFL-1.1, url: "https://fonts.google.com/specimen/Source+Serif+4" }
+  - { name: Noto Serif KR, role: "한글 세리프 악센트 한 단어", license: OFL-1.1, url: "https://fonts.google.com/noto/specimen/Noto+Serif+KR" }
+qa: {check_web: pass, render: pass, visual_review: pass}

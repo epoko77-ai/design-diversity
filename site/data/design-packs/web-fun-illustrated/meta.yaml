@@ -2,12 +2,21 @@ slug: web-fun-illustrated
 display_name: Fun Illustrated
 track: web
 family: illustrated
-summary: 플랫 손맛 일러스트·채도 높은 다색·둥근 굵은 산세리프·통통 튀는 마이크로 인터랙션의 명랑 웹 스타일.
-axes: { color: vivid-primary, type: heavy-display, layout: centered, space: balanced, motion: playful }
+summary: 손맛 플랫 일러스트 원페이지(가상 반려견 산책 서비스 「네시산책」) — 웜 크림 바탕에 코랄·선샤인·틸·베리·스카이 5색, 2px 잉크 윤곽과 4px 하드 섀도, 둥근 Fredoka·Jua 헤드라인. 네 시를 가리키는 해와 둥근 점선 산책길이 히어로부터 푸터까지 이어지고, 인라인 SVG 오리지널 캐릭터(개·고양이·메이트)가 들어간 단일 파일 HTML 템플릿 9섹션 포함.
+axes: { color: vivid-primary, type: heavy-display, layout: asymmetric-split, space: balanced, motion: playful }
 sources:
   - { title: "Tubik Studio — Media & Editorial Website Design", url: "https://blog.tubikstudio.com/media-editorial-website-design/", type: article }
   - { title: "Awwwards — Editorial Layout Inspiration", url: "https://www.awwwards.com/inspiration/editorial-layout", type: article }
   - { title: "Material 3 — Building with M3 Expressive", url: "https://m3.material.io/blog/building-with-m3-expressive", type: official }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
+license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 템플릿의 일러스트·캐릭터는 이 팩을 위해 새로 그린 인라인 SVG."
 source_depth: full
 status: pass
+spec_version: v5
+template: template/index.html
+template_sections: 9
+fonts:
+  - { name: Fredoka, role: "라틴 디스플레이·숫자 (원본 유지)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Fredoka" }
+  - { name: Jua, role: "한글 디스플레이 (Fredoka에 한글이 없어 둥근 굵은 한글로 짝지음)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Jua" }
+  - { name: Nunito, role: "라틴 본문·라벨 (원본 유지)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Nunito" }
+  - { name: Pretendard Variable, role: "한글 본문·라벨", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+qa: {check_web: pass, render: pass, visual_review: pass}

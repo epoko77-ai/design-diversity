@@ -1,0 +1,883 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORVEN OBSIDIAN — 전기 하이퍼카 공개</title>
+<meta name="description" content="오르벤의 첫 전기 하이퍼카 옵시디언. 모터 4기, 1,903마력, 0–100km/h 1.9초, 99대 한정 생산. 2027년 3월 18일 서울 공개, 1차 예약 진행 중.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* ============================================================
+   ORVEN OBSIDIAN — Monumental Hypercar Display (v5 template)
+   토큰은 전부 :root 에 있다. 본문 CSS 에는 hex 를 쓰지 않는다.
+   ============================================================ */
+:root{
+  /* color — 원본 팔레트 */
+  --bg:#080809;          /* 시네마 블랙 · 기본 배경 */
+  --bg-alt:#14151A;      /* 표면 · 교차 섹션 배경 */
+  --ghost:#0E0F12;       /* ghost 모노그램 · 오닉스 도장 */
+  --line:#1B1D24;        /* 장식 윤곽선 · 실루엣 외곽 */
+  --text:#ECECEC;        /* 디스플레이·본문 (16.6:1) */
+  --meta:#76787F;        /* 보조 텍스트 on --bg (4.5:1) */
+  --meta-alt:#8A8C93;    /* 보조 텍스트 on --bg-alt (5.4:1) · 접근성 파생값 */
+  --accent:#1A2D5A;      /* 나이트 블루 · 화면당 한 점, 면적 ≤1% */
+  --rule:color-mix(in srgb, var(--meta) 38%, transparent); /* 데이터 행 헤어라인 */
+  /* paint — 컨피규레이터 도장 4종도 팔레트 안에서만 */
+  --paint-onyx:var(--ghost);
+  --paint-silver:var(--meta);
+  --paint-white:var(--text);
+  --paint-blue:var(--accent);
+  /* type */
+  --f-display:"Anton","Arial Narrow",Impact,sans-serif;
+  --f-body:"Pretendard Variable",Pretendard,Inter,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  --hero-em:3.36;        /* 'OBSIDIAN' 의 Anton 전진폭(em). 단어를 바꾸면 다시 잰다 */
+  --t-display:clamp(3.5rem,8.4vw,8.5rem);
+  --t-display-s:clamp(2.5rem,5.6vw,5rem);
+  --t-statement:clamp(1.75rem,3.3vw,3.125rem);
+  --t-h2:clamp(1.5rem,2.4vw,2.25rem);
+  --t-h3:1.1875rem;
+  --t-lead:clamp(1.0625rem,1.25vw,1.25rem);
+  --t-body:1.0625rem;
+  --t-small:.9375rem;
+  --t-cap:.8125rem;
+  --t-label:.75rem;
+  --t-figure:1.6rem;
+  --t-price:clamp(2rem,3.2vw,2.875rem);
+  /* space · 8px 베이스 */
+  --pad:clamp(24px,6vw,96px);
+  --gap:clamp(16px,2vw,32px);
+  --sec:clamp(96px,11vw,160px);
+  --sec-dense:clamp(80px,9vw,128px);
+  --row:64px;
+  /* shape */
+  --radius:0px;
+  /* motion */
+  --dur:600ms; --dur-in:700ms; --ease:cubic-bezier(.16,1,.3,1); --stagger:90ms;
+  /* 문맥 보조색 (섹션 배경에 따라 바뀜) */
+  --m:var(--meta);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--bg);color-scheme:dark;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--f-body);font-size:var(--t-body);line-height:1.7;font-weight:400;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,p,dl,dd,ol,ul,figure{margin:0}
+ol,ul{padding:0;list-style:none}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+svg{display:block}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:var(--pad);top:-80px;z-index:20;background:var(--text);color:var(--bg);padding:12px 16px;font-size:var(--t-small)}
+.skip:focus{top:12px}
+:focus-visible{outline:2px solid var(--meta);outline-offset:4px}
+.alt :focus-visible{outline-color:var(--meta-alt)}
+
+/* ---------- 공통 타이포 ---------- */
+.disp{font-family:var(--f-display);font-weight:400;text-transform:uppercase;line-height:.92;letter-spacing:-.01em}
+.lbl{font-size:var(--t-label);font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--m);line-height:1.4}
+.cap{font-size:var(--t-cap);color:var(--m);line-height:1.55;letter-spacing:.01em}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.idx{display:flex;align-items:center;gap:12px;font-size:var(--t-label);font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--m);line-height:1}
+.idx b{font-weight:500;color:var(--text)}
+.ko{letter-spacing:.04em!important}
+.tick{display:inline-block;width:8px;height:8px;background:var(--accent);flex:none}
+.lead{font-size:var(--t-lead);line-height:1.7;color:var(--text);max-width:34em}
+.body{color:var(--m);max-width:33em}
+.statement{font-size:var(--t-statement);font-weight:500;line-height:1.28;letter-spacing:-.025em}
+.h2{font-size:var(--t-h2);font-weight:500;line-height:1.3;letter-spacing:-.02em}
+.nowrap{white-space:nowrap}
+
+/* 텍스트 링크 버튼 (박스 버튼 없음) */
+.tl{position:relative;display:inline-flex;align-items:center;gap:10px;padding:6px 0 10px;font-size:.875rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--text);line-height:1.4;background:none;border:0;cursor:pointer}
+.tl::before,.tl::after{content:"";position:absolute;left:0;bottom:0;height:1px;width:100%}
+.tl::before{background:var(--rule)}
+.tl::after{background:var(--text);transform:scaleX(0);transform-origin:left;transition:transform var(--dur) var(--ease)}
+.tl:hover::after{transform:scaleX(1)}
+.tl:active{opacity:.7;transition:opacity 100ms}
+.tl.primary::before{height:2px;background:var(--accent)}
+.tl .ar{font-family:var(--f-body);letter-spacing:0}
+
+/* 광선 — 시그니처: 1px 수평 하이라이트, 가장 밝은 점(--at)이 섹션마다 이동한다 */
+.beam{--at:50%;height:1px;width:100%;background:linear-gradient(90deg,transparent 0,color-mix(in srgb,var(--text) 10%,transparent) calc(var(--at) - 34%),var(--text) var(--at),color-mix(in srgb,var(--text) 14%,transparent) calc(var(--at) + 30%),transparent 100%)}
+
+/* 그리드 */
+.g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap);padding-inline:var(--pad)}
+.sec{position:relative;padding-block:var(--sec)}
+.alt{background:var(--bg-alt);--m:var(--meta-alt)}
+.ghost{position:absolute;font-family:var(--f-display);color:var(--ghost);line-height:.8;pointer-events:none;user-select:none;z-index:0}
+.alt .ghost{color:color-mix(in srgb,var(--bg) 42%,var(--bg-alt))}
+.sec > *{position:relative;z-index:1}
+.sec > .ghost{position:absolute;z-index:0}
+
+/* ---------- 내비 ---------- */
+.nav{position:absolute;inset:0 0 auto 0;z-index:10;height:72px;display:flex;align-items:center;justify-content:space-between;gap:32px;padding-inline:var(--pad)}
+.brand{font-family:var(--f-display);font-size:1.375rem;letter-spacing:.06em;line-height:1}
+.nav ul{display:flex;gap:32px}
+.nav ul a{position:relative;font-size:var(--t-cap);color:var(--meta);letter-spacing:.04em;padding:8px 0;transition:color var(--dur) var(--ease)}
+.nav ul a:hover,.nav ul a[aria-current]{color:var(--text)}
+.nav ul a[aria-current]::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1px;background:var(--accent)}
+
+/* ---------- 01 히어로 ---------- */
+.hero{position:relative;min-height:max(100vh,780px);display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto auto;container-type:inline-size;overflow:clip;
+  background:
+    radial-gradient(ellipse 58% 52% at 64% 46%, var(--bg-alt) 0%, transparent 72%),
+    linear-gradient(180deg, var(--ghost) 0%, var(--bg) 62%)}
+.hero-top{position:relative;z-index:2;padding-top:112px;align-items:start}
+.hero-intro{grid-column:1 / span 5;display:grid;gap:24px}
+.hero-intro .links{display:flex;gap:32px;flex-wrap:wrap;margin-top:8px}
+.readout{grid-column:10 / span 3;border-bottom:1px solid var(--line)}
+.readout div{display:flex;align-items:baseline;justify-content:space-between;gap:16px;height:var(--row);align-items:center;border-top:1px solid var(--line)}
+.readout dt{font-size:var(--t-label);font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--m)}
+.readout dd{font-size:var(--t-figure);font-weight:500;letter-spacing:-.01em;line-height:1}
+.readout dd small{font-size:.5em;font-weight:500;color:var(--m);margin-left:4px;letter-spacing:.04em}
+.hero-stage{position:relative;z-index:1;min-height:120px}
+.hero-car{position:absolute;right:calc(var(--pad) - 1cqi);bottom:-1px;width:min(70cqi,1100px);aspect-ratio:1600/520;transform:translateY(9.6%)}
+.hero-car svg{width:100%;height:100%;overflow:visible}
+.dimg path{fill:none;stroke:var(--meta);stroke-width:1.2}
+.dimg text{fill:var(--meta);font-family:var(--f-body);font-size:16px;letter-spacing:.08em}
+.floor{--at:58%;position:relative;z-index:2}
+.hero-word{position:relative;z-index:1;font-family:var(--f-display);font-weight:400;text-transform:uppercase;white-space:nowrap;
+  font-size:calc((100cqi - 2 * var(--pad)) / var(--hero-em));line-height:.86;letter-spacing:0;padding-inline:var(--pad);margin:clamp(14px,1.6cqi,28px) 0 clamp(18px,2.2cqi,36px) -.035em}
+
+/* ---------- 02 선언 ---------- */
+.manifesto{min-height:100vh;display:grid;align-content:space-between;overflow:clip}
+.manifesto .ghost{right:-4vw;top:46%;transform:translateY(-50%);font-size:min(84vh,62vw)}
+.manifesto .top{row-gap:40px}
+.manifesto .idx{grid-column:1 / -1}
+.manifesto .statement{grid-column:1 / span 8}
+.manifesto .body{grid-column:5 / span 5}
+.manifesto .bottom{align-items:end;margin-top:96px}
+.manifesto .word{grid-column:1 / span 5;font-size:var(--t-display);color:var(--text)}
+.facts{grid-column:7 / span 6;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
+.facts div{border-top:1px solid var(--rule);padding-top:20px;display:grid;gap:10px;align-content:start}
+.facts dt{font-size:2rem;font-weight:500;letter-spacing:-.02em;line-height:1}
+.facts dt small{font-size:.5em;color:var(--m);margin-left:4px}
+.facts dd{font-size:var(--t-small);color:var(--m);line-height:1.6}
+.facts .k{font-size:var(--t-label);letter-spacing:.16em;text-transform:uppercase;color:var(--text);font-weight:500}
+
+/* ---------- 03 성능 (쇼피스) ---------- */
+.perf{container-type:inline-size;overflow:clip;padding-top:0}
+.perf .beam{--at:22%;margin-bottom:var(--sec)}
+.perf .g{align-items:end}
+.giant{grid-column:1 / span 7;grid-row:1;position:relative;font-family:var(--f-display);font-size:40cqi;line-height:.86;letter-spacing:-.03em;margin-left:-.04em;white-space:nowrap}
+.giant .u{font-size:.16em;letter-spacing:.02em;margin-left:.12em;color:var(--m);vertical-align:top;position:relative;top:.38em}
+.giant-cap{grid-column:1 / span 6;grid-row:2;margin-top:28px}
+.perf-side{grid-column:8 / span 5;grid-row:1 / span 2;align-self:end;display:grid;gap:28px}
+.ladder{border-bottom:1px solid var(--rule)}
+.ladder div{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:16px;padding:14px 0;border-top:1px solid var(--rule)}
+.ladder dt{font-size:var(--t-small);color:var(--m)}
+.ladder dd{font-size:1.25rem;font-weight:500}
+.ladder dd small{font-size:.64em;color:var(--m);margin-left:4px}
+.curve{width:100%;height:auto;margin-top:4px}
+.curve .ax{stroke:var(--rule);stroke-width:1}
+.curve .ln{fill:none;stroke:var(--text);stroke-width:1.5}
+.curve .pt{fill:var(--bg);stroke:var(--text);stroke-width:1.5}
+.curve text{fill:var(--m);font-family:var(--f-body);font-size:11px;letter-spacing:.08em}
+
+/* ---------- 04 구조 (빽빽함) ---------- */
+.structure{padding-block:var(--sec-dense)}
+.s-head{align-items:end;row-gap:24px;margin-bottom:72px}
+.s-head .idx{grid-column:1 / -1;margin-bottom:8px}
+.s-head .word{grid-column:1 / span 7;font-size:var(--t-display)}
+.s-head .h2{grid-column:8 / span 5;padding-bottom:10px}
+.diagram{grid-column:1 / span 8;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:32px 0}
+.diagram svg{width:100%;height:auto}
+.pv-body{fill:var(--bg);stroke:var(--meta-alt);stroke-width:1.25}
+.pv-hid{fill:none;stroke:var(--meta-alt);stroke-width:1;stroke-dasharray:5 4}
+.pv-glass{fill:var(--ghost);stroke:var(--line);stroke-width:1}
+.pv-part{fill:var(--bg-alt);stroke:var(--text);stroke-width:1}
+.pv-dim{stroke:var(--meta-alt);stroke-width:1}
+.pv-t{fill:var(--meta-alt);font-family:var(--f-body);font-size:12px;letter-spacing:.1em}
+.pv-n circle{fill:var(--text)}
+.pv-n text{fill:var(--bg);font-family:var(--f-body);font-size:11px;font-weight:500;text-anchor:middle;dominant-baseline:central}
+.parts{grid-column:9 / span 4;border-top:1px solid var(--rule)}
+.parts li{display:grid;grid-template-columns:40px 1fr;gap:4px 12px;padding:16px 0;border-bottom:1px solid var(--rule)}
+.parts .n{grid-row:span 2;font-size:var(--t-label);font-weight:500;letter-spacing:.12em;color:var(--m);padding-top:4px}
+.parts h3{font-size:1.0625rem;font-weight:500;line-height:1.4}
+.parts p{font-size:var(--t-small);color:var(--m);line-height:1.6}
+.sheet{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap);margin-top:96px}
+.sheet h3{font-size:var(--t-cap);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--text);padding-bottom:16px;border-bottom:1px solid var(--text)}
+.sheet dl div{display:grid;grid-template-columns:1fr auto;gap:16px;padding:12px 0;border-bottom:1px solid var(--rule);font-size:var(--t-small)}
+.sheet dt{color:var(--m)}
+.sheet dd{text-align:right}
+
+/* ---------- 05 갤러리 (풀블리드 이미지 슬롯) ---------- */
+.gallery{padding:0;background:var(--bg)}
+.slot{position:relative;width:100%;height:max(520px,42.857vw);overflow:hidden;background:linear-gradient(180deg,var(--bg-alt) 0%,var(--ghost) 58%,var(--bg) 100%)}
+.slot > svg{position:absolute;inset:0;width:100%;height:100%}
+.streaks path{fill:none;stroke:var(--line);stroke-width:1}
+.streaks .fl{stroke:var(--meta);stroke-opacity:.55}
+.slot::after{content:"";position:absolute;inset:auto 0 0 0;height:45%;background:linear-gradient(0deg,color-mix(in srgb,var(--bg) 85%,transparent),transparent);pointer-events:none}
+.slot-tag{position:absolute;top:40px;right:var(--pad);z-index:2;display:flex;align-items:center;gap:10px;font-size:var(--t-label);letter-spacing:.06em;color:var(--meta);border:1px solid var(--line);padding:8px 12px;background:color-mix(in srgb,var(--bg) 70%,transparent)}
+.slot-tag::before{content:"";width:10px;height:10px;border:1px solid var(--meta)}
+.r-m{display:none}
+.crop{position:absolute;width:24px;height:24px;border-color:var(--meta);border-style:solid;border-width:0;z-index:2}
+.crop.tl-c{top:24px;left:24px;border-top-width:1px;border-left-width:1px}
+.crop.tr-c{top:24px;right:24px;border-top-width:1px;border-right-width:1px}
+.crop.bl-c{bottom:24px;left:24px;border-bottom-width:1px;border-left-width:1px}
+.crop.br-c{bottom:24px;right:24px;border-bottom-width:1px;border-right-width:1px}
+.slot-cap{position:absolute;left:var(--pad);bottom:clamp(40px,6vw,96px);z-index:2;display:grid;gap:16px;max-width:620px}
+.slot-cap .word{font-size:var(--t-display-s)}
+.slot-cap p{color:var(--text);opacity:.86}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:20px var(--pad);border-bottom:1px solid var(--line)}
+.pager ol{display:flex;gap:40px}
+.pager button{background:none;border:0;padding:8px 0;cursor:pointer;display:flex;gap:10px;font-size:var(--t-label);letter-spacing:.16em;text-transform:uppercase;color:var(--meta);position:relative;transition:color var(--dur) var(--ease)}
+.pager button b{font-weight:500;color:inherit}
+.pager button:hover,.pager button[aria-pressed="true"]{color:var(--text)}
+.pager button[aria-pressed="true"]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--text)}
+.pager .count{font-size:var(--t-label);letter-spacing:.16em;color:var(--meta)}
+
+/* ---------- 06 구성 (컨피규레이터) ---------- */
+.configure{padding-block:var(--sec-dense)}
+.c-head{align-items:end;row-gap:24px;margin-bottom:56px}
+.c-head .idx{grid-column:1 / -1;margin-bottom:8px}
+.c-head .word{grid-column:1 / span 7;font-size:var(--t-display)}
+.c-head .h2{grid-column:8 / span 5;padding-bottom:10px}
+.cfg{--paint:var(--paint-silver);--w-aero:1;--w-forged:0}
+.cfg:has(#p-onyx:checked){--paint:var(--paint-onyx)}
+.cfg:has(#p-white:checked){--paint:var(--paint-white)}
+.cfg:has(#p-blue:checked){--paint:var(--paint-blue)}
+.cfg:has(#w-forged:checked){--w-aero:0;--w-forged:1}
+.c-stage{grid-column:1 / -1;position:relative;display:grid;padding:8px 0 0;
+  background:radial-gradient(ellipse 46% 64% at 52% 64%,var(--bg-alt) 0%,transparent 72%)}
+.c-stage .meta-row{display:flex;justify-content:space-between;gap:24px}
+.c-car{position:relative;width:min(100%,1120px);margin:8px auto 0}
+.c-car svg{width:100%;height:auto;overflow:visible}
+.c-floor{--at:52%;margin-top:-1px}
+.c-stage .paint-name{font-family:var(--f-display);font-size:var(--t-display-s);line-height:1;text-transform:uppercase}
+.c-panel{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--gap);align-items:start;margin-top:56px}
+.c-panel .stack{display:grid;gap:32px}
+.c-panel fieldset{border:0;margin:0;padding:0;display:grid}
+.c-panel legend{padding:0 0 12px;font-size:var(--t-label);font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--m);display:flex;justify-content:space-between;width:100%}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt label{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:14px;min-height:52px;padding:8px 0;border-top:1px solid var(--rule);cursor:pointer;color:var(--m);transition:color var(--dur) var(--ease)}
+.opt:last-child label{border-bottom:1px solid var(--rule)}
+.opt label:hover{color:var(--text)}
+.opt input:checked + label{color:var(--text)}
+.opt input:focus-visible + label{outline:2px solid var(--meta);outline-offset:2px}
+.mark{width:12px;height:12px;border:1px solid var(--meta);justify-self:center}
+.opt input:checked + label .mark{background:var(--text);border-color:var(--text)}
+.sw{width:24px;height:24px;border:1px solid var(--meta)}
+.opt input:checked + label .sw{outline:1px solid var(--text);outline-offset:3px}
+.opt .nm{font-size:var(--t-small);line-height:1.4}
+.opt .nm small{display:block;font-size:var(--t-label);color:var(--m);letter-spacing:.02em}
+.opt .pr{font-size:var(--t-cap);color:var(--m)}
+.total{border-top:1px solid var(--text);padding-top:20px;display:grid;gap:8px}
+.total .price{font-size:var(--t-price);font-weight:500;letter-spacing:-.025em;line-height:1.1}
+.total .won{font-size:var(--t-cap);color:var(--m)}
+.total .tl{justify-self:start;margin-top:12px}
+
+/* ---------- 07 생산 ---------- */
+.allocation{padding-block:var(--sec-dense);overflow:clip}
+.a-top{align-items:start;row-gap:40px}
+.a-top .idx{grid-column:1 / -1}
+.a-left{grid-column:1 / span 5;display:grid;gap:28px}
+.a-fig{font-family:var(--f-display);font-size:clamp(6rem,13vw,12rem);line-height:.8;letter-spacing:-.02em;display:flex;align-items:flex-end;gap:16px}
+.a-fig span{font-size:.3em;color:var(--m);line-height:1;padding-bottom:.08em}
+.regions{border-bottom:1px solid var(--rule)}
+.regions div{display:grid;grid-template-columns:1fr auto;padding:12px 0;border-top:1px solid var(--rule);font-size:var(--t-small)}
+.regions dt{color:var(--m)}
+.a-right{grid-column:7 / span 6;display:grid;gap:20px;justify-items:end}
+.units{width:100%;max-width:520px;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:5px}
+.units i{aspect-ratio:1;border:1px solid var(--meta)}
+.units i.on{background:var(--meta);border-color:var(--meta)}
+.legend{display:flex;gap:28px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:10px}
+.legend{max-width:520px}
+.legend i{width:12px;height:12px;border:1px solid var(--meta)}
+.legend i.on{background:var(--meta)}
+.timeline{margin-top:120px;position:relative}
+.timeline .beam{--at:21%}
+.timeline ol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gap);padding-inline:var(--pad)}
+.timeline li{position:relative;padding-top:28px;display:grid;gap:8px;align-content:start}
+.timeline li::before{content:"";position:absolute;top:-4px;left:0;width:8px;height:8px;background:var(--bg-alt);border:1px solid var(--meta-alt)}
+.timeline li.done::before{background:var(--meta-alt)}
+.timeline time{font-size:1.25rem;font-weight:500;letter-spacing:-.01em}
+.timeline p{font-size:var(--t-small);color:var(--m);line-height:1.6}
+.timeline .now{position:absolute;top:-34px;white-space:nowrap;font-size:var(--t-label);letter-spacing:.06em;color:var(--text);text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.timeline .now::before{content:"";width:8px;height:8px;background:var(--accent);outline:1px solid var(--text)}
+
+/* ---------- 08 예약 (쇼피스) ---------- */
+.reserve{container-type:inline-size;overflow:clip;background:radial-gradient(ellipse 70% 60% at 20% 18%,var(--bg-alt) 0%,transparent 70%),var(--bg)}
+.r-word{grid-column:1 / -1;font-family:var(--f-display);font-weight:400;text-transform:uppercase;font-size:19cqi;line-height:.8;letter-spacing:-.01em;margin:32px 0 0 -.03em;white-space:nowrap}
+.r-left{grid-column:1 / span 5;display:grid;gap:32px;align-content:start;margin-top:72px}
+.r-dl{border-bottom:1px solid var(--rule)}
+.r-dl div{display:grid;grid-template-columns:1fr auto;gap:16px;padding:14px 0;border-top:1px solid var(--rule);font-size:var(--t-small)}
+.r-dl dt{color:var(--m)}
+.form{grid-column:7 / span 6;margin-top:72px;display:grid;grid-template-columns:1fr 1fr;gap:32px var(--gap);align-content:start}
+.field{display:grid;gap:8px}
+.field.full{grid-column:1 / -1}
+.field label,.field legend{font-size:var(--t-label);font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--m);padding:0}
+.field input[type=text],.field input[type=email],.field select{height:48px;background:transparent;border:0;border-bottom:1px solid var(--meta);border-radius:var(--radius);padding:0;font-size:1.0625rem;color:var(--text);appearance:none;-webkit-appearance:none}
+.field select{background-image:linear-gradient(45deg,transparent 50%,var(--meta) 50%),linear-gradient(-45deg,transparent 50%,var(--meta) 50%);background-size:6px 6px;background-position:calc(100% - 10px) 50%,calc(100% - 4px) 50%;background-repeat:no-repeat}
+.field select option{background:var(--bg-alt);color:var(--text)}
+.field input::placeholder{color:var(--meta)}
+.field input:focus-visible,.field select:focus-visible{outline:none;border-bottom:2px solid var(--text)}
+fieldset.field{border:0;margin:0;padding:0}
+.radios{display:flex;gap:28px;flex-wrap:wrap;padding-top:8px}
+.field .radios label,.field .agree{display:inline-flex;align-items:center;gap:10px;font-size:var(--t-small);color:var(--text);cursor:pointer;text-transform:none;letter-spacing:0}
+.radios input,.agree input{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin:0;border:1px solid var(--meta);display:grid;place-content:center;flex:none}
+.radios input:checked::before,.agree input:checked::before{content:"";width:8px;height:8px;background:var(--text)}
+.radios input:focus-visible,.agree input:focus-visible{outline:2px solid var(--meta);outline-offset:3px}
+.field .agree{color:var(--m)}
+.agree a{text-decoration:underline;text-underline-offset:3px;color:var(--text)}
+.form .submit{grid-column:1 / -1;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:24px}
+.status{font-size:var(--t-small);color:var(--text);min-height:1.6em}
+
+/* ---------- 푸터 ---------- */
+.foot{position:relative;overflow:clip;background:var(--bg)}
+.foot .beam{--at:88%}
+.foot .g{padding-top:clamp(64px,8vw,128px);row-gap:48px}
+.f-brand{grid-column:1 / span 4;display:grid;gap:16px;align-content:start}
+.f-brand .brand{font-size:2rem}
+.f-cols{grid-column:7 / span 6;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px}
+.f-cols h2{font-size:var(--t-label);font-weight:500;letter-spacing:.2em;text-transform:uppercase;margin-bottom:16px}
+.f-cols li + li{margin-top:10px}
+.f-cols a{font-size:var(--t-cap);color:var(--meta);transition:color var(--dur) var(--ease)}
+.f-cols a:hover{color:var(--text)}
+.f-legal{grid-column:1 / -1;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-top:24px;border-top:1px solid var(--line);margin-top:16px}
+.f-ghost{display:block;font-family:var(--f-display);color:var(--ghost);font-size:calc((100vw - 2 * var(--pad)) / 2.36);line-height:.72;padding-inline:var(--pad);margin:56px 0 -.3em -.03em;white-space:nowrap;user-select:none}
+
+/* ---------- 등장 모션 (모션 허용 + JS 있을 때만) ---------- */
+@media (prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  .js .rv{opacity:0;transform:translateY(40px);transition:opacity var(--dur-in) var(--ease),transform var(--dur-in) var(--ease);transition-delay:calc(var(--i,0) * var(--stagger))}
+  .js .rv.in{opacity:1;transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+
+/* ---------- 태블릿 768–1199 ---------- */
+@media (max-width:1199px){
+  .nav ul{gap:24px}
+  .nav ul li.opt-nav{display:none}
+  .hero-intro{grid-column:1 / span 7}
+  .readout{grid-column:9 / span 4}
+  .hero{min-height:0}
+  .hero-stage{min-height:300px}
+  .hero-car{width:94cqi;right:3cqi}
+  .manifesto{min-height:0}
+  .manifesto .bottom{margin-top:120px}
+  .manifesto .statement{grid-column:1 / span 10}
+  .manifesto .body{grid-column:3 / span 8}
+  .manifesto .word{grid-column:1 / -1}
+  .facts{grid-column:1 / -1;margin-top:40px}
+  .giant{grid-column:1 / -1;grid-row:auto;font-size:56cqi}
+  .giant-cap{grid-column:1 / -1;grid-row:auto}
+  .perf-side{grid-column:1 / -1;grid-row:auto;grid-template-columns:1fr 1fr;column-gap:var(--gap);margin-top:56px}
+  .perf-side .idx,.perf-side .h2,.perf-side .body{grid-column:1 / -1}
+  .s-head .word,.c-head .word{grid-column:1 / -1}
+  .s-head .h2,.c-head .h2{grid-column:1 / span 9}
+  .diagram{grid-column:1 / -1}
+  .parts{grid-column:1 / -1;display:grid;grid-template-columns:1fr 1fr;column-gap:var(--gap);margin-top:32px}
+  .sheet{grid-template-columns:1fr 1fr;row-gap:56px}
+  .c-panel{grid-template-columns:1fr 1fr;row-gap:48px}
+  .c-panel .stack:last-child{grid-column:1 / -1;grid-template-columns:1fr 1fr;column-gap:var(--gap)}
+  .a-left{grid-column:1 / span 6}
+  .a-right{grid-column:7 / span 6}
+  .timeline ol{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:48px}
+  .r-left{grid-column:1 / -1}
+  .form{grid-column:1 / -1;margin-top:56px}
+  .f-brand{grid-column:1 / span 5}
+  .f-cols{grid-column:6 / span 7;gap:32px}
+}
+
+/* ---------- 모바일 <768 ---------- */
+@media (max-width:767px){
+  .g{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .g > *{grid-column:1 / -1 !important}
+  .nav{height:64px}
+  .nav ul{display:none}
+  .hero{min-height:max(100svh,700px)}
+  .hero-top{padding-top:104px;row-gap:32px}
+  .readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:16px}
+  .readout div{flex-direction:column;align-items:flex-start;justify-content:center;gap:8px;height:auto;padding:14px 0}
+  .readout dt{letter-spacing:.08em}
+  .readout dd{font-size:1.25rem}
+  .hero-stage{min-height:200px}
+  .hero-car{width:136cqi;right:-34cqi}
+  .dimg{display:none}
+  .manifesto{min-height:0}
+  .manifesto .ghost{font-size:60vh;right:-14vw}
+  .manifesto .bottom{margin-top:64px}
+  .facts{grid-template-columns:1fr;gap:0}
+  .facts div{grid-template-columns:96px 1fr;padding:16px 0}
+  .facts dt{font-size:1.625rem}
+  .giant{font-size:62cqi}
+  .perf-side{grid-template-columns:1fr}
+  .parts{grid-template-columns:1fr}
+  .sheet{grid-template-columns:1fr;margin-top:64px}
+  .slot{height:125vw}
+  .slot-tag{top:20px;right:20px}
+  .crop{display:none}
+  .r-d{display:none}.r-m{display:inline}
+  .pager{flex-direction:column;align-items:flex-start;gap:8px}
+  .pager ol{gap:20px;flex-wrap:wrap}
+  .c-panel{grid-template-columns:1fr;row-gap:40px}
+  .c-panel .stack:last-child{grid-template-columns:1fr}
+  .c-stage .meta-row{flex-direction:column;gap:8px}
+  .units{gap:4px}
+  .timeline{margin-top:80px}
+  .timeline ol{grid-template-columns:1fr;row-gap:32px}
+  .timeline .now{position:static;margin-bottom:4px}
+  .r-word{font-size:24cqi}
+  .form{grid-template-columns:1fr}
+  .f-cols{grid-template-columns:1fr 1fr;gap:32px}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<!-- SVG 스프라이트: 차체 실루엣(가상 · 일반형), 휠. 색은 CSS 변수 상속 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="gShade" gradientUnits="userSpaceOnUse" x1="0" y1="108" x2="0" y2="442">
+      <stop offset="0" style="stop-color:var(--text);stop-opacity:.16"/>
+      <stop offset=".34" style="stop-color:var(--text);stop-opacity:.04"/>
+      <stop offset=".62" style="stop-color:var(--bg);stop-opacity:.12"/>
+      <stop offset="1" style="stop-color:var(--bg);stop-opacity:.62"/>
+    </linearGradient>
+    <linearGradient id="gLight" gradientUnits="userSpaceOnUse" x1="540" y1="0" x2="1500" y2="0">
+      <stop offset="0" style="stop-color:var(--text);stop-opacity:0"/>
+      <stop offset=".56" style="stop-color:var(--text);stop-opacity:.95"/>
+      <stop offset=".82" style="stop-color:var(--text);stop-opacity:.35"/>
+      <stop offset="1" style="stop-color:var(--text);stop-opacity:0"/>
+    </linearGradient>
+    <linearGradient id="gRoof" gradientUnits="userSpaceOnUse" x1="566" y1="0" x2="1340" y2="0">
+      <stop offset="0" style="stop-color:var(--meta);stop-opacity:0"/>
+      <stop offset=".4" style="stop-color:var(--meta);stop-opacity:.9"/>
+      <stop offset="1" style="stop-color:var(--meta);stop-opacity:0"/>
+    </linearGradient>
+    <linearGradient id="gGlass" gradientUnits="userSpaceOnUse" x1="600" y1="120" x2="1100" y2="230">
+      <stop offset="0" style="stop-color:var(--text);stop-opacity:.10"/>
+      <stop offset=".5" style="stop-color:var(--text);stop-opacity:0"/>
+    </linearGradient>
+    <symbol id="wheel" viewBox="-112 -112 224 224">
+      <circle r="110" class="w-tire"/>
+      <circle r="84" class="w-rim"/>
+      <g style="opacity:var(--w-aero,1)">
+        <circle r="80" class="w-disc"/>
+        <g class="w-slit">
+          <line x1="0" y1="-30" x2="0" y2="-72"/><line x1="0" y1="-30" x2="0" y2="-72" transform="rotate(30)"/><line x1="0" y1="-30" x2="0" y2="-72" transform="rotate(60)"/><line x1="0" y1="-30" x2="0" y2="-72" transform="rotate(90)"/><line x1="0" y1="-30" x2="0" y2="-72" transform="rotate(120)"/><line x1="0" y1="-30" x2="0" y2="-72" transform="rotate(150)"/><line x1="0" y1="-30" x2="0" y2="-72" transform="rotate(180)"/><line x1="0" y1="-30" x2="0" y2="-72" transform="rotate(210)"/><line x1="0" y1="-30" x2="0" y2="-72" transform="rotate(240)"/><line x1="0" y1="-30" x2="0" y2="-72" transform="rotate(270)"/><line x1="0" y1="-30" x2="0" y2="-72" transform="rotate(300)"/><line x1="0" y1="-30" x2="0" y2="-72" transform="rotate(330)"/>
+        </g>
+      </g>
+      <g style="opacity:var(--w-forged,0)">
+        <circle r="80" class="w-hole"/>
+        <path class="w-cal" d="M24 -70 A74 74 0 0 1 68 -30"/>
+        <g class="w-spoke">
+          <path d="M-6 -18 L-10 -78 M6 -18 L10 -78"/><path d="M-6 -18 L-10 -78 M6 -18 L10 -78" transform="rotate(72)"/><path d="M-6 -18 L-10 -78 M6 -18 L10 -78" transform="rotate(144)"/><path d="M-6 -18 L-10 -78 M6 -18 L10 -78" transform="rotate(216)"/><path d="M-6 -18 L-10 -78 M6 -18 L10 -78" transform="rotate(288)"/>
+        </g>
+      </g>
+      <circle r="14" class="w-hub"/>
+    </symbol>
+    <symbol id="car" viewBox="0 0 1600 520">
+      <path class="c-liner" d="M289 432 A124 124 0 1 1 497 432 Z M1131 432 A130 130 0 1 1 1345 432 Z"/>
+      <path id="carBody" class="c-body" d="M76 404 C78 388 96 378 132 370 C186 336 286 234 410 224 C470 218 530 222 566 230 C650 178 740 128 836 112 C900 104 960 106 1010 118 C1120 146 1240 178 1340 196 C1420 210 1480 214 1512 214 L1530 210 L1528 226 C1532 260 1534 300 1528 330 L1512 392 L1470 420 L1345 432 A130 130 0 1 0 1131 432 L1120 440 L510 440 L497 432 A124 124 0 1 0 289 432 L250 438 L104 440 C88 438 78 424 76 404 Z"/>
+      <path d="M76 404 C78 388 96 378 132 370 C186 336 286 234 410 224 C470 218 530 222 566 230 C650 178 740 128 836 112 C900 104 960 106 1010 118 C1120 146 1240 178 1340 196 C1420 210 1480 214 1512 214 L1530 210 L1528 226 C1532 260 1534 300 1528 330 L1512 392 L1470 420 L1345 432 A130 130 0 1 0 1131 432 L1120 440 L510 440 L497 432 A124 124 0 1 0 289 432 L250 438 L104 440 C88 438 78 424 76 404 Z" fill="url(#gShade)" class="c-edge"/>
+      <path class="c-glass" d="M600 228 C680 178 760 140 840 126 C900 118 958 120 1000 130 C1046 142 1084 166 1104 196 C1000 204 780 216 600 228 Z"/>
+      <path d="M600 228 C680 178 760 140 840 126 C900 118 958 120 1000 130 C1046 142 1084 166 1104 196 C1000 204 780 216 600 228 Z" fill="url(#gGlass)"/>
+      <path class="c-intake" d="M1010 340 C1046 310 1082 282 1108 250 L1116 304 C1096 334 1068 362 1040 384 Z"/>
+      <path class="c-cut" d="M622 236 C630 300 640 380 650 438 M720 432 C840 422 960 392 1060 330 M520 436 L1110 436 M136 404 L250 404"/>
+      <path class="c-rimlight" d="M566 230 C650 178 740 128 836 112 C900 104 960 106 1010 118 C1120 146 1240 178 1340 196"/>
+      <path class="c-light" d="M540 258 C800 246 1060 228 1250 214 C1350 208 1440 216 1500 226"/>
+      <path class="c-lamp" d="M136 378 L198 338 M1527 240 L1530 298"/>
+      <use href="#wheel" x="287" y="258" width="212" height="212"/>
+      <use href="#wheel" x="1126" y="246" width="224" height="224"/>
+    </symbol>
+  </defs>
+</svg>
+<style>
+/* 스프라이트 내부 요소 — 클래스 스타일은 <use> 인스턴스에도 적용, 변수는 <use> 문맥에서 상속 */
+.c-liner{fill:var(--bg)}
+.c-body{fill:var(--paint,var(--ghost))}
+.c-edge{stroke:var(--line);stroke-width:1.5}
+.c-glass{fill:var(--bg);stroke:var(--line);stroke-width:1}
+.c-intake{fill:var(--bg)}
+.c-cut{fill:none;stroke:var(--bg);stroke-opacity:.7;stroke-width:1.5}
+.c-rimlight{fill:none;stroke:url(#gRoof);stroke-width:1.5}
+.c-light{fill:none;stroke:url(#gLight);stroke-width:2}
+.c-lamp{fill:none;stroke:var(--text);stroke-width:3;stroke-linecap:round}
+.w-tire{fill:var(--bg);stroke:var(--line);stroke-width:2}
+.w-rim{fill:var(--ghost);stroke:var(--meta);stroke-opacity:.45;stroke-width:2}
+.w-disc{fill:var(--bg-alt)}
+.w-slit{stroke:var(--bg);stroke-width:6;stroke-linecap:round}
+.w-hole{fill:var(--bg)}
+.w-cal{fill:none;stroke:var(--line);stroke-width:14}
+.w-spoke{fill:none;stroke:var(--meta);stroke-width:7}
+.w-hub{fill:var(--bg-alt);stroke:var(--meta);stroke-opacity:.6;stroke-width:1.5}
+</style>
+
+<header class="nav">
+  <a class="brand" href="#top" aria-label="오르벤 홈">ORVEN</a>
+  <nav aria-label="주요 메뉴">
+    <ul>
+      <li><a href="#top" aria-current="page">옵시디언</a></li>
+      <li><a href="#performance">성능</a></li>
+      <li class="opt-nav"><a href="#structure">구조</a></li>
+      <li class="opt-nav"><a href="#gallery">갤러리</a></li>
+      <li><a href="#configure">구성</a></li>
+      <li><a href="#allocation">생산</a></li>
+    </ul>
+  </nav>
+  <a class="tl primary" href="#reserve">예약 신청 <span class="ar" aria-hidden="true">→</span></a>
+</header>
+
+<main id="main">
+
+<!-- 01 HERO -->
+<section class="hero" id="top" aria-labelledby="hero-h">
+  <div class="g hero-top">
+    <div class="hero-intro">
+      <p class="idx"><i class="tick" aria-hidden="true"></i><b>01</b> <span class="ko">/ 2027.03.18 서울 공개</span></p>
+      <p class="lead">오르벤의 첫 전기 하이퍼카. 바퀴마다 모터가 하나씩, 합계 1,903마력을 소리 없이 노면에 내려놓는다. 99대를 만들고 생산을 닫는다.</p>
+      <div class="links">
+        <a class="tl" href="#configure">사양 구성 <span class="ar" aria-hidden="true">→</span></a>
+        <a class="tl" href="#structure">제원 보기</a>
+      </div>
+    </div>
+    <dl class="readout num">
+      <div><dt>0–100 km/h</dt><dd>1.9<small>s</small></dd></div>
+      <div><dt class="ko">최고속도</dt><dd>412<small>km/h</small></dd></div>
+      <div><dt class="ko">시스템 출력</dt><dd>1,903<small>PS</small></dd></div>
+    </dl>
+  </div>
+  <div class="hero-stage" aria-hidden="true">
+    <div class="hero-car">
+      <svg viewBox="0 0 1600 520"><use href="#car"/>
+        <g class="dimg">
+          <path d="M393 458 H1238 M393 450 V466 M1238 450 V466"/>
+          <text x="815" y="452" text-anchor="middle">휠베이스 2,700</text>
+          <path d="M36 112 V470 M28 112 H44 M28 470 H44"/>
+          <text x="14" y="291" text-anchor="middle" transform="rotate(-90 14 291)">전고 1,140</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <div class="beam floor" aria-hidden="true"></div>
+  <h1 class="hero-word" id="hero-h"><span class="sr">오르벤 </span>Obsidian<span class="sr"> — 전기 하이퍼카</span></h1>
+</section>
+
+<!-- 02 MANIFESTO -->
+<section class="sec manifesto alt" id="manifesto" aria-labelledby="m-h">
+  <span class="ghost" aria-hidden="true">Q</span>
+  <div class="g top">
+    <p class="idx rv"><i class="tick" aria-hidden="true"></i><b>02</b> / Manifesto</p>
+    <h2 class="statement rv" id="m-h" style="--i:1">배기음을 지웠다.<br>1,903마력은 이제 소리 없이 온다.</h2>
+    <p class="body rv" style="--i:2">시속 300km에서 실내에 남는 소리는 두 가지다. 차체를 가르는 바람, 그리고 타이어가 노면을 긁는 소리. 오르벤은 그 둘을 줄이는 데 4년을 썼다. 차음재를 더하지 않고, 차체 형상과 모터 배치만으로.</p>
+  </div>
+  <div class="g bottom">
+    <p class="disp word rv" aria-hidden="true">Quiet</p>
+    <dl class="facts num">
+      <div class="rv" style="--i:1"><dt>4<small>기</small></dt><dd><span class="k">Motors</span><br>바퀴마다 하나. 토크를 1,000분의 1초 단위로 따로 나눈다.</dd></div>
+      <div class="rv" style="--i:2"><dt>64<small>dB</small></dt><dd><span class="k">Cabin @ 300</span><br>시속 300km 실내 소음. 마주 앉아 대화하는 목소리 크기다.</dd></div>
+      <div class="rv" style="--i:3"><dt>4<small>년</small></dt><dd><span class="k">Development</span><br>2023년 첫 스케치부터 2027년 공개까지, 시제차 11대.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- 03 PERFORMANCE · 쇼피스 -->
+<section class="sec perf" id="performance" aria-labelledby="p-h">
+  <div class="beam" aria-hidden="true"></div>
+  <div class="g">
+    <p class="giant num" aria-hidden="true">1.9<span class="u">s</span></p>
+    <p class="giant-cap lbl">0 → 100 km/h · 초 · 시동 모드 '런치', 노면 온도 25°C 기준</p>
+    <div class="perf-side">
+      <p class="idx rv"><i class="tick" aria-hidden="true"></i><b>03</b> / Performance</p>
+      <h2 class="h2 rv" id="p-h" style="--i:1">정지에서 시속 100km까지 1.9초.</h2>
+      <p class="body rv" style="--i:2">네 모터의 최대 토크 2,300 Nm를 바퀴마다 따로 계산해 내려놓는다. 접지력을 넘는 토크는 처음부터 보내지 않으므로 출발에서 바퀴가 헛돌지 않는다.</p>
+      <dl class="ladder num rv" style="--i:3">
+        <div><dt>0–100 km/h</dt><dd>1.9<small>s</small></dd></div>
+        <div><dt>0–200 km/h</dt><dd>4.6<small>s</small></dd></div>
+        <div><dt>0–300 km/h</dt><dd>9.8<small>s</small></dd></div>
+        <div><dt>400 m 정지 가속</dt><dd>8.4<small>s</small></dd></div>
+        <div><dt>최고속도 (전자 제한)</dt><dd>412<small>km/h</small></dd></div>
+      </dl>
+      <svg class="curve rv" style="--i:4" viewBox="0 0 520 170" role="img" aria-label="가속 곡선: 1.9초에 시속 100km, 4.6초에 200km, 9.8초에 300km">
+        <line class="ax" x1="30" y1="140" x2="510" y2="140"/>
+        <line class="ax" x1="30" y1="20" x2="30" y2="140"/>
+        <path class="ln" d="M30 140 C55 125 81 111 106 100 C142 84 178 70 214 60 C283 41 353 30 422 20 C451 16 481 13 510 10"/>
+        <circle class="pt" cx="106" cy="100" r="4"/><circle class="pt" cx="214" cy="60" r="4"/><circle class="pt" cx="422" cy="20" r="4"/>
+        <text x="114" y="118">100 · 1.9s</text><text x="222" y="78">200 · 4.6s</text><text x="432" y="42">300 · 9.8s</text>
+        <text x="30" y="162">0</text><text x="470" y="162">12 s</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 04 STRUCTURE · 빽빽함 -->
+<section class="sec structure alt" id="structure" aria-labelledby="s-h">
+  <div class="g s-head">
+    <p class="idx"><i class="tick" aria-hidden="true"></i><b>04</b> / Structure</p>
+    <p class="disp word rv" aria-hidden="true">Structure</p>
+    <h2 class="h2 rv" id="s-h" style="--i:1">모터 넷, 배터리 하나,<br>카본 욕조 하나.</h2>
+  </div>
+  <div class="g">
+    <figure class="diagram rv">
+      <svg viewBox="0 0 1000 470" role="img" aria-label="평면도: 전륜 모터 2기, 후륜 모터 2기, T자형 배터리, 카본 모노코크, 액티브 리어 윙 위치">
+        <path class="pv-body" d="M44 235 C44 145 84 89 170 75 C260 61 300 39 380 41 L640 45 C720 45 760 29 840 33 C920 37 958 95 960 155 L960 315 C958 375 920 433 840 437 C760 441 720 425 640 425 L380 429 C300 431 260 409 170 395 C84 381 44 325 44 235 Z"/>
+        <rect class="pv-hid" x="174" y="30" width="140" height="48"/><rect class="pv-hid" x="174" y="392" width="140" height="48"/>
+        <rect class="pv-hid" x="714" y="24" width="144" height="54"/><rect class="pv-hid" x="714" y="392" width="144" height="54"/>
+        <path class="pv-glass" d="M360 235 C360 145 450 109 560 109 C660 109 720 155 720 235 C720 315 660 361 560 361 C450 361 360 325 360 235 Z"/>
+        <path class="pv-hid" d="M330 205 H560 V115 H660 V355 H560 V265 H330 Z"/>
+        <rect class="pv-part" x="212" y="104" width="66" height="54"/><rect class="pv-part" x="212" y="312" width="66" height="54"/>
+        <rect class="pv-part" x="744" y="98" width="82" height="64"/><rect class="pv-part" x="744" y="308" width="82" height="64"/>
+        <rect class="pv-part" x="912" y="78" width="30" height="314"/>
+        <line class="pv-dim" x1="44" y1="462" x2="960" y2="462"/><line class="pv-dim" x1="44" y1="455" x2="44" y2="469"/><line class="pv-dim" x1="960" y1="455" x2="960" y2="469"/>
+        <text class="pv-t" x="452" y="456">전장 4,600 mm</text>
+        <line class="pv-dim" x1="244" y1="8" x2="786" y2="8"/><line class="pv-dim" x1="244" y1="2" x2="244" y2="14"/><line class="pv-dim" x1="786" y1="2" x2="786" y2="14"/>
+        <text class="pv-t" x="452" y="24">휠베이스 2,700 mm</text>
+        <g class="pv-n"><circle cx="245" cy="235" r="13"/><text x="245" y="235">01</text></g>
+        <line class="pv-dim" x1="245" y1="158" x2="245" y2="222"/><line class="pv-dim" x1="245" y1="248" x2="245" y2="312"/>
+        <g class="pv-n"><circle cx="785" cy="235" r="13"/><text x="785" y="235">02</text></g>
+        <line class="pv-dim" x1="785" y1="162" x2="785" y2="222"/><line class="pv-dim" x1="785" y1="248" x2="785" y2="308"/>
+        <g class="pv-n"><circle cx="610" cy="235" r="13"/><text x="610" y="235">03</text></g>
+        <g class="pv-n"><circle cx="452" cy="150" r="13"/><text x="452" y="150">04</text></g>
+        <g class="pv-n"><circle cx="927" cy="235" r="13"/><text x="927" y="235">05</text></g>
+      </svg>
+      <figcaption class="cap" style="margin-top:16px">평면도 · 점선은 차체 안쪽 부품. 축척 1:46</figcaption>
+    </figure>
+    <ol class="parts">
+      <li><span class="n num">01</span><h3>전륜 모터 2기 · 각 290 kW</h3><p>앞바퀴 토크를 좌우 따로 건다. 코너 진입에서 안쪽 바퀴를 늦춘다.</p></li>
+      <li><span class="n num">02</span><h3>후륜 모터 2기 · 각 410 kW</h3><p>코너 바깥 바퀴를 더 민다. 네 모터 합계 1,400 kW, 1,903 PS.</p></li>
+      <li><span class="n num">03</span><h3>배터리 120 kWh · 800 V</h3><p>좌석 뒤와 센터 터널에 T자로 배치. 10→80% 충전 12분.</p></li>
+      <li><span class="n num">04</span><h3>카본 모노코크 · 78 kg</h3><p>단일 부품 실내 욕조. 비틀림 강성 72,000 Nm/deg.</p></li>
+      <li><span class="n num">05</span><h3>액티브 리어 윙</h3><p>0.4초 안에 각도를 바꾼다. 시속 300km에서 다운포스 980 kg.</p></li>
+    </ol>
+    <div class="sheet num">
+      <div class="rv"><h3>치수 · 중량</h3><dl>
+        <div><dt>전장 × 전폭 × 전고</dt><dd>4,600 × 2,050 × 1,140 mm</dd></div>
+        <div><dt>휠베이스</dt><dd>2,700 mm</dd></div>
+        <div><dt>공차중량</dt><dd>1,840 kg</dd></div>
+        <div><dt>무게 배분 (앞 : 뒤)</dt><dd>43 : 57</dd></div>
+        <div><dt>출력 대 중량</dt><dd>761 kW/t</dd></div>
+      </dl></div>
+      <div class="rv" style="--i:1"><h3>파워트레인</h3><dl>
+        <div><dt class="ko">시스템 출력</dt><dd>1,400 kW · 1,903 PS</dd></div>
+        <div><dt>최대 토크</dt><dd>2,300 Nm</dd></div>
+        <div><dt>배터리</dt><dd>120 kWh · 800 V</dd></div>
+        <div><dt>주행거리 (WLTP)</dt><dd>480 km</dd></div>
+        <div><dt>급속 충전 10→80%</dt><dd>12분</dd></div>
+      </dl></div>
+      <div class="rv" style="--i:2"><h3>섀시</h3><dl>
+        <div><dt>서스펜션</dt><dd>더블 위시본 · 유압 연동</dd></div>
+        <div><dt>브레이크</dt><dd>카본 세라믹 410 mm</dd></div>
+        <div><dt>타이어 앞</dt><dd>265/30 R21</dd></div>
+        <div><dt>타이어 뒤</dt><dd>335/25 R22</dd></div>
+        <div><dt>다운포스 @ 300 km/h</dt><dd>980 kg</dd></div>
+      </dl></div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 GALLERY · 풀블리드 이미지 슬롯 -->
+<section class="gallery" id="gallery" aria-labelledby="g-h">
+  <figure class="slot" id="slot">
+    <svg id="slot-art" viewBox="0 0 1600 686" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g class="streaks">
+        <path d="M0 214 H760 M940 238 H1600 M0 300 H420 M1180 330 H1600 M0 404 H240 M1420 388 H1600"/>
+        <path class="fl" d="M0 479 H1600"/>
+      </g>
+      <use id="slot-car" href="#car" x="260" y="150" width="1120" height="364"/>
+    </svg>
+    <span class="crop tl-c" aria-hidden="true"></span><span class="crop tr-c" aria-hidden="true"></span><span class="crop bl-c" aria-hidden="true"></span><span class="crop br-c" aria-hidden="true"></span>
+    <span class="slot-tag num">이미지 교체 · <span class="r-d">21:9</span><span class="r-m">4:5</span></span>
+    <figcaption class="slot-cap">
+      <p class="idx"><i class="tick" aria-hidden="true"></i><b>05</b> / Gallery</p>
+      <h2 class="disp word" id="g-h" lang="en">Night Run</h2>
+      <p id="slot-text">폐쇄 활주로, 새벽 4시 40분. 시속 300km를 지난 직후의 측면.</p>
+    </figcaption>
+  </figure>
+  <div class="pager">
+    <ol role="group" aria-label="갤러리 컷 선택">
+      <li><button type="button" aria-pressed="true" data-cut="0"><b class="num">01</b> Night Run</button></li>
+      <li><button type="button" aria-pressed="false" data-cut="1"><b class="num">02</b> Wheel</button></li>
+      <li><button type="button" aria-pressed="false" data-cut="2"><b class="num">03</b> Canopy</button></li>
+      <li><button type="button" aria-pressed="false" data-cut="3"><b class="num">04</b> Tail</button></li>
+    </ol>
+    <span class="count num" id="slot-count">01 / 04</span>
+  </div>
+</section>
+
+<!-- 06 CONFIGURE · 컨피규레이터 -->
+<section class="sec configure" id="configure" aria-labelledby="c-h">
+  <div class="g c-head">
+    <p class="idx"><i class="tick" aria-hidden="true"></i><b>06</b> / Configure</p>
+    <p class="disp word rv" aria-hidden="true">Configure</p>
+    <h2 class="h2 rv" id="c-h" style="--i:1">99대 중 한 대의 사양을 정한다.<br><span style="color:var(--m)">기본가 28억 원부터.</span></h2>
+  </div>
+  <form class="g cfg" id="cfg" aria-label="옵시디언 사양 구성" onsubmit="return false">
+    <div class="c-stage">
+      <div class="meta-row">
+        <div>
+          <p class="lbl">선택한 도장</p>
+          <p class="paint-name" id="paint-name" aria-live="polite">Liquid Silver</p>
+        </div>
+        <p class="cap" style="max-width:22em">도장 4종은 모두 오르벤 팔레트에서 나온다. 나이트 블루는 99대 중 9대만 칠한다.</p>
+      </div>
+      <div class="c-car" aria-hidden="true">
+        <svg viewBox="0 90 1600 381"><use href="#car" width="1600" height="520"/></svg>
+      </div>
+      <div class="beam c-floor" aria-hidden="true"></div>
+    </div>
+    <div class="c-panel">
+      <fieldset>
+        <legend><span>도장</span><span class="num">4</span></legend>
+        <div class="opt"><input type="radio" name="paint" id="p-onyx" value="오닉스" data-en="Onyx" data-price="0"><label for="p-onyx"><span class="sw" style="background:var(--paint-onyx)"></span><span class="nm">오닉스<small>무광 · 기본</small></span><span class="pr num">포함</span></label></div>
+        <div class="opt"><input type="radio" name="paint" id="p-silver" value="리퀴드 실버" data-en="Liquid Silver" data-price="3200" checked><label for="p-silver"><span class="sw" style="background:var(--paint-silver)"></span><span class="nm">리퀴드 실버<small>유광 메탈릭</small></span><span class="pr num">+3,200만</span></label></div>
+        <div class="opt"><input type="radio" name="paint" id="p-white" value="아크틱 화이트" data-en="Arctic White" data-price="3200"><label for="p-white"><span class="sw" style="background:var(--paint-white)"></span><span class="nm">아크틱 화이트<small>유광 솔리드</small></span><span class="pr num">+3,200만</span></label></div>
+        <div class="opt"><input type="radio" name="paint" id="p-blue" value="나이트 블루" data-en="Night Blue" data-price="12000"><label for="p-blue"><span class="sw" style="background:var(--paint-blue)"></span><span class="nm">나이트 블루<small>9대 한정 · 남은 3대</small></span><span class="pr num">+1억 2,000만</span></label></div>
+      </fieldset>
+      <div class="stack">
+      <fieldset>
+        <legend><span>휠</span><span class="num">2</span></legend>
+        <div class="opt"><input type="radio" name="wheel" id="w-aero" value="aero" data-price="0" checked><label for="w-aero"><span class="mark"></span><span class="nm">에어로 디스크 21/22인치<small>저항 계수 −0.012</small></span><span class="pr num">포함</span></label></div>
+        <div class="opt"><input type="radio" name="wheel" id="w-forged" value="forged" data-price="8400"><label for="w-forged"><span class="mark"></span><span class="nm">단조 카본 스포크<small>휠 4개 합계 −14 kg</small></span><span class="pr num">+8,400만</span></label></div>
+      </fieldset>
+      <fieldset>
+        <legend><span>실내</span><span class="num">2</span></legend>
+        <div class="opt"><input type="radio" name="trim" id="t-wool" value="wool" data-price="0" checked><label for="t-wool"><span class="mark"></span><span class="nm">그래파이트 울</span><span class="pr num">포함</span></label></div>
+        <div class="opt"><input type="radio" name="trim" id="t-leather" value="leather" data-price="2600"><label for="t-leather"><span class="mark"></span><span class="nm">오프화이트 세미아닐린 가죽</span><span class="pr num">+2,600만</span></label></div>
+      </fieldset>
+      </div>
+      <div class="stack">
+      <fieldset>
+        <legend><span>패키지</span></legend>
+        <div class="opt"><input type="checkbox" name="track" id="k-track" value="track" data-price="14000"><label for="k-track"><span class="mark"></span><span class="nm">트랙 패키지<small>고정식 카본 윙 · 4점식 벨트 · 텔레메트리</small></span><span class="pr num">+1억 4,000만</span></label></div>
+      </fieldset>
+      <div class="total" aria-live="polite">
+        <p class="lbl">예상 총액 · 부가세 포함</p>
+        <p class="price num" id="total">28억 3,200만 원</p>
+        <p class="won num" id="total-won">₩2,832,000,000 · 예약금 1억 원은 총액에서 차감</p>
+        <a class="tl" href="#reserve">이 사양으로 예약 <span class="ar" aria-hidden="true">→</span></a>
+      </div>
+      </div>
+    </div>
+  </form>
+</section>
+
+<!-- 07 ALLOCATION · 생산 -->
+<section class="sec allocation alt" id="allocation" aria-labelledby="a-h">
+  <div class="g a-top">
+    <p class="idx"><i class="tick" aria-hidden="true"></i><b>07</b> / Allocation</p>
+    <div class="a-left">
+      <p class="a-fig num rv" aria-hidden="true">61<span>/ 99</span></p>
+      <h2 class="h2 rv" id="a-h" style="--i:1">99대 가운데 61대는 공개 전에 주인이 정해졌다.</h2>
+      <p class="body rv" style="--i:2">비공개 프리뷰 3회에서 61대가 배정됐다. 남은 38대는 지역별 할당으로 1차 예약에서 받는다. 한 사람이 두 대를 예약할 수 없다.</p>
+      <dl class="regions num rv" style="--i:3">
+        <div><dt>한국</dt><dd>12대</dd></div>
+        <div><dt>아시아·태평양</dt><dd>14대</dd></div>
+        <div><dt>유럽·중동</dt><dd>12대</dd></div>
+        <div><dt>남은 자리 합계</dt><dd>38대</dd></div>
+      </dl>
+    </div>
+    <div class="a-right">
+      <div class="units rv" id="units" role="img" aria-label="생산 99대 중 61대 배정 완료, 38대 남음"></div>
+      <p class="legend cap"><span><i class="on"></i>배정 완료 61</span><span><i></i>남은 자리 38</span><span>001번부터 099번까지 차대 번호 순</span></p>
+    </div>
+  </div>
+  <div class="timeline">
+    <div class="beam" aria-hidden="true"></div>
+    <ol>
+      <li class="done"><span class="now" style="left:calc(100% + var(--gap) / 2)">지금 · 1차 예약 중</span><time class="num" datetime="2027-03-18">2027.03.18</time><p>서울 공개 · 1차 예약 시작</p></li>
+      <li><time class="num" datetime="2027-06-30">2027.06.30</time><p>1차 예약 마감 · 남은 38대 배정</p></li>
+      <li><time class="num" datetime="2027-09">2027.09</time><p>사양 확정 · 예약금 환불 기한</p></li>
+      <li><time class="num" datetime="2028-02">2028.02</time><p>001번 인도</p></li>
+      <li><time class="num" datetime="2029-12">2029.12</time><p>099번 인도 · 생산 종료</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 08 RESERVE · 쇼피스 -->
+<section class="sec reserve" id="reserve" aria-labelledby="r-h">
+  <div class="g">
+    <p class="idx" style="grid-column:1/-1"><i class="tick" aria-hidden="true"></i><b>08</b> / Reserve</p>
+    <h2 class="r-word" id="r-h"><span aria-hidden="true">Reserve</span><span class="sr">예약 신청</span></h2>
+    <div class="r-left">
+      <p class="lead rv">남은 38대의 1차 예약은 2027년 6월 30일에 닫힌다. 예약금 1억 원은 9월 사양 확정 전까지 전액 돌려받을 수 있다.</p>
+      <dl class="r-dl num rv" style="--i:1">
+        <div><dt>예약금</dt><dd>1억 원 · 환불 가능</dd></div>
+        <div><dt>마감</dt><dd>2027.06.30</dd></div>
+        <div><dt>상담</dt><dd>서울 아틀리에 · 화–토 11:00–19:00</dd></div>
+      </dl>
+    </div>
+    <form class="form" id="reserve-form" novalidate>
+      <div class="field"><label for="f-name">이름</label><input type="text" id="f-name" name="name" autocomplete="name" placeholder="홍길동" required></div>
+      <div class="field"><label for="f-mail">이메일</label><input type="email" id="f-mail" name="email" autocomplete="email" placeholder="name@domain.com" required></div>
+      <div class="field"><label for="f-region">인도 지역</label>
+        <select id="f-region" name="region"><option>한국 · 12대</option><option>아시아·태평양 · 14대</option><option>유럽·중동 · 12대</option></select></div>
+      <fieldset class="field"><legend>상담 방식</legend>
+        <div class="radios"><label><input type="radio" name="visit" checked> 아틀리에 방문</label><label><input type="radio" name="visit"> 화상 상담</label></div></fieldset>
+      <div class="field full"><label class="agree"><input type="checkbox" name="agree" required> <span>예약 상담을 위한 <a href="#">개인정보 수집·이용</a>에 동의합니다.</span></label></div>
+      <div class="submit">
+        <button type="submit" class="tl primary">예약금 1억 원으로 신청 <span class="ar" aria-hidden="true">→</span></button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="beam" aria-hidden="true"></div>
+  <div class="g">
+    <div class="f-brand">
+      <span class="brand">ORVEN</span>
+      <p class="cap">오르벤 모터웍스 · 서울 아틀리에<br>방문 상담은 예약제로 운영합니다.</p>
+    </div>
+    <div class="f-cols">
+      <div><h2>Obsidian</h2><ul><li><a href="#performance">성능</a></li><li><a href="#structure">제원</a></li><li><a href="#configure">사양 구성</a></li></ul></div>
+      <div><h2>Orven</h2><ul><li><a href="#">아틀리에</a></li><li><a href="#">보도자료</a></li><li><a href="#">채용</a></li></ul></div>
+      <div><h2>Support</h2><ul><li><a href="#">예약 조회</a></li><li><a href="#">개인정보처리방침</a></li><li><a href="#">이용약관</a></li></ul></div>
+    </div>
+    <div class="f-legal cap">
+      <span>© 2027 오르벤 모터웍스</span>
+      <span>이 페이지의 브랜드·차량·수치는 템플릿 예시용 가상 정보입니다.</span>
+    </div>
+  </div>
+  <span class="f-ghost" aria-hidden="true">ORVEN</span>
+</footer>
+
+<script>
+(function(){
+  var d=document; d.documentElement.classList.add('js');
+  /* 생산 99대 그리드: 61 배정 */
+  var u=d.getElementById('units'), h='';
+  for(var i=1;i<=99;i++){h+='<i'+(i<=61?' class="on"':'')+'></i>';} u.innerHTML=h;
+  /* 컨피규레이터 총액 (단위: 만 원) */
+  var f=d.getElementById('cfg'), BASE=280000;
+  function fmt(v){var e=Math.floor(v/10000),m=v%10000;return e+'억'+(m?' '+m.toLocaleString('ko-KR')+'만':'')+' 원';}
+  function calc(){var s=BASE;f.querySelectorAll('input:checked').forEach(function(x){s+=+x.dataset.price||0;});
+    d.getElementById('total').textContent=fmt(s);
+    d.getElementById('total-won').textContent='₩'+(s*10000).toLocaleString('ko-KR')+' · 예약금 1억 원은 총액에서 차감';
+    var p=f.querySelector('input[name=paint]:checked'); if(p) d.getElementById('paint-name').textContent=p.dataset.en;}
+  f.addEventListener('change',calc);
+  /* 갤러리 컷 전환: 같은 차체를 다른 프레이밍으로 */
+  var cuts=[
+    {vb:'0 0 1600 686',t:'Night Run',c:'폐쇄 활주로, 새벽 4시 40분. 시속 300km를 지난 직후의 측면.'},
+    {vb:'275 294 520 223',t:'Wheel',c:'에어로 디스크 휠과 카본 세라믹 410mm 브레이크. 이미지를 교체해 쓴다.'},
+    {vb:'576 160 560 240',t:'Canopy',c:'캐노피는 한 장의 곡면 유리다. 루프 높이 1,140mm.'},
+    {vb:'1040 280 420 180',t:'Tail',c:'후면 전폭 라이트 한 줄과 액티브 윙. 시속 300km에서 980kg을 누른다.'}];
+  var art=d.getElementById('slot-art'), bt=d.querySelectorAll('.pager button');
+  bt.forEach(function(b){b.addEventListener('click',function(){var k=+b.dataset.cut,c=cuts[k];
+    art.setAttribute('viewBox',c.vb); d.getElementById('g-h').textContent=c.t; d.getElementById('slot-text').textContent=c.c;
+    d.getElementById('slot-count').textContent='0'+(k+1)+' / 04';
+    bt.forEach(function(o){o.setAttribute('aria-pressed',o===b?'true':'false');});});});
+  /* 예약 폼 */
+  var rf=d.getElementById('reserve-form');
+  rf.addEventListener('submit',function(e){e.preventDefault();var st=d.getElementById('status');
+    if(!rf.checkValidity()){st.textContent='이름, 이메일, 개인정보 동의를 확인해 주세요.';return;}
+    st.textContent='신청을 접수했습니다. 영업일 2일 안에 담당 어드바이저가 연락합니다.';});
+  /* 스크롤 등장: 모션 허용 시에만 */
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}});},{threshold:.25});
+    d.querySelectorAll('.rv').forEach(function(el){io.observe(el);});
+  } else { d.querySelectorAll('.rv').forEach(function(el){el.classList.add('in');}); }
+})();
+</script>
+</body>
+</html>

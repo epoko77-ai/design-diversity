@@ -2,15 +2,21 @@ slug: web-neo-brutalism
 display_name: Neo-Brutalism
 track: web
 family: neo-brutalism
-summary: 3px+ 검정 하드 보더·6px 오프셋 하드 섀도·직각 모서리·채도 100% 원색 블록 충돌의 반미니멀 웹 스타일.
+summary: 3px 검정 하드 보더·6px 하드 오프셋 그림자·직각 모서리·채도 100% 원색 넷을 12열 그리드에 정확히 놓는 원페이지(가상 팝업 마켓 「가판 GAPAN 03」 런칭) — 구역 색 '부스 타일' 시그니처(히어로 GAPAN 5타일·48칸 배치도·푸터 띠), 블루·검정·그린·옐로 색면 리듬. 단일 파일 HTML 템플릿 8섹션 포함.
 axes: { color: vivid-primary, type: heavy-display, layout: asymmetric, space: dense, motion: snappy }
 sources:
   - { title: "Brutalism and Anti-Design — Nielsen Norman Group", url: "https://www.nngroup.com/articles/brutalism-antidesign/", type: article }
   - { title: "Web Brutalism — Readymag Blog", url: "https://blog.readymag.com/web-brutalism/", type: article }
   - { title: "Brutalism in Design — 99designs", url: "https://99designs.com/blog/design-history-movements/brutalism/", type: article }
-fonts:
-  - { name: "Archivo Black", source: "Google Fonts", license: "SIL Open Font License 1.1" }
-  - { name: "Space Grotesk", source: "Google Fonts", license: "SIL Open Font License 1.1" }
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template/index.html
+template_sections: 8
+fonts:
+  - { name: Archivo Black, role: "라틴 디스플레이·숫자", license: OFL-1.1, url: "https://fonts.google.com/specimen/Archivo+Black" }
+  - { name: Space Grotesk, role: "라틴 본문·라벨 (500/700)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Space+Grotesk" }
+  - { name: Pretendard Variable, role: "한글 (디스플레이 900·본문 500·H3 800)", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Arial Black / Apple SD Gothic Neo, role: "폴백", license: "system font", url: "" }
+qa: {check_web: pass, render: pass, visual_review: pass}

@@ -50,7 +50,11 @@ function PackCard({ p }: { p: CatalogPack }) {
           loading="lazy"
         />
         {isPremium && <span className="premium-badge">PREMIUM</span>}
-        {isV5(p) && <span className="v5-badge">v5 · 네이티브 템플릿</span>}
+        {isV5(p) && (
+          <span className="v5-badge">
+            {p.track === "web" ? "v5 · 웹 템플릿" : "v5 · 네이티브 템플릿"}
+          </span>
+        )}
       </div>
       <div className="card-body">
         <div className="card-top">

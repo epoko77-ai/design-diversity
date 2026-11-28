@@ -2,15 +2,20 @@ slug: web-big-type-statement
 display_name: Big Type Statement
 track: web
 family: big-typography
-summary: clamp 6~14vw 초대형 디스플레이 타이포가 콘텐츠 자체 — 음수 자간, 화면 폭을 넘치는 글자, 무채 + 강조 1색의 타이포그래픽 웹 스타일.
+summary: 선언문형 원페이지(가상 브랜드 언어 스튜디오 「단언」) — 오프화이트 바탕에 화면을 점령하는 한국어 초대형 단정문(Black Han Sans 196px), 오렌지는 교정 부호(지우는 줄·남기는 밑줄)로만, 4px 굵은 룰과 좌우 정렬 교차, 밝음/어두움 섹션 교차와 거대 숫자 쇼피스. 단일 파일 HTML 템플릿 8섹션 포함.
 axes: { color: mono, type: heavy-display, layout: full-bleed, space: airy, motion: subtle }
 sources:
   - { title: "Editorial Layout Inspiration — Awwwards", url: "https://www.awwwards.com/inspiration/editorial-layout", type: article }
   - { title: "Swiss Style Principles & Typefaces — PRINT Magazine", url: "https://www.printmag.com/featured/swiss-style-principles-typefaces-designers/", type: article }
   - { title: "15 Best Magazine Fonts for Editorial Designs — TypeType", url: "https://typetype.org/blog/15-best-magazine-fonts-for-perfect-editorial-designs/", type: article }
-fonts:
-  - { name: "Anton", source: "Google Fonts", license: "SIL Open Font License 1.1" }
-  - { name: "Inter", source: "Google Fonts", license: "SIL Open Font License 1.1" }
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template/index.html
+template_sections: 8
+fonts:
+  - { name: Black Han Sans, role: "한글 디스플레이 (Anton의 한글 대응)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Black+Han+Sans" }
+  - { name: Anton, role: "숫자·라틴 워드마크·코드", license: OFL-1.1, url: "https://fonts.google.com/specimen/Anton" }
+  - { name: Pretendard Variable, role: "본문·캡션 (라틴은 Inter 기반, 원본 Inter 대체)", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+qa: {check_web: pass, render: pass, visual_review: pass}

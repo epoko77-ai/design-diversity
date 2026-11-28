@@ -2,7 +2,7 @@ slug: web-memphis-postmodern
 display_name: Memphis Postmodern
 track: web
 family: memphis
-summary: 원색·파스텔 충돌·무작위 흩뿌린 기하 도형·테라초 질감의 포스트모던 키치 웹 스타일.
+summary: 멤피스 포스트모던 원페이지(가상 토이·오브제 디자인 페어) — 크림 바탕에 원색·파스텔 충돌, O를 원판·고리로 바꾼 도형 워드마크, 시그니처 지그재그 톱니와 흩뿌린 기하 도형. 콘텐츠는 12/8/4열 그리드에 정확히 두고 장식만 별도 레이어에서 무작위. 2px 검정선·하드 섀도 카드, 플로어 맵·시간표·노치 티켓 포함 단일 파일 HTML 템플릿 8섹션.
 axes: { color: vivid-primary, type: mixed, layout: asymmetric, space: dense, motion: playful }
 sources:
   - { title: "Wikipedia — Memphis Group", url: "https://en.wikipedia.org/wiki/Memphis_Group", type: official }
@@ -11,3 +11,11 @@ sources:
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template/index.html
+template_sections: 8
+fonts:
+  - { name: Poppins, role: "라틴 워드마크·숫자·가격", license: OFL-1.1, url: "https://fonts.google.com/specimen/Poppins" }
+  - { name: Space Mono, role: "라벨·칩·코드", license: OFL-1.1, url: "https://fonts.google.com/specimen/Space+Mono" }
+  - { name: Pretendard Variable, role: "한글 제목·본문 (Poppins에 한글 없음)", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+qa: {check_web: pass, render: pass, visual_review: pass}

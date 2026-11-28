@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>삼결 공방 — 흙, 가죽, 실의 작품 도록</title>
+<meta name="description" content="서울 성북동 삼결 공방의 도자·가죽·직물 작품 아카이브. 2014년부터 기록한 412점의 번호·치수·재료, 판매 중 37점, 주문 제작 안내.">
+<meta name="theme-color" content="#f4f1ea">
+<!--
+  Atelier Archive Serif · v5 웹 템플릿
+  - 토큰: :root 한 곳에서 색·폰트·간격을 바꾼다. 본문 CSS에는 hex를 직접 쓰지 않는다.
+  - 배치: .grid(12/6/4열)의 직계 자식에 --c(데스크톱) / --ct(태블릿 ≤1079px) / --cm(모바일 ≤719px)로 열을 지정한다. 없으면 전폭.
+  - 시그니처: 치수선(1px 선 + 45° 사선 틱 + 모노 치수). 섹션 머리 .dimrule, 도판 실측도, 공정 체인, 푸터 자(ruler).
+  - 인덱스: .ix-row의 data-* 값이 오른쪽 도판(#plate)을 채운다. 작품을 바꾸면 행의 data-*만 고친다.
+  - 가상 공방·인물. 숫자는 서로 맞물려 있다(prompt.md 0절).
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Noto+Serif+KR:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400..700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  /* 색 — 원본 팩 팔레트 */
+  --bg:#f4f1ea;          /* 유일한 페이지 배경 */
+  --surface:#e9e4d8;     /* 도판(plate)·이미지 슬롯·활성 행 */
+  --surface-2:#ece8dd;   /* 호버 행 */
+  --ink:#211f1a;         /* 글자·룰·실측도. 강조색도 잉크 */
+  --meta-tone:#7c776a;   /* 원본 메타색: 선·틱·해칭·24px 이상 글자에만 (3.96:1) */
+  --meta:#686357;        /* 작은 메타 글자용 AA 보정 (bg 5.3:1 · surface 4.7:1) */
+  --rule:#c8c2b1;        /* 헤어라인 */
+  --accent:var(--ink);
+
+  /* 폰트 — 서사(세리프) · 메타(산세리프) · 수치(모노) 3겹 */
+  --serif:"Source Serif 4","Noto Serif KR",Spectral,Georgia,serif;
+  --sans:"Inter","Pretendard Variable",Pretendard,system-ui,sans-serif;
+  --mono:"IBM Plex Mono","Pretendard Variable",ui-monospace,monospace;
+
+  /* 타입 스케일 */
+  --fs-hero:clamp(2.9rem,6.2vw,5.6rem);
+  --fs-giant:clamp(9rem,31vw,28rem);
+  --fs-next:clamp(4.5rem,14vw,12.5rem);
+  --fs-h2:clamp(1.75rem,3vw,2.6rem);
+  --fs-statement:clamp(1.5rem,2.7vw,2.4rem);
+  --fs-h3:clamp(1.25rem,1.7vw,1.5rem);
+  --fs-lead:clamp(1.0625rem,1.3vw,1.25rem);
+  --fs-body:1.0625rem;
+  --fs-small:.9375rem;
+  --fs-label:.8125rem;
+  --fs-mono:.75rem;
+
+  /* 그리드 · 간격(8px 단위) */
+  --max:1280px; --pad:48px; --gutter:24px; --cols:12;
+  --sec:128px; --block:72px; --nav-h:64px;
+
+  /* 형태 · 모션 */
+  --radius:0; --dur:140ms; --ease:ease;
+  --tick-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 4' preserveAspectRatio='none'%3E%3Crect width='8' height='1'/%3E%3C/svg%3E");
+}
+@media (max-width:1079px){:root{--pad:32px;--gutter:20px;--cols:6;--sec:104px;--block:56px}}
+@media (max-width:719px){:root{--pad:20px;--gutter:16px;--cols:4;--sec:80px;--block:44px}}
+
+@property --c{syntax:'*';inherits:false}
+@property --ct{syntax:'*';inherits:false}
+@property --cm{syntax:'*';inherits:false}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--nav-h) + 16px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--fs-body)/1.7 var(--serif);word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,p,dl,dd,ol,ul,figure,blockquote{margin:0}
+ol,ul{padding:0;list-style:none}
+h1,h2,h3{font-weight:500}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+svg{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit;border-radius:var(--radius)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:var(--pad);top:-60px;z-index:50;background:var(--ink);color:var(--bg);padding:12px 16px;font:500 var(--fs-small)/1 var(--sans)}
+.skip:focus{top:8px}
+
+/* 그리드 */
+.wrap{width:100%;max-width:calc(var(--max) + 2*var(--pad));margin-inline:auto;padding-inline:var(--pad)}
+.grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));column-gap:var(--gutter)}
+.grid>*{grid-column:var(--c,1/-1)}
+@media (max-width:1079px){.grid>*{grid-column:var(--ct,1/-1)}}
+@media (max-width:719px){.grid>*{grid-column:var(--cm,1/-1)}}
+
+/* 공통 활자 역할 */
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.mono-cap{font:400 var(--fs-mono)/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--meta)}
+.label{font:500 var(--fs-label)/1.4 var(--sans);letter-spacing:.02em;color:var(--meta)}
+.cap{margin-top:10px;font:400 var(--fs-mono)/1.55 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--meta)}
+
+/* 치수선 — 시그니처 */
+.dimrule{display:block;height:1px;background:var(--ink);position:relative}
+.dimrule::before,.dimrule::after{content:"";position:absolute;top:-7px;width:1px;height:15px;background:var(--ink);transform:rotate(45deg)}
+.dimrule::before{left:0}.dimrule::after{right:0}
+
+/* 버튼 · 링크 */
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border:1px solid var(--ink);background:transparent;font:500 var(--fs-small)/1 var(--sans);cursor:pointer;transition:background-color var(--dur) var(--ease),color var(--dur) var(--ease)}
+.btn:hover{background:var(--surface-2);text-decoration:none}
+.btn-ink{background:var(--ink);color:var(--bg)}
+.btn-ink:hover{background:var(--bg);color:var(--ink)}
+.link{font:500 var(--fs-small)/1.2 var(--sans);border-bottom:1px solid var(--ink);padding-bottom:3px}
+.link:hover{text-decoration:none;border-bottom-width:2px;padding-bottom:2px}
+
+/* 내비 */
+.nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--rule)}
+.nav-in{display:flex;align-items:center;gap:32px;height:var(--nav-h)}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto}
+.brand:hover{text-decoration:none}
+.brand-name{font:600 1.25rem/1 var(--serif);letter-spacing:-.01em}
+.brand-meta{font:400 .6875rem/1 var(--mono);letter-spacing:.08em;color:var(--meta)}
+.nav-links{display:flex;gap:22px}
+.nav-links a{display:flex;align-items:center;gap:6px;height:var(--nav-h);font:500 .875rem/1 var(--sans);border-bottom:2px solid transparent;transition:border-color var(--dur) var(--ease)}
+.nav-links a:hover{text-decoration:none;border-bottom-color:var(--rule)}
+.nav-links a[aria-current="true"]{border-bottom-color:var(--ink)}
+.n{font:400 .6875rem/1 var(--mono);color:var(--meta)}
+.nav-cta{white-space:nowrap}
+.nav-menu{display:none}
+.nav-menu summary{list-style:none;cursor:pointer;font:500 .875rem/1 var(--sans);padding:8px 0 6px;border-bottom:1px solid var(--ink)}
+.nav-menu summary::-webkit-details-marker{display:none}
+.nav-menu ol{position:absolute;left:0;right:0;top:var(--nav-h);background:var(--bg);border-bottom:1px solid var(--ink);padding:4px var(--pad) 16px}
+.nav-menu ol a{display:flex;gap:14px;align-items:baseline;padding:13px 0;border-bottom:1px solid var(--rule);font:500 1rem/1.2 var(--sans)}
+@media (max-width:1079px){.nav-links,.nav-cta{display:none}.nav-menu{display:block}}
+
+/* 히어로 — 도록 표지 */
+.hero{padding-top:32px;overflow-x:clip}
+.hero-text{--c:1/7;display:flex;flex-direction:column;padding-bottom:44px}
+.kicker{display:flex;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px solid var(--ink)}
+.hero-title{margin-top:52px;font:500 var(--fs-hero)/1.12 var(--serif);letter-spacing:-.03em}
+.hero .lead{margin-top:28px;max-width:30em;font-size:var(--fs-lead);line-height:1.7}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;margin-top:36px}
+.colophon{margin-top:auto;padding-top:40px}
+.colophon div{display:grid;grid-template-columns:6.5rem 1fr;gap:16px;padding:10px 0;border-top:1px solid var(--rule);align-items:baseline}
+.colophon div:last-child{border-bottom:1px solid var(--rule)}
+.colophon dt{font:500 var(--fs-label)/1.5 var(--sans);color:var(--meta)}
+.colophon dd{font:400 1rem/1.5 var(--serif)}
+.hero-plate{--c:7/13}
+.plate{position:relative;background:var(--surface);border:1px solid var(--rule)}
+.plate-label{position:absolute;top:14px;left:16px;font:400 var(--fs-mono)/1 var(--mono);letter-spacing:.08em;color:var(--meta)}
+.plate-label.r{left:auto;right:16px}
+.hero-plate .plate{height:clamp(480px,calc(100svh - 184px),760px);margin-right:calc(-1*max(var(--pad),(100vw - var(--max))/2));border-right:0}
+.hero-plate .plate-label.r{right:max(var(--pad),(100vw - var(--max))/2)}
+.hero-plate svg{width:100%;height:100%}
+
+/* 실측도 선 */
+.ol{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.sx{fill:none;stroke:var(--ink)}
+.fl{fill:none;stroke:var(--meta-tone);stroke-width:.8;vector-effect:non-scaling-stroke}
+.jn{fill:none;stroke:var(--ink);stroke-width:.8;stroke-dasharray:6 4;vector-effect:non-scaling-stroke}
+.ax{fill:none;stroke:var(--meta-tone);stroke-width:.8;stroke-dasharray:14 4 2 4;vector-effect:non-scaling-stroke}
+.ex{fill:none;stroke:var(--meta-tone);stroke-width:.75}
+.dm{fill:none;stroke:var(--ink);stroke-width:.9}
+.pc{fill:none;stroke:var(--ink);stroke-width:1.3}
+.st{fill:none;stroke:var(--ink);stroke-width:.9;stroke-dasharray:3 3}
+.fd{fill:none;stroke:var(--meta-tone);stroke-width:.9;stroke-dasharray:10 3 2 3}
+.ho,.cell{fill:var(--ink)}
+.grd{fill:none;stroke:var(--meta-tone);stroke-width:.5}
+.rg{stroke:var(--ink);stroke-width:1}
+.dt{font-family:var(--mono);font-size:13px;fill:var(--ink);letter-spacing:.02em}
+.lb{font-family:var(--mono);font-size:10.5px;fill:var(--meta);letter-spacing:.08em}
+
+/* 섹션 머리 */
+.sec{padding-top:var(--sec)}
+.sec-head{margin-bottom:var(--block)}
+.sec-label{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-bottom:12px}
+.sec-label .no{font:500 .8125rem/1 var(--mono);margin-right:10px}
+.sec-label .nm{font:500 var(--fs-label)/1 var(--sans);letter-spacing:.02em}
+.sec-head h2{--c:1/8;margin-top:36px;font:500 var(--fs-h2)/1.25 var(--serif);letter-spacing:-.015em}
+.sec-intro{--c:9/13;--ct:1/6;margin-top:40px;font-size:var(--fs-small);line-height:1.75;align-self:end}
+
+/* 01 결 */
+.statement{max-width:24em;font:400 var(--fs-statement)/1.5 var(--serif);letter-spacing:-.015em;margin-bottom:var(--block)}
+.statement .soft{color:var(--meta)}
+.crafts{border-top:1px solid var(--ink)}
+.craft{padding:30px 0 34px;border-bottom:1px solid var(--rule);align-items:baseline;row-gap:12px}
+.craft-no{--c:1/2;--ct:1/2;--cm:1/2;font:400 .8125rem/1 var(--mono);color:var(--meta)}
+.craft-name{--c:2/5;--ct:2/5;--cm:2/4;font:500 clamp(2.25rem,3.6vw,3.25rem)/1 var(--serif);letter-spacing:-.02em}
+.craft-name small{display:inline-block;margin-left:14px;font:500 var(--fs-label)/1 var(--sans);letter-spacing:.04em;color:var(--meta);vertical-align:.5em}
+.craft-who{--c:5/7;--ct:2/7;--cm:2/5;font:500 var(--fs-label)/1.6 var(--sans)}
+.craft-who span{display:block;color:var(--meta);font-weight:400}
+.craft-how{--c:7/12;--ct:2/7;--cm:2/5;max-width:30em}
+.craft-count{--c:12/13;--ct:5/7;--cm:4/5;grid-row:1;text-align:right;font:400 1.25rem/1 var(--serif);font-variant-numeric:tabular-nums}
+@media (max-width:1079px){.craft-who,.craft-how{grid-row:auto}}
+
+/* 02 인덱스 */
+.ix{align-items:start}
+.ix-list{--c:1/6}
+.filters{display:flex;flex-wrap:wrap;gap:4px 24px;margin-bottom:16px}
+.filters button{background:none;border:0;padding:8px 0;border-bottom:2px solid transparent;font:500 .875rem/1.2 var(--sans);color:var(--meta);cursor:pointer}
+.filters button span{font:400 .75rem/1 var(--mono);margin-left:5px}
+.filters button:hover{color:var(--ink)}
+.filters button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--ink)}
+.ix-head,.ix-row{display:grid;grid-template-columns:2.75rem minmax(0,1fr) 3.1rem 7.6rem;gap:12px;align-items:baseline}
+.ix-head{padding:8px 14px 8px 16px;border-bottom:1px solid var(--ink)}
+.ix-head span{font:400 .6875rem/1 var(--mono);letter-spacing:.08em;color:var(--meta)}
+.ix-head span:last-child,.r-d{text-align:right}
+.ix-rows li{border-bottom:1px solid var(--rule)}
+.ix-row{width:100%;background:transparent;border:0;text-align:left;padding:15px 14px 15px 16px;cursor:pointer;position:relative;transition:background-color var(--dur) var(--ease)}
+.ix-row:hover{background:var(--surface-2)}
+.ix-row[aria-pressed="true"]{background:var(--surface)}
+.ix-row[aria-pressed="true"]::before{content:"";position:absolute;left:0;top:-1px;bottom:-1px;width:2px;background:var(--ink)}
+.r-no,.r-y,.r-d{font:400 .75rem/1.5 var(--mono);font-variant-numeric:tabular-nums;color:var(--meta)}
+.ix-row[aria-pressed="true"] .r-no{color:var(--ink)}
+.r-t{font:400 1.0625rem/1.45 var(--serif)}
+.dot{display:inline-block;width:6px;height:6px;background:var(--ink);margin-left:9px;vertical-align:.18em}
+.ix-legend{margin-top:16px}
+.ix-view{--c:6/13;position:sticky;top:calc(var(--nav-h) + 24px)}
+.plate--ix{aspect-ratio:16/10}
+.plate--ix .k{display:none;width:100%;height:100%}
+.ix-view[data-kind="jar"] .k-jar,.ix-view[data-kind="bowl"] .k-bowl,.ix-view[data-kind="bottle"] .k-bottle,.ix-view[data-kind="bag"] .k-bag,.ix-view[data-kind="cloth"] .k-cloth{display:block}
+.pv-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 32px;margin-top:22px}
+.pv-body h3{font:500 var(--fs-h3)/1.3 var(--serif);letter-spacing:-.01em}
+.pv-note{margin-top:10px;font-size:var(--fs-small);line-height:1.7}
+.pv-body .btn{margin-top:18px}
+.pv-dl div{display:grid;grid-template-columns:5.5rem 1fr;gap:12px;padding:7px 0;border-top:1px solid var(--rule);align-items:baseline}
+.pv-dl div:last-child{border-bottom:1px solid var(--rule)}
+.pv-dl dt{font:500 .8125rem/1.5 var(--sans);color:var(--meta)}
+.pv-dl dd{font:400 var(--fs-small)/1.5 var(--serif);font-variant-numeric:tabular-nums}
+
+/* 03 기록 */
+.rec-grid{align-items:end}
+.giant{--c:1/9;font:400 var(--fs-giant)/.76 var(--serif);letter-spacing:-.035em;font-variant-numeric:lining-nums;margin-left:-.05em}
+.rec-side{--c:9/13;padding-bottom:6px}
+.rec-side h2{font:500 var(--fs-h3)/1.35 var(--serif);letter-spacing:-.01em}
+.rec-side p{margin-top:14px;font-size:var(--fs-small)}
+.tally-dl{margin-top:24px}
+.tally-dl div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-top:1px solid var(--rule)}
+.tally-dl div.sum{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.tally-dl dt{font:500 var(--fs-label)/1.6 var(--sans);color:var(--meta)}
+.tally-dl .sum dt{color:var(--ink)}
+.tally-dl dd{font:400 var(--fs-small)/1.5 var(--serif);font-variant-numeric:tabular-nums}
+.foldout{margin-top:var(--block);background:var(--surface);border-block:1px solid var(--rule);padding:22px 0 26px}
+.fo-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 24px}
+.fo-head .t{font:500 var(--fs-label)/1.5 var(--sans)}
+.tally{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));column-gap:var(--gutter);align-items:end;margin-top:36px}
+.tally li{display:flex;flex-direction:column;gap:8px;min-width:0}
+.t-n{font:400 .75rem/1 var(--mono);font-variant-numeric:tabular-nums}
+.bar{display:block;width:min(100%,56px);height:calc(var(--n)*4px);background:var(--ink);-webkit-mask:var(--tick-img) 0 0/100% 4px repeat-y;mask:var(--tick-img) 0 0/100% 4px repeat-y}
+.t-y{border-top:1px solid var(--ink);padding-top:9px;font:400 .75rem/1 var(--mono);color:var(--meta)}
+.tally li:not(:last-child) .t-y{margin-right:calc(-1*var(--gutter))}
+.fo-foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 24px;margin-top:18px}
+
+/* 04 공정 */
+.weeks{--c:3/13;position:relative;height:30px;margin-bottom:6px}
+.weeks span{position:absolute;bottom:0;left:calc(var(--w)/7*100%);height:30px;padding-left:6px;border-left:1px solid var(--meta-tone);font:400 .6875rem/1 var(--mono);color:var(--meta)}
+.weeks span:last-child{padding:0 6px 0 0;border-left:0;border-right:1px solid var(--meta-tone);transform:translateX(-100%)}
+.chain-row{padding:30px 0 34px;border-top:1px solid var(--rule);align-items:start}
+.chains .chain-row:last-child{border-bottom:1px solid var(--rule)}
+.chain-row h3{--c:1/3;font:500 1.375rem/1.2 var(--serif)}
+.chain-row h3 .mono{display:block;margin-top:8px;font-size:.75rem;font-weight:400;color:var(--meta)}
+.chain{--c:3/13;display:flex;width:calc(var(--t)/49*100%);position:relative}
+.chain li{flex:var(--d) 1 0;min-width:0;position:relative}
+.chain b{display:block;height:28px;padding-left:7px;font:400 .75rem/20px var(--mono);border-bottom:1px solid var(--ink)}
+.chain span{display:block;padding:10px 4px 0 7px;font:500 .8125rem/1.35 var(--sans)}
+.chain li::before,.chain::before{content:"";position:absolute;left:0;top:14px;height:28px;border-left:1px solid var(--meta-tone)}
+.chain::before{left:auto;right:0}
+.chain li::after,.chain::after{content:"";position:absolute;left:-.5px;top:21px;width:1px;height:14px;background:var(--ink);transform:rotate(45deg)}
+.chain::after{left:auto;right:-.5px}
+.chain-note{--c:3/13;margin-top:20px;font-size:var(--fs-small);color:var(--ink)}
+
+/* 05 장인 노트 */
+.notes{align-items:start}
+.notes-side{--c:1/5;position:sticky;top:calc(var(--nav-h) + 24px)}
+.artisans{border-bottom:1px solid var(--rule);margin-bottom:28px}
+.artisans a{display:grid;grid-template-columns:2rem 1fr auto;gap:12px;align-items:baseline;padding:14px 0;border-top:1px solid var(--rule)}
+.artisans a:hover{text-decoration:none;background:var(--surface-2)}
+.artisans .mono{font-size:.75rem;color:var(--meta)}
+.a-name{font:500 1.25rem/1.2 var(--serif)}
+.a-role{font:500 var(--fs-label)/1.2 var(--sans);color:var(--meta)}
+.slot-box{position:relative;background:var(--surface);border:1px solid var(--rule);aspect-ratio:var(--ar,16/9);display:flex;align-items:center;justify-content:center}
+.slot-box i{position:absolute;width:18px;height:18px;border:0 solid var(--meta-tone)}
+.slot-box .tl{top:14px;left:14px;border-top-width:1px;border-left-width:1px}
+.slot-box .tr{top:14px;right:14px;border-top-width:1px;border-right-width:1px}
+.slot-box .bl{bottom:14px;left:14px;border-bottom-width:1px;border-left-width:1px}
+.slot-box .br{bottom:14px;right:14px;border-bottom-width:1px;border-right-width:1px}
+.slot-cap{font:500 var(--fs-label)/1 var(--sans);letter-spacing:.04em;color:var(--meta)}
+.notes-main{--c:6/13}
+.note{padding-bottom:56px;margin-bottom:56px;border-bottom:1px solid var(--rule)}
+.note:last-child{border-bottom:0;margin-bottom:0;padding-bottom:0}
+.note h3{margin:12px 0 20px;font:500 clamp(1.5rem,2.4vw,2rem)/1.3 var(--serif);letter-spacing:-.015em}
+.note p:not(.mono-cap){max-width:37em}
+.note p+p{margin-top:1em}
+.pull{margin:0 0 56px;padding:34px 0 30px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);font:400 clamp(1.5rem,2.6vw,2.25rem)/1.5 var(--serif);letter-spacing:-.015em}
+.pull cite{display:block;margin-top:20px;font:500 var(--fs-label)/1.5 var(--sans);font-style:normal;letter-spacing:.02em;color:var(--meta)}
+.fig-draft{margin-top:28px}
+.fig-draft .plate{padding:18px}
+
+/* 06 주문 제작 */
+.steps{--c:1/6;counter-reset:s}
+.steps li{display:grid;grid-template-columns:2.75rem 1fr;gap:12px;padding:20px 0 22px;border-top:1px solid var(--rule)}
+.steps li:last-child{border-bottom:1px solid var(--rule)}
+.steps .mono{font-size:.75rem;color:var(--meta);padding-top:6px}
+.steps h3{font:500 1.25rem/1.35 var(--serif)}
+.steps p{margin-top:6px;font-size:var(--fs-small);line-height:1.7}
+.order{--c:7/13}
+.price{width:100%;border-collapse:collapse}
+.price caption{text-align:left;padding-bottom:12px}
+.price th{text-align:left;padding:0 12px 10px 0;border-bottom:1px solid var(--ink);font:400 .6875rem/1.4 var(--mono);letter-spacing:.08em;color:var(--meta);font-weight:400}
+.price td{padding:16px 12px 16px 0;border-bottom:1px solid var(--rule);vertical-align:baseline;font-size:var(--fs-small)}
+.price .p-cat{font:500 1.25rem/1.2 var(--serif)}
+.price .p-num{white-space:nowrap;font-variant-numeric:tabular-nums}
+.price th:nth-child(3),.price th:nth-child(4),.price td:nth-child(3),.price td:nth-child(4){text-align:right;padding-right:0;padding-left:12px}
+.queue{margin-top:14px;font-size:var(--fs-small)}
+.form{display:grid;gap:22px;margin-top:44px}
+.f-2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.field{display:flex;flex-direction:column;gap:4px;position:relative}
+.field>span{font:500 var(--fs-label)/1.4 var(--sans);color:var(--meta)}
+.field input,.field select,.field textarea{width:100%;background:transparent;border:0;border-bottom:1px solid var(--ink);padding:10px 0;min-height:46px;font:400 1rem/1.5 var(--serif);appearance:none;-webkit-appearance:none}
+.field textarea{resize:vertical;min-height:92px}
+.field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.field.sel::after{content:"↓";position:absolute;right:2px;bottom:12px;font:400 .875rem/1 var(--sans);pointer-events:none}
+::placeholder{color:var(--meta);opacity:1}
+.f-foot{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+.f-msg{font:500 var(--fs-label)/1.5 var(--sans)}
+
+/* 07 방문 */
+.visit-l{--c:1/7}
+.visit-r{--c:8/13}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--gutter);margin-top:28px}
+.info div{padding:12px 0 14px;border-top:1px solid var(--rule)}
+.info dt{font:500 var(--fs-label)/1.5 var(--sans);color:var(--meta)}
+.info dd{margin-top:4px;font-size:var(--fs-small);line-height:1.6}
+.faq details{border-top:1px solid var(--rule)}
+.faq details:last-child{border-bottom:1px solid var(--rule)}
+.faq summary{display:grid;grid-template-columns:2.75rem 1fr 1.25rem;gap:12px;align-items:baseline;padding:17px 0;cursor:pointer;list-style:none;font:500 1.0625rem/1.45 var(--serif);transition:background-color var(--dur) var(--ease)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{background:var(--surface-2)}
+.faq summary .q{font:400 .75rem/1 var(--mono);color:var(--meta)}
+.faq summary::after{content:"+";font:400 1.125rem/1 var(--sans);justify-self:end}
+.faq details[open] summary::after{content:"−"}
+.faq .a{padding:0 0 20px 3.5rem;font-size:var(--fs-small);line-height:1.75;max-width:34em}
+
+/* CTA — 다음 번호 */
+.cta-grid{align-items:end}
+.cta-label{margin-top:14px}
+.next-no{--c:1/9;margin-top:28px;font:400 var(--fs-next)/.8 var(--serif);letter-spacing:-.03em;font-variant-numeric:lining-nums;margin-left:-.04em}
+.cta-side{--c:9/13;padding-bottom:4px}
+.cta-side h2{font:500 var(--fs-h3)/1.35 var(--serif)}
+.cta-side p{margin-top:12px;font-size:var(--fs-small)}
+.cta-side .actions{margin-top:24px}
+
+/* 푸터 */
+.foot{margin-top:var(--sec);border-top:1px solid var(--ink);padding:44px 0 32px}
+.foot-brand{font:600 1.75rem/1 var(--serif);letter-spacing:-.01em}
+.foot-b{--c:1/5}
+.foot-b p:not(.foot-brand){margin-top:12px;font-size:var(--fs-small);line-height:1.6}
+.foot-col h3{margin-bottom:12px}
+.foot-col li{font:400 var(--fs-mono)/2 var(--mono);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.foot-col li a:hover{text-decoration:underline}
+.f1{--c:6/8}.f2{--c:8/10}.f3{--c:10/13}
+.ruler{margin-top:56px}
+.ticks{display:grid;grid-template-columns:repeat(100,minmax(0,1fr));height:18px;border-top:1px solid var(--ink);position:relative}
+.ticks i{display:block;height:5px;border-left:1px solid var(--ink)}
+.ticks i:nth-child(5n+1){height:9px}
+.ticks i:nth-child(10n+1){height:15px}
+.ticks::after{content:"";position:absolute;right:0;top:0;height:15px;border-left:1px solid var(--ink)}
+.ruler-n{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));position:relative;margin-top:4px}
+.ruler-n span,.ruler-n b{font:400 .6875rem/1 var(--mono);color:var(--meta);font-weight:400}
+.ruler-n b{position:absolute;right:0;top:0}
+.foot-legal{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 24px;margin-top:28px}
+
+/* 태블릿 */
+@media (max-width:1079px){
+  .hero-text{padding-bottom:0}
+  .hero-plate{margin-top:48px}
+  .hero-plate .plate{height:auto;aspect-ratio:4/3;margin-right:0;border-right:1px solid var(--rule)}
+  .hero-plate .plate-label.r{right:16px}
+  .sec-head h2{margin-top:28px}
+  .sec-intro{margin-top:20px}
+  .ix-view{position:static;order:-1;margin-bottom:40px}
+  .rec-side{margin-top:32px}
+  .weeks{--ct:1/-1}
+  .chain-row h3{margin-bottom:18px}
+  .chain-note{--ct:1/-1}
+  .notes-side{position:static;display:grid;grid-template-columns:1fr 1fr;gap:var(--gutter);margin-bottom:56px}
+  .artisans{margin-bottom:0}
+  .steps{margin-bottom:56px}
+  .visit-r{margin-top:48px}
+  .cta-side{margin-top:32px}
+  .foot-b{margin-bottom:36px}
+  .f1{--ct:1/3}.f2{--ct:3/5}.f3{--ct:5/7}
+}
+/* 모바일 */
+@media (max-width:719px){
+  .kicker{flex-direction:column;gap:4px}
+  .hero-title{margin-top:36px}
+  .hero-plate .plate{aspect-ratio:5/6}
+  .colophon div{grid-template-columns:5rem 1fr}
+  .sec-label{flex-direction:column;gap:6px}
+  .craft-name small{display:block;margin:10px 0 0;vertical-align:0}
+  .ix-head,.ix-row{grid-template-columns:2.5rem minmax(0,1fr) 6.4rem}
+  .ix-head span:nth-child(3),.r-y{display:none}
+  .pv-body{grid-template-columns:1fr}
+  .tally{column-gap:6px}
+  .tally li:not(:last-child) .t-y{margin-right:-6px}
+  .t-n{font-size:.625rem}
+  .t-y .yy{display:none}
+  .weeks{display:none}
+  .chain{width:100%;flex-direction:column;margin-left:14px}
+  .chain li{flex:none;display:grid;grid-template-columns:2.5rem 1fr;align-items:start;min-height:max(32px,calc(var(--d)*8px));border-left:1px solid var(--ink)}
+  .chain b{height:auto;border:0;padding:7px 0 0 10px;line-height:1.2}
+  .chain span{padding:6px 0 0}
+  .chain li::before{left:-14px;top:0;height:0;width:28px;border-left:0;border-top:1px solid var(--meta-tone)}
+  .chain li::after{left:-1px;top:-7px}
+  .chain::before{right:auto;left:-14px;top:auto;bottom:0;height:0;width:28px;border-left:0;border-top:1px solid var(--meta-tone)}
+  .chain::after{right:auto;left:-1px;top:auto;bottom:-7px}
+  .notes-side{grid-template-columns:1fr}
+  .f-2{grid-template-columns:1fr}
+  .ruler-n span:nth-child(even){visibility:hidden}
+  .price thead{display:none}
+  .price tr{display:grid;grid-template-columns:1fr auto;column-gap:16px;row-gap:2px;padding:14px 0;border-bottom:1px solid var(--rule)}
+  .price td{border:0;padding:0!important}
+  .price td:nth-child(1){grid-column:1;grid-row:1}
+  .price td:nth-child(2){grid-column:1;grid-row:2;color:var(--ink)}
+  .price td:nth-child(3){grid-column:2;grid-row:1;align-self:baseline}
+  .price td:nth-child(4){grid-column:2;grid-row:2}
+  .info{grid-template-columns:1fr}
+  .faq .a{padding-left:0}
+  .f1{--cm:1/3}.f2{--cm:3/5}.f3{--cm:1/-1;margin-top:24px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+
+<!-- 공용 도면 정의: 실측도 3종(달항아리·사발·병) 기하, 직물 조직도 패턴 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="cj-r"><path d="M300 118H391C389 124 387 130 390 136C470 146 540 232 540 352C540 480 470 598 383 604L385 616H300Z"/></clipPath>
+    <clipPath id="cj-l"><path d="M300 118H209C211 124 213 130 210 136C130 146 60 232 60 352C60 480 130 598 217 604L215 616H300Z"/></clipPath>
+    <g id="g-jar">
+      <g clip-path="url(#cj-l)"><path class="fl" d="M40 214H300M40 286H300M40 430H300M40 512H300"/></g>
+      <path class="jn" d="M60 354H300"/>
+      <path class="sx" stroke-width="22" clip-path="url(#cj-r)" d="M391 118C389 124 387 130 390 136C470 146 540 232 540 352C540 480 470 598 383 604L385 616H300"/>
+      <path class="ol" d="M209 118H391M391 118C389 124 387 130 390 136C470 146 540 232 540 352C540 480 470 598 383 604L385 616H215L217 604C130 598 60 480 60 352C60 232 130 146 210 136C213 130 211 124 209 118"/>
+      <path class="ax" d="M300 92V640"/>
+    </g>
+    <clipPath id="cb-r"><path d="M300 100H442C440 170 400 236 352 244L356 256H334L332 248H300Z"/></clipPath>
+    <clipPath id="cb-l"><path d="M300 100H158C160 170 200 236 248 244L244 256H266L268 248H300Z"/></clipPath>
+    <g id="g-bowl">
+      <g clip-path="url(#cb-l)"><path class="fl" d="M150 136H300M150 172H300M150 206H300"/></g>
+      <path class="sx" stroke-width="16" clip-path="url(#cb-r)" d="M442 100C440 170 400 236 352 244L356 256H334L332 248H300"/>
+      <path class="ol" d="M158 100H442M442 100C440 170 400 236 352 244L356 256H334L332 248H268L266 256H244L248 244C200 236 160 170 158 100"/>
+      <path class="ax" d="M300 84V272"/>
+    </g>
+    <clipPath id="cp-r"><path d="M300 60H337C336 66 333 72 326 78C322 110 322 160 334 190C350 225 404 250 404 300C404 350 384 388 354 395L356 403H300Z"/></clipPath>
+    <clipPath id="cp-l"><path d="M300 60H263C264 66 267 72 274 78C278 110 278 160 266 190C250 225 196 250 196 300C196 350 216 388 246 395L244 403H300Z"/></clipPath>
+    <g id="g-bottle">
+      <g clip-path="url(#cp-l)"><path class="fl" d="M190 236H300M190 276H300M190 330H300M190 368H300"/></g>
+      <path class="sx" stroke-width="12" clip-path="url(#cp-r)" d="M337 60C336 66 333 72 326 78C322 110 322 160 334 190C350 225 404 250 404 300C404 350 384 388 354 395L356 403H300"/>
+      <path class="ol" d="M263 60H337M337 60C336 66 333 72 326 78C322 110 322 160 334 190C350 225 404 250 404 300C404 350 384 388 354 395L356 403H244L246 395C216 388 196 350 196 300C196 250 250 225 266 190C278 160 278 110 274 78C267 72 264 66 263 60"/>
+      <path class="ax" d="M300 44V420"/>
+    </g>
+    <pattern id="p-dd" patternUnits="userSpaceOnUse" x="40" y="100" width="48" height="48"><path class="cell" d="M0 0h24v12H0zM12 12h24v12H12zM24 24h24v12H24zM36 36h12v12H36zM0 36h12v12H0z"/><path class="grd" d="M0 12H48M0 24H48M0 36H48M12 0V48M24 0V48M36 0V48"/></pattern>
+    <pattern id="p-th" patternUnits="userSpaceOnUse" x="40" y="40" width="48" height="48"><path class="cell" d="M0 36h12v12H0zM12 24h12v12H12zM24 12h12v12H24zM36 0h12v12H36z"/><path class="grd" d="M0 12H48M0 24H48M0 36H48M12 0V48M24 0V48M36 0V48"/></pattern>
+    <pattern id="p-tr" patternUnits="userSpaceOnUse" x="484" y="100" width="48" height="48"><path class="cell" d="M0 0h12v12H0zM12 12h12v12H12zM24 24h12v12H24zM36 36h12v12H36z"/><path class="grd" d="M0 12H48M0 24H48M0 36H48M12 0V48M24 0V48M36 0V48"/></pattern>
+  </defs>
+</svg>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top"><span class="brand-name">삼결 공방</span><span class="brand-meta">EST. 2014</span></a>
+    <nav aria-label="섹션">
+      <ol class="nav-links">
+        <li><a href="#crafts"><span class="n">01</span>세 가지 결</a></li>
+        <li><a href="#index"><span class="n">02</span>작품 인덱스</a></li>
+        <li><a href="#record"><span class="n">03</span>기록</a></li>
+        <li><a href="#process"><span class="n">04</span>공정</a></li>
+        <li><a href="#notes"><span class="n">05</span>장인 노트</a></li>
+        <li><a href="#commission"><span class="n">06</span>주문 제작</a></li>
+        <li><a href="#visit"><span class="n">07</span>방문</a></li>
+      </ol>
+    </nav>
+    <a class="link nav-cta" href="#commission">주문 제작 문의 →</a>
+    <details class="nav-menu">
+      <summary>목차</summary>
+      <ol>
+        <li><a href="#crafts"><span class="n">01</span>세 가지 결</a></li>
+        <li><a href="#index"><span class="n">02</span>작품 인덱스</a></li>
+        <li><a href="#record"><span class="n">03</span>기록</a></li>
+        <li><a href="#process"><span class="n">04</span>공정</a></li>
+        <li><a href="#notes"><span class="n">05</span>장인 노트</a></li>
+        <li><a href="#commission"><span class="n">06</span>주문 제작</a></li>
+        <li><a href="#visit"><span class="n">07</span>방문</a></li>
+      </ol>
+    </details>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- 히어로 · 도록 표지 -->
+<section class="hero" id="top" aria-labelledby="h-hero">
+  <div class="wrap grid">
+    <div class="hero-text">
+      <p class="kicker mono-cap"><span>Catalogue raisonné · Vol. 12</span><span>2014.03 — 2026.10</span></p>
+      <h1 class="hero-title" id="h-hero">흙, 가죽, 실<br>열두 해의 도록</h1>
+      <p class="lead">삼결 공방은 서울 성북동의 3층 집에서 도자·가죽·직물을 만든다. 2014년 3월부터 공방을 떠난 412점에 모두 번호와 치수를 붙여 두었고, 그중 37점은 지금 살 수 있다.</p>
+      <div class="actions">
+        <a class="btn btn-ink" href="#index">작품 인덱스 보기 <span aria-hidden="true">↓</span></a>
+        <a class="link" href="#commission">주문 제작 문의 →</a>
+      </div>
+      <dl class="colophon">
+        <div><dt>공방</dt><dd>서울 성북동 · 화–토 11–18시</dd></div>
+        <div><dt>장인</dt><dd>도자 윤서하 · 가죽 마도윤 · 직물 백이랑</dd></div>
+        <div><dt>판매 중</dt><dd>37점 · 1층 전시실</dd></div>
+        <div><dt>주문 제작</dt><dd>4–7주 · 한 달에 6점</dd></div>
+      </dl>
+    </div>
+    <figure class="hero-plate">
+      <div class="plate">
+        <span class="plate-label">PLATE I</span><span class="plate-label r">HALF SECTION</span>
+        <svg viewBox="0 0 600 720" role="img" aria-labelledby="fig1-t">
+          <title id="fig1-t">백자 달항아리 № 409 반단면 실측도. 높이 41.5cm, 최대 지름 40.0cm, 입지름 15.2cm, 굽지름 13.8cm.</title>
+          <use href="#g-jar"/>
+          <path class="ex" d="M209 112V58M391 112V58M60 362V678M540 362V678M397 118H584M391 616H584M215 622V646M385 622V646"/>
+          <path class="dm" d="M209 68H391M203 74L215 62M385 74L397 62M60 668H540M54 674L66 662M534 674L546 662M572 118V616M566 124L578 112M566 622L578 610M215 638H385M209 644L221 632M379 644L391 632"/>
+          <text class="dt" x="300" y="52" text-anchor="middle">Ø 15.2</text>
+          <text class="dt" x="300" y="694" text-anchor="middle">Ø 40.0</text>
+          <text class="dt" transform="translate(592 367) rotate(-90)" text-anchor="middle">H 41.5</text>
+          <text class="dt" x="397" y="643">Ø 13.8</text>
+          <text class="lb" x="78" y="346">JOIN</text>
+          <text class="lb" x="104" y="478">ELEVATION</text>
+          <text class="lb" x="516" y="346" text-anchor="end">SECTION</text>
+          <path class="dm" d="M24 706H144M24 699V706M84 701V706M144 699V706M36 703V706M48 703V706M60 703V706M72 703V706M96 703V706M108 703V706M120 703V706M132 703V706"/>
+          <text class="lb" x="24" y="694">0</text><text class="lb" x="144" y="694" text-anchor="end">10 CM</text>
+        </svg>
+      </div>
+      <figcaption class="cap">FIG. 01 · Moon jar № 409 · 2026 · H 41.5 × Ø 40.0 cm · Wood-fired 1,280°C</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 01 세 가지 결 -->
+<section class="sec" id="crafts" aria-labelledby="h-crafts">
+  <div class="wrap">
+    <div class="sec-head grid">
+      <p class="sec-label"><span><span class="no">§ 01</span><span class="nm">세 가지 결</span></span><span class="mono-cap">Clay · Leather · Thread</span></p>
+      <span class="dimrule" aria-hidden="true"></span>
+      <h2 id="h-crafts">재료는 셋, 기록하는 법은 하나</h2>
+      <p class="sec-intro">세 장인이 한 집의 세 층을 나눠 쓴다. 1층은 전시실, 2층은 가죽과 베틀, 3층과 뒷마당은 물레와 장작가마다.</p>
+    </div>
+    <p class="statement">흙은 불에서 13% 줄고, 가죽은 손을 타며 길이 들고, 실은 물에서 색을 먹는다. 재료마다 결이 달라 일하는 법도 셋이다. <span class="soft">기록하는 법만 하나다. 번호, 치수, 재료, 날짜.</span></p>
+    <ol class="crafts">
+      <li class="craft grid">
+        <span class="craft-no">I</span>
+        <h3 class="craft-name">흙<small>도자</small></h3>
+        <p class="craft-count">186점</p>
+        <p class="craft-who">윤서하<span>2014년부터 · 3층·뒷마당</span></p>
+        <p class="craft-how">백자·분청·흑유. 물레로 빚어 뒷마당 장작가마에서 1년에 네 번, 1,280℃로 굽는다.</p>
+      </li>
+      <li class="craft grid">
+        <span class="craft-no">II</span>
+        <h3 class="craft-name">가죽<small>가죽</small></h3>
+        <p class="craft-count">128점</p>
+        <p class="craft-who">마도윤<span>2016년부터 · 2층 작업대</span></p>
+        <p class="craft-how">식물성 무두질 소가죽만 쓴다. 재봉틀 없이 두 바늘로 엇갈려 꿰는 새들 스티치로 가방을 만든다.</p>
+      </li>
+      <li class="craft grid">
+        <span class="craft-no">III</span>
+        <h3 class="craft-name">실<small>직물</small></h3>
+        <p class="craft-count">98점</p>
+        <p class="craft-who">백이랑<span>2018년부터 · 2층 베틀</span></p>
+        <p class="craft-how">면·리넨·양모를 쪽과 소목으로 물들여 4종광 베틀에서 2/2 능직으로 짠다.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- 02 작품 인덱스 -->
+<section class="sec" id="index" aria-labelledby="h-index">
+  <div class="wrap">
+    <div class="sec-head grid">
+      <p class="sec-label"><span><span class="no">§ 02</span><span class="nm">작품 인덱스</span></span><span class="mono-cap">12 of 412 · 2022 — 2026</span></p>
+      <span class="dimrule" aria-hidden="true"></span>
+      <h2 id="h-index">선별 12점, 그중 일곱 점은 지금 살 수 있다</h2>
+      <p class="sec-intro">행을 누르면 도판이 그 작품으로 바뀝니다. 작품명 뒤의 잉크 사각형(■)은 이미 소장처가 있거나 공방이 보관하는 작품입니다.</p>
+    </div>
+    <div class="ix grid">
+      <div class="ix-list">
+        <div class="filters" role="group" aria-label="분류로 거르기">
+          <button type="button" data-f="all" aria-pressed="true">전체<span>12</span></button>
+          <button type="button" data-f="clay" aria-pressed="false">도자<span>4</span></button>
+          <button type="button" data-f="leather" aria-pressed="false">가죽<span>4</span></button>
+          <button type="button" data-f="textile" aria-pressed="false">직물<span>4</span></button>
+        </div>
+        <div class="ix-head" aria-hidden="true"><span>№</span><span>TITLE</span><span>YEAR</span><span>CM</span></div>
+        <ul class="ix-rows">
+          <li><button type="button" class="ix-row" aria-pressed="true" aria-controls="plate" data-g="clay" data-kind="bowl" data-no="412" data-title="분청 귀얄 사발 한 쌍" data-cat="도자 · 2026" data-dim="Ø 14.2 × H 7.8 cm · 2점" data-w="Ø 14.2" data-h="H 7.8" data-mat="분청토, 귀얄 백토 분장, 가스가마 1,250℃" data-price="360,000원 (한 쌍)" data-state="판매 중 · 1층 전시실" data-note="넓은 귀얄 붓으로 백토를 한 번에 쓸어 붓 자국을 남겼다. 두 점의 붓 방향이 서로 반대다." data-cap="№ 412 · Buncheong bowls, pair · 2026 · Ø 14.2 × H 7.8 cm · Brushed slip, gas kiln 1,250°C"><span class="r-no">412</span><span class="r-t">분청 귀얄 사발 한 쌍</span><span class="r-y">2026</span><span class="r-d">Ø 14.2 × 7.8</span></button></li>
+          <li><button type="button" class="ix-row" aria-pressed="false" aria-controls="plate" data-g="clay" data-kind="jar" data-no="409" data-title="백자 달항아리" data-cat="도자 · 2026" data-dim="H 41.5 × Ø 40.0 cm · 입지름 15.2 · 굽지름 13.8" data-w="Ø 40.0" data-h="H 41.5" data-mat="백토, 투명유, 장작가마 1,280℃ · 31시간 소성" data-price="—" data-state="기관 소장 · 2026.10" data-note="위아래 두 사발을 따로 빚어 붙였다. 접합선이 몸통 한가운데 가로로 남아 있다. 가마 일지 № 118 참조." data-cap="№ 409 · Moon jar · 2026 · H 41.5 × Ø 40.0 cm · Porcelain, wood-fired 1,280°C"><span class="r-no">409</span><span class="r-t">백자 달항아리<i class="dot" aria-hidden="true"></i><span class="sr">, 소장처 있음</span></span><span class="r-y">2026</span><span class="r-d">Ø 40.0 × 41.5</span></button></li>
+          <li><button type="button" class="ix-row" aria-pressed="false" aria-controls="plate" data-g="textile" data-kind="cloth" data-no="404" data-title="쪽빛 능직 러너" data-cat="직물 · 2026" data-dim="180 × 38 cm · 경사 456올" data-w="38" data-h="180" data-mat="면사, 쪽 염색 5회, 2/2 능직" data-price="280,000원" data-state="판매 중" data-note="쪽물에 다섯 번 담가 말린 실로 열흘 동안 짰다. 사선이 45도로 선다." data-cap="№ 404 · Indigo twill runner · 2026 · 180 × 38 cm · Cotton, 5 indigo dips"><span class="r-no">404</span><span class="r-t">쪽빛 능직 러너</span><span class="r-y">2026</span><span class="r-d">180 × 38</span></button></li>
+          <li><button type="button" class="ix-row" aria-pressed="false" aria-controls="plate" data-g="leather" data-kind="bag" data-no="397" data-title="식물성 무두질 토트 No.7" data-cat="가죽 · 2026" data-dim="38 × 31 × 12 cm · 손잡이 60" data-w="38" data-h="31" data-mat="식물성 무두질 소가죽 2.0mm, 새들 스티치 780땀" data-price="720,000원" data-state="판매 중" data-note="땀 간격 4mm, 바느질 길이 3.12m. 실 한 가닥이 끊어져도 풀리지 않는다. 재봉 수리는 평생 무상." data-cap="№ 397 · Veg-tan tote No.7 · 2026 · 38 × 31 × 12 cm · Saddle stitch, 780 st."><span class="r-no">397</span><span class="r-t">식물성 무두질 토트 No.7</span><span class="r-y">2026</span><span class="r-d">38 × 31 × 12</span></button></li>
+          <li><button type="button" class="ix-row" aria-pressed="false" aria-controls="plate" data-g="clay" data-kind="bottle" data-no="386" data-title="흑유 병" data-cat="도자 · 2026" data-dim="H 28.6 × Ø 17.4 cm · 입지름 6.2" data-w="Ø 17.4" data-h="H 28.6" data-mat="석기토, 철분 흑유, 장작가마 1,280℃" data-price="540,000원" data-state="판매 중" data-note="철분이 많은 유약이 불 속에서 흘러내려 어깨선 아래로 갈색 테가 생겼다." data-cap="№ 386 · Black iron-glaze bottle · 2026 · H 28.6 × Ø 17.4 cm · Wood-fired"><span class="r-no">386</span><span class="r-t">흑유 병</span><span class="r-y">2026</span><span class="r-d">Ø 17.4 × 28.6</span></button></li>
+          <li><button type="button" class="ix-row" aria-pressed="false" aria-controls="plate" data-g="textile" data-kind="cloth" data-no="371" data-title="생쪽 리넨 숄" data-cat="직물 · 2026" data-dim="190 × 64 cm" data-w="64" data-h="190" data-mat="리넨, 생쪽 염색 3회, 2/2 능직" data-price="340,000원" data-state="판매 중" data-note="발효하지 않은 생쪽잎으로 물들여 옅은 청록이 난다. 빨수록 결이 부드러워진다." data-cap="№ 371 · Fresh-indigo linen shawl · 2026 · 190 × 64 cm · 2/2 twill"><span class="r-no">371</span><span class="r-t">생쪽 리넨 숄</span><span class="r-y">2026</span><span class="r-d">190 × 64</span></button></li>
+          <li><button type="button" class="ix-row" aria-pressed="false" aria-controls="plate" data-g="leather" data-kind="bag" data-no="352" data-title="서류 가방 「기록」" data-cat="가죽 · 2025" data-dim="40 × 29 × 8 cm" data-w="40" data-h="29" data-mat="식물성 무두질 소가죽 2.4mm, 황동 잠금쇠" data-price="—" data-state="개인 소장 · 주문 제작품" data-note="주문자의 책상 서랍 치수를 재서 A4 서류 120장이 들어가는 깊이로 맞췄다." data-cap="№ 352 · Document case · 2025 · 40 × 29 × 8 cm · Brass clasp"><span class="r-no">352</span><span class="r-t">서류 가방 「기록」<i class="dot" aria-hidden="true"></i><span class="sr">, 소장처 있음</span></span><span class="r-y">2025</span><span class="r-d">40 × 29 × 8</span></button></li>
+          <li><button type="button" class="ix-row" aria-pressed="false" aria-controls="plate" data-g="textile" data-kind="cloth" data-no="338" data-title="사선 능직 쿠션 커버" data-cat="직물 · 2025" data-dim="45 × 45 cm" data-w="45" data-h="45" data-mat="면·리넨 혼방, 소목 염색, 2/2 능직" data-price="160,000원" data-state="판매 중" data-note="소목으로 물들인 위사가 사선을 따라 붉은 갈색으로 드러난다." data-cap="№ 338 · Twill cushion cover · 2025 · 45 × 45 cm · Sappanwood dye"><span class="r-no">338</span><span class="r-t">사선 능직 쿠션 커버</span><span class="r-y">2025</span><span class="r-d">45 × 45</span></button></li>
+          <li><button type="button" class="ix-row" aria-pressed="false" aria-controls="plate" data-g="clay" data-kind="bowl" data-no="317" data-title="백자 반상기 4인" data-cat="도자 · 2025" data-dim="9점 한 벌 · 밥그릇 Ø 12.0 × H 7.2 cm" data-w="Ø 12.0" data-h="H 7.2" data-mat="백토, 투명유, 가스가마 1,250℃" data-price="—" data-state="개인 소장 · 주문 제작품" data-note="밥그릇·국그릇 각 4점과 찬기 1점. 같은 구성은 주문 제작으로 7주가 걸린다." data-cap="№ 317 · Porcelain table set for four · 2025 · 9 pieces · Gas kiln 1,250°C"><span class="r-no">317</span><span class="r-t">백자 반상기 4인<i class="dot" aria-hidden="true"></i><span class="sr">, 소장처 있음</span></span><span class="r-y">2025</span><span class="r-d">9 pcs</span></button></li>
+          <li><button type="button" class="ix-row" aria-pressed="false" aria-controls="plate" data-g="leather" data-kind="bag" data-no="296" data-title="쇼퍼 토트 No.4" data-cat="가죽 · 2024" data-dim="34 × 28 × 10 cm · 손잡이 64" data-w="34" data-h="28" data-mat="식물성 무두질 소가죽 1.8mm, 새들 스티치" data-price="560,000원" data-state="판매 중" data-note="No.7보다 4cm 좁고 가볍다. 어깨에 메도록 손잡이를 64cm로 늘였다." data-cap="№ 296 · Shopper tote No.4 · 2024 · 34 × 28 × 10 cm · Saddle stitch"><span class="r-no">296</span><span class="r-t">쇼퍼 토트 No.4</span><span class="r-y">2024</span><span class="r-d">34 × 28 × 10</span></button></li>
+          <li><button type="button" class="ix-row" aria-pressed="false" aria-controls="plate" data-g="textile" data-kind="cloth" data-no="271" data-title="능직 무릎 담요" data-cat="직물 · 2024" data-dim="140 × 100 cm" data-w="100" data-h="140" data-mat="양모, 무염색, 2/2 능직" data-price="—" data-state="공방 보관 · 같은 조직으로 주문 제작" data-note="베틀 폭 100cm를 꽉 채워 짰다. 원작은 공방에 두고, 같은 조직으로 주문을 받는다." data-cap="№ 271 · Twill lap blanket · 2024 · 140 × 100 cm · Undyed wool"><span class="r-no">271</span><span class="r-t">능직 무릎 담요<i class="dot" aria-hidden="true"></i><span class="sr">, 공방 보관</span></span><span class="r-y">2024</span><span class="r-d">140 × 100</span></button></li>
+          <li><button type="button" class="ix-row" aria-pressed="false" aria-controls="plate" data-g="leather" data-kind="bag" data-no="204" data-title="첫 토트 No.1" data-cat="가죽 · 2022" data-dim="42 × 36 × 14 cm" data-w="42" data-h="36" data-mat="식물성 무두질 소가죽 2.0mm, 새들 스티치" data-price="—" data-state="공방 보관 · 비매" data-note="모든 토트의 첫 패턴. 손잡이를 다는 구멍 간격 20mm는 No.7까지 그대로다." data-cap="№ 204 · First tote No.1 · 2022 · 42 × 36 × 14 cm · Not for sale"><span class="r-no">204</span><span class="r-t">첫 토트 No.1<i class="dot" aria-hidden="true"></i><span class="sr">, 공방 보관</span></span><span class="r-y">2022</span><span class="r-d">42 × 36 × 14</span></button></li>
+        </ul>
+        <p class="ix-legend label">판매 중 7 · 소장 3 · 공방 보관 2 — 전체 판매 중 37점은 1층 전시실에서 볼 수 있습니다.</p>
+      </div>
+
+      <div class="ix-view" id="plate" data-kind="bowl">
+        <figure>
+          <div class="plate plate--ix">
+            <span class="plate-label">PLATE II</span><span class="plate-label r" id="pv-no">№ 412</span>
+            <svg class="k k-jar" viewBox="0 0 640 400" aria-hidden="true">
+              <use href="#g-jar" transform="translate(140 -26) scale(.62)"/>
+              <path class="ex" d="M177 186V20M475 186V20M388 47H516M384 356H516"/>
+              <path class="dm" d="M177 28H475M171 34L183 22M469 34L481 22M506 47V356M500 53L512 41M500 362L512 350"/>
+              <text class="dt dw" x="326" y="16" text-anchor="middle">Ø 40.0</text>
+              <text class="dt dh" transform="translate(528 201) rotate(-90)" text-anchor="middle">H 41.5</text>
+            </svg>
+            <svg class="k k-bowl" viewBox="0 0 640 400" aria-hidden="true">
+              <use href="#g-bowl" transform="translate(-40 -10) scale(1.2)"/>
+              <path class="ex" d="M150 104V74M490 104V74M496 110H530M393 297H530"/>
+              <path class="dm" d="M150 82H490M144 88L156 76M484 88L496 76M520 110V297M514 116L526 104M514 303L526 291"/>
+              <text class="dt dw" x="320" y="68" text-anchor="middle">Ø 14.2</text>
+              <text class="dt dh" transform="translate(542 204) rotate(-90)" text-anchor="middle">H 7.8</text>
+              <path class="dm" d="M40 372H140M40 366V372M90 368V372M140 366V372"/>
+              <text class="lb" x="40" y="360">0</text><text class="lb" x="140" y="360" text-anchor="end">5 CM</text>
+            </svg>
+            <svg class="k k-bottle" viewBox="0 0 640 400" aria-hidden="true">
+              <use href="#g-bottle" transform="translate(56 -3) scale(.88)"/>
+              <path class="ex" d="M228 255V20M412 255V20M359 50H456M375 352H456"/>
+              <path class="dm" d="M228 28H412M222 34L234 22M406 34L418 22M446 50V352M440 56L452 44M440 358L452 346"/>
+              <text class="dt dw" x="320" y="16" text-anchor="middle">Ø 17.4</text>
+              <text class="dt dh" transform="translate(468 201) rotate(-90)" text-anchor="middle">H 28.6</text>
+            </svg>
+            <svg class="k k-bag" viewBox="0 0 640 400" aria-hidden="true">
+              <rect class="pc" x="56" y="64" width="266" height="217"/>
+              <rect class="st" x="63" y="71" width="252" height="203"/>
+              <path class="dm" d="M189 120V226M183 128L189 120L195 128M183 218L189 226L195 218"/>
+              <text class="lb" x="199" y="177">GRAIN</text>
+              <circle class="ho" cx="112" cy="84" r="2.4"/><circle class="ho" cx="132" cy="84" r="2.4"/><circle class="ho" cx="246" cy="84" r="2.4"/><circle class="ho" cx="266" cy="84" r="2.4"/>
+              <text class="lb" x="70" y="266">A ×2</text>
+              <path class="ex" d="M56 58V36M322 58V36M50 64H26M50 281H26"/>
+              <path class="dm" d="M56 44H322M50 50L62 38M316 50L328 38M34 64V281M28 70L40 58M28 287L40 275"/>
+              <text class="dt dw" x="189" y="32" text-anchor="middle">38</text>
+              <text class="dt dh" transform="translate(22 172) rotate(-90)" text-anchor="middle">31</text>
+              <rect class="pc" x="356" y="40" width="84" height="330"/>
+              <rect class="st" x="363" y="47" width="70" height="316"/>
+              <path class="fd" d="M398 40V370"/>
+              <text class="lb" x="356" y="388">B ×2</text>
+              <rect class="pc" x="468" y="24" width="20" height="352"/><rect class="pc" x="500" y="24" width="20" height="352"/>
+              <path class="st" d="M478 36V364M510 36V364"/>
+              <text class="lb" x="468" y="392">C ×2</text>
+              <rect class="pc" x="56" y="304" width="112" height="72"/>
+              <rect class="st" x="63" y="311" width="98" height="58"/>
+              <text class="lb" x="182" y="344">D ×1</text>
+              <path class="dm" d="M548 384H618M548 378V384M583 381V384M618 378V384"/>
+              <text class="lb" x="548" y="372">0</text><text class="lb" x="618" y="372" text-anchor="end">10 CM</text>
+            </svg>
+            <svg class="k k-cloth" viewBox="0 0 640 400" aria-hidden="true">
+              <text class="lb" x="40" y="30">THREADING</text>
+              <text class="lb" x="484" y="30">TIE-UP</text>
+              <rect class="rg" x="40" y="40" width="432" height="48" fill="url(#p-th)"/>
+              <g transform="translate(484 40)"><path class="cell" d="M0 0h24v12H0zM12 12h24v12H12zM24 24h24v12H24zM36 36h12v12H36zM0 36h12v12H0z"/><path class="grd" d="M0 12H48M0 24H48M0 36H48M12 0V48M24 0V48M36 0V48"/><rect class="rg" width="48" height="48" fill="none"/></g>
+              <rect class="rg" x="40" y="100" width="432" height="264" fill="url(#p-dd)"/>
+              <rect class="rg" x="484" y="100" width="48" height="264" fill="url(#p-tr)"/>
+              <text class="lb" transform="translate(548 100) rotate(90)">TREADLING</text>
+              <text class="lb" x="40" y="386">DRAWDOWN · 2/2 TWILL</text>
+              <text class="dt" x="632" y="386" text-anchor="end">W <tspan class="dw">38</tspan> × L <tspan class="dh">180</tspan> CM</text>
+            </svg>
+          </div>
+          <figcaption class="cap" id="pv-cap">№ 412 · Buncheong bowls, pair · 2026 · Ø 14.2 × H 7.8 cm · Brushed slip, gas kiln 1,250°C</figcaption>
+        </figure>
+        <div class="pv-body" aria-live="polite">
+          <div>
+            <h3 id="pv-title">분청 귀얄 사발 한 쌍</h3>
+            <p class="pv-note" id="pv-note">넓은 귀얄 붓으로 백토를 한 번에 쓸어 붓 자국을 남겼다. 두 점의 붓 방향이 서로 반대다.</p>
+            <a class="btn" href="#commission" id="pv-ask">이 작품 문의 <span aria-hidden="true">→</span></a>
+          </div>
+          <dl class="pv-dl">
+            <div><dt>분류 · 연도</dt><dd id="pv-cat">도자 · 2026</dd></div>
+            <div><dt>치수</dt><dd id="pv-dim">Ø 14.2 × H 7.8 cm · 2점</dd></div>
+            <div><dt>재료 · 기법</dt><dd id="pv-mat">분청토, 귀얄 백토 분장, 가스가마 1,250℃</dd></div>
+            <div><dt>가격</dt><dd id="pv-price">360,000원 (한 쌍)</dd></div>
+            <div><dt>상태</dt><dd id="pv-state">판매 중 · 1층 전시실</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 기록 · 쇼피스 -->
+<section class="sec" id="record" aria-labelledby="h-record">
+  <div class="wrap">
+    <div class="sec-head grid" style="margin-bottom:40px">
+      <p class="sec-label"><span><span class="no">§ 03</span><span class="nm">기록</span></span><span class="mono-cap">№ 001 — № 412</span></p>
+      <span class="dimrule" aria-hidden="true"></span>
+    </div>
+    <div class="grid rec-grid">
+      <p class="giant" aria-hidden="true">412</p>
+      <div class="rec-side">
+        <h2 id="h-record">열두 해 동안 공방을 떠난 작품, 412점</h2>
+        <p>№ 001은 2014년 3월에 구운 찻사발이다. 그 뒤로 만든 것은 팔렸든 남았든 같은 장부에 적었다. 실측도가 없는 작품은 한 점도 없다.</p>
+        <dl class="tally-dl">
+          <div><dt>개인 소장</dt><dd>291</dd></div>
+          <div><dt>기관 소장</dt><dd>23</dd></div>
+          <div><dt>공방 보관</dt><dd>61</dd></div>
+          <div><dt>판매 중</dt><dd>37</dd></div>
+          <div class="sum"><dt>합계</dt><dd>412</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="foldout">
+    <div class="wrap">
+      <div class="fo-head"><span class="mono-cap">PLATE III · Fold-out</span><span class="t">연도별 기록 — 선 하나가 작품 한 점</span></div>
+      <ol class="tally" aria-label="연도별 작품 수">
+        <li style="--n:9"><span class="t-n">9</span><i class="bar"></i><span class="t-y"><span class="yy">20</span>14</span></li>
+        <li style="--n:14"><span class="t-n">14</span><i class="bar"></i><span class="t-y"><span class="yy">20</span>15</span></li>
+        <li style="--n:19"><span class="t-n">19</span><i class="bar"></i><span class="t-y"><span class="yy">20</span>16</span></li>
+        <li style="--n:22"><span class="t-n">22</span><i class="bar"></i><span class="t-y"><span class="yy">20</span>17</span></li>
+        <li style="--n:26"><span class="t-n">26</span><i class="bar"></i><span class="t-y"><span class="yy">20</span>18</span></li>
+        <li style="--n:31"><span class="t-n">31</span><i class="bar"></i><span class="t-y"><span class="yy">20</span>19</span></li>
+        <li style="--n:28"><span class="t-n">28</span><i class="bar"></i><span class="t-y"><span class="yy">20</span>20</span></li>
+        <li style="--n:35"><span class="t-n">35</span><i class="bar"></i><span class="t-y"><span class="yy">20</span>21</span></li>
+        <li style="--n:38"><span class="t-n">38</span><i class="bar"></i><span class="t-y"><span class="yy">20</span>22</span></li>
+        <li style="--n:41"><span class="t-n">41</span><i class="bar"></i><span class="t-y"><span class="yy">20</span>23</span></li>
+        <li style="--n:44"><span class="t-n">44</span><i class="bar"></i><span class="t-y"><span class="yy">20</span>24</span></li>
+        <li style="--n:51"><span class="t-n">51</span><i class="bar"></i><span class="t-y"><span class="yy">20</span>25</span></li>
+        <li style="--n:54"><span class="t-n">54</span><i class="bar"></i><span class="t-y"><span class="yy">20</span>26</span></li>
+      </ol>
+      <div class="fo-foot mono-cap"><span>№ 001 · 2014.03 · Tea bowl</span><span>2020 · Kiln rebuilt · 2 firings</span><span>№ 412 · 2026.10 · Buncheong bowls</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 공정 -->
+<section class="sec" id="process" aria-labelledby="h-process">
+  <div class="wrap">
+    <div class="sec-head grid">
+      <p class="sec-label"><span><span class="no">§ 04</span><span class="nm">공정</span></span><span class="mono-cap">Same scale · 1 week = 7 days</span></p>
+      <span class="dimrule" aria-hidden="true"></span>
+      <h2 id="h-process">한 점이 나오기까지, 같은 축척으로 잰 날수</h2>
+      <p class="sec-intro">세 줄은 같은 축척이다. 도자의 7주 가운데 3주는 흙이 마르기를 기다리는 시간이고, 가죽 4주 중 9일은 손바느질이다.</p>
+    </div>
+    <div class="grid" aria-hidden="true"><div class="weeks"><span style="--w:0">0</span><span style="--w:1">1주</span><span style="--w:2">2주</span><span style="--w:3">3주</span><span style="--w:4">4주</span><span style="--w:5">5주</span><span style="--w:6">6주</span><span style="--w:7">7주</span></div></div>
+    <div class="chains">
+      <div class="chain-row grid">
+        <h3>도자<span class="mono">49 DAYS · 7 WK</span></h3>
+        <ol class="chain" style="--t:49" aria-label="도자 공정 49일">
+          <li style="--d:4"><b>4</b><span>도면</span></li>
+          <li style="--d:3"><b>3</b><span>성형</span></li>
+          <li style="--d:21"><b>21</b><span>건조 — 그늘에서 천천히</span></li>
+          <li style="--d:2"><b>2</b><span>초벌</span></li>
+          <li style="--d:2"><b>2</b><span>시유</span></li>
+          <li style="--d:3"><b>3</b><span>재벌</span></li>
+          <li style="--d:7"><b>7</b><span>냉각·검수</span></li>
+          <li style="--d:7"><b>7</b><span>포장·인도</span></li>
+        </ol>
+      </div>
+      <div class="chain-row grid">
+        <h3>가죽<span class="mono">28 DAYS · 4 WK</span></h3>
+        <ol class="chain" style="--t:28" aria-label="가죽 공정 28일">
+          <li style="--d:3"><b>3</b><span>실측</span></li>
+          <li style="--d:4"><b>4</b><span>패턴</span></li>
+          <li style="--d:2"><b>2</b><span>재단</span></li>
+          <li style="--d:5"><b>5</b><span>엣지·염색</span></li>
+          <li style="--d:9"><b>9</b><span>손바느질</span></li>
+          <li style="--d:3"><b>3</b><span>마감</span></li>
+          <li style="--d:2"><b>2</b><span>인도</span></li>
+        </ol>
+      </div>
+      <div class="chain-row grid">
+        <h3>직물<span class="mono">35 DAYS · 5 WK</span></h3>
+        <ol class="chain" style="--t:35" aria-label="직물 공정 35일">
+          <li style="--d:4"><b>4</b><span>견본</span></li>
+          <li style="--d:7"><b>7</b><span>염색 5회</span></li>
+          <li style="--d:5"><b>5</b><span>정경</span></li>
+          <li style="--d:10"><b>10</b><span>제직 — 하루 18cm</span></li>
+          <li style="--d:5"><b>5</b><span>후가공</span></li>
+          <li style="--d:4"><b>4</b><span>인도</span></li>
+        </ol>
+      </div>
+    </div>
+    <div class="grid"><p class="chain-note">날수는 주문 제작 한 점 기준입니다. 장작가마는 1년에 네 번(3·6·9·12월)만 때므로, 도자 주문은 가장 가까운 소성 날짜에 맞춰 시작합니다.</p></div>
+  </div>
+</section>
+
+<!-- 05 장인 노트 -->
+<section class="sec" id="notes" aria-labelledby="h-notes">
+  <div class="wrap">
+    <div class="sec-head grid">
+      <p class="sec-label"><span><span class="no">§ 05</span><span class="nm">장인 노트</span></span><span class="mono-cap">Kiln · Bench · Loom logs</span></p>
+      <span class="dimrule" aria-hidden="true"></span>
+      <h2 id="h-notes">작업대 옆에 적어 둔 것</h2>
+      <p class="sec-intro">세 사람은 각자 일지를 쓴다. 가마 일지 118권, 작업대 노트 64권, 베틀 일지 31권. 그중 이번 도록에 실린 세 쪽.</p>
+    </div>
+    <div class="grid notes">
+      <aside class="notes-side" aria-label="장인">
+        <ol class="artisans">
+          <li><a href="#note-1"><span class="mono">I</span><span class="a-name">윤서하</span><span class="a-role">도자 · 2014—</span></a></li>
+          <li><a href="#note-2"><span class="mono">II</span><span class="a-name">마도윤</span><span class="a-role">가죽 · 2016—</span></a></li>
+          <li><a href="#note-3"><span class="mono">III</span><span class="a-name">백이랑</span><span class="a-role">직물 · 2018—</span></a></li>
+        </ol>
+        <figure>
+          <div class="slot-box" style="--ar:4/5" role="img" aria-label="이미지 자리: 장작가마 앞 작업 사진으로 교체 (4:5)"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i><span class="slot-cap">이미지 교체 · 4:5</span></div>
+          <figcaption class="cap">FIG. 07 · Kiln log № 118 · 2026.09.14</figcaption>
+        </figure>
+      </aside>
+      <div class="notes-main">
+        <article class="note" id="note-1" aria-labelledby="n1-h">
+          <p class="mono-cap">I · 2026.09.14 · Kiln log № 118</p>
+          <h3 id="n1-h">장작 열네 단, 서른한 시간</h3>
+          <p>9월 12일 새벽 네 시에 불을 넣었다. 소나무 장작 열네 단을 서른한 시간 동안 넣었고, 마지막 여섯 시간은 1,280℃를 지켰다.</p>
+          <p>달항아리는 위아래 두 사발을 따로 빚어 붙인다. 붙인 자리가 불 속에서 벌어지지 않는 것이 이번 소성의 전부였다. 일곱 점을 넣어 다섯 점을 꺼냈고, 그중 하나가 № 409다.</p>
+        </article>
+        <blockquote class="pull">“도록에 적는 치수는 가마에서 꺼낸 날 잰 숫자다. 흙은 불 속에서 13% 줄어든다.”<cite>윤서하, 가마 일지 № 118</cite></blockquote>
+        <article class="note" id="note-2" aria-labelledby="n2-h">
+          <p class="mono-cap">II · 2026.07.02 · Bench note № 64</p>
+          <h3 id="n2-h">한 땀에 4밀리미터</h3>
+          <p>토트 № 397의 바느질은 모두 780땀, 길이로 3.12미터다. 바늘 두 개가 한 구멍을 엇갈려 지나는 새들 스티치는 실 한 가닥이 끊어져도 나머지가 풀리지 않는다.</p>
+          <p>재봉틀보다 여섯 배 느리다. 대신 십 년 뒤에 같은 구멍으로 다시 꿰맬 수 있다. 공방 가방의 재봉 수리가 평생 무상인 이유다.</p>
+        </article>
+        <article class="note" id="note-3" aria-labelledby="n3-h">
+          <p class="mono-cap">III · 2026.05.20 · Loom log № 31</p>
+          <h3 id="n3-h">쪽물에 다섯 번</h3>
+          <p>러너 № 404의 면사는 쪽물에 다섯 번 담갔다 말렸다. 한 번 담글 때마다 색이 한 단계 깊어지고, 다섯 번째에야 도록에 적을 색이 나온다.</p>
+          <p>경사 456올을 2/2 능직으로 엮으면 사선이 45도로 선다. 하루 18cm씩, 180cm를 열흘에 짰다.</p>
+          <figure class="fig-draft">
+            <div class="plate"><svg viewBox="0 0 640 96" aria-hidden="true"><rect x="0" y="4" width="640" height="88" fill="url(#p-dd)" class="rg"/></svg></div>
+            <figcaption class="cap">FIG. 09 · 2/2 twill drawdown · Runner № 404 · 456 ends</figcaption>
+          </figure>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 주문 제작 -->
+<section class="sec" id="commission" aria-labelledby="h-commission">
+  <div class="wrap">
+    <div class="sec-head grid">
+      <p class="sec-label"><span><span class="no">§ 06</span><span class="nm">주문 제작</span></span><span class="mono-cap">6 per month · Dec. 4 open</span></p>
+      <span class="dimrule" aria-hidden="true"></span>
+      <h2 id="h-commission">한 달에 여섯 점, 쓰실 자리를 재는 일부터</h2>
+      <p class="sec-intro">주문 작품도 도록 번호를 받습니다. 실측도와 재료 기록이 작품과 함께 갑니다.</p>
+    </div>
+    <div class="grid">
+      <ol class="steps">
+        <li><span class="mono">01</span><div><h3>문의</h3><p>오른쪽 양식이나 이메일로 보내 주세요. 2영업일 안에 답합니다.</p></div></li>
+        <li><span class="mono">02</span><div><h3>상담 · 실측</h3><p>공방 방문 또는 화상으로 60분. 놓을 자리, 손 크기, 매일 드는 짐의 치수를 함께 잽니다.</p></div></li>
+        <li><span class="mono">03</span><div><h3>도면 · 견적</h3><p>실측도와 재료 견본, 견적서를 보냅니다. 확정하면 계약금 30%를 받습니다.</p></div></li>
+        <li><span class="mono">04</span><div><h3>제작</h3><p>도자 7주, 가죽 4주, 직물 5주. 중간에 작업 사진을 두 번 보냅니다.</p></div></li>
+        <li><span class="mono">05</span><div><h3>인도 · 기록</h3><p>잔금 70%를 받고 인도합니다. 작품은 도록의 다음 번호를 받습니다.</p></div></li>
+      </ol>
+      <div class="order">
+        <table class="price">
+          <caption class="mono-cap">Starting prices · VAT incl. · 2026.11.28</caption>
+          <thead><tr><th scope="col">분류</th><th scope="col">예</th><th scope="col">시작가</th><th scope="col">기간 · 월</th></tr></thead>
+          <tbody>
+            <tr><td class="p-cat">도자</td><td>사발 · 식기 · 병</td><td class="p-num">360,000원</td><td class="p-num">7주 · 2점</td></tr>
+            <tr><td class="p-cat">가죽</td><td>토트 · 서류 가방</td><td class="p-num">560,000원</td><td class="p-num">4주 · 2점</td></tr>
+            <tr><td class="p-cat">직물</td><td>쿠션 · 러너 · 숄 · 담요</td><td class="p-num">160,000원</td><td class="p-num">5주 · 2점</td></tr>
+          </tbody>
+        </table>
+        <p class="queue">12월 접수는 여섯 자리 중 네 자리가 남았습니다. 1월 둘째 주부터 차례로 제작에 들어갑니다.</p>
+        <form class="form" id="ask-form" novalidate>
+          <div class="f-2">
+            <label class="field"><span>이름</span><input name="name" autocomplete="name" required></label>
+            <label class="field"><span>이메일</span><input type="email" name="email" autocomplete="email" required></label>
+          </div>
+          <div class="f-2">
+            <label class="field sel"><span>분류</span><select name="kind"><option>도자 — 7주</option><option>가죽 — 4주</option><option>직물 — 5주</option></select></label>
+            <label class="field sel"><span>예산</span><select name="budget"><option>50만 원 미만</option><option>50–100만 원</option><option>100–300만 원</option><option>300만 원 이상</option></select></label>
+          </div>
+          <label class="field"><span>쓰실 곳과 치수</span><textarea name="memo" id="f-memo" rows="3" placeholder="예) 4인 식탁, 상판 160 × 80 cm. 매일 쓰는 밥그릇과 국그릇."></textarea></label>
+          <div class="f-foot"><button class="btn btn-ink" type="submit">문의 보내기 <span aria-hidden="true">→</span></button><p class="f-msg" id="f-msg" aria-live="polite"></p></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 방문 · 질문 -->
+<section class="sec" id="visit" aria-labelledby="h-visit">
+  <div class="wrap">
+    <div class="sec-head grid">
+      <p class="sec-label"><span><span class="no">§ 07</span><span class="nm">방문 · 질문</span></span><span class="mono-cap">Tue — Sat · 11:00 — 18:00</span></p>
+      <span class="dimrule" aria-hidden="true"></span>
+      <h2 id="h-visit">전시실은 예약 없이, 작업실은 토요일에</h2>
+      <p class="sec-intro">판매 중인 37점은 모두 1층에 있습니다. 손에 들어 보고 무게를 재 보셔도 됩니다.</p>
+    </div>
+    <div class="grid">
+      <div class="visit-l">
+        <figure>
+          <div class="slot-box" style="--ar:16/9" role="img" aria-label="이미지 자리: 공방 외관 사진으로 교체 (16:9)"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i><span class="slot-cap">이미지 교체 · 16:9</span></div>
+          <figcaption class="cap">FIG. 11 · The house, Seongbuk-dong · 3 floors and a yard kiln</figcaption>
+        </figure>
+        <dl class="info">
+          <div><dt>주소</dt><dd>서울 성북구 성북동 삼결길 12<br>한성대입구역 6번 출구에서 걸어서 14분</dd></div>
+          <div><dt>전시실</dt><dd>화–토 11:00–18:00<br>일·월 휴무 · 예약 없음</dd></div>
+          <div><dt>작업실 견학</dt><dd>토요일 14:00 · 4명 · 60분<br>무료 · 이메일 예약</dd></div>
+          <div><dt>연락</dt><dd>studio@samgyeol.example<br>답장은 2영업일 안에</dd></div>
+        </dl>
+      </div>
+      <div class="visit-r faq">
+        <details open><summary><span class="q">Q01</span>도록 번호는 무엇인가요?</summary><p class="a">공방을 떠난 모든 작품은 순서대로 번호를 받습니다. № 001은 2014년 3월의 찻사발이고, 가장 최근 번호는 № 412입니다.</p></details>
+        <details><summary><span class="q">Q02</span>인덱스의 작품을 바로 살 수 있나요?</summary><p class="a">'이 작품 문의'로 보내 주시면 재고와 배송비를 알려 드립니다. 계좌이체 확인 뒤 3–5일 안에 보냅니다.</p></details>
+        <details><summary><span class="q">Q03</span>수리도 하나요?</summary><p class="a">공방 작품은 평생 수리합니다. 가방 재봉 수리는 무상이고, 도자 옻칠 수리와 직물 짜깁기는 재료비를 받습니다.</p></details>
+        <details><summary><span class="q">Q04</span>해외로도 보내나요?</summary><p class="a">보냅니다. 도자는 오동나무 상자에 넣어 국제 특송으로 보내며 2주 안팎이 걸립니다.</p></details>
+        <details><summary><span class="q">Q05</span>작업실 견학에서는 무엇을 보나요?</summary><p class="a">3층 물레와 2층 베틀·작업대를 돌아봅니다. 소성 주간(3·6·9·12월 둘째 주)에는 뒷마당 장작가마도 볼 수 있습니다.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA · 다음 번호 -->
+<section class="sec" id="next" aria-labelledby="h-next">
+  <div class="wrap grid cta-grid">
+    <span class="dimrule" aria-hidden="true"></span>
+    <p class="cta-label mono-cap">Next entry</p>
+    <p class="next-no" aria-hidden="true">№ 413</p>
+    <div class="cta-side">
+      <h2 id="h-next">도록의 다음 줄은 아직 비어 있다</h2>
+      <p>주문 제작한 작품은 실측도와 함께 № 413부터 차례로 실린다. 12월 접수는 네 자리가 남았다.</p>
+      <div class="actions"><a class="btn btn-ink" href="#commission">주문 제작 문의 <span aria-hidden="true">→</span></a><a class="link" href="#visit">전시실 찾아오기</a></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="grid">
+      <div class="foot-b">
+        <p class="foot-brand">삼결 공방</p>
+        <p>도자·가죽·직물 · 서울 성북동 삼결길 12<br>studio@samgyeol.example</p>
+      </div>
+      <nav class="foot-col f1" aria-label="연도별"><h3 class="mono-cap">Year</h3><ul><li><a href="#record">2026 — 54</a></li><li><a href="#record">2025 — 51</a></li><li><a href="#record">2024 — 44</a></li><li><a href="#record">2014–23 — 263</a></li></ul></nav>
+      <nav class="foot-col f2" aria-label="매체별"><h3 class="mono-cap">Medium</h3><ul><li><a href="#index">Clay — 186</a></li><li><a href="#index">Leather — 128</a></li><li><a href="#index">Thread — 98</a></li></ul></nav>
+      <nav class="foot-col f3" aria-label="공방"><h3 class="mono-cap">Atelier</h3><ul><li><a href="#index">Index</a></li><li><a href="#commission">Commission</a></li><li><a href="#visit">Visit · Sat. tour</a></li><li><a href="#notes">Logs</a></li></ul></nav>
+    </div>
+    <div class="ruler" aria-hidden="true">
+      <div class="ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="ruler-n"><span>0</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span><span>60</span><span>70</span><span>80</span><span>90</span><b>100 CM</b></div>
+    </div>
+    <p class="foot-legal mono-cap"><span>© 2026 Samgyeol Atelier · Catalogue raisonné</span><span>All dimensions approximate</span></p>
+  </div>
+</footer>
+
+<script>
+(()=>{
+  const $=(s,c=document)=>c.querySelector(s),$$=(s,c=document)=>[...c.querySelectorAll(s)];
+  const view=$('#plate'),rows=$$('.ix-row');
+  const set=(id,v)=>{const e=$('#'+id);if(e)e.textContent=v;};
+  function pick(r,jump){
+    rows.forEach(x=>x.setAttribute('aria-pressed',x===r?'true':'false'));
+    const d=r.dataset;view.dataset.kind=d.kind;
+    set('pv-no','№ '+d.no);set('pv-cap',d.cap);set('pv-title',d.title);set('pv-note',d.note);
+    set('pv-cat',d.cat);set('pv-dim',d.dim);set('pv-mat',d.mat);set('pv-price',d.price);set('pv-state',d.state);
+    const k=$('.k-'+d.kind,view);$$('.dw',k).forEach(e=>e.textContent=d.w);$$('.dh',k).forEach(e=>e.textContent=d.h);
+    if(jump&&matchMedia('(max-width:1079px)').matches){const t=view.getBoundingClientRect().top;if(t<0||t>innerHeight*.5)view.scrollIntoView({block:'start'});}
+  }
+  rows.forEach(r=>r.addEventListener('click',()=>pick(r,true)));
+  $$('.filters button').forEach(b=>b.addEventListener('click',()=>{
+    const f=b.dataset.f;$$('.filters button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));
+    rows.forEach(r=>{r.parentElement.hidden=!(f==='all'||r.dataset.g===f);});
+    const cur=rows.find(r=>r.getAttribute('aria-pressed')==='true');
+    if(!cur||cur.parentElement.hidden){const first=rows.find(r=>!r.parentElement.hidden);if(first)pick(first,false);}
+  }));
+  $('#pv-ask').addEventListener('click',()=>{const r=rows.find(x=>x.getAttribute('aria-pressed')==='true'),m=$('#f-memo');if(r&&m&&!m.value)m.value='№ '+r.dataset.no+' '+r.dataset.title+' 문의합니다. ';});
+  $('#ask-form').addEventListener('submit',e=>{
+    e.preventDefault();const f=e.currentTarget,msg=$('#f-msg');
+    if(!f.checkValidity()){msg.textContent='이름과 이메일을 적어 주세요.';const bad=f.querySelector(':invalid');if(bad)bad.focus();return;}
+    msg.textContent='접수했습니다. 문의 번호 C-2612-03 — 2영업일 안에 이메일로 답합니다.';f.reset();
+  });
+  const links=$$('.nav-links a'),map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+  if('IntersectionObserver' in window){
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.removeAttribute('aria-current'));const a=map.get(e.target.id);if(a)a.setAttribute('aria-current','true');}}),{rootMargin:'-40% 0px -55% 0px'});
+    map.forEach((a,id)=>{const s=document.getElementById(id);if(s)io.observe(s);});
+  }
+  $$('.nav-menu a').forEach(a=>a.addEventListener('click',()=>a.closest('details').removeAttribute('open')));
+})();
+</script>
+</body>
+</html>

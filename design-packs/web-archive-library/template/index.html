@@ -1,0 +1,1088 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>해송기록관 — 근대 인쇄물 디지털 아카이브</title>
+<meta name="description" content="1926–1979년 생활 인쇄물 48,216점을 청구기호로 색인한 가상의 디지털 아카이브. 디자인 팩 web-archive-library v5 템플릿.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500&family=Noto+Serif+KR:wght@400;500;600&family=Spectral:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* =========================================================
+   web-archive-library · v5 template
+   토큰은 :root 한 곳에만 있다. 아래 CSS에는 hex를 직접 쓰지 않는다.
+   ========================================================= */
+:root{
+  /* 색 — 원본 팔레트 */
+  --bg:#e8e3d5;          /* 종이빛 베이지 · 기본 바탕 */
+  --surface:#efebdf;     /* 밝은 종이 · 카드 · 행 교차 */
+  --surface-2:#dfd9c8;   /* 짙은 종이 · 색면 섹션 · hover 행 */
+  --text:#1f1d18;        /* 잉크 */
+  --text-meta:#6b665a;   /* 원본 메타색 · 장식선·슬롯 윤곽 전용 */
+  --meta:#5c574c;        /* 작은 메타 글자용 AA 파생 (bg 5.6:1 · surface-2 5.1:1) */
+  --accent:#7a3b2e;      /* 테라코타 잉크 · 화면당 3% 이하 */
+  --border:#bdb6a4;      /* 헤어라인 */
+  /* 서체 */
+  --f-serif:"Spectral","Noto Serif KR",Georgia,serif;
+  --f-mono:"IBM Plex Mono","IBM Plex Sans KR",ui-monospace,Menlo,monospace;
+  /* 타이포 스케일 */
+  --t-hero:clamp(2.75rem,7.2vw,6.75rem);
+  --t-giant:clamp(6rem,25vw,23.5rem);
+  --t-side:clamp(1.75rem,5vw,4.5rem);
+  --t-h2:clamp(1.8rem,3.6vw,3rem);
+  --t-statement:clamp(1.875rem,3.4vw,3.125rem);
+  --t-h3:clamp(1.1875rem,1.6vw,1.375rem);
+  --t-lead:clamp(1.0625rem,1.3vw,1.25rem);
+  --t-body:1rem;
+  --t-small:.9375rem;
+  --t-meta:.8125rem;
+  --t-label:.75rem;
+  /* 간격 — 8px 단위 */
+  --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:40px;--s6:48px;--s7:64px;--s8:72px;--s9:96px;--s10:120px;
+  --content-max:1320px;
+  --pad:clamp(16px,3vw,40px);
+  --gutter:20px;
+  --sidebar:240px;
+  --sec-y:var(--s8);
+  --nav-h:60px;
+  /* 형태 — 반경 0, 그림자 없음 */
+  --rule-cell:.5px solid var(--border);
+  --rule-hair:1px solid var(--border);
+  --rule-ink:1px solid var(--text);
+  --rule-section:2px solid var(--text);
+  /* 모션 — hover 색 전환만 */
+  --dur:120ms;--ease:linear;
+}
+
+/* ---------- base ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--f-serif);font-size:var(--t-body);line-height:1.6;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;font-variant-numeric:lining-nums}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+em{font-style:normal}
+a{color:inherit;text-decoration:none;transition:color var(--dur) var(--ease),background-color var(--dur) var(--ease)}
+a:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:var(--pad);top:-80px;z-index:100;background:var(--text);color:var(--surface);padding:8px 16px;font-family:var(--f-mono);font-size:var(--t-meta)}
+.skip:focus{top:8px}
+.wrap{max-width:var(--content-max);margin:0 auto;padding:0 var(--pad)}
+.mono{font-family:var(--f-mono);font-size:var(--t-label);letter-spacing:.04em;line-height:1.5;color:var(--meta)}
+.num{font-variant-numeric:tabular-nums}
+.kicker{font-family:var(--f-mono);font-size:var(--t-label);letter-spacing:.04em;color:var(--accent)}
+.h-mono{font-family:var(--f-mono);font-size:var(--t-label);font-weight:400;letter-spacing:.04em;color:var(--meta);text-transform:uppercase;padding-bottom:var(--s1);border-bottom:var(--rule-hair)}
+.link{font-family:var(--f-mono);font-size:var(--t-meta);letter-spacing:.02em;color:var(--accent);border-bottom:1px solid currentColor;padding-bottom:2px}
+.link:hover{color:var(--text);text-decoration:none}
+.btn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 20px;border:var(--rule-ink);border-radius:0;background:transparent;color:var(--text);font-family:var(--f-mono);font-size:.875rem;letter-spacing:.02em;cursor:pointer;transition:background-color var(--dur) var(--ease),border-color var(--dur) var(--ease)}
+.btn:hover{background:var(--surface-2)}
+.btn--ink{background:var(--text);color:var(--surface)}
+.btn--ink:hover{background:var(--accent);border-color:var(--accent)}
+/* 열람 상태 표식 — 정사각형만 쓴다 */
+.st{white-space:nowrap}
+.st::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border:var(--rule-ink);vertical-align:1px}
+.st--on::before{background:var(--text)}
+.st--fix::before{border-left-width:5px}
+
+/* ---------- nav ---------- */
+.nav{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:var(--rule-hair)}
+.nav__in{display:flex;align-items:center;gap:var(--s4);height:var(--nav-h)}
+.brand{display:flex;align-items:baseline;gap:12px;white-space:nowrap}
+.brand:hover{text-decoration:none}
+.brand__kr{font-family:var(--f-serif);font-weight:600;font-size:1.375rem;letter-spacing:-.01em;line-height:1}
+.brand__en{font-family:var(--f-mono);font-size:var(--t-label);letter-spacing:.04em;color:var(--meta)}
+.nav__menu{margin-left:auto}
+.nav__links{display:flex;gap:var(--s3)}
+.nav__links a{font-family:var(--f-mono);font-size:var(--t-meta);white-space:nowrap}
+.nav__links a span{color:var(--meta);margin-right:6px}
+.nav__links a[aria-current="true"],.nav__links a[aria-current="true"] span{color:var(--accent)}
+.nav__tools{display:flex;align-items:center;gap:var(--s3)}
+.nav__key{font-family:var(--f-mono);font-size:var(--t-meta);color:var(--meta);white-space:nowrap}
+.nav__key kbd{font-family:var(--f-mono);font-size:11px;border:var(--rule-ink);padding:0 5px;margin-right:4px;color:var(--text)}
+.nav__cta{font-family:var(--f-mono);font-size:var(--t-meta);color:var(--accent);border-bottom:1px solid currentColor;white-space:nowrap}
+.nav__cta:hover{color:var(--text);text-decoration:none}
+
+/* ---------- hero ---------- */
+.hero{padding-bottom:var(--s7);scroll-margin-top:var(--nav-h)}
+.hero__meta{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);padding:var(--s2) 0 14px;border-bottom:var(--rule-section)}
+.hero__count{display:flex;gap:var(--s4)}
+.hero__count div{display:flex;align-items:baseline;gap:8px}
+.hero__count dt{font-family:var(--f-mono);font-size:var(--t-label);letter-spacing:.04em;color:var(--meta)}
+.hero__count dd{font-family:var(--f-mono);font-size:var(--t-meta);font-variant-numeric:tabular-nums}
+.hero__grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);padding-top:var(--s6);align-items:end}
+.hero__text{grid-column:1/8}
+.hero .kicker{margin-bottom:var(--s3)}
+.hero h1{font-size:var(--t-hero);font-weight:600;line-height:1.08;letter-spacing:-.035em;margin-bottom:var(--s4)}
+.lead{font-size:var(--t-lead);line-height:1.65}
+.hero .lead{max-width:33em;margin-bottom:var(--s4)}
+.search{display:grid;grid-template-columns:auto minmax(0,1fr) auto;height:56px;max-width:640px;border:var(--rule-ink);background:var(--surface)}
+.search__field{position:relative;display:flex;border-right:var(--rule-hair)}
+.search__field::after{content:"▾";position:absolute;right:12px;top:50%;transform:translateY(-52%);font-size:11px;color:var(--meta);pointer-events:none}
+.search select{appearance:none;-webkit-appearance:none;border:0;border-radius:0;background:transparent;color:var(--text);font-family:var(--f-mono);font-size:var(--t-meta);padding:0 32px 0 16px;cursor:pointer}
+.search input{border:0;border-radius:0;background:transparent;color:var(--text);font-family:var(--f-mono);font-size:.9375rem;padding:0 16px;min-width:0}
+.search input::placeholder{color:var(--meta)}
+.search button{border:0;border-radius:0;background:var(--text);color:var(--surface);font-family:var(--f-mono);font-size:var(--t-meta);letter-spacing:.04em;padding:0 24px;cursor:pointer;transition:background-color var(--dur) var(--ease)}
+.search button:hover{background:var(--accent)}
+.search select:focus-visible,.search input:focus-visible,.search button:focus-visible{outline:2px solid var(--text);outline-offset:-4px}
+.search button:focus-visible{outline-color:var(--surface)}
+.search__hint{margin-top:12px;font-family:var(--f-mono);font-size:var(--t-label);letter-spacing:.02em;color:var(--meta)}
+.search__hint a{color:var(--text);border-bottom:var(--rule-hair)}
+.search__hint a:hover{color:var(--accent);border-color:var(--accent);text-decoration:none}
+
+/* hero card stack — 서랍 0 맨 앞 카드 */
+.hero__card{grid-column:8/13;position:relative}
+.hc{position:relative;height:calc(26px + 5 * 28px + 28px)}
+.hc__g{position:absolute;left:0;right:0;top:calc(26px + var(--i) * 28px);bottom:-160px;background:var(--surface-2);border:var(--rule-hair)}
+.hc__g:nth-child(even){background:var(--bg)}
+.hc__g .tab{position:absolute;bottom:100%;left:calc(var(--x) - 1px);width:calc(33.333% + 1px);height:26px;padding:4px 10px 0;background:inherit;border:var(--rule-hair);border-bottom:0;font-family:var(--f-mono);font-size:11px;letter-spacing:.02em;color:var(--meta);white-space:nowrap;overflow:hidden}
+.hc__g .tab b{font-weight:500;color:var(--text);margin-right:4px}
+.hero__card figcaption{margin-top:12px}
+
+/* ---------- index card (signature) ---------- */
+.card{--cc:84px;--ch:48px;position:relative;z-index:2;display:grid;grid-template-columns:var(--cc) minmax(0,1fr);grid-template-rows:minmax(var(--ch),auto) 1fr auto;background:var(--surface);border:var(--rule-hair);font-family:var(--f-mono);font-size:var(--t-meta);line-height:1.6;color:var(--text)}
+.card__pre,.card__title{display:flex;align-items:flex-end;border-bottom:1px solid var(--accent)}
+.card__pre{grid-column:1;grid-row:1;padding:0 0 9px 18px;font-weight:500}
+.card__title{grid-column:2;grid-row:1;padding:10px 18px 8px 14px;border-left:1px solid var(--accent);font-family:var(--f-serif);font-size:1.0625rem;font-weight:600;line-height:1.3}
+.card__call{grid-column:1;grid-row:2;padding:12px 0 0 18px;font-variant-numeric:tabular-nums;line-height:1.6}
+.card__body{grid-column:2;grid-row:2;padding:12px 20px 0 14px;border-left:1px solid var(--accent)}
+.card__body .gap{margin-top:.8em}
+.card__foot{grid-column:1/3;grid-row:3;display:flex;justify-content:space-between;gap:var(--s2);padding:12px 18px 12px;font-size:var(--t-label);letter-spacing:.04em;color:var(--meta)}
+.card .hole{position:absolute;left:50%;bottom:13px;width:14px;height:14px;margin-left:-7px;fill:var(--bg);stroke:var(--text-meta);stroke-width:1}
+.card--hero{aspect-ratio:5/3}
+
+/* ---------- section frame ---------- */
+.sec{padding:var(--sec-y) 0;scroll-margin-top:var(--nav-h)}
+.sec--surface{background:var(--surface)}
+.sec--deep{background:var(--surface-2)}
+.sec-head{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);align-items:end;border-top:var(--rule-section);padding:var(--s2) 0 var(--s3);margin-bottom:var(--s5);border-bottom:var(--rule-hair)}
+.sec-no{grid-column:1/4;align-self:start;font-family:var(--f-mono);font-size:var(--t-label);letter-spacing:.04em;color:var(--meta);padding-top:6px}
+.sec-no b{color:var(--accent);font-weight:500;margin-right:10px}
+.sec-head h2{grid-column:4/10;font-size:var(--t-h2);font-weight:600;line-height:1.2;letter-spacing:-.015em}
+.sec-meta{grid-column:10/13;text-align:right}
+
+/* ---------- 01 catalog ---------- */
+.cat{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr);column-gap:var(--s5);align-items:start}
+.facets summary{display:none}
+.facet + .facet{margin-top:var(--s4)}
+.facet__h{display:flex;justify-content:space-between}
+.facet li a{display:grid;grid-template-columns:18px minmax(0,1fr) auto;column-gap:8px;align-items:baseline;padding:7px 6px 7px 0;border-bottom:var(--rule-hair);font-family:var(--f-mono);font-size:var(--t-meta);line-height:1.45}
+.facet li a:hover{background:var(--surface-2);text-decoration:none}
+.facet .code{color:var(--meta);font-variant-numeric:tabular-nums}
+.facet .n{color:var(--meta);font-variant-numeric:tabular-nums}
+.facet .bar{grid-column:2/4;display:block;height:2px;margin-top:5px;background:var(--text);width:var(--w)}
+.facet--status li a{grid-template-columns:minmax(0,1fr) auto}
+.toolbar{display:flex;justify-content:space-between;align-items:end;gap:var(--s3);padding-bottom:var(--s2)}
+.filter{display:flex;align-items:center;gap:12px;border-bottom:var(--rule-ink);width:min(100%,360px)}
+.filter label{font-family:var(--f-mono);font-size:var(--t-label);letter-spacing:.04em;color:var(--meta);white-space:nowrap}
+.filter input{flex:1;min-width:0;border:0;border-radius:0;background:transparent;color:var(--text);font-family:var(--f-mono);font-size:.875rem;padding:10px 0}
+.filter input::placeholder{color:var(--meta)}
+.filter input:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.toolbar .mono{text-align:right}
+.ledger{width:100%;border-collapse:collapse;table-layout:fixed}
+.ledger th{font-family:var(--f-mono);font-size:var(--t-label);font-weight:400;letter-spacing:.04em;color:var(--meta);text-align:left;padding:10px 12px 10px 0;border-top:var(--rule-ink);border-bottom:var(--rule-ink)}
+.ledger th:first-child{padding-left:8px}
+.ledger td{vertical-align:top;padding:16px 12px 16px 0;border-bottom:var(--rule-hair);font-family:var(--f-mono);font-size:var(--t-meta);line-height:1.5}
+.ledger td > span{display:block}
+.ledger td .sub{color:var(--meta)}
+.ledger tbody tr{transition:background-color var(--dur) var(--ease)}
+.ledger tbody tr:nth-child(even){background:var(--bg)}
+.ledger tbody tr:hover{background:var(--surface-2)}
+.ledger .no{color:var(--accent);font-variant-numeric:tabular-nums;padding-left:8px}
+.c-no{width:56px}.c-call{width:16%}.c-who{width:17%}.c-form{width:13%}.c-st{width:13%}
+.ttl{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:14px}
+.thumb{display:grid;place-items:center;width:48px;height:48px;background:var(--surface-2);border:var(--rule-hair)}
+.thumb i{display:block;width:var(--w);height:var(--h);background:var(--bg);border:1px solid var(--text-meta)}
+.ttl a{font-family:var(--f-serif);font-size:1.1875rem;font-weight:600;line-height:1.3;color:var(--text)}
+.ttl .note{font-family:var(--f-serif);font-size:var(--t-small);color:var(--meta);line-height:1.5;margin-top:4px}
+.pager{display:flex;justify-content:space-between;align-items:center;gap:var(--s2);margin-top:var(--s3);font-family:var(--f-mono);font-size:var(--t-meta)}
+.pager ol{display:flex;gap:4px}
+.pager ol a{display:inline-grid;place-items:center;min-width:36px;height:36px;border:1px solid transparent}
+.pager ol a:hover{border-color:var(--border);text-decoration:none}
+.pager ol a[aria-current="page"]{border-color:var(--text)}
+
+/* ---------- 02 classes / cabinet ---------- */
+.cls-intro{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);margin-bottom:var(--s5)}
+.cls-intro .lead{grid-column:1/7}
+.cls-intro ul{grid-column:9/13;align-self:end}
+.cls-intro li{display:flex;justify-content:space-between;gap:var(--s2);padding:6px 0;border-bottom:var(--rule-hair);font-family:var(--f-mono);font-size:var(--t-meta)}
+.cls-intro li span:last-child{color:var(--meta)}
+.cab{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--text);border:2px solid var(--text)}
+.cab li{display:flex}
+.drawer{flex:1;position:relative;display:grid;grid-template-rows:auto 1fr auto;row-gap:var(--s2);min-height:184px;padding:20px 20px 16px;background:var(--bg);transition:background-color var(--dur) var(--ease)}
+.drawer::before{content:"";position:absolute;inset:6px;border:var(--rule-hair);pointer-events:none}
+.drawer:hover{background:var(--surface);text-decoration:none}
+.drawer__label{justify-self:center;width:min(100%,184px);display:grid;gap:2px;padding:8px 10px 10px;border:var(--rule-ink);background:var(--surface);text-align:center}
+.drawer__label .mono{font-variant-numeric:tabular-nums}
+.drawer__label b{font-family:var(--f-serif);font-size:1.125rem;font-weight:600;line-height:1.25}
+.drawer__pull{justify-self:center;align-self:center;position:relative;width:64px;height:12px;border:var(--rule-ink);background:var(--surface-2)}
+.drawer__pull::after{content:"";position:absolute;left:50%;top:22px;width:8px;height:8px;margin-left:-4px;border:var(--rule-ink);border-radius:50%}
+.drawer__foot{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:var(--t-label);letter-spacing:.04em;color:var(--meta)}
+.drawer__foot b{font-weight:500;color:var(--text);font-variant-numeric:tabular-nums}
+.drawer.is-open{background:var(--surface)}
+.drawer.is-open .drawer__label{border-color:var(--accent)}
+.drawer.is-open .drawer__foot span:last-child{color:var(--accent)}
+.open{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);align-items:start;margin-top:var(--s7);scroll-margin-top:calc(var(--nav-h) + 24px)}
+.open__fan{grid-column:1/9}
+.open__aside{grid-column:10/13}
+.open__aside h3{font-size:var(--t-h3);font-weight:600;line-height:1.3;margin:var(--s2) 0 var(--s1)}
+.open__aside p{font-size:var(--t-small);line-height:1.6}
+.open__aside .h-mono{margin-top:var(--s4)}
+.open__aside ol li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;padding:10px 0;border-bottom:var(--rule-hair)}
+.open__aside ol .mono{grid-column:1/3}
+.open__aside ol b{font-weight:600;font-size:var(--t-small);line-height:1.4}
+.open__aside ol em{font-family:var(--f-mono);font-size:var(--t-label);color:var(--meta);white-space:nowrap}
+/* 안내 카드 부채 */
+.fan{--tab:44px;--step:30px;position:relative}
+.fan__list{margin:0}
+.fan__g{position:absolute;left:0;right:0;top:calc(var(--tab) + var(--i) * var(--step));bottom:0;background:var(--bg);border:var(--rule-ink)}
+.fan__g:nth-child(even){background:var(--surface)}
+.fan__tab{position:absolute;bottom:100%;left:calc(var(--x) - 1px);width:calc(100% / 6 + 1px);height:var(--tab);padding:6px 10px 0;background:inherit;border:var(--rule-ink);border-bottom:0;font-family:var(--f-mono);font-size:var(--t-label);letter-spacing:.02em;line-height:1.4;white-space:nowrap;overflow:hidden}
+.fan__tab b{font-weight:500}
+.fan__tab span{display:block;color:var(--meta);font-variant-numeric:tabular-nums}
+.fan .card{margin-top:calc(var(--tab) + 6 * var(--step));border-color:var(--text);--cc:96px}
+
+/* ---------- 03 call number ---------- */
+.sec--call{padding:var(--s10) 0}
+.cn{display:grid;grid-template-columns:repeat(4,auto) minmax(0,1fr);margin-top:var(--s6)}
+.cn__g{font-family:var(--f-serif);font-size:var(--t-giant);font-weight:500;line-height:.74;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:lining-nums}
+.cn__side{align-self:end;display:grid;padding-left:var(--s5);font-family:var(--f-serif);font-size:var(--t-side);font-weight:500;line-height:1.04;letter-spacing:-.01em;white-space:nowrap;margin-bottom:-.06em}
+.cn__note{contain:inline-size;margin-top:var(--s3);padding:var(--s5) var(--s2) 0 12px;border-left:var(--rule-ink);font-size:var(--t-small);line-height:1.45}
+.cn__note b{display:block;font-family:var(--f-mono);font-size:var(--t-label);font-weight:500;letter-spacing:.04em;color:var(--accent);margin-bottom:4px}
+.cn__sidenote{margin-top:var(--s3);padding-left:var(--s5)}
+.cn__sidenote div{display:grid;grid-template-columns:88px minmax(0,1fr);column-gap:var(--s2);padding:8px 0;border-top:var(--rule-hair)}
+.cn__sidenote div:last-child{border-bottom:var(--rule-hair)}
+.cn__sidenote dt{font-family:var(--f-mono);font-size:var(--t-meta);font-weight:500}
+.cn__sidenote dd{font-size:var(--t-small);line-height:1.45}
+.cn__foot{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);margin-top:var(--s9);padding-top:var(--s3);border-top:var(--rule-ink)}
+.cn__foot .lead{grid-column:1/6}
+.path{grid-column:7/13;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:var(--rule-ink);align-self:start}
+.path li{position:relative;padding:12px 14px;border-right:var(--rule-hair);font-family:var(--f-mono);font-size:var(--t-meta);font-variant-numeric:tabular-nums}
+.path li:last-child{border-right:0}
+.path li span{display:block;font-size:var(--t-label);letter-spacing:.04em;color:var(--meta)}
+.path li:not(:last-child)::after{content:"→";position:absolute;right:-7px;top:50%;transform:translateY(-50%);background:var(--bg);font-size:11px;line-height:1;color:var(--meta)}
+.path-note{grid-column:7/13;margin-top:10px}
+
+/* ---------- 04 collections ---------- */
+.coll{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);align-items:start}
+.feat{grid-column:1/8}
+.slot{position:relative;aspect-ratio:3/2;display:grid;place-items:center;background:var(--surface-2);border:var(--rule-hair);overflow:hidden}
+.slot svg{width:58%;height:auto}
+.slot svg .pp{fill:var(--bg);stroke:var(--text-meta)}
+.slot svg .ln{stroke:var(--border)}
+.slot svg .bk{fill:var(--border)}
+.slot__cap{position:absolute;left:12px;bottom:12px;padding:3px 8px;background:var(--surface);border:var(--rule-hair);font-family:var(--f-mono);font-size:var(--t-label);letter-spacing:.04em;color:var(--meta)}
+.slot__id{position:absolute;right:12px;top:12px;font-family:var(--f-mono);font-size:var(--t-label);letter-spacing:.04em;color:var(--meta)}
+.feat__body{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:var(--gutter);padding-top:var(--s3)}
+.feat__head{grid-column:1/4}
+.feat__head h3{font-size:clamp(1.5rem,2.4vw,2.125rem);font-weight:600;line-height:1.2;letter-spacing:-.01em;margin-top:var(--s1)}
+.feat__text{grid-column:4/8}
+.feat__text p{font-size:var(--t-small);line-height:1.65}
+.feat__meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:var(--s3) 0;border-top:var(--rule-ink)}
+.feat__meta div{padding:8px 0;border-bottom:var(--rule-hair)}
+.feat__meta dt{font-family:var(--f-mono);font-size:var(--t-label);letter-spacing:.04em;color:var(--meta)}
+.feat__meta dd{font-family:var(--f-mono);font-size:var(--t-meta)}
+.clist{grid-column:9/13}
+.clist .h-mono{display:flex;justify-content:space-between;border-bottom:var(--rule-ink)}
+.cl{display:grid;grid-template-columns:52px minmax(0,1fr) 56px;column-gap:var(--s2);align-items:start;padding:20px 0;border-bottom:var(--rule-hair)}
+.cl__code{font-family:var(--f-mono);font-size:var(--t-meta);color:var(--accent);padding-top:4px}
+.cl h3{font-size:1.3125rem;font-weight:600;line-height:1.3}
+.cl p{margin-top:6px}
+.mini{display:grid;place-items:center;width:56px;height:56px;background:var(--surface-2);border:var(--rule-hair)}
+.mini i{display:block;width:var(--w);height:var(--h);background:var(--bg);border:1px solid var(--text-meta)}
+
+/* ---------- 05 guide ---------- */
+.guide{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);align-items:start}
+.guide__aside{grid-column:1/4;position:sticky;top:calc(var(--nav-h) + 24px)}
+.guide__aside .h-mono{margin-bottom:var(--s1)}
+.guide__aside > div + div{margin-top:var(--s4)}
+.guide__aside p{font-size:var(--t-small);line-height:1.6}
+.hours{width:100%;border-collapse:collapse;font-family:var(--f-mono);font-size:var(--t-meta)}
+.hours th,.hours td{text-align:left;font-weight:400;padding:7px 0;border-bottom:var(--rule-hair);font-variant-numeric:tabular-nums}
+.hours td{text-align:right}
+.hours tr.off td{color:var(--meta)}
+.guide__main{grid-column:5/13}
+.steps{border-top:var(--rule-ink)}
+.step{display:grid;grid-template-columns:48px minmax(0,4fr) minmax(0,7fr) 72px;column-gap:var(--s2);align-items:baseline;padding:18px 0;border-bottom:var(--rule-hair)}
+.step__n{font-family:var(--f-mono);font-size:var(--t-meta);color:var(--accent)}
+.step h3{font-size:var(--t-h3);font-weight:600;line-height:1.3}
+.step p{font-size:var(--t-small);line-height:1.6}
+.step__t{font-family:var(--f-mono);font-size:var(--t-label);letter-spacing:.04em;color:var(--meta);text-align:right}
+.pair{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));column-gap:var(--gutter);margin-top:var(--s6)}
+.plan{grid-column:1/5}
+.plan svg{display:block;width:100%;height:auto;background:var(--surface);border:var(--rule-hair)}
+.plan .wall{fill:none;stroke:var(--text);stroke-width:2}
+.plan .win{stroke:var(--surface);stroke-width:4}
+.plan .win2{stroke:var(--text);stroke-width:1}
+.plan .tbl{fill:var(--surface-2);stroke:var(--text)}
+.plan .seat{fill:var(--bg);stroke:var(--text)}
+.plan .desk{fill:var(--bg);stroke:var(--text)}
+.plan .tick{stroke:var(--text-meta)}
+.plan text{font-family:var(--f-mono);font-size:11px;fill:var(--meta)}
+.plan text.tn{fill:var(--text);font-size:10px}
+.plan figcaption{margin-top:10px}
+.rules{grid-column:5/9}
+.rules li{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:var(--s1);padding:9px 0;border-bottom:var(--rule-hair);font-size:var(--t-small);line-height:1.5}
+.rules li span{font-family:var(--f-mono);font-size:var(--t-label);color:var(--meta);padding-top:3px}
+.faq{margin-top:var(--s6)}
+.faq details{border-bottom:var(--rule-hair)}
+.faq summary{display:grid;grid-template-columns:48px minmax(0,1fr) 24px;column-gap:var(--s2);align-items:baseline;padding:14px 0;cursor:pointer;list-style:none;font-size:1.0625rem;font-weight:500;transition:color var(--dur) var(--ease)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary span{font-family:var(--f-mono);font-size:var(--t-label);font-weight:400;color:var(--meta)}
+.faq summary::after{content:"+";font-family:var(--f-mono);text-align:right;color:var(--meta)}
+.faq details[open] summary::after{content:"−"}
+.faq summary:hover{color:var(--accent)}
+.faq details p{padding:0 40px 16px 64px;font-size:var(--t-small);line-height:1.65}
+
+/* ---------- CTA · request slip ---------- */
+.cta__grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);align-items:center}
+.cta__text{grid-column:1/6}
+.statement{font-size:var(--t-statement);font-weight:600;line-height:1.3;letter-spacing:-.02em;margin:var(--s3) 0}
+.cta__text .lead{font-size:var(--t-small)}
+.cta__links{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s4)}
+.slip{grid-column:7/13;position:relative;padding:28px 32px 56px 56px;background:var(--surface);border:var(--rule-ink)}
+.slip::before{content:"";position:absolute;left:24px;top:0;bottom:0;border-left:1px dashed var(--text-meta)}
+.slip__head{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:10px;margin-bottom:var(--s1);border-bottom:1px solid var(--accent)}
+.slip__head h3{font-size:1.375rem;font-weight:600}
+.slip__row{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:var(--s2);align-items:end;padding-top:14px}
+.slip__row--2{grid-template-columns:104px minmax(0,1fr) 104px minmax(0,1fr)}
+.slip label{font-family:var(--f-mono);font-size:var(--t-label);letter-spacing:.04em;color:var(--meta);padding-bottom:9px}
+.slip input{width:100%;min-width:0;border:0;border-bottom:var(--rule-ink);border-radius:0;background:transparent;color:var(--text);font-family:var(--f-mono);font-size:.9375rem;padding:8px 0}
+.slip input::placeholder{color:var(--meta)}
+.slip input:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.slip__foot{display:flex;justify-content:space-between;align-items:center;gap:var(--s2);margin-top:var(--s4)}
+.slip__msg{margin-top:12px;font-family:var(--f-mono);font-size:var(--t-meta);color:var(--accent);min-height:1.5em}
+.slip .hole{position:absolute;left:50%;bottom:16px;width:14px;height:14px;margin-left:-7px;fill:var(--surface-2);stroke:var(--text-meta)}
+
+/* ---------- footer ---------- */
+.foot{padding:var(--s7) 0 var(--s4)}
+.foot__top{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);row-gap:var(--s5);border-top:var(--rule-section);padding-top:var(--s5)}
+.foot__brand{grid-column:1/4}
+.foot__brand .brand__kr{display:block;font-size:1.75rem;margin-bottom:12px}
+.foot__brand p + p{margin-top:var(--s2);font-size:var(--t-small);line-height:1.6}
+.foot__idx{grid-column:4/8}
+.foot__idx ol{columns:2;column-gap:var(--gutter);margin-top:var(--s1)}
+.foot__idx li{break-inside:avoid}
+.foot__idx a{display:grid;grid-template-columns:18px minmax(0,1fr) auto;column-gap:6px;padding:6px 0;border-bottom:var(--rule-hair);font-family:var(--f-mono);font-size:var(--t-meta)}
+.foot__idx a span{color:var(--meta)}
+.foot__idx a em{color:var(--meta);font-variant-numeric:tabular-nums}
+.foot__links{grid-column:8/10;display:grid;gap:var(--s3);align-content:start}
+.foot__links li a{display:block;padding:4px 0;font-family:var(--f-mono);font-size:var(--t-meta)}
+.foot__links ul{margin-top:var(--s1)}
+.card--mini{grid-column:10/13;align-self:start;--cc:68px;--ch:40px;font-size:var(--t-label);padding-bottom:var(--s3)}
+.card--mini .card__title{font-size:.9375rem}
+.card--mini .card__call,.card--mini .card__body{padding-top:10px}
+.card--mini .hole{bottom:10px}
+.foot__bottom{display:flex;justify-content:space-between;gap:var(--s2);flex-wrap:wrap;margin-top:var(--s5);padding-top:var(--s2);border-top:var(--rule-hair)}
+
+/* ---------- tablet ≤1023 ---------- */
+@media (max-width:1023px){
+  :root{--sec-y:var(--s7)}
+  .brand__en,.nav__key{display:none}
+  .nav__links{gap:var(--s2)}
+  .sec-no{grid-column:1/-1;margin-bottom:var(--s2)}
+  .sec-head h2{grid-column:1/10}
+  .sec-meta{grid-column:10/13}
+  .hero__text{grid-column:1/-1}
+  .hero__card{grid-column:1/11;margin-top:var(--s6)}
+  .cat{grid-template-columns:minmax(0,1fr)}
+  .facets-in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--gutter);margin-bottom:var(--s5)}
+  .facet + .facet{margin-top:0}
+  .ledger .c-form{display:none}
+  .c-call{width:20%}.c-who{width:20%}.c-st{width:15%}
+  .cls-intro .lead{grid-column:1/-1}
+  .cls-intro ul{grid-column:1/-1;margin-top:var(--s3)}
+  .drawer{min-height:168px;padding:16px 12px 12px}
+  .drawer__label b{font-size:1rem}
+  .open__fan,.open__aside{grid-column:1/-1}
+  .open__aside{margin-top:var(--s5)}
+  .cn__sidenote,.cn__side{padding-left:var(--s3)}
+  .cn__foot .lead,.path,.path-note{grid-column:1/-1}
+  .path{margin-top:var(--s3)}
+  .feat,.clist{grid-column:1/-1}
+  .clist{margin-top:var(--s6)}
+  .guide__aside{grid-column:1/-1;position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gutter);row-gap:var(--s4);margin-bottom:var(--s6)}
+  .guide__aside > div + div{margin-top:0}
+  .guide__main{grid-column:1/-1}
+  .cta__text,.slip{grid-column:1/-1}
+  .slip{margin-top:var(--s5)}
+  .foot__brand{grid-column:1/7}
+  .foot__idx{grid-column:7/13}
+  .foot__links{grid-column:1/7;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card--mini{grid-column:7/13}
+}
+
+/* ---------- mobile ≤639 ---------- */
+@media (max-width:639px){
+  :root{--sec-y:var(--s6)}
+  .nav__menu{display:none}
+  .nav__tools{margin-left:auto}
+  .hero__meta{flex-direction:column;align-items:flex-start;gap:8px}
+  .hero__count{flex-wrap:wrap;gap:6px var(--s3)}
+  .hero__grid{padding-top:var(--s5)}
+  .hero__card{grid-column:1/-1}
+  .search{height:52px}
+  .search select{padding:0 26px 0 10px;font-size:var(--t-label)}
+  .search__field::after{right:9px}
+  .search input{padding:0 10px;font-size:.875rem}
+  .search button{padding:0 14px}
+  .card--hero{aspect-ratio:auto}
+  .card{--cc:64px}
+  .card__pre,.card__call,.card__foot{padding-left:12px}
+  .card__body,.card__title{padding-right:12px}
+  .hc__g .tab{font-size:10px;padding:5px 6px 0}
+  .sec-head h2,.sec-meta{grid-column:1/-1}
+  .sec-meta{text-align:left;margin-top:var(--s1)}
+  .facets summary{display:flex;justify-content:space-between;padding:12px 0;border-top:var(--rule-ink);border-bottom:var(--rule-ink);font-family:var(--f-mono);font-size:var(--t-meta);cursor:pointer;list-style:none;margin-bottom:var(--s3)}
+  .facets summary::-webkit-details-marker{display:none}
+  .facets summary::after{content:"+"}
+  .facets[open] summary::after{content:"−"}
+  .facets-in{grid-template-columns:minmax(0,1fr);row-gap:var(--s4)}
+  .toolbar{flex-direction:column;align-items:stretch}
+  .toolbar .mono{text-align:left}
+  .filter{width:100%}
+  .ledger thead{display:none}
+  .ledger,.ledger tbody{display:block}
+  .ledger tr{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:8px;row-gap:4px;padding:16px 0;border-bottom:var(--rule-hair)}
+  .ledger td{display:block;width:auto;padding:0;border:0}
+  .ledger td.no{grid-row:1/span 5;padding-left:4px}
+  .ledger td.c-title{margin-bottom:6px}
+  .ledger td > span{display:inline}
+  .ledger td[data-l]::before{content:attr(data-l) "  ";color:var(--meta)}
+  .ledger .c-form{display:block}
+  .pager{flex-direction:column;align-items:flex-start}
+  .cab{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .drawer{min-height:156px}
+  .fan{--tab:40px;--step:26px}
+  .fan__tab{left:calc(var(--xm) - 1px);width:calc(100% / 3 + 1px);padding:5px 8px 0;font-size:11px}
+  .fan .card{--cc:72px}
+  .cn{margin-top:var(--s4)}
+  .cn__side{padding-left:var(--s2)}
+  .cn__note,.cn__sidenote{grid-column:1/-1;contain:none}
+  .cn__note{display:flex;gap:var(--s2);margin-top:0;padding:10px 0 10px 12px}
+  .cn__note:first-of-type{margin-top:var(--s4)}
+  .cn__note b{margin:2px 0 0;min-width:64px}
+  .cn__sidenote{padding-left:0;margin-top:var(--s2)}
+  .cn__sidenote div{grid-template-columns:72px minmax(0,1fr)}
+  .cn__foot{margin-top:var(--s6)}
+  .path{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .path li{border-bottom:var(--rule-hair)}
+  .path li::after{display:none}
+  .feat__head,.feat__text{grid-column:1/-1}
+  .feat__text{margin-top:var(--s2)}
+  .guide__aside{grid-template-columns:minmax(0,1fr)}
+  .step{grid-template-columns:36px minmax(0,1fr);row-gap:6px}
+  .step p{grid-column:2}
+  .step__t{grid-column:2;text-align:left}
+  .plan,.rules{grid-column:1/-1}
+  .rules{margin-top:var(--s5)}
+  .faq summary{grid-template-columns:40px minmax(0,1fr) 20px;column-gap:var(--s1)}
+  .faq details p{padding:0 0 16px 48px}
+  .slip{padding:24px 18px 52px 38px}
+  .slip::before{left:16px}
+  .slip__row,.slip__row--2{grid-template-columns:minmax(0,1fr);row-gap:0}
+  .slip label{padding-bottom:0}
+  .slip__foot{flex-direction:column;align-items:flex-start}
+  .foot__brand,.foot__idx,.foot__links,.card--mini{grid-column:1/-1}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+
+<header class="nav">
+  <div class="wrap nav__in">
+    <a class="brand" href="#top" aria-label="해송기록관 처음으로"><span class="brand__kr">해송기록관</span><span class="brand__en">HAESONG RECORD LIBRARY</span></a>
+    <nav class="nav__menu" aria-label="주요 메뉴">
+      <ol class="nav__links">
+        <li><a href="#catalog"><span>01</span>소장품</a></li>
+        <li><a href="#classes"><span>02</span>분류</a></li>
+        <li><a href="#callno"><span>03</span>청구기호</a></li>
+        <li><a href="#collections"><span>04</span>컬렉션</a></li>
+        <li><a href="#guide"><span>05</span>열람 안내</a></li>
+      </ol>
+    </nav>
+    <div class="nav__tools">
+      <a class="nav__key" href="#q"><kbd>/</kbd>검색</a>
+      <a class="nav__cta" href="#request">열람 신청 →</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ===== HERO · 표제 카드 ===== -->
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="wrap">
+    <div class="hero__meta">
+      <p class="mono">DIGITAL ARCHIVE · EST. 1987 · <span style="white-space:nowrap">생활 인쇄물 1926–1979</span></p>
+      <dl class="hero__count">
+        <div><dt>소장</dt><dd>48,216</dd></div>
+        <div><dt>온라인 열람</dt><dd>27,108</dd></div>
+        <div><dt>이번 달 신착</dt><dd>36</dd></div>
+      </dl>
+    </div>
+    <div class="hero__grid">
+      <div class="hero__text">
+        <p class="kicker">CALL NO. HS 000 · 표제</p>
+        <h1 id="hero-title">종이에 남은<br>반세기를<br>색인하다</h1>
+        <p class="lead">1926년 극장 순서표부터 1979년 라디오 악보집까지, 시민이 쓰고 버린 인쇄물 48,216점에 한 장씩 청구기호를 붙였다. 그중 27,108점은 이 화면에서 원본 해상도로 펼쳐 본다.</p>
+        <form class="search" id="search" role="search">
+          <span class="search__field">
+            <label class="sr-only" for="field">검색 범위</label>
+            <select id="field" name="field"><option>전체</option><option>표제</option><option>생산자</option><option>청구기호</option></select>
+          </span>
+          <label class="sr-only" for="q">검색어</label>
+          <input id="q" name="q" type="search" placeholder="예: 순서표, 312.3, 1951" autocomplete="off">
+          <button type="submit">검색</button>
+        </form>
+        <p class="search__hint">자주 찾는 표제 — <a href="#catalog" data-q="순서표">상영 순서표</a> · <a href="#catalog" data-q="창간호">창간호</a> · <a href="#catalog" data-q="시각표">열차 시각표</a> · <a href="#catalog" data-q="편지">피난지 편지</a></p>
+      </div>
+
+      <figure class="hero__card">
+        <div class="hc" aria-hidden="true">
+          <span class="hc__g" style="--i:0;--x:0%"><span class="tab"><b>000</b>기관 기록</span></span>
+          <span class="hc__g" style="--i:1;--x:33.333%"><span class="tab"><b>010</b>목록·색인</span></span>
+          <span class="hc__g" style="--i:2;--x:66.666%"><span class="tab"><b>020</b>기증 기록</span></span>
+          <span class="hc__g" style="--i:3;--x:0%"><span class="tab"><b>030</b>연보·보고</span></span>
+          <span class="hc__g" style="--i:4;--x:33.333%"><span class="tab"><b>040</b>전시 도록</span></span>
+          <span class="hc__g" style="--i:5;--x:66.666%"><span class="tab"><b>050</b>보존 기록</span></span>
+        </div>
+        <article class="card card--hero" aria-label="표제 카드 — 해송기록관 디지털 아카이브">
+          <p class="card__pre">HS</p>
+          <p class="card__title">해송기록관 디지털 아카이브.</p>
+          <p class="card__call">000<br>해15ㅎ<br>2026</p>
+          <div class="card__body">
+            <p>— 서울 : 해송기록관, 1987–2026.</p>
+            <p>48,216점 : 인쇄물·사진·서한 ; 각종 크기.</p>
+            <p class="gap">주기: 1926–1979년 생활 인쇄물. 온라인 27,108 · 열람실 19,896 · 보존처리 1,212.</p>
+            <p class="gap">1. 근대 인쇄물. 2. 생활사. I. 표제.</p>
+          </div>
+          <p class="card__foot"><span>등록 HS-000001</span><span>2026.11 개정</span></p>
+          <svg class="hole" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7"/></svg>
+        </article>
+        <figcaption class="mono">색인 카드 HS-000001 — 이 기록관 전체를 한 장으로 기술한 표제 카드</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 01 · 소장품 목록 ===== -->
+<section class="sec sec--surface" id="catalog" aria-labelledby="catalog-h">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="sec-no"><b>§01</b>CALL NO. HS-010 · 소장품</p>
+      <h2 id="catalog-h">이번 달 등록된 소장품</h2>
+      <p class="sec-meta mono">2026.11 신착 36건<br>등록일 역순 · 1–8 표시</p>
+    </header>
+
+    <div class="cat">
+      <details class="facets" id="facets" open>
+        <summary>필터 — 분류 10 · 연대 6 · 열람 상태 3</summary>
+        <div class="facets-in">
+          <nav class="facet" aria-label="분류 필터">
+            <h3 class="h-mono facet__h"><span>분류</span><span>10류</span></h3>
+            <ul>
+              <li><a href="#classes"><span class="code">0</span><span>총류·목록</span><span class="n">412</span></a></li>
+              <li><a href="#classes"><span class="code">1</span><span>신문</span><span class="n">6,380</span></a></li>
+              <li><a href="#classes"><span class="code">2</span><span>잡지</span><span class="n">9,214</span></a></li>
+              <li><a href="#drawer3"><span class="code">3</span><span>포스터·전단</span><span class="n">7,925</span></a></li>
+              <li><a href="#classes"><span class="code">4</span><span>지도·도면</span><span class="n">2,148</span></a></li>
+              <li><a href="#classes"><span class="code">5</span><span>사진</span><span class="n">8,630</span></a></li>
+              <li><a href="#classes"><span class="code">6</span><span>서한·일기</span><span class="n">3,377</span></a></li>
+              <li><a href="#classes"><span class="code">7</span><span>티켓·시각표</span><span class="n">4,206</span></a></li>
+              <li><a href="#classes"><span class="code">8</span><span>교과서·교본</span><span class="n">3,544</span></a></li>
+              <li><a href="#classes"><span class="code">9</span><span>음반·악보</span><span class="n">2,380</span></a></li>
+            </ul>
+          </nav>
+          <nav class="facet" aria-label="연대 필터">
+            <h3 class="h-mono facet__h"><span>연대</span><span>시대 기호</span></h3>
+            <ul>
+              <li><a href="#catalog"><span class="code">.2</span><span>1920년대</span><span class="n">2,904</span><i class="bar" style="--w:23%"></i></a></li>
+              <li><a href="#catalog"><span class="code">.3</span><span>1930년대</span><span class="n">8,117</span><i class="bar" style="--w:64%"></i></a></li>
+              <li><a href="#catalog"><span class="code">.4</span><span>1940년대</span><span class="n">5,263</span><i class="bar" style="--w:42%"></i></a></li>
+              <li><a href="#catalog"><span class="code">.5</span><span>1950년대</span><span class="n">9,482</span><i class="bar" style="--w:75%"></i></a></li>
+              <li><a href="#catalog"><span class="code">.6</span><span>1960년대</span><span class="n">12,630</span><i class="bar" style="--w:100%"></i></a></li>
+              <li><a href="#catalog"><span class="code">.7</span><span>1970년대</span><span class="n">9,820</span><i class="bar" style="--w:78%"></i></a></li>
+            </ul>
+          </nav>
+          <nav class="facet facet--status" aria-label="열람 상태 필터">
+            <h3 class="h-mono facet__h"><span>열람 상태</span><span>48,216</span></h3>
+            <ul>
+              <li><a href="#catalog"><span class="st st--on">온라인 열람</span><span class="n">27,108</span></a></li>
+              <li><a href="#catalog"><span class="st">열람실 열람</span><span class="n">19,896</span></a></li>
+              <li><a href="#catalog"><span class="st st--fix">보존처리 중</span><span class="n">1,212</span></a></li>
+            </ul>
+          </nav>
+        </div>
+      </details>
+
+      <div class="results">
+        <div class="toolbar">
+          <div class="filter">
+            <label for="filter">목록 안에서 찾기</label>
+            <input id="filter" type="search" placeholder="표제 · 생산자 · 청구기호" autocomplete="off">
+          </div>
+          <p class="mono" id="count" aria-live="polite">8건 표시 / 신착 36건</p>
+        </div>
+        <table class="ledger" id="ledger">
+          <caption class="sr-only">2026년 11월 신착 소장품 목록, 1–8번</caption>
+          <thead>
+            <tr><th class="c-no" scope="col">NO.</th><th scope="col">표제 / 주기</th><th class="c-call" scope="col">청구기호</th><th class="c-who" scope="col">생산자 · 연도</th><th class="c-form" scope="col">형태</th><th class="c-st" scope="col">열람</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="no">001</td>
+              <td class="c-title"><div class="ttl"><span class="thumb" aria-hidden="true"><i style="--w:34px;--h:24px"></i></span><div><a href="#callno">주간 상영 순서표</a><p class="note">매주 금요일 교체본. 변사 이름과 막간 음악 곡목이 함께 인쇄됐다.</p></div></div></td>
+              <td data-l="청구기호"><span>HS 312.3</span> <span>동28ㅈ 1934 c.2</span></td>
+              <td data-l="생산"><span>동명극장 선전부</span> <span class="sub">1934</span></td>
+              <td class="c-form" data-l="형태"><span>12매</span> <span class="sub">27×19 cm</span></td>
+              <td data-l="열람"><span class="st st--on">온라인</span></td>
+            </tr>
+            <tr>
+              <td class="no">002</td>
+              <td class="c-title"><div class="ttl"><span class="thumb" aria-hidden="true"><i style="--w:22px;--h:34px"></i></span><div><a href="#catalog">『신여성 가정』 창간호</a><p class="note">표지는 석판 4도 인쇄. 광고면 14쪽이 그대로 남아 있다.</p></div></div></td>
+              <td data-l="청구기호"><span>HS 221.3</span> <span>가74ㅅ 1936</span></td>
+              <td data-l="생산"><span>가정문화사</span> <span class="sub">1936</span></td>
+              <td class="c-form" data-l="형태"><span>1책 98쪽</span> <span class="sub">23×15 cm</span></td>
+              <td data-l="열람"><span class="st">열람실</span></td>
+            </tr>
+            <tr>
+              <td class="no">003</td>
+              <td class="c-title"><div class="ttl"><span class="thumb" aria-hidden="true"><i style="--w:36px;--h:25px"></i></span><div><a href="#catalog">경인선 열차 시각표</a><p class="note">하행 14회, 상행 14회. 뒷면에 구간별 운임표가 있다.</p></div></div></td>
+              <td data-l="청구기호"><span>HS 731.4</span> <span>철25ㄱ 1941</span></td>
+              <td data-l="생산"><span>철도국 영업과</span> <span class="sub">1941</span></td>
+              <td class="c-form" data-l="형태"><span>1매</span> <span class="sub">39×27 cm</span></td>
+              <td data-l="열람"><span class="st st--on">온라인</span></td>
+            </tr>
+            <tr>
+              <td class="no">004</td>
+              <td class="c-title"><div class="ttl"><span class="thumb" aria-hidden="true"><i style="--w:24px;--h:35px"></i></span><div><a href="#catalog">청계천변 상가 배치도</a><p class="note">접힌 자국을 따라 결손 3곳. 보존처리는 2027년 2월에 끝난다.</p></div></div></td>
+              <td data-l="청구기호"><span>HS 452.5</span> <span>청14ㅅ 1957</span></td>
+              <td data-l="생산"><span>작성자 미상</span> <span class="sub">1957</span></td>
+              <td class="c-form" data-l="형태"><span>1매</span> <span class="sub">54×78 cm</span></td>
+              <td data-l="열람"><span class="st st--fix">보존처리</span></td>
+            </tr>
+            <tr>
+              <td class="no">005</td>
+              <td class="c-title"><div class="ttl"><span class="thumb" aria-hidden="true"><i style="--w:33px;--h:26px"></i></span><div><a href="#catalog">졸업 기념 사진첩</a><p class="note">은염 사진 24장. 마지막 장에 담임 교사의 서명이 있다.</p></div></div></td>
+              <td data-l="청구기호"><span>HS 561.6</span> <span>솔52ㅈ 1962</span></td>
+              <td data-l="생산"><span>솔내여자상업학교</span> <span class="sub">1962</span></td>
+              <td class="c-form" data-l="형태"><span>1책 24장</span> <span class="sub">30×24 cm</span></td>
+              <td data-l="열람"><span class="st">열람실</span></td>
+            </tr>
+            <tr>
+              <td class="no">006</td>
+              <td class="c-title"><div class="ttl"><span class="thumb" aria-hidden="true"><i style="--w:25px;--h:34px"></i></span><div><a href="#collections">피난지에서 보낸 편지 묶음</a><p class="note">부산에서 서울로 부친 47통. 봉투와 우표까지 함께 들어왔다.</p></div></div></td>
+              <td data-l="청구기호"><span>HS 623.5</span> <span>한64ㅍ 1951</span></td>
+              <td data-l="생산"><span>한영숙</span> <span class="sub">1951–1953</span></td>
+              <td class="c-form" data-l="형태"><span>47통</span> <span class="sub">18×25 cm</span></td>
+              <td data-l="열람"><span class="st st--on">온라인</span></td>
+            </tr>
+            <tr>
+              <td class="no">007</td>
+              <td class="c-title"><div class="ttl"><span class="thumb" aria-hidden="true"><i style="--w:24px;--h:34px"></i></span><div><a href="#collections">국민학교 산수 4-1</a><p class="note">연필로 푼 흔적이 남은 사용본. 앞표지 안쪽에 이름이 적혀 있다.</p></div></div></td>
+              <td data-l="청구기호"><span>HS 814.6</span> <span>문14ㅅ 1966</span></td>
+              <td data-l="생산"><span>문교서적</span> <span class="sub">1966</span></td>
+              <td class="c-form" data-l="형태"><span>1책 112쪽</span> <span class="sub">15×21 cm</span></td>
+              <td data-l="열람"><span class="st st--on">온라인</span></td>
+            </tr>
+            <tr>
+              <td class="no">008</td>
+              <td class="c-title"><div class="ttl"><span class="thumb" aria-hidden="true"><i style="--w:25px;--h:34px"></i></span><div><a href="#catalog">라디오 가요 악보집 제7집</a><p class="note">방송 신청곡 상위 20곡의 가사와 코드를 실었다.</p></div></div></td>
+              <td data-l="청구기호"><span>HS 921.7</span> <span>새64ㄹ 1974</span></td>
+              <td data-l="생산"><span>새음사</span> <span class="sub">1974</span></td>
+              <td class="c-form" data-l="형태"><span>1책 64쪽</span> <span class="sub">19×26 cm</span></td>
+              <td data-l="열람"><span class="st">열람실</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <nav class="pager" aria-label="목록 페이지">
+          <p class="mono">1–8 / 36 · 페이지당 8건</p>
+          <ol>
+            <li><a href="#catalog" aria-current="page">1</a></li>
+            <li><a href="#catalog">2</a></li>
+            <li><a href="#catalog">3</a></li>
+            <li><a href="#catalog">4</a></li>
+            <li><a href="#catalog">5</a></li>
+            <li><a href="#catalog">다음 →</a></li>
+          </ol>
+        </nav>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 02 · 분류 서랍 (showcase) ===== -->
+<section class="sec sec--deep" id="classes" aria-labelledby="classes-h">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="sec-no"><b>§02</b>CALL NO. HS-020 · 분류</p>
+      <h2 id="classes-h">열 개의 서랍, 48,216장의 카드</h2>
+      <p class="sec-meta mono">해송 분류표 제3판<br>2019 개정 · 10류 62강</p>
+    </header>
+    <div class="cls-intro">
+      <p class="lead">소장품 한 건마다 색인 카드 한 장을 쓴다. 카드는 류(類)별로 열 개의 서랍에 꽂히고, 서랍 안에서는 안내 카드의 탭이 강(綱)을 나눈다. 서랍을 누르면 그 류의 목록으로 간다.</p>
+      <ul aria-label="읽는 법">
+        <li><span>서랍 1개</span><span>= 1류</span></li>
+        <li><span>안내 카드의 탭</span><span>= 1강</span></li>
+        <li><span>색인 카드 1장</span><span>= 소장품 1건</span></li>
+      </ul>
+    </div>
+
+    <ol class="cab" aria-label="해송 분류표 10류">
+      <li><a class="drawer" href="#catalog"><span class="drawer__label"><span class="mono">000–099</span><b>총류·목록</b></span><span class="drawer__pull" aria-hidden="true"></span><span class="drawer__foot"><b>412</b><span>D0</span></span></a></li>
+      <li><a class="drawer" href="#catalog"><span class="drawer__label"><span class="mono">100–199</span><b>신문</b></span><span class="drawer__pull" aria-hidden="true"></span><span class="drawer__foot"><b>6,380</b><span>D1</span></span></a></li>
+      <li><a class="drawer" href="#catalog"><span class="drawer__label"><span class="mono">200–299</span><b>잡지</b></span><span class="drawer__pull" aria-hidden="true"></span><span class="drawer__foot"><b>9,214</b><span>D2</span></span></a></li>
+      <li><a class="drawer is-open" href="#drawer3" aria-current="true"><span class="drawer__label"><span class="mono">300–399</span><b>포스터·전단</b></span><span class="drawer__pull" aria-hidden="true"></span><span class="drawer__foot"><b>7,925</b><span>D3 · 열림</span></span></a></li>
+      <li><a class="drawer" href="#catalog"><span class="drawer__label"><span class="mono">400–499</span><b>지도·도면</b></span><span class="drawer__pull" aria-hidden="true"></span><span class="drawer__foot"><b>2,148</b><span>D4</span></span></a></li>
+      <li><a class="drawer" href="#catalog"><span class="drawer__label"><span class="mono">500–599</span><b>사진</b></span><span class="drawer__pull" aria-hidden="true"></span><span class="drawer__foot"><b>8,630</b><span>D5</span></span></a></li>
+      <li><a class="drawer" href="#catalog"><span class="drawer__label"><span class="mono">600–699</span><b>서한·일기</b></span><span class="drawer__pull" aria-hidden="true"></span><span class="drawer__foot"><b>3,377</b><span>D6</span></span></a></li>
+      <li><a class="drawer" href="#catalog"><span class="drawer__label"><span class="mono">700–799</span><b>티켓·시각표</b></span><span class="drawer__pull" aria-hidden="true"></span><span class="drawer__foot"><b>4,206</b><span>D7</span></span></a></li>
+      <li><a class="drawer" href="#catalog"><span class="drawer__label"><span class="mono">800–899</span><b>교과서·교본</b></span><span class="drawer__pull" aria-hidden="true"></span><span class="drawer__foot"><b>3,544</b><span>D8</span></span></a></li>
+      <li><a class="drawer" href="#catalog"><span class="drawer__label"><span class="mono">900–999</span><b>음반·악보</b></span><span class="drawer__pull" aria-hidden="true"></span><span class="drawer__foot"><b>2,380</b><span>D9</span></span></a></li>
+    </ol>
+
+    <div class="open" id="drawer3">
+      <div class="open__fan fan">
+        <ol class="fan__list" aria-label="서랍 3 안내 카드 6장">
+          <li class="fan__g" style="--i:0;--x:0%;--xm:0%"><span class="fan__tab"><b>310</b> 공연·흥행<span>2,410</span></span></li>
+          <li class="fan__g" style="--i:1;--x:16.666%;--xm:33.333%"><span class="fan__tab"><b>320</b> 상품 광고<span>1,980</span></span></li>
+          <li class="fan__g" style="--i:2;--x:33.333%;--xm:66.666%"><span class="fan__tab"><b>330</b> 선거·계몽<span>1,105</span></span></li>
+          <li class="fan__g" style="--i:3;--x:50%;--xm:0%"><span class="fan__tab"><b>340</b> 박람회·행사<span>906</span></span></li>
+          <li class="fan__g" style="--i:4;--x:66.666%;--xm:33.333%"><span class="fan__tab"><b>350</b> 교통·관광<span>744</span></span></li>
+          <li class="fan__g" style="--i:5;--x:83.333%;--xm:66.666%"><span class="fan__tab"><b>390</b> 기타<span>780</span></span></li>
+        </ol>
+        <article class="card" aria-label="색인 카드 — 주간 상영 순서표">
+          <p class="card__pre">HS</p>
+          <p class="card__title">주간 상영 순서표 / 동명극장 선전부 편.</p>
+          <p class="card__call">312.3<br>동28ㅈ<br>1934<br>c.2</p>
+          <div class="card__body">
+            <p>— 경성 : 동명극장, 1934.</p>
+            <p>12매 : 석판 인쇄 ; 27×19 cm.</p>
+            <p class="gap">주기: 매주 금요일 교체본, 1934년 3–5월분. 변사 이름과 막간 음악 곡목이 함께 인쇄됨.</p>
+            <p>입수: 2026.11.04 개인 기증.</p>
+            <p class="gap">1. 영화 — 순서표. 2. 극장. I. 동명극장 선전부. II. 표제.</p>
+          </div>
+          <p class="card__foot"><span>등록 HS-048216</span><span>■ 온라인 열람</span></p>
+          <svg class="hole" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7"/></svg>
+        </article>
+      </div>
+      <aside class="open__aside" aria-label="서랍 3 요약">
+        <p class="kicker">D3 · 300–399</p>
+        <h3>서랍 3 — 포스터·전단</h3>
+        <p class="mono">7,925장 · 안내 카드 6장 · 1926–1979</p>
+        <p style="margin-top:var(--s2)">극장 순서표와 상품 전단이 서랍의 절반을 넘는다(4,390장). 맨 앞 카드는 이번 달 마지막으로 등록된 소장품 001이다.</p>
+        <h4 class="h-mono">2026년 출납 상위</h4>
+        <ol>
+          <li><b>창극 「춘향」 공연 전단</b><em>38회</em><span class="mono">HS 311.3 조41ㅊ 1937</span></li>
+          <li><b>재봉틀 할부 판매 전단</b><em>27회</em><span class="mono">HS 320.5 미12ㅈ 1958</span></li>
+          <li><b>동해안 관광 열차 안내</b><em>22회</em><span class="mono">HS 350.6 관31ㄷ 1965</span></li>
+        </ol>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 03 · 청구기호 (showcase) ===== -->
+<section class="sec sec--call" id="callno" aria-labelledby="callno-h">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="sec-no"><b>§03</b>CALL NO. HS-030 · 청구기호</p>
+      <h2 id="callno-h">청구기호는 서가의 주소다</h2>
+      <p class="sec-meta mono">예: 소장품 001<br>주간 상영 순서표</p>
+    </header>
+    <p class="sr-only">청구기호 HS 312.3 동28ㅈ 1934 c.2를 부분별로 읽는다.</p>
+    <div class="cn">
+      <span class="cn__g" aria-hidden="true">3</span>
+      <span class="cn__g" aria-hidden="true">1</span>
+      <span class="cn__g" aria-hidden="true">2</span>
+      <span class="cn__g" aria-hidden="true">.3</span>
+      <span class="cn__side" aria-hidden="true"><span>동28ㅈ</span><span>1934</span><span>c.2</span></span>
+      <p class="cn__note"><b>류 3</b>포스터·전단</p>
+      <p class="cn__note"><b>강 1</b>공연·흥행</p>
+      <p class="cn__note"><b>목 2</b>영화 순서표</p>
+      <p class="cn__note"><b>시대 .3</b>1930년대 (.2–.7)</p>
+      <dl class="cn__sidenote">
+        <div><dt>동28ㅈ</dt><dd>저자기호 — 생산자 ‘동명극장’의 첫 글자, 둘째 글자 순번 28, 표제 첫 자음 ㅈ</dd></div>
+        <div><dt>1934</dt><dd>생산 연도</dd></div>
+        <div><dt>c.2</dt><dd>복본 — 같은 순서표의 두 번째 사본</dd></div>
+      </dl>
+    </div>
+    <div class="cn__foot">
+      <p class="lead">앞의 네 자리는 <em>무엇인지</em>, 가운데는 <em>누가</em> 만들었는지, 끝은 <em>언제</em> 만든 몇 번째 사본인지를 말한다. 출납표에는 이 한 줄만 적는다.</p>
+      <ol class="path" aria-label="서가 위치">
+        <li><span>층</span>보존서고 B2</li>
+        <li><span>서가</span>12</li>
+        <li><span>단</span>3</li>
+        <li><span>상자</span>B2-12-3</li>
+        <li><span>폴더</span>07</li>
+      </ol>
+      <p class="mono path-note">청구기호를 받으면 출납 담당이 이 경로로 서고에 내려가 15분 안에 상자를 올린다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 04 · 기획 컬렉션 ===== -->
+<section class="sec sec--surface" id="collections" aria-labelledby="coll-h">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="sec-no"><b>§04</b>CALL NO. HS-040 · 컬렉션</p>
+      <h2 id="coll-h">기획 컬렉션 다섯</h2>
+      <p class="sec-meta mono">2026년 하반기<br>큐레이터 4인</p>
+    </header>
+    <div class="coll">
+      <article class="feat">
+        <div class="slot" role="img" aria-label="이미지 자리 — 극장 순서표 사진, 가로세로 3:2">
+          <svg viewBox="0 0 270 190" aria-hidden="true">
+            <rect class="pp" x=".5" y=".5" width="269" height="189"/>
+            <rect class="bk" x="18" y="18" width="110" height="10"/>
+            <path class="ln" d="M18 44H252M18 56H252M18 68H200M18 92H252M18 104H252M18 116H230M18 140H252M18 152H160"/>
+            <rect class="bk" x="210" y="160" width="42" height="12"/>
+          </svg>
+          <span class="slot__id">C-01 · FIG. 1</span>
+          <span class="slot__cap">이미지 교체 · 3:2</span>
+        </div>
+        <div class="feat__body">
+          <div class="feat__head">
+            <p class="kicker">C-01 · 큐레이터 윤서하</p>
+            <h3>극장의 밤,<br>1930–1939</h3>
+          </div>
+          <div class="feat__text">
+            <p>경성의 극장 세 곳이 매주 찍어 돌린 순서표와 전단을 상영일 순서로 다시 꿰었다. 같은 영화가 극장을 옮겨 걸린 길을 따라가면, 필름 한 벌이 세 극장을 도는 데 평균 5주가 걸렸다.</p>
+            <dl class="feat__meta">
+              <div><dt>수량</dt><dd>212매</dd></div>
+              <div><dt>구성</dt><dd>순서표 148 · 전단 64</dd></div>
+              <div><dt>극장</dt><dd>3곳</dd></div>
+              <div><dt>열람</dt><dd><span class="st st--on">온라인 212</span></dd></div>
+            </dl>
+            <a class="link" href="#catalog">컬렉션 열람 →</a>
+          </div>
+        </div>
+      </article>
+
+      <div class="clist">
+        <h3 class="h-mono"><span>컬렉션 5</span><span>소장품 1,489점</span></h3>
+        <ol>
+          <li class="cl"><span class="cl__code">C-02</span><div><h3><a href="#catalog">피난 수도의 편지</a></h3><p class="mono">1950–1953 · 편지 386통 · 온라인 302</p></div><span class="mini" aria-hidden="true"><i style="--w:26px;--h:36px"></i></span></li>
+          <li class="cl"><span class="cl__code">C-03</span><div><h3><a href="#catalog">창간호 서가</a></h3><p class="mono">1926–1979 · 잡지 창간호 140종 · 열람실</p></div><span class="mini" aria-hidden="true"><i style="--w:24px;--h:36px"></i></span></li>
+          <li class="cl"><span class="cl__code">C-04</span><div><h3><a href="#catalog">경인선 시각표와 승차권</a></h3><p class="mono">1937–1974 · 518점 · 온라인 455</p></div><span class="mini" aria-hidden="true"><i style="--w:38px;--h:22px"></i></span></li>
+          <li class="cl"><span class="cl__code">C-05</span><div><h3><a href="#catalog">교실의 산수</a></h3><p class="mono">1946–1979 · 교과서 233책 · 온라인 233</p></div><span class="mini" aria-hidden="true"><i style="--w:26px;--h:36px"></i></span></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 05 · 열람 안내 ===== -->
+<section class="sec" id="guide" aria-labelledby="guide-h">
+  <div class="wrap">
+    <header class="sec-head">
+      <p class="sec-no"><b>§05</b>CALL NO. HS-050 · 열람 안내</p>
+      <h2 id="guide-h">열람실은 3층, 좌석은 스물넷</h2>
+      <p class="sec-meta mono">화–토 개관<br>일·월·공휴일 휴관</p>
+    </header>
+    <div class="guide">
+      <aside class="guide__aside" aria-label="열람실 기본 정보">
+        <div>
+          <h3 class="h-mono">열람 시간</h3>
+          <table class="hours">
+            <caption class="sr-only">요일별 열람 시간</caption>
+            <tbody>
+              <tr><th scope="row">화 · 목 · 금 · 토</th><td>10:00–18:00</td></tr>
+              <tr><th scope="row">수</th><td>10:00–21:00</td></tr>
+              <tr class="off"><th scope="row">일 · 월 · 공휴일</th><td>휴관</td></tr>
+            </tbody>
+          </table>
+          <p class="mono" style="margin-top:8px">출납 마감은 폐관 1시간 전</p>
+        </div>
+        <div>
+          <h3 class="h-mono">위치</h3>
+          <p>서울 종로구 해송길 27<br>해송기록관 3층 열람실</p>
+        </div>
+        <div>
+          <h3 class="h-mono">좌석</h3>
+          <p>24석 — 테이블 6개 × 4석<br>사물함 40칸</p>
+        </div>
+        <div>
+          <h3 class="h-mono">문의</h3>
+          <p><a href="mailto:reading@haesong.example">reading@haesong.example</a></p>
+        </div>
+      </aside>
+
+      <div class="guide__main">
+        <ol class="steps" aria-label="열람 절차">
+          <li class="step"><span class="step__n">01</span><h3>청구기호 확인</h3><p>목록에서 청구기호를 적어 둡니다. <span class="st st--on">온라인</span> 표시 자료는 이 화면에서 바로 펼쳐 볼 수 있습니다.</p><span class="step__t">즉시</span></li>
+          <li class="step"><span class="step__n">02</span><h3>열람 신청</h3><p>방문 2일 전 18:00까지 출납표를 냅니다. 1인 하루 5건이며, <span class="st st--fix">보존처리</span> 자료는 신청할 수 없습니다.</p><span class="step__t">2일 전</span></li>
+          <li class="step"><span class="step__n">03</span><h3>출납</h3><p>출납대에 열람증을 맡기면 담당자가 서고에서 상자째 꺼내 옵니다.</p><span class="step__t">15분</span></li>
+          <li class="step"><span class="step__n">04</span><h3>열람 · 복제</h3><p>필기는 연필로만 합니다. 플래시 없는 촬영은 무료이고, 고해상도 복제는 1매 3,000원입니다.</p><span class="step__t">복제 7일</span></li>
+        </ol>
+
+        <div class="pair">
+          <figure class="plan">
+            <svg viewBox="0 0 480 300" role="img" aria-labelledby="plan-t">
+              <title id="plan-t">3층 열람실 평면도 — 테이블 6개에 좌석 4개씩, 출납대, 보존서고 출입구, 사물함, 입구</title>
+              <path class="win" d="M40 10H150M170 10H280"/>
+              <path class="wall" d="M10 10H470V150M470 202V290H360M300 290H10V10"/>
+              <path class="win2" d="M40 10H150M170 10H280"/>
+              <g>
+                <rect class="tbl" x="40" y="84" width="80" height="34"/><rect class="tbl" x="150" y="84" width="80" height="34"/><rect class="tbl" x="260" y="84" width="80" height="34"/>
+                <rect class="tbl" x="40" y="186" width="80" height="34"/><rect class="tbl" x="150" y="186" width="80" height="34"/><rect class="tbl" x="260" y="186" width="80" height="34"/>
+                <path class="seat" d="M54 62h14v14h-14zM92 62h14v14h-14zM54 126h14v14h-14zM92 126h14v14h-14zM164 62h14v14h-14zM202 62h14v14h-14zM164 126h14v14h-14zM202 126h14v14h-14zM274 62h14v14h-14zM312 62h14v14h-14zM274 126h14v14h-14zM312 126h14v14h-14zM54 164h14v14h-14zM92 164h14v14h-14zM54 228h14v14h-14zM92 228h14v14h-14zM164 164h14v14h-14zM202 164h14v14h-14zM164 228h14v14h-14zM202 228h14v14h-14zM274 164h14v14h-14zM312 164h14v14h-14zM274 228h14v14h-14zM312 228h14v14h-14z"/>
+                <text class="tn" x="70" y="105">T1</text><text class="tn" x="180" y="105">T2</text><text class="tn" x="290" y="105">T3</text>
+                <text class="tn" x="70" y="207">T4</text><text class="tn" x="180" y="207">T5</text><text class="tn" x="290" y="207">T6</text>
+              </g>
+              <rect class="desk" x="370" y="52" width="84" height="40"/><text x="388" y="76">출납대</text>
+              <text x="386" y="172">보존서고</text><text x="386" y="187">B2 →</text>
+              <path class="tick" d="M40 266h130M40 266v14M56 266v14M72 266v14M88 266v14M104 266v14M120 266v14M136 266v14M152 266v14M170 266v14M40 280h130"/>
+              <text x="40" y="258">사물함 40칸</text>
+              <text x="312" y="280">입구</text>
+              <text x="40" y="28">창</text>
+            </svg>
+            <figcaption class="mono">평면도 · 3층 열람실 · 좌석 24 = 테이블 6 × 4</figcaption>
+          </figure>
+          <div class="rules">
+            <h3 class="h-mono">열람실 규칙 6</h3>
+            <ol>
+              <li><span>R1</span>필기구는 연필만 씁니다. 볼펜과 만년필은 사물함에 둡니다.</li>
+              <li><span>R2</span>종이 자료는 씻은 맨손으로, 사진과 필름은 비치된 면장갑을 끼고 만집니다.</li>
+              <li><span>R3</span>자료는 받침대 위에서 펼치고, 한 번에 상자 하나만 엽니다.</li>
+              <li><span>R4</span>가방과 음료는 사물함 40칸에 보관합니다.</li>
+              <li><span>R5</span>촬영은 무음, 무플래시로 합니다.</li>
+              <li><span>R6</span>폴더 순서를 바꾸지 않고 받은 그대로 돌려줍니다.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="faq">
+          <h3 class="h-mono">자주 묻는 질문</h3>
+          <details open>
+            <summary><span>Q01</span>열람증은 어떻게 만드나요?</summary>
+            <p>신분증을 가지고 출납대에 오면 5분 안에 발급합니다. 유효기간은 2년이고, 온라인 열람에는 필요하지 않습니다.</p>
+          </details>
+          <details>
+            <summary><span>Q02</span>온라인 이미지를 출판물에 써도 되나요?</summary>
+            <p>디지털 이미지는 CC BY-NC 4.0으로 공개합니다. 상업 출판은 이용 신청서를 내면 영업일 5일 안에 답합니다.</p>
+          </details>
+          <details>
+            <summary><span>Q03</span>집에 있는 옛 인쇄물을 기증할 수 있나요?</summary>
+            <p>1979년 이전에 만든 생활 인쇄물이면 상자째 받습니다. 정리와 색인을 거쳐 목록에 오르기까지 평균 6주가 걸립니다.</p>
+          </details>
+          <details>
+            <summary><span>Q04</span>보존처리 중인 자료는 언제 볼 수 있나요?</summary>
+            <p>지금 1,212점을 처리하고 있습니다. 목록의 각 행 주기란에 처리가 끝나는 달을 적어 둡니다.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA · 출납표 ===== -->
+<section class="sec sec--deep" id="request" aria-labelledby="req-h">
+  <div class="wrap cta__grid">
+    <div class="cta__text">
+      <p class="kicker">§06 · REQUEST · 열람 신청</p>
+      <h2 class="statement" id="req-h">찾던 한 장은 청구기호 한 줄로 서고에서 나온다</h2>
+      <p class="lead">출납표 한 장에 자료 한 건, 하루 다섯 장까지 받습니다. 방문 2일 전 18:00까지 내면 열람일 아침 출납대에 상자가 올라와 있습니다.</p>
+      <p class="cta__links"><a class="link" href="#callno">청구기호 읽는 법 →</a><a class="link" href="#guide">열람 안내 →</a></p>
+    </div>
+    <form class="slip" id="slip" aria-labelledby="slip-h">
+      <div class="slip__head"><h3 id="slip-h">자료 출납표</h3><span class="mono">No. 2611-0087</span></div>
+      <div class="slip__row"><label for="s-call">청구기호</label><input id="s-call" name="call" value="HS 312.3 동28ㅈ 1934 c.2" required></div>
+      <div class="slip__row"><label for="s-title">표제</label><input id="s-title" name="title" value="주간 상영 순서표"></div>
+      <div class="slip__row slip__row--2"><label for="s-date">열람 희망일</label><input id="s-date" name="date" type="date" value="2026-12-02"><label for="s-card">열람증</label><input id="s-card" name="card" placeholder="HS-24-00000"></div>
+      <div class="slip__row"><label for="s-name">성명</label><input id="s-name" name="name" placeholder="홍길동" autocomplete="name"></div>
+      <div class="slip__foot">
+        <p class="mono">1인 하루 5건 · 방문 2일 전 18:00 마감</p>
+        <button class="btn btn--ink" type="submit">출납표 제출</button>
+      </div>
+      <p class="slip__msg" id="slip-msg" role="status" aria-live="polite"></p>
+      <svg class="hole" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7"/></svg>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot__top">
+      <div class="foot__brand">
+        <span class="brand__kr">해송기록관</span>
+        <p class="mono">HAESONG RECORD LIBRARY · EST. 1987</p>
+        <p>서울 종로구 해송길 27, 3층 열람실<br>화–토 10:00–18:00 · 수요일 21:00까지</p>
+      </div>
+      <nav class="foot__idx" aria-label="분류 색인">
+        <h2 class="h-mono">분류 색인 · 10류 · 48,216</h2>
+        <ol>
+          <li><a href="#classes"><span>0</span>총류·목록<em>412</em></a></li>
+          <li><a href="#classes"><span>1</span>신문<em>6,380</em></a></li>
+          <li><a href="#classes"><span>2</span>잡지<em>9,214</em></a></li>
+          <li><a href="#drawer3"><span>3</span>포스터·전단<em>7,925</em></a></li>
+          <li><a href="#classes"><span>4</span>지도·도면<em>2,148</em></a></li>
+          <li><a href="#classes"><span>5</span>사진<em>8,630</em></a></li>
+          <li><a href="#classes"><span>6</span>서한·일기<em>3,377</em></a></li>
+          <li><a href="#classes"><span>7</span>티켓·시각표<em>4,206</em></a></li>
+          <li><a href="#classes"><span>8</span>교과서·교본<em>3,544</em></a></li>
+          <li><a href="#classes"><span>9</span>음반·악보<em>2,380</em></a></li>
+        </ol>
+      </nav>
+      <div class="foot__links">
+        <nav aria-label="이용"><h2 class="h-mono">이용</h2><ul><li><a href="#guide">열람 안내</a></li><li><a href="#request">출납표</a></li><li><a href="#guide">복제 신청</a></li><li><a href="#guide">기증 안내</a></li></ul></nav>
+        <nav aria-label="기관"><h2 class="h-mono">기관</h2><ul><li><a href="#top">소개</a></li><li><a href="#top">연보</a></li><li><a href="#top">채용</a></li><li><a href="#top">개인정보 처리방침</a></li></ul></nav>
+      </div>
+      <article class="card card--mini" aria-label="이 페이지의 서지 정보">
+        <p class="card__pre">HS</p>
+        <p class="card__title">이 페이지의 서지.</p>
+        <p class="card__call">000<br>해15ㅎ<br>2026</p>
+        <div class="card__body">
+          <p>판: 2026.11 · v5 웹 템플릿</p>
+          <p>서체: Spectral, IBM Plex Mono, Noto Serif KR, IBM Plex Sans KR</p>
+          <p class="gap">이미지 CC BY-NC 4.0 · 메타데이터 CC0 1.0</p>
+        </div>
+        <p class="card__foot"><span>HS-000002</span><span>콜로폰</span></p>
+        <svg class="hole" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7"/></svg>
+      </article>
+    </div>
+    <div class="foot__bottom">
+      <p class="mono">© 2026 HAESONG RECORD LIBRARY · DIGITAL IMAGES CC BY-NC 4.0 · METADATA CC0 1.0</p>
+      <a class="mono" href="#top">맨 위로 ↑</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var q=document.getElementById('q'),f=document.getElementById('filter'),out=document.getElementById('count');
+  var rows=[].slice.call(document.querySelectorAll('#ledger tbody tr'));
+  var cat=document.getElementById('catalog');
+  function apply(v){
+    v=(v||'').trim().toLowerCase();var n=0;
+    rows.forEach(function(r){var hit=!v||r.textContent.toLowerCase().indexOf(v)>-1;r.hidden=!hit;if(hit)n++;});
+    out.textContent=v?('‘'+v+'’ '+n+'건 / 이 페이지 8건'):'8건 표시 / 신착 36건';
+  }
+  f.addEventListener('input',function(){apply(f.value);});
+  function go(v){f.value=v;apply(v);cat.scrollIntoView();f.focus({preventScroll:true});}
+  document.getElementById('search').addEventListener('submit',function(e){e.preventDefault();go(q.value);});
+  [].forEach.call(document.querySelectorAll('[data-q]'),function(a){a.addEventListener('click',function(e){e.preventDefault();q.value=a.getAttribute('data-q');go(q.value);});});
+  document.addEventListener('keydown',function(e){var t=document.activeElement.tagName;if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(t)){e.preventDefault();q.focus();}});
+  var fc=document.getElementById('facets'),mq=window.matchMedia('(max-width:639px)');
+  function sync(){if(mq.matches)fc.removeAttribute('open');else fc.setAttribute('open','');}
+  sync();if(mq.addEventListener)mq.addEventListener('change',sync);
+  var slip=document.getElementById('slip'),msg=document.getElementById('slip-msg');
+  slip.addEventListener('submit',function(e){e.preventDefault();var d=slip.elements;msg.textContent='출납표 No. 2611-0087 접수 — '+d.date.value+' 10:00부터 출납대에서 '+d.call.value+'를 받습니다.';});
+  var links=[].slice.call(document.querySelectorAll('.nav__links a'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){links.forEach(function(l){if(l.hash==='#'+en.target.id)l.setAttribute('aria-current','true');else l.removeAttribute('aria-current');});}});},{rootMargin:'-45% 0px -50% 0px'});
+    links.forEach(function(l){var s=document.querySelector(l.hash);if(s)io.observe(s);});
+  }
+})();
+</script>
+</body>
+</html>

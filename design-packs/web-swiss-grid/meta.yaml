@@ -2,15 +2,20 @@ slug: web-swiss-grid
 display_name: Swiss Grid Minimal
 track: web
 family: swiss-international
-summary: 엄격한 12열 그리드 위 좌측 정렬 비대칭, 무채색 + 단일 빨강 강조, 장식 전무의 스위스 타이포그래픽 웹 스타일.
+summary: 국제주의 타이포그래피 원페이지(가상 디자인 컨퍼런스) — 흰 바탕 12/6/4열 모듈 그리드, 바닥에 앉은 거대 그로테스크 워드, 빨간 모듈(■) 하나와 번호 체계·1px 헤어라인. 단일 파일 HTML 템플릿 9섹션 포함.
 axes: { color: mono, type: minimal-sans, layout: strict-grid, space: balanced, motion: none }
 sources:
   - { title: "Swiss Style (design) — Wikipedia", url: "https://en.wikipedia.org/wiki/Swiss_Style_(design)", type: article }
   - { title: "Swiss Style Principles, Typefaces & Designers — PRINT Magazine", url: "https://www.printmag.com/featured/swiss-style-principles-typefaces-designers/", type: article }
   - { title: "Lessons From Swiss Style Graphic Design — Smashing Magazine", url: "https://www.smashingmagazine.com/2009/07/lessons-from-swiss-style-graphic-design/", type: article }
-fonts:
-  - { name: "Inter", source: "Google Fonts", license: "SIL Open Font License 1.1" }
-  - { name: "Helvetica Neue / Arial", source: "system", license: "system font" }
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template/index.html
+template_sections: 9
+fonts:
+  - { name: Inter Tight, role: "라틴 디스플레이·숫자", license: OFL-1.1, url: "https://fonts.google.com/specimen/Inter+Tight" }
+  - { name: Pretendard Variable, role: "한글·본문 (라틴은 Inter 계열)", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Helvetica Neue / Arial, role: "폴백", license: "system font", url: "" }
+qa: {check_web: pass, render: pass, visual_review: pass}

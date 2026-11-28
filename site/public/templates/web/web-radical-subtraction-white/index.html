@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>여백 숨 01 · 공기청정기</title>
+<meta name="description" content="버튼 하나, 표시등 하나만 남긴 공기청정기 여백 숨 01. 33㎡, 수면 19dB, 필터 12개월.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* ───────── 토큰: 색 4 + 상태색 2, 글자 크기 5, 웨이트 2. 본문 CSS에는 hex를 쓰지 않는다 ───────── */
+:root{
+  --bg:#FFFFFF;            /* 페이지 바탕 */
+  --bg-alt:#F4F4F4;        /* 패널·가격 카드·사양 섹션 */
+  --text:#171A20;          /* 글자·버튼·다크 섹션 바탕 */
+  --text-meta:#5C5E62;     /* 캡션·라벨 */
+  --border:#171A20;        /* 외곽선 버튼 1px */
+  --solid-hover:#393C41;   /* 솔리드 버튼 hover */
+  --panel-hover:#EDEDED;   /* 카드 hover */
+  --on-dark:#FFFFFF;
+  --on-dark-meta:#F4F4F4;
+
+  --font:"Inter","Pretendard Variable",Pretendard,"Helvetica Neue",Arial,sans-serif;
+  --fs-caption:.8rem;                     /* 캡션·라벨·사양 항목 */
+  --fs-label:.82rem;                      /* 버튼·내비 */
+  --fs-body:1rem;                         /* 본문·서브카피·사양 값 */
+  --fs-figure:1.75rem;                    /* 가격·핵심 수치 */
+  --fs-display:clamp(2rem,3.4vw,3.4rem);  /* 섹션 헤드라인(유일한 큰 글자) */
+
+  --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:40px;--s6:48px;--s8:64px;--s10:80px;--s12:96px;
+  --content:680px;
+  --pad:clamp(24px,5.2vw,40px);
+  --top:15vh;               /* 헤드라인 상단 위치 */
+  --bottom:12vh;            /* 하단 앵커 */
+  --header:56px;
+  --radius:4px;
+  --dur:200ms;
+  --ease:cubic-bezier(.4,0,.2,1);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-snap-type:y mandatory;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:var(--fs-body);font-weight:400;line-height:1.6;word-break:keep-all;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+svg{display:block}
+.skip{position:absolute;left:var(--s2);top:-100px;z-index:30;background:var(--text);color:var(--bg);padding:var(--s1) var(--s2);border-radius:var(--radius);font-size:var(--fs-label);text-decoration:none}
+.skip:focus{top:var(--s2)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.dark :focus-visible{outline-color:var(--on-dark)}
+
+/* ───────── 섹션 공통: 100dvh 한 장, 중앙 축 ───────── */
+.snap{position:relative;min-height:100vh;min-height:100dvh;scroll-snap-align:start;overflow:hidden}
+.copy{position:relative;z-index:2;max-width:calc(var(--content) + 2*var(--pad));margin:0 auto;padding:0 var(--pad);text-align:center}
+h1,h2{font-size:var(--fs-display);font-weight:500;letter-spacing:-.01em;line-height:1.15;text-wrap:balance}
+h3{font-size:var(--fs-body);font-weight:500;line-height:1.4}
+.sub{margin-top:var(--s2);text-wrap:balance}
+.caption{position:absolute;z-index:2;left:0;right:0;bottom:var(--s3);padding:0 var(--pad);text-align:center;font-size:var(--fs-caption);color:var(--text-meta)}
+.num{font-variant-numeric:tabular-nums}
+.dark{background:var(--text);color:var(--on-dark)}
+.dark .caption{color:var(--on-dark-meta)}
+
+/* ───────── 버튼: 솔리드 + 외곽선, 항상 한 쌍 ───────── */
+.pair{display:flex;justify-content:center;gap:var(--s2);margin-top:var(--s4)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-width:160px;height:40px;padding:0 26px;border:1px solid var(--border);border-radius:var(--radius);font:500 var(--fs-label)/1 var(--font);letter-spacing:.02em;text-decoration:none;white-space:nowrap;cursor:pointer;transition:background-color var(--dur) var(--ease),color var(--dur) var(--ease),border-color var(--dur) var(--ease)}
+.btn-solid{background:var(--text);color:var(--bg)}
+.btn-solid:hover{background:var(--solid-hover);border-color:var(--solid-hover)}
+.btn-line{background:transparent;color:var(--text)}
+.btn-line:hover{background:var(--text);color:var(--bg)}
+.btn:active{transform:scale(.98);transition-duration:80ms}
+.btn[aria-disabled="true"]{opacity:.35;pointer-events:none}
+.dark .btn-solid{background:var(--on-dark);border-color:var(--on-dark);color:var(--text)}
+.dark .btn-solid:hover{background:var(--bg-alt);border-color:var(--bg-alt)}
+.dark .btn-line{border-color:var(--on-dark);color:var(--on-dark)}
+.dark .btn-line:hover{background:var(--on-dark);color:var(--text)}
+
+/* ───────── 헤더: 56px, 사진 위 오버레이, sticky 아님 ───────── */
+.hdr{position:absolute;inset:0 0 auto;z-index:10;height:var(--header);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 32px}
+.mark{justify-self:start;display:inline-flex;align-items:baseline;gap:3px;font-size:var(--fs-body);font-weight:500;letter-spacing:-.01em;text-decoration:none;transition:opacity var(--dur) var(--ease)}
+.mark::after{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}  /* 시그니처: 표시등 한 점 */
+.menu,.aux{display:flex;gap:24px;list-style:none}
+.aux{justify-self:end}
+.menu a,.aux a{font-size:var(--fs-label);text-decoration:none;transition:opacity var(--dur) var(--ease)}
+.menu a:hover,.aux a:hover,.mark:hover,.foot a:hover{opacity:.7}
+.burger{display:none;justify-self:end;width:40px;height:40px;margin-right:-10px;border:0;background:none;color:inherit;cursor:pointer}
+.burger svg{margin:auto}
+.sheet{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity var(--dur) var(--ease),visibility 0s linear var(--dur)}
+.sheet.open{opacity:1;visibility:visible;transition:opacity var(--dur) var(--ease)}
+.sheet ul{list-style:none;text-align:center}
+.sheet a{display:flex;align-items:center;justify-content:center;height:64px;min-width:200px;font-size:var(--fs-body);font-weight:500;text-decoration:none}
+.sheet .close{position:absolute;top:0;right:var(--pad);height:var(--header);border:0;background:none;font:500 var(--fs-label)/1 var(--font);color:var(--text);cursor:pointer}
+
+/* ───────── 01 히어로: 스튜디오 스윕 위 제품 한 개 ───────── */
+.hero{display:flex;flex-direction:column;background:linear-gradient(180deg,var(--bg) 50%,var(--bg-alt) 100%)}
+.hero .copy{padding-top:var(--top)}
+.stage{position:relative;flex:1;min-height:340px}
+.stage .product{position:absolute;left:0;bottom:3vh;width:100%;height:min(calc(100% - var(--s4) - 3vh),660px)}
+
+/* ───────── 02 공간: 넓은 방, 작은 제품 ───────── */
+.scene{position:absolute;inset:0;width:100%;height:100%}
+.space .copy,.grille .copy{padding-top:var(--top)}
+
+/* ───────── 03 버튼: 윗면 그릴을 위에서 ───────── */
+.grille::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(rgba(23,26,32,.35),transparent 40%);pointer-events:none}  /* 가독 보정 오버레이(유일 허용) */
+
+/* ───────── 04 사양 ───────── */
+.spec{background:var(--bg-alt);padding:var(--top) 0 var(--s12)}
+.drawing{width:360px;max-width:100%;height:auto;margin:var(--s8) auto 0}
+.drawing text{font-family:var(--font);font-size:var(--fs-caption);fill:var(--text-meta)}
+.figures{display:grid;grid-template-columns:repeat(3,1fr);max-width:var(--content);margin:var(--s8) auto 0;padding:0 var(--pad);list-style:none;text-align:center}
+.figures b{display:block;font-size:var(--fs-figure);font-weight:500;line-height:1.2;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.figures span{display:block;margin-top:var(--s1);font-size:var(--fs-caption);color:var(--text-meta)}
+.sheetlist{display:grid;grid-template-columns:1fr 1fr;align-items:baseline;column-gap:var(--s4);row-gap:var(--s2);max-width:calc(var(--content) + 2*var(--pad));margin:var(--s8) auto 0;padding:0 var(--pad)}
+.sheetlist dt{text-align:right;font-size:var(--fs-caption);color:var(--text-meta)}
+.sheetlist dd{text-align:left;font-variant-numeric:tabular-nums}
+
+/* ───────── 05 구성·가격 ───────── */
+.buy{display:flex;flex-direction:column;justify-content:center;background:var(--bg);padding:12vh 0}
+.buy>*{width:100%}
+.cards{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s3);margin:8vh auto 0;padding:0 var(--pad);max-width:1120px}
+.card{flex:0 1 340px;display:flex;flex-direction:column;padding:36px;background:var(--bg-alt);border-radius:var(--radius);text-align:center;transition:background-color var(--dur) var(--ease)}
+.card:hover{background:var(--panel-hover)}
+.price{margin-top:12px;font-size:var(--fs-figure);font-weight:500;line-height:1.2;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.mini{width:100%;height:168px;margin-bottom:var(--s3)}
+.p-white{--p-body:var(--bg);--p-shade:url(#pShadeW);--p-cap:var(--bg-alt);--p-ring:var(--text-meta);--p-led:var(--text);--p-line:var(--text-meta)}
+.card ul{list-style:none;margin-top:20px;display:grid;gap:var(--s1);font-size:var(--fs-caption);line-height:1.5;color:var(--text-meta)}
+.card .pair{flex-direction:column;gap:12px;margin-top:auto;padding-top:var(--s3)}
+.card .btn{width:100%}
+.note{margin-top:var(--s6);padding:0 var(--pad);text-align:center;font-size:var(--fs-caption);color:var(--text-meta)}
+
+/* ───────── 06 CTA: 어둠 속 표시등 ───────── */
+.visit{min-height:max(560px,80vh);min-height:max(560px,80dvh);scroll-snap-align:start;position:relative;overflow:hidden}
+.visit .copy{padding-top:var(--bottom)}
+.visit .product{position:absolute;left:0;width:100%;bottom:-50%;height:100%}
+
+/* ───────── 푸터: 중앙 단일 축 ───────── */
+.foot{padding:var(--s10) var(--pad) var(--s5);text-align:center;scroll-snap-align:end}
+.foot .mark{display:inline-flex}
+.foot ul{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 24px;margin-top:var(--s3);list-style:none}
+.foot ul a{font-size:var(--fs-label);text-decoration:none;transition:opacity var(--dur) var(--ease)}
+.foot small span{white-space:nowrap}
+.foot small{display:block;margin-top:var(--s2);font-size:var(--fs-caption);color:var(--text-meta);line-height:1.7}
+
+/* ───────── 스크롤 등장: opacity만, 200ms ───────── */
+.js .reveal{opacity:0;transition:opacity var(--dur) var(--ease)}
+.js .reveal.in{opacity:1}
+
+/* ───────── 브레이크포인트 1100 / 768 ───────── */
+@media (max-width:1100px){
+  .hdr{padding:0 var(--pad)}
+}
+@media (max-width:767px){
+  html{scroll-snap-type:y proximity}
+  .menu,.aux{display:none}
+  .burger{display:block}
+  .pair{gap:12px}
+  .pair .btn{flex:1 1 0;min-width:0;max-width:160px;padding:0 12px}
+  .card .pair .btn{flex:none;max-width:none}
+  .figures{grid-template-columns:repeat(3,1fr);column-gap:var(--s1)}
+  .sheetlist{grid-template-columns:1fr;row-gap:0;text-align:center}
+  .sheetlist dt,.sheetlist dd{text-align:center}
+  .sheetlist dd{margin-bottom:var(--s2)}
+  .card{flex-basis:100%;max-width:340px}
+  .visit .product{bottom:-34%;height:72%}
+}
+@media (max-width:359px){
+  .pair{flex-direction:column;align-items:center}
+  .pair .btn{width:100%;max-width:320px}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-snap-type:none}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  .js .reveal{opacity:1}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+
+<!-- 공용 SVG: 제품 '숨 01' 렌더(symbol). 사진이 생기면 각 .product 자리를 <img>로 바꾼다 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <radialGradient id="pShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#171A20" stop-opacity=".42"/>
+      <stop offset=".55" stop-color="#171A20" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#171A20" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pShade" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="250" y2="0">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".10"/>
+      <stop offset=".07" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset=".22" stop-color="#FFFFFF" stop-opacity=".13"/>
+      <stop offset=".30" stop-color="#FFFFFF" stop-opacity=".24"/>
+      <stop offset=".38" stop-color="#FFFFFF" stop-opacity=".09"/>
+      <stop offset=".62" stop-color="#FFFFFF" stop-opacity="0"/>
+      <stop offset=".9" stop-color="#FFFFFF" stop-opacity=".03"/>
+      <stop offset=".965" stop-color="#FFFFFF" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="pCap" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5C5E62"/>
+      <stop offset=".35" stop-color="#5C5E62"/>
+      <stop offset="1" stop-color="#393C41"/>
+    </linearGradient>
+    <linearGradient id="pShadeW" gradientUnits="userSpaceOnUse" x1="30" y1="0" x2="250" y2="0">
+      <stop offset="0" stop-color="#171A20" stop-opacity=".16"/>
+      <stop offset=".08" stop-color="#171A20" stop-opacity=".04"/>
+      <stop offset=".24" stop-color="#171A20" stop-opacity="0"/>
+      <stop offset=".34" stop-color="#171A20" stop-opacity="0"/>
+      <stop offset=".55" stop-color="#171A20" stop-opacity=".06"/>
+      <stop offset=".82" stop-color="#171A20" stop-opacity=".16"/>
+      <stop offset=".95" stop-color="#171A20" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#171A20" stop-opacity=".1"/>
+    </linearGradient>
+    <symbol id="pillar" viewBox="0 0 280 700">
+      <ellipse cx="140" cy="667" rx="150" ry="17" fill="url(#pShadow)"/>
+      <path d="M30 24V664A110 12 0 0 0 250 664V24Z" style="fill:var(--p-body,#171A20)"/>
+      <path d="M30 24V664A110 12 0 0 0 250 664V24Z" style="fill:var(--p-shade,url(#pShade))"/>
+      <path d="M30 212A110 12 0 0 0 250 212" fill="none" style="stroke:var(--p-line,#FFFFFF)" stroke-opacity=".12" stroke-width=".8"/>
+      <path d="M30 664A110 12 0 0 0 250 664" fill="none" style="stroke:var(--p-line,#FFFFFF)" stroke-opacity=".14" stroke-width=".8"/>
+      <g stroke="#5C5E62" stroke-linecap="round" stroke-dasharray="0 9">
+<line x1="30.6" y1="225.3" x2="30.6" y2="599.3" stroke-width="1.10" opacity="0.22"/>
+<line x1="32.4" y1="231.0" x2="32.4" y2="600.5" stroke-width="1.55" opacity="0.27"/>
+<line x1="35.4" y1="227.7" x2="35.4" y2="601.7" stroke-width="1.89" opacity="0.31"/>
+<line x1="39.5" y1="233.4" x2="39.5" y2="602.9" stroke-width="2.17" opacity="0.36"/>
+<line x1="44.7" y1="230.0" x2="44.7" y2="604.0" stroke-width="2.40" opacity="0.41"/>
+<line x1="51.0" y1="235.6" x2="51.0" y2="605.1" stroke-width="2.61" opacity="0.46"/>
+<line x1="58.3" y1="232.0" x2="58.3" y2="606.0" stroke-width="2.78" opacity="0.51"/>
+<line x1="66.4" y1="237.4" x2="66.4" y2="606.9" stroke-width="2.93" opacity="0.55"/>
+<line x1="75.3" y1="233.7" x2="75.3" y2="607.7" stroke-width="3.06" opacity="0.58"/>
+<line x1="85.0" y1="238.9" x2="85.0" y2="608.4" stroke-width="3.16" opacity="0.61"/>
+<line x1="95.3" y1="235.0" x2="95.3" y2="609.0" stroke-width="3.25" opacity="0.64"/>
+<line x1="106.0" y1="239.9" x2="106.0" y2="609.4" stroke-width="3.32" opacity="0.65"/>
+<line x1="117.1" y1="235.7" x2="117.1" y2="609.7" stroke-width="3.36" opacity="0.66"/>
+<line x1="128.5" y1="240.4" x2="128.5" y2="609.9" stroke-width="3.39" opacity="0.65"/>
+<line x1="140.0" y1="236.0" x2="140.0" y2="610.0" stroke-width="3.40" opacity="0.64"/>
+<line x1="151.5" y1="240.4" x2="151.5" y2="609.9" stroke-width="3.39" opacity="0.63"/>
+<line x1="162.9" y1="235.7" x2="162.9" y2="609.7" stroke-width="3.36" opacity="0.60"/>
+<line x1="174.0" y1="239.9" x2="174.0" y2="609.4" stroke-width="3.32" opacity="0.57"/>
+<line x1="184.7" y1="235.0" x2="184.7" y2="609.0" stroke-width="3.25" opacity="0.53"/>
+<line x1="195.0" y1="238.9" x2="195.0" y2="608.4" stroke-width="3.16" opacity="0.49"/>
+<line x1="204.7" y1="233.7" x2="204.7" y2="607.7" stroke-width="3.06" opacity="0.45"/>
+<line x1="213.6" y1="237.4" x2="213.6" y2="606.9" stroke-width="2.93" opacity="0.41"/>
+<line x1="221.7" y1="232.0" x2="221.7" y2="606.0" stroke-width="2.78" opacity="0.37"/>
+<line x1="229.0" y1="235.6" x2="229.0" y2="605.1" stroke-width="2.61" opacity="0.33"/>
+<line x1="235.3" y1="230.0" x2="235.3" y2="604.0" stroke-width="2.40" opacity="0.29"/>
+<line x1="240.5" y1="233.4" x2="240.5" y2="602.9" stroke-width="2.17" opacity="0.27"/>
+<line x1="244.6" y1="227.7" x2="244.6" y2="601.7" stroke-width="1.89" opacity="0.25"/>
+<line x1="247.6" y1="231.0" x2="247.6" y2="600.5" stroke-width="1.55" opacity="0.23"/>
+<line x1="249.4" y1="225.3" x2="249.4" y2="599.3" stroke-width="1.10" opacity="0.20"/>
+      </g>
+      <ellipse cx="140" cy="24" rx="110" ry="12" style="fill:var(--p-cap,url(#pCap))"/>
+      <g fill="none" style="stroke:var(--p-ring,#171A20)" stroke-opacity=".75" stroke-width="1.1">
+        <ellipse cx="140" cy="24" rx="96" ry="10.4"/><ellipse cx="140" cy="24" rx="84" ry="9.1"/>
+        <ellipse cx="140" cy="24" rx="72" ry="7.8"/><ellipse cx="140" cy="24" rx="60" ry="6.5"/>
+        <ellipse cx="140" cy="24" rx="48" ry="5.2"/><ellipse cx="140" cy="24" rx="36" ry="3.9"/>
+      </g>
+      <ellipse cx="140" cy="24" rx="16" ry="1.9" style="fill:var(--p-ring,#393C41)"/>
+      <ellipse cx="140" cy="24" rx="109.5" ry="11.6" fill="none" stroke="#FFFFFF" stroke-opacity=".32" stroke-width=".8"/>
+      <circle cx="140" cy="120" r="7" style="fill:var(--p-led,#FFFFFF)" fill-opacity=".10"/>
+      <circle cx="140" cy="120" r="2.6" style="fill:var(--p-led,#FFFFFF)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="hdr" role="banner">
+  <a class="mark" href="#top" aria-label="여백 홈">여백</a>
+  <nav aria-label="주 메뉴">
+    <ul class="menu">
+      <li><a href="#top">숨 01</a></li>
+      <li><a href="#space">공간</a></li>
+      <li><a href="#button">버튼</a></li>
+      <li><a href="#spec">사양</a></li>
+      <li><a href="#buy">구성</a></li>
+    </ul>
+  </nav>
+  <ul class="aux">
+    <li><a href="#visit">쇼룸</a></li>
+    <li><a href="#buy">주문</a></li>
+  </ul>
+  <button class="burger" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="sheet">
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M1 6.5h18M1 13.5h18" stroke="currentColor" stroke-width="1"/></svg>
+  </button>
+</header>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="메뉴">
+  <button class="close" type="button">닫기</button>
+  <ul>
+    <li><a href="#top">숨 01</a></li>
+    <li><a href="#space">공간</a></li>
+    <li><a href="#button">버튼</a></li>
+    <li><a href="#spec">사양</a></li>
+    <li><a href="#buy">구성</a></li>
+    <li><a href="#visit">쇼룸</a></li>
+  </ul>
+</div>
+
+<main id="main">
+
+  <!-- 01 히어로 · 요소 4: 제품 1 + 헤드라인 1 + 서브카피 1 + 버튼 페어 1 -->
+  <section class="snap hero" id="top" aria-labelledby="h-hero">
+    <div class="copy reveal">
+      <h1 id="h-hero">공기만 남겼습니다.</h1>
+      <p class="sub">버튼 하나, 표시등 하나. 나머지는 덜어냈습니다.</p>
+      <div class="pair">
+        <a class="btn btn-solid" href="#buy">주문하기</a>
+        <a class="btn btn-line" href="#spec">사양 보기</a>
+      </div>
+    </div>
+    <div class="stage">
+      <svg class="product" viewBox="0 0 280 700" preserveAspectRatio="xMidYMax meet" role="img" aria-label="차콜 색 원통형 공기청정기 숨 01, 앞면 위쪽에 흰 표시등 하나"><use href="#pillar"/></svg>
+    </div>
+  </section>
+
+  <!-- 02 공간 · 쇼피스 1: 넓은 방 안의 작은 제품(스케일 대비) -->
+  <section class="snap space" id="space" aria-labelledby="h-space">
+    <svg class="scene" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="창으로 빛이 드는 빈 거실 한가운데 놓인 작은 숨 01">
+      <defs>
+        <linearGradient id="rWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F4F4F4"/></linearGradient>
+        <linearGradient id="rFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#171A20" stop-opacity=".11"/><stop offset="1" stop-color="#171A20" stop-opacity=".035"/></linearGradient>
+        <linearGradient id="rLight" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".25" stop-color="#FFFFFF" stop-opacity=".9"/><stop offset=".8" stop-color="#FFFFFF" stop-opacity=".9"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+        <linearGradient id="rCast" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#171A20" stop-opacity=".22"/><stop offset="1" stop-color="#171A20" stop-opacity="0"/></linearGradient>
+      </defs>
+      <rect width="1600" height="660" fill="url(#rWall)"/>
+      <rect y="660" width="1600" height="340" fill="#FFFFFF"/>
+      <rect y="660" width="1600" height="340" fill="url(#rFloor)"/>
+      <polygon points="250,660 460,660 820,1000 300,1000" fill="url(#rLight)"/>
+      <polygon points="806,697 794,703 1120,752 1150,738" fill="url(#rCast)"/>
+      <use href="#pillar" x="780" y="605" width="40" height="100"/>
+    </svg>
+    <div class="copy reveal">
+      <h2 id="h-space">열 평에 스물두 센티미터.</h2>
+      <p class="sub">33㎡ 거실의 공기를 한 시간에 4.8번 갈아 줍니다.</p>
+    </div>
+    <p class="caption reveal">숨 01 · Ø220 × 640 mm · 천장 높이 2.4 m 기준</p>
+  </section>
+
+  <!-- 03 버튼 · 쇼피스 2: 화면보다 큰 윗면 그릴, 중앙에 버튼과 표시등 -->
+  <section class="snap dark grille" id="button" aria-labelledby="h-button">
+    <svg class="scene" viewBox="-500 -500 1000 1000" preserveAspectRatio="xMidYMid slice" role="img" aria-label="위에서 내려다본 숨 01 윗면. 동심원 그릴 한가운데 버튼 하나와 표시등 하나">
+      <defs>
+        <radialGradient id="gCap" cx="-180" cy="-220" r="760" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#393C41"/><stop offset="1" stop-color="#171A20"/></radialGradient>
+        <linearGradient id="gRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".34"/><stop offset=".5" stop-color="#FFFFFF" stop-opacity=".04"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".12"/></linearGradient>
+        <radialGradient id="gBtn" cx="-14" cy="-16" r="60" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5C5E62"/><stop offset="1" stop-color="#393C41"/></radialGradient>
+      </defs>
+      <rect x="-1000" y="-1000" width="2000" height="2000" fill="#171A20"/>
+      <circle r="470" fill="#393C41"/>
+      <circle r="436" fill="url(#gCap)"/>
+      <circle r="467" fill="none" stroke="url(#gRim)" stroke-width="5"/>
+      <circle r="437" fill="none" stroke="#171A20" stroke-width="3"/>
+      <g fill="none"><circle r="96" stroke="#171A20" stroke-width="6"/><circle r="100" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.2"/><circle r="110" stroke="#171A20" stroke-width="6"/><circle r="114" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.2"/><circle r="124" stroke="#171A20" stroke-width="6"/><circle r="128" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.2"/><circle r="138" stroke="#171A20" stroke-width="6"/><circle r="142" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.2"/><circle r="152" stroke="#171A20" stroke-width="6"/><circle r="156" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.2"/><circle r="166" stroke="#171A20" stroke-width="6"/><circle r="170" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.2"/><circle r="180" stroke="#171A20" stroke-width="6"/><circle r="184" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.2"/><circle r="194" stroke="#171A20" stroke-width="6"/><circle r="198" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.2"/><circle r="208" stroke="#171A20" stroke-width="6"/><circle r="212" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.2"/><circle r="222" stroke="#171A20" stroke-width="6"/><circle r="226" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.2"/><circle r="236" stroke="#171A20" stroke-width="6"/><circle r="240" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.2"/><circle r="250" stroke="#171A20" stroke-width="6"/><circle r="254" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.2"/><circle r="264" stroke="#171A20" stroke-width="6"/><circle r="268" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.2"/><circle r="278" stroke="#171A20" stroke-width="6"/><circle r="282" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.2"/><circle r="292" stroke="#171A20" stroke-width="6"/><circle r="296" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.2"/><circle r="306" stroke="#171A20" stroke-width="6"/><circle r="310" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.2"/><circle r="320" stroke="#171A20" stroke-width="6"/><circle r="324" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.2"/><circle r="334" stroke="#171A20" stroke-width="6"/><circle r="338" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.2"/><circle r="348" stroke="#171A20" stroke-width="6"/><circle r="352" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.2"/><circle r="362" stroke="#171A20" stroke-width="6"/><circle r="366" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.2"/><circle r="376" stroke="#171A20" stroke-width="6"/><circle r="380" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.2"/><circle r="390" stroke="#171A20" stroke-width="6"/><circle r="394" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.2"/><circle r="404" stroke="#171A20" stroke-width="6"/><circle r="408" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.2"/><circle r="418" stroke="#171A20" stroke-width="6"/><circle r="422" stroke="#FFFFFF" stroke-opacity=".07" stroke-width="1.2"/></g>
+      <circle r="45" fill="#171A20"/>
+      <circle r="40" fill="url(#gBtn)"/>
+      <circle r="40" fill="none" stroke="#FFFFFF" stroke-opacity=".14"/>
+      <circle cy="-70" r="11" fill="#FFFFFF" fill-opacity=".10"/>
+      <circle cy="-70" r="3.6" fill="#FFFFFF"/>
+    </svg>
+    <div class="copy reveal">
+      <h2 id="h-button">버튼은 하나입니다.</h2>
+      <p class="sub">누르면 켜지고, 길게 누르면 잠듭니다.</p>
+    </div>
+    <p class="caption reveal">윗면 그릴 Ø196 mm · 바람은 위로만 나갑니다</p>
+  </section>
+
+  <!-- 04 사양 · 빽빽한 구간: 도면 + 핵심 수치 3 + 사양 10행 -->
+  <section class="snap spec" id="spec" aria-labelledby="h-spec">
+    <div class="copy reveal">
+      <h2 id="h-spec">적을 것만 적었습니다.</h2>
+    </div>
+    <svg class="drawing" viewBox="0 0 360 372" width="360" height="372" role="img" aria-label="숨 01 정면 도면. 지름 220mm, 높이 640mm, 앞면 위쪽 표시등, 아래쪽 360도 흡입 타공">
+      <defs><pattern id="dDots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".9" fill="#5C5E62"/></pattern></defs>
+      <g stroke="#5C5E62" stroke-width="1" fill="none">
+        <path d="M136 36H224M136 31V41M224 31V41M136 46V58M224 46V58"/>
+        <path d="M256 64V320M251 64H261M251 320H261M230 64H246M230 320H246"/>
+        <path d="M174 102H84M136 230H84"/>
+      </g>
+      <path d="M136 64V320A44 4 0 0 0 224 320V64Z" fill="#FFFFFF" stroke="#171A20"/>
+      <ellipse cx="180" cy="64" rx="44" ry="4" fill="#FFFFFF" stroke="#171A20"/>
+      <path d="M136 148A44 4 0 0 0 224 148" fill="none" stroke="#171A20" stroke-opacity=".4"/>
+      <rect x="140" y="158" width="80" height="150" fill="url(#dDots)"/>
+      <circle cx="180" cy="102" r="2.6" fill="#171A20"/>
+      <text x="180" y="24" text-anchor="middle">Ø 220</text>
+      <text x="266" y="197">640</text>
+      <text x="76" y="106" text-anchor="end">표시등</text>
+      <text x="76" y="234" text-anchor="end">흡입 360°</text>
+      <text x="180" y="364" text-anchor="middle">단위 mm · 축척 1:2.5</text>
+    </svg>
+    <ul class="figures reveal">
+      <li><b class="num">19 dB</b><span>수면 모드 소음</span></li>
+      <li><b class="num">33 ㎡</b><span>적용 면적</span></li>
+      <li><b class="num">12개월</b><span>필터 교체 주기</span></li>
+    </ul>
+    <dl class="sheetlist reveal">
+      <dt>크기</dt><dd>Ø 220 × 640 mm</dd>
+      <dt>무게</dt><dd>6.4 kg</dd>
+      <dt>적용 면적</dt><dd>33 ㎡ (10평)</dd>
+      <dt>청정 풍량</dt><dd>380 m³/h · 시간당 4.8회</dd>
+      <dt>소음</dt><dd>수면 19 dB · 최대 46 dB</dd>
+      <dt>필터</dt><dd>H13 일체형 · 12개월 교체</dd>
+      <dt>소비 전력</dt><dd>수면 3.2 W · 최대 38 W</dd>
+      <dt>조작</dt><dd>버튼 1개 · 표시등 1개</dd>
+      <dt>마감</dt><dd>아노다이징 알루미늄</dd>
+      <dt>보증</dt><dd>본체 5년 · 모터 10년</dd>
+    </dl>
+  </section>
+
+  <!-- 05 구성 · 가격 카드 3장, 추천 강조 없음 -->
+  <section class="snap buy" id="buy" aria-labelledby="h-buy">
+    <div class="copy reveal">
+      <h2 id="h-buy">두 가지 색, 한 가지 크기.</h2>
+    </div>
+    <div class="cards">
+      <article class="card">
+        <svg class="mini" viewBox="0 0 280 700" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false"><use href="#pillar"/></svg>
+        <h3>숨 01 차콜</h3>
+        <p class="price">890,000원</p>
+        <ul><li>아노다이징 차콜, 흰 표시등</li><li>H13 필터 1개 포함</li><li>본체 5년 · 모터 10년 보증</li></ul>
+        <div class="pair"><a class="btn btn-solid" href="#visit">주문하기</a><a class="btn btn-line" href="#visit">쇼룸에서 보기</a></div>
+      </article>
+      <article class="card">
+        <svg class="mini p-white" viewBox="0 0 280 700" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false"><use href="#pillar"/></svg>
+        <h3>숨 01 화이트</h3>
+        <p class="price">890,000원</p>
+        <ul><li>아노다이징 화이트, 검은 표시등</li><li>H13 필터 1개 포함</li><li>본체 5년 · 모터 10년 보증</li></ul>
+        <div class="pair"><a class="btn btn-solid" href="#visit">주문하기</a><a class="btn btn-line" href="#visit">쇼룸에서 보기</a></div>
+      </article>
+    </div>
+    <p class="note">필터 구독 연 79,000원 · 12개월마다 새 필터를 보내고 쓰던 필터는 회수합니다.<br>부가세 포함 · 무료 배송 · 받은 날부터 30일 안에 반품 가능</p>
+  </section>
+
+  <!-- 06 CTA · 어둠 속에서 표시등만 보이는 제품 -->
+  <section class="dark visit" id="visit" aria-labelledby="h-visit">
+    <div class="copy reveal">
+      <h2 id="h-visit">19데시벨은 들어 봐야 압니다.</h2>
+      <p class="sub">성수·한남 쇼룸, 매일 11시부터 20시까지.</p>
+      <div class="pair">
+        <a class="btn btn-solid" href="#visit">쇼룸 예약</a>
+        <a class="btn btn-line" href="#buy">온라인 주문</a>
+      </div>
+    </div>
+    <svg class="product" viewBox="0 0 280 700" preserveAspectRatio="xMidYMin meet" aria-hidden="true" focusable="false"><use href="#pillar"/></svg>
+  </section>
+</main>
+
+<footer class="foot">
+  <a class="mark" href="#top" aria-label="여백 홈, 맨 위로">여백</a>
+  <ul>
+    <li><a href="#top">숨 01</a></li>
+    <li><a href="#buy">필터 구독</a></li>
+    <li><a href="#visit">쇼룸</a></li>
+    <li><a href="#visit">고객 지원</a></li>
+    <li><a href="#top">개인정보처리방침</a></li>
+  </ul>
+  <small><span>주식회사 여백</span> · <span>서울 성동구 성수이로 00</span> · <span>사업자등록번호 000-00-00000</span> · <span>고객센터 1600-0000</span><br>© 2026 여백</small>
+</footer>
+
+<script>
+(()=>{
+  const d=document.documentElement; d.classList.add('js');
+  const els=document.querySelectorAll('.reveal');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window)){els.forEach(e=>e.classList.add('in'));}
+  else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.3});els.forEach(e=>io.observe(e));}
+  const b=document.querySelector('.burger'),s=document.getElementById('sheet'),c=s.querySelector('.close');
+  const set=o=>{s.classList.toggle('open',o);b.setAttribute('aria-expanded',o);(o?s.querySelector('a'):b).focus();};
+  b.addEventListener('click',()=>set(true)); c.addEventListener('click',()=>set(false));
+  s.addEventListener('click',e=>{if(e.target.closest('a'))set(false);});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&s.classList.contains('open'))set(false);});
+})();
+</script>
+</body>
+</html>

@@ -2,7 +2,7 @@ slug: web-signal-monochrome
 display_name: Signal Monochrome
 track: web
 family: signal-monochrome
-summary: 순백·순흑 양극 고대비 캔버스에 단 하나의 코발트 시그널 컬러를 점처럼 찍고, 빽빽한 산세리프 위계·헤어라인 룰·색 반전 호버·큰 통계 블록으로 절제된 긴장감을 내는 모노크롬 웹 스타일.
+summary: 가상 B2B 모니터링 SaaS 원페이지 — 순백·순흑 양극 면 교차, 모든 데이터는 1.5px 검은 신호선, 이상으로 확정된 점 하나만 코발트. 124px 히어로 + 전폭 시계열, HTML/CSS 대시보드 목업, 거대 '38초' 쇼피스, 1px 격자 통합 셀·요금 비교표, 색 반전 호버. 단일 파일 HTML 템플릿 9섹션 포함.
 axes:
   color: mono
   type: minimal-sans
@@ -21,3 +21,12 @@ sources:
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 폰트는 오픈 웹폰트(Inter, Google Fonts)로 명세. 시그널 컬러는 브랜드 고유색을 피한 팩 자체 지정값."
 source_depth: full
 status: pass
+spec_version: v5
+template: template/index.html
+template_sections: 9
+template_genre: "가상 B2B 데이터·모니터링 SaaS 제품 사이트 (Zeroline)"
+fonts:
+  - { name: Inter, role: "라틴·숫자 (tabular-nums)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Inter" }
+  - { name: Pretendard Variable, role: "한글 (라틴은 Inter 계열)", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: system-ui, role: "폴백", license: "system font", url: "" }
+qa: {check_web: pass, render: pass, visual_review: pass}

@@ -2,11 +2,21 @@ slug: web-grand-serif-statement
 display_name: 그랜드 세리프 스테이트먼트
 track: web
 family: grand-serif-statement
-summary: 오프화이트 캔버스를 한 화면에 가득 채우는 초대형 디스플레이 세리프 단어·음수 자간 압축·한 모서리의 극소 산세리프 본문·강조색 없는 잉크 무채·크로스페이드 전환의 빅타이포 스테이트먼트 웹 스타일.
+summary: 고전 세리프 문학 원페이지(가상 장편소설 상 「온점문학상」) — 오프화이트 단색 캔버스에 화면 폭을 채우는 Noto Serif KR·Playfair 거대 단어, 강조색 없는 잉크 무채, 모서리의 작은 산세리프 본문, '올해 끝난 것에만 찍는' 온점(●) 시그니처와 책등 서가·숫자 깔때기·흑백 띠 이미지. 단일 파일 HTML 템플릿 8섹션 포함.
 axes: { color: mono, type: serif-editorial, layout: full-bleed, space: balanced, motion: subtle }
 sources:
   - { title: "The Source — Best Website Designs 2026", url: "https://thesource.com/2026/04/03/best-website-designs-2026/", type: article }
   - { title: "Awwwards — Editorial Layout Inspiration", url: "https://www.awwwards.com/inspiration/editorial-layout", type: article }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 폰트는 공개 웹폰트(Playfair Display·Fraunces·Inter, OFL). 특정 브랜드 활자·워드마크 미사용."
+license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰·템플릿이며 원자산 사본이 아님. 폰트는 공개 웹폰트(Playfair Display·Fraunces·Noto Serif KR·Pretendard, OFL). 특정 브랜드 활자·워드마크 미사용. 템플릿의 브랜드·인물·작품은 모두 가상."
 source_depth: full
 status: pass
+spec_version: v5
+template: template/index.html
+template_sections: 8
+fonts:
+  - { name: Noto Serif KR, role: "한글 거대 세리프·제목·인용 (400/600/700)", license: OFL-1.1, url: "https://fonts.google.com/noto/specimen/Noto+Serif+KR" }
+  - { name: Playfair Display, role: "라틴 디스플레이·숫자 (500/600/700)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Playfair+Display" }
+  - { name: Fraunces, role: "라틴 이탤릭 부제·로마 숫자 섹션 번호", license: OFL-1.1, url: "https://fonts.google.com/specimen/Fraunces" }
+  - { name: Pretendard Variable, role: "본문·라벨 (라틴은 Inter 계열)", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Georgia, role: "세리프 폴백", license: "system font", url: "" }
+qa: {check_web: pass, render: pass, visual_review: pass}

@@ -12,6 +12,8 @@ export type PackPage = {
   id: string;
   label: string;
   img: string;
+  /** web v5: tall captures split into several WebP parts (top to bottom) */
+  imgs?: string[];
 };
 
 export type CatalogPack = {

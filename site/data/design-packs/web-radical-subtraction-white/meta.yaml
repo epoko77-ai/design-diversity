@@ -1,21 +1,25 @@
 slug: web-radical-subtraction-white
-spec_version: v3.1-2026-08-16
+spec_version: v5
 reference_mode: style_synthesis
 display_name: 래디컬 섭트랙션 화이트
 track: web
 family: radical-subtraction
 category: premium
-summary: 풀뷰포트 시네마틱 사진·짧은 중앙 정렬 헤드라인·외곽선/솔리드 버튼 페어만 남기고 장식 UI를 전부 제거한 순수 무채·섹션 스냅 스크롤의 극단적 환원 클린 화이트 웹 스타일.
+summary: 극단적으로 덜어낸 흰 화면의 제품 원페이지(가상 생활가전 「여백 숨 01」 공기청정기) — 중앙 축 하나, 무채 4색, 글자 크기 5종, 섹션마다 100dvh 한 장과 버튼 페어 한 쌍. 거대 타이포 대신 제품 비주얼의 스케일(대형 제품 → 빈 방 속 90px 제품 → 화면보다 큰 윗면 그릴)로 위계를 만들고, '표시등 한 점'을 시그니처로 변주한다. 단일 파일 HTML 템플릿 6섹션 포함.
 axes: { color: mono, type: minimal-sans, layout: centered, space: airy, motion: snappy }
 pages:
-  - { id: hero, label: 히어로 (풀뷰포트 사진), kind: hero }
-  - { id: nav, label: 헤더·내비게이션, kind: nav }
-  - { id: features, label: 풀뷰포트 기능 스택, kind: features }
-  - { id: pricing, label: 가격·구성 옵션, kind: pricing }
-  - { id: gallery, label: 갤러리, kind: gallery }
-  - { id: cta-footer, label: 예약 CTA·푸터, kind: cta-footer }
+  - { id: desktop, label: 데스크톱 1440 전체, kind: page }
+  - { id: mobile, label: 모바일 390 전체, kind: page }
+  - { id: tablet, label: 태블릿 834 전체, kind: page }
+template: template/index.html
+template_sections: 6
 sources:
   - { title: "awesome-claude-design — Tesla design system", url: "https://github.com/VoltAgent/awesome-claude-design", type: official }
-license: "원자산은 각 출처 라이선스를 따름(awesome-claude-design MIT). 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. Tesla는 디자인 결의 brand_inspiration 영감 출처로만 참조하며 로고·독점 폰트 명세를 포함하지 않는다 — 타이포는 공개 웹폰트(Inter, OFL)로 대체한다. 색값은 본 팩 자체 지정값."
+license: "원자산은 각 출처 라이선스를 따름(awesome-claude-design MIT). 본 팩이 배포하는 것은 디자인 명세·토큰·자체 제작 템플릿이며 원자산 사본이 아님. 원 출처는 디자인 결의 brand_inspiration으로만 참조하며 로고·독점 폰트·제품 이미지·카피를 포함하지 않는다. 템플릿의 브랜드(여백)·제품(숨 01)·수치는 모두 가상. 타이포는 공개 웹폰트(Inter, Pretendard — OFL)."
 source_depth: partial
 status: pass
+fonts:
+  - { name: Inter, role: "라틴·숫자(400/500)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Inter" }
+  - { name: Pretendard Variable, role: "한글(400/500)", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Helvetica Neue / Arial, role: "폴백", license: "system font", url: "" }
+qa: {check_web: pass, render: pass, visual_review: pass}

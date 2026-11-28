@@ -2,15 +2,20 @@ slug: web-dark-terminal
 display_name: Dark Tech / Terminal
 track: web
 family: dark-terminal
-summary: 거의 순흑 배경·전면 모노스페이스·형광 민트 강조 1색·헤어라인 격자·깜빡이는 커서·ASCII 장식의 터미널형 개발자 도구 웹 스타일.
+summary: 개발자 CLI·인프라 도구 원페이지(가상 원격 빌드 캐시 「ondol」). 순흑 바탕에 전면 모노스페이스를 쓰고 형광 민트는 한 색만 둔다. 줄 번호 거터가 붙은 3줄 포스터 헤드라인과 tmux식 2분할 히어로, 블록 커서 시그니처, 도트 매트릭스 「17×」 벤치마크, man 페이지형 명령어 탭, 리버스 비디오 현장 리포트, git log형 변경 기록이 들어 있다. 단일 파일 HTML 템플릿, 8섹션.
 axes: { color: dark, type: mono, layout: strict-grid, space: dense, motion: subtle }
 sources:
   - { title: "Geist Design System — Vercel", url: "https://vercel.com/geist/introduction", type: official }
   - { title: "Geist UI — GitHub", url: "https://github.com/geist-org/geist-ui", type: official }
   - { title: "The Linear Look — Frontend Horse", url: "https://frontend.horse/articles/the-linear-look/", type: article }
-fonts:
-  - { name: "JetBrains Mono", source: "Google Fonts", license: "SIL Open Font License 1.1" }
-  - { name: "IBM Plex Mono", source: "Google Fonts", license: "SIL Open Font License 1.1" }
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template/index.html
+template_sections: 8
+fonts:
+  - { name: JetBrains Mono, role: "라틴·숫자·코드 전부 (400/500/700/800)", license: OFL-1.1, url: "https://fonts.google.com/specimen/JetBrains+Mono" }
+  - { name: Nanum Gothic Coding, role: "한글 (같은 스택 2순위, 400/700)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Nanum+Gothic+Coding" }
+  - { name: "ui-monospace / SFMono-Regular / Menlo / Consolas", role: "폴백", license: "system font", url: "" }
+qa: {check_web: pass, render: pass, visual_review: pass}

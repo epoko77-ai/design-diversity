@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOODAD 서울 2027 — 토이·오브제 디자인 페어</title>
+<meta name="description" content="브랜드와 작가 86팀이 문래 둥근창고 세 개 홀에서 사흘 동안 장난감·조명·문구·작은 가구를 파는 디자인 페어. 2027년 4월 16일부터 18일까지.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&amp;family=Space+Mono:wght@400;700&amp;display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* =========================================================
+   Memphis Postmodern v5 — 토큰은 전부 :root 한 곳에서 바꾼다.
+   본문 CSS에는 hex를 직접 쓰지 않는다.
+   ========================================================= */
+@property --c  { syntax: '*'; inherits: false; }
+@property --ct { syntax: '*'; inherits: false; }
+@property --cm { syntax: '*'; inherits: false; }
+
+:root{
+  /* 원본 팔레트 (web-memphis-postmodern) */
+  --cream:#fbf6e9; --pink:#f5d0e0; --sky:#cfe8f0; --ink:#1c1c1c;
+  --cherry:#e8412c; --yellow:#f5c518; --cobalt:#2b59c3; --mint:#3fbf9a; --hot:#e85a9c;
+  /* 역할 */
+  --bg:var(--cream); --text:var(--ink); --line:var(--ink); --focus:var(--cobalt); --em:var(--cobalt);
+  --grid-line:rgb(28 28 28 / .085);
+  /* 홀 색 (지도·목록·막대가 공유) */
+  --hall-a:var(--hot); --hall-b:var(--cobalt); --hall-c:var(--yellow); --stage:var(--cherry); --workshop:var(--mint);
+  /* 폰트 */
+  --f-display:"Poppins","Pretendard Variable",Pretendard,system-ui,sans-serif;
+  --f-kr:"Pretendard Variable",Pretendard,"Poppins",system-ui,sans-serif;
+  --f-mono:"Space Mono","Pretendard Variable",Pretendard,ui-monospace,monospace;
+  /* 타입 스케일 */
+  --t-display:clamp(2.375rem,4.3vw,3.875rem);
+  --t-h2:clamp(2rem,3.9vw,3.5rem);
+  --t-lead:clamp(1.0625rem,1.25vw,1.1875rem);
+  --t-body:1.0625rem; --t-small:.9375rem; --t-label:.8rem;
+  /* 간격·형태 */
+  --max:1280px; --pad:clamp(20px,3.4vw,48px); --gap:24px;
+  --sec:clamp(80px,8.5vw,128px);
+  --bw:2px; --radius:4px;
+  --shadow:5px 5px 0 var(--ink); --shadow-hi:8px 8px 0 var(--ink); --shadow-sm:3px 3px 0 var(--ink);
+  --dur:220ms; --ease:cubic-bezier(.34,1.56,.64,1);
+  --edge:18px; /* 지그재그 톱니 높이 = 시그니처 */
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:88px}
+body{margin:0;background:var(--bg);color:var(--text);font:400 var(--t-body)/1.65 var(--f-kr);word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+svg{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3,p,dl,dd,ol,ul,figure{margin:0}
+ol,ul{padding:0;list-style:none}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:2px}
+.skip{position:absolute;left:12px;top:-80px;z-index:100;background:var(--yellow);color:var(--ink);border:var(--bw) solid var(--ink);padding:10px 14px;font-weight:700}
+.skip:focus{top:12px}
+
+/* ---------- 그리드: 12 / 8 / 4열. 자식에 --c(데스크톱) --ct(태블릿) --cm(모바일) ---------- */
+.wrap{max-width:calc(var(--max) + var(--pad)*2);margin-inline:auto;padding-inline:var(--pad)}
+.g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap)}
+.g>*{grid-column:var(--c,1/-1);min-width:0}
+.sec{position:relative;isolation:isolate;padding-block:var(--sec)}
+.sec>.wrap,.foot>.wrap{position:relative;z-index:1}
+
+/* ---------- 배경 ---------- */
+.bg-grid{background-color:var(--cream);background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:40px 40px;background-position:-1px -1px}
+.bg-terrazzo{background-color:var(--cream);background-image:
+  radial-gradient(circle,var(--cherry) 2.5px,transparent 3px),
+  radial-gradient(circle,var(--cobalt) 2px,transparent 2.5px),
+  radial-gradient(circle,var(--yellow) 3px,transparent 3.5px),
+  radial-gradient(circle,var(--mint) 2px,transparent 2.5px),
+  radial-gradient(circle,var(--hot) 2.5px,transparent 3px);
+  background-size:97px 89px,131px 113px,173px 151px,109px 167px,149px 127px;
+  background-position:11px 23px,57px 71px,89px 13px,31px 101px,120px 60px}
+.bg-sky{background:var(--sky)}
+.bg-pink{background:var(--pink)}
+.bg-yellow{background:var(--yellow)}
+.bg-ink{background:var(--ink);color:var(--cream);--focus:var(--yellow);--line:var(--cream);--em:var(--yellow)}
+.bg-cobalt{background:var(--cobalt);color:var(--cream);--focus:var(--yellow);--line:var(--cream)}
+
+/* ---------- 시그니처: 지그재그 톱니 경계 ---------- */
+.edge::before{content:"";position:absolute;left:0;right:0;top:calc(var(--edge)*-1 + 2px);height:var(--edge);z-index:3;pointer-events:none;
+  background:linear-gradient(var(--edge-c),var(--edge-c)) 0 100%/100% 3px no-repeat,conic-gradient(from 135deg at 50% 0,var(--edge-c) 90deg,transparent 0) 0 0/calc(var(--edge)*2) var(--edge) repeat-x}
+
+/* ---------- 장식 도형 레이어 (콘텐츠 그리드와 무관하게 흩뿌림) ---------- */
+.deco{position:absolute;inset:0;overflow-x:clip;overflow-y:visible;pointer-events:none;z-index:0}
+.sh{position:absolute;left:var(--x,auto);right:var(--rx,auto);top:var(--y,auto);bottom:var(--by,auto);width:var(--s,56px);height:var(--h,var(--s,56px));color:var(--k,var(--cherry));transform:rotate(var(--r,0deg));overflow:visible}
+.deco>.sh:nth-child(2){--i:1}.deco>.sh:nth-child(3){--i:2}.deco>.sh:nth-child(4){--i:3}.deco>.sh:nth-child(5){--i:4}
+.deco>.sh:nth-child(6){--i:5}.deco>.sh:nth-child(7){--i:6}.deco>.sh:nth-child(8){--i:7}.deco>.sh:nth-child(9){--i:8}
+
+/* SVG 채움 클래스 (팔레트 변수 참조) */
+.f-ch{fill:var(--cherry)}.f-ye{fill:var(--yellow)}.f-co{fill:var(--cobalt)}.f-mi{fill:var(--mint)}.f-ho{fill:var(--hot)}
+.f-ink{fill:var(--ink)}.f-cr{fill:var(--cream)}.f-pk{fill:var(--pink)}.f-sk{fill:var(--sky)}.nf{fill:none}
+.k{stroke:var(--ink);stroke-width:4;stroke-linejoin:round}
+
+/* ---------- 공통 타이포 ---------- */
+.chip{display:inline-flex;align-items:center;gap:10px;padding:9px 14px 8px;border:var(--bw) solid var(--ink);border-radius:var(--radius);background:var(--chip,var(--mint));color:var(--ink);box-shadow:4px 4px 0 var(--ink);font:700 var(--t-label)/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase}
+.g>.chip,.g .chip{justify-self:start}
+.bg-ink .chip{border-color:var(--cream);box-shadow:4px 4px 0 var(--cream)}
+.h2{font:800 var(--t-h2)/1.1 var(--f-kr);letter-spacing:-.035em;margin-top:24px}
+.h2 em,.display em{font-style:normal;color:var(--em)}
+.tilt{display:inline-block;transform:rotate(-3deg)}
+.zz{width:132px;height:24px;margin-top:18px;color:var(--zz,var(--hot))}
+.kicker{display:flex;align-items:center;gap:10px;font:700 .8125rem/1.3 var(--f-mono);letter-spacing:.06em;text-transform:uppercase}
+.kicker::before{content:"";flex:none;width:12px;height:12px;background:var(--cherry);border:var(--bw) solid var(--ink);transform:rotate(45deg)}
+.body{margin-top:20px;max-width:34em}
+.mono{font-family:var(--f-mono)}
+
+/* ---------- 버튼 ---------- */
+.btn{--b:var(--yellow);--bh:var(--hot);display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 22px;border:var(--bw) solid var(--ink);border-radius:var(--radius);background:var(--b);color:var(--ink);font:700 1rem/1 var(--f-kr);text-decoration:none;box-shadow:var(--shadow);cursor:pointer;
+  transition:transform var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
+.btn:hover{background:var(--bh);transform:translate(-3px,-3px);box-shadow:var(--shadow-hi)}
+.btn:active{transform:translate(5px,5px);box-shadow:0 0 0 var(--ink)}
+.btn-2{--b:var(--cream);--bh:var(--mint)}
+.btn-ink{--b:var(--ink);--bh:var(--hot);color:var(--yellow)}
+.btn-ink:hover{color:var(--ink)}
+.btn-sm{min-height:42px;padding:0 16px;font-size:.9375rem;box-shadow:var(--shadow-sm)}
+.btn-sm:hover{box-shadow:5px 5px 0 var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:16px 18px;margin-top:30px}
+.arw{font-family:var(--f-display);font-weight:700}
+
+/* ---------- 내비 ---------- */
+.nav{position:sticky;top:0;z-index:50;background:var(--cream);border-bottom:var(--bw) solid var(--ink)}
+.nav-in{display:flex;align-items:center;gap:24px;min-height:72px}
+.logo{display:flex;align-items:baseline;gap:10px;text-decoration:none;margin-right:auto}
+.logo-w{font:800 1.5rem/1 var(--f-display);letter-spacing:-.03em}
+.logo-s{font:700 .6875rem/1 var(--f-mono);letter-spacing:.08em}
+.lo{display:inline-block;width:.72em;height:.72em;border-radius:50%;margin-inline:.015em;vertical-align:0}
+.lo1{background:var(--lo1,var(--cherry))}
+.lo2{box-shadow:inset 0 0 0 .15em var(--lo2,var(--cobalt))}
+.nav-links{display:flex;gap:4px}
+.nav-links a{display:flex;align-items:baseline;gap:6px;padding:8px 10px;border:var(--bw) solid transparent;border-radius:3px;font:600 .9375rem/1 var(--f-kr);text-decoration:none}
+.nav-links a span{font:700 .6875rem/1 var(--f-mono)}
+.nav-links a:hover{background:var(--yellow);border-color:var(--ink)}
+.menu{display:none;position:relative}
+.menu summary{list-style:none;display:flex;align-items:center;min-height:42px;padding:0 14px;border:var(--bw) solid var(--ink);border-radius:var(--radius);background:var(--cream);font:700 .9375rem/1 var(--f-kr);cursor:pointer;box-shadow:var(--shadow-sm)}
+.menu summary::-webkit-details-marker{display:none}
+.menu[open] summary{background:var(--mint)}
+.menu nav{position:absolute;right:0;top:calc(100% + 12px);display:grid;min-width:210px;padding:8px;background:var(--cream);border:var(--bw) solid var(--ink);border-radius:var(--radius);box-shadow:var(--shadow)}
+.menu nav a{padding:12px 10px;font-weight:700;text-decoration:none;border-bottom:1px solid var(--grid-line)}
+.menu nav a:last-child{border-bottom:0}
+
+/* ---------- 히어로 ---------- */
+.hero{position:relative;isolation:isolate;padding-top:clamp(36px,4.4vw,64px)}
+.hero>.wrap{position:relative;z-index:1}
+.hero-g{row-gap:36px;padding-bottom:clamp(56px,5.6vw,84px)}
+.h-art{--c:6/13;grid-row:1/span 2;position:relative;container-type:inline-size;align-self:center}
+.h-copy{--c:1/6;grid-row:1;align-self:start}
+.h-meta{--c:1/6;grid-row:2;align-self:end}
+.wm{position:relative;display:block;isolation:isolate;font:800 39cqi/.8 var(--f-display);letter-spacing:-.04em;color:var(--ink);padding-block:.08em .04em}
+.wm-l{display:block;white-space:nowrap}
+.wm-l2{padding-left:.3em}
+.wo{display:inline-block;width:.71em;height:.71em;border-radius:50%;margin-inline:.012em;vertical-align:0;position:relative}
+.wo1{background:var(--cherry)}
+.wo2{box-shadow:inset 0 0 0 .155em var(--cobalt)}
+.wo2::after{content:"";position:absolute;inset:.27em;border-radius:50%;background:var(--yellow)}
+.wx{position:absolute;z-index:-1;pointer-events:none}
+.wx-sq{left:-.09em;top:.1em;width:.56em;height:.56em;background:var(--yellow);transform:rotate(-8deg)}
+.wx-zig{left:-.03em;top:.76em;width:2.75em;height:.2em;color:var(--hot);transform:rotate(-3.5deg)}
+.wx-half{left:1.42em;top:1.15em;width:1.16em;height:.58em;color:var(--sky)}
+.wx-dots{left:.02em;top:1.12em;width:.24em;height:.24em;color:var(--cobalt)}
+.wx-tri{left:2.3em;top:.5em;width:.3em;height:.3em;color:var(--mint);transform:rotate(16deg)}
+.badge{position:absolute;right:0;top:-2%;z-index:2;width:clamp(112px,10.5vw,148px);aspect-ratio:1;border-radius:50%;background:var(--yellow);border:var(--bw) solid var(--ink);box-shadow:var(--shadow);display:grid;place-content:center;text-align:center;transform:rotate(12deg);padding:12px}
+.badge small{display:block;font:700 .625rem/1.3 var(--f-mono);letter-spacing:.06em;text-transform:uppercase}
+.badge b{display:block;font:800 1.0625rem/1.25 var(--f-kr);margin-block:4px}
+.display{font:800 var(--t-display)/1.1 var(--f-kr);letter-spacing:-.04em;margin-top:22px}
+.display .tilt{color:var(--cherry)}
+.lead{font-size:var(--t-lead);line-height:1.62;margin-top:22px;max-width:30em}
+.h-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
+.h-meta div{border-top:var(--bw) solid var(--ink);padding-top:12px}
+.h-meta dt{font:700 .75rem/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase}
+.h-meta dd{font:700 1.0625rem/1.35 var(--f-kr);margin-top:10px}
+.h-meta dd span{display:block;font-weight:400;font-size:.875rem;margin-top:2px}
+.strip{--edge-c:var(--cobalt);position:relative;z-index:2;background:var(--cobalt);color:var(--cream)}
+.strip ul{display:flex;flex-wrap:wrap;gap:8px 30px;padding-block:16px 18px;font:700 .8125rem/1.3 var(--f-mono);letter-spacing:.05em;text-transform:uppercase}
+.strip li{display:flex;align-items:center;gap:10px}
+.strip li::before{content:"";flex:none;width:11px;height:11px;background:var(--yellow);border-radius:50%}
+.strip li:nth-child(2)::before{background:var(--hot);border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.strip li:nth-child(3)::before{background:var(--mint);border-radius:0}
+.strip li:nth-child(4)::before{background:var(--cream);clip-path:inset(50% 0 0 0 round 0 0 50% 50%);border-radius:50% 50% 0 0}
+
+/* ---------- 01 홀·맵 ---------- */
+.halls{--edge-c:var(--sky)}
+.halls-g{align-items:start;row-gap:48px}
+.halls-copy{--c:1/5}
+.map-card{--c:6/13;background:var(--cream);border:var(--bw) solid var(--ink);border-radius:var(--radius);box-shadow:var(--shadow);padding:clamp(12px,1.6vw,22px)}
+.map text{font-family:var(--f-kr)}
+.map .bo{stroke:var(--ink);stroke-width:1.5}
+.map .hz{stroke:var(--ink);stroke-width:2}
+.map .ht{font:800 16px var(--f-kr)}
+.map .hs{font:700 11px var(--f-mono);letter-spacing:.04em}
+.map .bt{font:700 10px var(--f-mono);text-anchor:middle}
+.map .bt-cr{fill:var(--cream)}
+.map-cap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 18px;margin-top:14px;padding-top:12px;border-top:var(--bw) solid var(--ink);font-size:.8125rem}
+.map-cap .mono{font-weight:700;letter-spacing:.05em}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px}
+.legend li{display:flex;align-items:center;gap:6px}
+.lg{width:12px;height:12px;border:1.5px solid var(--ink);background:var(--lg)}
+.hall-list{margin-top:32px;border-top:var(--bw) solid var(--ink)}
+.hall-list li{display:grid;grid-template-columns:26px 1fr auto;column-gap:14px;align-items:center;padding:14px 0;border-bottom:var(--bw) solid var(--ink)}
+.hall-list .key{grid-row:1/span 2;width:24px;height:24px}
+.hall-list b{font:800 1.125rem/1.25 var(--f-kr)}
+.hall-list .sub{grid-column:2;font-size:.875rem;line-height:1.4}
+.hall-list .n{grid-column:3;grid-row:1/span 2;font:700 1.75rem/1 var(--f-display);font-variant-numeric:tabular-nums}
+.hall-list .total{border-bottom-width:4px}
+.hall-list .total .n{font-size:2rem}
+.note{margin-top:16px;font-size:var(--t-small)}
+
+/* ---------- 02 오브제 ---------- */
+.head{row-gap:24px;margin-bottom:clamp(44px,5vw,72px);align-items:end}
+.head-side{font-size:var(--t-small);border-left:var(--bw) solid var(--ink);padding-left:18px;max-width:30em}
+.head-side b{display:block;font:700 .75rem/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+.obj-g{row-gap:clamp(28px,3vw,36px)}
+.card{position:relative;display:flex;flex-direction:column;background:var(--cream);border:var(--bw) solid var(--ink);border-radius:var(--radius);box-shadow:var(--shadow);transition:transform var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
+.card:hover{transform:translate(-3px,-3px);box-shadow:var(--shadow-hi)}
+.card.poke::after{content:"";position:absolute;top:-22px;right:28px;width:34px;height:24px;background:var(--poke,var(--cobalt));clip-path:polygon(50% 0,100% 100%,0 100%)}
+.vis{position:relative;aspect-ratio:var(--ratio,4/3);background:var(--vb,var(--sky));border-bottom:var(--bw) solid var(--ink);border-radius:2px 2px 0 0;overflow:hidden}
+.vis.lined{background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:24px 24px}
+.vis svg{position:absolute;inset:0;width:100%;height:100%}
+.slot-cap{position:absolute;left:12px;top:12px;z-index:1;padding:5px 8px;background:var(--cream);border:1.5px solid var(--ink);border-radius:3px;font:700 .6875rem/1 var(--f-mono);letter-spacing:.03em}
+.txt{display:grid;gap:6px;padding:16px 18px 18px;margin-top:auto}
+.code{justify-self:start;font:700 .75rem/1 var(--f-mono);letter-spacing:.04em;padding:5px 7px;border:1.5px solid var(--ink);border-radius:3px;background:var(--cream)}
+.card h3{font:800 1.25rem/1.25 var(--f-kr);letter-spacing:-.02em;margin-top:4px}
+.by{font-size:var(--t-small);line-height:1.5}
+.price{font:700 1rem/1 var(--f-display);margin-top:6px}
+.o-lamp{--c:1/7;grid-row:span 2}
+.o-lamp .vis{--ratio:1/1}
+.o-lamp h3{font-size:clamp(1.5rem,2.2vw,2rem)}
+.o-lamp .txt{grid-template-columns:1fr auto;align-items:end;column-gap:20px;padding:20px 24px 22px}
+.o-lamp .txt>*{grid-column:1}
+.o-lamp .price{grid-column:2;grid-row:1/span 3;font-size:1.25rem}
+.o-blocks{--c:7/10}.o-duck{--c:10/13}.o-vase{--c:7/10}.o-pencil{--c:10/13}
+.o-stamp{--c:1/5}
+.o-stool{--c:5/13;display:grid;grid-template-columns:1.15fr 1fr}
+.o-stool .vis{border-bottom:0;border-right:var(--bw) solid var(--ink);border-radius:2px 0 0 2px;aspect-ratio:auto;min-height:100%}
+.o-stool .txt{align-content:end;padding:24px}
+.o-stool .story{font-size:var(--t-small);margin-top:6px}
+
+/* ---------- 03 숫자 (쇼피스) ---------- */
+.num-g{row-gap:20px;align-items:end}
+.giant{--c:1/8;font:800 clamp(10rem,31vw,27rem)/.78 var(--f-display);letter-spacing:-.065em;color:var(--yellow);margin:28px 0 0 -.05em}
+.giant .g6{color:var(--hot)}
+.num-copy{--c:8/13;padding-bottom:1.2em}
+.num-copy .h2{margin-top:0}
+.num-copy p{margin-top:18px;max-width:28em}
+.bar{margin-top:clamp(36px,4.6vw,64px)}
+.bar-track{display:flex;height:clamp(44px,4.6vw,60px);border:var(--bw) solid var(--cream);border-radius:var(--radius);overflow:hidden}
+.bar-track span+span{border-left:var(--bw) solid var(--cream)}
+.bar-lab{display:flex;margin-top:12px}
+.bar-lab li{padding-right:12px;font-size:var(--t-small);line-height:1.4}
+.bar-lab b{display:block;font:700 1.5rem/1.15 var(--f-display)}
+.ledger{margin-top:clamp(48px,6vw,88px);row-gap:28px}
+.ledger>div{border-top:var(--bw) solid var(--cream);padding-top:14px}
+.ledger dt{font:700 .75rem/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase}
+.ledger dd{margin-top:12px;font-size:var(--t-small);line-height:1.5}
+.ledger dd b small{font:700 .32em/1 var(--f-kr);margin-left:.15em;letter-spacing:0}
+.ledger dd b{display:block;font:800 var(--ls)/1 var(--f-display);letter-spacing:-.03em;color:var(--lc);margin-bottom:10px}
+.l1{--c:1/6;--ls:clamp(3rem,5.4vw,4.75rem);--lc:var(--cream)}
+.l2{--c:6/10;--ls:clamp(2.25rem,3.6vw,3.25rem);--lc:var(--hot)}
+.l3{--c:10/13;--ls:clamp(1.75rem,2.5vw,2.375rem);--lc:var(--mint)}
+
+/* ---------- 04 프로그램 ---------- */
+.tt-legend{display:grid;gap:10px;font-size:var(--t-small)}
+.tt-legend li{display:flex;align-items:center;gap:10px}
+.mk{flex:none;width:22px;height:22px}
+.tt-wrap{border:var(--bw) solid var(--ink);border-radius:var(--radius);box-shadow:var(--shadow);background:var(--cream);overflow:hidden}
+.tt{width:100%;border-collapse:collapse;table-layout:fixed}
+.tt .c-time{width:96px}
+.tt th,.tt td{text-align:left;vertical-align:top;padding:14px 16px;border-right:var(--bw) solid var(--ink);border-bottom:var(--bw) solid var(--ink)}
+.tt tr>:last-child{border-right:0}
+.tt tbody tr:last-child>*{border-bottom:0}
+.tt thead th{font:800 1.125rem/1.2 var(--f-kr);padding-block:16px;background:var(--dh,var(--cream))}
+.tt thead th span{font:700 .8125rem/1 var(--f-mono);margin-left:8px}
+.tt tbody th{font:700 .9375rem/1.2 var(--f-mono);font-variant-numeric:tabular-nums}
+.tt tr.t td{background:var(--pink)}
+.tt .cd{display:flex;align-items:center;gap:8px;font:700 .75rem/1 var(--f-mono);letter-spacing:.04em}
+.tt .cd svg{width:16px;height:16px}
+.tt td b{display:block;font:700 1rem/1.35 var(--f-kr);margin:8px 0 4px}
+.tt td span.by{display:block;font-size:.875rem;line-height:1.4}
+
+/* ---------- 05 티켓 ---------- */
+.tickets{--edge-c:var(--pink)}
+.tk-copy{--c:1/6}
+.tk-rules{margin-top:26px;border-top:var(--bw) solid var(--ink)}
+.tk-rules li{padding:10px 0;border-bottom:1px solid var(--ink);font-size:var(--t-small)}
+.tk-list{--c:7/13;display:grid;gap:30px;align-content:start}
+.tk{--stub:236px;position:relative;filter:drop-shadow(5px 5px 0 var(--ink));transform:rotate(var(--tr,0deg));margin-left:var(--tm,0);transition:transform var(--dur) var(--ease),filter var(--dur) var(--ease)}
+.tk:hover{transform:translate(-3px,-3px) rotate(var(--tr,0deg));filter:drop-shadow(8px 8px 0 var(--ink))}
+.tk-in{--nr:12px;display:grid;grid-template-columns:1fr var(--stub);background:var(--tk,var(--cream));border:var(--bw) solid var(--ink);border-radius:var(--radius);
+  -webkit-mask:radial-gradient(circle at calc(100% - var(--stub) - 1px) 0,#0000 var(--nr),#000 calc(var(--nr) + .5px)) top/100% 51% no-repeat,radial-gradient(circle at calc(100% - var(--stub) - 1px) 100%,#0000 var(--nr),#000 calc(var(--nr) + .5px)) bottom/100% 51% no-repeat;
+          mask:radial-gradient(circle at calc(100% - var(--stub) - 1px) 0,#0000 var(--nr),#000 calc(var(--nr) + .5px)) top/100% 51% no-repeat,radial-gradient(circle at calc(100% - var(--stub) - 1px) 100%,#0000 var(--nr),#000 calc(var(--nr) + .5px)) bottom/100% 51% no-repeat}
+.tk-main{display:grid;gap:6px;align-content:start;padding:22px 26px 24px}
+.tk-kind{font:700 .75rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase}
+.tk h3{font:800 clamp(1.5rem,2.2vw,1.875rem)/1.15 var(--f-kr);letter-spacing:-.03em}
+.tk-main p.d{font-size:var(--t-small);line-height:1.5}
+.tk-stub{position:relative;display:grid;align-content:center;justify-items:start;gap:14px;padding:22px 24px;border-left:var(--bw) dashed var(--ink)}
+.tk-stub::before,.tk-stub::after{content:"";position:absolute;left:-15px;width:28px;height:28px;border:var(--bw) solid var(--ink);border-radius:50%}
+.tk-stub::before{top:-16px}.tk-stub::after{bottom:-16px}
+.tk-price s{display:block;font:400 .8125rem/1.2 var(--f-mono)}
+.tk-price b{display:block;font:800 clamp(1.5rem,2.3vw,2rem)/1.05 var(--f-display);letter-spacing:-.02em;margin-top:4px}
+.tk-badge{position:absolute;right:calc(var(--stub) + 18px);top:-24px;z-index:2;width:64px;height:64px;border-radius:50%;background:var(--hot);border:var(--bw) solid var(--ink);display:grid;place-items:center;font:800 .9375rem/1 var(--f-kr);transform:rotate(-12deg)}
+.t1{--tk:var(--cream);--tm:9%}
+.t2{--tk:var(--yellow);--tr:-1.4deg}
+.t3{--tk:var(--mint);--tm:5%}
+
+/* ---------- 06 안내·FAQ ---------- */
+.v-info{--c:1/6}
+.faq{--c:7/13}
+.slot{position:relative;margin-top:30px;aspect-ratio:var(--ratio,3/2);border:var(--bw) solid var(--ink);border-radius:var(--radius);background-color:var(--sky);
+  background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);background-size:24px 24px;display:grid;place-items:center;overflow:hidden}
+.slot svg{width:46%}
+.v-dl{display:grid;grid-template-columns:96px 1fr;margin-top:28px;border-top:var(--bw) solid var(--ink)}
+.v-dl dt,.v-dl dd{padding:12px 0;border-bottom:1px solid var(--ink)}
+.v-dl dt{font:700 .75rem/1.6 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding-top:14px}
+.faq-t{font:800 clamp(1.5rem,2.2vw,1.875rem)/1.2 var(--f-kr);letter-spacing:-.02em;margin-bottom:20px}
+.faq details{border-top:var(--bw) solid var(--ink)}
+.faq details:last-child{border-bottom:var(--bw) solid var(--ink)}
+.faq summary{display:grid;grid-template-columns:44px 1fr 32px;gap:12px;align-items:center;padding:20px 0;cursor:pointer;list-style:none;font:700 1.125rem/1.4 var(--f-kr)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover .pm{background:var(--mint)}
+.q{font:700 .75rem/1 var(--f-mono);letter-spacing:.04em}
+.pm{position:relative;width:32px;height:32px;border:var(--bw) solid var(--ink);border-radius:var(--radius);background:var(--yellow);transition:transform var(--dur) var(--ease)}
+.pm::before,.pm::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:2.5px;background:var(--ink);transform:translate(-50%,-50%)}
+.pm::after{transform:translate(-50%,-50%) rotate(90deg)}
+.faq details[open] .pm{transform:rotate(45deg);background:var(--hot)}
+.faq .a{padding:0 44px 22px 56px;max-width:40em}
+
+/* ---------- CTA ---------- */
+.cta{--edge-c:var(--yellow)}
+.cta-t{--c:1/10;font:800 clamp(2.75rem,8vw,7.25rem)/1.02 var(--f-kr);letter-spacing:-.05em;margin-top:26px}
+.cta-p{--c:1/6;margin-top:26px;font-size:var(--t-lead)}
+
+/* ---------- 푸터 ---------- */
+.foot{--edge-c:var(--cobalt);position:relative;isolation:isolate;padding-block:clamp(72px,8vw,112px) calc(clamp(180px,20vw,280px)/2 + 20px);
+  background-image:radial-gradient(circle,var(--yellow) 2.5px,transparent 3px),radial-gradient(circle,var(--hot) 2px,transparent 2.5px),radial-gradient(circle,var(--mint) 2.5px,transparent 3px),radial-gradient(circle,var(--cream) 1.5px,transparent 2px);
+  background-size:113px 97px,151px 131px,167px 109px,89px 79px;background-position:21px 17px,77px 61px,43px 93px,5px 41px}
+.foot .g{row-gap:40px}
+.f-brand{--c:1/6}
+.f-logo{display:block;font:800 clamp(3rem,7vw,6.25rem)/.9 var(--f-display);letter-spacing:-.04em;--lo1:var(--yellow);--lo2:var(--hot)}
+.f-brand p{margin-top:20px;font:700 .8125rem/1.6 var(--f-mono);letter-spacing:.05em;text-transform:uppercase}
+.f1{--c:7/9}.f2{--c:9/11}.f3{--c:11/13}
+.f-col h3{font:700 .75rem/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;margin-bottom:16px}
+.f-col li+li{margin-top:10px}
+.f-col a{text-decoration:none;font-weight:600}
+.f-col a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:var(--yellow)}
+.f-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;margin-top:24px;padding-top:18px;border-top:var(--bw) solid var(--cream);font:400 .8125rem/1.5 var(--f-mono)}
+
+/* ---------- 반응형 ---------- */
+@media (max-width:1023px){
+  .g{grid-template-columns:repeat(8,minmax(0,1fr));--gap:20px}
+  .g>*{grid-column:var(--ct,1/-1)}
+  .nav-links,.lg-only{display:none}
+  .menu{display:block}
+  .h-art{grid-row:auto;--ct:1/-1}
+  .h-copy{grid-row:auto;--ct:1/8}
+  .h-meta{grid-row:auto}
+  .badge{top:-2%;right:-1%}
+  .map-card{--ct:1/-1}
+  .head-side{--ct:1/8}
+  .o-blocks,.o-vase,.o-stamp{--ct:1/5}
+  .o-duck,.o-pencil{--ct:5/9}
+  .o-stool{--ct:5/9;display:flex}
+  .o-stool .vis{border-right:0;border-bottom:var(--bw) solid var(--ink);aspect-ratio:4/3;min-height:0}
+  .o-stool .story{display:none}
+  .giant{--ct:1/-1;margin-top:20px}
+  .num-copy{--ct:1/8;padding-bottom:0}
+  .l1{--ct:1/5}.l2{--ct:5/9}.l3{--ct:1/-1}
+  .tk-copy{--ct:1/8}
+  .tk-list{margin-top:44px}
+  .t1{--tm:6%}.t3{--tm:3%}
+  .faq{margin-top:64px}
+  .cta-t{--ct:1/-1}
+  .cta-p{--ct:1/7}
+  .f1{--ct:1/3}.f2{--ct:3/5}.f3{--ct:5/9}
+}
+@media (max-width:639px){
+  .g{grid-template-columns:repeat(4,minmax(0,1fr));--gap:16px}
+  .g>*{grid-column:var(--cm,1/-1)}
+  .logo-s{display:none}
+  .nav-in{gap:12px;min-height:64px}
+  .nav .btn-sm{padding:0 12px}
+  .hero-g{row-gap:28px}
+  .badge{width:96px;top:-10px;right:-6px;padding:6px}
+  .badge small{font-size:.5625rem}
+  .badge b{font-size:.9375rem}
+  .h-meta{grid-template-columns:1fr 1fr;row-gap:18px}
+  .h-meta div:last-child{grid-column:1/-1}
+  .dsk{display:none}
+  .head-side{border-left:0;padding-left:0;border-top:var(--bw) solid var(--ink);padding-top:14px}
+  .o-stool .vis{aspect-ratio:4/3}
+  .o-lamp .txt{grid-template-columns:1fr}
+  .o-lamp .price{grid-column:1;grid-row:auto}
+  .tt,.tt tbody,.tt tr,.tt th,.tt td{display:block;width:auto}
+  .tt colgroup,.tt thead{display:none}
+  .tt tbody th{background:var(--ink);color:var(--cream);padding:10px 14px;border:0}
+  .tt td{border-right:0;padding:12px 14px}
+  .tt tbody tr:last-child td{border-bottom:var(--bw) solid var(--ink)}
+  .tt tbody tr:last-child td:last-child{border-bottom:0}
+  .tt td::before{content:attr(data-day);display:block;font:700 .6875rem/1 var(--f-mono);letter-spacing:.06em;margin-bottom:8px}
+  .tk{--tm:0!important}
+  .tk{--stub:128px}
+  .tk-main{padding:18px 16px 18px 18px}
+  .tk-stub{padding:18px 14px 18px 16px}
+  .tk-badge{width:50px;height:50px;font-size:.8125rem;right:calc(var(--stub) + 8px);top:-22px}
+  .v-dl{grid-template-columns:80px 1fr}
+  .faq summary{grid-template-columns:36px 1fr 32px;font-size:1.0625rem}
+  .faq .a{padding:0 0 20px 48px}
+  .f1{--cm:1/3}.f2{--cm:3/5}.f3{--cm:1/-1}
+  .cta-ring{--y:auto!important;--by:20px!important;--s:92px!important;--rx:16px!important}
+}
+
+/* ---------- 모션: 등장 (모션 허용 환경에서만) ---------- */
+@media (prefers-reduced-motion:no-preference){
+  .js .deco>.sh{transform:scale(0) rotate(calc(var(--r,0deg) - 120deg));transition:transform 560ms var(--ease) calc(var(--i,0)*80ms)}
+  .js .deco.in>.sh{transform:rotate(var(--r,0deg))}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<!-- 공용 도형 심볼: <svg class="sh"><use href="#s-tri"/></svg> 로 재사용. 색은 CSS color(--k) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="s-dot" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="currentColor"/></symbol>
+  <symbol id="s-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="41" fill="none" stroke="currentColor" stroke-width="18"/></symbol>
+  <symbol id="s-tri" viewBox="0 0 100 100"><path d="M50 6 96 90H4Z" fill="currentColor"/></symbol>
+  <symbol id="s-half" viewBox="0 0 100 50"><path d="M0 50A50 50 0 0 1 100 50Z" fill="currentColor"/></symbol>
+  <symbol id="s-zig" viewBox="0 0 132 24"><path d="M3 20 14 4 25 20 36 4 47 20 58 4 69 20 80 4 91 20 102 4 113 20 124 4 129 11" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="miter" stroke-linecap="square"/></symbol>
+  <symbol id="s-squig" viewBox="0 0 132 24"><path d="M4 12c7-11 13-11 20 0s13 11 20 0 13-11 20 0 13 11 20 0 13-11 20 0 13 11 20 0" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></symbol>
+  <symbol id="s-dots" viewBox="0 0 100 100"><g fill="currentColor"><circle cx="12" cy="12" r="8"/><circle cx="50" cy="12" r="8"/><circle cx="88" cy="12" r="8"/><circle cx="12" cy="50" r="8"/><circle cx="50" cy="50" r="8"/><circle cx="88" cy="50" r="8"/><circle cx="12" cy="88" r="8"/><circle cx="50" cy="88" r="8"/><circle cx="88" cy="88" r="8"/></g></symbol>
+  <symbol id="s-plus" viewBox="0 0 100 100"><path d="M38 0h24v38h38v24H62v38H38V62H0V38h38Z" fill="currentColor"/></symbol>
+  <symbol id="s-hatch" viewBox="0 0 100 100"><path d="M-20 20 20-20M-20 45 45-20M-20 70 70-20M-20 95 95-20M-5 105 105-5M20 105 105 20M45 105 105 45M70 105 105 70" stroke="currentColor" stroke-width="8"/></symbol>
+</svg>
+
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#top" aria-label="DOODAD 서울 2027 처음으로">
+      <span class="logo-w" aria-hidden="true">D<i class="lo lo1"></i><i class="lo lo2"></i>DAD</span>
+      <span class="logo-s" aria-hidden="true">SEOUL 27</span>
+    </a>
+    <nav class="nav-links" aria-label="주요 메뉴">
+      <a href="#halls"><span>01</span>홀·맵</a>
+      <a href="#objects"><span>02</span>오브제</a>
+      <a href="#numbers"><span>03</span>숫자</a>
+      <a href="#program"><span>04</span>프로그램</a>
+      <a href="#tickets"><span>05</span>티켓</a>
+      <a href="#visit"><span>06</span>안내</a>
+    </nav>
+    <a class="btn btn-sm" href="#tickets">티켓 사기</a>
+    <details class="menu">
+      <summary>메뉴</summary>
+      <nav aria-label="모바일 메뉴">
+        <a href="#halls">01 홀·맵</a>
+        <a href="#objects">02 오브제</a>
+        <a href="#numbers">03 숫자</a>
+        <a href="#program">04 프로그램</a>
+        <a href="#tickets">05 티켓</a>
+        <a href="#visit">06 안내</a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ===== 히어로 (쇼피스 1) ===== -->
+<section class="hero bg-grid" id="top" aria-labelledby="hero-t">
+  <div class="deco" aria-hidden="true">
+    <svg class="sh" style="--x:.8%;--y:4%;--s:46px;--k:var(--mint)"><use href="#s-ring"/></svg>
+    <svg class="sh dsk" style="--x:41%;--y:6%;--s:64px;--k:var(--cobalt);--r:8deg"><use href="#s-dots"/></svg>
+    <svg class="sh dsk" style="--x:43.5%;--y:47%;--s:26px;--k:var(--hot);--r:-14deg"><use href="#s-tri"/></svg>
+    <svg class="sh lg-only" style="--x:46.5%;--y:84%;--s:26px;--k:var(--cherry);--r:20deg"><use href="#s-plus"/></svg>
+    <svg class="sh dsk" style="--x:21%;--y:3%;--s:120px;--h:22px;--k:var(--cobalt);--r:-6deg"><use href="#s-squig"/></svg>
+  </div>
+  <div class="wrap g hero-g">
+    <div class="h-art">
+      <h1 id="hero-t">
+        <span class="sr">DOODAD 서울 2027, 토이·오브제 디자인 페어</span>
+        <span class="wm" aria-hidden="true">
+          <span class="wx wx-sq"></span>
+          <svg class="wx wx-zig" viewBox="0 0 300 22" preserveAspectRatio="none"><path d="M2 19 14 3 26 19 38 3 50 19 62 3 74 19 86 3 98 19 110 3 122 19 134 3 146 19 158 3 170 19 182 3 194 19 206 3 218 19 230 3 242 19 254 3 266 19 278 3 290 19 298 9" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="miter"/></svg>
+          <svg class="wx wx-half"><use href="#s-half"/></svg>
+          <svg class="wx wx-dots"><use href="#s-dots"/></svg>
+          <svg class="wx wx-tri"><use href="#s-tri"/></svg>
+          <span class="wm-l">D<span class="wo wo1"></span><span class="wo wo2"></span></span>
+          <span class="wm-l wm-l2">DAD</span>
+        </span>
+      </h1>
+      <p class="badge"><small>Early bird</small><b>전 티켓 20%</b><small>~ 3.31 Wed</small></p>
+    </div>
+    <div class="h-copy">
+      <p class="kicker">Seoul Toy &amp; Object Fair — Vol.05</p>
+      <p class="display">쓸모보다<br><span class="tilt">재미가</span> 먼저인<br>물건들의 <em>사흘</em></p>
+      <p class="lead">장난감, 조명, 문구, 작은 가구까지. 브랜드와 작가 86팀이 문래 둥근창고 세 개 홀에서 직접 만든 물건을 사흘 동안 팝니다.</p>
+      <div class="btns">
+        <a class="btn" href="#tickets">티켓 사기 <span class="arw" aria-hidden="true">→</span></a>
+        <a class="btn btn-2" href="#halls">플로어 맵 보기</a>
+      </div>
+    </div>
+    <dl class="h-meta">
+      <div><dt>Dates</dt><dd>4.16 금 — 4.18 일<span>11:00–20:00</span></dd></div>
+      <div><dt>Venue</dt><dd>문래 둥근창고<span>A·B·C홀, 1층</span></dd></div>
+      <div><dt>Makers</dt><dd>86팀<span>토이·리빙·문구</span></dd></div>
+    </dl>
+  </div>
+  <div class="strip edge">
+    <ul class="wrap" aria-label="개요">
+      <li>2027.4.16 Fri — 4.18 Sun</li>
+      <li>토크 9회 · 워크숍 12회</li>
+      <li>하루 최대 8,000명</li>
+      <li>문래역 7번 출구 도보 6분</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== 01 홀·맵 ===== -->
+<section class="sec bg-sky edge halls" id="halls" aria-labelledby="halls-t">
+  <div class="deco" aria-hidden="true">
+    <svg class="sh dsk" style="--x:44.5%;--y:12%;--s:44px;--k:var(--mint);--r:-12deg"><use href="#s-tri"/></svg>
+    <svg class="sh" style="--x:1.2%;--y:74%;--s:70px;--k:var(--yellow)"><use href="#s-ring"/></svg>
+    <svg class="sh dsk" style="--rx:1.5%;--y:86%;--s:58px;--k:var(--hot);--r:10deg"><use href="#s-dots"/></svg>
+    <svg class="sh dsk" style="--x:41%;--y:88%;--s:120px;--h:22px;--k:var(--cobalt);--r:-4deg"><use href="#s-zig"/></svg>
+    <svg class="sh dsk" style="--rx:7%;--y:4px;--s:150px;--h:75px;--k:var(--cherry);--r:180deg"><use href="#s-half"/></svg>
+  </div>
+  <div class="wrap g halls-g">
+    <div class="halls-copy" style="--ct:1/7">
+      <p class="chip" style="--chip:var(--yellow)">01 — Halls &amp; Map</p>
+      <h2 class="h2" id="halls-t">세 개의 홀,<br><em>86개</em>의 부스</h2>
+      <svg class="zz" style="--zz:var(--cherry)" aria-hidden="true"><use href="#s-zig"/></svg>
+      <p class="body">토이는 A홀, 생활 오브제는 B홀, 문구와 프린트는 C홀에 모았습니다. 아래 오브제 셀렉션에 실린 7개 부스는 지도에 색으로 칠해 두었습니다.</p>
+      <ol class="hall-list">
+        <li><svg class="key" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" style="fill:var(--hall-a)" class="k" stroke-width="2"/></svg><b>A홀 토이</b><span class="sub">태엽·나무·봉제 장난감</span><span class="n">34</span></li>
+        <li><svg class="key" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" style="fill:var(--hall-b)" class="k" stroke-width="2"/></svg><b>B홀 리빙 오브제</b><span class="sub">조명·화병·작은 가구</span><span class="n">28</span></li>
+        <li><svg class="key" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 22 21H2Z" style="fill:var(--hall-c)" class="k" stroke-width="2"/></svg><b>C홀 문구·프린트</b><span class="sub">연필·스탬프·리소 인쇄물</span><span class="n">24</span></li>
+        <li class="total"><span class="key" aria-hidden="true"></span><b>합계</b><span class="sub">부스 1개 = 1팀</span><span class="n">86</span></li>
+      </ol>
+      <p class="note">토크 스테이지 120석 · 워크숍룸 16석 · 안내 데스크는 A홀 남동쪽 끝</p>
+    </div>
+    <figure class="map-card">
+      <svg class="map" viewBox="0 0 720 540" role="img" aria-labelledby="map-t map-d">
+        <title id="map-t">문래 둥근창고 1층 플로어 맵</title>
+        <desc id="map-d">북서쪽 A홀(토이 34부스), 북동쪽 B홀(리빙 오브제 28부스), 남동쪽 C홀(문구·프린트 24부스), 남서쪽 토크 스테이지와 워크숍룸. 입구는 남쪽 가운데. 색칠된 부스는 A-07, A-21, B-04, B-12, B-23, C-03, C-11.</desc>
+        <rect x="10" y="10" width="700" height="490" rx="6" class="f-cr hz" style="stroke-width:3"/>
+        <!-- A홀 -->
+        <rect x="28" y="28" width="320" height="256" class="f-pk hz"/>
+        <text x="44" y="62" class="ht">A홀 · 토이</text><text x="44" y="82" class="hs">34 BOOTHS</text>
+        <rect x="44" y="100" width="36" height="30" class="f-cr bo"/>
+        <rect x="86" y="100" width="36" height="30" class="f-cr bo"/>
+        <rect x="128" y="100" width="36" height="30" class="f-cr bo"/>
+        <rect x="170" y="100" width="36" height="30" class="f-cr bo"/>
+        <rect x="212" y="100" width="36" height="30" class="f-cr bo"/>
+        <rect x="254" y="100" width="36" height="30" class="f-cr bo"/>
+        <rect x="296" y="100" width="36" height="30" class="f-ho bo" style="stroke-width:2.5"/><text x="314" y="119" class="bt ">A-07</text>
+        <rect x="44" y="136" width="36" height="30" class="f-cr bo"/>
+        <rect x="86" y="136" width="36" height="30" class="f-cr bo"/>
+        <rect x="128" y="136" width="36" height="30" class="f-cr bo"/>
+        <rect x="170" y="136" width="36" height="30" class="f-cr bo"/>
+        <rect x="212" y="136" width="36" height="30" class="f-cr bo"/>
+        <rect x="254" y="136" width="36" height="30" class="f-cr bo"/>
+        <rect x="296" y="136" width="36" height="30" class="f-cr bo"/>
+        <rect x="44" y="172" width="36" height="30" class="f-cr bo"/>
+        <rect x="86" y="172" width="36" height="30" class="f-cr bo"/>
+        <rect x="128" y="172" width="36" height="30" class="f-cr bo"/>
+        <rect x="170" y="172" width="36" height="30" class="f-cr bo"/>
+        <rect x="212" y="172" width="36" height="30" class="f-cr bo"/>
+        <rect x="254" y="172" width="36" height="30" class="f-cr bo"/>
+        <rect x="296" y="172" width="36" height="30" class="f-ho bo" style="stroke-width:2.5"/><text x="314" y="191" class="bt ">A-21</text>
+        <rect x="44" y="208" width="36" height="30" class="f-cr bo"/>
+        <rect x="86" y="208" width="36" height="30" class="f-cr bo"/>
+        <rect x="128" y="208" width="36" height="30" class="f-cr bo"/>
+        <rect x="170" y="208" width="36" height="30" class="f-cr bo"/>
+        <rect x="212" y="208" width="36" height="30" class="f-cr bo"/>
+        <rect x="254" y="208" width="36" height="30" class="f-cr bo"/>
+        <rect x="296" y="208" width="36" height="30" class="f-cr bo"/>
+        <rect x="44" y="244" width="36" height="30" class="f-cr bo"/>
+        <rect x="86" y="244" width="36" height="30" class="f-cr bo"/>
+        <rect x="128" y="244" width="36" height="30" class="f-cr bo"/>
+        <rect x="170" y="244" width="36" height="30" class="f-cr bo"/>
+        <rect x="212" y="244" width="36" height="30" class="f-cr bo"/>
+        <rect x="254" y="244" width="36" height="30" class="f-cr bo"/>
+        <circle cx="314" cy="259" r="13" class="f-co hz"/><text x="314" y="264" class="bt bt-cr" style="font-size:13px">i</text>
+        <!-- B홀 -->
+        <rect x="372" y="28" width="320" height="226" class="f-sk hz"/>
+        <text x="388" y="62" class="ht">B홀 · 리빙 오브제</text><text x="388" y="82" class="hs">28 BOOTHS</text>
+        <rect x="388" y="100" width="36" height="30" class="f-cr bo"/>
+        <rect x="430" y="100" width="36" height="30" class="f-cr bo"/>
+        <rect x="472" y="100" width="36" height="30" class="f-cr bo"/>
+        <rect x="514" y="100" width="36" height="30" class="f-co bo" style="stroke-width:2.5"/><text x="532" y="119" class="bt bt-cr">B-04</text>
+        <rect x="556" y="100" width="36" height="30" class="f-cr bo"/>
+        <rect x="598" y="100" width="36" height="30" class="f-cr bo"/>
+        <rect x="640" y="100" width="36" height="30" class="f-cr bo"/>
+        <rect x="388" y="136" width="36" height="30" class="f-cr bo"/>
+        <rect x="430" y="136" width="36" height="30" class="f-cr bo"/>
+        <rect x="472" y="136" width="36" height="30" class="f-cr bo"/>
+        <rect x="514" y="136" width="36" height="30" class="f-cr bo"/>
+        <rect x="556" y="136" width="36" height="30" class="f-co bo" style="stroke-width:2.5"/><text x="574" y="155" class="bt bt-cr">B-12</text>
+        <rect x="598" y="136" width="36" height="30" class="f-cr bo"/>
+        <rect x="640" y="136" width="36" height="30" class="f-cr bo"/>
+        <rect x="388" y="172" width="36" height="30" class="f-cr bo"/>
+        <rect x="430" y="172" width="36" height="30" class="f-cr bo"/>
+        <rect x="472" y="172" width="36" height="30" class="f-cr bo"/>
+        <rect x="514" y="172" width="36" height="30" class="f-cr bo"/>
+        <rect x="556" y="172" width="36" height="30" class="f-cr bo"/>
+        <rect x="598" y="172" width="36" height="30" class="f-cr bo"/>
+        <rect x="640" y="172" width="36" height="30" class="f-cr bo"/>
+        <rect x="388" y="208" width="36" height="30" class="f-cr bo"/>
+        <rect x="430" y="208" width="36" height="30" class="f-co bo" style="stroke-width:2.5"/><text x="448" y="227" class="bt bt-cr">B-23</text>
+        <rect x="472" y="208" width="36" height="30" class="f-cr bo"/>
+        <rect x="514" y="208" width="36" height="30" class="f-cr bo"/>
+        <rect x="556" y="208" width="36" height="30" class="f-cr bo"/>
+        <rect x="598" y="208" width="36" height="30" class="f-cr bo"/>
+        <rect x="640" y="208" width="36" height="30" class="f-cr bo"/>
+        <!-- C홀 -->
+        <rect x="372" y="270" width="320" height="214" class="f-cr hz"/>
+        <rect x="372" y="270" width="320" height="8" class="f-ye hz"/>
+        <text x="388" y="306" class="ht">C홀 · 문구·프린트</text><text x="388" y="326" class="hs">24 BOOTHS</text>
+        <rect x="388" y="338" width="36" height="30" class="f-cr bo"/>
+        <rect x="430" y="338" width="36" height="30" class="f-cr bo"/>
+        <rect x="472" y="338" width="36" height="30" class="f-ye bo" style="stroke-width:2.5"/><text x="490" y="357" class="bt ">C-03</text>
+        <rect x="514" y="338" width="36" height="30" class="f-cr bo"/>
+        <rect x="556" y="338" width="36" height="30" class="f-cr bo"/>
+        <rect x="598" y="338" width="36" height="30" class="f-cr bo"/>
+        <rect x="388" y="374" width="36" height="30" class="f-cr bo"/>
+        <rect x="430" y="374" width="36" height="30" class="f-cr bo"/>
+        <rect x="472" y="374" width="36" height="30" class="f-cr bo"/>
+        <rect x="514" y="374" width="36" height="30" class="f-cr bo"/>
+        <rect x="556" y="374" width="36" height="30" class="f-ye bo" style="stroke-width:2.5"/><text x="574" y="393" class="bt ">C-11</text>
+        <rect x="598" y="374" width="36" height="30" class="f-cr bo"/>
+        <rect x="388" y="410" width="36" height="30" class="f-cr bo"/>
+        <rect x="430" y="410" width="36" height="30" class="f-cr bo"/>
+        <rect x="472" y="410" width="36" height="30" class="f-cr bo"/>
+        <rect x="514" y="410" width="36" height="30" class="f-cr bo"/>
+        <rect x="556" y="410" width="36" height="30" class="f-cr bo"/>
+        <rect x="598" y="410" width="36" height="30" class="f-cr bo"/>
+        <rect x="388" y="446" width="36" height="30" class="f-cr bo"/>
+        <rect x="430" y="446" width="36" height="30" class="f-cr bo"/>
+        <rect x="472" y="446" width="36" height="30" class="f-cr bo"/>
+        <rect x="514" y="446" width="36" height="30" class="f-cr bo"/>
+        <rect x="556" y="446" width="36" height="30" class="f-cr bo"/>
+        <rect x="598" y="446" width="36" height="30" class="f-cr bo"/>
+        <!-- 스테이지·워크숍 -->
+        <rect x="28" y="302" width="196" height="182" class="f-cr hz"/>
+        <text x="42" y="330" class="ht" style="font-size:14px">토크 스테이지</text><text x="42" y="348" class="hs">120 SEATS</text>
+        <path d="M34 484A92 92 0 0 1 218 484Z" class="f-ch hz"/>
+        <path d="M66 484A60 60 0 0 1 186 484" class="nf" style="stroke:var(--cream);stroke-width:3;stroke-dasharray:6 6"/>
+        <path d="M96 484A30 30 0 0 1 156 484" class="nf" style="stroke:var(--cream);stroke-width:3;stroke-dasharray:6 6"/>
+        <rect x="236" y="302" width="112" height="182" class="f-mi hz"/>
+        <text x="292" y="336" class="ht" style="font-size:14px;text-anchor:middle">워크숍룸</text><text x="292" y="354" class="hs" style="text-anchor:middle">16 SEATS</text>
+        <rect x="256" y="378" width="72" height="26" class="f-cr hz"/><rect x="256" y="420" width="72" height="26" class="f-cr hz"/>
+        <!-- 입구 -->
+        <path d="M346 520 360 498 374 520Z" class="f-ch hz"/>
+        <text x="360" y="537" class="hs" style="text-anchor:middle">입구</text>
+      </svg>
+      <figcaption class="map-cap">
+        <span class="mono">FLOOR MAP · 1F · N↑</span>
+        <ul class="legend">
+          <li><i class="lg" style="--lg:var(--hall-a)"></i>A 토이</li>
+          <li><i class="lg" style="--lg:var(--hall-b)"></i>B 리빙</li>
+          <li><i class="lg" style="--lg:var(--hall-c)"></i>C 문구</li>
+          <li><i class="lg" style="--lg:var(--stage)"></i>스테이지</li>
+          <li><i class="lg" style="--lg:var(--workshop)"></i>워크숍</li>
+        </ul>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ===== 02 오브제 ===== -->
+<section class="sec bg-terrazzo" id="objects" aria-labelledby="obj-t">
+  <div class="deco" aria-hidden="true">
+    <svg class="sh dsk" style="--rx:1%;--y:3%;--s:40px;--k:var(--yellow);--r:12deg"><use href="#s-tri"/></svg>
+    <svg class="sh dsk" style="--x:.8%;--y:44%;--s:52px;--k:var(--hot)"><use href="#s-ring"/></svg>
+    <svg class="sh dsk" style="--x:56%;--y:4%;--s:120px;--h:22px;--k:var(--mint);--r:4deg"><use href="#s-squig"/></svg>
+    <svg class="sh dsk" style="--rx:-30px;--y:72%;--s:120px;--h:60px;--k:var(--cobalt);--r:-90deg"><use href="#s-half"/></svg>
+  </div>
+  <div class="wrap">
+    <div class="g head">
+      <div style="--c:1/7;--ct:1/-1">
+        <p class="chip">02 — Objects</p>
+        <h2 class="h2" id="obj-t">올해 고른 <em>물건 7점</em></h2>
+        <svg class="zz" style="--zz:var(--cobalt)" aria-hidden="true"><use href="#s-zig"/></svg>
+      </div>
+      <p class="head-side" style="--c:8/13"><b>고른 기준</b>조직위 큐레이터 3명이 86팀의 출품 목록을 보고 골랐습니다. 기준은 하나, 보자마자 손이 먼저 가는가. 부스 번호를 들고 가면 지도에서 바로 찾을 수 있습니다.</p>
+    </div>
+    <ul class="g obj-g">
+      <li class="card o-lamp poke" style="--poke:var(--cobalt)">
+        <div class="vis lined" style="--vb:var(--pink)">
+          <svg viewBox="0 0 400 400" aria-hidden="true">
+            <circle cx="322" cy="84" r="26" class="nf" style="stroke:var(--cobalt);stroke-width:11"/>
+            <path d="M62 318 92 262 120 322Z" class="f-mi k"/>
+            <g class="k">
+              <path d="M200 330 230 300 170 268 230 236 170 204 200 184" class="nf" style="stroke-width:9"/>
+              <rect x="146" y="328" width="108" height="28" rx="4" class="f-ch"/>
+              <path d="M92 186a108 108 0 0 1 216 0Z" class="f-ye"/>
+            </g>
+            <g class="f-ho"><circle cx="150" cy="150" r="8"/><circle cx="186" cy="120" r="8"/><circle cx="226" cy="132" r="8"/><circle cx="262" cy="160" r="8"/><circle cx="200" cy="164" r="8"/></g>
+            <path d="M300 300c10-14 20-14 30 0s20 14 30 0" class="nf" style="stroke:var(--ink);stroke-width:5;stroke-linecap:round"/>
+          </svg>
+          <span class="slot-cap">이미지 교체 · 1:1</span>
+        </div>
+        <div class="txt">
+          <p class="code">B-04 · 리빙</p>
+          <h3>꼬불 램프</h3>
+          <p class="by">스튜디오 반달 — 분체도장 스틸 기둥을 지그재그로 꺾고, 반달 모양 아크릴 갓을 얹었습니다. 갓에 찍힌 점은 손으로 하나씩 칠합니다.</p>
+          <p class="price">168,000원</p>
+        </div>
+      </li>
+      <li class="card o-blocks">
+        <div class="vis" style="--vb:var(--sky)">
+          <svg viewBox="0 0 400 300" aria-hidden="true">
+            <g class="k"><rect x="112" y="200" width="176" height="62" class="f-ch"/><rect x="150" y="116" width="98" height="86" class="f-ye" transform="rotate(7 199 159)"/><path d="M160 116 208 34 256 116Z" class="f-co" transform="rotate(9 208 76)"/></g>
+            <g class="f-ho"><circle cx="64" cy="70" r="7"/><circle cx="84" cy="94" r="7"/><circle cx="58" cy="112" r="7"/></g>
+          </svg>
+          <span class="slot-cap">이미지 교체 · 4:3</span>
+        </div>
+        <div class="txt"><p class="code">A-07 · 토이</p><h3>블록 삼형제</h3><p class="by">목공소 동글 — 단풍나무, 수성 도료</p><p class="price">54,000원</p></div>
+      </li>
+      <li class="card o-duck poke" style="--poke:var(--cherry)">
+        <div class="vis" style="--vb:var(--yellow)">
+          <svg viewBox="0 0 400 300" aria-hidden="true">
+            <g class="k"><rect x="92" y="226" width="216" height="22" class="f-co"/><path d="M112 226a88 88 0 0 1 176 0Z" class="f-cr"/><circle cx="266" cy="126" r="44" class="f-cr"/><path d="M304 116 350 130 304 144Z" class="f-ch"/></g>
+            <circle cx="276" cy="116" r="6" class="f-ink"/>
+            <g class="k"><path d="M112 190H74" class="nf" style="stroke-width:8"/><circle cx="64" cy="176" r="14" class="f-ho"/><circle cx="64" cy="204" r="14" class="f-ho"/></g>
+          </svg>
+          <span class="slot-cap">이미지 교체 · 4:3</span>
+        </div>
+        <div class="txt"><p class="code">A-21 · 토이</p><h3>태엽 오리</h3><p class="by">토이랩 꽥 — 주석 태엽, 오동나무</p><p class="price">29,000원</p></div>
+      </li>
+      <li class="card o-vase">
+        <div class="vis" style="--vb:var(--pink)">
+          <svg viewBox="0 0 400 300" aria-hidden="true">
+            <path d="M206 92 214 46" class="nf k"/><circle cx="216" cy="40" r="20" class="f-ho k"/>
+            <g transform="rotate(-9 200 180)" class="k"><path d="M160 268h80l12-92c4-30-8-46-22-58V96h-40v22c-14 12-26 28-22 58Z" class="f-co"/></g>
+            <g transform="rotate(-9 200 180)"><path d="M150 208h100M154 236h92" class="nf" style="stroke:var(--mint);stroke-width:10"/></g>
+            <circle cx="320" cy="214" r="24" class="nf" style="stroke:var(--yellow);stroke-width:10"/>
+          </svg>
+          <span class="slot-cap">이미지 교체 · 4:3</span>
+        </div>
+        <div class="txt"><p class="code">B-12 · 리빙</p><h3>삐딱 화병</h3><p class="by">세라믹 공방 기울 — 백자토, 9° 기울기</p><p class="price">72,000원</p></div>
+      </li>
+      <li class="card o-pencil">
+        <div class="vis lined" style="--vb:var(--cream)">
+          <svg viewBox="0 0 400 300" aria-hidden="true">
+            <g transform="rotate(-18 200 150)" class="k">
+              <rect x="112" y="64" width="30" height="150" class="f-ch"/><path d="M112 214h30l-15 36Z" class="f-cr"/>
+              <rect x="152" y="54" width="30" height="150" class="f-ye"/><path d="M152 204h30l-15 36Z" class="f-cr"/>
+              <rect x="192" y="70" width="30" height="150" class="f-co"/><path d="M192 220h30l-15 36Z" class="f-cr"/>
+              <rect x="232" y="58" width="30" height="150" class="f-mi"/><path d="M232 208h30l-15 36Z" class="f-cr"/>
+              <rect x="272" y="66" width="30" height="150" class="f-ho"/><path d="M272 216h30l-15 36Z" class="f-cr"/>
+            </g>
+            <g transform="rotate(-18 200 150)"><path d="M112 98h30M152 88h30M192 104h30M232 92h30M272 100h30M112 120h30M152 110h30M192 126h30M232 114h30M272 122h30" class="nf" style="stroke:var(--cream);stroke-width:6"/></g>
+          </svg>
+          <span class="slot-cap">이미지 교체 · 4:3</span>
+        </div>
+        <div class="txt"><p class="code">C-11 · 문구</p><h3>줄무늬 연필 5자루</h3><p class="by">문구점 사선 — 향나무, HB·2B</p><p class="price">18,000원</p></div>
+      </li>
+      <li class="card o-stamp">
+        <div class="vis" style="--vb:var(--mint)">
+          <svg viewBox="0 0 400 300" aria-hidden="true">
+            <g class="f-ink"><circle cx="86" cy="96" r="30"/><path d="M168 66 202 126H134Z"/><path d="M56 220a30 30 0 0 1 60 0Z"/><path d="M144 196h24v18h18v24h-18v18h-24v-18h-18v-24h18Z"/></g>
+            <path d="M226 210l12-18 12 18 12-18 12 18" class="nf" style="stroke:var(--ink);stroke-width:8;stroke-linejoin:miter"/>
+            <g class="k"><rect x="270" y="112" width="84" height="40" class="f-ye"/><rect x="298" y="64" width="28" height="48" class="f-ch"/><circle cx="312" cy="56" r="20" class="f-cr"/><rect x="262" y="152" width="100" height="14" class="f-co"/></g>
+          </svg>
+          <span class="slot-cap">이미지 교체 · 4:3</span>
+        </div>
+        <div class="txt"><p class="code">C-03 · 문구</p><h3>도형 스탬프 6종</h3><p class="by">프린트하우스 판판 — 고무, 너도밤나무 손잡이</p><p class="price">36,000원</p></div>
+      </li>
+      <li class="card o-stool">
+        <div class="vis" style="--vb:var(--yellow)">
+          <svg viewBox="0 0 400 300" aria-hidden="true">
+            <g class="k"><path d="M120 150 96 262M200 160v104M280 150l24 112" class="nf" style="stroke-width:14;stroke-linecap:square"/></g>
+            <g class="k"><path d="M70 118v24c0 26 58 46 130 46s130-20 130-46v-24" class="f-ch"/><ellipse cx="200" cy="118" rx="130" ry="44" class="f-ch"/></g>
+            <g class="f-cr"><circle cx="140" cy="108" r="9"/><circle cx="188" cy="96" r="9"/><circle cx="236" cy="104" r="9"/><circle cx="276" cy="122" r="9"/><circle cx="168" cy="132" r="9"/><circle cx="218" cy="138" r="9"/><circle cx="118" cy="128" r="7"/></g>
+            <path d="M330 52 352 92H308Z" class="f-co k"/>
+          </svg>
+          <span class="slot-cap">이미지 교체 · 4:3</span>
+        </div>
+        <div class="txt">
+          <p class="code">B-23 · 리빙</p>
+          <h3>물방울 스툴</h3>
+          <p class="by">가구 스튜디오 점점 — 자작합판, 분체도장 다리</p>
+          <p class="story">좌판 지름 36cm, 높이 45cm. 물방울은 판마다 위치가 다르게 찍혀서 같은 스툴이 두 개 없습니다. 페어 기간에만 다리 색을 고를 수 있습니다.</p>
+          <p class="price">240,000원</p>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== 03 숫자 (쇼피스 2) ===== -->
+<section class="sec bg-ink" id="numbers" aria-labelledby="num-t">
+  <div class="deco" aria-hidden="true">
+    <svg class="sh" style="--rx:3%;--y:7%;--s:110px;--k:var(--hot)"><use href="#s-ring"/></svg>
+    <svg class="sh dsk" style="--x:54%;--y:9%;--s:54px;--k:var(--mint);--r:-18deg"><use href="#s-tri"/></svg>
+    <svg class="sh dsk" style="--x:2%;--by:4%;--s:150px;--h:27px;--k:var(--yellow);--r:-3deg"><use href="#s-zig"/></svg>
+    <svg class="sh dsk" style="--rx:2%;--by:26%;--s:58px;--k:var(--cream);--r:12deg"><use href="#s-dots"/></svg>
+    <svg class="sh lg-only" style="--x:46%;--y:44%;--s:30px;--k:var(--cherry);--r:20deg"><use href="#s-plus"/></svg>
+  </div>
+  <div class="wrap g num-g">
+    <p class="chip" style="--chip:var(--yellow)">03 — In numbers</p>
+    <p class="giant" aria-hidden="true">8<span class="g6">6</span></p>
+    <div class="num-copy">
+      <h2 class="h2" id="num-t"><span class="sr">86</span>팀이 사흘 동안 <em>직접</em> 팝니다</h2>
+      <svg class="zz" style="--zz:var(--yellow)" aria-hidden="true"><use href="#s-zig"/></svg>
+      <p>만든 사람이 부스를 지킵니다. 중간 유통이 없어서 가격은 작업실 판매가 그대로입니다. 작년 71팀에서 올해 15팀이 늘었습니다.</p>
+    </div>
+    <div class="bar">
+      <div class="bar-track" role="img" aria-label="홀별 부스 비율: A홀 토이 34, B홀 리빙 28, C홀 문구 24">
+        <span style="flex:34;background:var(--hall-a)"></span><span style="flex:28;background:var(--hall-b)"></span><span style="flex:24;background:var(--hall-c)"></span>
+      </div>
+      <ul class="bar-lab" aria-hidden="true">
+        <li style="flex:34"><b>34</b>A홀 토이 · 40%</li>
+        <li style="flex:28"><b>28</b>B홀 리빙 · 33%</li>
+        <li style="flex:24"><b>24</b>C홀 문구 · 28%</li>
+      </ul>
+    </div>
+    <dl class="g ledger">
+      <div class="l1"><dt>수용 인원</dt><dd><b>24,000<small>명</small></b>하루 8,000명 × 3일</dd></div>
+      <div class="l2"><dt>워크숍 좌석</dt><dd><b>192<small>석</small></b>워크숍 12회 × 16석</dd></div>
+      <div class="l3"><dt>작년 대비</dt><dd><b>+29%</b>방문 18,600명 → 수용 24,000명</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ===== 04 프로그램 ===== -->
+<section class="sec" id="program" aria-labelledby="pg-t">
+  <div class="deco" aria-hidden="true">
+    <svg class="sh dsk" style="--x:-20px;--y:3%;--s:96px;--h:48px;--k:var(--mint);--r:90deg"><use href="#s-half"/></svg>
+    <svg class="sh dsk" style="--rx:1.4%;--y:30%;--s:36px;--k:var(--cherry);--r:-10deg"><use href="#s-tri"/></svg>
+    <svg class="sh dsk" style="--x:1%;--by:6%;--s:48px;--k:var(--cobalt)"><use href="#s-dots"/></svg>
+  </div>
+  <div class="wrap">
+    <div class="g head">
+      <div style="--c:1/8;--ct:1/-1">
+        <p class="chip" style="--chip:var(--hot)">04 — Program</p>
+        <h2 class="h2" id="pg-t">토크 9회, <em>워크숍 12회</em></h2>
+        <svg class="zz" style="--zz:var(--mint)" aria-hidden="true"><use href="#s-zig"/></svg>
+      </div>
+      <ul class="tt-legend" style="--c:9/13;--ct:1/-1">
+        <li><svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19A10 10 0 0 1 22 19Z" class="k f-ch" stroke-width="2"/></svg><span><b>토크</b> — 스테이지 120석, 입장권만 있으면 무료</span></li>
+        <li><svg class="mk" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 21H2Z" class="k f-mi" stroke-width="2"/></svg><span><b>워크숍</b> — 회차당 16석, 17,000원, 90분</span></li>
+      </ul>
+    </div>
+    <div class="tt-wrap">
+      <table class="tt">
+        <caption class="sr">DOODAD 2027 사흘 시간표 — 토크 9회, 워크숍 12회</caption>
+        <colgroup><col class="c-time"><col><col><col></colgroup>
+        <thead><tr><th scope="col"><span class="sr">시간</span></th><th scope="col" style="--dh:var(--yellow)">금<span>4.16</span></th><th scope="col" style="--dh:var(--mint)">토<span>4.17</span></th><th scope="col" style="--dh:var(--sky)">일<span>4.18</span></th></tr></thead>
+        <tbody>
+          <tr class="w"><th scope="row">11:00</th><td data-day="금 4.16"><span class="cd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 21H2Z" class="k f-mi" stroke-width="2.5"/></svg>W01</span><b>종이 팽이 만들기</b><span class="by">프린트하우스 판판 · C-03</span></td><td data-day="토 4.17"><span class="cd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 21H2Z" class="k f-mi" stroke-width="2.5"/></svg>W05</span><b>줄무늬 연필 깎기</b><span class="by">문구점 사선 · C-11</span></td><td data-day="일 4.18"><span class="cd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 21H2Z" class="k f-mi" stroke-width="2.5"/></svg>W09</span><b>블록 삼형제 색칠</b><span class="by">목공소 동글 · A-07</span></td></tr>
+          <tr class="t"><th scope="row">12:30</th><td data-day="금 4.16"><span class="cd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19A10 10 0 0 1 22 19Z" class="k f-ch" stroke-width="2.5"/></svg>T01</span><b>쓸모없는 물건의 쓸모</b><span class="by">김도담 · 토이 디자이너</span></td><td data-day="토 4.17"><span class="cd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19A10 10 0 0 1 22 19Z" class="k f-ch" stroke-width="2.5"/></svg>T04</span><b>장난감 가게의 진열 문법</b><span class="by">박하루 · 리테일 디렉터</span></td><td data-day="일 4.18"><span class="cd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19A10 10 0 0 1 22 19Z" class="k f-ch" stroke-width="2.5"/></svg>T07</span><b>작은 브랜드의 첫 1,000개</b><span class="by">한여름 · 브랜드 대표</span></td></tr>
+          <tr class="w"><th scope="row">13:30</th><td data-day="금 4.16"><span class="cd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 21H2Z" class="k f-mi" stroke-width="2.5"/></svg>W02</span><b>나무 블록 사포질</b><span class="by">목공소 동글 · A-07</span></td><td data-day="토 4.17"><span class="cd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 21H2Z" class="k f-mi" stroke-width="2.5"/></svg>W06</span><b>삐딱 화병 물레 체험</b><span class="by">세라믹 공방 기울 · B-12</span></td><td data-day="일 4.18"><span class="cd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 21H2Z" class="k f-mi" stroke-width="2.5"/></svg>W10</span><b>연필꽂이 만들기</b><span class="by">문구점 사선 · C-11</span></td></tr>
+          <tr class="t"><th scope="row">15:00</th><td data-day="금 4.16"><span class="cd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19A10 10 0 0 1 22 19Z" class="k f-ch" stroke-width="2.5"/></svg>T02</span><b>색을 너무 많이 쓰는 법</b><span class="by">이채 · 그래픽 디자이너</span></td><td data-day="토 4.17"><span class="cd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19A10 10 0 0 1 22 19Z" class="k f-ch" stroke-width="2.5"/></svg>T05</span><b>1981년 밀라노, 그리고 지금</b><span class="by">정모아 · 디자인 연구자</span></td><td data-day="일 4.18"><span class="cd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19A10 10 0 0 1 22 19Z" class="k f-ch" stroke-width="2.5"/></svg>T08</span><b>촉감으로 고르는 장난감</b><span class="by">윤두리 · 아동발달 연구자</span></td></tr>
+          <tr class="w"><th scope="row">16:00</th><td data-day="금 4.16"><span class="cd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 21H2Z" class="k f-mi" stroke-width="2.5"/></svg>W03</span><b>도형 스탬프 찍기</b><span class="by">프린트하우스 판판 · C-03</span></td><td data-day="토 4.17"><span class="cd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 21H2Z" class="k f-mi" stroke-width="2.5"/></svg>W07</span><b>물방울 스툴 칠하기</b><span class="by">가구 스튜디오 점점 · B-23</span></td><td data-day="일 4.18"><span class="cd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 21H2Z" class="k f-mi" stroke-width="2.5"/></svg>W11</span><b>태엽 오리 조립</b><span class="by">토이랩 꽥 · A-21</span></td></tr>
+          <tr class="t"><th scope="row">17:30</th><td data-day="금 4.16"><span class="cd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19A10 10 0 0 1 22 19Z" class="k f-ch" stroke-width="2.5"/></svg>T03</span><b>꼬불 램프가 나오기까지</b><span class="by">스튜디오 반달 · B-04</span></td><td data-day="토 4.17"><span class="cd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19A10 10 0 0 1 22 19Z" class="k f-ch" stroke-width="2.5"/></svg>T06</span><b>아이와 어른이 같이 쓰는 물건</b><span class="by">오세모 · 산업 디자이너</span></td><td data-day="일 4.18"><span class="cd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 19A10 10 0 0 1 22 19Z" class="k f-ch" stroke-width="2.5"/></svg>T09</span><b>폐막 토크 — 내년에 만들 물건</b><span class="by">출품 작가 4인</span></td></tr>
+          <tr class="w"><th scope="row">18:30</th><td data-day="금 4.16"><span class="cd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 21H2Z" class="k f-mi" stroke-width="2.5"/></svg>W04</span><b>태엽 장난감 분해</b><span class="by">토이랩 꽥 · A-21</span></td><td data-day="토 4.17"><span class="cd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 21H2Z" class="k f-mi" stroke-width="2.5"/></svg>W08</span><b>지그재그 엽서 인쇄</b><span class="by">프린트하우스 판판 · C-03</span></td><td data-day="일 4.18"><span class="cd"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 21H2Z" class="k f-mi" stroke-width="2.5"/></svg>W12</span><b>램프 갓 콜라주</b><span class="by">스튜디오 반달 · B-04</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 05 티켓 ===== -->
+<section class="sec bg-pink edge tickets" id="tickets" aria-labelledby="tk-t">
+  <div class="deco" aria-hidden="true">
+    <svg class="sh" style="--x:-130px;--by:5%;--s:210px;--k:var(--cobalt)"><use href="#s-ring"/></svg>
+    <svg class="sh dsk" style="--x:26%;--by:5%;--s:140px;--h:25px;--k:var(--cherry);--r:-4deg"><use href="#s-zig"/></svg>
+    <svg class="sh dsk" style="--rx:2.5%;--y:6%;--s:44px;--k:var(--yellow);--r:14deg"><use href="#s-tri"/></svg>
+    <svg class="sh dsk" style="--x:43%;--y:7%;--s:48px;--k:var(--ink)"><use href="#s-dots"/></svg>
+  </div>
+  <div class="wrap g">
+    <div class="tk-copy">
+      <p class="chip" style="--chip:var(--cream)">05 — Tickets</p>
+      <h2 class="h2" id="tk-t">얼리버드 20%,<br><em>3월 31일</em>까지</h2>
+      <svg class="zz" style="--zz:var(--cobalt)" aria-hidden="true"><use href="#s-zig"/></svg>
+      <p class="body">온라인으로 3월 31일(수) 23:59까지 사면 모든 티켓이 20% 내려갑니다. 현장에서는 1일권만 정가로 팝니다.</p>
+      <ul class="tk-rules">
+        <li>만 7세 이하는 보호자와 함께 무료</li>
+        <li>3일권은 기간 중 자유 재입장</li>
+        <li>워크숍 패키지는 192매 = 12회 × 16석</li>
+      </ul>
+    </div>
+    <ul class="tk-list">
+      <li class="tk t1">
+        <div class="tk-in">
+          <div class="tk-main"><p class="tk-kind">1-Day pass</p><h3>1일권</h3><p class="d">고른 하루 입장. 손등 스탬프로 당일 재입장.</p></div>
+          <div class="tk-stub"><p class="tk-price"><s>정가 12,000원</s><b>9,600원</b></p><a class="btn btn-sm" href="#cta">사기<span class="sr"> — 1일권</span></a></div>
+        </div>
+      </li>
+      <li class="tk t2">
+        <span class="tk-badge" aria-hidden="true">추천</span>
+        <div class="tk-in">
+          <div class="tk-main"><p class="tk-kind">3-Day pass · 추천</p><h3>3일권</h3><p class="d">사흘 내내 입장, 토크 9회 전부. 1일권 세 장보다 8,000원 쌉니다.</p></div>
+          <div class="tk-stub"><p class="tk-price"><s>정가 28,000원</s><b>22,400원</b></p><a class="btn btn-sm btn-ink" href="#cta">사기<span class="sr"> — 3일권</span></a></div>
+        </div>
+      </li>
+      <li class="tk t3">
+        <div class="tk-in">
+          <div class="tk-main"><p class="tk-kind">Workshop pack</p><h3>워크숍 패키지</h3><p class="d">3일권 + 워크숍 1회 지정석. 구매할 때 회차를 고릅니다.</p></div>
+          <div class="tk-stub"><p class="tk-price"><s>정가 45,000원</s><b>36,000원</b></p><a class="btn btn-sm btn-2" href="#cta">사기<span class="sr"> — 워크숍 패키지</span></a></div>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== 06 안내·FAQ ===== -->
+<section class="sec bg-grid" id="visit" aria-labelledby="v-t">
+  <div class="deco" aria-hidden="true">
+    <svg class="sh dsk" style="--x:47%;--y:8%;--s:50px;--k:var(--hot)"><use href="#s-ring"/></svg>
+    <svg class="sh lg-only" style="--rx:1.6%;--y:78%;--s:40px;--k:var(--cobalt);--r:-16deg"><use href="#s-tri"/></svg>
+    <svg class="sh dsk" style="--x:1%;--by:4%;--s:120px;--h:22px;--k:var(--yellow)"><use href="#s-squig"/></svg>
+  </div>
+  <div class="wrap g">
+    <div class="v-info" style="--ct:1/-1">
+      <p class="chip" style="--chip:var(--sky)">06 — Visit</p>
+      <h2 class="h2" id="v-t">문래 <em>둥근창고</em>에서</h2>
+      <svg class="zz" style="--zz:var(--hot)" aria-hidden="true"><use href="#s-zig"/></svg>
+      <figure class="slot">
+        <svg viewBox="0 0 300 200" aria-hidden="true"><circle cx="214" cy="58" r="30" class="f-ye k"/><path d="M20 180 104 64 188 180Z" class="f-co k"/><path d="M140 180 206 98 280 180Z" class="f-mi k"/></svg>
+        <figcaption class="slot-cap">이미지 교체 · 3:2</figcaption>
+      </figure>
+      <dl class="v-dl">
+        <dt>Address</dt><dd>서울 영등포구 문래동, 둥근창고 1층 A·B·C홀</dd>
+        <dt>Subway</dt><dd>2호선 문래역 7번 출구에서 도보 6분</dd>
+        <dt>Hours</dt><dd>11:00–20:00, 입장 마감 19:00</dd>
+        <dt>Parking</dt><dd>주차장이 없습니다. 대중교통을 이용해 주세요.</dd>
+        <dt>Contact</dt><dd><a href="mailto:hello@doodad.example">hello@doodad.example</a></dd>
+      </dl>
+    </div>
+    <div class="faq" style="--ct:1/-1">
+      <h3 class="faq-t">자주 묻는 질문</h3>
+      <details open><summary><span class="q">Q01</span>현장에서도 티켓을 살 수 있나요?<span class="pm" aria-hidden="true"></span></summary><p class="a">1일권만 현장에서 정가 12,000원에 팝니다. 3일권과 워크숍 패키지는 온라인에서만 팝니다. 얼리버드 할인은 3월 31일 온라인 구매분까지입니다.</p></details>
+      <details><summary><span class="q">Q02</span>아이와 함께 가도 되나요?<span class="pm" aria-hidden="true"></span></summary><p class="a">만 7세 이하는 보호자와 함께 오면 무료입니다. 유모차는 A홀 안내 데스크 옆에 맡길 수 있습니다.</p></details>
+      <details><summary><span class="q">Q03</span>워크숍은 어떻게 신청하나요?<span class="pm" aria-hidden="true"></span></summary><p class="a">워크숍 패키지를 살 때 회차를 고릅니다. 회차당 16석, 12회 합쳐 192석입니다. 남은 자리는 당일 워크숍룸 앞에서 17,000원에 받습니다.</p></details>
+      <details><summary><span class="q">Q04</span>산 물건을 집으로 보낼 수 있나요?<span class="pm" aria-hidden="true"></span></summary><p class="a">B홀 출구 택배 데스크에서 한 상자에 4,000원을 받고 보내 드립니다. 스툴처럼 큰 가구는 부스에서 직접 배송을 접수합니다.</p></details>
+      <details><summary><span class="q">Q05</span>나갔다가 다시 들어올 수 있나요?<span class="pm" aria-hidden="true"></span></summary><p class="a">1일권은 손등 스탬프를 보여 주면 당일에 다시 들어올 수 있습니다. 3일권은 기간 내내 자유롭게 드나듭니다.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="sec bg-yellow edge cta" id="cta" aria-labelledby="cta-t">
+  <div class="deco" aria-hidden="true">
+    <svg class="sh cta-ring" style="--rx:5%;--y:12%;--s:clamp(120px,19vw,280px);--k:var(--cobalt)"><use href="#s-ring"/></svg>
+    <svg class="sh dsk" style="--rx:20%;--by:12%;--s:180px;--h:90px;--k:var(--cherry)"><use href="#s-half"/></svg>
+    <svg class="sh dsk" style="--rx:7%;--by:16%;--s:84px;--k:var(--mint);--r:12deg"><use href="#s-tri"/></svg>
+    <svg class="sh dsk" style="--x:52%;--y:8%;--s:180px;--h:33px;--k:var(--hot);--r:-4deg"><use href="#s-zig"/></svg>
+    <svg class="sh dsk" style="--rx:27%;--y:22%;--s:54px;--k:var(--ink);--r:10deg"><use href="#s-dots"/></svg>
+  </div>
+  <div class="wrap g">
+    <p class="kicker">Early bird — 3.31 Wed 23:59</p>
+    <h2 class="cta-t" id="cta-t">4월 16일 금요일,<br>문이 열립니다</h2>
+    <p class="cta-p">얼리버드 3일권은 22,400원입니다. 워크숍 패키지는 192매가 다 팔리면 마감합니다.</p>
+    <div class="btns">
+      <a class="btn btn-ink" href="#tickets">3일권 사기 — 22,400원 <span class="arw" aria-hidden="true">→</span></a>
+      <a class="btn btn-2" href="#program">시간표 다시 보기</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot bg-cobalt edge">
+  <div class="deco" aria-hidden="true">
+    <svg class="sh" style="--x:-40px;--by:-1px;--s:clamp(180px,20vw,280px);--h:calc(clamp(180px,20vw,280px)/2);--k:var(--yellow)"><use href="#s-half"/></svg>
+    <svg class="sh dsk" style="--rx:4%;--y:14%;--s:150px;--h:27px;--k:var(--mint);--r:-6deg"><use href="#s-zig"/></svg>
+    <svg class="sh dsk" style="--x:44%;--y:12%;--s:34px;--k:var(--hot);--r:16deg"><use href="#s-tri"/></svg>
+  </div>
+  <div class="wrap g">
+    <div class="f-brand">
+      <span class="f-logo" aria-hidden="true">D<i class="lo lo1"></i><i class="lo lo2"></i>DAD</span>
+      <p>Seoul toy &amp; object design fair<br>Vol.05 · 2027.4.16 — 4.18</p>
+    </div>
+    <nav class="f-col f1" aria-label="페어">
+      <h3>페어</h3>
+      <ul><li><a href="#halls">홀·맵</a></li><li><a href="#objects">오브제 7점</a></li><li><a href="#program">프로그램</a></li></ul>
+    </nav>
+    <nav class="f-col f2" aria-label="방문">
+      <h3>방문</h3>
+      <ul><li><a href="#tickets">티켓</a></li><li><a href="#visit">오시는 길</a></li><li><a href="#visit">자주 묻는 질문</a></li></ul>
+    </nav>
+    <div class="f-col f3">
+      <h3>참가·문의</h3>
+      <ul><li><a href="#cta">2028 출품 신청</a></li><li><a href="#cta">프레스 키트</a></li><li><a href="mailto:hello@doodad.example">hello@doodad.example</a></li></ul>
+    </div>
+    <p class="f-bottom"><span>© 2027 DOODAD 조직위원회</span><span>이 페이지의 브랜드·인물·장소는 모두 가상입니다.</span></p>
+  </div>
+</footer>
+
+<script>
+document.documentElement.classList.add('js');
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{rootMargin:'0px 0px -12% 0px'});
+  document.querySelectorAll('.deco').forEach(function(d){io.observe(d);});
+}else{document.querySelectorAll('.deco').forEach(function(d){d.classList.add('in');});}
+document.querySelectorAll('.menu a').forEach(function(a){a.addEventListener('click',function(){a.closest('details').open=false;});});
+</script>
+</body>
+</html>

@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>네시산책 — 평일 오후, 이웃이 대신 걷는 동네 산책</title>
+<meta name="description" content="걸어서 10분 거리의 이웃 메이트가 매일 같은 시각에 반려견과 45분을 걷고, 경로와 사진 12장이 담긴 리포트를 보내는 동네 산책 서비스 템플릿.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Jua&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* ============================================================
+   Fun Illustrated v5 — 토큰은 여기서만 바꾼다
+   ============================================================ */
+:root{
+  /* 색 — 원본 팔레트 */
+  --bg:#fff8ee;          /* 웜 크림 · 기본 바탕 */
+  --peach:#ffe9d6;       /* surface 1 · 파스텔 패널 */
+  --mint:#e3f4ee;        /* surface 2 · 파스텔 패널 */
+  --ink:#2d2a26;         /* 텍스트 · 윤곽선 · 하드 섀도 */
+  --ink-soft:#5c554d;    /* 보조 텍스트 (크림 위 6.9:1) */
+  --white:#ffffff;
+  --coral:#ff6b4a;       /* CTA 주색 — 위 글자는 잉크 */
+  --sun:#ffc24b;
+  --teal:#2bb3a3;
+  --berry:#7b4ddb;       /* 일러스트 포인트 · 흰 글자만 */
+  --sky:#4aa8ff;
+  --skin:#f6c7a1;        /* 일러스트 전용 */
+  --skin-deep:#c98a5e;   /* 일러스트 전용 */
+
+  /* 타이포 */
+  --f-display:"Fredoka","Jua",system-ui,sans-serif;
+  --f-body:"Nunito","Pretendard Variable","Pretendard",system-ui,sans-serif;
+  --t-hero:clamp(3.25rem,8.6vw,8.25rem);
+  --t-giant:clamp(8.5rem,25vw,23rem);
+  --t-cta:clamp(2.5rem,5.6vw,5.25rem);
+  --t-h2:clamp(2.1rem,4.2vw,3.75rem);
+  --t-h3:clamp(1.25rem,1.6vw,1.45rem);
+  --t-lead:clamp(1.0625rem,1.3vw,1.2rem);
+  --t-body:1.05rem;
+  --t-small:.9375rem;
+  --t-label:.8rem;
+
+  /* 간격 */
+  --section:clamp(72px,9vw,120px);
+  --content:1200px;
+  --content-wide:1320px;
+  --pad:clamp(20px,3.4vw,48px);
+  --gap:clamp(20px,2.4vw,32px);
+
+  /* 형태 */
+  --bw:2px;
+  --r:24px;
+  --r-lg:36px;
+  --r-pill:999px;
+  --shadow:4px 4px 0 var(--ink);
+  --shadow-up:7px 8px 0 var(--ink);
+  --shadow-lg:8px 8px 0 var(--ink);
+
+  /* 모션 */
+  --dur:260ms;
+  --ease:cubic-bezier(.34,1.56,.64,1);
+}
+
+/* ---------- 기본 ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:var(--t-body);line-height:1.7;word-break:keep-all;overflow-wrap:break-word;overflow-x:hidden}
+img,svg{display:block;max-width:100%}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;font-synthesis:none;margin:0;letter-spacing:-.005em;line-height:1.15}
+h2{font-size:var(--t-h2)}
+h3{font-size:var(--t-h3);font-weight:500}
+p,figure,blockquote,dl,dd{margin:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--berry);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:12px;top:-60px;z-index:50;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:var(--r-pill);font-weight:800;text-decoration:none}
+.skip:focus{top:12px}
+.wrap{width:100%;max-width:calc(var(--content) + 2*var(--pad));margin-inline:auto;padding-inline:var(--pad)}
+.wrap--wide{max-width:calc(var(--content-wide) + 2*var(--pad))}
+
+/* 일러스트 공통 — 플랫 채움 + 잉크 윤곽 */
+.ill{stroke:var(--ink);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;fill:none;overflow:visible}
+.k-co{fill:var(--coral)} .k-su{fill:var(--sun)} .k-te{fill:var(--teal)} .k-be{fill:var(--berry)} .k-sk{fill:var(--sky)}
+.k-in{fill:var(--ink)} .k-wh{fill:var(--white)} .k-cr{fill:var(--bg)} .k-pe{fill:var(--peach)} .k-mi{fill:var(--mint)}
+.k-sn{fill:var(--skin)} .k-sd{fill:var(--skin-deep)}
+.s-co{stroke:var(--coral)} .s-te{stroke:var(--teal)} .s-wh{stroke:var(--white)} .s-su{stroke:var(--sun)}
+.coat{fill:var(--coat,var(--white))} .coat-s{stroke:var(--coat,var(--white))}
+.ear{fill:var(--ear,var(--coral))} .snout{fill:var(--snout,var(--peach))}
+.patch{fill:var(--patch,var(--coral));stroke:var(--patch-s,var(--ink))}
+.collar{stroke:var(--collar,var(--teal))}
+.top{fill:var(--top,var(--teal))} .top-s{stroke:var(--top,var(--teal))} .bot-s{stroke:var(--bot,var(--sky))}
+.hat{fill:var(--hat,var(--coral))}
+.svg-t{font:600 21px var(--f-display);fill:var(--ink);stroke:none}
+
+/* ---------- 라벨 · 강조 · 버튼 ---------- */
+.label{display:inline-flex;align-items:center;gap:10px;padding:8px 16px 8px 10px;border:var(--bw) solid var(--ink);border-radius:var(--r-pill);background:var(--white);font:800 var(--t-label)/1.2 var(--f-body);letter-spacing:.04em;text-transform:uppercase}
+.pd{flex:none;width:14px;height:14px;border-radius:50%;border:var(--bw) solid var(--ink);background:var(--c,var(--sun))}
+.mark{background:var(--sun);border-radius:var(--r-pill);padding:0 .2em;margin:0 -.04em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.btns{display:flex;flex-wrap:wrap;gap:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border:var(--bw) solid var(--ink);border-radius:var(--r-pill);background:var(--white);color:var(--ink);font:800 1.0625rem/1.2 var(--f-body);text-decoration:none;box-shadow:var(--shadow);transition:transform var(--dur) var(--ease),box-shadow var(--dur) var(--ease),background-color var(--dur) ease}
+.btn:hover{transform:translateY(-3px) scale(1.05);box-shadow:var(--shadow-up)}
+.btn:active{transform:translateY(2px);box-shadow:1px 1px 0 var(--ink)}
+.btn--main{background:var(--coral)}
+.btn--ink{background:var(--ink);color:var(--bg)}
+.btn--sm{min-height:46px;padding:0 20px;font-size:.95rem}
+.btn .arr{width:18px;height:18px}
+
+/* ---------- 섹션 공통 ---------- */
+.sec{position:relative;padding:var(--section) 0}
+.sec--peach{background:var(--peach)}
+.sec--mint{background:var(--mint)}
+.sec--ink{background:var(--ink);color:var(--bg)}
+.wave{position:absolute;left:0;top:-79px;width:100%;height:80px;pointer-events:none}
+.wave .wf{stroke:none}
+.wave .we{fill:none;stroke:var(--ink);stroke-width:2}
+.wave .wr{fill:none;stroke:var(--ink);stroke-width:5;stroke-dasharray:0 15;stroke-linecap:round}
+.sec-head{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px 56px;align-items:end}
+.sec-head .label{grid-column:1/-1;justify-self:start}
+.sec-note{color:var(--ink-soft);max-width:28em;padding-bottom:6px}
+
+/* ---------- 내비 ---------- */
+.nav{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-top:18px;padding-bottom:14px}
+.logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font:400 1.75rem/1 var(--f-display);font-synthesis:none;letter-spacing:-.01em}
+.logo svg{width:42px;height:42px}
+.nav-links{display:flex;gap:4px;list-style:none;margin:0;padding:0}
+.nav-links a{display:block;padding:9px 16px;border:var(--bw) solid transparent;border-radius:var(--r-pill);font-weight:700;font-size:.95rem;text-decoration:none;transition:border-color var(--dur) ease,background-color var(--dur) ease,transform var(--dur) var(--ease)}
+.nav-links a:hover{border-color:var(--ink);background:var(--white);transform:translateY(-2px)}
+.nav-end{display:flex;align-items:center;gap:10px}
+.menu{display:none;position:relative}
+.menu summary{list-style:none;cursor:pointer;min-height:46px;padding:0 18px;display:flex;align-items:center;border:var(--bw) solid var(--ink);border-radius:var(--r-pill);background:var(--white);font-weight:800;font-size:.95rem}
+.menu summary::-webkit-details-marker{display:none}
+.menu ul{position:absolute;right:0;top:calc(100% + 10px);z-index:20;list-style:none;margin:0;padding:10px;min-width:200px;background:var(--white);border:var(--bw) solid var(--ink);border-radius:20px;box-shadow:var(--shadow)}
+.menu ul a{display:block;padding:10px 12px;border-radius:12px;font-weight:700;text-decoration:none}
+.menu ul a:hover{background:var(--peach)}
+
+/* ---------- 01 히어로 ---------- */
+.hero{padding:6px 0 calc(var(--section) + 48px)}
+.hero-panel{position:relative;min-height:760px;background:var(--peach);border:var(--bw) solid var(--ink);border-radius:var(--r-lg);box-shadow:var(--shadow-lg)}
+.hero-art{position:absolute;inset:0;border-radius:calc(var(--r-lg) - 2px);overflow:hidden}
+.hero-scene{position:absolute;right:0;bottom:0;width:min(62%,820px);height:auto}
+.hero-copy{position:relative;z-index:1;max-width:780px;padding:60px 0 0 64px}
+.hero h1{font-size:var(--t-hero);line-height:1.05;letter-spacing:-.012em;margin:30px 0 30px}
+.hero .lead{font-size:var(--t-lead);line-height:1.68;max-width:29em}
+.hero .btns{margin-top:36px}
+.live{position:absolute;z-index:2;left:44%;bottom:-36px;width:300px;padding:16px 18px 14px;background:var(--white);border:var(--bw) solid var(--ink);border-radius:20px;box-shadow:var(--shadow);transform:rotate(-2deg)}
+.live-top{display:flex;align-items:center;gap:10px;font-size:.95rem;font-weight:700}
+.live-top b{font:400 1.15rem/1 var(--f-display)}
+.live-top span{color:var(--ink-soft);font-weight:600}
+.beat{flex:none;width:12px;height:12px;border-radius:50%;background:var(--teal);border:var(--bw) solid var(--ink)}
+.bar{position:relative;height:14px;margin:12px 0 8px;border:var(--bw) solid var(--ink);border-radius:var(--r-pill);background:var(--bg);overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;width:var(--p,50%);background:var(--teal);border-right:var(--bw) solid var(--ink)}
+.live-meta{display:flex;justify-content:space-between;font:600 .85rem/1.2 var(--f-body);color:var(--ink-soft)}
+
+/* ---------- 02 산책 순서 ---------- */
+.route-box{position:relative;margin-top:150px}
+.route{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.route-line{position:absolute;left:36px;top:0;width:80%;height:72px;overflow:visible}
+.route-line path{fill:none;stroke:var(--ink);stroke-width:5;stroke-dasharray:0 15;stroke-linecap:round}
+.runner{position:absolute;left:calc(36px + 50% - 60px);top:-128px;width:120px;transform:rotate(-8deg)}
+.stop{position:relative;padding-right:28px}
+.pin{position:relative;z-index:1;display:grid;place-items:center;width:72px;height:72px;border:var(--bw) solid var(--ink);border-radius:50%;background:var(--c,var(--sun));box-shadow:3px 3px 0 var(--ink);transition:transform var(--dur) var(--ease)}
+.pin svg{width:42px;height:42px}
+.stop:hover .pin{transform:translateY(-6px)}
+.time{font:600 1.45rem/1 var(--f-display);margin-top:22px;letter-spacing:.01em}
+.stop h3{margin:10px 0 8px}
+.stop p{font-size:.97rem;line-height:1.65;color:var(--ink-soft)}
+
+/* ---------- 03 리포트 ---------- */
+.report-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(48px,6vw,96px);align-items:center}
+.phone-wrap{position:relative;justify-self:center;padding:28px 0 12px}
+.phone{width:340px;max-width:100%;padding:12px;background:var(--white);border:3px solid var(--ink);border-radius:50px;box-shadow:10px 10px 0 var(--ink);transform:rotate(-3deg)}
+.screen{padding:16px 16px 18px;background:var(--bg);border:var(--bw) solid var(--ink);border-radius:38px}
+.st{display:flex;justify-content:space-between;align-items:center;padding:0 8px 10px;font:700 .8rem/1 var(--f-body)}
+.st i{width:46px;height:12px;border-radius:var(--r-pill);background:var(--ink)}
+.r-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.r-head svg{width:48px;height:48px;flex:none;padding:3px;border:var(--bw) solid var(--ink);border-radius:50%;background:var(--sun)}
+.r-head b{display:block;font:400 1.2rem/1.2 var(--f-display)}
+.r-head small{font-size:.75rem;color:var(--ink-soft);font-weight:600}
+.map{border:var(--bw) solid var(--ink);border-radius:16px;overflow:hidden;background:var(--mint)}
+.r-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.r-stats div{padding:9px 12px;border:var(--bw) solid var(--ink);border-radius:14px;background:var(--white)}
+.r-stats dt{font-size:.7rem;font-weight:700;color:var(--ink-soft);line-height:1.2}
+.r-stats dd{font:600 1.05rem/1.3 var(--f-display)}
+.r-photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ph{display:grid;place-items:center;aspect-ratio:1;border:var(--bw) solid var(--ink);border-radius:14px;background:var(--t,var(--peach))}
+.ph svg{width:24px;height:24px}
+.r-cap{margin-top:6px;font-size:.68rem;font-weight:700;color:var(--ink-soft);text-align:center}
+.bubble{position:relative;margin-top:12px;padding:12px 14px;background:var(--peach);border:var(--bw) solid var(--ink);border-radius:18px 18px 18px 6px;font-size:.82rem;line-height:1.55}
+.bubble span{display:block;margin-top:4px;font-weight:800;font-size:.72rem;color:var(--ink-soft)}
+.notif{position:absolute;top:-8px;right:-72px;display:flex;align-items:center;gap:10px;width:250px;padding:12px 14px;background:var(--white);border:var(--bw) solid var(--ink);border-radius:18px;box-shadow:var(--shadow);transform:rotate(3deg);font-size:.85rem;line-height:1.4}
+.notif svg{flex:none;width:38px;height:38px}
+.notif b{display:block;font-size:.72rem;color:var(--ink-soft)}
+.report-copy .label{margin-bottom:24px}
+.report-copy .lead{font-size:var(--t-lead);margin:24px 0 0;max-width:30em}
+.r-list{display:grid;grid-template-columns:1fr 1fr;gap:8px 40px;margin-top:44px}
+.ri{padding:22px 0 6px;background:radial-gradient(circle,var(--ink) 2.2px,transparent 2.6px) left top/15px 6px repeat-x}
+.ri-n{display:inline-grid;place-items:center;width:38px;height:38px;border:var(--bw) solid var(--ink);border-radius:50%;background:var(--c,var(--sun));font:600 .85rem/1 var(--f-display)}
+.ri h3{margin:12px 0 6px}
+.ri p{font-size:var(--t-small);color:var(--ink-soft);line-height:1.6}
+
+/* ---------- 04 메이트 (어두운 쇼피스) ---------- */
+.sec--ink .label{background:transparent;color:var(--bg);border-color:var(--bg)}
+.sec--ink .pd{border-color:var(--bg)}
+.sec--ink :focus-visible{outline-color:var(--sun)}
+.mates{padding-top:calc(var(--section) + 8px)}
+.mates-top{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:24px 56px;align-items:end}
+.giant{font:700 var(--t-giant)/.78 var(--f-display);letter-spacing:-.045em;color:var(--sun);margin:0 0 0 -.04em}
+.giant-cap{display:flex;align-items:center;gap:14px;margin-top:22px;font:400 1.5rem/1.2 var(--f-display)}
+.giant-cap i{flex:none;width:44px;height:0;border-top:5px dotted var(--sun)}
+.mates-copy h2{margin:24px 0 20px}
+.mates-copy p{color:var(--bg);opacity:.86;max-width:31em}
+.funnel{list-style:none;margin:88px 0 0;padding:0}
+.funnel li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr) 7.5rem;align-items:center;gap:28px;padding:16px 0}
+.funnel li+li{background:radial-gradient(circle,var(--bg) 1.6px,transparent 2px) left top/14px 4px repeat-x}
+.f-step{font-weight:700}
+.f-step small{display:block;font-weight:600;font-size:.82rem;opacity:.75}
+.f-bar{position:relative;height:30px;border:var(--bw) solid var(--bg);border-radius:var(--r-pill);overflow:hidden}
+.f-bar i{position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--c);border-right:var(--bw) solid var(--bg)}
+.f-n{font:600 1.35rem/1 var(--f-display);text-align:right}
+.funnel-note{margin-top:18px;font-size:var(--t-small);opacity:.8}
+.mates-sub{margin:96px 0 0;font:400 1.5rem/1.3 var(--f-display)}
+.mate-cards{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;align-items:start}
+.mate{padding:24px 22px 22px;background:var(--bg);color:var(--ink);border:var(--bw) solid var(--bg);border-radius:var(--r);box-shadow:7px 7px 0 var(--c);transform:rotate(var(--rot,0deg));transition:transform var(--dur) var(--ease)}
+.mate:nth-child(even){margin-top:36px}
+.mate:hover{transform:rotate(0deg) translateY(-6px)}
+.av{width:88px;height:88px}
+.mate h3{margin:16px 0 2px}
+.mate .meta{font-size:.875rem;color:var(--ink-soft);font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding:0;list-style:none}
+.tag{padding:6px 11px;border:var(--bw) solid var(--ink);border-radius:var(--r-pill);background:var(--white);font:800 .75rem/1.2 var(--f-body)}
+
+/* ---------- 05 요금 ---------- */
+.plans{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.14fr) minmax(0,1fr);gap:28px;align-items:center;margin-top:88px}
+.plan{position:relative;padding:32px 30px 30px;background:var(--white);border:var(--bw) solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);transition:transform var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
+.plan:hover{transform:translateY(-6px);box-shadow:var(--shadow-up)}
+.plan--pick{padding:44px 36px 36px;background:var(--sun);box-shadow:var(--shadow-lg)}
+.plan--pick:hover{box-shadow:11px 12px 0 var(--ink)}
+.plan-for{color:var(--ink-soft);font-size:var(--t-small);margin-top:4px}
+.plan--pick .plan-for{color:var(--ink)}
+.price{display:flex;align-items:baseline;gap:4px;margin-top:22px;font-family:var(--f-display)}
+.price b{font-size:2rem;font-weight:600;letter-spacing:-.01em;line-height:1}
+.price span{font-size:1.05rem;font-weight:500}
+.total{margin-top:6px;font-size:var(--t-small);font-weight:700}
+.plan ul{list-style:none;margin:22px 0 28px;padding:18px 0 0;display:grid;gap:10px;font-size:var(--t-small);background:radial-gradient(circle,var(--ink) 1.8px,transparent 2.2px) left top/13px 5px repeat-x}
+.plan li{position:relative;padding-left:28px;line-height:1.5}
+.plan li::before{content:"";position:absolute;left:0;top:.2em;width:16px;height:16px;border:var(--bw) solid var(--ink);border-radius:50%;background:var(--teal)}
+.plan .btn{width:100%}
+.badge{position:absolute;top:-18px;left:28px;padding:7px 14px;background:var(--berry);color:var(--white);border:var(--bw) solid var(--ink);border-radius:var(--r-pill);font:800 .8rem/1.2 var(--f-body)}
+.peek{position:absolute;top:-80px;right:26px;width:120px}
+.plan-note{margin-top:40px;font-size:var(--t-small);color:var(--ink-soft)}
+
+/* ---------- 06 후기 ---------- */
+.rv-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--gap) 56px;align-items:start;margin-top:72px}
+.rv-feature{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px 40px;align-items:center}
+.polaroid{grid-row:span 2;padding:12px 12px 14px;background:var(--white);border:var(--bw) solid var(--ink);border-radius:18px;box-shadow:var(--shadow);transform:rotate(-4deg)}
+.slot{position:relative;display:grid;place-items:center;aspect-ratio:var(--ratio,4/5);background:var(--peach);border:var(--bw) solid var(--ink);border-radius:12px;overflow:hidden}
+.slot svg{width:34%;height:auto}
+.slot-cap{position:absolute;left:10px;bottom:10px;padding:5px 9px;background:var(--white);border:var(--bw) solid var(--ink);border-radius:var(--r-pill);font:800 .7rem/1.2 var(--f-body)}
+.pol-cap{margin-top:10px;font:400 1.05rem/1.3 var(--f-display);text-align:center}
+.qmark{display:block;width:58px;height:44px;margin-bottom:14px}
+.rv-feature blockquote p{font:400 clamp(1.4rem,2.2vw,1.95rem)/1.45 var(--f-display);letter-spacing:-.01em}
+.rv-feature figcaption{align-self:start;font-size:var(--t-small);color:var(--ink-soft)}
+.rv-feature figcaption b{color:var(--ink);font-weight:800;margin-right:6px}
+.rv-side{display:grid;gap:24px}
+.rv-card{padding:24px;background:var(--white);border:var(--bw) solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);transition:transform var(--dur) var(--ease)}
+.rv-card:nth-child(2){margin-left:36px;background:var(--bg)}
+.rv-card:hover{transform:translateY(-6px)}
+.rv-card figcaption{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.875rem;color:var(--ink-soft);line-height:1.4}
+.rv-card figcaption b{display:block;color:var(--ink);font-weight:800;font-size:.95rem}
+.rv-card figcaption svg{flex:none;width:56px;height:56px;padding:4px;border:var(--bw) solid var(--ink);border-radius:50%;background:var(--c,var(--mint))}
+.rv-card blockquote p{line-height:1.7}
+
+/* ---------- 07 FAQ ---------- */
+.faq-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:var(--gap) 72px;align-items:start}
+.faq-side{position:sticky;top:24px}
+.faq-side h2{margin:24px 0 16px}
+.faq-side p{color:var(--ink-soft);max-width:22em}
+.faq-side .btn{margin-top:24px}
+.faq-cat{width:200px;margin-top:40px}
+.qa{margin-bottom:14px;background:var(--white);border:var(--bw) solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);transition:box-shadow var(--dur) ease}
+.qa[open]{box-shadow:var(--shadow-up)}
+.qa summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 22px 20px 26px;font:400 clamp(1.1rem,1.5vw,1.3rem)/1.4 var(--f-display);border-radius:var(--r)}
+.qa summary::-webkit-details-marker{display:none}
+.tog{position:relative;flex:none;width:36px;height:36px;border:var(--bw) solid var(--ink);border-radius:50%;background:var(--sun);transition:transform var(--dur) var(--ease),background-color var(--dur) ease}
+.tog::before,.tog::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:3px;border-radius:2px;background:var(--ink);transform:translate(-50%,-50%)}
+.tog::after{transform:translate(-50%,-50%) rotate(90deg)}
+.qa[open] .tog{transform:rotate(45deg);background:var(--coral)}
+.qa summary:hover .tog{transform:rotate(-8deg) scale(1.08)}
+.qa[open] summary:hover .tog{transform:rotate(45deg) scale(1.08)}
+.qa p{padding:0 26px 24px;color:var(--ink-soft);max-width:40em}
+
+/* ---------- 08 CTA (코랄 쇼피스) ---------- */
+.cta{position:relative;background:var(--coral);padding:calc(var(--section) + 8px) 0 calc(var(--section) + 40px)}
+.cta :focus-visible{outline-color:var(--ink)}
+.cta-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--gap) 48px;align-items:center}
+.cta h2{font-size:var(--t-cta);line-height:1.08;letter-spacing:-.012em}
+.cta h2 .mark{background:var(--white)}
+.cta p{max-width:30em;margin-top:28px;font-size:var(--t-lead)}
+.cta .btns{margin-top:36px}
+.cta small{display:block;margin-top:20px;font-size:.9rem;font-weight:700}
+.cta-art{width:calc(100% + 72px);max-width:600px;justify-self:end;margin:-32px -16px -48px -56px}
+
+/* ---------- 09 푸터 ---------- */
+.foot{position:relative;background:var(--mint);padding:64px 0 36px}
+.foot-route{display:flex;align-items:center;gap:14px;margin-bottom:56px}
+.foot-route svg.rt{flex:1;height:40px;min-width:0}
+.foot-route svg.rt path{fill:none;stroke:var(--ink);stroke-width:5;stroke-dasharray:0 15;stroke-linecap:round}
+.fr-pin{display:inline-flex;align-items:center;gap:8px;flex:none;padding:7px 14px 7px 8px;background:var(--white);border:var(--bw) solid var(--ink);border-radius:var(--r-pill);font:600 .95rem/1.2 var(--f-display)}
+.fr-pin svg{width:30px;height:30px}
+.foot-grid{display:grid;grid-template-columns:minmax(0,5fr) repeat(3,minmax(0,2.3fr));gap:32px}
+.foot-brand p{margin-top:14px;color:var(--ink-soft);max-width:20em}
+.socials{display:flex;gap:10px;margin-top:22px}
+.socials a{display:grid;place-items:center;width:46px;height:46px;border:var(--bw) solid var(--ink);border-radius:50%;background:var(--c);box-shadow:3px 3px 0 var(--ink);transition:transform var(--dur) var(--ease)}
+.socials a:hover{transform:translateY(-3px) rotate(-8deg)}
+.socials svg{width:22px;height:22px}
+.foot h3{font-size:1.1rem}
+.foot ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.foot ul a{font-weight:700;text-decoration:none;font-size:var(--t-small)}
+.foot ul a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.foot ul li span{font-size:var(--t-small);color:var(--ink-soft)}
+.legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;margin-top:56px;padding-top:22px;font-size:.85rem;color:var(--ink-soft);background:radial-gradient(circle,var(--ink) 1.6px,transparent 2px) left top/13px 4px repeat-x}
+
+/* ---------- 모션 (원본: 바운스) ---------- */
+@keyframes wiggle{0%,100%{transform:rotate(0)}30%{transform:rotate(-8deg)}65%{transform:rotate(8deg)}}
+@keyframes wag{0%,100%{transform:rotate(0)}50%{transform:rotate(14deg)}}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+@media (prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  .pin:hover svg,.ri:hover .ri-n,.socials a:hover svg{animation:wiggle .5s var(--ease)}
+  .beat{animation:beat 1.6s ease-in-out infinite}
+  .hero-dog{animation:wag 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:20% 90%}
+  .js .rv{opacity:0;transform:translateY(24px) scale(.96);transition:opacity .5s ease,transform .6s var(--ease);transition-delay:var(--d,0ms)}
+  .js .rv.in{opacity:1;transform:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+/* ---------- 반응형: 태블릿 ≤1023 ---------- */
+@media (max-width:1023px){
+  .nav-links{display:none}
+  .menu{display:block}
+  .hero-panel{min-height:0;display:flex;flex-direction:column}
+  .hero-copy{max-width:none;padding:44px 40px 0}
+  .hero-art{position:relative;inset:auto;order:2;margin-top:-40px;border-radius:0 0 calc(var(--r-lg) - 2px) calc(var(--r-lg) - 2px)}
+  .hero-scene{position:relative;width:100%;margin-left:auto}
+  .live{left:32px;bottom:-40px}
+  .sec-head{grid-template-columns:1fr}
+  .route-box{margin-top:64px}
+  .route{grid-template-columns:1fr;gap:36px}
+  .route::before{content:"";position:absolute;left:33px;top:36px;bottom:60px;width:6px;background:radial-gradient(circle,var(--ink) 2.5px,transparent 2.9px) center top/6px 15px repeat-y}
+  .route-line,.runner{display:none}
+  .stop{display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:24px;padding:0;max-width:560px}
+  .stop .pin{grid-row:1/span 3}
+  .time{margin-top:4px}
+  .report-grid{grid-template-columns:1fr}
+  .phone-wrap{order:2}
+  .notif{right:-40px}
+  .mates-top{grid-template-columns:1fr}
+  .mate-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .plans{grid-template-columns:1fr;max-width:560px;margin-inline:auto;gap:44px}
+  .rv-grid{grid-template-columns:1fr}
+  .rv-side{grid-template-columns:1fr 1fr}
+  .rv-card:nth-child(2){margin-left:0;margin-top:36px}
+  .faq-grid{grid-template-columns:1fr}
+  .faq-side{position:static}
+  .faq-cat{display:none}
+  .cta-grid{grid-template-columns:1fr}
+  .cta-art{width:100%;max-width:420px;justify-self:start;margin:0}
+  .foot-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .foot-brand{grid-column:1/-1}
+}
+
+/* ---------- 반응형: 모바일 ≤640 ---------- */
+@media (max-width:640px){
+  .nav .btn--sm{display:none}
+  .logo{font-size:1.5rem}
+  .logo svg{width:36px;height:36px}
+  .hero{padding-bottom:calc(var(--section) + 96px)}
+  .hero-panel{border-radius:28px;box-shadow:6px 6px 0 var(--ink)}
+  .hero-art{margin-top:8px;border-radius:0 0 26px 26px}
+  .hero-copy{padding:28px 22px 0}
+  .hero h1{margin:22px 0 20px}
+  .hero .btns{margin-top:26px;gap:12px}
+  .hero .btn{width:100%}
+  .live{left:16px;right:16px;width:auto;bottom:-92px}
+  .hero-scene{width:118%;margin-left:-18%}
+  .phone{width:310px}
+  .notif{right:-6px;top:-24px;width:220px}
+  .r-list{grid-template-columns:1fr}
+  .funnel li{grid-template-columns:minmax(0,1fr) auto;gap:10px 16px}
+  .f-bar{grid-column:1/-1;grid-row:2}
+  .mate-cards{grid-template-columns:1fr;max-width:360px}
+  .mate:nth-child(even){margin-top:0}
+  .peek{width:100px;top:-67px}
+  .rv-feature{grid-template-columns:1fr}
+  .polaroid{grid-row:auto;max-width:260px}
+  .rv-side{grid-template-columns:1fr}
+  .rv-card:nth-child(2){margin-top:0}
+  .foot-route .fr-pin:first-child{display:none}
+  .foot-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<!-- 공용 일러스트 정의 (symbol). 색은 <use style="--coat:…"> 로 바꾼다 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="avclip"><circle cx="60" cy="60" r="56"/></clipPath>
+    <!-- 옆모습 개 (오른쪽을 봄) -->
+    <symbol id="dog" viewBox="0 0 226 170">
+      <g stroke-width="4">
+        <path fill="none" stroke-width="17" d="M50 90C32 84 22 68 24 46"/>
+        <path fill="none" stroke-width="9" class="coat-s" d="M50 90C32 84 22 68 24 46"/>
+        <rect class="coat" x="52" y="100" width="18" height="62" rx="9"/>
+        <rect class="coat" x="76" y="104" width="18" height="58" rx="9"/>
+        <rect class="coat" x="126" y="104" width="18" height="58" rx="9"/>
+        <rect class="coat" x="150" y="100" width="18" height="62" rx="9"/>
+        <rect class="coat" x="38" y="68" width="132" height="60" rx="30"/>
+        <path class="ear" d="M82 69C90 90 118 92 128 69Z"/>
+        <path fill="none" stroke-width="15" d="M138 78Q144 98 162 102"/>
+        <path fill="none" stroke-width="8" class="collar" d="M138 78Q144 98 162 102"/>
+        <circle class="k-su" cx="150" cy="109" r="6"/>
+        <circle class="coat" cx="172" cy="60" r="36"/>
+        <ellipse class="snout" cx="198" cy="74" rx="20" ry="14"/>
+        <ellipse class="k-in" stroke="none" cx="214" cy="68" rx="6.5" ry="5.5"/>
+        <path stroke-width="3" d="M200 86q6 4 12-1"/>
+        <circle class="k-in" stroke="none" cx="182" cy="50" r="5"/>
+        <circle class="k-wh" stroke="none" cx="183.6" cy="48.4" r="1.7"/>
+        <path class="ear" d="M152 32C134 32 126 56 134 80C138 90 154 86 158 70C162 54 162 38 152 32Z"/>
+      </g>
+    </symbol>
+    <!-- 정면 개 얼굴 -->
+    <symbol id="dogface" viewBox="0 0 120 112">
+      <g stroke-width="3.5">
+        <ellipse class="coat" cx="60" cy="58" rx="38" ry="36"/>
+        <path class="patch" d="M64 34C80 30 92 42 88 56C82 64 68 60 64 48Z"/>
+        <path class="ear" d="M30 26C10 26 4 58 14 78C20 88 34 82 36 66C38 50 38 34 30 26Z"/>
+        <path class="ear" d="M90 26C110 26 116 58 106 78C100 88 86 82 84 66C82 50 82 34 90 26Z"/>
+        <ellipse class="snout" cx="60" cy="76" rx="21" ry="16"/>
+        <path class="k-in" d="M52 67Q60 62 68 67Q67 75 60 76Q53 75 52 67Z"/>
+        <path stroke-width="2.8" d="M60 76v6M51 84q5 5 9-1q4 6 9 1"/>
+        <circle class="k-in" stroke="none" cx="46" cy="52" r="4.6"/>
+        <circle class="k-in" stroke="none" cx="76" cy="52" r="4.6"/>
+        <circle class="k-wh" stroke="none" cx="47.6" cy="50.4" r="1.5"/>
+        <circle class="k-wh" stroke="none" cx="77.6" cy="50.4" r="1.5"/>
+      </g>
+    </symbol>
+    <!-- 앉은 고양이 -->
+    <symbol id="cat" viewBox="0 0 110 132">
+      <g stroke-width="3.5">
+        <path fill="none" stroke-width="14" d="M76 120C102 120 108 96 94 86"/>
+        <path fill="none" stroke-width="7" class="coat-s" d="M76 120C102 120 108 96 94 86"/>
+        <path class="coat" d="M30 126C22 96 32 58 55 56C78 58 88 96 80 126Z"/>
+        <path class="coat" d="M28 32L33 8 49 22C53 21 57 21 61 22L77 8 82 32C88 46 80 64 55 64C30 64 22 46 28 32Z"/>
+        <path class="k-co" stroke="none" d="M35 17l3 10 6-4zM75 17l-3 10-6-4z"/>
+        <path stroke-width="3" d="M40 41q5-5 10 0M60 41q5-5 10 0"/>
+        <path class="k-co" stroke="none" d="M52 48h6l-3 4z"/>
+        <path stroke-width="2" d="M31 48H16M31 53l-14 4M79 48h15M79 53l14 4"/>
+        <path stroke-width="2.5" d="M50 27v6M55 26v7M60 27v6"/>
+        <ellipse class="coat" cx="45" cy="125" rx="8" ry="4.5"/>
+        <ellipse class="coat" cx="65" cy="125" rx="8" ry="4.5"/>
+      </g>
+    </symbol>
+    <!-- 산책 메이트 (오른쪽으로 걷는 옆모습) -->
+    <symbol id="walker" viewBox="0 0 170 300">
+      <g stroke-width="3.5">
+        <path stroke-width="24" d="M76 112L48 160"/>
+        <path stroke-width="17" class="top-s" d="M76 112L48 160"/>
+        <circle class="k-sn" cx="45" cy="166" r="9"/>
+        <path stroke-width="27" d="M78 196L62 276"/>
+        <path stroke-width="20" class="bot-s" d="M78 196L62 276"/>
+        <path stroke-width="27" d="M96 196L114 274"/>
+        <path stroke-width="20" class="bot-s" d="M96 196L114 274"/>
+        <path class="k-in" d="M42 289c0-9 9-15 21-14l12 2c7 1 8 13 1 13H45c-2 0-3-0-3-1z"/>
+        <path class="k-in" d="M104 288c0-9 9-14 20-13l14 2c7 2 7 14 0 14h-30c-3 0-4-1-4-3z"/>
+        <rect class="k-sn" x="81" y="74" width="16" height="20" rx="6"/>
+        <path class="top" d="M60 110C60 96 72 88 88 88C104 88 116 96 116 110L118 198C118 204 114 206 108 206H68C62 206 58 204 58 198Z"/>
+        <path stroke-width="2.5" d="M88 94V202"/>
+        <path stroke-width="5" d="M68 94L114 158"/>
+        <rect class="k-su" x="100" y="150" width="32" height="28" rx="8"/>
+        <path stroke-width="2.5" d="M100 160h32"/>
+        <path stroke-width="24" d="M102 112C118 128 130 140 146 148"/>
+        <path stroke-width="17" class="top-s" d="M102 112C118 128 130 140 146 148"/>
+        <circle class="k-sn" cx="150" cy="150" r="10"/>
+        <circle class="k-sn" cx="90" cy="56" r="30"/>
+        <path class="k-in" d="M62 48C56 64 60 76 68 82C71 72 72 60 76 50Z"/>
+        <circle class="k-sn" cx="76" cy="60" r="6"/>
+        <circle class="k-su" cx="92" cy="14" r="7"/>
+        <path class="hat" d="M60 50C58 28 74 16 92 16C112 16 124 30 122 50Z"/>
+        <rect class="hat" x="57" y="42" width="68" height="13" rx="6.5"/>
+        <circle class="k-in" stroke="none" cx="105" cy="63" r="3.6"/>
+        <path stroke-width="2.6" d="M103 74q6 4 11-1"/>
+        <circle class="k-co" stroke="none" opacity=".45" cx="97" cy="70" r="5"/>
+      </g>
+    </symbol>
+    <!-- 로고 마크: 네 시를 가리키는 해 -->
+    <symbol id="sunclock" viewBox="0 0 48 48">
+      <g stroke-width="2.6">
+        <path d="M24 5.5V1.8M37.1 10.9l2.6-2.6M42.5 24h3.7M37.1 37.1l2.6 2.6M24 42.5v3.7M10.9 37.1l-2.6 2.6M5.5 24H1.8M10.9 10.9 8.3 8.3"/>
+        <circle class="k-su" cx="24" cy="24" r="15"/>
+        <path stroke-width="2.8" d="M24 24V14.5M24 24l7.6 4.4"/>
+        <circle class="k-in" stroke="none" cx="24" cy="24" r="2.2"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="wrap wrap--wide nav">
+  <a class="logo" href="#top" aria-label="네시산책 처음으로"><svg class="ill" aria-hidden="true"><use href="#sunclock"/></svg><span>네시산책</span></a>
+  <nav aria-label="주요 메뉴">
+    <ul class="nav-links">
+      <li><a href="#how">산책 순서</a></li>
+      <li><a href="#report">리포트</a></li>
+      <li><a href="#mates">메이트</a></li>
+      <li><a href="#price">요금</a></li>
+      <li><a href="#faq">자주 묻는 것</a></li>
+    </ul>
+  </nav>
+  <div class="nav-end">
+    <details class="menu">
+      <summary>메뉴</summary>
+      <ul>
+        <li><a href="#how">산책 순서</a></li>
+        <li><a href="#report">리포트</a></li>
+        <li><a href="#mates">메이트</a></li>
+        <li><a href="#price">요금</a></li>
+        <li><a href="#faq">자주 묻는 것</a></li>
+        <li><a href="#start">첫 산책 예약</a></li>
+      </ul>
+    </details>
+    <a class="btn btn--main btn--sm" href="#start">첫 산책 예약</a>
+  </div>
+</header>
+
+<main id="main">
+<!-- 01 히어로 -->
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="wrap wrap--wide">
+    <div class="hero-panel">
+      <div class="hero-art" aria-hidden="true">
+        <svg class="hero-scene ill" viewBox="0 0 800 700" focusable="false">
+          <!-- 구름 -->
+          <path class="k-wh" d="M366 160C348 160 346 136 366 134C366 112 394 104 406 120C414 98 448 98 454 122C472 114 494 130 486 148C498 151 498 160 486 160Z"/>
+          <!-- 네 시를 가리키는 해 (시그니처) -->
+          <path stroke-width="7" d="M680 38V20M745 65l13-13M772 130h18M745 195l13 13M680 222v18M615 195l-13 13M588 130h-18M615 65l-13-13"/>
+          <circle class="k-su" cx="680" cy="130" r="78" stroke-width="3.5"/>
+          <path stroke-width="5" d="M680 62v12M748 130h-12M680 198v-12M612 130h12"/>
+          <path stroke-width="7" d="M680 130V80"/>
+          <path stroke-width="9" d="M680 130l36 21"/>
+          <circle class="k-in" cx="680" cy="130" r="7"/>
+          <!-- 언덕 -->
+          <path class="k-mi" stroke-width="3.5" d="M-1400 640C-900 600-400 660 0 620C220 598 360 520 520 488C640 466 720 470 1400 452V760H-1400Z"/>
+          <!-- 나무 -->
+          <rect class="k-in" x="322" y="470" width="16" height="78" rx="7" stroke-width="3"/>
+          <path class="k-te" stroke-width="3.5" d="M286 492c-22-12-20-50 8-58 2-28 38-40 58-22 22-10 50 8 44 34 22 12 16 48-12 50-8 14-28 18-42 8-20 10-48 4-56-12z"/>
+          <!-- 산책길 점선 (시그니처) -->
+          <path stroke-width="5" stroke-dasharray="0 15" d="M-1400 680C-900 640-400 700 0 662C220 640 360 566 520 534C640 512 720 516 1400 500"/>
+          <!-- 앞 잔디 -->
+          <path class="k-te" stroke-width="3.5" d="M-1400 724C-600 696 200 706 520 652C640 632 760 648 1400 618V760H-1400Z"/>
+          <path stroke-width="3" d="M610 676l5-12 5 12M628 672l4-10 4 10M262 712l5-12 5 12M-60 712l5-12 5 12"/>
+          <circle class="k-co" cx="690" cy="668" r="7"/>
+          <circle class="k-su" cx="230" cy="708" r="6"/>
+          <circle class="k-wh" cx="768" cy="660" r="6"/>
+          <circle class="k-co" cx="214" cy="600" r="5"/>
+          <!-- 출발 핀 -->
+          <circle class="k-su" cx="-317" cy="675" r="13" stroke-width="3.5"/>
+          <text class="svg-t" x="-294" y="664">4:00 출발</text>
+          <circle class="k-co" cx="123" cy="643" r="10" stroke-width="3.5"/>
+          <!-- 고양이 -->
+          <use href="#cat" x="146" y="496" width="80" height="96" style="--coat:var(--sun)"/>
+          <!-- 메이트 + 목줄 + 개 -->
+          <use href="#walker" x="430" y="236" width="170" height="300"/>
+          <path stroke-width="8" d="M584 388C612 446 668 470 722 466"/>
+          <path stroke-width="3.5" class="s-co" d="M584 388C612 446 668 470 722 466"/>
+          <use class="hero-dog" href="#dog" x="596" y="388" width="185" height="139"/>
+        </svg>
+      </div>
+      <div class="hero-copy">
+        <p class="label"><span class="pd"></span>마포 · 서대문 · 은평 평일 오후 산책</p>
+        <h1 id="hero-title">네 시엔,<br><span class="mark">산책</span> 갑니다</h1>
+        <p class="lead">출근한 보호자 대신, 걸어서 10분 거리에 사는 이웃 메이트가 매일 같은 시각에 반려견과 45분을 걷습니다. 산책이 끝나면 걸은 길과 사진 12장이 담긴 리포트가 도착합니다.</p>
+        <div class="btns">
+          <a class="btn btn--main" href="#start">첫 산책 무료로 예약</a>
+          <a class="btn" href="#report">리포트 예시 보기</a>
+        </div>
+      </div>
+      <div class="live" role="note" aria-label="산책 진행 알림 예시">
+        <div class="live-top"><i class="beat" aria-hidden="true"></i><b>보리</b> 산책 중 <span>· 망원동</span></div>
+        <div class="bar" aria-hidden="true"><i style="--p:51%"></i></div>
+        <div class="live-meta"><span>23분 / 45분</span><span>1.2km 걸음</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 산책 순서 -->
+<section class="sec sec--peach how" id="how" aria-labelledby="how-title">
+  <svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path class="wf k-pe" d="M0 36C240 12 480 12 720 36C960 60 1200 60 1440 36V80H0Z"/>
+    <path class="we" vector-effect="non-scaling-stroke" d="M0 36C240 12 480 12 720 36C960 60 1200 60 1440 36"/>
+  </svg>
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="label"><span class="pd" style="--c:var(--coral)"></span>산책 순서</p>
+      <h2 id="how-title">45분은<br>이렇게 흘러갑니다</h2>
+      <p class="sec-note">같은 메이트가 같은 시각에 와서 같은 순서로 걷습니다. 순서가 같으면 개는 금방 익숙해집니다. 처음 2주는 이 순서를 바꾸지 않습니다.</p>
+    </div>
+    <div class="route-box">
+    <svg class="route-line" viewBox="0 0 1000 72" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path vector-effect="non-scaling-stroke" d="M0 36C0-50 250-50 250 36C250-50 500-50 500 36C500-50 750-50 750 36C750-50 1000-50 1000 36"/></svg>
+      <svg class="runner ill" viewBox="0 0 226 170" aria-hidden="true" focusable="false"><use href="#dog"/></svg>
+    <ol class="route">
+      <li class="stop rv">
+        <span class="pin" style="--c:var(--sun)"><svg class="ill" viewBox="0 0 48 48" aria-hidden="true"><g stroke-width="2.6"><rect class="k-wh" x="13" y="6" width="22" height="36" rx="5"/><circle class="k-in" stroke="none" cx="29" cy="25" r="2.4"/><path d="M6 42H42"/></g></svg></span>
+        <p class="time">4:00</p>
+        <h3>현관에서 하네스</h3>
+        <p>앱이 만든 일회용 번호로 문을 엽니다. 하네스를 채우는 순간 출발 알림이 갑니다.</p>
+      </li>
+      <li class="stop rv" data-d="1">
+        <span class="pin" style="--c:var(--white)"><svg class="ill" viewBox="0 0 48 48" aria-hidden="true"><g stroke-width="2.6"><path d="M24 42V24"/><path class="k-te" d="M24 35C17 35 13 31 12 25C19 25 23 29 24 35Z"/><circle class="k-co" cx="24" cy="17" r="8"/><circle class="k-su" cx="24" cy="17" r="3"/><path d="M8 42H40"/></g></svg></span>
+        <p class="time">4:05</p>
+        <h3>냄새 맡는 골목</h3>
+        <p>첫 15분은 서두르지 않습니다. 골목마다 충분히 냄새를 맡게 둡니다.</p>
+      </li>
+      <li class="stop rv" data-d="2">
+        <span class="pin" style="--c:var(--mint)"><svg class="ill" viewBox="0 0 48 48" aria-hidden="true"><g stroke-width="2.6"><path d="M24 32V42"/><path class="k-te" d="M14 27C9 17 17 8 26 10C34 6 43 14 38 22C43 30 35 35 28 32H18C12 32 10 29 14 27Z"/><path d="M8 42H40"/></g></svg></span>
+        <p class="time">4:20</p>
+        <h3>공원 한 바퀴</h3>
+        <p>넓은 길에서 걷기와 공놀이를 섞습니다. 배변은 바로 치우고 기록합니다.</p>
+      </li>
+      <li class="stop rv" data-d="3">
+        <span class="pin" style="--c:var(--sky)"><svg class="ill" viewBox="0 0 48 48" aria-hidden="true"><g stroke-width="2.6"><path class="k-wh" d="M24 5C28 11 31 14 31 18.5A7 7 0 0 1 17 18.5C17 14 20 11 24 5Z"/><path class="k-co" d="M7 28H41C41 36 34 41 24 41C14 41 7 36 7 28Z"/></g></svg></span>
+        <p class="time">4:35</p>
+        <h3>물 마시고 쉬기</h3>
+        <p>벤치에서 물을 주고 5분 쉽니다. 노견이면 쉬는 시간을 한 번 더 넣습니다.</p>
+      </li>
+      <li class="stop rv" data-d="4">
+        <span class="pin" style="--c:var(--coral)"><svg class="ill" viewBox="0 0 48 48" aria-hidden="true"><g stroke-width="2.6"><path class="k-wh" d="M8 22L24 8 40 22V40C40 41 39 42 38 42H10C9 42 8 41 8 40Z"/><rect class="k-su" x="19" y="28" width="10" height="14" rx="3"/></g></svg></span>
+        <p class="time">4:45</p>
+        <h3>집 도착, 발 닦기</h3>
+        <p>발을 닦고 물그릇을 채운 뒤 문을 잠급니다. 그때 리포트가 보호자에게 갑니다.</p>
+      </li>
+    </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 03 산책 리포트 -->
+<section class="sec report" id="report" aria-labelledby="report-title">
+  <div class="wrap report-grid">
+    <div class="phone-wrap rv">
+      <div class="phone" role="group" aria-label="산책 리포트 화면 예시">
+        <div class="screen">
+          <div class="st"><span>4:46</span><i aria-hidden="true"></i></div>
+          <div class="r-head">
+            <svg class="ill" viewBox="0 0 120 112" aria-hidden="true"><use href="#dogface"/></svg>
+            <div><b>보리의 산책</b><small>11월 27일 목요일 · 메이트 한소율</small></div>
+          </div>
+          <div class="map">
+            <svg class="ill" viewBox="0 0 300 150" aria-label="오늘 걸은 경로 지도 — 머문 곳 3곳" role="img">
+              <path class="k-te" fill-opacity=".4" stroke="none" d="M186 14C226 4 284 18 292 52C298 86 262 98 224 90C196 84 172 44 186 14Z"/>
+              <path class="k-sk" stroke-width="2.5" d="M-10 126C80 112 180 142 310 120V160H-10Z"/>
+              <path stroke-width="13" d="M-10 52H310M92-10V118M-10 100C100 96 200 92 310 86"/>
+              <path stroke-width="8" class="s-wh" d="M-10 52H310M92-10V118M-10 100C100 96 200 92 310 86"/>
+              <path stroke-width="4.5" stroke-dasharray="0 9" d="M92 30V52H168C204 52 232 62 236 78C238 90 214 95 168 96L92 99V30"/>
+              <circle class="k-co" cx="168" cy="52" r="6" stroke-width="2.5"/>
+              <circle class="k-co" cx="236" cy="78" r="6" stroke-width="2.5"/>
+              <circle class="k-co" cx="140" cy="97" r="6" stroke-width="2.5"/>
+              <circle class="k-su" cx="92" cy="26" r="11" stroke-width="2.5"/>
+              <path class="k-wh" stroke-width="2" d="M86.5 28.5L92 23l5.5 5.5V33h-11z"/>
+            </svg>
+          </div>
+          <dl class="r-stats">
+            <div><dt>걸은 시간</dt><dd>45분</dd></div>
+            <div><dt>거리</dt><dd>2.4km</dd></div>
+            <div><dt>걸음 수</dt><dd>3,120걸음</dd></div>
+            <div><dt>배변</dt><dd>2회 · 정상</dd></div>
+          </dl>
+          <div class="r-photos" aria-hidden="true">
+            <span class="ph" style="--t:var(--sun)"><svg class="ill" viewBox="0 0 24 24"><g stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.4"/><path d="M8.5 7l1.5-3h4L15.5 7"/></g></svg></span>
+            <span class="ph" style="--t:var(--sky)"><svg class="ill" viewBox="0 0 24 24"><g stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.4"/><path d="M8.5 7l1.5-3h4L15.5 7"/></g></svg></span>
+            <span class="ph" style="--t:var(--peach)"><svg class="ill" viewBox="0 0 24 24"><g stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.4"/><path d="M8.5 7l1.5-3h4L15.5 7"/></g></svg></span>
+          </div>
+          <p class="r-cap">사진 12장 중 3장 · 이미지 교체 1:1</p>
+          <p class="bubble">망원 유수지 쪽으로 돌았어요. 비둘기 앞에서 한참 서 있다가 잘 지나갔어요.<span>한소율 메이트</span></p>
+        </div>
+      </div>
+      <div class="notif" aria-hidden="true">
+        <svg class="ill"><use href="#sunclock"/></svg>
+        <p><b>오후 4:46</b>보리가 집에 도착했어요. 리포트를 열어 보세요.</p>
+      </div>
+    </div>
+    <div class="report-copy">
+      <p class="label"><span class="pd" style="--c:var(--sky)"></span>산책 리포트</p>
+      <h2 id="report-title">퇴근길에 열어 보는<br>45분의 기록</h2>
+      <p class="lead">메이트가 문을 잠그면 리포트가 만들어집니다. 어디를 걸었고 어디서 오래 머물렀는지, 오늘 표정이 어땠는지 한 화면에 담습니다.</p>
+      <div class="r-list">
+        <div class="ri rv"><span class="ri-n" style="--c:var(--sun)">01</span><h3>걸은 길</h3><p>GPS로 그린 실제 경로와 3분 넘게 머문 곳을 지도에 찍습니다.</p></div>
+        <div class="ri rv" data-d="1"><span class="ri-n" style="--c:var(--mint)">02</span><h3>사진 12장</h3><p>4분에 한 장꼴로, 얼굴이 보이는 각도에서 찍습니다.</p></div>
+        <div class="ri rv" data-d="2"><span class="ri-n" style="--c:var(--peach)">03</span><h3>배변과 물</h3><p>횟수와 상태, 물을 마신 시각을 체크리스트로 남깁니다.</p></div>
+        <div class="ri rv" data-d="3"><span class="ri-n" style="--c:var(--sky)">04</span><h3>메이트 한 줄</h3><p>오늘 평소와 달랐던 점 하나를 짧게 적습니다.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 메이트 (어두운 쇼피스) -->
+<section class="sec sec--ink mates" id="mates" aria-labelledby="mates-title">
+  <svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path class="wf k-in" d="M0 80V44C120 44 120 20 240 20S360 44 480 44 600 20 720 20 840 44 960 44 1080 20 1200 20 1320 44 1440 44V80Z"/>
+  </svg>
+  <div class="wrap">
+    <div class="mates-top">
+      <div>
+        <p class="giant" aria-hidden="true">128</p>
+        <p class="giant-cap" aria-hidden="true"><i></i>명의 동네 메이트</p>
+      </div>
+      <div class="mates-copy">
+        <p class="label"><span class="pd" style="--c:var(--sun)"></span>메이트</p>
+        <h2 id="mates-title">걸어서 10분 거리,<br>네 번 걸러 낸 이웃 128명</h2>
+        <p>지난해 1,064명이 메이트에 지원했습니다. 전화 인터뷰, 보호자와 함께하는 실습 산책 3회, 반려견 응급처치 교육 4시간, 이웃 추천 2명까지 모두 거친 사람만 목줄을 잡습니다. 여덟 명 중 한 명꼴입니다.</p>
+      </div>
+    </div>
+    <ol class="funnel">
+      <li class="rv"><span class="f-step">지원<small>지난해 1월–12월</small></span><span class="f-bar" aria-hidden="true"><i style="--w:100%;--c:var(--sky)"></i></span><b class="f-n">1,064명</b></li>
+      <li class="rv" data-d="1"><span class="f-step">전화 인터뷰 통과<small>반려 경험 · 생활 반경 확인</small></span><span class="f-bar" aria-hidden="true"><i style="--w:48%;--c:var(--teal)"></i></span><b class="f-n">512명</b></li>
+      <li class="rv" data-d="2"><span class="f-step">실습 산책 3회 통과<small>보호자 동행 · 매회 평가</small></span><span class="f-bar" aria-hidden="true"><i style="--w:22%;--c:var(--coral)"></i></span><b class="f-n">236명</b></li>
+      <li class="rv" data-d="3"><span class="f-step">응급처치 교육 · 이웃 추천<small>교육 4시간 · 추천인 2명</small></span><span class="f-bar" aria-hidden="true"><i style="--w:12%;--c:var(--sun)"></i></span><b class="f-n">128명</b></li>
+    </ol>
+    <p class="funnel-note">이번 달에는 128명이 3,840번 걸었습니다. 한 명당 평균 30회, 평일 하루 한두 번입니다.</p>
+
+    <h3 class="mates-sub">이번 주 우리 동네 메이트</h3>
+    <ul class="mate-cards">
+      <li class="mate rv" style="--c:var(--sun);--rot:-2deg">
+        <svg class="av ill" viewBox="0 0 120 120" aria-hidden="true"><g stroke-width="3"><circle class="k-su" stroke="none" cx="60" cy="60" r="56"/><g clip-path="url(#avclip)"><path class="k-te" d="M14 124C16 98 36 88 60 88C84 88 104 98 106 124Z"/><circle class="k-su" cx="76" cy="104" r="4" stroke-width="2"/><rect class="k-sn" x="51" y="74" width="18" height="18" rx="6"/><circle class="k-sn" cx="34" cy="60" r="6"/><circle class="k-sn" cx="86" cy="60" r="6"/><ellipse class="k-sn" cx="60" cy="58" rx="26" ry="28"/><path class="k-in" d="M30 66C26 36 42 22 60 22C80 22 96 36 92 66C90 70 86 70 86 64C86 52 80 42 70 38C60 46 46 50 34 50V66C33 70 31 70 30 66Z"/><circle class="k-in" stroke="none" cx="50" cy="61" r="3.2"/><circle class="k-in" stroke="none" cx="70" cy="61" r="3.2"/><path stroke-width="2.8" d="M52 72Q60 78 68 72"/><circle class="k-co" stroke="none" opacity=".4" cx="44" cy="69" r="4.5"/><circle class="k-co" stroke="none" opacity=".4" cx="76" cy="69" r="4.5"/></g><circle cx="60" cy="60" r="56"/></g></svg>
+        <h3>한소율</h3>
+        <p class="meta">망원동 · 3년차 · 산책 412회</p>
+        <ul class="tags"><li class="tag">겁 많은 개</li><li class="tag">대형견</li></ul>
+      </li>
+      <li class="mate rv" data-d="1" style="--c:var(--sky);--rot:1.5deg">
+        <svg class="av ill" viewBox="0 0 120 120" aria-hidden="true"><g stroke-width="3"><circle class="k-sk" stroke="none" cx="60" cy="60" r="56"/><g clip-path="url(#avclip)"><path class="k-te" d="M14 124C16 98 36 88 60 88C84 88 104 98 106 124Z"/><circle class="k-su" cx="76" cy="104" r="4" stroke-width="2"/><rect class="k-sd" x="51" y="74" width="18" height="18" rx="6"/><circle class="k-sd" cx="34" cy="60" r="6"/><circle class="k-sd" cx="86" cy="60" r="6"/><ellipse class="k-sd" cx="60" cy="58" rx="26" ry="28"/><path class="k-in" d="M33 56C30 34 44 26 60 26C78 26 91 36 88 54C80 44 68 40 54 42C46 43 38 48 33 56Z"/><path stroke-width="2.6" d="M44 52q6-3 11 0M65 52q6-3 11 0"/><circle class="k-in" stroke="none" cx="50" cy="61" r="3.2"/><circle class="k-in" stroke="none" cx="70" cy="61" r="3.2"/><path stroke-width="2.8" d="M52 72Q60 78 68 72"/></g><circle cx="60" cy="60" r="56"/></g></svg>
+        <h3>정도윤</h3>
+        <p class="meta">연남동 · 2년차 · 산책 286회</p>
+        <ul class="tags"><li class="tag">노견 케어</li><li class="tag">약 먹이기</li></ul>
+      </li>
+      <li class="mate rv" data-d="2" style="--c:var(--coral);--rot:-1deg">
+        <svg class="av ill" viewBox="0 0 120 120" aria-hidden="true"><g stroke-width="3"><circle class="k-pe" stroke="none" cx="60" cy="60" r="56"/><g clip-path="url(#avclip)"><path class="k-te" d="M14 124C16 98 36 88 60 88C84 88 104 98 106 124Z"/><circle class="k-su" cx="76" cy="104" r="4" stroke-width="2"/><rect class="k-sn" x="51" y="74" width="18" height="18" rx="6"/><circle class="k-sn" cx="34" cy="60" r="6"/><circle class="k-sn" cx="86" cy="60" r="6"/><circle class="k-be" cx="60" cy="20" r="11"/><ellipse class="k-sn" cx="60" cy="58" rx="26" ry="28"/><path class="k-be" d="M33 56C32 36 46 28 60 28C76 28 89 38 87 56C80 46 70 42 60 42C50 42 40 46 33 56Z"/><circle class="k-in" stroke="none" cx="50" cy="61" r="3.2"/><circle class="k-in" stroke="none" cx="70" cy="61" r="3.2"/><path stroke-width="2.8" d="M53 71Q60 79 67 71Z" class="k-wh"/><circle class="k-co" stroke="none" opacity=".4" cx="44" cy="69" r="4.5"/><circle class="k-co" stroke="none" opacity=".4" cx="76" cy="69" r="4.5"/></g><circle cx="60" cy="60" r="56"/></g></svg>
+        <h3>오미래</h3>
+        <p class="meta">연희동 · 1년차 · 산책 198회</p>
+        <ul class="tags"><li class="tag">소형견</li><li class="tag">고양이 방문</li></ul>
+      </li>
+      <li class="mate rv" data-d="3" style="--c:var(--teal);--rot:2deg">
+        <svg class="av ill" viewBox="0 0 120 120" aria-hidden="true"><g stroke-width="3"><circle class="k-mi" stroke="none" cx="60" cy="60" r="56"/><g clip-path="url(#avclip)"><path class="k-te" d="M14 124C16 98 36 88 60 88C84 88 104 98 106 124Z"/><circle class="k-su" cx="76" cy="104" r="4" stroke-width="2"/><rect class="k-sd" x="51" y="74" width="18" height="18" rx="6"/><circle class="k-sd" cx="34" cy="62" r="6"/><circle class="k-sd" cx="86" cy="62" r="6"/><ellipse class="k-sd" cx="60" cy="60" rx="26" ry="28"/><path class="k-sk" d="M33 50C33 32 46 24 60 24C76 24 87 33 87 50Z"/><path class="k-sk" d="M28 50C40 43 80 43 92 50C90 57 30 57 28 50Z"/><circle class="k-in" stroke="none" cx="50" cy="63" r="3.2"/><circle class="k-in" stroke="none" cx="70" cy="63" r="3.2"/><path stroke-width="2.8" d="M52 74Q60 80 68 74"/></g><circle cx="60" cy="60" r="56"/></g></svg>
+        <h3>박건우</h3>
+        <p class="meta">응암동 · 2년차 · 산책 351회</p>
+        <ul class="tags"><li class="tag">에너지 많은 개</li><li class="tag">장거리</li></ul>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- 05 요금 -->
+<section class="sec pricing" id="price" aria-labelledby="price-title">
+  <svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path class="wf k-cr" d="M0 80V48C360 8 1080 8 1440 48V80Z"/>
+  </svg>
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="label"><span class="pd" style="--c:var(--teal)"></span>요금</p>
+      <h2 id="price-title">요금은 걷는 횟수로만<br>정합니다</h2>
+      <p class="sec-note">가입비와 위약금이 없습니다. 첫 산책 45분은 무료이고, 마음에 들지 않으면 그날 바로 그만둘 수 있습니다.</p>
+    </div>
+    <div class="plans">
+      <article class="plan rv" aria-labelledby="p1">
+        <h3 id="p1">한 번 산책</h3>
+        <p class="plan-for">야근이나 출장이 있는 날만</p>
+        <p class="price"><b>19,000</b><span>원 / 회</span></p>
+        <p class="total">필요한 날만 · 전날 밤 10시까지 예약</p>
+        <ul><li>45분 산책과 리포트</li><li>사진 12장</li><li>그날 가능한 메이트 배정</li></ul>
+        <a class="btn" href="#start">하루만 예약</a>
+      </article>
+      <article class="plan plan--pick rv" data-d="1" aria-labelledby="p2">
+        <span class="badge">보호자 61%가 고른 요금</span>
+        <svg class="peek ill" viewBox="0 0 140 112" aria-hidden="true"><use href="#dogface" x="10" y="0" width="120" height="112" style="--coat:var(--white);--ear:var(--peach);--patch:var(--white);--patch-s:transparent"/><g stroke-width="3.5"><ellipse class="k-wh" cx="42" cy="104" rx="16" ry="9"/><ellipse class="k-wh" cx="98" cy="104" rx="16" ry="9"/><path stroke-width="2.4" d="M37 100v5M47 100v5M93 100v5M103 100v5"/></g></svg>
+        <h3 id="p2">주 3회 정기</h3>
+        <p class="plan-for">월·수·금처럼 요일을 정해 두고</p>
+        <p class="price"><b>17,000</b><span>원 / 회</span></p>
+        <p class="total">월 12회 · 204,000원</p>
+        <ul><li>같은 메이트 고정 배정</li><li>월 1회 메이트 교체 무료</li><li>비 오는 날 실내 놀이로 전환</li></ul>
+        <a class="btn btn--ink" href="#start">정기 산책 시작</a>
+      </article>
+      <article class="plan rv" data-d="2" aria-labelledby="p3">
+        <h3 id="p3">주 5회 정기</h3>
+        <p class="plan-for">평일마다 같은 시각에</p>
+        <p class="price"><b>16,000</b><span>원 / 회</span></p>
+        <p class="total">월 20회 · 320,000원</p>
+        <ul><li>주 3회 정기의 모든 것</li><li>분기마다 건강 관찰 메모</li><li>휴가철 일시정지 2주</li></ul>
+        <a class="btn" href="#start">매일 산책 시작</a>
+      </article>
+    </div>
+    <p class="plan-note">모든 요금은 45분, 부가세 포함입니다. 두 마리는 회당 6,000원을 더하고, 세 마리부터는 상담 후 정합니다.</p>
+  </div>
+</section>
+
+<!-- 06 후기 -->
+<section class="sec sec--mint reviews" id="reviews" aria-labelledby="rv-title">
+  <svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path class="wf k-mi" d="M0 40C200 64 420 64 720 40C1020 16 1240 16 1440 40V80H0Z"/>
+    <path class="we" vector-effect="non-scaling-stroke" d="M0 40C200 64 420 64 720 40C1020 16 1240 16 1440 40"/>
+  </svg>
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="label"><span class="pd" style="--c:var(--berry)"></span>보호자 후기</p>
+      <h2 id="rv-title">저녁 산책이<br>달라졌다는 이야기</h2>
+      <p class="sec-note">평점 4.9, 후기 1,836개. 정기 산책을 시작한 보호자 열 명 중 아홉 명이 석 달 넘게 이어 갑니다.</p>
+    </div>
+    <div class="rv-grid">
+      <figure class="rv-feature rv">
+        <div class="polaroid">
+          <div class="slot"><svg class="ill" viewBox="0 0 24 24" aria-hidden="true"><g stroke-width="1.6"><rect class="k-wh" x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.4"/><path d="M8.5 7l1.5-3h4L15.5 7"/></g></svg><span class="slot-cap">이미지 교체 · 4:5</span></div>
+          <p class="pol-cap">보리, 망원 유수지에서</p>
+        </div>
+        <blockquote>
+          <svg class="qmark ill" viewBox="0 0 58 44" aria-hidden="true"><g stroke-width="2.6"><path class="k-co" d="M4 40V24C4 12 10 5 22 3l2 7C17 12 14 16 14 22h10v18Z"/><path class="k-su" d="M33 40V24C33 12 39 5 51 3l2 7C46 12 43 16 43 22h10v18Z"/></g></svg>
+          <p>퇴근길 지하철에서 리포트를 열어요. 보리가 어느 골목에서 오래 냄새를 맡았는지 보고, 저녁 산책은 그 골목으로 갑니다.</p>
+        </blockquote>
+        <figcaption><b>김하늘</b>보리(4살 · 믹스) 보호자 · 망원동 · 주 3회 정기 8개월째</figcaption>
+      </figure>
+      <div class="rv-side">
+        <figure class="rv-card rv" data-d="1" style="--c:var(--peach)">
+          <figcaption><svg class="ill" viewBox="0 0 120 112" aria-hidden="true"><use href="#dogface" style="--coat:var(--white);--ear:var(--peach);--patch:var(--white);--patch-s:transparent"/></svg><span><b>이정민</b>두부(11살 · 말티즈) 보호자 · 연희동</span></figcaption>
+          <blockquote><p>두부는 열한 살이라 20분이면 지쳐요. 메이트님이 벤치에서 두 번 쉬어 가며 45분을 나눠 걸어 주세요.</p></blockquote>
+        </figure>
+        <figure class="rv-card rv" data-d="2" style="--c:var(--sky)">
+          <figcaption><svg class="ill" viewBox="0 0 120 112" aria-hidden="true"><use href="#dogface" style="--coat:var(--sun);--ear:var(--ink);--patch:var(--sun);--patch-s:transparent;--snout:var(--white)"/></svg><span><b>윤서진</b>콩이(2살 · 보더콜리) 보호자 · 응암동</span></figcaption>
+          <blockquote><p>주 5회로 바꾼 뒤로 밤에 현관문 긁는 소리가 사라졌어요. 콩이가 저녁엔 조용히 잡니다.</p></blockquote>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 자주 묻는 것 -->
+<section class="sec faq" id="faq" aria-labelledby="faq-title">
+  <div class="wrap faq-grid">
+    <div class="faq-side">
+      <p class="label"><span class="pd" style="--c:var(--sky)"></span>자주 묻는 것</p>
+      <h2 id="faq-title">걷기 전에<br>궁금한 것들</h2>
+      <p>여기 없는 건 상담 채팅으로 물어 주세요. 평일 9시부터 18시까지, 평균 6분 안에 답합니다.</p>
+      <a class="btn" href="#start">상담 채팅 열기</a>
+      <svg class="faq-cat ill" viewBox="0 0 200 170" aria-hidden="true"><g stroke-width="3.5"><path class="k-co" d="M14 150C14 128 50 118 100 118C150 118 186 128 186 150C186 162 150 166 100 166C50 166 14 162 14 150Z"/><path stroke-width="3" d="M40 146q8 4 16 0M90 152q8 4 16 0M140 146q8 4 16 0"/></g><use href="#cat" x="52" y="10" width="96" height="116" style="--coat:var(--white)"/></svg>
+    </div>
+    <div class="faq-list">
+      <details class="qa" open>
+        <summary>꼭 오후 네 시에만 걷나요?<span class="tog" aria-hidden="true"></span></summary>
+        <p>아닙니다. 평일 오전 11시부터 오후 6시 사이에서 원하는 시각을 고릅니다. 보호자들이 가장 많이 고르는 시각이 오후 네 시라서 이름을 이렇게 지었습니다.</p>
+      </details>
+      <details class="qa">
+        <summary>비 오는 날에도 걷나요?<span class="tog" aria-hidden="true"></span></summary>
+        <p>시간당 5mm 넘게 비가 오면 실내 놀이 30분과 짧은 산책 15분으로 바꿉니다. 요금은 같고, 바꾼 이유를 리포트에 적습니다.</p>
+      </details>
+      <details class="qa">
+        <summary>집 열쇠는 어떻게 맡기나요?<span class="tog" aria-hidden="true"></span></summary>
+        <p>스마트도어락이면 산책 시간에만 열리는 일회용 번호를 앱에서 만듭니다. 실물 열쇠는 봉인 파우치에 담아 배정된 메이트 한 명만 보관합니다.</p>
+      </details>
+      <details class="qa">
+        <summary>산책 중에 다치면 어떻게 하나요?<span class="tog" aria-hidden="true"></span></summary>
+        <p>모든 산책은 배상책임보험에 들어 있어 반려견 치료비를 1회 최대 500만 원까지 보상합니다. 메이트는 가장 가까운 동물병원으로 먼저 가고, 동시에 보호자에게 전화합니다.</p>
+      </details>
+      <details class="qa">
+        <summary>메이트를 바꿀 수 있나요?<span class="tog" aria-hidden="true"></span></summary>
+        <p>정기 요금은 한 달에 한 번 무료로 바꿉니다. 같은 동네, 걸어서 10분 안에 사는 메이트 중에서 다시 고릅니다.</p>
+      </details>
+      <details class="qa">
+        <summary>사람을 무서워하는 개도 되나요?<span class="tog" aria-hidden="true"></span></summary>
+        <p>처음 두 번은 보호자가 집에 있는 날로 잡습니다. 겁이 많은 개는 프로필에 ‘겁 많은 개’ 경험이 표시된 메이트만 배정합니다.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- 08 CTA (코랄 쇼피스) -->
+<section class="cta" id="start" aria-labelledby="cta-title">
+  <svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path class="wf k-co" d="M0 80V44C120 44 120 20 240 20S360 44 480 44 600 20 720 20 840 44 960 44 1080 20 1200 20 1320 44 1440 44V80Z"/>
+    <path class="we" vector-effect="non-scaling-stroke" d="M0 44C120 44 120 20 240 20S360 44 480 44 600 20 720 20 840 44 960 44 1080 20 1200 20 1320 44 1440 44"/>
+  </svg>
+  <div class="wrap cta-grid">
+    <div>
+      <h2 id="cta-title">목요일 오후 네 시,<br>첫 산책은 <span class="mark">무료</span>입니다</h2>
+      <p>주소와 반려견 정보를 남기면 하루 안에 근처 메이트 두 명의 프로필을 보내 드립니다. 첫 산책은 보호자가 집에 있는 날로 잡습니다.</p>
+      <div class="btns">
+        <a class="btn btn--ink" href="#start">첫 산책 예약하기</a>
+        <a class="btn" href="#price">요금 다시 보기</a>
+      </div>
+      <small>마포 · 서대문 · 은평 거주 보호자 · 45분 1회 · 카드 등록 없이</small>
+    </div>
+    <svg class="cta-art ill" viewBox="0 0 520 440" aria-hidden="true" focusable="false">
+      <g stroke-width="3.5">
+        <circle class="k-wh" cx="430" cy="96" r="54"/>
+        <path stroke-width="4" d="M430 50v10M476 96h-10M430 142v-10M384 96h10"/>
+        <path stroke-width="6" d="M430 96V62"/>
+        <path stroke-width="7" d="M430 96l25 14"/>
+        <circle class="k-in" cx="430" cy="96" r="5"/>
+        <path class="k-be" d="M120 412V150C120 92 162 58 214 58C266 58 308 92 308 150V412Z"/>
+        <path stroke-width="3" d="M150 412V160C150 116 178 90 214 90C250 90 278 116 278 160V412"/>
+        <circle class="k-su" cx="292" cy="262" r="9"/>
+        <path d="M20 412H500"/>
+        <rect class="k-su" x="96" y="404" width="240" height="18" rx="9"/>
+        <path stroke-width="17" d="M282 392C318 392 336 370 332 340"/>
+        <path stroke-width="9" class="coat-s" d="M282 392C318 392 336 370 332 340"/>
+        <path class="coat" d="M160 404C150 350 166 276 214 272C262 276 278 350 268 404Z"/>
+        <rect class="coat" x="180" y="340" width="20" height="66" rx="10"/>
+        <rect class="coat" x="228" y="340" width="20" height="66" rx="10"/>
+        <ellipse class="coat" cx="190" cy="406" rx="16" ry="8"/>
+        <ellipse class="coat" cx="238" cy="406" rx="16" ry="8"/>
+        <use href="#dogface" x="150" y="184" width="128" height="120"/>
+        <path stroke-width="10" d="M222 276C236 306 250 342 300 382C322 398 352 406 376 400"/>
+        <path stroke-width="5" class="s-te" d="M222 276C236 306 250 342 300 382C322 398 352 406 376 400"/>
+        <path stroke-width="10" d="M376 400c20-6 34 2 30 14s-24 8-30-14"/>
+        <path stroke-width="5" class="s-te" d="M376 400c20-6 34 2 30 14s-24 8-30-14"/>
+      </g>
+    </svg>
+  </div>
+</section>
+</main>
+
+<!-- 09 푸터 -->
+<footer class="foot" aria-labelledby="foot-title">
+  <svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path class="wf k-mi" d="M0 36C240 12 480 12 720 36C960 60 1200 60 1440 36V80H0Z"/>
+    <path class="we" vector-effect="non-scaling-stroke" d="M0 36C240 12 480 12 720 36C960 60 1200 60 1440 36"/>
+  </svg>
+  <div class="wrap">
+    <div class="foot-route" aria-hidden="true">
+      <span class="fr-pin"><svg class="ill" viewBox="0 0 48 48"><use href="#sunclock"/></svg>4:00 출발</span>
+      <svg class="rt" viewBox="0 0 1000 40" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M0 20C125 2 250 2 375 20S625 38 750 20 1000 2 1000 20"/></svg>
+      <span class="fr-pin"><svg class="ill" viewBox="0 0 48 48"><g stroke-width="2.6"><path class="k-wh" d="M8 22L24 8 40 22V40C40 41 39 42 38 42H10C9 42 8 41 8 40Z"/><rect class="k-co" x="19" y="28" width="10" height="14" rx="3"/></g></svg>4:45 집 도착</span>
+    </div>
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a class="logo" href="#top"><svg class="ill" aria-hidden="true"><use href="#sunclock"/></svg><span id="foot-title">네시산책</span></a>
+        <p>평일 오후, 걸어서 10분 거리의 이웃이 대신 걷습니다.</p>
+        <div class="socials">
+          <a href="#start" aria-label="상담 채팅" style="--c:var(--sun)"><svg class="ill" viewBox="0 0 24 24"><path stroke-width="2" class="k-wh" d="M4 6c0-1 1-2 2-2h12c1 0 2 1 2 2v8c0 1-1 2-2 2h-7l-4 4v-4H6c-1 0-2-1-2-2z"/></svg></a>
+          <a href="#start" aria-label="소식지 구독" style="--c:var(--sky)"><svg class="ill" viewBox="0 0 24 24"><g stroke-width="2"><rect class="k-wh" x="3" y="6" width="18" height="13" rx="3"/><path d="M4 8l8 6 8-6"/></g></svg></a>
+          <a href="#mates" aria-label="메이트 지원" style="--c:var(--coral)"><svg class="ill" viewBox="0 0 24 24"><path stroke-width="2" class="k-wh" d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg></a>
+        </div>
+      </div>
+      <div>
+        <h3>서비스</h3>
+        <ul><li><a href="#how">산책 순서</a></li><li><a href="#report">산책 리포트</a></li><li><a href="#price">요금</a></li><li><a href="#faq">자주 묻는 것</a></li></ul>
+      </div>
+      <div>
+        <h3>메이트</h3>
+        <ul><li><a href="#mates">메이트 지원하기</a></li><li><a href="#mates">교육 일정</a></li><li><a href="#reviews">보호자 후기</a></li></ul>
+      </div>
+      <div>
+        <h3>고객센터</h3>
+        <ul><li><span>상담 채팅 평일 9–18시</span></li><li><span>서비스 지역 마포 · 서대문 · 은평</span></li><li><a href="#start">이메일 문의</a></li></ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>(주)네시산책 · 대표 홍길동 · 사업자등록번호 000-00-00000 · 서울특별시 마포구 (주소 입력)</span>
+      <span>© 2026 네시산책</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var d=document.documentElement; d.classList.add('js');
+  var els=document.querySelectorAll('.rv');
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return;}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{rootMargin:'0px 0px -8% 0px'});
+  els.forEach(function(e){e.style.setProperty('--d',(e.getAttribute('data-d')||0)*90+'ms');io.observe(e);});
+})();
+</script>
+</body>
+</html>

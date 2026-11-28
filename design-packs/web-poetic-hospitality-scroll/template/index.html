@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>여백재 — 지리산 물안골의 한옥 스테이</title>
+<meta name="description" content="1938년에 지은 안채와 사랑채를 고쳐 방 일곱 칸을 들인 한옥 스테이. 하루에 열네 사람만 머뭅니다.">
+<meta name="theme-color" content="#f3ede2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=EB+Garamond:wght@400;500&family=Noto+Serif+KR:wght@300;400;500&display=swap">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+/* ============================================================
+   여백재 — Poetic Hospitality Scroll (v5 웹 템플릿)
+   토큰은 전부 :root에 있다. 본문 CSS에는 hex를 직접 쓰지 않는다.
+   (이미지 자리의 SVG 그림 색은 교체될 자리 표시용이라 예외)
+   ============================================================ */
+:root{
+  /* 색 — 원본 팔레트 */
+  --bg:#f3ede2;          /* 샌드·리넨 바탕 */
+  --bg-deep:#ebe2d3;     /* 한 톤 깊은 리넨(예약 섹션) — bg와 ink 사이 파생값 */
+  --ink:#3a3128;         /* text_dark — 라이트 섹션 본문, 저녁 섹션 바탕 */
+  --ink-muted:#6b5c4d;   /* 메타·캡션 (bg 5.5:1, bg-deep 5.0:1) */
+  --paper:#fbf8f1;       /* text — 사진·어두운 면 위 글자 */
+  --paper-muted:#cdbfac; /* 어두운 면 위 보조 글자 (ink 위 7.1:1) */
+  --accent:#b4623f;      /* 테라코타 — 헤어라인·밑줄·챕터 번호에만, 면적 3% 이하 */
+  --rule:#d5c9b7;        /* 라이트 섹션 헤어라인(장식) */
+  --rule-dark:rgba(251,248,241,.2);
+  --night:#2b231c;       /* 사진 자리 로딩 바탕 */
+  --veil:linear-gradient(to bottom, rgba(28,22,14,.05), rgba(28,22,14,.42));
+
+  /* 글꼴 — 전부 세리프. 산세리프 없음 */
+  --f-kr:"Noto Serif KR", "Nanum Myeongjo", serif;
+  --f-display:"Cormorant Garamond", "Noto Serif KR", serif;
+  --f-label:"EB Garamond", "Noto Serif KR", serif;
+
+  /* 타이포 스케일 */
+  --t-hero:clamp(2.75rem, 7.6vw, 7.25rem);
+  --t-scene:clamp(2.125rem, 4.8vw, 4.375rem);
+  --t-giant:clamp(15rem, 40vw, 36rem);
+  --t-statement:clamp(1.75rem, 3vw, 2.75rem);
+  --t-h2:clamp(1.875rem, 3.3vw, 3.125rem);
+  --t-room:clamp(2.5rem, 4.2vw, 3.75rem);
+  --t-time:clamp(2.25rem, 4.4vw, 4rem);
+  --t-lead:clamp(1.0625rem, 1.3vw, 1.1875rem);
+  --t-body:1.0625rem;
+  --t-small:.9375rem;
+  --t-label:.8125rem;
+  --t-chap:1.75rem;
+
+  /* 간격 */
+  --pad:clamp(24px, 5vw, 72px);
+  --gap:24px;
+  --sec:clamp(96px, 16vh, 200px);
+  --sec-dense:clamp(88px, 12vh, 136px);
+  --max:1440px;
+
+  /* 모션 */
+  --ease:cubic-bezier(.22,1,.36,1);
+  --t-in:1100ms;
+  --t-hover:320ms;
+  --kb:18s;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--t-body)/1.9 var(--f-kr);word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0}
+h1,h2,h3{font-weight:300;text-wrap:balance}
+ol,ul{padding:0;list-style:none}
+a{color:inherit}
+img,svg{display:block;max-width:100%}
+::selection{background:var(--accent);color:var(--paper)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:16px;top:-80px;z-index:50;background:var(--ink);color:var(--paper);padding:12px 18px;text-decoration:none}
+.skip:focus{top:16px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.hero :focus-visible,.scene :focus-visible,.on-ink :focus-visible,.hd:not(.solid) :focus-visible{outline-color:var(--paper)}
+
+/* ---------- 그리드 12 / 6 / 4 ---------- */
+.wrap{max-width:var(--max);margin-inline:auto;padding-inline:var(--pad)}
+.g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap)}
+.sub{display:grid;grid-template-columns:subgrid;grid-column:1/-1}
+
+/* ---------- 공통 글자 ---------- */
+.label{font:500 var(--t-label)/1.6 var(--f-label);letter-spacing:.2em;text-transform:uppercase}
+.muted{color:var(--ink-muted)}
+.nw{white-space:nowrap}
+.label i{font:italic 400 1.25em/1 var(--f-display);text-transform:none;letter-spacing:.02em}
+.h2{font:300 var(--t-h2)/1.36 var(--f-kr);letter-spacing:-.025em}
+.lead{font-size:var(--t-lead);line-height:1.9;max-width:34em}
+.en{font:italic 400 1.0625em/1 var(--f-display);letter-spacing:.01em}
+
+/* 링크: 옅은 밑줄 + hover 때 테라코타 선이 좌→우로 그어진다 */
+.link{display:inline-block;padding:6px 0 7px;text-decoration:none;font:400 var(--t-small)/1.4 var(--f-kr);letter-spacing:.14em;
+  background:linear-gradient(var(--accent),var(--accent)) left bottom/0 1px no-repeat,
+             linear-gradient(color-mix(in srgb,currentColor 45%,transparent),color-mix(in srgb,currentColor 45%,transparent)) left bottom/100% 1px no-repeat;
+  transition:background-size var(--t-hover) ease}
+.link:hover{background-size:100% 1px,100% 1px}
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:12px 28px;border:1px solid currentColor;border-radius:0;background:transparent;color:inherit;
+  font:400 var(--t-small)/1 var(--f-kr);letter-spacing:.16em;text-decoration:none;cursor:pointer;transition:background-color var(--t-hover) ease,color var(--t-hover) ease,border-color var(--t-hover) ease}
+.btn:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.hero .btn:hover,.scene .btn:hover,.on-ink .btn:hover{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+
+/* 시그니처 — 세로 한 줄: 테라코타 세로 헤어라인 + 세로쓰기 */
+.chap{grid-column:1/3;display:flex;flex-direction:column;align-items:center;gap:18px;align-self:start;justify-self:start;min-width:56px}
+.chap::before{content:"";width:1px;height:72px;background:var(--accent)}
+.chap-n{font:italic 300 var(--t-chap)/1 var(--f-display);color:var(--accent)}
+.chap-t{writing-mode:vertical-rl;font:400 1rem/1 var(--f-kr);letter-spacing:.55em;color:var(--ink)}
+.chap-en{font:500 var(--t-label)/1 var(--f-label);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-muted);writing-mode:vertical-rl;transform:rotate(180deg)}
+.chap.row{flex-direction:row;gap:16px;min-width:0}
+.chap.row::before{height:40px}
+.chap.row .chap-t,.chap.row .chap-en{writing-mode:horizontal-tb;transform:none}
+.chap.row .chap-t{letter-spacing:.3em}
+.on-ink .chap-n,.on-ink .chap-t{color:var(--paper)}
+.on-ink .chap-en{color:var(--paper-muted)}
+
+/* 이미지 자리 — 톤 채움 + 비율 고정 + 캡션 */
+.slot{position:relative;aspect-ratio:var(--r,16/9);overflow:hidden;background:var(--night)}
+.slot>svg{position:absolute;inset:0;width:100%;height:100%}
+.slot::after{content:"";position:absolute;inset:12px;border:1px solid rgba(251,248,241,.32);pointer-events:none}
+.slot-cap{position:absolute;left:12px;bottom:12px;z-index:2;background:rgba(43,35,28,.74);color:var(--paper);padding:5px 10px 6px;
+  font:500 var(--t-label)/1.4 var(--f-label);letter-spacing:.16em}
+
+/* 등장 — JS가 있을 때만 숨김 시작 */
+.js .rv{opacity:0;transform:translateY(20px);transition:opacity var(--t-in) var(--ease),transform var(--t-in) var(--ease)}
+.js .rv.in{opacity:1;transform:none}
+
+/* ---------- 헤더 ---------- */
+.hd{position:fixed;inset:0 0 auto;z-index:30;color:var(--paper);border-bottom:1px solid transparent;transition:background-color var(--t-hover) ease,color var(--t-hover) ease,border-color var(--t-hover) ease}
+.hd.solid{background:color-mix(in srgb,var(--bg) 95%,transparent);color:var(--ink);border-color:var(--rule)}
+.hd-in{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:88px}
+.brand{display:flex;align-items:baseline;gap:14px;text-decoration:none}
+.brand-kr{font:500 1.375rem/1 var(--f-kr);letter-spacing:.2em}
+.brand-en{font:italic 400 1.125rem/1 var(--f-display)}
+.nav{display:flex;gap:clamp(22px,3.2vw,52px)}
+.nav a{display:block;padding:8px 0;text-decoration:none;font:400 var(--t-small)/1 var(--f-kr);letter-spacing:.26em;
+  background:linear-gradient(var(--accent),var(--accent)) left bottom/0 1px no-repeat;transition:background-size var(--t-hover) ease}
+.nav a:hover,.nav a[aria-current]{background-size:100% 1px}
+.hd-cta{font:400 var(--t-small)/1 var(--f-kr);letter-spacing:.2em;text-decoration:none;padding:10px 0 9px;border-bottom:1px solid var(--accent)}
+
+/* ---------- 히어로 · 새벽 능선 ---------- */
+.hero{position:relative;min-height:max(660px,100svh);display:flex;flex-direction:column;justify-content:flex-end;color:var(--paper);background:var(--night);overflow:hidden}
+.art{position:absolute;inset:0;overflow:hidden}
+.art svg{width:100%;height:100%}
+.kb{transform-origin:62% 55%;animation:kb var(--kb) linear infinite alternate}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.08) translate(-1.2%,-.8%)}}
+.veil{position:absolute;inset:auto 0 0;height:66%;background:var(--veil);pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 22%);mask-image:linear-gradient(to bottom,transparent,#000 22%)}
+.scene-cap{position:absolute;top:112px;right:var(--pad);left:auto;bottom:auto}
+.hero-in{position:relative;width:100%;padding-top:180px;padding-bottom:clamp(56px,9vh,88px);align-items:end;row-gap:36px}
+.hero-main{grid-column:1/9}
+.hero-title{margin-top:28px;font:300 var(--t-hero)/1.14 var(--f-kr);letter-spacing:-.04em}
+.hero-aside{grid-column:9/12;font-size:var(--t-lead);line-height:1.9;padding-bottom:12px}
+.ctas{display:flex;flex-wrap:wrap;align-items:center;gap:16px 32px;margin-top:28px}
+.verse{grid-column:12/13;justify-self:end;position:relative;padding-top:96px;padding-bottom:12px;writing-mode:vertical-rl;font:400 1rem/2.2 var(--f-kr);letter-spacing:.34em}
+.verse span{display:block}
+.verse::before{content:"";position:absolute;top:0;left:50%;width:1px;height:72px;background:var(--accent)}
+.scroll{position:absolute;left:calc(var(--pad) / 2);bottom:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:14px;text-decoration:none;
+  font:500 .75rem/1 var(--f-label);letter-spacing:.3em;text-transform:uppercase;writing-mode:vertical-rl;flex-direction:row}
+.scroll::after{content:"";width:1px;height:64px;background:currentColor;opacity:.7}
+
+/* ---------- 섹션 공통 ---------- */
+.sec{padding-block:var(--sec)}
+.sec.dense{padding-block:var(--sec-dense)}
+.sec-head{grid-column:3/11}
+.sec-head .lead{margin-top:28px}
+.on-ink{background:var(--ink);color:var(--paper)}
+.deep{background:var(--bg-deep)}
+
+/* i 서문 */
+.statement{grid-column:3/11;font:300 var(--t-statement)/1.62 var(--f-kr);letter-spacing:-.025em}
+.pro-body{grid-column:7/11;margin-top:72px;display:grid;gap:20px}
+.facts{grid-column:3/13;margin-top:clamp(96px,14vh,160px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--rule)}
+.facts div{padding:22px 20px 0 0}
+.facts div+div{padding-left:20px;border-left:1px solid var(--rule)}
+.facts dt{color:var(--ink-muted)}
+.facts dd{margin-top:8px;font:400 1.1875rem/1.45 var(--f-kr)}
+
+/* ii 객실 */
+.room-feature{margin-top:clamp(72px,10vh,112px);align-items:end}
+.room-feature .slot{grid-column:1/7}
+.room-text{grid-column:8/12;padding-bottom:8px}
+.room-name{margin-top:14px;font:300 var(--t-room)/1.15 var(--f-kr);letter-spacing:-.02em}
+.room-name .en{display:block;margin-top:10px;font-size:1.375rem;color:var(--ink-muted)}
+.room-text p.desc{margin-top:28px}
+.spec{margin-top:32px;display:grid;grid-template-columns:auto 1fr;column-gap:28px;row-gap:10px;padding-top:24px;border-top:1px solid var(--rule);font-size:var(--t-small)}
+.spec dt{color:var(--ink-muted);font:500 var(--t-label)/1.9 var(--f-label);letter-spacing:.2em}
+.price{margin-top:32px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:12px 24px}
+.price b{font:300 1.75rem/1 var(--f-kr);letter-spacing:-.01em}
+.room-list{margin-top:clamp(88px,12vh,136px);border-top:1px solid var(--ink)}
+.room-list li{padding-block:32px;border-bottom:1px solid var(--rule);align-items:start}
+.room-list .slot{grid-column:1/4}
+.rl-name{grid-column:4/7}
+.rl-name h3{margin-top:10px;font:300 2rem/1.2 var(--f-kr)}
+.rl-name .en{display:block;margin-top:8px;font-size:1.125rem;color:var(--ink-muted)}
+.rl-desc{grid-column:7/10;padding-top:34px}
+.rl-meta{grid-column:10/13;padding-top:34px;font-size:var(--t-small);display:grid;grid-template-columns:auto 1fr;column-gap:20px;row-gap:6px}
+.rl-meta dt{color:var(--ink-muted);font:500 var(--t-label)/1.9 var(--f-label);letter-spacing:.2em}
+
+/* 장면(풀블리드) */
+.scene{position:relative;min-height:max(620px,100svh);display:flex;flex-direction:column;justify-content:flex-end;color:var(--paper);background:var(--night);overflow:hidden}
+.scene-in{position:relative;width:100%;padding-top:180px;padding-bottom:clamp(56px,9vh,88px);align-items:end;row-gap:28px}
+.scene-main{grid-column:1/9}
+.scene-title{margin-top:22px;font:300 var(--t-scene)/1.24 var(--f-kr);letter-spacing:-.03em}
+.scene-aside{grid-column:9/13;font-size:var(--t-lead);line-height:1.9;padding-bottom:10px}
+.night .scene-main{grid-column:1/8}
+.night .scene-aside{grid-column:1/6}
+
+/* iv 하루 */
+.tl{margin-top:clamp(72px,10vh,112px)}
+.tl li{padding-block:30px 34px;border-top:1px solid var(--rule);align-items:baseline}
+.tl li:last-child{border-bottom:1px solid var(--rule)}
+.tl time{grid-column:1/4;font:300 var(--t-time)/1 var(--f-display);font-variant-numeric:lining-nums tabular-nums;letter-spacing:.01em}
+.tl .after time{font-style:italic}
+.tl-h{grid-column:4/7}
+.tl-h .label{display:block;color:var(--ink-muted)}
+.tl-h h3{margin-top:6px;font:400 1.375rem/1.45 var(--f-kr)}
+.tl p{grid-column:7/12}
+.dusk{height:clamp(120px,22vh,240px);background:linear-gradient(to bottom,var(--bg),var(--ink))}
+
+/* v 식사 */
+.dine-giant{grid-column:1/6;align-self:start;position:sticky;top:120px}
+.giant{display:block;margin-left:-.03em;font:italic 300 var(--t-giant)/.86 var(--f-display);font-variant-numeric:lining-nums;letter-spacing:-.04em;color:var(--bg)}
+.giant-cap{display:block;margin-top:36px;color:var(--paper-muted)}
+.dine-main{grid-column:7/13}
+.dine-main .h2{margin-top:44px}
+.dine-main .lead{margin-top:28px}
+.menu{margin-top:56px;border-top:1px solid var(--rule-dark)}
+.menu li{display:grid;grid-template-columns:3rem 1fr auto;column-gap:16px;align-items:baseline;padding:15px 0 16px;border-bottom:1px solid var(--rule-dark)}
+.menu .n{font:italic 400 1.125rem/1 var(--f-display);color:var(--paper-muted)}
+.menu .dish{font:400 1.125rem/1.5 var(--f-kr)}
+.menu .src{font-size:var(--t-small);color:var(--paper-muted);text-align:right;white-space:nowrap}
+.dine-note{margin-top:40px;display:grid;grid-template-columns:auto 1fr;column-gap:28px;row-gap:12px;font-size:var(--t-small)}
+.dine-note dt{color:var(--paper-muted)}
+
+/* vi 주변 */
+.map{grid-column:1/8;margin-top:clamp(64px,9vh,96px);padding:28px;border:1px solid var(--rule);position:relative}
+.map svg{width:100%;height:auto}
+.map figcaption{margin-top:16px;color:var(--ink-muted)}
+.places{grid-column:9/13;margin-top:clamp(64px,9vh,96px);align-self:start}
+.places li{display:grid;grid-template-columns:1fr auto;column-gap:24px;padding:20px 0 22px;border-top:1px solid var(--rule)}
+.places li:last-child{border-bottom:1px solid var(--rule)}
+.places h3{font:400 1.25rem/1.4 var(--f-kr)}
+.places p{grid-column:1/2;margin-top:6px;font-size:var(--t-small);line-height:1.8}
+.mins{grid-row:1/3;grid-column:2;text-align:right;white-space:nowrap}
+.mins b{display:block;font:300 2.25rem/1 var(--f-display);font-variant-numeric:lining-nums}
+.mins small{display:block;margin-top:6px;font:500 .8125rem/1 var(--f-label);letter-spacing:.16em;color:var(--ink-muted)}
+
+/* vii 예약 */
+.book-l{grid-column:3/7;margin-top:clamp(64px,9vh,96px)}
+.book-r{grid-column:8/13;margin-top:clamp(64px,9vh,96px)}
+.ptable{width:100%;border-collapse:collapse}
+.ptable caption{text-align:left;padding-bottom:14px;color:var(--ink-muted)}
+.ptable th,.ptable td{padding:14px 0;border-top:1px solid var(--rule);text-align:left;font-weight:400;vertical-align:baseline}
+.ptable tr:last-child th,.ptable tr:last-child td{border-bottom:1px solid var(--rule)}
+.ptable th span{display:block;font-size:var(--t-small);color:var(--ink-muted)}
+.ptable td{text-align:right;font:300 1.375rem/1 var(--f-kr);white-space:nowrap}
+.policy{margin-top:48px;display:grid;grid-template-columns:auto 1fr;column-gap:24px;row-gap:12px;font-size:var(--t-small)}
+.policy dt{color:var(--ink-muted);font:500 var(--t-label)/1.9 var(--f-label);letter-spacing:.2em}
+.cal-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;padding-bottom:16px}
+.cal-head h3{font:400 1.375rem/1.3 var(--f-kr)}
+.cal-wd,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal-wd{border-top:1px solid var(--ink)}
+.cal-wd span{padding:10px 8px;color:var(--ink-muted);font:500 var(--t-label)/1 var(--f-label);letter-spacing:.1em}
+.cal-grid li{min-height:68px;padding:8px 8px 10px;border-top:1px solid var(--rule);display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.cal-grid .d{font:400 1.1875rem/1 var(--f-display);font-variant-numeric:lining-nums}
+.cal-grid .r{font-size:.8125rem;line-height:1.2}
+.cal-grid .low .r{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
+.cal-grid .full .d{color:var(--ink-muted);text-decoration:line-through;text-decoration-color:var(--accent);text-decoration-thickness:1px}
+.cal-grid .full .r{color:var(--ink-muted)}
+.cal-legend{margin-top:16px;padding-top:14px;border-top:1px solid var(--rule);font-size:var(--t-small);color:var(--ink-muted)}
+.form{margin-top:56px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 24px}
+.form .full-w{grid-column:1/-1}
+.f label{display:block;color:var(--ink-muted)}
+.f input,.f select{width:100%;height:48px;padding:0;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);font:400 1.0625rem/1 var(--f-kr);appearance:none;-webkit-appearance:none}
+.f select{background:linear-gradient(45deg,transparent 50%,var(--ink) 50%) calc(100% - 13px) 21px/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,var(--ink) 50%) calc(100% - 7px) 21px/6px 6px no-repeat}
+.f input::placeholder{color:var(--ink-muted)}
+.f input:focus-visible,.f select:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+.form-end{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px}
+.form-msg{font-size:var(--t-small)}
+
+/* 푸터 */
+.ft{padding-block:clamp(96px,14vh,160px) 48px;background:var(--bg)}
+.ft-mark{grid-column:1/3;grid-row:1/3;display:flex;flex-direction:column;align-items:center;gap:20px;justify-self:start}
+.ft-mark::before{content:"";width:1px;height:72px;background:var(--accent)}
+.ft-name{writing-mode:vertical-rl;font:300 2.5rem/1 var(--f-kr);letter-spacing:.4em}
+.ft-en{font:italic 400 1.0625rem/1 var(--f-display);color:var(--ink-muted);writing-mode:vertical-rl}
+.ft-col{font-size:var(--t-small);line-height:1.9}
+.ft-col .label{color:var(--ink-muted);margin-bottom:10px}
+.ft-col address{font-style:normal}
+.ft-a{grid-column:3/6}
+.ft-b{grid-column:6/9}
+.ft-news{grid-column:9/13}
+.ft-news .label{display:block;color:var(--ink-muted);margin-bottom:6px}
+.ft-news div{display:flex;gap:16px;align-items:flex-end}
+.ft-news input{flex:1;min-width:0;height:48px;padding:0;border:0;border-bottom:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);font:400 1rem/1 var(--f-kr)}
+.ft-news input::placeholder{color:var(--ink-muted)}
+.ft-news button{border:0;background:none;color:inherit;cursor:pointer}
+.ft-nav{grid-column:3/13;margin-top:72px;padding-top:24px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:12px 44px}
+.ft-nav a{text-decoration:none;font:400 var(--t-small)/1.6 var(--f-kr);letter-spacing:.3em}
+.ft-nav a:hover{text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:6px}
+.ft-copy{grid-column:3/13;margin-top:40px;font-size:.8125rem;color:var(--ink-muted)}
+
+/* ---------- 태블릿 ≤1080 : 6열 ---------- */
+@media (max-width:1080px){
+  :root{--gap:20px}
+  .g{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .chap{grid-column:1/-1;flex-direction:row;gap:16px;margin-bottom:40px}
+  .chap::before{height:40px}
+  .chap-t,.chap-en{writing-mode:horizontal-tb;transform:none}
+  .chap-t{letter-spacing:.3em}
+  .sec-head,.statement{grid-column:1/-1}
+  .hero-main,.scene-main,.night .scene-main{grid-column:1/-1}
+  .hero-aside,.scene-aside,.night .scene-aside{grid-column:1/5}
+  .verse{grid-column:6/7}
+  .pro-body{grid-column:2/6}
+  .facts{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:28px}
+  .facts div:nth-child(4){border-left:0;padding-left:0}
+  .room-feature .slot{grid-column:1/4}
+  .room-text{grid-column:4/7}
+  .room-list .slot{grid-column:1/3}
+  .rl-name,.rl-desc,.rl-meta{grid-column:3/7;padding-top:0}
+  .rl-desc,.rl-meta{margin-top:14px}
+  .tl time{grid-column:1/3}
+  .tl-h,.tl p{grid-column:3/7}
+  .tl p{margin-top:10px}
+  .dine-giant{grid-column:1/3}
+  .dine-main{grid-column:3/7}
+  .map{grid-column:1/-1}
+  .places{grid-column:1/-1;margin-top:48px}
+  .book-l,.book-r{grid-column:1/-1}
+  .book-r{margin-top:72px}
+  .ft-mark{grid-column:1/2}
+  .ft-a{grid-column:2/4}.ft-b{grid-column:4/7}
+  .ft-news{grid-column:2/7;margin-top:40px}
+  .ft-nav,.ft-copy{grid-column:2/7}
+  /* 밤 장면: 빛나는 창이 가운데로 들어오므로 그림 위가 아니라 아래에 글을 둔다 */
+  .night{display:block;min-height:0;background:var(--ink)}
+  .night .art{position:relative;aspect-ratio:16/10}
+  .night .veil{display:none}
+  .night .scene-in{padding-block:56px 88px}
+  .night .scene-cap{top:12px;right:12px}
+}
+
+/* ---------- 모바일 ≤720 : 4열 ---------- */
+@media (max-width:720px){
+  :root{--gap:16px}
+  .g{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .hd-in{flex-wrap:wrap;row-gap:4px;min-height:0;padding-block:14px 8px}
+  .hd nav{order:3;width:100%}
+  .nav{justify-content:space-between;gap:8px}
+  .nav a{letter-spacing:.18em}
+  .brand-en{display:none}
+  .hero-aside,.scene-aside,.night .scene-aside{grid-column:1/-1}
+  .hero-in{padding-top:112px;row-gap:24px}
+  .verse{order:-1;grid-column:1/-1;justify-self:end;padding-top:44px;padding-bottom:0;font-size:.875rem;letter-spacing:.18em;line-height:2}
+  .verse::before{height:32px}
+  .scroll{display:none}
+  .scene .scene-cap{top:12px;right:12px}
+  .hero .scene-cap{top:104px;left:var(--pad);right:auto}
+  .map text,.map tspan{font-size:21px}
+  .dine-giant{position:static}
+  .scene{display:block;min-height:0;background:var(--ink)}
+  .scene .art{position:relative;aspect-ratio:4/5}
+  .scene .veil{display:none}
+  .scene-in{padding-block:48px 80px}
+  .pro-body{grid-column:1/-1;margin-top:48px}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .facts div:nth-child(n){border-left:0;padding-left:0}
+  .facts div:nth-child(even){padding-left:16px;border-left:1px solid var(--rule)}
+  .room-feature .slot,.room-text{grid-column:1/-1}
+  .room-text{margin-top:36px}
+  .room-list .slot,.rl-name,.rl-desc,.rl-meta{grid-column:1/-1}
+  .rl-name{margin-top:22px}
+  .tl time,.tl-h,.tl p{grid-column:1/-1}
+  .tl-h{margin-top:14px}
+  .dine-giant,.dine-main{grid-column:1/-1}
+  .dine-main{margin-top:40px}
+  .menu li{grid-template-columns:2.25rem 1fr}
+  .menu .src{grid-column:2;text-align:left;white-space:normal}
+  .map{padding:16px}
+  .form{grid-template-columns:1fr}
+  .cal-grid li{min-height:60px;padding:6px 4px 8px}
+  .cal-wd span{padding:10px 4px}
+  .ft-mark{grid-column:1/2}
+  .ft-a,.ft-b{grid-column:2/5}
+  .ft-b{margin-top:28px}
+  .ft-news,.ft-nav,.ft-copy{grid-column:1/-1}
+  .ft-nav{gap:12px 28px;margin-top:56px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .js .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#about">본문 바로가기</a>
+
+<header class="hd">
+  <div class="wrap hd-in">
+    <a class="brand" href="#top" aria-label="여백재 처음으로"><span class="brand-kr">여백재</span><span class="brand-en">Yeobaek-jae</span></a>
+    <nav aria-label="주요 메뉴">
+      <ul class="nav">
+        <li><a href="#rooms">객실</a></li>
+        <li><a href="#day">하루</a></li>
+        <li><a href="#dining">식사</a></li>
+        <li><a href="#around">주변</a></li>
+        <li><a href="#booking">예약</a></li>
+      </ul>
+    </nav>
+    <a class="hd-cta" href="#booking">예약 문의</a>
+  </div>
+</header>
+
+<main>
+<!-- 히어로 · 새벽 능선 -->
+<section class="hero" id="top" aria-labelledby="h-hero">
+  <div class="art" aria-hidden="true">
+    <svg class="kb" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="hSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#4c3d31"/><stop offset=".26" stop-color="#7d6652"/><stop offset=".4" stop-color="#c9b091"/><stop offset=".5" stop-color="#e8d8bf"/>
+        </linearGradient>
+        <linearGradient id="hMist" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f1e6d3" stop-opacity="0"/><stop offset=".5" stop-color="#f1e6d3" stop-opacity=".6"/><stop offset="1" stop-color="#f1e6d3" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="hSun"><stop offset="0" stop-color="#f8eedb" stop-opacity=".95"/><stop offset=".4" stop-color="#f3e2c4" stop-opacity=".4"/><stop offset="1" stop-color="#f3e2c4" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="1600" height="900" fill="url(#hSky)"/>
+      <circle cx="1120" cy="350" r="210" fill="url(#hSun)"/>
+      <path d="M0 410C120 380 230 360 330 372C430 384 490 332 610 320C730 308 790 358 905 364C1010 370 1070 320 1190 312C1300 305 1380 350 1480 360C1540 366 1580 358 1600 354V900H0Z" fill="#c2a888"/>
+      <rect y="340" width="1600" height="140" fill="url(#hMist)"/>
+      <path d="M0 466C140 434 250 418 370 438C480 456 570 404 700 396C830 388 910 446 1040 446C1160 446 1230 412 1340 414C1460 416 1530 454 1600 446V900H0Z" fill="#957c66"/>
+      <rect y="430" width="1600" height="110" fill="url(#hMist)" opacity=".55"/>
+      <path d="M0 516C110 484 230 472 340 494C450 516 530 468 650 474C790 482 870 532 1010 522C1130 513 1210 476 1330 482C1450 488 1530 526 1600 518V900H0Z" fill="#6a5544"/>
+      <path d="M0 640C160 608 300 600 430 622C570 646 670 608 810 612C970 617 1050 662 1210 654C1350 647 1470 620 1600 630V900H0Z" fill="#4f3f33"/>
+      <path d="M0 790C200 762 380 756 560 776C760 798 900 772 1080 780C1280 788 1420 810 1600 792V900H0Z" fill="#352a22"/>
+    </svg>
+  </div>
+  <div class="veil" aria-hidden="true"></div>
+  <p class="slot-cap scene-cap">이미지 교체 · 풀블리드 16:9</p>
+  <div class="wrap g hero-in">
+    <div class="hero-main">
+      <p class="label">경남 산청 · 지리산 동쪽 물안골 <span class="nw">— 겨울, 해 뜨기 전</span></p>
+      <h1 class="hero-title" id="h-hero">해가 늦게 드는<br>골짜기의 집</h1>
+    </div>
+    <div class="hero-aside">
+      <p>1938년에 지은 안채와 사랑채를 고쳐 방 일곱 칸을 들였습니다. 하루에 열네 사람만 머뭅니다.</p>
+      <p class="ctas"><a class="btn" href="#rooms">객실 둘러보기</a><a class="link" href="#booking">12월 빈 방 보기</a></p>
+    </div>
+    <p class="verse"><span>물소리가 먼저 깨우고</span><span>해는 아홉 시에 산을 넘는다</span></p>
+  </div>
+  <a class="scroll" href="#about">Scroll</a>
+</section>
+
+<!-- i 서문 -->
+<section class="sec" id="about" aria-labelledby="h-about">
+  <div class="wrap g">
+    <div class="chap" aria-hidden="true"><span class="chap-n">i</span><span class="chap-t">머무는 법</span><span class="chap-en">Prologue</span></div>
+    <h2 class="statement rv" id="h-about">방은 일곱 칸, 마당은 하나.<br>하루에 열네 사람만 머뭅니다.</h2>
+    <div class="pro-body rv">
+      <p>1938년에 상량한 안채와 사랑채를 2024년에 고쳤습니다. 기둥과 서까래는 그대로 두고, 욕실과 난방만 새로 들였습니다.</p>
+      <p>텔레비전은 두지 않았습니다. 방마다 있는 것은 목화 솜 요 두 채와 찻잔 두 벌, 그리고 창 하나입니다.</p>
+    </div>
+    <dl class="facts rv">
+      <div><dt class="label">상량</dt><dd>1938년</dd></div>
+      <div><dt class="label">고쳐 지음</dt><dd>2024년</dd></div>
+      <div><dt class="label">객실</dt><dd>일곱 칸</dd></div>
+      <div><dt class="label">하루 손님</dt><dd>열네 명</dd></div>
+      <div><dt class="label">계곡까지</dt><dd>걸어서 6분</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ii 객실 -->
+<section class="sec dense" id="rooms" aria-labelledby="h-rooms">
+  <div class="wrap g">
+    <div class="chap" aria-hidden="true"><span class="chap-n">ii</span><span class="chap-t">객실</span><span class="chap-en">Rooms</span></div>
+    <div class="sec-head rv">
+      <h2 class="h2" id="h-rooms">방 일곱 칸, 네 가지 결</h2>
+      <p class="lead">모든 방은 온돌이고, 침대 대신 목화 솜 요를 폅니다. 방마다 창이 향하는 곳이 다릅니다. 마당, 계곡, 솔숲, 그리고 사방.</p>
+    </div>
+
+    <article class="sub room-feature rv" aria-labelledby="h-dal">
+      <figure class="slot" style="--r:4/5">
+        <svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <radialGradient id="dGlow" cx=".5" cy=".4" r=".75"><stop offset="0" stop-color="#f7ead2"/><stop offset=".6" stop-color="#ead3ad"/><stop offset="1" stop-color="#cfae80"/></radialGradient>
+            <pattern id="dBars" width="14" height="10" patternUnits="userSpaceOnUse"><rect x="6" width="2" height="10" fill="#7a5e45" opacity=".5"/></pattern>
+            <linearGradient id="dFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b08454"/><stop offset="1" stop-color="#7f5c39"/></linearGradient>
+          </defs>
+          <rect width="400" height="500" fill="#cbb391"/>
+          <rect width="400" height="30" fill="#5d4735"/>
+          <rect x="78" y="76" width="244" height="292" fill="#5d4735"/>
+          <rect x="88" y="86" width="108" height="272" fill="url(#dGlow)"/><rect x="204" y="86" width="108" height="272" fill="url(#dGlow)"/>
+          <rect x="88" y="86" width="108" height="272" fill="url(#dBars)"/><rect x="204" y="86" width="108" height="272" fill="url(#dBars)"/>
+          <g fill="#7a5e45" opacity=".6"><rect x="88" y="110" width="224" height="2"/><rect x="88" y="116" width="224" height="2"/><rect x="88" y="122" width="224" height="2"/><rect x="88" y="214" width="224" height="2"/><rect x="88" y="220" width="224" height="2"/><rect x="88" y="226" width="224" height="2"/><rect x="88" y="322" width="224" height="2"/><rect x="88" y="328" width="224" height="2"/><rect x="88" y="334" width="224" height="2"/></g>
+          <rect x="196" y="86" width="8" height="272" fill="#5d4735"/>
+          <rect y="368" width="400" height="132" fill="url(#dFloor)"/>
+          <rect y="364" width="400" height="6" fill="#5d4735"/>
+          <path d="M96 370H304L340 500H60Z" fill="#f2dcb4" opacity=".24"/>
+          <g fill="#4a3727"><rect x="246" y="430" width="108" height="10"/><ellipse cx="300" cy="430" rx="62" ry="9"/><rect x="254" y="440" width="6" height="36"/><rect x="340" y="440" width="6" height="36"/><path d="M286 421h22l-3 9h-16z"/></g>
+        </svg>
+        <figcaption class="slot-cap">이미지 교체 · 4:5</figcaption>
+      </figure>
+      <div class="room-text">
+        <p class="label muted">안채 · 3칸</p>
+        <h3 class="room-name" id="h-dal">달방<span class="en">Dal-bang, the moon room</span></h3>
+        <p class="desc">마당을 향한 띠살문 두 짝. 보름 무렵이면 달빛이 창호지를 지나 방바닥까지 들어옵니다.</p>
+        <dl class="spec">
+          <dt>넓이</dt><dd>22㎡ · 두 사람</dd>
+          <dt>창</dt><dd>남향, 마당 쪽 띠살문</dd>
+          <dt>욕실</dt><dd>편백 욕조, 온수는 장작 보일러</dd>
+        </dl>
+        <div class="price"><p><span class="label muted">1박 2식 · 2인</span><br><b>360,000원</b></p><a class="link" href="#booking">달방 예약 문의</a></div>
+      </div>
+    </article>
+
+    <ul class="sub room-list">
+      <li class="sub rv">
+        <figure class="slot" style="--r:3/2">
+          <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="600" height="400" fill="#8b7660"/>
+            <path d="M0 0H600V118C480 140 360 108 240 126C150 140 70 128 0 138Z" fill="#5c4a3b"/>
+            <rect y="120" width="600" height="190" fill="#a8947d"/>
+            <path d="M0 0H600V118C480 140 360 108 240 126C150 140 70 128 0 138Z" fill="#5c4a3b"/>
+            <g stroke="#ddd0bb" stroke-width="2" fill="none" opacity=".75"><path d="M40 176C90 170 140 182 190 176"/><path d="M260 196C320 188 380 204 440 196"/><path d="M120 236C170 230 230 242 280 236"/><path d="M380 160C420 155 470 165 520 160"/><path d="M460 226C500 221 540 231 580 226"/></g>
+            <ellipse cx="420" cy="258" rx="74" ry="22" fill="#56463a"/><ellipse cx="150" cy="292" rx="54" ry="16" fill="#4c3e32"/>
+            <path d="M0 302C120 288 240 302 360 294C460 288 540 298 600 292V400H0Z" fill="#45382d"/>
+          </svg>
+          <figcaption class="slot-cap">이미지 교체 · 3:2</figcaption>
+        </figure>
+        <div class="rl-name"><p class="label muted">사랑채 · 2칸</p><h3>물방<span class="en">Mul-bang</span></h3></div>
+        <p class="rl-desc">누마루 아래로 계곡이 흐릅니다. 일곱 칸 가운데 물소리가 가장 가깝습니다.</p>
+        <dl class="rl-meta"><dt>넓이</dt><dd>26㎡ · 두 사람</dd><dt>창</dt><dd>동향, 계곡 쪽 누마루</dd><dt>1박 2식</dt><dd>420,000원</dd></dl>
+      </li>
+      <li class="sub rv">
+        <figure class="slot" style="--r:3/2">
+          <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs><radialGradient id="sFire" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#f4c58a"/><stop offset=".4" stop-color="#d98c55"/><stop offset=".75" stop-color="#8a4a2c" stop-opacity=".6"/><stop offset="1" stop-color="#1f1914" stop-opacity="0"/></radialGradient></defs>
+            <rect width="600" height="400" fill="#4a3a2e"/>
+            <g fill="#55443a"><rect x="20" y="40" width="120" height="54" rx="20"/><rect x="160" y="30" width="150" height="60" rx="24"/><rect x="330" y="44" width="110" height="50" rx="20"/><rect x="40" y="114" width="140" height="56" rx="22"/><rect x="400" y="120" width="160" height="56" rx="22"/><rect x="460" y="40" width="120" height="58" rx="22"/></g>
+            <path d="M200 400V258Q300 176 400 258V400Z" fill="#1d1712"/>
+            <ellipse cx="300" cy="350" rx="110" ry="80" fill="url(#sFire)"/>
+            <g fill="#2b211a"><rect x="236" y="356" width="130" height="14" rx="7" transform="rotate(-8 300 363)"/><rect x="240" y="368" width="124" height="12" rx="6" transform="rotate(6 300 374)"/></g>
+            <g fill="#8a6b4f" stroke="#6b513b" stroke-width="3"><circle cx="476" cy="356" r="22"/><circle cx="522" cy="356" r="22"/><circle cx="568" cy="356" r="22"/><circle cx="499" cy="316" r="22"/><circle cx="545" cy="316" r="22"/><circle cx="522" cy="276" r="22"/></g>
+            <rect y="380" width="600" height="20" fill="#2f251d"/>
+          </svg>
+          <figcaption class="slot-cap">이미지 교체 · 3:2</figcaption>
+        </figure>
+        <div class="rl-name"><p class="label muted">별채 · 1칸</p><h3>솔방<span class="en">Sol-bang</span></h3></div>
+        <p class="rl-desc">솔숲 앞에 홀로 앉은 독채. 저녁마다 아궁이에 직접 불을 넣습니다.</p>
+        <dl class="rl-meta"><dt>넓이</dt><dd>34㎡ · 두 사람</dd><dt>창</dt><dd>북서향, 솔숲</dd><dt>1박 2식</dt><dd>540,000원</dd></dl>
+      </li>
+      <li class="sub rv">
+        <figure class="slot" style="--r:3/2">
+          <svg viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs><linearGradient id="bSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4c0a2"/><stop offset="1" stop-color="#ecdfc8"/></linearGradient></defs>
+            <rect width="600" height="400" fill="url(#bSky)"/>
+            <path d="M0 200C80 176 160 168 250 186C340 204 420 160 600 176V400H0Z" fill="#c6b094"/>
+            <path d="M0 236C100 214 200 222 300 238C400 254 480 222 600 230V400H0Z" fill="#a89176"/>
+            <path d="M0 0H600V42C450 62 150 62 0 42Z" fill="#3a2f26"/>
+            <g fill="#4a3a2e"><rect y="250" width="600" height="14"/><rect y="322" width="600" height="10"/><rect x="40" y="264" width="8" height="58"/><rect x="100" y="264" width="8" height="58"/><rect x="160" y="264" width="8" height="58"/><rect x="220" y="264" width="8" height="58"/><rect x="280" y="264" width="8" height="58"/><rect x="340" y="264" width="8" height="58"/><rect x="400" y="264" width="8" height="58"/><rect x="460" y="264" width="8" height="58"/><rect x="520" y="264" width="8" height="58"/></g>
+            <rect y="332" width="600" height="68" fill="#56453a"/>
+            <g fill="#3f3227"><rect x="12" y="40" width="24" height="360"/><rect x="564" y="40" width="24" height="360"/></g>
+          </svg>
+          <figcaption class="slot-cap">이미지 교체 · 3:2</figcaption>
+        </figure>
+        <div class="rl-name"><p class="label muted">누마루 2층 · 1칸</p><h3>바람방<span class="en">Baram-bang</span></h3></div>
+        <p class="rl-desc">사방으로 창이 난 2층 방. 겨울에는 덧창을 닫고 화로를 들입니다.</p>
+        <dl class="rl-meta"><dt>넓이</dt><dd>18㎡ · 두 사람</dd><dt>창</dt><dd>사방, 능선과 마당</dd><dt>1박 2식</dt><dd>390,000원</dd></dl>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- iii 장면 · 마당 -->
+<section class="scene" aria-labelledby="h-court">
+  <div class="art" aria-hidden="true">
+    <svg class="kb" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="cSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d6c2a3"/><stop offset="1" stop-color="#ecdfca"/></linearGradient>
+        <pattern id="maru" width="160" height="80" patternUnits="userSpaceOnUse"><rect width="160" height="80" fill="#45372b"/><path d="M0 39.5H160M0 79.5H160M52 0V40M128 40V80" stroke="#55453a" stroke-width="2"/></pattern>
+      </defs>
+      <rect width="1600" height="900" fill="url(#cSky)"/>
+      <path d="M0 360C200 324 380 316 560 336C760 358 900 306 1100 316C1300 326 1450 352 1600 344V470H0Z" fill="#cbb697"/>
+      <rect y="418" width="1600" height="18" fill="#6c5847"/>
+      <rect y="434" width="1600" height="70" fill="#b8a283"/>
+      <g stroke="#5b4939" stroke-linecap="round" fill="none"><path d="M1180 434C1170 360 1150 300 1110 250" stroke-width="7"/><path d="M1160 330C1210 300 1250 290 1290 296" stroke-width="4"/><path d="M1142 292C1100 276 1060 280 1030 296" stroke-width="4"/><path d="M1124 268C1130 236 1150 214 1176 204" stroke-width="3"/></g>
+      <g fill="#b4623f"><circle cx="1288" cy="306" r="7"/><circle cx="1250" cy="300" r="6"/><circle cx="1036" cy="306" r="6"/><circle cx="1176" cy="214" r="6"/><circle cx="1070" cy="290" r="5"/></g>
+      <rect y="504" width="1600" height="110" fill="#e6d9c3"/>
+      <g stroke="#d6c7ae" stroke-width="2"><path d="M300 528H1300M300 552H1300M300 576H1300M300 598H1300"/></g>
+      <rect y="606" width="1600" height="294" fill="url(#maru)"/>
+      <rect y="602" width="1600" height="6" fill="#7a6553"/>
+      <path d="M0 0H1600V120C1420 150 1150 168 800 170C450 168 180 150 0 120Z" fill="#2c231b"/>
+      <g fill="#4d3e31"><circle cx="0" cy="106" r="9"/><circle cx="80" cy="116" r="9"/><circle cx="160" cy="124" r="9"/><circle cx="240" cy="132" r="9"/><circle cx="320" cy="138" r="9"/><circle cx="400" cy="144" r="9"/><circle cx="480" cy="148" r="9"/><circle cx="560" cy="152" r="9"/><circle cx="640" cy="154" r="9"/><circle cx="720" cy="156" r="9"/><circle cx="800" cy="156" r="9"/><circle cx="880" cy="156" r="9"/><circle cx="960" cy="154" r="9"/><circle cx="1040" cy="152" r="9"/><circle cx="1120" cy="148" r="9"/><circle cx="1200" cy="144" r="9"/><circle cx="1280" cy="138" r="9"/><circle cx="1360" cy="132" r="9"/><circle cx="1440" cy="124" r="9"/><circle cx="1520" cy="116" r="9"/><circle cx="1600" cy="106" r="9"/></g>
+      <rect x="150" y="186" width="1300" height="22" fill="#33291f"/>
+      <g fill="#382d23"><rect x="110" y="120" width="56" height="780"/><rect x="1434" y="120" width="56" height="780"/></g>
+    </svg>
+  </div>
+  <div class="veil" aria-hidden="true"></div>
+  <p class="slot-cap scene-cap">이미지 교체 · 풀블리드 16:9</p>
+  <div class="wrap g scene-in rv">
+    <div class="scene-main">
+      <p class="label"><i>iii</i> · 대청에서 본 마당</p>
+      <h2 class="scene-title" id="h-court">문을 들어 올리면<br>마당이 방이 된다</h2>
+    </div>
+    <p class="scene-aside">대청의 분합문은 위로 접어 들쇠에 겁니다. 4월부터 10월까지는 문을 걸어 둔 채 지냅니다.</p>
+  </div>
+</section>
+
+<!-- iv 하루의 흐름 -->
+<section class="sec dense" id="day" aria-labelledby="h-day">
+  <div class="wrap g">
+    <div class="chap" aria-hidden="true"><span class="chap-n">iv</span><span class="chap-t">하루의 흐름</span><span class="chap-en">A Day</span></div>
+    <div class="sec-head rv">
+      <h2 class="h2" id="h-day">세 시에 와서,<br>다음 날 열한 시에 떠난다</h2>
+      <p class="lead">스무 시간 가운데 정해진 일정은 두 끼뿐입니다. 나머지는 비워 둡니다.</p>
+    </div>
+    <ol class="sub tl">
+      <li class="sub rv"><time datetime="15:00">15:00</time><div class="tl-h"><span class="label">오후</span><h3>도착, 솔잎차 한 잔</h3></div><p>짐은 대청 끝에 두고 차부터 마십니다. 방 안내는 십 분이면 끝납니다.</p></li>
+      <li class="sub rv"><time datetime="17:10">17:10</time><div class="tl-h"><span class="label">해 질 녘</span><h3>대숲길 한 바퀴</h3></div><p>해는 다섯 시 십 분에 서쪽 능선을 넘습니다. 1.2km를 돌고 오면 마당에 등이 켜져 있습니다.</p></li>
+      <li class="sub rv"><time datetime="19:00">19:00</time><div class="tl-h"><span class="label">저녁</span><h3>아홉 접시의 저녁</h3></div><p>안채 상방에 일곱 상을 차립니다. 차림은 매달 1일에 바뀝니다.</p></li>
+      <li class="sub rv after"><time datetime="21:30">21:30</time><div class="tl-h"><span class="label">밤</span><h3>아궁이의 마지막 장작</h3></div><p>별채 앞 아궁이에 마지막 장작을 넣습니다. 맑은 밤에는 마당 위로 별이 촘촘합니다.</p></li>
+      <li class="sub rv after"><time datetime="06:40">06:40</time><div class="tl-h"><span class="label">새벽</span><h3>계곡 안개</h3></div><p>해 뜨기 전, 계곡 소까지 걸어서 6분. 안개는 열 시 반쯤 걷힙니다.</p></li>
+      <li class="sub rv"><time datetime="08:00">08:00</time><div class="tl-h"><span class="label">아침</span><h3>흰죽과 소반</h3></div><p>아침상은 방으로 들입니다. 죽을 다 비울 즈음, 아홉 시에 해가 능선을 넘어 마당에 닿습니다.</p></li>
+      <li class="sub rv"><time datetime="11:00">11:00</time><div class="tl-h"><span class="label">오전</span><h3>떠나는 시간</h3></div><p>퇴실을 열한 시로 정한 것은 늦잠 때문입니다. 차는 마지막 한 잔까지 내립니다.</p></li>
+    </ol>
+  </div>
+</section>
+<div class="dusk" aria-hidden="true"></div>
+
+<!-- v 식사 -->
+<section class="sec on-ink" id="dining" aria-labelledby="h-dining">
+  <div class="wrap g">
+    <div class="dine-giant" aria-hidden="true"><span class="giant">9</span><span class="giant-cap label">아홉 접시 · 19:00</span></div>
+    <div class="dine-main rv">
+      <div class="chap row" aria-hidden="true"><span class="chap-n">v</span><span class="chap-t">식사</span><span class="chap-en">Dining</span></div>
+      <h2 class="h2" id="h-dining">12킬로미터 안에서 온<br>아홉 접시</h2>
+      <p class="lead">부엌은 윤해솔이 맡습니다. 재료는 여백재에서 12km 안의 밭과 강, 장독에서만 가져오고, 차림은 매달 1일에 바꿉니다. 아래는 12월 차림입니다.</p>
+      <ol class="menu">
+        <li><span class="n">i</span><span class="dish">곶감 말이와 솔잎차</span><span class="src">시천면 곶감 덕장 · 4km</span></li>
+        <li><span class="n">ii</span><span class="dish">도토리묵, 들기름</span><span class="src">물안골 뒷산 · 500m</span></li>
+        <li><span class="n">iii</span><span class="dish">겨울 배추와 무 생채</span><span class="src">마당 뒤 텃밭 · 40m</span></li>
+        <li><span class="n">iv</span><span class="dish">다슬기 맑은국</span><span class="src">덕천강 · 3km</span></li>
+        <li><span class="n">v</span><span class="dish">흑돼지 수육과 묵은지</span><span class="src">단성면 농가 · 9km</span></li>
+        <li><span class="n">vi</span><span class="dish">참나무 표고 구이</span><span class="src">원목 재배장 · 6km</span></li>
+        <li><span class="n">vii</span><span class="dish">가마솥 밥과 누룽지</span><span class="src">마을 논 · 1km</span></li>
+        <li><span class="n">viii</span><span class="dish">된장과 장아찌 세 가지</span><span class="src">여백재 장독대 · 20m</span></li>
+        <li><span class="n">ix</span><span class="dish">구운 밤과 엿강정</span><span class="src">마을 방앗간 · 2km</span></li>
+      </ol>
+      <dl class="dine-note">
+        <dt class="label">아침 · 08:00</dt><dd>흰죽, 장아찌 세 가지, 구운 김. 방으로 들입니다.</dd>
+        <dt class="label">포함</dt><dd>저녁과 아침은 1박 2식 요금에 들어 있습니다. 못 드시는 재료는 예약 때 알려 주세요.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- vi 주변 -->
+<section class="sec" id="around" aria-labelledby="h-around">
+  <div class="wrap g">
+    <div class="chap" aria-hidden="true"><span class="chap-n">vi</span><span class="chap-t">주변</span><span class="chap-en">Around</span></div>
+    <div class="sec-head rv">
+      <h2 class="h2" id="h-around">걸어서 닿는 것들</h2>
+      <p class="lead">가장 가까운 편의점은 차로 12분 거리에 있습니다. 대신 걸어서 40분 안에 계곡과 대숲과 암자가 있습니다.</p>
+    </div>
+    <figure class="map rv">
+      <svg viewBox="0 0 640 520" role="img" aria-labelledby="map-t">
+        <title id="map-t">여백재 주변 약도. 계곡 소 걸어서 6분, 대숲길 18분, 무진암 40분, 읍내 정류장 차로 12분.</title>
+        <g fill="none" stroke="#d5c9b7" stroke-width="1">
+          <path d="M472 96C496 96 512 110 512 128C512 148 494 160 472 158C452 156 440 142 442 126C444 108 456 96 472 96Z"/>
+          <path d="M470 60C520 58 560 90 562 128C564 170 520 196 474 194C424 192 392 162 396 124C400 86 430 62 470 60Z"/>
+          <path d="M468 28C548 24 604 76 606 132C608 196 548 236 470 232C390 228 346 184 350 126C354 70 400 32 468 28Z"/>
+          <path d="M462 0C580 -6 640 60 640 140C640 230 560 276 466 272C366 268 304 210 308 128C312 50 370 4 462 0Z"/>
+          <path d="M96 70C140 66 170 96 168 130C166 166 132 186 96 182C58 178 36 152 40 120C44 90 66 72 96 70Z"/>
+          <path d="M90 30C170 24 214 80 210 136C206 196 150 226 90 220C26 214 0 170 4 118C8 66 40 34 90 30Z"/>
+        </g>
+        <path d="M640 214C590 238 540 252 480 272C420 292 380 320 330 340C270 364 210 374 160 406C120 432 80 472 44 520" stroke="#e2d7c6" stroke-width="10" fill="none"/>
+        <path d="M640 214C590 238 540 252 480 272C420 292 380 320 330 340C270 364 210 374 160 406C120 432 80 472 44 520" stroke="#9c8a74" stroke-width="2" fill="none"/>
+        <text x="520" y="292" transform="rotate(-18 520 292)" font-family="Cormorant Garamond, serif" font-style="italic" font-size="16" fill="#6b5c4d">물안골 계곡</text>
+        <path d="M262 310C310 350 370 388 430 424C480 454 550 480 640 498" stroke="#bcae99" stroke-width="3" fill="none"/>
+        <g fill="#d5c9b7"><rect x="186" y="318" width="12" height="9"/><rect x="204" y="330" width="12" height="9"/><rect x="176" y="338" width="12" height="9"/><rect x="214" y="312" width="10" height="8"/></g>
+        <g stroke="#bdb09c" stroke-width="2" stroke-linecap="round"><path d="M122 222v14M134 214v16M148 226v12M160 216v14M128 250v14M144 246v16M162 244v12M174 232v14"/></g>
+        <g fill="none" stroke="#6b5c4d" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 7">
+          <path d="M256 300C282 318 302 330 326 338"/>
+          <path d="M140 200C180 200 200 225 196 250C192 278 165 290 138 286C108 282 92 258 96 236C100 214 116 200 140 200Z"/>
+          <path d="M248 292C226 280 210 268 198 256"/>
+          <path d="M260 290C300 262 336 252 356 232C376 212 398 220 418 196C438 172 450 160 468 136"/>
+        </g>
+        <rect x="243" y="289" width="13" height="13" fill="#b4623f"/>
+        <text x="236" y="280" text-anchor="end" font-family="Noto Serif KR, serif" font-size="16" font-weight="500" fill="#3a3128">여백재</text>
+        <circle cx="330" cy="340" r="5" fill="#3a3128"/>
+        <text x="342" y="364" font-family="Noto Serif KR, serif" font-size="14" fill="#3a3128">계곡 소 <tspan font-family="Cormorant Garamond, serif" font-style="italic" font-size="16" fill="#6b5c4d">6분</tspan></text>
+        <text x="52" y="186" font-family="Noto Serif KR, serif" font-size="14" fill="#3a3128">대숲길 <tspan font-family="Cormorant Garamond, serif" font-style="italic" font-size="16" fill="#6b5c4d">18분</tspan></text>
+        <circle cx="470" cy="132" r="5" fill="#3a3128"/>
+        <text x="484" y="122" font-family="Noto Serif KR, serif" font-size="14" fill="#3a3128">무진암 <tspan font-family="Cormorant Garamond, serif" font-style="italic" font-size="16" fill="#6b5c4d">40분</tspan></text>
+        <text x="634" y="456" text-anchor="end" font-family="Noto Serif KR, serif" font-size="13" fill="#6b5c4d">읍내 정류장 · 차로 12분</text>
+        <g stroke="#3a3128" stroke-width="1" fill="none"><path d="M24 500H124M24 494V506M74 497V503M124 494V506"/><path d="M32 70V22M32 22l-6 12M32 22l6 12"/></g>
+        <text x="24" y="488" font-family="Cormorant Garamond, serif" font-size="14" fill="#6b5c4d">0 · 500m</text>
+        <text x="44" y="38" font-family="Cormorant Garamond, serif" font-size="16" fill="#3a3128">N</text>
+      </svg>
+      <figcaption class="label">약도 · 실제 지도나 일러스트로 교체</figcaption>
+    </figure>
+    <ol class="places rv">
+      <li><h3>계곡 소</h3><span class="mins"><b>6</b><small>걸어서 · 분</small></span><p>물안골 계곡에서 가장 깊은 웅덩이. 여름에는 발을 담그고, 겨울에는 새벽 안개를 봅니다.</p></li>
+      <li><h3>대숲길</h3><span class="mins"><b>18</b><small>걸어서 · 분</small></span><p>마을 뒤 대숲을 한 바퀴 도는 1.2km 길. 해 질 녘에 가장 조용합니다.</p></li>
+      <li><h3>무진암</h3><span class="mins"><b>40</b><small>걸어서 · 분</small></span><p>스님 두 분이 사는 작은 암자. 새벽 예불은 다섯 시이고, 누구나 앉아 있을 수 있습니다.</p></li>
+      <li><h3>물안장</h3><span class="mins"><b>15</b><small>차로 · 분</small></span><p>2일과 7일에 서는 오일장. 곶감 철에는 아침 일곱 시부터 엽니다.</p></li>
+      <li><h3>읍내 정류장</h3><span class="mins"><b>12</b><small>차로 · 분</small></span><p>도착 시각을 알려 주시면 마중을 나갑니다. 마중은 요금에 들어 있습니다.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- vii 예약 -->
+<section class="sec dense deep" id="booking" aria-labelledby="h-booking">
+  <div class="wrap g">
+    <div class="chap" aria-hidden="true"><span class="chap-n">vii</span><span class="chap-t">예약</span><span class="chap-en">Reservation</span></div>
+    <div class="sec-head rv">
+      <h2 class="h2" id="h-booking">빈 방은 한 달 앞까지 엽니다</h2>
+      <p class="lead">매달 1일 아침 아홉 시에 다음 달 방을 엽니다. 지금은 12월 방을 받고, 1월 방은 12월 1일에 열립니다.</p>
+    </div>
+    <div class="book-l rv">
+      <table class="ptable">
+        <caption class="label">1박 2식 · 2인 · 부가세 포함</caption>
+        <tbody>
+          <tr><th scope="row">달방<span>안채 · 3칸</span></th><td>360,000원</td></tr>
+          <tr><th scope="row">바람방<span>누마루 2층 · 1칸</span></th><td>390,000원</td></tr>
+          <tr><th scope="row">물방<span>사랑채 · 2칸</span></th><td>420,000원</td></tr>
+          <tr><th scope="row">솔방<span>별채 · 1칸</span></th><td>540,000원</td></tr>
+        </tbody>
+      </table>
+      <dl class="policy">
+        <dt>입실</dt><dd>오후 3시</dd>
+        <dt>퇴실</dt><dd>오전 11시</dd>
+        <dt>연박</dt><dd>둘째 밤부터 10% 덜 받습니다</dd>
+        <dt>취소</dt><dd>7일 전까지 전액, 3일 전까지 절반을 돌려 드립니다</dd>
+        <dt>나이</dt><dd>만 13세 이상</dd>
+        <dt>반려동물</dt><dd>함께 오시기 어렵습니다</dd>
+      </dl>
+    </div>
+    <div class="book-r rv">
+      <div class="cal" role="group" aria-labelledby="cal-h">
+        <div class="cal-head"><h3 id="cal-h">2026년 12월</h3><p class="label muted">남은 방 71박 · 주말 만실</p></div>
+        <div class="cal-wd" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+        <ol class="cal-grid">
+          <li aria-hidden="true"></li><li aria-hidden="true"></li>
+          <li><span class="d">1</span><span class="r">4칸</span></li>
+          <li><span class="d">2</span><span class="r">5칸</span></li>
+          <li><span class="d">3</span><span class="r">3칸</span></li>
+          <li class="full"><span class="d">4</span><span class="r">만실</span></li>
+          <li class="full"><span class="d">5</span><span class="r">만실</span></li>
+          <li><span class="d">6</span><span class="r">2칸</span></li>
+          <li><span class="d">7</span><span class="r">6칸</span></li>
+          <li><span class="d">8</span><span class="r">5칸</span></li>
+          <li><span class="d">9</span><span class="r">4칸</span></li>
+          <li><span class="d">10</span><span class="r">2칸</span></li>
+          <li class="full"><span class="d">11</span><span class="r">만실</span></li>
+          <li class="full"><span class="d">12</span><span class="r">만실</span></li>
+          <li class="low"><span class="d">13</span><span class="r">1칸</span></li>
+          <li><span class="d">14</span><span class="r">5칸</span></li>
+          <li><span class="d">15</span><span class="r">6칸</span></li>
+          <li><span class="d">16</span><span class="r">4칸</span></li>
+          <li><span class="d">17</span><span class="r">3칸</span></li>
+          <li class="full"><span class="d">18</span><span class="r">만실</span></li>
+          <li class="full"><span class="d">19</span><span class="r">만실</span></li>
+          <li><span class="d">20</span><span class="r">2칸</span></li>
+          <li><span class="d">21</span><span class="r">4칸</span></li>
+          <li><span class="d">22</span><span class="r">3칸</span></li>
+          <li class="low"><span class="d">23</span><span class="r">1칸</span></li>
+          <li class="full"><span class="d">24</span><span class="r">만실</span></li>
+          <li class="full"><span class="d">25</span><span class="r">만실</span></li>
+          <li class="full"><span class="d">26</span><span class="r">만실</span></li>
+          <li><span class="d">27</span><span class="r">2칸</span></li>
+          <li><span class="d">28</span><span class="r">5칸</span></li>
+          <li><span class="d">29</span><span class="r">3칸</span></li>
+          <li class="low"><span class="d">30</span><span class="r">1칸</span></li>
+          <li class="full"><span class="d">31</span><span class="r">만실</span></li>
+        </ol>
+        <p class="cal-legend">숫자는 그날 밤 남은 방입니다(전체 7칸). 만실인 날은 대기 신청을 받습니다.</p>
+      </div>
+      <form class="form" id="inq" novalidate>
+        <div class="f"><label class="label" for="f-name">이름</label><input id="f-name" name="name" autocomplete="name" placeholder="한서윤"></div>
+        <div class="f"><label class="label" for="f-tel">연락처</label><input id="f-tel" name="tel" type="tel" autocomplete="tel" placeholder="010-0000-0000"></div>
+        <div class="f"><label class="label" for="f-date">입실 날짜</label><input id="f-date" name="date" placeholder="12월 15일"></div>
+        <div class="f"><label class="label" for="f-nights">머무는 밤</label><select id="f-nights" name="nights"><option>1박</option><option selected>2박</option><option>3박</option></select></div>
+        <div class="f full-w"><label class="label" for="f-room">객실</label><select id="f-room" name="room"><option>달방 · 안채</option><option>물방 · 사랑채</option><option>솔방 · 별채</option><option>바람방 · 누마루</option></select></div>
+        <div class="form-end full-w"><button class="btn" type="submit">예약 문의 보내기</button><p class="form-msg" id="inq-msg" aria-live="polite">하루 안에 전화로 답을 드립니다.</p></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- viii 장면 · 밤의 창 -->
+<section class="scene night" aria-labelledby="h-cta">
+  <div class="art" aria-hidden="true">
+    <svg class="kb" viewBox="0 0 1600 900" preserveAspectRatio="xMaxYMid slice">
+      <defs>
+        <radialGradient id="nGlow" cx=".5" cy=".46" r=".72"><stop offset="0" stop-color="#f6e4c0"/><stop offset=".55" stop-color="#e2b886"/><stop offset="1" stop-color="#b07a4d"/></radialGradient>
+        <radialGradient id="nSpill" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#d9a46e" stop-opacity=".35"/><stop offset="1" stop-color="#d9a46e" stop-opacity="0"/></radialGradient>
+        <pattern id="nBars" width="18" height="10" patternUnits="userSpaceOnUse"><rect x="8" width="2" height="10" fill="#5b3f2b" opacity=".8"/></pattern>
+      </defs>
+      <rect width="1600" height="900" fill="#2b231c"/>
+      <rect y="800" width="1600" height="100" fill="#241d17"/>
+      <ellipse cx="1250" cy="820" rx="460" ry="70" fill="url(#nSpill)"/>
+      <rect x="1030" y="120" width="440" height="680" fill="#46342a"/>
+      <rect x="1044" y="134" width="200" height="652" fill="url(#nGlow)"/><rect x="1256" y="134" width="200" height="652" fill="url(#nGlow)"/>
+      <rect x="1044" y="134" width="200" height="652" fill="url(#nBars)"/><rect x="1256" y="134" width="200" height="652" fill="url(#nBars)"/>
+      <g fill="#5b3f2b" opacity=".85"><rect x="1044" y="190" width="412" height="3"/><rect x="1044" y="200" width="412" height="3"/><rect x="1044" y="210" width="412" height="3"/><rect x="1044" y="452" width="412" height="3"/><rect x="1044" y="462" width="412" height="3"/><rect x="1044" y="472" width="412" height="3"/><rect x="1044" y="710" width="412" height="3"/><rect x="1044" y="720" width="412" height="3"/><rect x="1044" y="730" width="412" height="3"/></g>
+      <rect x="1244" y="134" width="12" height="652" fill="#46342a"/>
+    </svg>
+  </div>
+  <div class="veil" aria-hidden="true"></div>
+  <p class="slot-cap scene-cap">이미지 교체 · 풀블리드 16:9</p>
+  <div class="wrap g scene-in rv">
+    <div class="scene-main">
+      <p class="label"><i>viii</i> · 오늘 밤 아홉 시 반, 별채</p>
+      <h2 class="scene-title" id="h-cta">오늘 밤,<br>불을 넣어 둘까요</h2>
+    </div>
+    <div class="scene-aside">
+      <p>12월에 남은 방은 71박입니다. 주말은 모두 찼고, 평일 밤이 조금 남았습니다.</p>
+      <p class="ctas"><a class="btn" href="#booking">예약 문의</a><a class="link" href="tel:0550001938">055-000-1938</a></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="ft">
+  <div class="wrap g">
+    <div class="ft-mark"><p class="ft-name">여백재</p><p class="ft-en">Yeobaek-jae · est. 1938</p></div>
+    <div class="ft-col ft-a"><p class="label">찾아오는 길</p><address>경남 산청군 시천면 물안골길 7<br>읍내 정류장에서 차로 12분, 마중 가능</address></div>
+    <div class="ft-col ft-b"><p class="label">문의</p><p><a href="tel:0550001938">055-000-1938</a><br><a href="mailto:stay@yeobaek.example">stay@yeobaek.example</a><br>전화는 오전 10시부터 오후 6시까지</p></div>
+    <form class="ft-news" id="news">
+      <label class="label" for="nl">계절 편지 · 절기마다, 일 년에 네 번</label>
+      <div><input id="nl" type="email" autocomplete="email" placeholder="이메일 주소"><button class="link" type="submit">받기</button></div>
+    </form>
+    <nav class="ft-nav" aria-label="바닥 메뉴"><a href="#rooms">객실</a><a href="#day">하루</a><a href="#dining">식사</a><a href="#around">주변</a><a href="#booking">예약</a></nav>
+    <p class="ft-copy">© 2026 여백재 · 가상의 숙소를 위한 예시 페이지입니다.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var hd=document.querySelector('.hd'),hero=document.querySelector('.hero');
+  function onS(){hd.classList.toggle('solid',window.scrollY>hero.offsetHeight-90)}
+  addEventListener('scroll',onS,{passive:true});onS();
+  var els=document.querySelectorAll('.rv');
+  var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(rm||!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')})}
+  else{var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});els.forEach(function(e){io.observe(e)})}
+  var links=[].slice.call(document.querySelectorAll('.nav a'));
+  if('IntersectionObserver' in window){var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;links.forEach(function(a){if(a.getAttribute('href')==='#'+e.target.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})})},{rootMargin:'-45% 0px -50% 0px'});
+    links.forEach(function(a){var s=document.querySelector(a.getAttribute('href'));if(s)io2.observe(s)})}
+  var f=document.getElementById('inq'),m=document.getElementById('inq-msg');
+  f.addEventListener('submit',function(e){e.preventDefault();var t=f.tel.value.trim();m.textContent=t?'문의를 받았습니다. 하루 안에 '+t+'로 전화드립니다.':'연락처를 적어 주시면 하루 안에 전화드립니다.'});
+  var n=document.getElementById('news');
+  n.addEventListener('submit',function(e){e.preventDefault();n.querySelector('button').textContent='신청됨'});
+})();
+</script>
+</body>
+</html>

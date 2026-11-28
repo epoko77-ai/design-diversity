@@ -75,6 +75,16 @@ for (const entry of fs.readdirSync(TEMPLATES, { withFileTypes: true })) {
   }
 }
 
+// 4) site/public/templates/web/{slug}/index.html (web v5 live demo + download)
+const WEB_TEMPLATES = path.join(TEMPLATES, "web");
+fs.mkdirSync(WEB_TEMPLATES, { recursive: true });
+for (const entry of fs.readdirSync(WEB_TEMPLATES, { withFileTypes: true })) {
+  if (entry.isDirectory() && !slugSet.has(entry.name)) {
+    fs.rmSync(path.join(WEB_TEMPLATES, entry.name), { recursive: true, force: true });
+    console.log(`[sync-data] pruned templates/web/${entry.name}/`);
+  }
+}
+
 for (const slug of slugs) {
   const srcDir = path.join(SRC_PACKS, slug);
   const dstDir = path.join(DATA_PACKS, slug);
@@ -93,6 +103,15 @@ for (const slug of slugs) {
   // v5: editable native template, served for direct download
   const tpl = path.join(srcDir, "template.pptx");
   if (fs.existsSync(tpl)) fs.copyFileSync(tpl, path.join(TEMPLATES, `${slug}.pptx`));
+  // web v5: single-file HTML template
+  const webTpl = path.join(srcDir, "template", "index.html");
+  const webOut = path.join(WEB_TEMPLATES, slug);
+  if (fs.existsSync(webTpl)) {
+    fs.mkdirSync(webOut, { recursive: true });
+    fs.copyFileSync(webTpl, path.join(webOut, "index.html"));
+  } else {
+    fs.rmSync(webOut, { recursive: true, force: true });
+  }
   // premium packs: copy detail-page renders into public/previews/{slug}/NN-id.png
   const pagesSrc = path.join(srcDir, "pages");
   if (fs.existsSync(pagesSrc) && fs.statSync(pagesSrc).isDirectory()) {

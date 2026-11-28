@@ -2,7 +2,7 @@ slug: web-news-journal-grid
 display_name: News / Journal Grid
 track: web
 family: news-grid
-summary: 신문 1면 미감 — 다단 밀집 그리드·굵은 세리프 헤드라인·룰 라인 구획·빨강 한 점.
+summary: 신문 1면 원페이지(가상 독립 언론 「행간」) — 뉴스프린트 바탕에 한글 세리프 제호와 귀 박스, 옥스퍼드 이중 룰과 판면 번호(A1–E1), 0.5/1/3px 룰 위계로 나눈 다단 기사 그리드, 헤드라인 5단 위계, 빨강 한 점. 오늘의 브리핑·탐사 쇼피스(거대 숫자+사다리 차트)·사설 2단·회계 공개·점선 구독 신청서까지 단일 파일 HTML 템플릿에 포함.
 axes: { color: mono, type: serif-editorial, layout: strict-grid, space: dense, motion: none }
 sources:
   - { title: "Awwwards — Editorial Layout Inspiration", url: "https://www.awwwards.com/inspiration/editorial-layout", type: article }
@@ -11,3 +11,14 @@ sources:
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template/index.html
+template_sections: 9   # 헤더 + 섹션 7(A1·A2·A3·B1·C1·D1·E1) + 푸터
+fonts:
+  - { name: Playfair Display, role: "헤드라인 라틴·숫자·folio 번호", license: OFL-1.1, url: "https://fonts.google.com/specimen/Playfair+Display" }
+  - { name: Noto Serif KR, role: "제호·한글 헤드라인·데크·풀퀘이트·본문 한글", license: OFL-1.1, url: "https://fonts.google.com/noto/specimen/Noto+Serif+KR" }
+  - { name: Source Serif 4, role: "본문 라틴", license: OFL-1.1, url: "https://fonts.google.com/specimen/Source+Serif+4" }
+  - { name: Archivo, role: "키커·메타·내비·버튼 라틴", license: OFL-1.1, url: "https://fonts.google.com/specimen/Archivo" }
+  - { name: Pretendard Variable, role: "키커·메타·내비·버튼 한글", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Georgia / system-ui, role: "폴백", license: "system font", url: "" }
+qa: {check_web: pass, render: pass, visual_review: pass}

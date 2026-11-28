@@ -2,11 +2,21 @@ slug: web-couture-color-block
 display_name: 쿠튀르 컬러 블록
 track: web
 family: couture-color-block
-summary: 흰 캔버스에 채도 있는 솔리드 컬러 블록(버건디·포레스트·코발트)이 큼직하게 비대칭으로 깔리고 가는 디스플레이 세리프와 경계를 가로지르는 룩북 사진이 얹히는, 모션 없는 정적 쿠튀르 컬러 블록 웹 스타일.
+summary: 가상 디자이너 레이블의 시즌 컬렉션 원페이지 — 흰 캔버스에 버건디·포레스트·코발트 솔리드 블록이 섹션마다 한 색씩 좌우를 바꿔 깔리고, 룩북 사진과 거대 세리프가 블록 경계(솔기)를 넘으며 흰 쪽 잉크 / 블록 쪽 웜화이트로 갈린다. 1px 스티치 점선, 가는 Playfair·Bodoni와 Inter 대비, 모션 없음. 단일 파일 HTML 템플릿 6섹션 + 내비·푸터 포함.
 axes: { color: vivid-primary, type: serif-editorial, layout: asymmetric, space: airy, motion: none }
 sources:
   - { title: "Awwwards — Fashion Websites", url: "https://www.awwwards.com/websites/fashion/", type: article }
   - { title: "Selvane — Typography and Fashion: The Visual Language of Luxury", url: "https://www.selvane.co/blogs/knowledge/typography-and-fashion-the-visual-language-of-luxury", type: article }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 폰트는 공개 웹폰트(Playfair Display·Bodoni Moda·Inter, OFL). 룩북 사진은 placeholder 규격만. 버건디·포레스트·코발트 블록색은 브랜드 고유색을 회피한 본 팩 자체 지정값."
+license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰·템플릿이며 원자산 사본이 아님. 폰트는 공개 웹폰트(Playfair Display·Bodoni Moda·Inter·Noto Serif KR·Pretendard, 모두 OFL). 룩북 사진은 placeholder 슬롯만. 버건디·포레스트·코발트 블록색은 브랜드 고유색을 회피한 본 팩 자체 지정값. 템플릿의 레이블 「MAREUM 마름」·디자이너 서하윤·장소 「성수 직조창」은 가상."
 source_depth: full
 status: pass
+spec_version: v5
+template: template/index.html
+template_sections: 6
+fonts:
+  - { name: Playfair Display, role: "라틴 디스플레이(히어로 워드·제목)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Playfair+Display" }
+  - { name: Bodoni Moda, role: "브랜드 워드마크·라벨·로마 숫자·거대 숫자", license: OFL-1.1, url: "https://fonts.google.com/specimen/Bodoni+Moda" }
+  - { name: Noto Serif KR, role: "한글 디스플레이(제목·진술문, 300/400)", license: OFL-1.1, url: "https://fonts.google.com/noto/specimen/Noto+Serif+KR" }
+  - { name: Inter, role: "라틴 본문·버튼·숫자", license: OFL-1.1, url: "https://fonts.google.com/specimen/Inter" }
+  - { name: Pretendard Variable, role: "한글 본문", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+qa: {check_web: pass, render: pass, visual_review: pass}

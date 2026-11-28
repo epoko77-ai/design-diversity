@@ -3,18 +3,19 @@ display_name: 애시드 디스플레이 테크 진
 track: web
 family: acid-tech-zine
 category: premium
-spec_version: v3.1-2026-08-16
 reference_mode: style_synthesis
-summary: 짙은 캔버스에 애시드 민트·울트라바이올렛 듀오 강조가 충돌하고 굵은 포스터 디스플레이·의도적으로 어긋난 비대칭 진(zine) 레이아웃·하드 오프셋 스냅 모션의 테크 매거진 웹 스타일.
+summary: 가상 격월간 테크 진 「HOTFIX」 18호 원페이지. 짙은 캔버스에 애시드 민트·울트라바이올렛 듀오가 부딪치고, 확장폭 Archivo 900 마스트헤드가 잡지 표지처럼 첫 화면을 채운다. 애시드 테이프(찢은 끝 띠)와 하드 오프셋 그림자가 시그니처다. 표지·차례·민트 색면 피처(+2.3°C)·리뷰 5종·바이올렛 색면 해커톤(48시간)·지난 호 더미·구독으로 구성한 단일 파일 HTML 템플릿, 7섹션.
 axes: { color: dark, type: heavy-display, layout: asymmetric, space: balanced, motion: snappy }
-pages:
-  - { id: hero, label: 히어로 (듀오 강조), kind: hero }
-  - { id: nav, label: 헤더·내비게이션, kind: nav }
-  - { id: content, label: 기사 콘텐츠, kind: content }
-  - { id: gallery, label: 기사 그리드 갤러리, kind: gallery }
-  - { id: cta-footer, label: 구독 CTA·푸터, kind: cta-footer }
 sources:
   - { title: "awesome-claude-design — The Verge design system", url: "https://github.com/VoltAgent/awesome-claude-design", type: official }
-license: "원자산은 각 출처 라이선스를 따름(awesome-claude-design MIT). 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. The Verge는 디자인 결의 brand_inspiration 영감 출처로만 참조하며 로고·독점 폰트 명세를 포함하지 않는다 — 타이포는 공개 웹폰트(Clash Display Fontshare 무료·Inter OFL)로 대체한다. 색값은 본 팩 자체 지정값."
+license: "원자산은 각 출처 라이선스를 따름(awesome-claude-design MIT). 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. The Verge는 디자인 결의 brand_inspiration 영감 출처로만 참조하며 로고·독점 폰트·레이아웃을 복제하지 않는다 — 템플릿의 브랜드·인물·제품은 모두 가상이다. 타이포는 공개 웹폰트(Archivo OFL·Pretendard OFL)로 대체한다. 색값은 본 팩 자체 지정값."
 source_depth: partial
 status: pass
+spec_version: v5
+template: template/index.html
+template_sections: 7
+fonts:
+  - { name: Archivo, role: "디스플레이·숫자 (가변 wdth 62–125 · wght 500–900, 마스트헤드는 125%/900)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Archivo" }
+  - { name: Pretendard Variable, role: "한글·본문·라벨 (라틴은 Inter 계열)", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: "Arial Black / Apple SD Gothic Neo", role: "폴백", license: "system font", url: "" }
+qa: {check_web: pass, render: pass, visual_review: pass}

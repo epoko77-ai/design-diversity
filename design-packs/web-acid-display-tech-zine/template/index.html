@@ -1,0 +1,888 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HOTFIX — 격월간 테크 진 No.18</title>
+<meta name="description" content="격월간 테크 진 HOTFIX 18호. 데이터센터 냉각수 커버 스토리, 14일 리뷰 5종, 48시간 수리 해커톤 참가자 모집.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* ── 토큰: 색·폰트·간격·형태·모션은 여기서만 바꾼다 ───────────────── */
+:root{
+  --bg:#101014;        /* 캔버스 */
+  --bg-alt:#1B1B22;    /* 패널·지난 호 섹션 */
+  --text:#ECECEC;      /* 본문 16.1:1 */
+  --meta:#8A8A95;      /* 메타·캡션 5.6:1 */
+  --mint:#4FFFB0;      /* 애시드 민트: 텍스트·보더·면 */
+  --violet:#7C4DFF;    /* 울트라바이올렛: 면·보더·오프셋, 텍스트는 24px 이상만 */
+  --on-violet:#FFFFFF; /* 바이올렛 면 위 글자 4.8:1 */
+  --ink:var(--bg);     /* 민트 면 위 글자 14.7:1 */
+
+  --f-display:"Archivo","Arial Black",Helvetica,sans-serif;
+  --f-ko:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  --wide:125%;   /* Archivo 확장폭: 마스트헤드·거대 숫자 */
+  --narrow:75%;  /* Archivo 압축폭: 쪽 번호·가격 */
+
+  --t-mast:20.8cqi;                        /* 마스트헤드: 콘텐츠 폭을 꽉 채움 */
+  --t-giant-a:clamp(4.5rem,15vw,13.5rem);  /* 쇼피스 1: +2.3°C */
+  --t-giant-b:clamp(4.25rem,11vw,10rem);   /* 쇼피스 2: 48 */
+  --t-h1:clamp(2.25rem,4vw,3.5rem);
+  --t-h2:clamp(1.8rem,3.6vw,3rem);
+  --t-h3:1.35rem;
+  --t-index:clamp(1.5rem,2.2vw,2rem);
+  --t-lead:clamp(1.0625rem,1.3vw,1.1875rem);
+  --t-body:1.0625rem;
+  --t-small:.9375rem;
+  --t-label:.75rem;
+
+  --pad:clamp(20px,4vw,56px);
+  --max:1280px;
+  --gut:24px;
+  --sec:clamp(72px,8vw,104px);
+
+  --r:4px; --r-chip:2px; --bw:2px;
+  --off:4px; --off-l:6px; --off-xl:8px;
+  --dur:150ms; --dur-swap:120ms; --ease:cubic-bezier(.3,0,.2,1);
+  --rk:1; /* 회전 배율: 모바일 0.5 */
+}
+@media (max-width:767px){ :root{ --rk:.5; --gut:16px; } }
+
+/* ── 바탕 ─────────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 var(--t-body)/1.68 var(--f-ko);word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+body.lock{overflow:hidden}
+.page{overflow-x:clip}
+img,svg{display:block;max-width:100%}
+h1,h2,h3,p,ol,ul,dl,dd,figure,blockquote{margin:0}
+ol,ul{list-style:none;padding:0}
+a{color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{width:min(var(--max),100% - 2*var(--pad));margin-inline:auto}
+.tilt{rotate:calc(var(--rot,0deg) * var(--rk))}
+.skip{position:absolute;left:12px;top:-60px;z-index:100;background:var(--mint);color:var(--ink);padding:10px 16px;font-weight:800;text-decoration:none;border-radius:var(--r)}
+.skip:focus{top:12px}
+:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.btn-mint:focus-visible,.on-mint :focus-visible,.score:focus-visible{outline-color:var(--violet)}
+
+/* 라벨·키커 */
+.label{font:700 var(--t-label)/1.4 var(--f-ko);letter-spacing:.14em;text-transform:uppercase;color:var(--mint)}
+.label .sep{display:inline-block;width:8px;height:8px;background:currentColor;margin:0 10px 1px;vertical-align:middle}
+.disp{font-family:var(--f-display);font-stretch:var(--wide);font-weight:900}
+
+/* 링크·버튼 */
+.link{color:var(--text);text-decoration:underline;text-decoration-color:var(--mint);text-decoration-thickness:1px;text-underline-offset:.22em;font-weight:700}
+.link:hover{background:var(--violet);color:var(--on-violet);text-decoration-color:var(--on-violet)}
+.link:active{background:var(--mint);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 26px;border:var(--bw) solid transparent;border-radius:var(--r);font:800 .9375rem/1 var(--f-ko);letter-spacing:.01em;text-decoration:none;cursor:pointer;transition:translate var(--dur) var(--ease),box-shadow var(--dur) var(--ease),background-color var(--dur-swap) linear,border-color var(--dur-swap) linear,color var(--dur-swap) linear}
+.btn:active{translate:0 0;transition-duration:80ms}
+.btn-mint{background:var(--mint);color:var(--ink)}
+.btn-mint:hover{translate:-2px -2px;box-shadow:var(--off) var(--off) 0 var(--violet)}
+.btn-mint:active{box-shadow:2px 2px 0 var(--violet)}
+.btn-line{border-color:var(--violet);color:var(--text);background:transparent}
+.btn-line:hover{background:var(--violet);color:var(--on-violet);translate:-2px -2px;box-shadow:var(--off) var(--off) 0 var(--mint)}
+.btn-ink{background:var(--ink);color:var(--mint)}
+.btn-ink:hover{translate:-2px -2px;box-shadow:var(--off) var(--off) 0 var(--mint)}
+.arr{font-family:var(--f-display);font-weight:800}
+.chip{display:inline-block;padding:4px 12px;border:1px solid var(--mint);border-radius:var(--r-chip);font:700 .8125rem/1.45 var(--f-ko);color:var(--mint)}
+.chip.v{border-color:var(--violet);color:var(--text)}
+
+/* ── 시그니처: 애시드 테이프 ─────────────────────────── */
+.tape{position:absolute;z-index:4;display:flex;align-items:center;justify-content:center;height:30px;padding:0 18px;background:var(--mint);color:var(--ink);font:800 .75rem/1 var(--f-display);font-stretch:var(--wide);letter-spacing:.08em;white-space:nowrap;
+  clip-path:polygon(0 0,100% 0,96% 25%,100% 50%,96% 75%,100% 100%,0 100%,4% 75%,0 50%,4% 25%)}
+.tape.v{background:var(--violet);color:var(--on-violet)}
+.band{position:relative;z-index:6;width:112vw;margin-left:-6vw;padding:14px 0;display:flex;gap:28px;white-space:nowrap;overflow:hidden;font:900 clamp(1rem,1.6vw,1.375rem)/1 var(--f-display);font-stretch:var(--wide);letter-spacing:.02em;text-transform:uppercase}
+.band span{flex:none;display:flex;align-items:center;gap:28px}
+.band span::after{content:"";width:14px;height:14px;background:currentColor;rotate:45deg}
+.band.v{background:var(--violet);color:var(--on-violet);rotate:calc(-2deg * var(--rk));margin-block:-26px}
+.band.m{background:var(--mint);color:var(--ink);rotate:calc(1.5deg * var(--rk));margin-block:-24px}
+.band.straight{rotate:0deg;margin:0;width:100%;background:var(--mint);color:var(--ink);font-size:clamp(.875rem,1.2vw,1.0625rem)}
+
+/* ── 내비 ─────────────────────────────────────────────── */
+.nav{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:var(--bw) solid var(--mint)}
+.nav-in{height:64px;display:flex;align-items:center;gap:24px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:900 1.25rem/1 var(--f-display);font-stretch:var(--wide);letter-spacing:-.01em;color:var(--text)}
+.brand b{font:800 .6875rem/1 var(--f-display);font-stretch:var(--wide);letter-spacing:.06em;background:var(--mint);color:var(--ink);padding:5px 7px;border-radius:var(--r-chip);rotate:calc(-4deg * var(--rk))}
+.nav-in>nav{margin-left:auto}
+.nav-links{display:flex;gap:4px}
+.nav-links a{display:block;padding:8px 12px;font:700 .875rem/1 var(--f-ko);letter-spacing:.04em;color:var(--meta);text-decoration:none;border-bottom:2px solid transparent}
+.nav-links a:hover{background:var(--violet);color:var(--on-violet)}
+.nav-links a[aria-current="true"]{color:var(--mint);border-bottom-color:var(--mint)}
+.nav-cta{min-height:40px;padding:9px 20px;font-size:.875rem}
+.burger{display:none;width:40px;height:40px;border:var(--bw) solid var(--mint);background:transparent;border-radius:var(--r-chip);cursor:pointer;padding:0;place-content:center;gap:5px}
+.burger i{display:block;width:18px;height:2px;background:var(--mint)}
+.mnav{position:fixed;inset:66px 0 0;z-index:49;background:var(--bg);padding:32px var(--pad)}
+.mnav[hidden]{display:none}
+.mnav ol{display:grid;gap:20px}
+.mnav a{display:inline-block;font:800 2.2rem/1.1 var(--f-ko);letter-spacing:-.03em;text-decoration:none;color:var(--mint)}
+.mnav li:nth-child(even) a{color:var(--violet)}
+.mnav li:nth-child(odd){rotate:-1deg}.mnav li:nth-child(even){rotate:1deg}
+.mnav .label{display:block;margin-top:40px;color:var(--meta)}
+
+/* ── 히어로 · 표지 ───────────────────────────────────── */
+.hero{position:relative;isolation:isolate;padding:18px 0 clamp(48px,5vw,72px)}
+.hero::before{content:"";position:absolute;z-index:-1;left:0;bottom:0;width:40%;height:60%;background-image:radial-gradient(circle,var(--text) 1px,transparent 1.2px);background-size:24px 24px;opacity:.06}
+.hero-in{container-type:inline-size;position:relative}
+.hero-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;padding-bottom:10px;border-bottom:1px solid var(--violet);color:var(--text)}
+.hero-meta .label{color:var(--text)}
+.hero-meta .label:first-child{color:var(--mint)}
+.mast{position:relative;z-index:3;margin:14px 0 0 -.045em;font:900 var(--t-mast)/.76 var(--f-display);font-stretch:var(--wide);letter-spacing:-.04em;color:var(--mint);text-shadow:.032em .032em 0 var(--violet);white-space:nowrap}
+.hero-grid{display:grid;grid-template-columns:5fr 4fr 3fr;gap:var(--gut);align-items:start;margin-top:26px}
+.story .label{margin-bottom:12px}
+.cover-h{font:800 var(--t-h1)/1.1 var(--f-ko);letter-spacing:-.045em;margin-bottom:20px}
+.cover-h em{font-style:normal}
+.m{color:var(--mint)} .v{color:var(--violet)}
+.story .lead{font-size:var(--t-lead);line-height:1.62;max-width:34em;margin-bottom:24px}
+.btns{display:flex;flex-wrap:wrap;gap:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.cover-art{position:relative;z-index:1;margin-top:-8.4cqi;rotate:calc(-3deg * var(--rk))}
+.slot{position:relative;overflow:hidden;border-radius:var(--r)}
+.slot svg{width:100%;height:100%}
+.cap{position:absolute;left:10px;bottom:10px;z-index:2;background:var(--bg);color:var(--text);font:600 .75rem/1 var(--f-ko);letter-spacing:.04em;padding:7px 9px;border-radius:var(--r-chip)}
+.cover-art .slot{aspect-ratio:4/5;background:var(--violet);border:var(--bw) solid var(--mint);box-shadow:var(--off-l) var(--off-l) 0 var(--violet)}
+.cover-art .t1{bottom:-15px;left:40%;rotate:-4deg}
+.cover-art .t2{bottom:16%;right:-34px;rotate:78deg}
+.coverlines li{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:12px 0 14px;border-top:var(--bw) solid var(--mint)}
+.coverlines li:nth-child(even){border-top-color:var(--violet)}
+.coverlines .label{grid-column:1}
+.coverlines .t{grid-column:1;font:700 1rem/1.4 var(--f-ko)}
+.coverlines .p{grid-column:2;grid-row:1/span 2;align-self:end;font:800 1.125rem/1 var(--f-display);font-stretch:var(--narrow)}
+.barcode{margin-top:18px;width:max-content;background:var(--text);color:var(--ink);padding:10px 12px 8px;border-radius:var(--r-chip);box-shadow:var(--off) var(--off) 0 var(--violet);rotate:calc(2deg * var(--rk))}
+.barcode svg{width:150px;height:44px}
+.barcode p{display:flex;justify-content:space-between;margin-top:5px;font:800 .6875rem/1 var(--f-display);font-stretch:var(--wide);letter-spacing:.06em}
+
+/* ── 섹션 공통 머리 ───────────────────────────────────── */
+.sec{padding:var(--sec) 0}
+.h2{font:800 var(--t-h2)/1.12 var(--f-ko);letter-spacing:-.04em}
+.note{font-size:var(--t-small);line-height:1.65;color:var(--text)}
+.sec-head{display:grid;grid-template-columns:repeat(12,1fr);gap:16px var(--gut);align-items:end;margin-bottom:56px}
+.sec-head .label{grid-column:1/-1}
+.sec-head .h2{grid-column:1/span 6}
+.sec-head .side{grid-column:8/span 5;display:grid;gap:12px;justify-items:start}
+
+/* ── 차례 ─────────────────────────────────────────────── */
+.contents{border-top:1px solid var(--bg-alt)}
+.toc-grid{display:grid;grid-template-columns:4fr 8fr;gap:48px 64px;align-items:start}
+.toc-grid .h2{margin-top:12px}
+.letter{margin-top:36px;padding:28px;background:var(--bg-alt);border:var(--bw) solid var(--violet);border-radius:var(--r);box-shadow:var(--off-l) var(--off-l) 0 var(--mint)}
+.letter p{font-size:var(--t-small);line-height:1.72;margin-top:12px}
+.letter .sign{margin-top:18px;font:800 .875rem/1 var(--f-ko);color:var(--mint)}
+.toc{display:grid;grid-template-columns:1fr 1fr;gap:44px 48px}
+.toc-g h3{display:flex;align-items:center;gap:10px;padding-bottom:10px;font:900 .8125rem/1 var(--f-display);font-stretch:var(--wide);letter-spacing:.12em;color:var(--text)}
+.toc-g h3::before{content:"";width:12px;height:12px;background:var(--mint)}
+.toc-g.alt h3::before{background:var(--violet)}
+.toc-g.shift{margin:28px 0 0 24px}
+.tr{position:relative;display:grid;grid-template-columns:3.6rem 1fr;gap:14px;padding:12px 0;border-top:1px dashed var(--meta)}
+.tr .pg{font:900 var(--t-index)/1 var(--f-display);font-stretch:var(--narrow);color:var(--mint);letter-spacing:-.01em}
+.toc-g.alt .pg{color:var(--violet)}
+.tr a{font:700 1.0625rem/1.4 var(--f-ko);text-decoration:none}
+.tr a:hover{background:var(--violet);color:var(--on-violet)}
+.tr small{display:block;margin-top:4px;font-size:.875rem;color:var(--meta)}
+.stk{position:absolute;right:-6px;top:-12px;background:var(--mint);color:var(--ink);font:900 .6875rem/1 var(--f-display);font-stretch:var(--wide);letter-spacing:.1em;padding:6px 8px;border-radius:var(--r-chip);box-shadow:3px 3px 0 var(--violet);rotate:calc(6deg * var(--rk))}
+
+/* ── 피처 (민트 색면 · 쇼피스 1) ─────────────────────── */
+.feature{position:relative;background:var(--mint);color:var(--ink);padding:var(--sec) 0 calc(var(--sec) + 40px)}
+.feature .label{color:var(--ink)}
+.feat-top{display:grid;grid-template-columns:repeat(12,1fr);gap:16px var(--gut);align-items:end;container-type:inline-size}
+.feat-top .label{grid-column:1/-1}
+.delta{grid-column:1/span 7;margin:8px 0 0 -.04em;font:900 var(--t-giant-a)/.8 var(--f-display);font-stretch:var(--wide);letter-spacing:-.05em;color:var(--ink);text-shadow:.035em .035em 0 var(--violet);white-space:nowrap}
+.delta small{font-size:.34em;letter-spacing:-.02em;vertical-align:.95em;margin-left:.08em;text-shadow:.07em .07em 0 var(--violet)}
+.feat-head{grid-column:8/span 5;padding-bottom:6px}
+.feat-head .h2{margin-bottom:16px}
+.byline{font:700 .875rem/1.5 var(--f-ko)}
+.feat-body{display:grid;grid-template-columns:repeat(12,1fr);gap:40px var(--gut);margin-top:64px;align-items:start}
+.feat-aside{grid-column:1/span 4;display:grid;gap:44px;margin-left:-24px}
+.chart{background:var(--ink);color:var(--text);padding:22px 22px 18px;border-radius:var(--r);box-shadow:var(--off-l) var(--off-l) 0 var(--violet)}
+.chart .label{color:var(--mint)}
+.chart .big{margin:10px 0 14px;font:900 2rem/1 var(--f-display);font-stretch:var(--wide);color:var(--text)}
+.chart .big span{color:var(--mint)}
+.chart svg{width:100%;height:auto}
+.chart figcaption{margin-top:10px;font-size:.8125rem;line-height:1.5;color:var(--meta)}
+.fill-m{fill:var(--mint)} .fill-v{fill:var(--violet)} .fill-ink{fill:var(--ink)} .fill-alt{fill:var(--bg-alt)} .fill-t{fill:var(--text)} .fill-meta{fill:var(--meta)} .fill-w{fill:var(--on-violet)}
+.st-m{stroke:var(--mint)} .st-v{stroke:var(--violet)} .st-t{stroke:var(--text)} .st-ink{stroke:var(--ink)}
+.photo .slot{aspect-ratio:3/2;background:var(--ink);border:var(--bw) solid var(--ink);box-shadow:var(--off-l) var(--off-l) 0 var(--violet)}
+.text{grid-column:5/span 5}
+.text p+p{margin-top:20px}
+.dropcap::first-letter{float:left;font:900 4.4em/.82 var(--f-ko);color:var(--violet);margin:6px 12px 0 0}
+.text h3{margin:40px 0 12px;font:800 var(--t-h3)/1.25 var(--f-ko);letter-spacing:-.03em}
+.feature .link{color:var(--ink);text-decoration-color:var(--ink)}
+.feature .link:hover{color:var(--on-violet);text-decoration-color:var(--on-violet)}
+.text .more{margin-top:28px}
+.pull{grid-column:10/span 3;align-self:center;margin-right:-28px;padding:26px 24px;background:var(--ink);color:var(--mint);border-radius:var(--r);box-shadow:var(--off-l) var(--off-l) 0 var(--violet);font:800 1.5rem/1.38 var(--f-ko);letter-spacing:-.03em}
+.pull footer{margin-top:16px;font:500 .875rem/1.5 var(--f-ko);color:var(--text);letter-spacing:0}
+
+/* ── 리뷰 ─────────────────────────────────────────────── */
+.reviews{padding-top:calc(var(--sec) + 24px)}
+.rv-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:36px var(--gut);align-items:stretch}
+.rv{position:relative;display:flex;flex-direction:column;background:var(--bg-alt);border:var(--bw) solid var(--mint);border-radius:var(--r);padding:24px 24px 22px;box-shadow:var(--off) var(--off) 0 var(--violet);transition:translate var(--dur) var(--ease),box-shadow var(--dur) var(--ease),border-color var(--dur-swap) linear}
+.rv:nth-child(even){border-color:var(--violet);box-shadow:var(--off) var(--off) 0 var(--mint)}
+.rv:hover{translate:-2px -2px;border-color:var(--violet);box-shadow:var(--off-l) var(--off-l) 0 var(--mint)}
+.rv:nth-child(even):hover{border-color:var(--mint);box-shadow:var(--off-l) var(--off-l) 0 var(--violet)}
+.rv-pick{grid-column:1/span 6;grid-row:span 2;padding:28px}
+.rv:not(.rv-pick){grid-column:span 3}
+.rv .label{display:block;margin-bottom:10px;padding-right:64px}
+.rv h3{font:800 var(--t-h3)/1.2 var(--f-ko);letter-spacing:-.03em}
+.rv h3 a{text-decoration:none}
+.rv h3 a::after{content:"";position:absolute;inset:0}
+.rv .spec{margin-top:6px;font-size:.875rem;color:var(--meta)}
+.rv .verdict{margin-top:14px;font-size:.9375rem;line-height:1.62}
+.rv .price{margin-top:14px;font:800 1rem/1 var(--f-display);font-stretch:var(--narrow);letter-spacing:.02em}
+.meter{height:6px;margin-top:auto;background:var(--bg);border-radius:1px;overflow:hidden}
+.meter i{display:block;height:100%;width:calc(var(--s) * 10%);background:var(--mint)}
+.rv:nth-child(even) .meter i{background:var(--violet)}
+.rv.fill .meter{background:var(--ink)}
+.rv.fill .meter i{background:var(--mint)}
+.score{position:absolute;z-index:2;top:-16px;right:-12px;width:clamp(60px,24%,74px);aspect-ratio:1;display:grid;place-content:center;justify-items:center;background:var(--mint);color:var(--ink);border-radius:var(--r-chip);box-shadow:3px 3px 0 var(--violet);rotate:calc(6deg * var(--rk));font:900 1.5rem/1 var(--f-display);font-stretch:var(--narrow)}
+.score small{font:700 .625rem/1 var(--f-ko);letter-spacing:.06em;margin-top:3px}
+.rv-pick .score{width:104px;font-size:2.5rem;top:-20px;right:-16px}
+.rv-pick .score small{font-size:.75rem}
+.rv-pick .label{padding-right:110px}
+.rv-pick h3{font-size:clamp(1.75rem,2.6vw,2.25rem)}
+.rv-pick .slot{aspect-ratio:16/10;margin:20px 0 4px;background:var(--bg);border:1px solid var(--violet)}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px;font-size:.875rem;line-height:1.55}
+.pc li{padding:8px 0;border-top:1px solid var(--meta)}
+.pc b{font-family:var(--f-display);color:var(--mint);margin-right:6px}
+.pc .neg b{color:var(--text)}
+.rv .pc{margin-bottom:20px}
+.rv:not(.rv-pick) .pc{grid-template-columns:1fr;gap:0;margin-top:14px}
+.rv.fill .pc li{border-top-color:var(--on-violet)}
+.rv.fill .pc b{color:var(--on-violet)}
+.rv.fill{background:var(--violet);color:var(--on-violet);border-color:var(--violet);box-shadow:var(--off) var(--off) 0 var(--mint)}
+.rv.fill .label,.rv.fill .spec{color:var(--on-violet)}
+.rv.fill .score{box-shadow:3px 3px 0 var(--ink)}
+.rv.fill:hover{border-color:var(--mint)}
+
+/* ── 해커톤 (바이올렛 색면 · 쇼피스 2) ───────────────── */
+.event{background:var(--violet);color:var(--on-violet);padding:calc(var(--sec) + 16px) 0 calc(var(--sec) + 32px)}
+.event .label{color:var(--on-violet)}
+.ev-top{display:grid;grid-template-columns:repeat(12,1fr);gap:16px var(--gut);align-items:end}
+.ev-top .label{grid-column:1/-1}
+.g48{grid-column:1/span 5;margin:6px 0 0 -.04em;font:900 var(--t-giant-b)/.8 var(--f-display);font-stretch:var(--wide);letter-spacing:-.05em;color:var(--mint);text-shadow:.04em .04em 0 var(--ink);white-space:nowrap;rotate:calc(-2deg * var(--rk));transform-origin:left bottom}
+.g48 small{font:800 .2em/1 var(--f-ko);letter-spacing:-.02em;color:var(--on-violet);text-shadow:none;margin-left:.25em}
+.ev-head{grid-column:6/span 7}
+.ev-head .h2{margin-bottom:16px}
+.ev-head p{font-size:var(--t-lead);line-height:1.62;max-width:36em}
+.facts{display:grid;grid-template-columns:repeat(5,1fr);gap:24px var(--gut);margin-top:64px}
+.facts div{border-top:var(--bw) solid var(--ink);padding-top:12px}
+.facts dt{font:700 .75rem/1.4 var(--f-ko);letter-spacing:.14em;text-transform:uppercase}
+.facts dd{margin-top:8px;font:700 1.0625rem/1.45 var(--f-ko)}
+.facts dd small{display:block;margin-top:4px;font-weight:500;font-size:.875rem}
+.timeline{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:var(--gut);margin-top:56px;padding-top:28px}
+.timeline::before{content:"";position:absolute;left:0;right:0;top:7px;height:2px;background:var(--ink)}
+.timeline li{position:relative;font-size:.875rem;line-height:1.5}
+.timeline li::before{content:"";position:absolute;left:0;top:-28px;width:16px;height:16px;background:var(--mint);border:2px solid var(--ink)}
+.timeline li.key::before{background:var(--ink);border-color:var(--mint)}
+.timeline b{display:block;font:900 1.0625rem/1 var(--f-display);font-stretch:var(--wide);margin-bottom:6px}
+.timeline time{display:block;font-weight:700;margin-bottom:2px}
+.ev-cta{display:flex;flex-wrap:wrap;align-items:center;gap:20px 28px;margin-top:56px}
+.ev-cta .link{color:var(--on-violet);text-decoration-color:var(--on-violet)}
+.ev-cta .link:hover{background:var(--ink);color:var(--mint)}
+.ticket{margin-left:auto;margin-top:-28px;padding:16px 22px;background:var(--mint);color:var(--ink);border:2px dashed var(--ink);border-radius:var(--r-chip);box-shadow:var(--off-l) var(--off-l) 0 var(--ink);rotate:calc(3deg * var(--rk))}
+.ticket strong{display:block;font:900 1.375rem/1 var(--f-display);font-stretch:var(--wide);letter-spacing:-.01em}
+.ticket span{display:block;margin-top:8px;font:700 .8125rem/1.3 var(--f-ko)}
+
+/* ── 지난 호 ─────────────────────────────────────────── */
+.back{background:var(--bg-alt);padding:calc(var(--sec) + 40px) 0 var(--sec)}
+.back-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:40px var(--gut);align-items:center}
+.back-intro{grid-column:1/span 4}
+.back-intro .h2{margin:12px 0 18px}
+.back-intro .links{display:grid;gap:12px;justify-items:start;margin-top:24px}
+.pile{grid-column:5/span 8;display:grid;grid-template-columns:repeat(4,1fr);gap:0 8px;padding:16px 0 8px}
+.issue{position:relative;margin:0 -8px}
+.issue:nth-child(1){--rot:-3deg;z-index:4}.issue:nth-child(2){--rot:1.5deg;z-index:3;margin-top:28px}.issue:nth-child(3){--rot:-1deg;z-index:2}.issue:nth-child(4){--rot:2.5deg;z-index:1;margin-top:20px}
+.cv{position:relative;container-type:inline-size;aspect-ratio:3/4;display:flex;flex-direction:column;padding:12px;border-radius:var(--r-chip);overflow:hidden;box-shadow:var(--off-l) var(--off-l) 0 var(--bg)}
+.cv .mini{font:900 12cqi/.85 var(--f-display);font-stretch:var(--wide);letter-spacing:-.04em}
+.cv .no{position:absolute;top:12px;right:12px;font:800 .75rem/1 var(--f-display);font-stretch:var(--wide)}
+.cv svg{flex:1;min-height:0;width:100%;margin:10px 0}
+.cv .ct{padding-left:14px;text-align:right;font:800 .9375rem/1.3 var(--f-ko);letter-spacing:-.02em}
+.cv.c17{background:var(--violet);color:var(--on-violet)} .cv.c17 .mini{color:var(--mint)}
+.cv.c16{background:var(--mint);color:var(--ink)}
+.cv.c15{background:var(--bg);color:var(--text);outline:2px solid var(--mint);outline-offset:-2px} .cv.c15 .mini{color:var(--mint)}
+.cv.c14{background:var(--text);color:var(--ink)} 
+.sold{position:absolute;top:42%;left:50%;translate:-50% -50%;rotate:-12deg;background:var(--violet);color:var(--on-violet);font:900 1rem/1 var(--f-ko);padding:8px 14px;border-radius:var(--r-chip);box-shadow:3px 3px 0 var(--ink)}
+.issue figcaption{margin-top:14px;padding:0 10px;font-size:.8125rem;line-height:1.45;color:var(--meta)}
+.issue figcaption b{display:block;color:var(--text);font-weight:700}
+
+/* ── 구독 ─────────────────────────────────────────────── */
+.subscribe{padding-top:calc(var(--sec) + 32px);padding-bottom:calc(var(--sec) + 16px)}
+.sub-panel{max-width:1120px;margin-inline:auto;display:grid;grid-template-columns:5fr 7fr;gap:40px 56px;padding:clamp(28px,5vw,60px);background:var(--bg-alt);border:var(--bw) solid var(--violet);border-radius:var(--r);box-shadow:var(--off-xl) var(--off-xl) 0 var(--mint);rotate:calc(-1.5deg * var(--rk))}
+.sub-panel .h2{margin:12px 0 16px}
+.sub-panel .note{color:var(--text)}
+.letterform{margin-top:36px;padding-top:20px;border-top:1px solid var(--meta)}
+.letterform label{display:block;font:700 .9375rem/1.5 var(--f-ko);margin-bottom:12px}
+.letterform label span{display:block;font-weight:400;font-size:.875rem;color:var(--meta)}
+.field{display:flex;gap:12px}
+.field input{flex:1;min-width:0;min-height:48px;padding:12px 16px;background:var(--bg);color:var(--text);border:var(--bw) solid var(--violet);border-radius:var(--r-chip);font:400 1rem/1 var(--f-ko);transition:border-color var(--dur-swap) linear}
+.field input::placeholder{color:var(--meta)}
+.field input:focus{border-color:var(--mint)}
+.msg{min-height:1.5em;margin-top:10px;font-size:.875rem;color:var(--mint)}
+.plans li{position:relative;display:grid;grid-template-columns:1fr auto;gap:8px 24px;align-items:center;padding:20px 0 22px;border-top:var(--bw) solid var(--mint)}
+.plans li:nth-child(even){border-top-color:var(--violet)}
+.plans li:last-child{border-bottom:var(--bw) solid var(--mint)}
+.plans h3{font:800 1.125rem/1.3 var(--f-ko);letter-spacing:-.02em}
+.plans .price{grid-column:2;grid-row:1;font:900 clamp(1.5rem,2.4vw,1.875rem)/1 var(--f-display);font-stretch:var(--wide);letter-spacing:-.02em;text-align:right}
+.plans .price small{font:600 .8125rem var(--f-ko);color:var(--meta);letter-spacing:0;margin-left:4px}
+.plans p{grid-column:1;font-size:.875rem;line-height:1.55;color:var(--text)}
+.plans .btn{grid-column:2;grid-row:2;justify-self:end;min-height:44px;padding:10px 20px;font-size:.875rem}
+.plans .best .price{color:var(--mint)}
+.pick-stk{position:absolute;left:-18px;top:-15px;background:var(--mint);color:var(--ink);font:800 .75rem/1 var(--f-ko);padding:6px 9px;border-radius:var(--r-chip);box-shadow:3px 3px 0 var(--violet);rotate:calc(-4deg * var(--rk))}
+
+/* ── 푸터 (어긋남 0 · 정돈된 종결) ─────────────────────── */
+.foot{border-top:var(--bw) solid var(--violet)}
+.foot-grid{display:grid;grid-template-columns:4fr 2fr 2fr 3fr;gap:32px var(--gut);padding:56px 0 40px}
+.foot .brand{font-size:2rem}
+.foot-about{margin-top:16px;max-width:24em;font-size:var(--t-small);color:var(--text)}
+.foot h2{font:700 var(--t-label)/1.4 var(--f-ko);letter-spacing:.14em;text-transform:uppercase;color:var(--mint);margin-bottom:16px}
+.foot li+li{margin-top:12px}
+.foot li a{font-size:.9375rem;text-decoration:none}
+.foot li a:hover{background:var(--violet);color:var(--on-violet)}
+.socials{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.socials a{padding:5px 12px;border:1px solid var(--violet);border-radius:var(--r-chip);font-size:.8125rem;text-decoration:none}
+.socials a:hover{background:var(--violet);color:var(--on-violet)}
+.copy{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding:18px 0 28px;border-top:1px solid var(--bg-alt);font-size:.75rem;color:var(--meta)}
+
+/* ── 스크롤 등장 (JS가 있을 때만, 150ms) ──────────────── */
+.js .rise{opacity:0;translate:0 14px;transition:opacity var(--dur) var(--ease),translate var(--dur) var(--ease)}
+.js .rise.in{opacity:1;translate:0 0}
+
+/* ── 태블릿 ≤1119px ──────────────────────────────────── */
+@media (max-width:1119px){
+  .nav-links a{padding:8px 9px}
+  .hero-grid{grid-template-columns:1fr 1fr;gap:40px var(--gut)}
+  .coverlines{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0 var(--gut);align-items:start}
+  .coverlines ol{display:contents}
+  .barcode{grid-column:2;justify-self:end}
+  .toc-grid{grid-template-columns:1fr}
+  .toc-side{display:grid;grid-template-columns:1fr 1fr;gap:24px 40px;align-items:start}
+  .toc-side .letter{margin-top:0}
+  .toc-g.shift{margin:0 0 0 16px}
+  .delta{grid-column:1/-1}
+  .feat-head{grid-column:1/-1;max-width:40em}
+  .feat-body{grid-template-columns:1fr 1fr}
+  .feat-aside{grid-column:1/-1;grid-template-columns:1fr 1fr;margin-left:0;gap:var(--gut)}
+  .text{grid-column:1/-1;max-width:40em}
+  .pull{grid-column:1/-1;max-width:30em;margin-right:0;justify-self:end}
+  .sec-head .h2{grid-column:1/span 7}
+  .sec-head .side{grid-column:8/span 5}
+  .rv-pick{grid-column:1/-1;grid-row:auto}
+  .rv:not(.rv-pick){grid-column:span 6}
+  .g48{grid-column:1/-1}
+  .ev-head{grid-column:1/-1}
+  .facts{grid-template-columns:repeat(3,1fr)}
+  .timeline{grid-template-columns:repeat(4,1fr);row-gap:40px}
+  .timeline::before{display:none}
+  .timeline li{border-top:2px solid var(--ink);padding-top:18px}
+  .timeline li::before{top:-9px}
+  .back-intro{grid-column:1/-1;max-width:36em}
+  .pile{grid-column:1/-1}
+  .sub-panel{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr 1fr}
+}
+/* ── 모바일 ≤767px ───────────────────────────────────── */
+@media (max-width:767px){
+  .nav-links{display:none}
+  .nav-cta{margin-left:auto;padding:9px 14px}
+  .burger{display:grid}
+  .hero-meta .label:nth-child(n+3){display:none}
+  .hero-grid{grid-template-columns:1fr;margin-top:22px}
+  .cover-art{margin:8px 6% 0;}
+  .cover-art .t2{right:-26px}
+  .coverlines{grid-template-columns:1fr}
+  .barcode{grid-column:1;justify-self:start}
+  .toc-side{grid-template-columns:1fr}
+  .toc{grid-template-columns:1fr;gap:36px}
+  .toc-g.shift{margin:0}
+  .feat-body{grid-template-columns:1fr;margin-top:44px}
+  .feat-aside{grid-template-columns:1fr;gap:36px}
+  .sec-head{margin-bottom:40px}
+  .sec-head .h2,.sec-head .side{grid-column:1/-1}
+  .rv:not(.rv-pick){grid-column:1/-1}
+  .rv-pick{padding:24px}
+  .rv-pick .score{width:76px;font-size:1.875rem;top:-16px;right:-10px}
+  .rv-pick .label{padding-right:72px}
+  .pc{grid-template-columns:1fr;gap:0}
+  .facts{grid-template-columns:1fr 1fr;margin-top:44px}
+  .facts div:first-child{grid-column:1/-1}
+  .timeline{grid-template-columns:1fr 1fr;gap:28px 16px}
+  .ticket{margin:8px 0 0}
+  .pile{grid-template-columns:1fr 1fr;gap:32px 8px}
+  .issue:nth-child(n){margin:0 4px}
+  .plans li{grid-template-columns:1fr;gap:8px}
+  .plans .price,.plans .btn{grid-column:1;grid-row:auto;text-align:left;justify-self:start}
+  .pick-stk{left:auto;right:0}
+  .field{flex-direction:column}
+  .foot-grid{grid-template-columns:1fr 1fr;padding-top:40px}
+  .foot-grid>div:first-child{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none !important;animation:none !important}
+  .js .rise{opacity:1;translate:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<div class="page">
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="HOTFIX 18호 처음으로">HOTFIX <b>No.18</b></a>
+    <nav aria-label="주요 메뉴">
+      <ul class="nav-links">
+        <li><a href="#contents">이번 호</a></li>
+        <li><a href="#feature">피처</a></li>
+        <li><a href="#reviews">리뷰</a></li>
+        <li><a href="#hackathon">해커톤</a></li>
+        <li><a href="#back">지난 호</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-mint nav-cta" href="#subscribe">구독하기</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="mnav"><i></i><i></i><i></i><span class="sr">메뉴 열기</span></button>
+  </div>
+</header>
+<div class="mnav" id="mnav" hidden>
+  <ol>
+    <li><a href="#contents">이번 호 차례</a></li>
+    <li><a href="#feature">커버 스토리</a></li>
+    <li><a href="#reviews">리뷰 5종</a></li>
+    <li><a href="#hackathon">해커톤 No.4</a></li>
+    <li><a href="#back">지난 호</a></li>
+    <li><a href="#subscribe">구독</a></li>
+  </ol>
+  <span class="label">No.18 · 2026 11·12월호 · 132쪽</span>
+</div>
+
+<main id="main">
+<!-- 00 히어로 · 표지 -->
+<section class="hero" id="top" aria-labelledby="mast">
+  <div class="wrap hero-in">
+    <div class="hero-meta">
+      <span class="label">격월간 테크 진</span>
+      <span class="label">VOL.3 <span class="sep"></span>No.18</span>
+      <span class="label">2026 11·12월호</span>
+      <span class="label">132쪽 <span class="sep"></span>₩12,000</span>
+    </div>
+    <h1 class="mast" id="mast"><span aria-hidden="true">HOTFIX</span><span class="sr">HOTFIX 18호, 2026년 11·12월호</span></h1>
+    <div class="hero-grid">
+      <div class="story">
+        <p class="label">커버 스토리 <span class="sep"></span>p.024</p>
+        <p class="cover-h">데이터센터가 <em class="m">강물을</em><br><em class="v">데운다</em></p>
+        <p class="lead">가람시 도담천 방류구 아래 400m. 수온 센서 12개를 18개월 동안 강바닥에 묶어 두고 잰 결과, 물은 상류보다 평균 2.3℃ 따뜻했다. 18쪽 커버 스토리와 리뷰 5종, 해커톤 모집 공고를 실었다.</p>
+        <div class="btns">
+          <a class="btn btn-mint" href="#feature">커버 스토리 읽기 <span class="arr" aria-hidden="true">→</span></a>
+          <a class="btn btn-line" href="#contents">이번 호 차례</a>
+        </div>
+        <ul class="chips" aria-label="이번 호 주제">
+          <li class="chip tilt" style="--rot:-2deg">데이터센터</li>
+          <li class="chip v">수리할 권리</li>
+          <li class="chip tilt" style="--rot:1.5deg">리뷰 5종</li>
+        </ul>
+      </div>
+
+      <figure class="cover-art">
+        <span class="tape t1" aria-hidden="true">COVER · No.18</span>
+        <span class="tape v t2" aria-hidden="true">p.024—041</span>
+        <div class="slot">
+          <svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs><pattern id="dt" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.7" class="fill-ink"/></pattern></defs>
+            <rect width="400" height="500" class="fill-v"/>
+            <rect width="400" height="500" fill="url(#dt)"/>
+            <g class="fill-ink"><rect x="62" y="70" width="168" height="290"/><rect x="246" y="130" width="96" height="230"/></g>
+            <g class="fill-alt"><rect x="78" y="88" width="136" height="22"/><rect x="78" y="120" width="136" height="22"/><rect x="78" y="152" width="136" height="22"/><rect x="78" y="184" width="136" height="22"/><rect x="78" y="216" width="136" height="22"/><rect x="78" y="248" width="136" height="22"/><rect x="78" y="280" width="136" height="22"/><rect x="78" y="312" width="136" height="22"/><rect x="258" y="146" width="72" height="18"/><rect x="258" y="174" width="72" height="18"/><rect x="258" y="202" width="72" height="18"/><rect x="258" y="230" width="72" height="18"/></g>
+            <g class="fill-m"><rect x="190" y="95" width="14" height="8"/><rect x="172" y="127" width="14" height="8"/><rect x="190" y="159" width="14" height="8"/><rect x="190" y="223" width="14" height="8"/><rect x="154" y="255" width="14" height="8"/><rect x="190" y="319" width="14" height="8"/><rect x="310" y="151" width="12" height="7"/><rect x="310" y="207" width="12" height="7"/></g>
+            <g fill="none" class="st-m" stroke-width="5" stroke-linecap="square"><path d="M100 60 c-12 -14 12 -24 0 -40"/><path d="M146 60 c-12 -14 12 -24 0 -40"/><path d="M192 60 c-12 -14 12 -24 0 -40"/></g>
+            <rect x="0" y="372" width="400" height="128" class="fill-ink"/>
+            <g fill="none" class="st-m" stroke-width="9"><path d="M-10 404 C 50 384, 110 424, 180 404 S 320 384, 410 404"/><path d="M-10 440 C 60 420, 120 460, 200 440 S 330 420, 410 440"/></g>
+            <g fill="none" class="st-v" stroke-width="9"><path d="M-10 474 C 70 454, 130 494, 210 474 S 340 454, 410 474"/></g>
+            <rect x="214" y="352" width="22" height="44" class="fill-m"/>
+          </svg>
+          <span class="cap">이미지 교체 · 4:5</span>
+        </div>
+      </figure>
+
+      <aside class="coverlines" aria-label="이번 호 주요 기사">
+        <ol>
+          <li><span class="label">Review</span><span class="t">전자잉크 모니터로 14일 코딩했다</span><span class="p">p.058</span></li>
+          <li><span class="label">Lab</span><span class="t">접는 키보드 4종, 10만 번씩 두드렸다</span><span class="p">p.084</span></li>
+          <li><span class="label">Column</span><span class="t">고장 난 것의 목록</span><span class="p">p.096</span></li>
+          <li><span class="label">Event</span><span class="t">48시간 수리 해커톤, 40팀 모집</span><span class="p">p.112</span></li>
+        </ol>
+        <div class="barcode" aria-hidden="true">
+          <svg viewBox="0 0 150 44" preserveAspectRatio="none"><g class="fill-ink"><rect x="0" width="3" height="44"/><rect x="5" width="1" height="44"/><rect x="8" width="2" height="44"/><rect x="13" width="1" height="44"/><rect x="16" width="4" height="44"/><rect x="22" width="1" height="44"/><rect x="25" width="2" height="44"/><rect x="30" width="3" height="44"/><rect x="35" width="1" height="44"/><rect x="38" width="2" height="44"/><rect x="43" width="1" height="44"/><rect x="46" width="4" height="44"/><rect x="52" width="2" height="44"/><rect x="56" width="1" height="44"/><rect x="59" width="3" height="44"/><rect x="64" width="1" height="44"/><rect x="67" width="2" height="44"/><rect x="72" width="1" height="44"/><rect x="74" width="3" height="44"/><rect x="80" width="1" height="44"/><rect x="83" width="2" height="44"/><rect x="88" width="4" height="44"/><rect x="94" width="1" height="44"/><rect x="97" width="2" height="44"/><rect x="101" width="1" height="44"/><rect x="104" width="3" height="44"/><rect x="110" width="2" height="44"/><rect x="114" width="1" height="44"/><rect x="117" width="4" height="44"/><rect x="123" width="1" height="44"/><rect x="126" width="2" height="44"/><rect x="131" width="1" height="44"/><rect x="134" width="3" height="44"/><rect x="139" width="2" height="44"/><rect x="143" width="1" height="44"/><rect x="146" width="4" height="44"/></g></svg>
+          <p><span>No.18</span><span>₩12,000</span></p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- 01 차례 -->
+<section class="sec contents" id="contents" aria-labelledby="toc-h">
+  <div class="wrap toc-grid">
+    <div class="toc-side">
+      <div class="rise">
+        <p class="label">Contents <span class="sep"></span>No.18 · 132쪽</p>
+        <h2 class="h2" id="toc-h">이번 호 차례</h2>
+      </div>
+      <div class="letter tilt" style="--rot:-1.5deg">
+        <p class="label">편집장의 말</p>
+        <p>17호를 내고 독자 편지 31통을 받았다. 그중 9통이 같은 질문이었다. "고친 물건은 어디로 가나요." 그래서 18호는 고치는 이야기로 채웠다. 강물을 데우는 서버를 고치는 법, 망가진 키보드를 되살리는 법, 그리고 48시간 동안 같이 고칠 사람을 모으는 공고까지.</p>
+        <p class="sign">백서진 · 편집장</p>
+      </div>
+    </div>
+    <div class="toc">
+      <div class="toc-g">
+        <h3>FEATURE</h3>
+        <ol>
+          <li class="tr"><span class="pg">024</span><a href="#feature">데이터센터가 강물을 데운다<small>한유리 · 18쪽</small></a><span class="stk" aria-hidden="true">COVER</span></li>
+          <li class="tr"><span class="pg">042</span><a href="#contents">수리할 권리, 국회에 걸린 법안 3건<small>문태오 · 12쪽</small></a></li>
+        </ol>
+      </div>
+      <div class="toc-g alt shift">
+        <h3>REVIEW</h3>
+        <ol>
+          <li class="tr"><span class="pg">058</span><a href="#rv-lumen">루멘 S — 전자잉크 모니터<small>8.6 / 10 · 에디터 픽</small></a></li>
+          <li class="tr"><span class="pg">064</span><a href="#reviews">노드 허브 4 — 로컬 AI 박스<small>8.1 / 10</small></a></li>
+          <li class="tr"><span class="pg">068</span><a href="#reviews">폴드키 F2 — 접이식 키보드<small>7.8 / 10</small></a></li>
+          <li class="tr"><span class="pg">072</span><a href="#reviews">포켓랩 미니 — 휴대 오실로스코프<small>7.1 / 10</small></a></li>
+          <li class="tr"><span class="pg">076</span><a href="#reviews">소리굽쇠 버즈 — 오픈형 이어버드<small>6.4 / 10</small></a></li>
+        </ol>
+      </div>
+      <div class="toc-g alt">
+        <h3>LAB</h3>
+        <ol>
+          <li class="tr"><span class="pg">084</span><a href="#contents">키보드 4종을 10만 번씩 두드렸다<small>HOTFIX 랩 · 12쪽</small></a></li>
+        </ol>
+      </div>
+      <div class="toc-g">
+        <h3>COLUMN · EVENT</h3>
+        <ol>
+          <li class="tr"><span class="pg">096</span><a href="#contents">고장 난 것의 목록<small>백서진</small></a></li>
+          <li class="tr"><span class="pg">104</span><a href="#contents">독자 편지 31통<small>17호에 온 편지</small></a></li>
+          <li class="tr"><span class="pg">112</span><a href="#hackathon">HOTFIX 해커톤 No.4 참가자 모집<small>40팀 · 1월 8일 마감</small></a></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 피처 · 민트 색면 -->
+<section class="feature on-mint" id="feature" aria-labelledby="feat-h">
+  <div class="wrap">
+    <div class="feat-top">
+      <p class="label">Feature <span class="sep"></span>커버 스토리 · p.024—041</p>
+      <p class="delta" aria-hidden="true">+2.3<small>°C</small></p>
+      <div class="feat-head rise">
+        <h2 class="h2" id="feat-h">방류구 아래 400m, 강은 1년 내내 늦봄이었다</h2>
+        <p class="byline">글 한유리 · 사진 오도현 · 데이터 HOTFIX 랩<span class="sr"> — 하류 수온이 상류보다 평균 2.3℃ 높았다</span></p>
+      </div>
+    </div>
+    <div class="feat-body">
+      <div class="feat-aside">
+        <figure class="chart tilt" style="--rot:-1deg">
+          <p class="label">월평균 수온 차 · 하류 400m − 상류</p>
+          <p class="big">평균 <span>+2.3</span></p>
+          <svg viewBox="0 0 360 184" role="img" aria-label="2025년 4월부터 2026년 9월까지 18개월 월평균 수온 차 막대그래프. 최대 2025년 8월 4.1도, 최소 2026년 1월 1.2도, 평균 2.3도.">
+            <line x1="0" x2="360" y1="83.3" y2="83.3" class="st-t" stroke-width="1" stroke-dasharray="3 4"/>
+            <g class="fill-m">
+              <rect x="3" y="106.7" width="14" height="53.3"/><rect x="23" y="93.3" width="14" height="66.7"/><rect x="43" y="70" width="14" height="90"/><rect x="63" y="33.3" width="14" height="126.7"/>
+              <rect x="103" y="66.7" width="14" height="93.3"/><rect x="123" y="86.7" width="14" height="73.3"/><rect x="143" y="106.7" width="14" height="53.3"/><rect x="163" y="116.7" width="14" height="43.3"/><rect x="183" y="120" width="14" height="40"/><rect x="203" y="116.7" width="14" height="43.3"/><rect x="223" y="110" width="14" height="50"/><rect x="243" y="100" width="14" height="60"/><rect x="263" y="86.7" width="14" height="73.3"/><rect x="283" y="73.3" width="14" height="86.7"/><rect x="303" y="53.3" width="14" height="106.7"/><rect x="323" y="40" width="14" height="120"/><rect x="343" y="96.7" width="14" height="63.3"/>
+            </g>
+            <rect x="83" y="23.3" width="14" height="136.7" class="fill-v"/>
+            <text x="90" y="16" text-anchor="middle" class="fill-t" font-size="12" font-weight="800">+4.1</text>
+            <text x="3" y="78" class="fill-t" font-size="10">평균 2.3</text>
+            <g class="fill-meta" font-size="10.5"><text x="3" y="178">25.4</text><text x="183" y="178">26.1</text><text x="357" y="178" text-anchor="end">26.9</text></g>
+          </svg>
+          <figcaption>센서 12개 · 30분 간격 · 2025.4—2026.9 · 측정 315,648건</figcaption>
+        </figure>
+        <figure class="photo tilt" style="--rot:2deg">
+          <div class="slot">
+            <svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs><pattern id="dt2" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" class="fill-v"/></pattern></defs>
+              <rect width="300" height="200" class="fill-ink"/>
+              <rect width="300" height="120" fill="url(#dt2)"/>
+              <path d="M0 120 L300 96 L300 200 L0 200Z" class="fill-alt"/>
+              <rect x="40" y="70" width="70" height="44" class="fill-v"/>
+              <rect x="104" y="98" width="46" height="12" class="fill-m"/>
+              <g fill="none" class="st-m" stroke-width="6"><path d="M0 150 C 60 136, 120 164, 180 150 S 260 136, 300 146"/><path d="M0 176 C 70 162, 130 190, 200 176 S 270 162, 300 172"/></g>
+            </svg>
+            <span class="cap">사진 교체 · 3:2 — 도담천 방류구</span>
+          </div>
+        </figure>
+      </div>
+      <div class="text rise">
+        <p class="dropcap">가람시 도담천에 데이터센터 냉각수 방류구가 생긴 건 2024년 가을이다. 운영사는 배출수 온도가 법정 기준 이내라고 밝혔다. 그 기준은 방류구에서 잰 값이다. 우리는 강이 어떻게 느끼는지 알고 싶었다.</p>
+        <p>2025년 4월부터 18개월 동안 수온 센서 12개를 상류 대조점과 하류 400m 구간에 나눠 묶었다. 30분마다 한 번씩, 모두 315,648건이 쌓였다. 하류의 물은 상류보다 평균 2.3℃ 따뜻했고, 2025년 8월에는 그 차이가 4.1℃까지 벌어졌다.</p>
+        <h3>기준은 방류구에서, 강은 하류에서</h3>
+        <p>2.3℃는 작아 보이는 숫자다. 그래도 버들치 산란기를 2주 앞당기기에는 충분했다. 운영사에 원자료를 보내고 2주 뒤에 답을 받았다. 2027년부터 냉각수 일부를 마을 온실 난방에 돌리겠다는 계획이다. 실제로 줄어드는 열량은 아직 공개하지 않았다.</p>
+        <p class="more"><a class="link" href="#contents">커버 스토리 전문 18쪽 읽기 <span class="arr" aria-hidden="true">→</span></a></p>
+      </div>
+      <blockquote class="pull tilt" style="--rot:1.5deg">
+        <p>"8월엔 버들치가 방류구 쪽으로 몰려요. 10월이면 한 마리도 안 보이고요."</p>
+        <footer>— 도담천 낚시점 주인 정만기 씨(61)</footer>
+      </blockquote>
+    </div>
+  </div>
+</section>
+
+<div class="band v" aria-hidden="true"><span>Review</span><span>리뷰 5종</span><span>제품마다 14일</span><span>협찬 0건</span><span>Review</span><span>리뷰 5종</span><span>제품마다 14일</span><span>협찬 0건</span><span>Review</span><span>리뷰 5종</span></div>
+
+<!-- 03 리뷰 -->
+<section class="sec reviews" id="reviews" aria-labelledby="rv-h">
+  <div class="wrap">
+    <div class="sec-head rise">
+      <p class="label">Review <span class="sep"></span>p.058—081</p>
+      <h2 class="h2" id="rv-h">14일 써 보고 쓴다</h2>
+      <div class="side">
+        <p class="note">리뷰어 4명이 제품마다 14일씩 썼다. 점수는 10점 만점이고, 이번 호 리뷰 5종에 협찬과 광고는 없다.</p>
+        <a class="link" href="#contents">리뷰 기준 전문 p.080 <span class="arr" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <div class="rv-grid">
+      <article class="rv rv-pick" id="rv-lumen">
+        <p class="score" aria-label="10점 만점에 8.6점">8.6<small>/ 10</small></p>
+        <span class="label">Editor's pick · 모니터 · p.058</span>
+        <h3><a href="#contents">루멘 S</a></h3>
+        <p class="spec">13.3인치 전자잉크 모니터 · 30Hz · USB-C</p>
+        <div class="slot">
+          <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="320" height="200" class="fill-ink"/>
+            <rect x="70" y="26" width="180" height="124" rx="3" class="fill-t"/>
+            <g class="fill-ink"><rect x="86" y="44" width="92" height="7"/><rect x="86" y="58" width="136" height="5"/><rect x="86" y="69" width="120" height="5"/><rect x="86" y="80" width="130" height="5"/><rect x="86" y="91" width="74" height="5"/><rect x="86" y="108" width="128" height="5"/><rect x="86" y="119" width="110" height="5"/><rect x="86" y="130" width="60" height="5"/></g>
+            <rect x="150" y="150" width="20" height="22" class="fill-alt"/><rect x="118" y="172" width="84" height="6" class="fill-v"/>
+            <rect x="232" y="40" width="8" height="8" class="fill-m"/>
+          </svg>
+          <span class="cap">이미지 교체 · 16:10</span>
+        </div>
+        <p class="verdict">터미널과 문서 작업에는 30Hz로 충분하다. 스크롤이 많은 웹에서는 잔상이 남는다. 하루 9시간씩 코딩한 14일 동안 리뷰어 4명의 눈 피로 설문 점수가 평균 41% 낮아졌다.</p>
+        <ul class="pc">
+          <li><b>+</b>반사가 없어 창가에서도 읽힌다</li>
+          <li class="neg"><b>−</b>영상·디자인 작업은 못 한다</li>
+          <li><b>+</b>USB-C 한 줄로 전원과 영상</li>
+          <li class="neg"><b>−</b>같은 크기 LCD의 3배 가격</li>
+        </ul>
+        <div class="meter" style="--s:8.6" aria-hidden="true"><i></i></div>
+        <p class="price">₩649,000</p>
+      </article>
+      <article class="rv tilt" style="--rot:1deg">
+        <p class="score" aria-label="10점 만점에 8.1점">8.1<small>/ 10</small></p>
+        <span class="label">AI 박스 · p.064</span>
+        <h3><a href="#contents">노드 허브 4</a></h3>
+        <p class="spec">40 TOPS NPU · 32GB · 팬 소음 31dB</p>
+        <p class="verdict">7B 모델을 초당 18토큰으로 돌린다. 책상 밑에 두면 소리가 들리지 않는다.</p>
+        <ul class="pc"><li><b>+</b>클라우드 없이 사내 문서 검색</li><li class="neg"><b>−</b>모델 바꿀 때 드라이버 수동 설치</li></ul>
+        <div class="meter" style="--s:8.1" aria-hidden="true"><i></i></div>
+        <p class="price">₩559,000</p>
+      </article>
+      <article class="rv tilt" style="--rot:-1.5deg">
+        <p class="score" aria-label="10점 만점에 7.8점">7.8<small>/ 10</small></p>
+        <span class="label">키보드 · p.068</span>
+        <h3><a href="#contents">폴드키 F2</a></h3>
+        <p class="spec">접이식 기계식 · 무게 286g</p>
+        <p class="verdict">반으로 접으면 셔츠 주머니에 들어간다. 힌지 쪽 G·H 키만 감촉이 다르다.</p>
+        <ul class="pc"><li><b>+</b>배터리 실측 21일</li><li class="neg"><b>−</b>받침 각도 조절 불가</li></ul>
+        <div class="meter" style="--s:7.8" aria-hidden="true"><i></i></div>
+        <p class="price">₩189,000</p>
+      </article>
+      <article class="rv fill">
+        <p class="score" aria-label="10점 만점에 7.1점">7.1<small>/ 10</small></p>
+        <span class="label">계측 · p.072</span>
+        <h3><a href="#contents">포켓랩 미니</a></h3>
+        <p class="spec">2채널 50MHz · 무게 212g</p>
+        <p class="verdict">교육용으로는 좋다. 현업 디버깅에는 대역폭이 모자란다.</p>
+        <ul class="pc"><li><b>+</b>앱 없이 USB 메모리로 저장</li><li class="neg"><b>−</b>50MHz 넘는 신호는 못 본다</li></ul>
+        <div class="meter" style="--s:7.1" aria-hidden="true"><i></i></div>
+        <p class="price">₩239,000</p>
+      </article>
+      <article class="rv tilt" style="--rot:2deg">
+        <p class="score" aria-label="10점 만점에 6.4점">6.4<small>/ 10</small></p>
+        <span class="label">오디오 · p.076</span>
+        <h3><a href="#contents">소리굽쇠 버즈</a></h3>
+        <p class="spec">오픈형 이어버드 · 재생 7시간</p>
+        <p class="verdict">귀를 막지 않아 자전거 출퇴근에 맞는다. 지하철에서는 볼륨 80%에서도 대사가 묻힌다.</p>
+        <ul class="pc"><li><b>+</b>6시간 써도 귀가 아프지 않다</li><li class="neg"><b>−</b>소음 큰 곳에서는 소리가 묻힌다</li></ul>
+        <div class="meter" style="--s:6.4" aria-hidden="true"><i></i></div>
+        <p class="price">₩129,000</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- 04 해커톤 · 바이올렛 색면 -->
+<section class="event" id="hackathon" aria-labelledby="ev-h">
+  <div class="wrap">
+    <div class="ev-top">
+      <p class="label">Event <span class="sep"></span>HOTFIX 해커톤 No.4 · p.112</p>
+      <p class="g48" aria-hidden="true">48<small>시간</small></p>
+      <div class="ev-head rise">
+        <h2 class="h2" id="ev-h">고장 난 물건을 들고 와서, 고쳐서 나간다</h2>
+        <p>네 번째 해커톤의 주제는 수리다. 서랍 속 고장 난 기기를 하나씩 가져와 48시간 안에 고치거나, 고치는 도구를 만든다. 코드도 납땜도 모두 결과물로 친다.</p>
+      </div>
+    </div>
+    <dl class="facts">
+      <div><dt>일시</dt><dd>2027.1.22(금) 19:00 — 1.24(일) 19:00</dd></div>
+      <div><dt>장소</dt><dd>서울 문래동 「철공소 3층」<small>지하철역에서 도보 6분</small></dd></div>
+      <div><dt>규모</dt><dd>40팀 · 160명<small>팀당 최대 4명</small></dd></div>
+      <div><dt>상금</dt><dd>총 1,000만 원<small>대상 500 · 수리상 200×2 · 독자상 100</small></dd></div>
+      <div><dt>참가비</dt><dd>1인 4만 원<small>식사 6끼, 공구·계측기 대여 포함</small></dd></div>
+    </dl>
+    <ol class="timeline" aria-label="48시간 일정">
+      <li class="key"><b>H+00</b><time datetime="2027-01-22T19:00">1.22 19:00</time>개회 · 고장 목록 공개</li>
+      <li><b>H+03</b><time datetime="2027-01-22T22:00">22:00</time>팀 매칭 마감</li>
+      <li><b>H+15</b><time datetime="2027-01-23T10:00">1.23 10:00</time>수리 멘토 라운드</li>
+      <li class="key"><b>H+24</b><time datetime="2027-01-23T19:00">19:00</time>중간 데모</li>
+      <li><b>H+40</b><time datetime="2027-01-24T11:00">1.24 11:00</time>코드 · 납땜 프리즈</li>
+      <li><b>H+44</b><time datetime="2027-01-24T15:00">15:00</time>최종 발표</li>
+      <li class="key"><b>H+48</b><time datetime="2027-01-24T19:00">19:00</time>시상 · 폐회</li>
+    </ol>
+    <div class="ev-cta">
+      <a class="btn btn-ink" href="#subscribe">참가 신청 — 1월 8일 마감 <span class="arr" aria-hidden="true">→</span></a>
+      <a class="link" href="#back">지난 해커톤 수상작 보기</a>
+      <p class="ticket" aria-hidden="true"><strong>ADMIT ONE TEAM</strong><span>No.4 · 4인 1팀 · 2027.1.22—24</span></p>
+    </div>
+  </div>
+</section>
+
+<div class="band m" aria-hidden="true"><span>Back issues</span><span>지난 호</span><span>No.1—17</span><span>기사 412편</span><span>Back issues</span><span>지난 호</span><span>No.1—17</span><span>기사 412편</span><span>Back issues</span><span>지난 호</span></div>
+
+<!-- 05 지난 호 -->
+<section class="back" id="back" aria-labelledby="back-h">
+  <div class="wrap back-grid">
+    <div class="back-intro rise">
+      <p class="label">Back issues <span class="sep"></span>No.1—17</p>
+      <h2 class="h2" id="back-h">지난 호를 쌓아 두었다</h2>
+      <p class="note">종이 재고가 남은 호는 3권이다. 1호부터 17호까지 전권은 디지털 아카이브에서 기사 412편으로 읽는다.</p>
+      <div class="links">
+        <a class="link" href="#subscribe">디지털 아카이브 열기 <span class="arr" aria-hidden="true">→</span></a>
+        <a class="link" href="#subscribe">종이 재고 주문하기 <span class="arr" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <div class="pile" role="list">
+      <figure class="issue tilt" role="listitem">
+        <div class="cv c17">
+          <span class="mini">HOTFIX</span><span class="no">No.17</span>
+          <svg viewBox="0 0 120 110" aria-hidden="true"><rect x="22" y="14" width="76" height="76" class="fill-ink"/><rect x="36" y="28" width="48" height="48" class="fill-m"/><g class="fill-w"><rect x="10" y="26" width="12" height="4"/><rect x="10" y="40" width="12" height="4"/><rect x="10" y="54" width="12" height="4"/><rect x="10" y="68" width="12" height="4"/><rect x="98" y="26" width="12" height="4"/><rect x="98" y="40" width="12" height="4"/><rect x="98" y="54" width="12" height="4"/><rect x="98" y="68" width="12" height="4"/></g></svg>
+          <span class="ct">AI 칩은 어디서 오나</span>
+        </div>
+        <figcaption><b>No.17 · 2026 9·10월</b>₩12,000 · 재고 있음</figcaption>
+      </figure>
+      <figure class="issue tilt" role="listitem">
+        <div class="cv c16">
+          <span class="mini">HOTFIX</span><span class="no">No.16</span>
+          <svg viewBox="0 0 120 110" aria-hidden="true"><rect x="14" y="40" width="92" height="56" class="fill-ink"/><path d="M34 40 V24 a26 26 0 0 1 52 0" fill="none" class="st-v" stroke-width="10"/><rect x="54" y="56" width="12" height="24" class="fill-m"/></svg>
+          <span class="ct">펌웨어를 여는 사람들</span>
+        </div>
+        <figcaption><b>No.16 · 2026 7·8월</b>₩12,000 · 재고 있음</figcaption>
+      </figure>
+      <figure class="issue tilt" role="listitem">
+        <div class="cv c15">
+          <span class="mini">HOTFIX</span><span class="no">No.15</span>
+          <svg viewBox="0 0 120 110" aria-hidden="true"><g fill="none" class="st-v" stroke-width="3"><rect x="8" y="8" width="104" height="94"/><path d="M60 8 V50 H112 M8 64 H44 V102"/></g><path d="M20 20 H100 V38 H20 V56 H34 V90 H100 V70" fill="none" class="st-m" stroke-width="4" stroke-dasharray="6 5"/><rect x="92" y="62" width="16" height="16" class="fill-m"/></svg>
+          <span class="ct">로봇 청소기가 그린 우리 집 지도</span>
+        </div>
+        <figcaption><b>No.15 · 2026 5·6월</b>₩12,000 · 재고 12부</figcaption>
+      </figure>
+      <figure class="issue tilt" role="listitem">
+        <div class="cv c14">
+          <span class="mini">HOTFIX</span><span class="no">No.14</span>
+          <svg viewBox="0 0 120 110" aria-hidden="true"><rect x="20" y="22" width="72" height="70" class="fill-ink"/><rect x="92" y="44" width="10" height="26" class="fill-ink"/><rect x="30" y="32" width="18" height="50" class="fill-v"/><rect x="52" y="32" width="18" height="50" class="fill-v"/></svg>
+          <span class="ct">배터리는 누구 것인가</span>
+          <span class="sold">품절</span>
+        </div>
+        <figcaption><b>No.14 · 2026 3·4월</b>디지털로만 읽기</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 06 구독 -->
+<section class="sec subscribe" id="subscribe" aria-labelledby="sub-h">
+  <div class="wrap">
+    <div class="sub-panel">
+      <div>
+        <p class="label">Subscribe <span class="sep"></span>홀수 달 5일 발행</p>
+        <h2 class="h2" id="sub-h"><span class="m">종이로</span> 받고, <span class="v">화면으로</span> 다시 읽는다</h2>
+        <p class="note">1년에 6권, 홀수 달 5일에 나온다. 다음 호 No.19는 2027년 1월 5일. 구독은 언제든 다음 호부터 멈출 수 있다.</p>
+        <form class="letterform" novalidate>
+          <label for="em">주간 레터 「패치노트」<span>매주 목요일 오전 7시, 8,400명이 받는다</span></label>
+          <div class="field">
+            <input id="em" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+            <button class="btn btn-mint" type="submit">받아 보기</button>
+          </div>
+          <p class="msg" aria-live="polite"></p>
+        </form>
+      </div>
+      <ol class="plans">
+        <li>
+          <h3>디지털</h3>
+          <p class="price">₩39,000<small>/ 1년</small></p>
+          <p>6호를 웹과 PDF로. 1—17호 아카이브 412편 포함</p>
+          <a class="btn btn-line" href="#subscribe">디지털 구독</a>
+        </li>
+        <li class="best">
+          <span class="pick-stk">독자 62%가 고른 구독</span>
+          <h3>종이 + 디지털</h3>
+          <p class="price">₩60,000<small>/ 1년</small></p>
+          <p>6권 배송, 권당 1만 원. 낱권 정가보다 1만 2천 원 덜 낸다</p>
+          <a class="btn btn-mint" href="#subscribe">종이 구독</a>
+        </li>
+        <li>
+          <h3>종이 + 해커톤</h3>
+          <p class="price">₩89,000<small>/ 1년</small></p>
+          <p>6권 + 해커톤 No.4 참가권 1매(4만 원). 따로 사는 것보다 1만 1천 원 싸다</p>
+          <a class="btn btn-line" href="#hackathon">함께 구독</a>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="band straight" aria-hidden="true"><span>HOTFIX No.18</span><span>2026년 11·12월호</span><span>다음 호 No.19 — 2027.1.5</span><span>HOTFIX No.18</span><span>2026년 11·12월호</span><span>다음 호 No.19 — 2027.1.5</span></div>
+  <div class="wrap foot-grid">
+    <div>
+      <a class="brand" href="#top">HOTFIX</a>
+      <p class="foot-about">격월간 테크 진. 기술이 고장 나는 자리를 찾아가 취재하고, 14일 써 본 물건만 리뷰한다.</p>
+      <div class="socials"><a href="#subscribe">RSS</a><a href="#subscribe">패치노트</a><a href="#subscribe">독자 포럼</a></div>
+    </div>
+    <nav aria-label="섹션"><h2>섹션</h2><ul><li><a href="#feature">피처</a></li><li><a href="#reviews">리뷰</a></li><li><a href="#contents">랩 · 칼럼</a></li><li><a href="#hackathon">해커톤</a></li></ul></nav>
+    <nav aria-label="핫픽스 미디어랩"><h2>미디어랩</h2><ul><li><a href="#top">편집부</a></li><li><a href="#top">기고 안내</a></li><li><a href="#top">협찬·광고 정책</a></li><li><a href="#top">채용</a></li></ul></nav>
+    <nav aria-label="고지"><h2>고지</h2><ul><li><a href="#top">개인정보 처리방침</a></li><li><a href="#top">이용약관</a></li><li><a href="#top">정정 · 반론 요청</a></li></ul></nav>
+  </div>
+  <div class="wrap copy"><span>© 2026 핫픽스 미디어랩 · 서울 영등포구</span><span>사업자등록번호 000-00-00000 (예시)</span></div>
+</footer>
+</div>
+
+<script>
+(function(){
+  var d=document, root=d.documentElement;
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* 모바일 메뉴 */
+  var b=d.querySelector('.burger'), m=d.getElementById('mnav');
+  function setMenu(o){b.setAttribute('aria-expanded',o);m.hidden=!o;d.body.classList.toggle('lock',o)}
+  b.addEventListener('click',function(){setMenu(b.getAttribute('aria-expanded')!=='true')});
+  m.addEventListener('click',function(e){if(e.target.closest('a'))setMenu(false)});
+  d.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden){setMenu(false);b.focus()}});
+  if(!('IntersectionObserver' in window))return;
+  /* 스크롤 등장 (150ms, 모션 줄이기면 생략) */
+  if(!reduce){
+    root.classList.add('js');
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.2});
+    d.querySelectorAll('.rise').forEach(function(el){io.observe(el)});
+  }
+  /* 현재 섹션 표시 */
+  var links=d.querySelectorAll('.nav-links a');
+  var so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+e.target.id);if(a.hasAttribute('aria-current'))a.setAttribute('aria-current','true')})}})},{rootMargin:'-45% 0px -50% 0px'});
+  d.querySelectorAll('main section[id]').forEach(function(s){so.observe(s)});
+  /* 레터 폼 */
+  var f=d.querySelector('.letterform');
+  f.addEventListener('submit',function(e){e.preventDefault();var i=f.querySelector('input'),msg=f.querySelector('.msg');
+    msg.textContent=i.checkValidity()?'확인 메일을 보냈다. 첫 레터는 이번 주 목요일 오전 7시에 간다.':'이메일 주소를 다시 확인해 주세요.'});
+})();
+</script>
+</body>
+</html>

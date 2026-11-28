@@ -2,7 +2,7 @@ slug: web-editorial-confidence
 display_name: Editorial Confidence
 track: web
 family: editorial-confidence
-summary: 넓은 미색 캔버스에 비대칭 다단 그리드, 큰 디스플레이 세리프 헤드라인과 산세리프 본문, 단 하나의 딥 포레스트 면강조색과 헤어라인 룰로 잡지 같은 차분한 권위를 내는 편집형 웹 스타일.
+summary: 잡지 펼침면 같은 독립 연구소 원페이지(가상 싱크탱크 「서림연구원」) — 미색 종이 위 12열 비대칭 그리드, Fraunces·Noto Serif KR 거대 세리프 헤드라인, 그리드 단을 통째로 칠한 딥 포레스트 면 블록(히어로 보고서 표지·숫자·독립성·푸터)과 헤어라인 룰. 단일 파일 HTML 템플릿 8섹션 포함.
 axes:
   color: vivid-primary
   type: serif-editorial
@@ -18,6 +18,17 @@ sources:
     url: "https://www.uxpin.com/studio/blog/good-website-designs-examples/"
     type: article
     brand_inspiration: "프리미엄 마케팅 사이트의 편집형 레이아웃·자신감 톤 참고."
-license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 폰트는 오픈 웹폰트(Fraunces, Inter, Google Fonts)로 명세. 면강조색은 브랜드 고유색을 피한 팩 자체 지정값."
+license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 폰트는 오픈 웹폰트(Fraunces, Inter, Noto Serif KR — Google Fonts / Pretendard — jsDelivr)로 명세. 면강조색은 브랜드 고유색을 피한 팩 자체 지정값. 템플릿의 연구소·인물·수치는 전부 가상."
 source_depth: full
 status: pass
+spec_version: v5
+template: template/index.html
+template_sections: 8
+template_genre: "독립 정책 연구소·리서치 컨설팅 펌 (인사이트 아티클·리포트 아카이브·사례·전문가·재원 공개)"
+fonts:
+  - { name: Fraunces, role: "라틴·숫자 디스플레이 (opsz 9–144, 300–700, 이탤릭)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Fraunces" }
+  - { name: Noto Serif KR, role: "한글 제목 (Fraunces 스택 폴백, 400/500/600)", license: OFL-1.1, url: "https://fonts.google.com/noto/specimen/Noto+Serif+KR" }
+  - { name: Inter, role: "라틴 본문·UI (400/500/600)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Inter" }
+  - { name: Pretendard Variable, role: "한글 본문 (Inter 스택 폴백)", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Georgia / system-ui, role: "폴백", license: "system font", url: "" }
+qa: {check_web: pass, render: pass, visual_review: pass}

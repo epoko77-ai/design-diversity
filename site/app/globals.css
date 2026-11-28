@@ -734,6 +734,9 @@ img {
 /* ===== Pack detail — design-pick skill apply ===== */
 .skill-apply {
   border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  padding: 18px 20px;
+  background: var(--surface);
 }
 .skill-lead {
   font-size: 13.5px;
@@ -1211,3 +1214,23 @@ img {
   .toolbar-right { width: 100%; }
   .toolbar-right > * { flex: 1; justify-content: center; }
 }
+
+/* ---- web v5 template ---- */
+.web-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.web-actions .tpl-dl { margin-top: 0; }
+.tpl-dl-alt { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+.web-tabs { display: flex; gap: 6px; margin-bottom: 10px; }
+.web-tab {
+  font: inherit; font-size: 13px; padding: 6px 14px; cursor: pointer;
+  border: 1px solid var(--line, #ccc); background: transparent; color: inherit; border-radius: 999px;
+}
+.web-tab-on { background: var(--ink, #111); color: var(--bg, #fff); border-color: var(--ink, #111); }
+.web-frame {
+  max-height: 720px; overflow-y: auto; border: 1px solid var(--line, #ccc);
+  border-radius: 6px; background: #fff;
+}
+.web-frame-narrow { max-width: 420px; margin: 0 auto; }
+.web-frame img { display: block; width: 100%; height: auto; }
+.web-frame-hint { font-size: 12px; color: var(--ink-faint, #888); margin-top: 6px; }
+@media (max-width: 640px) { .web-frame { max-height: 560px; } }
+.tpl-dl-alt:hover { background: var(--ink, #111); color: var(--bg, #fff); }

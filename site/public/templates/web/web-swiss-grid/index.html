@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raster 27 — 제12회 국제 타이포그래피 컨퍼런스</title>
+<meta name="description" content="보이지 않는 질서. 2027년 5월 13–15일, 서울 성수. 9개 도시의 연사 18명, 세션 24개.">
+<!--
+  Swiss Grid Minimal · v5 웹 템플릿
+  - 토큰: 아래 :root 한 곳에서 색·폰트·간격을 바꾼다. 색은 5개(흰 바탕·잉크·회색·빨강·헤어라인)로 고정.
+  - 배치: 모든 블록은 .grid(12/6/4열) 또는 .sub(subgrid)의 직계 자식이고,
+          --c(데스크톱) / --ct(태블릿 ≤1023px) / --cm(모바일 ≤767px) 세 변수로 열을 지정한다. 지정이 없으면 전폭.
+  - 시그니처: 빨간 모듈 .mod (■). "하나만 고른다면"인 자리에만 둔다 — 브랜드 마침표, 기조강연, 추천 티켓, 등록 버튼.
+  - 그리드 보기: 내비 [그리드] 버튼 또는 키보드 G.
+  - 가상 행사·인물. 실제 사용 시 문구와 숫자를 함께 바꾼다(숫자는 서로 맞물려 있다).
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  /* 색 — 원본 팩 팔레트 그대로 */
+  --bg:#ffffff;
+  --surface:#ffffff;
+  --text:#111111;
+  --muted:#6b6b6b;
+  --accent:#e2231a;
+  --border:#111111;
+
+  /* 폰트 */
+  --font-display:"Inter Tight","Pretendard Variable",Pretendard,"Helvetica Neue",Arial,sans-serif;
+  --font-body:"Pretendard Variable",Pretendard,Inter,"Helvetica Neue",Arial,sans-serif;
+
+  /* 타입 스케일 */
+  --fs-display:clamp(3rem,7.2vw,6.5rem);
+  --fs-h2:clamp(2rem,3.6vw,3.25rem);
+  --fs-statement:clamp(1.625rem,3vw,2.75rem);
+  --fs-h3:clamp(1.25rem,1.8vw,1.625rem);
+  --fs-lead:clamp(1.125rem,1.4vw,1.3125rem);
+  --fs-body:1.0625rem;
+  --fs-small:.9375rem;
+  --fs-cap:.8125rem;
+
+  /* 그리드 */
+  --cols:12;
+  --gutter:24px;
+  --pad:clamp(16px,2.5vw,40px);
+  --max:1440px;
+  --nav-h:64px;
+
+  /* 8px 간격 */
+  --s1:8px; --s2:16px; --s3:24px; --s4:32px; --s5:48px; --s6:64px; --s7:96px; --s8:120px; --s9:160px;
+  --sec-pad:var(--s8);
+
+  /* 형태·모션 */
+  --radius:0;
+  --rule:1px solid var(--border);
+  --dur:100ms;
+  --ease:linear;
+}
+@media (max-width:1023px){ :root{ --cols:6; --gutter:20px; --sec-pad:var(--s7); } }
+@media (max-width:767px){ :root{ --cols:4; --gutter:16px; --sec-pad:72px; --nav-h:96px; } }
+
+*,*::before,*::after{ box-sizing:border-box; }
+html{ -webkit-text-size-adjust:100%; }
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:var(--font-body); font-size:var(--fs-body); line-height:1.55;
+  word-break:keep-all; overflow-wrap:break-word;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+h1,h2,h3,p,ol,ul,dl,dd,figure,blockquote{ margin:0; }
+ol,ul{ padding:0; list-style:none; }
+button,input{ font:inherit; color:inherit; }
+a{ color:inherit; text-decoration:none; transition:color var(--dur) var(--ease); }
+a:hover{ color:var(--accent); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.2em; }
+:focus-visible{ outline:2px solid var(--text); outline-offset:3px; }
+.sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.skip{ position:absolute; left:var(--pad); top:-48px; z-index:60; background:var(--bg); border:var(--rule); padding:8px 12px; font-size:var(--fs-small); }
+.skip:focus{ top:8px; }
+
+/* ── 그리드 시스템 ───────────────────────────── */
+@property --c{ syntax:"*"; inherits:false; }
+@property --ct{ syntax:"*"; inherits:false; }
+@property --cm{ syntax:"*"; inherits:false; }
+.wrap{ max-width:var(--max); margin-inline:auto; padding-inline:var(--pad); }
+.cq{ container-type:inline-size; }
+.grid{ display:grid; grid-template-columns:repeat(var(--cols),minmax(0,1fr)); column-gap:var(--gutter); }
+.sub{ display:grid; grid-template-columns:subgrid; }
+.grid > *, .sub > *{ grid-column:var(--c,1 / -1); min-width:0; }
+@media (max-width:1023px){ .grid > *, .sub > *{ grid-column:var(--ct,1 / -1); } }
+@media (max-width:767px){ .grid > *, .sub > *{ grid-column:var(--cm,1 / -1); } }
+
+/* ── 공통 타이포 ─────────────────────────────── */
+.cap{ font-size:var(--fs-cap); font-weight:500; line-height:1.4; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); }
+.num{ font-family:var(--font-display); font-variant-numeric:tabular-nums; }
+.red{ color:var(--accent); }
+.mod{ display:inline-block; width:.3em; height:.3em; background:var(--accent); margin-left:.06em; vertical-align:baseline; }
+
+/* ── 버튼 ───────────────────────────────────── */
+.btn{
+  display:inline-flex; align-items:center; gap:.6em; min-height:48px; padding:12px 20px;
+  border:var(--rule); border-radius:var(--radius); background:transparent;
+  font-size:var(--fs-small); font-weight:600; line-height:1.2; cursor:pointer;
+  transition:color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.btn:hover{ color:var(--accent); border-color:var(--accent); text-decoration:none; }
+.btn:active{ color:var(--text); border-color:var(--text); }
+.btn[aria-disabled="true"]{ color:var(--muted); border-color:var(--muted); pointer-events:none; }
+.link{ font-size:var(--fs-small); font-weight:600; color:var(--accent); border-bottom:1px solid currentColor; padding-bottom:2px; }
+.link:hover{ text-decoration:none; color:var(--text); }
+
+/* ── 내비 ───────────────────────────────────── */
+.nav{ position:sticky; top:0; z-index:40; background:var(--bg); border-bottom:var(--rule); }
+.nav-in{ min-height:var(--nav-h); align-items:center; row-gap:6px; }
+.brand{ --c:1/4; --ct:1/3; --cm:1/3; font:700 1.375rem/1 var(--font-display); letter-spacing:-.035em; white-space:nowrap; }
+.brand:hover{ color:var(--text); text-decoration:none; }
+.brand-y{ margin-left:.5em; font-size:var(--fs-cap); font-weight:500; letter-spacing:.04em; color:var(--muted); vertical-align:.5em; }
+.nav-menu{ --c:4/11; --ct:3/6; --cm:1/-1; }
+.nav-links{ display:flex; gap:clamp(14px,1.6vw,26px); font-size:var(--fs-small); font-weight:500; }
+.nav-links .n{ font-family:var(--font-display); font-size:.75rem; color:var(--muted); margin-right:.4em; font-variant-numeric:tabular-nums; }
+.nav-links a[aria-current]{ color:var(--accent); }
+.nav-links a[aria-current] .n{ color:var(--accent); }
+.nav-act{ --c:11/13; --ct:6/7; --cm:3/5; display:flex; justify-content:flex-end; align-items:center; gap:18px; }
+.tog{ border:0; background:none; padding:4px 0; font-size:var(--fs-cap); font-weight:500; letter-spacing:.04em; color:var(--muted); cursor:pointer; transition:color var(--dur) var(--ease); }
+.tog:hover,.tog[aria-pressed="true"]{ color:var(--accent); }
+.nav-cta{ font-size:var(--fs-small); font-weight:600; color:var(--accent); white-space:nowrap; }
+@media (max-width:1023px){ .nav-links li.wide{ display:none; } .tog{ display:none; } }
+@media (max-width:767px){
+  .nav-in{ padding-block:12px; }
+  .nav-menu{ grid-row:2; }
+  .nav-links{ justify-content:space-between; gap:0; font-size:.875rem; }
+}
+
+/* ── 섹션 머리 ─────────────────────────────── */
+.sec{ padding-top:var(--sec-pad); scroll-margin-top:var(--nav-h); }
+.sec-head{ border-top:var(--rule); padding-top:var(--s2); margin-bottom:var(--s7); row-gap:var(--s2); align-items:start; }
+.sec-no{ --c:1/3; --ct:1/3; --cm:1/-1; font-size:var(--fs-small); font-weight:600; line-height:1.3; }
+.sec-no .mod{ width:10px; height:10px; }
+.sec-no .n{ display:block; font:600 var(--fs-small)/1.3 var(--font-display); color:var(--accent); font-variant-numeric:tabular-nums; }
+.sec-title{ --c:3/10; --ct:3/-1; --cm:1/-1; font-size:var(--fs-h2); font-weight:700; line-height:1.12; letter-spacing:-.03em; }
+.sec-meta{ --c:10/13; --ct:3/-1; --cm:1/-1; padding-top:.5em; }
+@media (max-width:767px){ .sec-head{ margin-bottom:var(--s5); } .sec-no .n{ display:inline; margin-right:.5em; } }
+
+/* ── 00 히어로 ─────────────────────────────── */
+.hero{ display:grid; grid-template-rows:auto 1fr auto; min-height:calc(100svh - var(--nav-h)); padding-top:var(--s3); }
+.hero-meta{ row-gap:var(--s3); }
+.hero-meta > div{ --c:span 3; --ct:span 3; --cm:span 2; border-top:var(--rule); padding-top:10px; }
+.hero-meta p:last-child{ font-size:var(--fs-small); font-weight:500; line-height:1.45; margin-top:4px; }
+.hero-mid{ align-content:center; row-gap:var(--s4); padding-block:var(--s5); }
+.hero-theme{ --c:1/9; --ct:1/-1; font-size:var(--fs-display); font-weight:700; line-height:1.02; letter-spacing:-.045em; }
+.hero-copy{ --c:9/13; --ct:3/-1; --cm:2/-1; align-self:end; }
+.hero-copy p{ font-size:var(--fs-lead); line-height:1.55; }
+.hero-copy .acts{ display:flex; flex-wrap:wrap; align-items:center; gap:14px 24px; margin-top:var(--s3); }
+.hero-word{
+  font:700 34.8cqi/.74 var(--font-display); letter-spacing:-.062em;
+  margin-left:-.045em; white-space:nowrap; padding-bottom:var(--s2);
+}
+.hero-word .mod{ width:.24em; height:.24em; margin-left:.05em; }
+
+/* ── 01 주제 ───────────────────────────────── */
+.statement{ --c:1/11; --ct:1/-1; font-size:var(--fs-statement); font-weight:600; line-height:1.32; letter-spacing:-.025em; }
+.statement em{ font-style:normal; color:var(--muted); }
+.tracks{ --c:5/13; --ct:2/-1; --cm:1/-1; margin-top:var(--s7); border-bottom:var(--rule); }
+.tracks li{ border-top:var(--rule); padding-block:var(--s3); row-gap:6px; align-items:baseline; }
+.tr-day{ --c:1/2; --ct:1/2; --cm:1/2; font:700 3rem/.9 var(--font-display); letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+.tr-name{ --c:2/4; --ct:2/3; --cm:2/-1; font-size:var(--fs-h3); font-weight:700; letter-spacing:-.02em; line-height:1.2; }
+.tr-name small{ display:block; margin-top:6px; }
+.tr-desc{ --c:4/8; --ct:3/-1; --cm:2/-1; font-size:var(--fs-small); line-height:1.6; }
+.tr-cnt{ --c:8/9; --ct:3/-1; --cm:2/-1; font-size:var(--fs-cap); color:var(--muted); line-height:1.5; }
+@media (max-width:1023px){ .tracks li{ --ct:1/-1; } .tracks{ --ct:1/-1; } .tr-name{ --ct:2/4; } .tr-desc{ --ct:4/-1; } .tr-cnt{ --ct:4/-1; } }
+
+/* ── 02 숫자 (쇼피스) ──────────────────────── */
+.giant{ row-gap:var(--s4); align-items:end; }
+.giant-n{
+  --c:1/9; --ct:1/5; --cm:1/-1;
+  font:700 46cqi/.73 var(--font-display); letter-spacing:-.075em; margin-left:-.05em;
+  font-variant-numeric:tabular-nums;
+}
+.giant-side{ --c:9/13; --ct:5/-1; --cm:1/-1; padding-bottom:.4em; }
+.giant-side .k{ font-size:var(--fs-h2); font-weight:700; letter-spacing:-.03em; line-height:1.1; }
+.giant-side .eq{ font:600 var(--fs-h3)/1.3 var(--font-display); margin-top:var(--s2); font-variant-numeric:tabular-nums; }
+.giant-side p{ font-size:var(--fs-small); line-height:1.6; margin-top:var(--s2); max-width:34ch; }
+@media (max-width:1023px){ .giant-n{ font-size:58cqi; } }
+@media (max-width:767px){ .giant-n{ font-size:84cqi; } }
+.facts{ margin-top:var(--s7); border-bottom:var(--rule); }
+.facts li{ border-top:var(--rule); padding-block:var(--s3); align-items:baseline; row-gap:6px; }
+.f-n{ --c:1/4; --ct:1/3; --cm:1/3; font:700 clamp(2.75rem,5.4vw,4.75rem)/.9 var(--font-display); letter-spacing:-.05em; font-variant-numeric:tabular-nums; }
+.f-k{ --c:4/7; --ct:3/-1; --cm:3/-1; font-size:var(--fs-h3); font-weight:700; letter-spacing:-.02em; }
+.f-d{ --c:7/12; --ct:3/-1; --cm:1/-1; font-size:var(--fs-small); line-height:1.6; }
+
+/* ── 03 프로그램 (빽빽한 표) ────────────────── */
+.days{ row-gap:var(--s6); }
+.day{ --c:span 4; --ct:1/-1; }
+.day-h{ border-top:2px solid var(--border); padding-top:var(--s2); padding-bottom:var(--s3); align-items:end; }
+.day-h .d{ --c:1/3; --ct:1/2; --cm:1/3; white-space:nowrap; font:700 4.5rem/.8 var(--font-display); letter-spacing:-.05em; font-variant-numeric:tabular-nums; }
+.day-h .d small{ font:600 1rem/1 var(--font-body); letter-spacing:0; margin-left:.35em; }
+.day-h h3{ --c:3/5; --ct:2/-1; --cm:3/-1; font-size:var(--fs-h3); font-weight:700; letter-spacing:-.02em; line-height:1.2; }
+.day-h h3 .cap{ display:block; margin-bottom:4px; }
+.slot-row{ border-top:var(--rule); padding-block:14px; row-gap:2px; align-items:baseline; }
+.slot-row .t{ --c:1/2; --ct:1/2; --cm:1/2; font:600 var(--fs-small)/1.4 var(--font-display); font-variant-numeric:tabular-nums; }
+.slot-row .body{ --c:2/5; --ct:2/5; --cm:2/-1; }
+.slot-row .code{ font:600 .75rem/1 var(--font-display); letter-spacing:.04em; color:var(--muted); margin-right:.6em; }
+.slot-row .ti{ font-size:1rem; font-weight:600; line-height:1.4; letter-spacing:-.01em; }
+.slot-row .who{ --c:2/5; --ct:5/-1; --cm:2/-1; font-size:.875rem; color:var(--muted); line-height:1.45; }
+.slot-row.ws .ti{ font-weight:500; }
+.slot-row.ws .t{ color:var(--muted); }
+.slot-row .key{ display:inline-flex; align-items:center; gap:6px; font:600 .75rem/1 var(--font-body); color:var(--accent); margin-right:.6em; }
+.slot-row .key::before{ content:""; width:10px; height:10px; background:var(--accent); }
+.slot-row:target{ outline:2px solid var(--accent); outline-offset:4px; }
+.legend{ display:flex; flex-wrap:wrap; gap:8px 28px; margin-top:var(--s5); }
+
+/* ── 04 연사 ───────────────────────────────── */
+.speakers{ align-items:start; row-gap:var(--s5); }
+.sp-aside{ --c:1/4; --ct:1/-1; position:sticky; top:calc(var(--nav-h) + var(--s3)); }
+.sp-aside p{ font-size:var(--fs-small); line-height:1.6; max-width:30ch; }
+.cities{ margin-top:var(--s4); border-bottom:var(--rule); font-size:var(--fs-small); }
+.cities li{ display:flex; justify-content:space-between; border-top:var(--rule); padding-block:6px; }
+.cities li span:last-child{ font-family:var(--font-display); font-variant-numeric:tabular-nums; font-weight:600; }
+.cities li.sum{ font-weight:700; }
+.sp-list{ --c:4/13; --ct:1/-1; border-bottom:var(--rule); }
+.sp{ border-top:var(--rule); padding-block:14px; row-gap:2px; align-items:baseline; }
+.sp-n{ --c:1/2; --ct:1/2; --cm:1/2; font:600 var(--fs-small)/1.3 var(--font-display); color:var(--muted); font-variant-numeric:tabular-nums; }
+.sp-name{ --c:2/5; --ct:2/4; --cm:2/-1; font-size:1.375rem; font-weight:700; letter-spacing:-.025em; line-height:1.25; }
+.sp-role{ --c:5/8; --ct:4/-1; --cm:2/-1; font-size:var(--fs-small); }
+.sp-city{ --c:8/9; --ct:2/4; --cm:2/4; font-size:var(--fs-small); color:var(--muted); }
+.sp-ses{ --c:9/10; --ct:4/-1; --cm:4/5; font:600 .8125rem/1.3 var(--font-display); letter-spacing:.03em; font-variant-numeric:tabular-nums; }
+@media (max-width:1023px){ .sp-aside{ position:static; } }
+
+/* ── 05 아카이브 ───────────────────────────── */
+.archive{ row-gap:var(--s4); }
+.archive-intro{ --c:1/6; --ct:1/5; --cm:1/-1; font-size:var(--fs-lead); line-height:1.55; margin-bottom:var(--s4); }
+.posters{ row-gap:var(--s4); }
+.poster{ --c:span 1; --ct:span 1; --cm:span 1; }
+.poster-art{
+  display:grid; grid-template-columns:repeat(4,1fr); grid-template-rows:repeat(6,1fr); gap:3%;
+  aspect-ratio:3/4; border:var(--rule); padding:9%; container-type:inline-size; background:var(--surface);
+}
+.p-sq{ grid-column:var(--sx); grid-row:var(--sy); background:var(--accent); aspect-ratio:1; width:100%; align-self:start; }
+.p-bar{ grid-column:var(--bx) / span var(--bw); grid-row:var(--by); background:var(--text); height:28%; align-self:center; }
+.p-yr{ grid-column:1 / 4; grid-row:5 / 7; align-self:end; font:700 27cqi/.8 var(--font-display); letter-spacing:-.05em; font-variant-numeric:tabular-nums; }
+.poster-cap{ margin-top:10px; font-size:.8125rem; line-height:1.4; }
+.poster-cap b{ display:block; font:600 .8125rem/1.3 var(--font-display); font-variant-numeric:tabular-nums; }
+.poster.now .poster-art{ border-width:2px; }
+.poster.now .poster-cap b{ color:var(--accent); }
+
+/* ── 06 등록 ───────────────────────────────── */
+.tiers{ align-items:start; row-gap:var(--s5); }
+.tier-labels{ --c:1/4; --ct:1/-1; font-size:var(--fs-small); color:var(--muted); }
+.tier{ --c:span 3; --ct:span 2; --cm:1/-1; }
+.tier-labels li, .tier .r{ min-height:58px; border-top:var(--rule); padding-block:14px; }
+.tier-labels li:first-child, .tier h3{ min-height:84px; }
+.tier-labels li.price, .tier .r.price{ min-height:104px; }
+.tier h3{ border-top:2px solid var(--border); padding-top:14px; font-size:var(--fs-h3); font-weight:700; letter-spacing:-.02em; line-height:1.2; }
+.tier h3 .cap{ display:block; margin-top:6px; }
+.tier h3 .mod{ width:.5em; height:.5em; margin:0 .35em 0 0; }
+.tier-labels li:first-child{ border-top-width:2px; }
+.tier dt{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+.tier dd{ font-size:var(--fs-small); line-height:1.45; }
+.tier .r.price dd{ font:700 clamp(2rem,3.4vw,3rem)/1 var(--font-display); letter-spacing:-.045em; font-variant-numeric:tabular-nums; }
+.tier .r.price dd small{ font:600 1rem/1 var(--font-body); letter-spacing:0; margin-left:.2em; }
+.tier .r.price .was{ display:block; margin-top:10px; font:500 .875rem/1.3 var(--font-body); letter-spacing:0; color:var(--muted); }
+.tier .go{ border-top:var(--rule); padding-top:var(--s3); }
+.tier .go .btn{ width:100%; justify-content:space-between; }
+.tier.pick .go .btn{ border-color:var(--accent); color:var(--accent); }
+.tier.pick .go .btn:hover{ color:var(--text); border-color:var(--text); }
+.tiers-note{ --c:4/13; --ct:1/-1; font-size:.875rem; color:var(--muted); line-height:1.6; }
+@media (max-width:1023px){
+  .tier-labels{ display:none; }
+  .tier dt{ position:static; width:auto; height:auto; overflow:visible; clip:auto; white-space:normal; font-size:var(--fs-cap); color:var(--muted); letter-spacing:.02em; margin-bottom:4px; }
+  .tier .r, .tier h3, .tier .r.price{ min-height:0; }
+}
+
+/* ── 07 안내 ───────────────────────────────── */
+.info{ align-items:start; row-gap:var(--s6); }
+.venue{ --c:1/7; --ct:1/-1; }
+.slot{ position:relative; aspect-ratio:var(--ratio,16/9); border:var(--rule); background:var(--surface); }
+.slot svg{ position:absolute; inset:0; width:100%; height:100%; }
+.slot line{ stroke:var(--muted); stroke-width:1; vector-effect:non-scaling-stroke; }
+.slot figcaption{ position:absolute; left:0; bottom:0; background:var(--surface); border-top:var(--rule); border-right:var(--rule); padding:6px 10px; }
+.venue-meta{ margin-top:var(--s4); row-gap:var(--s3); }
+.venue-meta > div{ --c:span 3; --ct:span 3; --cm:1/-1; }
+.venue-meta h3{ font-size:1.125rem; font-weight:700; letter-spacing:-.015em; margin-bottom:6px; }
+.venue-meta p{ font-size:var(--fs-small); line-height:1.6; }
+.faq{ --c:8/13; --ct:1/-1; border-bottom:var(--rule); }
+.faq details{ border-top:var(--rule); }
+.faq summary{ display:grid; grid-template-columns:3.2em 1fr 1.5em; align-items:baseline; gap:0 8px; padding-block:18px; cursor:pointer; list-style:none; font-size:1.0625rem; font-weight:600; line-height:1.4; transition:color var(--dur) var(--ease); }
+.faq summary::-webkit-details-marker{ display:none; }
+.faq summary:hover{ color:var(--accent); }
+.faq summary .q{ font:600 .8125rem/1 var(--font-display); color:var(--muted); font-variant-numeric:tabular-nums; }
+.faq summary::after{ content:"+"; font:500 1.25rem/1 var(--font-display); justify-self:end; }
+.faq details[open] summary::after{ content:"−"; }
+.faq details p{ padding:0 0 20px calc(3.2em + 8px); font-size:var(--fs-small); line-height:1.65; max-width:60ch; }
+
+/* ── 등록 CTA (쇼피스) ──────────────────────── */
+.cta{ padding-bottom:var(--s8); }
+.cta-top{ border-top:var(--rule); padding-top:var(--s2); }
+.cta-date{
+  margin-top:var(--s6); display:flex; align-items:flex-end; gap:0;
+  font:700 24.6cqi/.74 var(--font-display); letter-spacing:-.07em; margin-left:-.04em; white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.cta-row{ margin-top:var(--s5); row-gap:var(--s4); align-items:end; }
+.cta-copy{ --c:1/7; --ct:1/5; --cm:1/-1; font-size:var(--fs-statement); font-weight:600; line-height:1.3; letter-spacing:-.025em; }
+.cta-acts{ --c:10/13; --ct:5/-1; --cm:1/-1; display:flex; align-items:flex-end; gap:var(--gutter); }
+.mod-btn{
+  flex:none; width:clamp(96px,8vw,124px); aspect-ratio:1; background:var(--accent); color:#fff;
+  display:flex; flex-direction:column; justify-content:space-between; padding:12px;
+  font-weight:700; font-size:1.0625rem; line-height:1; transition:background-color var(--dur) var(--ease);
+}
+.mod-btn span:first-child{ align-self:flex-end; font-family:var(--font-display); font-size:1.5rem; }
+.mod-btn:hover{ color:#fff; background:var(--text); text-decoration:none; }
+.cta-acts .side{ display:flex; flex-direction:column; gap:10px; font-size:.875rem; }
+
+/* ── 푸터 ───────────────────────────────────── */
+.foot{ border-top:var(--rule); padding-block:var(--s5) var(--s4); }
+.foot-top{ row-gap:var(--s4); }
+.foot-brand{ --c:1/4; --ct:1/4; --cm:1/-1; }
+.foot-brand .brand{ font-size:2rem; }
+.foot-brand p{ margin-top:var(--s2); font-size:.875rem; color:var(--muted); line-height:1.55; }
+.foot-col{ --c:span 2; --ct:span 3; --cm:span 2; font-size:.875rem; line-height:1.8; }
+.foot-col h3{ font-size:var(--fs-cap); font-weight:500; letter-spacing:.04em; color:var(--muted); margin-bottom:8px; text-transform:uppercase; }
+.foot-sub{ --c:10/13; --ct:4/-1; --cm:1/-1; }
+.foot-sub label{ display:block; font-size:var(--fs-cap); font-weight:500; letter-spacing:.04em; color:var(--muted); margin-bottom:8px; }
+.foot-sub .f{ display:flex; }
+.foot-sub input{ flex:1; min-width:0; height:48px; border:var(--rule); border-right:0; border-radius:0; background:var(--surface); padding:0 12px; font-size:var(--fs-small); }
+.foot-sub input::placeholder{ color:var(--muted); }
+.foot-sub input:focus-visible{ outline:2px solid var(--text); outline-offset:-2px; }
+.foot-sub .btn{ min-height:48px; }
+.foot-sub output{ display:block; margin-top:8px; font-size:.8125rem; color:var(--muted); min-height:1.2em; }
+.ruler{ margin-top:var(--s7); }
+.ruler span{ --c:auto; --ct:auto; --cm:auto; position:relative; border-left:var(--rule); padding:4px 0 0 6px; font:500 .75rem/1 var(--font-display); color:var(--muted); font-variant-numeric:tabular-nums; height:40px; }
+.ruler span:nth-child(12)::after{ content:""; position:absolute; right:0; bottom:0; width:40px; height:40px; background:var(--accent); }
+@media (max-width:1023px){ .ruler span:nth-child(n+7){ display:none; } .ruler span:nth-child(6)::after{ content:""; position:absolute; right:0; bottom:0; width:40px; height:40px; background:var(--accent); } }
+@media (max-width:767px){ .ruler span:nth-child(n+5){ display:none; } .ruler span:nth-child(4)::after{ content:""; position:absolute; right:0; bottom:0; width:32px; height:32px; background:var(--accent); } }
+.foot-bottom{ margin-top:var(--s2); border-top:var(--rule); padding-top:var(--s2); row-gap:6px; font-size:.8125rem; color:var(--muted); }
+.foot-bottom > :first-child{ --c:1/7; --ct:1/4; --cm:1/-1; }
+.foot-bottom > :last-child{ --c:7/13; --ct:4/-1; --cm:1/-1; }
+
+/* ── 그리드 오버레이 (G) ─────────────────────── */
+.overlay{ position:fixed; inset:0; z-index:50; pointer-events:none; }
+.overlay .wrap, .overlay .grid{ height:100%; }
+.overlay .grid i{ --c:auto; --ct:auto; --cm:auto; background:color-mix(in srgb, var(--accent) 7%, transparent); border-inline:1px solid color-mix(in srgb, var(--accent) 40%, transparent); }
+@media (max-width:1023px){ .overlay .grid i:nth-child(n+7){ display:none; } }
+@media (max-width:767px){ .overlay .grid i:nth-child(n+5){ display:none; } }
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{ transition:none !important; animation:none !important; scroll-behavior:auto !important; }
+}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="nav">
+  <div class="wrap grid nav-in">
+    <a class="brand" href="#top" aria-label="Raster 27 처음으로">Raster<span class="mod" aria-hidden="true"></span><span class="brand-y">Seoul 2027</span></a>
+    <nav aria-label="섹션" class="nav-menu">
+      <ul class="nav-links">
+        <li class="wide"><a href="#theme"><span class="n">01</span>주제</a></li>
+        <li class="wide"><a href="#numbers"><span class="n">02</span>숫자</a></li>
+        <li><a href="#program"><span class="n">03</span>프로그램</a></li>
+        <li><a href="#speakers"><span class="n">04</span>연사</a></li>
+        <li class="wide"><a href="#archive"><span class="n">05</span>아카이브</a></li>
+        <li><a href="#tickets"><span class="n">06</span>등록</a></li>
+        <li><a href="#info"><span class="n">07</span>안내</a></li>
+      </ul>
+    </nav>
+    <div class="nav-act">
+      <button class="tog" id="grid-toggle" type="button" aria-pressed="false" title="단축키 G">그리드</button>
+      <a class="nav-cta" href="#tickets">등록하기 →</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- 00 히어로 — 포스터. 거대 워드마크가 바닥에 앉는다 -->
+<section class="wrap cq hero" aria-labelledby="hero-title">
+  <div class="grid hero-meta">
+    <div><p class="cap">Edition 12</p><p>제12회 국제 타이포그래피 컨퍼런스</p></div>
+    <div><p class="cap">Dates</p><p class="num">2027. 5. 13 — 15<br><span style="font-family:var(--font-body)">목·금·토, 사흘</span></p></div>
+    <div><p class="cap">Venue</p><p>서울 성수 구 성수제련소 A동<br>메인홀 하루 640석</p></div>
+    <div><p class="cap">Registration</p><p>얼리버드 3월 31일 마감<br><a class="link" href="#tickets">3일권 290,000원 →</a></p></div>
+  </div>
+  <div class="grid hero-mid">
+    <p class="hero-theme">보이지 않는 질서</p>
+    <div class="hero-copy">
+      <p>좋은 그리드는 독자의 눈에 걸리지 않는다. 9개 도시에서 온 디자이너와 건축가 18명이 사흘 동안 그 구조를 꺼내 놓고 이야기한다.</p>
+      <div class="acts">
+        <a class="btn" href="#program">프로그램 보기 <span aria-hidden="true">↓</span></a>
+        <a class="link" href="#speakers">연사 18명</a>
+      </div>
+    </div>
+  </div>
+  <h1 class="hero-word" id="hero-title">Raster<span class="mod" aria-hidden="true"></span><span class="sr"> 27, 서울</span></h1>
+</section>
+
+<!-- 01 주제 — 여백이 많은 섹션 -->
+<section class="wrap sec" id="theme" aria-labelledby="theme-title">
+  <header class="grid sec-head">
+    <p class="sec-no"><span class="n">01</span>주제</p>
+    <h2 class="sec-title" id="theme-title">보이지 않는 구조를 꺼내 놓는 사흘</h2>
+    <p class="sec-meta cap">Theme 2027 · Invisible Order</p>
+  </header>
+  <div class="grid">
+    <p class="statement">좋은 그리드는 독자의 눈에 걸리지 않는다. 사람들은 정렬을 의식하지 않은 채 내용을 읽는다. <em>올해 라스터는 그 구조를 일부러 꺼내 놓고, <span style="white-space:nowrap">기원·체계·균열</span> 세 갈래로 사흘에 나눠 다룬다.</em></p>
+    <ol class="tracks sub">
+      <li class="sub">
+        <span class="tr-day">13</span>
+        <h3 class="tr-name">기원<small class="cap">목 · Origins</small></h3>
+        <p class="tr-desc">필사본의 여백 비율, 1959년 바젤의 포스터, 다다미 한 장의 모듈. 격자가 어디서 왔는지 거슬러 올라간다.</p>
+        <p class="tr-cnt">강연 6<br>워크숍 2</p>
+      </li>
+      <li class="sub">
+        <span class="tr-day">14</span>
+        <h3 class="tr-name">체계<small class="cap">금 · Systems</small></h3>
+        <p class="tr-desc">아이덴티티 매뉴얼, 공공 서식, 신문 1면의 12단. 격자가 조직 안에서 어떻게 규칙이 되는지 본다.</p>
+        <p class="tr-cnt">강연 6<br>워크숍 2</p>
+      </li>
+      <li class="sub">
+        <span class="tr-day">15</span>
+        <h3 class="tr-name">균열<small class="cap">토 · Fractures</small></h3>
+        <p class="tr-desc">일부러 어긋낸 레이아웃과 손으로 그린 격자. 규칙을 깨고도 읽히는 조건을 따진다.</p>
+        <p class="tr-cnt">강연 6<br>워크숍 2</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- 02 숫자 — 쇼피스 1: 거대 숫자 하나 -->
+<section class="wrap cq sec" id="numbers" aria-labelledby="numbers-title">
+  <header class="grid sec-head">
+    <p class="sec-no"><span class="n">02</span>숫자</p>
+    <h2 class="sec-title" id="numbers-title">사흘에 나눈 스물네 개의 세션</h2>
+    <p class="sec-meta cap">강연 18 + 워크숍 6</p>
+  </header>
+  <div class="grid giant">
+    <p class="giant-n" aria-hidden="true">24</p>
+    <div class="giant-side">
+      <p class="k"><span class="sr">24 </span>세션</p>
+      <p class="eq">강연 18 + 워크숍 6</p>
+      <p>하루에 강연 6개와 워크숍 2개. 강연은 메인홀 한 곳에서만 열리므로 두 강연이 겹치는 시간이 없다.</p>
+    </div>
+  </div>
+  <ul class="facts">
+    <li class="grid"><span class="f-n">18</span><p class="f-k">연사</p><p class="f-d">9개 도시. 서울 6, 취리히·바젤·도쿄·베를린 각 2, 암스테르담·밀라노·뉴욕·코펜하겐 각 1.</p></li>
+    <li class="grid"><span class="f-n">640</span><p class="f-k">하루 좌석</p><p class="f-d">3일권 440 + 학생 3일권 80 + 1일권 120. 메인홀 좌석 수와 같다.</p></li>
+    <li class="grid"><span class="f-n">120</span><p class="f-k">워크숍 좌석</p><p class="f-d">6회 × 20석. 3일권 등록자가 4월 15일부터 선착순으로 1회를 고른다.</p></li>
+    <li class="grid"><span class="f-n">12</span><p class="f-k">회째</p><p class="f-d">2016년 첫 회 이후 매년 열었다. 2020년 한 해만 온라인으로 진행했다.</p></li>
+  </ul>
+</section>
+
+<!-- 03 프로그램 — 가장 빽빽한 섹션 -->
+<section class="wrap sec" id="program" aria-labelledby="program-title">
+  <header class="grid sec-head">
+    <p class="sec-no"><span class="n">03</span>프로그램</p>
+    <h2 class="sec-title" id="program-title">강연은 한 홀에서, 하나씩</h2>
+    <p class="sec-meta cap">메인홀 640석 · B실 워크숍 20석</p>
+  </header>
+  <div class="grid days">
+    <div class="day sub">
+      <div class="day-h sub">
+        <p class="d">13<small>목</small></p>
+        <h3><span class="cap">Day 1</span>기원</h3>
+      </div>
+      <ol class="sub" style="--c:1/-1">
+        <li class="slot-row sub" id="t01"><span class="t">10:00</span><p class="body"><span class="code">T01</span><span class="key">기조</span><span class="ti">여백의 산수: 필사본에서 찾은 첫 번째 격자</span></p><p class="who">엘리아스 브루너 · 취리히</p></li>
+        <li class="slot-row sub" id="t02"><span class="t">11:00</span><p class="body"><span class="code">T02</span><span class="ti">1959년 바젤 포스터 한 장을 다시 조판하기</span></p><p class="who">마르타 케슬러 · 바젤</p></li>
+        <li class="slot-row sub" id="t03"><span class="t">12:00</span><p class="body"><span class="code">T03</span><span class="ti">한글 본문의 보이지 않는 기준선</span></p><p class="who">한서윤 · 서울</p></li>
+        <li class="slot-row sub" id="t04"><span class="t">14:00</span><p class="body"><span class="code">T04</span><span class="ti">다다미 한 장과 화면 한 칸</span></p><p class="who">오카다 렌 · 도쿄</p></li>
+        <li class="slot-row sub ws" id="w1"><span class="t">14:00</span><p class="body"><span class="code">W1</span><span class="ti">워크숍 · 8칸 썸네일로 레이아웃 잡기</span></p><p class="who">류재인 · B실 20석</p></li>
+        <li class="slot-row sub" id="t05"><span class="t">15:00</span><p class="body"><span class="code">T05</span><span class="ti">지하철 사인 체계 40년의 개정 기록</span></p><p class="who">박도현 · 서울</p></li>
+        <li class="slot-row sub" id="t06"><span class="t">16:30</span><p class="body"><span class="code">T06</span><span class="ti">질서가 지루해지는 정확한 지점</span></p><p class="who">소피 반 다이크 · 암스테르담</p></li>
+        <li class="slot-row sub ws" id="w2"><span class="t">16:30</span><p class="body"><span class="code">W2</span><span class="ti">워크숍 · 일정표와 표의 숫자 조판</span></p><p class="who">요나스 비르츠 · B실 20석</p></li>
+      </ol>
+    </div>
+    <div class="day sub">
+      <div class="day-h sub">
+        <p class="d">14<small>금</small></p>
+        <h3><span class="cap">Day 2</span>체계</h3>
+      </div>
+      <ol class="sub" style="--c:1/-1">
+        <li class="slot-row sub" id="t07"><span class="t">10:00</span><p class="body"><span class="code">T07</span><span class="ti">매뉴얼 312쪽을 30쪽으로 줄인 과정</span></p><p class="who">펠릭스 하르트만 · 베를린</p></li>
+        <li class="slot-row sub" id="t08"><span class="t">11:00</span><p class="body"><span class="code">T08</span><span class="ti">공공 서식의 칸 나누기</span></p><p class="who">정미루 · 서울</p></li>
+        <li class="slot-row sub" id="t09"><span class="t">12:00</span><p class="body"><span class="code">T09</span><span class="ti">가변 폰트 시대의 베이스라인 그리드</span></p><p class="who">레아 감퍼 · 취리히</p></li>
+        <li class="slot-row sub" id="t10"><span class="t">14:00</span><p class="body"><span class="code">T10</span><span class="ti">신문 1면의 12단, 앱 화면의 4단</span></p><p class="who">미즈노 사키 · 도쿄</p></li>
+        <li class="slot-row sub ws" id="w3"><span class="t">14:00</span><p class="body"><span class="code">W3</span><span class="ti">워크숍 · 3단 매거진 펼침면 조판</span></p><p class="who">아니카 로제 · B실 20석</p></li>
+        <li class="slot-row sub" id="t11"><span class="t">15:00</span><p class="body"><span class="code">T11</span><span class="ti">지도 범례는 왜 읽히지 않는가</span></p><p class="who">대니얼 오코넬 · 뉴욕</p></li>
+        <li class="slot-row sub" id="t12"><span class="t">16:30</span><p class="body"><span class="code">T12</span><span class="ti">전시 도록 여섯 권, 그리드 하나</span></p><p class="who">류재인 · 서울</p></li>
+        <li class="slot-row sub ws" id="w4"><span class="t">16:30</span><p class="body"><span class="code">W4</span><span class="ti">워크숍 · 반응형 12열을 종이로 접기</span></p><p class="who">김태오 · B실 20석</p></li>
+      </ol>
+    </div>
+    <div class="day sub">
+      <div class="day-h sub">
+        <p class="d">15<small>토</small></p>
+        <h3><span class="cap">Day 3</span>균열</h3>
+      </div>
+      <ol class="sub" style="--c:1/-1">
+        <li class="slot-row sub" id="t13"><span class="t">10:00</span><p class="body"><span class="code">T13</span><span class="ti">그리드를 일부러 어기는 세 가지 방법</span></p><p class="who">아니카 로제 · 베를린</p></li>
+        <li class="slot-row sub" id="t14"><span class="t">11:00</span><p class="body"><span class="code">T14</span><span class="ti">박람회 사인, 72시간의 설치 기록</span></p><p class="who">줄리아 몬티 · 밀라노</p></li>
+        <li class="slot-row sub" id="t15"><span class="t">12:00</span><p class="body"><span class="code">T15</span><span class="ti">한 화면에 표 하나</span></p><p class="who">김태오 · 서울</p></li>
+        <li class="slot-row sub" id="t16"><span class="t">14:00</span><p class="body"><span class="code">T16</span><span class="ti">손으로 그린 격자, 기계가 그린 격자</span></p><p class="who">요나스 비르츠 · 바젤</p></li>
+        <li class="slot-row sub ws" id="w5"><span class="t">14:00</span><p class="body"><span class="code">W5</span><span class="ti">워크숍 · 가나와 한글을 섞어 짜기</span></p><p class="who">미즈노 사키 · B실 20석</p></li>
+        <li class="slot-row sub" id="t17"><span class="t">15:00</span><p class="body"><span class="code">T17</span><span class="ti">공공 도서관 안내 체계 다시 쓰기</span></p><p class="who">이다 쇠렌센 · 코펜하겐</p></li>
+        <li class="slot-row sub" id="t18"><span class="t">16:30</span><p class="body"><span class="code">T18</span><span class="ti">폐막 · 보이지 않게 만드는 일</span></p><p class="who">서하람 · 서울</p></li>
+        <li class="slot-row sub ws" id="w6"><span class="t">16:30</span><p class="body"><span class="code">W6</span><span class="ti">워크숍 · 서식 한 장 다시 설계하기</span></p><p class="who">정미루 · B실 20석</p></li>
+      </ol>
+    </div>
+  </div>
+  <p class="legend cap"><span>T 강연 · 메인홀 · 50분</span><span>W 워크숍 · B실 · 120분 · 3일권 1회 포함</span><span class="red">■ 기조강연</span><span>점심 13:00 — 14:00</span></p>
+</section>
+
+<!-- 04 연사 — 타이포그래픽 인덱스 -->
+<section class="wrap sec" id="speakers" aria-labelledby="speakers-title">
+  <header class="grid sec-head">
+    <p class="sec-no"><span class="n">04</span>연사</p>
+    <h2 class="sec-title" id="speakers-title">9개 도시에서 온 18명</h2>
+    <p class="sec-meta cap">번호 = 강연 코드</p>
+  </header>
+  <div class="grid speakers">
+    <aside class="sp-aside">
+      <p>디자이너, 건축가, 서체 디자이너, 폰트 엔지니어. 직함은 달라도 모두 매일 격자 위에서 일한다. 해외 연사 강연은 한국어 동시통역을 제공한다.</p>
+      <ul class="cities" aria-label="도시별 연사 수">
+        <li><span>서울</span><span>6</span></li>
+        <li><span>취리히</span><span>2</span></li>
+        <li><span>바젤</span><span>2</span></li>
+        <li><span>도쿄</span><span>2</span></li>
+        <li><span>베를린</span><span>2</span></li>
+        <li><span>암스테르담 · 밀라노 · 뉴욕 · 코펜하겐</span><span>각 1</span></li>
+        <li class="sum"><span>합계</span><span>18</span></li>
+      </ul>
+    </aside>
+    <ol class="sp-list sub">
+      <li class="sp sub"><span class="sp-n">01</span><span class="sp-name">엘리아스 브루너</span><span class="sp-role">서체 디자이너</span><span class="sp-city">취리히</span><a class="sp-ses" href="#t01">T01</a></li>
+      <li class="sp sub"><span class="sp-n">02</span><span class="sp-name">마르타 케슬러</span><span class="sp-role">포스터 연구자</span><span class="sp-city">바젤</span><a class="sp-ses" href="#t02">T02</a></li>
+      <li class="sp sub"><span class="sp-n">03</span><span class="sp-name">한서윤</span><span class="sp-role">한글 타입 디렉터</span><span class="sp-city">서울</span><a class="sp-ses" href="#t03">T03</a></li>
+      <li class="sp sub"><span class="sp-n">04</span><span class="sp-name">오카다 렌</span><span class="sp-role">건축가</span><span class="sp-city">도쿄</span><a class="sp-ses" href="#t04">T04</a></li>
+      <li class="sp sub"><span class="sp-n">05</span><span class="sp-name">박도현</span><span class="sp-role">사인 시스템 디자이너</span><span class="sp-city">서울</span><a class="sp-ses" href="#t05">T05</a></li>
+      <li class="sp sub"><span class="sp-n">06</span><span class="sp-name">소피 반 다이크</span><span class="sp-role">북 디자이너</span><span class="sp-city">암스테르담</span><a class="sp-ses" href="#t06">T06</a></li>
+      <li class="sp sub"><span class="sp-n">07</span><span class="sp-name">펠릭스 하르트만</span><span class="sp-role">브랜드 디자인 디렉터</span><span class="sp-city">베를린</span><a class="sp-ses" href="#t07">T07</a></li>
+      <li class="sp sub"><span class="sp-n">08</span><span class="sp-name">정미루</span><span class="sp-role">공공 서비스 디자이너</span><span class="sp-city">서울</span><a class="sp-ses" href="#t08">T08 · W6</a></li>
+      <li class="sp sub"><span class="sp-n">09</span><span class="sp-name">레아 감퍼</span><span class="sp-role">폰트 엔지니어</span><span class="sp-city">취리히</span><a class="sp-ses" href="#t09">T09</a></li>
+      <li class="sp sub"><span class="sp-n">10</span><span class="sp-name">미즈노 사키</span><span class="sp-role">에디토리얼 디자이너</span><span class="sp-city">도쿄</span><a class="sp-ses" href="#t10">T10 · W5</a></li>
+      <li class="sp sub"><span class="sp-n">11</span><span class="sp-name">대니얼 오코넬</span><span class="sp-role">지도 디자이너</span><span class="sp-city">뉴욕</span><a class="sp-ses" href="#t11">T11</a></li>
+      <li class="sp sub"><span class="sp-n">12</span><span class="sp-name">류재인</span><span class="sp-role">전시 그래픽 디자이너</span><span class="sp-city">서울</span><a class="sp-ses" href="#t12">T12 · W1</a></li>
+      <li class="sp sub"><span class="sp-n">13</span><span class="sp-name">아니카 로제</span><span class="sp-role">타이포그래피 교육자</span><span class="sp-city">베를린</span><a class="sp-ses" href="#t13">T13 · W3</a></li>
+      <li class="sp sub"><span class="sp-n">14</span><span class="sp-name">줄리아 몬티</span><span class="sp-role">환경 그래픽 디자이너</span><span class="sp-city">밀라노</span><a class="sp-ses" href="#t14">T14</a></li>
+      <li class="sp sub"><span class="sp-n">15</span><span class="sp-name">김태오</span><span class="sp-role">데이터 디자이너</span><span class="sp-city">서울</span><a class="sp-ses" href="#t15">T15 · W4</a></li>
+      <li class="sp sub"><span class="sp-n">16</span><span class="sp-name">요나스 비르츠</span><span class="sp-role">레터링 작가</span><span class="sp-city">바젤</span><a class="sp-ses" href="#t16">T16 · W2</a></li>
+      <li class="sp sub"><span class="sp-n">17</span><span class="sp-name">이다 쇠렌센</span><span class="sp-role">웨이파인딩 디자이너</span><span class="sp-city">코펜하겐</span><a class="sp-ses" href="#t17">T17</a></li>
+      <li class="sp sub"><span class="sp-n">18</span><span class="sp-name">서하람</span><span class="sp-role">그래픽 디자이너 · 라스터 설립자</span><span class="sp-city">서울</span><a class="sp-ses" href="#t18">T18</a></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 05 아카이브 — 12회 = 12열. 빨간 모듈이 매년 자리를 옮긴다 -->
+<section class="wrap sec" id="archive" aria-labelledby="archive-title">
+  <header class="grid sec-head">
+    <p class="sec-no"><span class="n">05</span>아카이브</p>
+    <h2 class="sec-title" id="archive-title">열두 장의 포스터, 모듈 하나</h2>
+    <p class="sec-meta cap">2016 — 2027 · 4 × 6 그리드</p>
+  </header>
+  <div class="grid archive">
+    <p class="archive-intro">2016년부터 포스터는 매년 같은 4×6 그리드 위에서 빨간 모듈 하나의 자리만 옮겨 왔다. 열두 번째 포스터에서 모듈은 오른쪽 아래, 연도 옆에 앉았다.</p>
+  </div>
+  <ol class="grid posters">
+    <li class="poster" style="--sx:1;--sy:1;--bx:1;--by:3;--bw:4"><div class="poster-art" aria-hidden="true"><span class="p-bar"></span><span class="p-sq"></span><span class="p-yr">16</span></div><p class="poster-cap"><b>2016</b>첫 번째 열</p></li>
+    <li class="poster" style="--sx:4;--sy:1;--bx:1;--by:2;--bw:2"><div class="poster-art" aria-hidden="true"><span class="p-bar"></span><span class="p-sq"></span><span class="p-yr">17</span></div><p class="poster-cap"><b>2017</b>여백</p></li>
+    <li class="poster" style="--sx:2;--sy:2;--bx:1;--by:4;--bw:3"><div class="poster-art" aria-hidden="true"><span class="p-bar"></span><span class="p-sq"></span><span class="p-yr">18</span></div><p class="poster-cap"><b>2018</b>기준선</p></li>
+    <li class="poster" style="--sx:3;--sy:3;--bx:2;--by:1;--bw:3"><div class="poster-art" aria-hidden="true"><span class="p-bar"></span><span class="p-sq"></span><span class="p-yr">19</span></div><p class="poster-cap"><b>2019</b>비례</p></li>
+    <li class="poster" style="--sx:4;--sy:4;--bx:1;--by:2;--bw:4"><div class="poster-art" aria-hidden="true"><span class="p-bar"></span><span class="p-sq"></span><span class="p-yr">20</span></div><p class="poster-cap"><b>2020</b>화면 · 온라인</p></li>
+    <li class="poster" style="--sx:1;--sy:3;--bx:2;--by:4;--bw:3"><div class="poster-art" aria-hidden="true"><span class="p-bar"></span><span class="p-sq"></span><span class="p-yr">21</span></div><p class="poster-cap"><b>2021</b>표</p></li>
+    <li class="poster" style="--sx:2;--sy:1;--bx:3;--by:3;--bw:2"><div class="poster-art" aria-hidden="true"><span class="p-bar"></span><span class="p-sq"></span><span class="p-yr">22</span></div><p class="poster-cap"><b>2022</b>사인</p></li>
+    <li class="poster" style="--sx:3;--sy:4;--bx:1;--by:1;--bw:2"><div class="poster-art" aria-hidden="true"><span class="p-bar"></span><span class="p-sq"></span><span class="p-yr">23</span></div><p class="poster-cap"><b>2023</b>숫자</p></li>
+    <li class="poster" style="--sx:4;--sy:2;--bx:1;--by:3;--bw:3"><div class="poster-art" aria-hidden="true"><span class="p-bar"></span><span class="p-sq"></span><span class="p-yr">24</span></div><p class="poster-cap"><b>2024</b>번역</p></li>
+    <li class="poster" style="--sx:1;--sy:4;--bx:2;--by:2;--bw:3"><div class="poster-art" aria-hidden="true"><span class="p-bar"></span><span class="p-sq"></span><span class="p-yr">25</span></div><p class="poster-cap"><b>2025</b>느린 조판</p></li>
+    <li class="poster" style="--sx:2;--sy:3;--bx:3;--by:1;--bw:2"><div class="poster-art" aria-hidden="true"><span class="p-bar"></span><span class="p-sq"></span><span class="p-yr">26</span></div><p class="poster-cap"><b>2026</b>공공</p></li>
+    <li class="poster now" style="--sx:4;--sy:6;--bx:1;--by:2;--bw:4"><div class="poster-art" aria-hidden="true"><span class="p-bar"></span><span class="p-sq"></span><span class="p-yr">27</span></div><p class="poster-cap"><b>2027 · 올해</b>보이지 않는 질서</p></li>
+  </ol>
+</section>
+
+<!-- 06 등록 — 비교표 -->
+<section class="wrap sec" id="tickets" aria-labelledby="tickets-title">
+  <header class="grid sec-head">
+    <p class="sec-no"><span class="n">06</span>등록</p>
+    <h2 class="sec-title" id="tickets-title">하루 640석, 얼리버드는 3월 31일까지</h2>
+    <p class="sec-meta cap">부가세 포함 · 1인 기준</p>
+  </header>
+  <div class="grid tiers">
+    <ul class="tier-labels" aria-hidden="true">
+      <li></li>
+      <li class="price">얼리버드 가격<br>3월 31일까지</li>
+      <li>강연</li>
+      <li>워크숍</li>
+      <li>도록 248쪽</li>
+      <li>좌석</li>
+    </ul>
+    <article class="tier">
+      <h3>1일권<span class="cap">원하는 하루</span></h3>
+      <dl>
+        <div class="r price"><dt>얼리버드 가격 (3월 31일까지)</dt><dd>120,000<small>원</small><span class="was">정가 150,000원</span></dd></div>
+        <div class="r"><dt>강연</dt><dd>선택한 날의 강연 6</dd></div>
+        <div class="r"><dt>워크숍</dt><dd>회당 60,000원 추가</dd></div>
+        <div class="r"><dt>도록</dt><dd>현장 구매 25,000원</dd></div>
+        <div class="r"><dt>좌석</dt><dd>하루 120석</dd></div>
+      </dl>
+      <div class="go"><a class="btn" href="#register">1일권 선택 <span aria-hidden="true">→</span></a></div>
+    </article>
+    <article class="tier pick">
+      <h3><span class="mod" aria-hidden="true"></span>3일권<span class="cap">하나만 고른다면</span></h3>
+      <dl>
+        <div class="r price"><dt>얼리버드 가격 (3월 31일까지)</dt><dd>290,000<small>원</small><span class="was">정가 360,000원 · 강연 1회당 약 16,100원</span></dd></div>
+        <div class="r"><dt>강연</dt><dd>18개 전부</dd></div>
+        <div class="r"><dt>워크숍</dt><dd>1회 포함 · 4월 15일 선착순 신청</dd></div>
+        <div class="r"><dt>도록</dt><dd>포함</dd></div>
+        <div class="r"><dt>좌석</dt><dd>440석</dd></div>
+      </dl>
+      <div class="go"><a class="btn" href="#register">3일권 선택 <span aria-hidden="true">→</span></a></div>
+    </article>
+    <article class="tier">
+      <h3>학생 3일권<span class="cap">재학 증명서 제출</span></h3>
+      <dl>
+        <div class="r price"><dt>가격</dt><dd>140,000<small>원</small><span class="was">얼리버드 없음 · 정가 고정</span></dd></div>
+        <div class="r"><dt>강연</dt><dd>18개 전부</dd></div>
+        <div class="r"><dt>워크숍</dt><dd>회당 30,000원 추가</dd></div>
+        <div class="r"><dt>도록</dt><dd>포함</dd></div>
+        <div class="r"><dt>좌석</dt><dd>80석</dd></div>
+      </dl>
+      <div class="go"><a class="btn" href="#register">학생 인증 후 선택 <span aria-hidden="true">→</span></a></div>
+    </article>
+    <p class="tiers-note">환불은 4월 30일까지 전액, 5월 7일까지 50%입니다. 그 뒤에는 이름 변경으로 양도만 가능합니다. 5인 이상 3일권은 10% 할인합니다.</p>
+  </div>
+</section>
+
+<!-- 07 안내 — 장소 + 자주 묻는 질문 -->
+<section class="wrap sec" id="info" aria-labelledby="info-title">
+  <header class="grid sec-head">
+    <p class="sec-no"><span class="n">07</span>안내</p>
+    <h2 class="sec-title" id="info-title">장소와 자주 묻는 질문</h2>
+    <p class="sec-meta cap">성수역 4번 출구 도보 6분</p>
+  </header>
+  <div class="grid info">
+    <div class="venue sub">
+      <figure class="slot" style="--ratio:16/9">
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="0" x2="100" y2="100"/><line x1="100" y1="0" x2="0" y2="100"/></svg>
+        <figcaption class="cap">이미지 교체 · 16:9 · 장소 외관</figcaption>
+      </figure>
+      <div class="sub venue-meta" style="--c:1/-1">
+        <div><h3>구 성수제련소 A동</h3><p>서울 성동구 성수동. 1970년대 제련소 창고를 고친 건물로, 1층이 메인홀, 2층이 워크숍 B실이다.</p></div>
+        <div><h3>오는 길</h3><p>지하철 2호선 성수역 4번 출구에서 도보 6분. 주차는 12대뿐이라 대중교통을 권한다.</p></div>
+      </div>
+      <div class="sub venue-meta" style="--c:1/-1">
+        <div><h3>접근성</h3><p>전 층 엘리베이터, 메인홀 휠체어석 12석. 등록 시 요청하면 수어 통역석을 배정한다.</p></div>
+        <div><h3>입장</h3><p>매일 09:20 개장. 첫날은 등록 데스크가 붐비니 09:40 전에 도착하길 권한다.</p></div>
+      </div>
+    </div>
+    <div class="faq">
+      <details open><summary><span class="q">Q01</span>환불은 언제까지 되나요?<span class="sr">열기</span></summary><p>4월 30일까지는 전액, 5월 7일까지는 50%를 돌려드립니다. 그 뒤에는 환불 대신 이름 변경으로 양도할 수 있습니다.</p></details>
+      <details><summary><span class="q">Q02</span>강연은 어떤 언어로 진행되나요?<span class="sr">열기</span></summary><p>해외 연사 12명의 강연은 영어로 진행하고 한국어 동시통역을 제공합니다. 수신기는 입구에서 신분증을 맡기고 받습니다.</p></details>
+      <details><summary><span class="q">Q03</span>워크숍은 따로 신청하나요?<span class="sr">열기</span></summary><p>3일권 등록자는 4월 15일에 받는 메일에서 1회를 고릅니다. 회당 20석 선착순이고, 1일권·학생권은 남은 자리를 유료로 신청합니다.</p></details>
+      <details><summary><span class="q">Q04</span>강연 영상이 공개되나요?<span class="sr">열기</span></summary><p>6월 중 등록자에게 18편을 먼저 공개하고, 9월에 그중 12편을 누구나 볼 수 있게 엽니다.</p></details>
+      <details><summary><span class="q">Q05</span>단체 등록은 어떻게 하나요?<span class="sr">열기</span></summary><p>5인 이상 3일권은 10% 할인합니다. 학교·스튜디오 단위는 메일로 인원과 소속을 보내 주시면 청구서를 발행합니다.</p></details>
+      <details><summary><span class="q">Q06</span>학생 3일권 자격은 무엇인가요?<span class="sr">열기</span></summary><p>2027년 1학기 재학 증명서를 등록 후 7일 안에 올리면 됩니다. 80석 한정이며 얼리버드 할인은 없습니다.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- CTA — 쇼피스 2: 거대 날짜 + 빨간 모듈 버튼 -->
+<section class="wrap cq sec cta" id="register" aria-labelledby="register-title">
+  <div class="grid cta-top">
+    <p class="sec-no" style="--c:1/3"><span class="n"><span class="mod" aria-hidden="true" style="margin:0"></span></span>등록</p>
+    <h2 class="sec-meta cap" id="register-title" style="--c:3/10;padding-top:0">5월 13일부터 사흘, 성수에서</h2>
+  </div>
+  <p class="cta-date" aria-label="5월 13일부터 15일까지">5.13—15</p>
+  <div class="grid cta-row">
+    <p class="cta-copy">하루 640석 중 3일권은 440석이다. 얼리버드 290,000원은 3월 31일 자정에 끝난다.</p>
+    <div class="cta-acts">
+      <a class="mod-btn" href="#tickets"><span aria-hidden="true">→</span><span>등록</span></a>
+      <div class="side">
+        <a class="link" href="#info">단체 문의</a>
+        <a class="link" href="#program">프로그램 PDF</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="grid foot-top">
+      <div class="foot-brand">
+        <a class="brand" href="#top">Raster<span class="mod" aria-hidden="true"></span></a>
+        <p>제12회 국제 타이포그래피 컨퍼런스<br>라스터 조직위원회</p>
+      </div>
+      <div class="foot-col"><h3>행사</h3><ul><li><a href="#program">프로그램</a></li><li><a href="#speakers">연사</a></li><li><a href="#archive">아카이브</a></li></ul></div>
+      <div class="foot-col"><h3>문의</h3><ul><li><a href="mailto:hello@raster.example">hello@raster.example</a></li><li>02-0000-0000</li><li>평일 10:00 — 18:00</li></ul></div>
+      <div class="foot-col"><h3>채널</h3><ul><li><a href="#top">인스타그램</a></li><li><a href="#top">뉴스레터 아카이브</a></li></ul></div>
+      <form class="foot-sub" onsubmit="event.preventDefault();this.querySelector('output').textContent='확인 메일을 보냈습니다.';">
+        <label for="sub-email">소식 받기 · 월 1회</label>
+        <div class="f"><input id="sub-email" type="email" required placeholder="이메일 주소" autocomplete="email"><button class="btn" type="submit">구독</button></div>
+        <output aria-live="polite"></output>
+      </form>
+    </div>
+    <div class="grid ruler" aria-hidden="true">
+      <span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span><span>07</span><span>08</span><span>09</span><span>10</span><span>11</span><span>12</span>
+    </div>
+    <div class="grid foot-bottom">
+      <p>© 2027 라스터 조직위원회. 사업자 정보와 개인정보 처리방침은 여기에 둔다.</p>
+      <p>12열 그리드 · 거터 24 · 섹션 간격 120 · 빨간 모듈은 화면당 한 곳</p>
+    </div>
+  </div>
+</footer>
+
+<div class="overlay" id="grid-overlay" hidden aria-hidden="true">
+  <div class="wrap"><div class="grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+</div>
+
+<script>
+(function(){
+  var ov=document.getElementById('grid-overlay'), tg=document.getElementById('grid-toggle');
+  function flip(){ var on=ov.hidden; ov.hidden=!on; tg.setAttribute('aria-pressed', String(on)); }
+  tg.addEventListener('click', flip);
+  document.addEventListener('keydown', function(e){
+    if((e.key==='g'||e.key==='G') && !e.metaKey && !e.ctrlKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) flip();
+  });
+  if(!('IntersectionObserver' in window)) return;
+  var links=[].slice.call(document.querySelectorAll('.nav-links a'));
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(en){
+      if(!en.isIntersecting) return;
+      links.forEach(function(a){ if(a.hash==='#'+en.target.id) a.setAttribute('aria-current','location'); else a.removeAttribute('aria-current'); });
+    });
+  },{ rootMargin:'-40% 0px -55% 0px' });
+  document.querySelectorAll('main section[id]').forEach(function(s){ io.observe(s); });
+})();
+</script>
+</body>
+</html>

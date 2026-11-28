@@ -2488,7 +2488,7 @@
       "track": "web",
       "family": "swiss-international",
       "display_name": "Swiss Grid Minimal",
-      "summary": "엄격한 12열 모듈러 그리드와 좌측 정렬 비대칭, 단일 강조색의 장식 없는 순수 그리드.",
+      "summary": "국제주의 타이포그래피 원페이지(가상 디자인 컨퍼런스) — 흰 바탕 12/6/4열 모듈 그리드, 바닥에 앉은 거대 그로테스크 워드, 빨간 모듈(■) 하나와 번호 체계·1px 헤어라인. 단일 파일 HTML 템플릿 9섹션 포함.",
       "axes": {
         "color": "mono",
         "type": "minimal-sans",
@@ -2496,16 +2496,43 @@
         "space": "balanced",
         "motion": "none"
       },
-      "preview": "design-packs/web-swiss-grid/preview.png",
+      "preview": "design-packs/web-swiss-grid/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/web-swiss-grid/template/index.html",
+      "pages": [
+        {
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-swiss-grid/pages/01-desktop.webp"
+        },
+        {
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-swiss-grid/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-swiss-grid/pages/02-mobile-p1.webp",
+            "design-packs/web-swiss-grid/pages/02-mobile-p2.webp"
+          ]
+        },
+        {
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-swiss-grid/pages/03-tablet-p1.webp",
+          "imgs": [
+            "design-packs/web-swiss-grid/pages/03-tablet-p1.webp",
+            "design-packs/web-swiss-grid/pages/03-tablet-p2.webp"
+          ]
+        }
+      ]
     },
     {
       "slug": "web-neo-brutalism",
       "track": "web",
       "family": "neo-brutalism",
       "display_name": "Neo-Brutalism",
-      "summary": "거친 검정 하드 보더와 오프셋 하드 섀도, 원색 블록의 채도 충돌과 굵은 디스플레이의 antidesign 태도.",
+      "summary": "3px 검정 하드 보더·6px 하드 오프셋 그림자·직각 모서리·채도 100% 원색 넷을 12열 그리드에 정확히 놓는 원페이지(가상 팝업 마켓 「가판 GAPAN 03」 런칭) — 구역 색 '부스 타일' 시그니처(히어로 GAPAN 5타일·48칸 배치도·푸터 띠), 블루·검정·그린·옐로 색면 리듬. 단일 파일 HTML 템플릿 8섹션 포함.",
       "axes": {
         "color": "vivid-primary",
         "type": "heavy-display",
@@ -2513,16 +2540,43 @@
         "space": "dense",
         "motion": "snappy"
       },
-      "preview": "design-packs/web-neo-brutalism/preview.png",
+      "preview": "design-packs/web-neo-brutalism/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/web-neo-brutalism/template/index.html",
+      "pages": [
+        {
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-neo-brutalism/pages/01-desktop.webp"
+        },
+        {
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-neo-brutalism/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-neo-brutalism/pages/02-mobile-p1.webp",
+            "design-packs/web-neo-brutalism/pages/02-mobile-p2.webp"
+          ]
+        },
+        {
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-neo-brutalism/pages/03-tablet-p1.webp",
+          "imgs": [
+            "design-packs/web-neo-brutalism/pages/03-tablet-p1.webp",
+            "design-packs/web-neo-brutalism/pages/03-tablet-p2.webp"
+          ]
+        }
+      ]
     },
     {
       "slug": "web-dark-terminal",
       "track": "web",
       "family": "dark-terminal",
       "display_name": "Dark Tech / Terminal",
-      "summary": "거의 검정 배경에 모노스페이스 텍스트와 형광 강조색, 헤어라인 그리드의 개발자 콘솔 미감.",
+      "summary": "개발자 CLI·인프라 도구 원페이지(가상 원격 빌드 캐시 「ondol」). 순흑 바탕에 전면 모노스페이스를 쓰고 형광 민트는 한 색만 둔다. 줄 번호 거터가 붙은 3줄 포스터 헤드라인과 tmux식 2분할 히어로, 블록 커서 시그니처, 도트 매트릭스 「17×」 벤치마크, man 페이지형 명령어 탭, 리버스 비디오 현장 리포트, git log형 변경 기록이 들어 있다. 단일 파일 HTML 템플릿, 8섹션.",
       "axes": {
         "color": "dark",
         "type": "mono",
@@ -2530,16 +2584,39 @@
         "space": "dense",
         "motion": "subtle"
       },
-      "preview": "design-packs/web-dark-terminal/preview.png",
+      "preview": "design-packs/web-dark-terminal/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/web-dark-terminal/template/index.html",
+      "pages": [
+        {
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-dark-terminal/pages/01-desktop.webp"
+        },
+        {
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-dark-terminal/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-dark-terminal/pages/02-mobile-p1.webp",
+            "design-packs/web-dark-terminal/pages/02-mobile-p2.webp"
+          ]
+        },
+        {
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-dark-terminal/pages/03-tablet.webp"
+        }
+      ]
     },
     {
       "slug": "web-big-type-statement",
       "track": "web",
       "family": "big-typography",
       "display_name": "Big Type Statement",
-      "summary": "화면을 가득 채우는 초대형 디스플레이 타이포가 콘텐츠 자체, 음수 자간과 무채 + 강조 하나.",
+      "summary": "선언문형 원페이지(가상 브랜드 언어 스튜디오 「단언」) — 오프화이트 바탕에 화면을 점령하는 한국어 초대형 단정문(Black Han Sans 196px), 오렌지는 교정 부호(지우는 줄·남기는 밑줄)로만, 4px 굵은 룰과 좌우 정렬 교차, 밝음/어두움 섹션 교차와 거대 숫자 쇼피스. 단일 파일 HTML 템플릿 8섹션 포함.",
       "axes": {
         "color": "mono",
         "type": "heavy-display",
@@ -2547,16 +2624,39 @@
         "space": "airy",
         "motion": "subtle"
       },
-      "preview": "design-packs/web-big-type-statement/preview.png",
+      "preview": "design-packs/web-big-type-statement/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/web-big-type-statement/template/index.html",
+      "pages": [
+        {
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-big-type-statement/pages/01-desktop.webp"
+        },
+        {
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-big-type-statement/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-big-type-statement/pages/02-mobile-p1.webp",
+            "design-packs/web-big-type-statement/pages/02-mobile-p2.webp"
+          ]
+        },
+        {
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-big-type-statement/pages/03-tablet.webp"
+        }
+      ]
     },
     {
       "slug": "web-botanical-organic",
       "track": "web",
       "family": "botanical",
       "display_name": "Botanical Organic",
-      "summary": "흙빛·세이지·테라코타 어스 톤과 손그림 식물·유기 곡선 블롭, 자연 질감 배경의 웰니스 톤.",
+      "summary": "가상 비건 스킨케어 브랜드 원페이지 — 린넨·세이지·테라코타 어스 톤 위에 정교한 SVG 등고선 링(나이테)을 시그니처로, 세리프 헤드라인(Fraunces + 고운바탕), 유기 경계의 밭 구획도, 아치·페블 이미지 슬롯, 흙빛 거대 숫자 섹션. 잎 클립아트 없이 식물성을 곡선 기하로 표현. 단일 파일 HTML 템플릿 7섹션 + 내비·푸터.",
       "axes": {
         "color": "earth",
         "type": "serif-editorial",
@@ -2564,16 +2664,39 @@
         "space": "airy",
         "motion": "subtle"
       },
-      "preview": "design-packs/web-botanical-organic/preview.png",
+      "preview": "design-packs/web-botanical-organic/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/web-botanical-organic/template/index.html",
+      "pages": [
+        {
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-botanical-organic/pages/01-desktop.webp"
+        },
+        {
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-botanical-organic/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-botanical-organic/pages/02-mobile-p1.webp",
+            "design-packs/web-botanical-organic/pages/02-mobile-p2.webp"
+          ]
+        },
+        {
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-botanical-organic/pages/03-tablet.webp"
+        }
+      ]
     },
     {
       "slug": "web-monospace-docs",
       "track": "web",
       "family": "monospace-docs",
       "display_name": "Monospace Docs",
-      "summary": "전면 모노스페이스 타이포로 짠 라이트 모드 문서 사이트, 헤어라인 표 보더와 정렬의 정밀함.",
+      "summary": "가상 오픈소스 라이브러리의 라이트 모드 문서 랜딩 템플릿. 전면 모노스페이스(한글은 IBM Plex Sans KR 폴백), 1px 헤어라인과",
       "axes": {
         "color": "mono",
         "type": "mono",
@@ -2581,16 +2704,39 @@
         "space": "dense",
         "motion": "none"
       },
-      "preview": "design-packs/web-monospace-docs/preview.png",
+      "preview": "design-packs/web-monospace-docs/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/web-monospace-docs/template/index.html",
+      "pages": [
+        {
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-monospace-docs/pages/01-desktop.webp"
+        },
+        {
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-monospace-docs/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-monospace-docs/pages/02-mobile-p1.webp",
+            "design-packs/web-monospace-docs/pages/02-mobile-p2.webp"
+          ]
+        },
+        {
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-monospace-docs/pages/03-tablet.webp"
+        }
+      ]
     },
     {
       "slug": "web-memphis-postmodern",
       "track": "web",
       "family": "memphis",
       "display_name": "Memphis Postmodern",
-      "summary": "원색·파스텔 충돌과 무작위처럼 흩뿌린 기하 도형, 테라초 질감의 포스트모던 키치.",
+      "summary": "멤피스 포스트모던 원페이지(가상 토이·오브제 디자인 페어) — 크림 바탕에 원색·파스텔 충돌, O를 원판·고리로 바꾼 도형 워드마크, 시그니처 지그재그 톱니와 흩뿌린 기하 도형. 콘텐츠는 12/8/4열 그리드에 정확히 두고 장식만 별도 레이어에서 무작위. 2px 검정선·하드 섀도 카드, 플로어 맵·시간표·노치 티켓 포함 단일 파일 HTML 템플릿 8섹션.",
       "axes": {
         "color": "vivid-primary",
         "type": "mixed",
@@ -2598,16 +2744,39 @@
         "space": "dense",
         "motion": "playful"
       },
-      "preview": "design-packs/web-memphis-postmodern/preview.png",
+      "preview": "design-packs/web-memphis-postmodern/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/web-memphis-postmodern/template/index.html",
+      "pages": [
+        {
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-memphis-postmodern/pages/01-desktop.webp"
+        },
+        {
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-memphis-postmodern/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-memphis-postmodern/pages/02-mobile-p1.webp",
+            "design-packs/web-memphis-postmodern/pages/02-mobile-p2.webp"
+          ]
+        },
+        {
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-memphis-postmodern/pages/03-tablet.webp"
+        }
+      ]
     },
     {
       "slug": "web-news-journal-grid",
       "track": "web",
       "family": "news-grid",
       "display_name": "News / Journal Grid",
-      "summary": "다단 밀집 그리드와 굵은 세리프 헤드라인, 가는 룰 구획의 신문 1면 미감 — 밀도가 곧 권위.",
+      "summary": "신문 1면 원페이지(가상 독립 언론 「행간」) — 뉴스프린트 바탕에 한글 세리프 제호와 귀 박스, 옥스퍼드 이중 룰과 판면 번호(A1–E1), 0.5/1/3px 룰 위계로 나눈 다단 기사 그리드, 헤드라인 5단 위계, 빨강 한 점. 오늘의 브리핑·탐사 쇼피스(거대 숫자+사다리 차트)·사설 2단·회계 공개·점선 구독 신청서까지 단일 파일 HTML 템플릿에 포함.",
       "axes": {
         "color": "mono",
         "type": "serif-editorial",
@@ -2615,16 +2784,39 @@
         "space": "dense",
         "motion": "none"
       },
-      "preview": "design-packs/web-news-journal-grid/preview.png",
+      "preview": "design-packs/web-news-journal-grid/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/web-news-journal-grid/template/index.html",
+      "pages": [
+        {
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-news-journal-grid/pages/01-desktop.webp"
+        },
+        {
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-news-journal-grid/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-news-journal-grid/pages/02-mobile-p1.webp",
+            "design-packs/web-news-journal-grid/pages/02-mobile-p2.webp"
+          ]
+        },
+        {
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-news-journal-grid/pages/03-tablet.webp"
+        }
+      ]
     },
     {
       "slug": "web-fun-illustrated",
       "track": "web",
       "family": "illustrated",
       "display_name": "Fun Illustrated",
-      "summary": "플랫한 손맛 일러스트와 채도 높은 다색 팔레트, 둥근 굵은 산세리프의 명랑하고 친근한 톤.",
+      "summary": "손맛 플랫 일러스트 원페이지(가상 반려견 산책 서비스 「네시산책」) — 웜 크림 바탕에 코랄·선샤인·틸·베리·스카이 5색, 2px 잉크 윤곽과 4px 하드 섀도, 둥근 Fredoka·Jua 헤드라인. 네 시를 가리키는 해와 둥근 점선 산책길이 히어로부터 푸터까지 이어지고, 인라인 SVG 오리지널 캐릭터(개·고양이·메이트)가 들어간 단일 파일 HTML 템플릿 9섹션 포함.",
       "axes": {
         "color": "vivid-primary",
         "type": "heavy-display",
@@ -2632,16 +2824,39 @@
         "space": "balanced",
         "motion": "playful"
       },
-      "preview": "design-packs/web-fun-illustrated/preview.png",
+      "preview": "design-packs/web-fun-illustrated/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/web-fun-illustrated/template/index.html",
+      "pages": [
+        {
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-fun-illustrated/pages/01-desktop.webp"
+        },
+        {
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-fun-illustrated/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-fun-illustrated/pages/02-mobile-p1.webp",
+            "design-packs/web-fun-illustrated/pages/02-mobile-p2.webp"
+          ]
+        },
+        {
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-fun-illustrated/pages/03-tablet.webp"
+        }
+      ]
     },
     {
       "slug": "web-archive-library",
       "track": "web",
       "family": "archive",
       "display_name": "Archive / Library",
-      "summary": "빽빽한 표·리스트·인덱스와 세리프·모노 혼합, 종이빛 베이지 배경의 디지털 아카이브 카탈로그 미감.",
+      "summary": "디지털 아카이브·도서관 카탈로그 원페이지(가상 근대 인쇄물 기록관) — 종이빛 베이지 세 톤, Spectral 세리프 + IBM Plex Mono 메타, 인덱스 행 목록, 색인 카드(테라코타 표제선·로드 구멍)를 히어로·서랍장·거대 청구기호·출납표·콜로폰에 변주. 단일 파일 HTML 템플릿 7섹션 + 푸터 포함.",
       "axes": {
         "color": "earth",
         "type": "mixed",
@@ -2649,16 +2864,39 @@
         "space": "dense",
         "motion": "none"
       },
-      "preview": "design-packs/web-archive-library/preview.png",
+      "preview": "design-packs/web-archive-library/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/web-archive-library/template/index.html",
+      "pages": [
+        {
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-archive-library/pages/01-desktop.webp"
+        },
+        {
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-archive-library/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-archive-library/pages/02-mobile-p1.webp",
+            "design-packs/web-archive-library/pages/02-mobile-p2.webp"
+          ]
+        },
+        {
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-archive-library/pages/03-tablet.webp"
+        }
+      ]
     },
     {
       "slug": "web-risograph-print",
       "track": "web",
       "family": "risograph",
       "display_name": "Risograph Print",
-      "summary": "2~3색 스폿 컬러의 의도적 오프셋과 거친 망점·그레인, 형광 잉크 톤의 리소그래프 인쇄 미감.",
+      "summary": "리소그래프 2~3도 인쇄를 웹으로 옮긴 원페이지(가상 리소 아트북 페어) — 재생지 바탕에 핑크·블루·옐로 잉크를 multiply로 실제로 겹쳐 찍고, 문턱 필터로 만든 진짜 망점·그레인·잉크 반점, 1~4px 어긋난 판과 레지스트레이션 마크(⊕)를 쓴다. 단일 파일 HTML 템플릿 8섹션 포함.",
       "axes": {
         "color": "vivid-primary",
         "type": "heavy-display",
@@ -2666,16 +2904,43 @@
         "space": "balanced",
         "motion": "snappy"
       },
-      "preview": "design-packs/web-risograph-print/preview.png",
+      "preview": "design-packs/web-risograph-print/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/web-risograph-print/template/index.html",
+      "pages": [
+        {
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-risograph-print/pages/01-desktop.webp"
+        },
+        {
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-risograph-print/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-risograph-print/pages/02-mobile-p1.webp",
+            "design-packs/web-risograph-print/pages/02-mobile-p2.webp"
+          ]
+        },
+        {
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-risograph-print/pages/03-tablet-p1.webp",
+          "imgs": [
+            "design-packs/web-risograph-print/pages/03-tablet-p1.webp",
+            "design-packs/web-risograph-print/pages/03-tablet-p2.webp"
+          ]
+        }
+      ]
     },
     {
       "slug": "web-bauhaus-geometric",
       "track": "web",
       "family": "bauhaus",
       "display_name": "Bauhaus Geometric",
-      "summary": "바우하우스 조형 원리 — 원·삼각형·사각형의 기본 도형, 빨강·노랑·파랑 3원색에 검정·흰색, 기하학 그리드와 대각 구성. 기능주의적 명료함과 도형의 추상 구성으로 화면을 짠다.",
+      "summary": "바우하우스 기하 조형 원페이지(가상 디자인 학교 「원방각 조형학교」 모집) — 종이 바탕에 원(파랑)·사각(빨강)·삼각(노랑) 고정 대응, 글자를 품은 세 도형 포스터 히어로, 도형이 내비 표식·섹션 경계(반원·톱니·성가퀴 띠)·데이터(8시간 단위 도형, 48 도형 행렬, 사분원 파이, 순환표)가 되는 구성. 단일 파일 HTML 템플릿 8섹션 포함.",
       "axes": {
         "color": "vivid-primary",
         "type": "heavy-display",
@@ -2683,9 +2948,32 @@
         "space": "balanced",
         "motion": "snappy"
       },
-      "preview": "design-packs/web-bauhaus-geometric/preview.png",
+      "preview": "design-packs/web-bauhaus-geometric/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/web-bauhaus-geometric/template/index.html",
+      "pages": [
+        {
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-bauhaus-geometric/pages/01-desktop.webp"
+        },
+        {
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-bauhaus-geometric/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-bauhaus-geometric/pages/02-mobile-p1.webp",
+            "design-packs/web-bauhaus-geometric/pages/02-mobile-p2.webp"
+          ]
+        },
+        {
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-bauhaus-geometric/pages/03-tablet.webp"
+        }
+      ]
     },
     {
       "slug": "ppt-precision-fintech-deck",
@@ -3932,7 +4220,7 @@
       "track": "web",
       "family": "blueprint-grid",
       "display_name": "블루프린트 그리드",
-      "summary": "흰 또는 잉크 블랙 캔버스에 1px 헤어라인 도트/라인 그리드를 청사진처럼 노출하고 콘텐츠를 격자에 스냅시키는 등폭 영향 마케팅 레이아웃.",
+      "summary": "엔지니어링 도면형 원페이지(가상 협동로봇 관절 모듈 제조사) — 24px 헤어라인 격자 노출, 존 번호·표제란을 갖춘 도면 시트 히어로, 3각법 정면도·단면도·분해도 인라인 SVG, 치수선 시그니처(핵심 치수만 시그널 레드), 흑백 양극과 등폭 라벨. 단일 파일 HTML 템플릿 8섹션 포함.",
       "axes": {
         "color": "mono",
         "type": "mono",
@@ -3940,16 +4228,39 @@
         "space": "balanced",
         "motion": "subtle"
       },
-      "preview": "design-packs/web-blueprint-grid/preview.png",
+      "preview": "design-packs/web-blueprint-grid/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/web-blueprint-grid/template/index.html",
+      "pages": [
+        {
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-blueprint-grid/pages/01-desktop.webp"
+        },
+        {
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-blueprint-grid/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-blueprint-grid/pages/02-mobile-p1.webp",
+            "design-packs/web-blueprint-grid/pages/02-mobile-p2.webp"
+          ]
+        },
+        {
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-blueprint-grid/pages/03-tablet.webp"
+        }
+      ]
     },
     {
       "slug": "web-editorial-confidence",
       "track": "web",
       "family": "editorial-confidence",
       "display_name": "에디토리얼 컨피던스",
-      "summary": "넓은 화이트 캔버스에 비대칭 다단, 큰 디스플레이 세리프 헤드라인과 단일 진한 면강조색, 헤어라인 룰의 차분한 자신감 편집형 사이트.",
+      "summary": "잡지 펼침면 같은 독립 연구소 원페이지(가상 싱크탱크 「서림연구원」) — 미색 종이 위 12열 비대칭 그리드, Fraunces·Noto Serif KR 거대 세리프 헤드라인, 그리드 단을 통째로 칠한 딥 포레스트 면 블록(히어로 보고서 표지·숫자·독립성·푸터)과 헤어라인 룰. 단일 파일 HTML 템플릿 8섹션 포함.",
       "axes": {
         "color": "vivid-primary",
         "type": "serif-editorial",
@@ -3957,16 +4268,39 @@
         "space": "balanced",
         "motion": "subtle"
       },
-      "preview": "design-packs/web-editorial-confidence/preview.png",
+      "preview": "design-packs/web-editorial-confidence/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/web-editorial-confidence/template/index.html",
+      "pages": [
+        {
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-editorial-confidence/pages/01-desktop.webp"
+        },
+        {
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-editorial-confidence/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-editorial-confidence/pages/02-mobile-p1.webp",
+            "design-packs/web-editorial-confidence/pages/02-mobile-p2.webp"
+          ]
+        },
+        {
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-editorial-confidence/pages/03-tablet.webp"
+        }
+      ]
     },
     {
       "slug": "web-signal-monochrome",
       "track": "web",
       "family": "signal-monochrome",
       "display_name": "시그널 모노크롬",
-      "summary": "순백·순흑 고대비 캔버스에 단일 시그널 컬러가 CTA에만 점처럼 찍히고, 빽빽한 위계와 색 반전 호버·스냅 트랜지션으로 절제된 긴장감을 주는 사이트.",
+      "summary": "가상 B2B 모니터링 SaaS 원페이지 — 순백·순흑 양극 면 교차, 모든 데이터는 1.5px 검은 신호선, 이상으로 확정된 점 하나만 코발트. 124px 히어로 + 전폭 시계열, HTML/CSS 대시보드 목업, 거대 '38초' 쇼피스, 1px 격자 통합 셀·요금 비교표, 색 반전 호버. 단일 파일 HTML 템플릿 9섹션 포함.",
       "axes": {
         "color": "mono",
         "type": "minimal-sans",
@@ -3974,9 +4308,32 @@
         "space": "dense",
         "motion": "snappy"
       },
-      "preview": "design-packs/web-signal-monochrome/preview.png",
+      "preview": "design-packs/web-signal-monochrome/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/web-signal-monochrome/template/index.html",
+      "pages": [
+        {
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-signal-monochrome/pages/01-desktop.webp"
+        },
+        {
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-signal-monochrome/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-signal-monochrome/pages/02-mobile-p1.webp",
+            "design-packs/web-signal-monochrome/pages/02-mobile-p2.webp"
+          ]
+        },
+        {
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-signal-monochrome/pages/03-tablet.webp"
+        }
+      ]
     },
     {
       "slug": "ppt-isometric-platform-deck",
@@ -5203,7 +5560,7 @@
       "track": "web",
       "family": "atelier-archive-serif",
       "display_name": "아틀리에 아카이브 세리프",
-      "summary": "오프화이트 캔버스에 12열 엄격 그리드를 노출하되 갤러리 도록처럼 좌측 작품 인덱스 리스트와 우측 큰 작품 이미지, 세리프+산세리프 혼합 메타데이터의 정적인 도록 톤 사이트.",
+      "summary": "미술관 도록 미감의 공방 아카이브·판매 원페이지(가상 공방 「삼결」 도자·가죽·직물) — 웜 오프화이트 단일 배경 12/6/4열 그리드, 반단면 실측도 도판과 치수선 시그니처, 번호·연도·치수가 정렬된 작품 인덱스(도판 연동), 세리프+산세리프+모노 3겹 타이포·무채 잉크. 단일 파일 HTML 템플릿 9섹션 포함.",
       "axes": {
         "color": "mono",
         "type": "mixed",
@@ -5211,16 +5568,43 @@
         "space": "airy",
         "motion": "none"
       },
-      "preview": "design-packs/web-atelier-archive-serif/preview.png",
+      "preview": "design-packs/web-atelier-archive-serif/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/web-atelier-archive-serif/template/index.html",
+      "pages": [
+        {
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-atelier-archive-serif/pages/01-desktop.webp"
+        },
+        {
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-atelier-archive-serif/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-atelier-archive-serif/pages/02-mobile-p1.webp",
+            "design-packs/web-atelier-archive-serif/pages/02-mobile-p2.webp"
+          ]
+        },
+        {
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-atelier-archive-serif/pages/03-tablet-p1.webp",
+          "imgs": [
+            "design-packs/web-atelier-archive-serif/pages/03-tablet-p1.webp",
+            "design-packs/web-atelier-archive-serif/pages/03-tablet-p2.webp"
+          ]
+        }
+      ]
     },
     {
       "slug": "web-haute-jewelry-noir",
       "track": "web",
       "family": "haute-jewelry-noir",
       "display_name": "오트 주얼리 누아르",
-      "summary": "거의 순흑 캔버스 위 단 하나의 제품 렌더가 라디얼 스포트라이트로 떠 있고, 가는 하이콘트라스트 세리프와 샴페인 골드 헤어라인, 스크롤 구동 회전의 영화적 단일 포커스 사이트.",
+      "summary": "가상 하이주얼리 메종 「Aubrel」의 컬렉션 원페이지 — 순흑 캔버스·라디얼 스포트라이트 속 SVG 보석 한 점, 가는 세리프와 샴페인 골드 헤어라인, 시그니처 '패싯 문자판'(12시 눈금 + 브릴리언트 컷 평면도 + 바늘). 단일 파일 HTML 템플릿 8섹션 포함.",
       "axes": {
         "color": "dark",
         "type": "serif-editorial",
@@ -5228,16 +5612,39 @@
         "space": "airy",
         "motion": "playful"
       },
-      "preview": "design-packs/web-haute-jewelry-noir/preview.png",
+      "preview": "design-packs/web-haute-jewelry-noir/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/web-haute-jewelry-noir/template/index.html",
+      "pages": [
+        {
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-haute-jewelry-noir/pages/01-desktop.webp"
+        },
+        {
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-haute-jewelry-noir/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-haute-jewelry-noir/pages/02-mobile-p1.webp",
+            "design-packs/web-haute-jewelry-noir/pages/02-mobile-p2.webp"
+          ]
+        },
+        {
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-haute-jewelry-noir/pages/03-tablet.webp"
+        }
+      ]
     },
     {
       "slug": "web-cinematic-marque-reveal",
       "track": "web",
       "family": "cinematic-marque-reveal",
       "display_name": "시네마틱 마퀴 리빌",
-      "summary": "잉크 블랙 캔버스에 21:9 시네마틱 풀블리드 키 비주얼과 스크롤 순차 리빌, 굵은 와이드 디스플레이가 클립 마스크 안에서 스냅하게 등장하는 영화 예고편식 사이트.",
+      "summary": "영화 타이틀 시퀀스식 신제품 공개 원페이지(가상 오디오 브랜드 VAUREL의 헤드폰 NOCTURNE) — 잉크 블랙 레터박스 + 21:9 프레임, 콘텐츠 폭을 채우는 Anton 마퀴, 장면 슬레이트·타임코드, 시그널 오렌지-레드 한 색, 3단계 클립 리빌. 단일 파일 HTML 템플릿 8섹션 포함.",
       "axes": {
         "color": "dark",
         "type": "heavy-display",
@@ -5245,16 +5652,39 @@
         "space": "airy",
         "motion": "snappy"
       },
-      "preview": "design-packs/web-cinematic-marque-reveal/preview.png",
+      "preview": "design-packs/web-cinematic-marque-reveal/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/web-cinematic-marque-reveal/template/index.html",
+      "pages": [
+        {
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-cinematic-marque-reveal/pages/01-desktop.webp"
+        },
+        {
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-cinematic-marque-reveal/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-cinematic-marque-reveal/pages/02-mobile-p1.webp",
+            "design-packs/web-cinematic-marque-reveal/pages/02-mobile-p2.webp"
+          ]
+        },
+        {
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-cinematic-marque-reveal/pages/03-tablet.webp"
+        }
+      ]
     },
     {
       "slug": "web-poetic-hospitality-scroll",
       "track": "web",
       "family": "poetic-hospitality-scroll",
       "display_name": "포에틱 호스피탈리티 스크롤",
-      "summary": "따뜻한 샌드·리넨 톤의 풀블리드 환경 사진 위 시처럼 짧은 휴머니스트 세리프 카피, 켄 번스식 줌·디졸브 페이싱의 분위기 중심 부티크 호스피탈리티 사이트.",
+      "summary": "시처럼 천천히 읽히는 부티크 숙소 원페이지(가상 한옥 스테이) — 샌드·리넨 바탕과 풀블리드 장면(새벽 능선·대청 마당·밤의 창), 가는 한글 명조 카피, 테라코타 세로 헤어라인과 세로쓰기 시구, 거대 이탤릭 숫자 9의 식사 섹션. 단일 파일 HTML 템플릿 9섹션 포함.",
       "axes": {
         "color": "earth",
         "type": "serif-editorial",
@@ -5262,16 +5692,44 @@
         "space": "airy",
         "motion": "playful"
       },
-      "preview": "design-packs/web-poetic-hospitality-scroll/preview.png",
+      "preview": "design-packs/web-poetic-hospitality-scroll/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/web-poetic-hospitality-scroll/template/index.html",
+      "pages": [
+        {
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-poetic-hospitality-scroll/pages/01-desktop.webp"
+        },
+        {
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-poetic-hospitality-scroll/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-poetic-hospitality-scroll/pages/02-mobile-p1.webp",
+            "design-packs/web-poetic-hospitality-scroll/pages/02-mobile-p2.webp",
+            "design-packs/web-poetic-hospitality-scroll/pages/02-mobile-p3.webp"
+          ]
+        },
+        {
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-poetic-hospitality-scroll/pages/03-tablet-p1.webp",
+          "imgs": [
+            "design-packs/web-poetic-hospitality-scroll/pages/03-tablet-p1.webp",
+            "design-packs/web-poetic-hospitality-scroll/pages/03-tablet-p2.webp"
+          ]
+        }
+      ]
     },
     {
       "slug": "web-prestige-saas-restraint",
       "track": "web",
       "family": "prestige-saas-restraint",
       "display_name": "프레스티지 SaaS 리스트레인트",
-      "summary": "차분한 오프화이트 배경에 절제된 그로테스크 헤드라인과 비대칭 제품 스크린샷, 잉크 슬레이트 단색과 스냅 마이크로인터랙션으로 정밀함이 신뢰가 되는 하이엔드 B2B SaaS 사이트.",
+      "summary": "절제된 프리미엄 SaaS 원페이지(가상 재무·법무 SaaS 「Ostrel」) — 오프화이트 바탕, 미디엄 그로테스크 헤드라인 속 세리프 한 단어, 슬레이트 네이비 단색, 가장자리 밖으로 넘쳐 잘리는 HTML/CSS 제품 화면, 회계 합계의 '마감 이중선' 시그니처. 단일 파일 HTML 템플릿 8섹션 포함.",
       "axes": {
         "color": "mono",
         "type": "mixed",
@@ -5279,16 +5737,39 @@
         "space": "airy",
         "motion": "snappy"
       },
-      "preview": "design-packs/web-prestige-saas-restraint/preview.png",
+      "preview": "design-packs/web-prestige-saas-restraint/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/web-prestige-saas-restraint/template/index.html",
+      "pages": [
+        {
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-prestige-saas-restraint/pages/01-desktop.webp"
+        },
+        {
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-prestige-saas-restraint/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-prestige-saas-restraint/pages/02-mobile-p1.webp",
+            "design-packs/web-prestige-saas-restraint/pages/02-mobile-p2.webp"
+          ]
+        },
+        {
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-prestige-saas-restraint/pages/03-tablet.webp"
+        }
+      ]
     },
     {
       "slug": "web-grand-serif-statement",
       "track": "web",
       "family": "grand-serif-statement",
       "display_name": "그랜드 세리프 스테이트먼트",
-      "summary": "오프화이트 캔버스를 가득 채우는 초대형 디스플레이 세리프가 콘텐츠 자체가 되는 풀블리드 빅타이포, 음수 자간 압축과 작은 산세리프 본문 대비의 우아한 편집 사이트.",
+      "summary": "고전 세리프 문학 원페이지(가상 장편소설 상 「온점문학상」) — 오프화이트 단색 캔버스에 화면 폭을 채우는 Noto Serif KR·Playfair 거대 단어, 강조색 없는 잉크 무채, 모서리의 작은 산세리프 본문, '올해 끝난 것에만 찍는' 온점(●) 시그니처와 책등 서가·숫자 깔때기·흑백 띠 이미지. 단일 파일 HTML 템플릿 8섹션 포함.",
       "axes": {
         "color": "mono",
         "type": "serif-editorial",
@@ -5296,16 +5777,39 @@
         "space": "balanced",
         "motion": "subtle"
       },
-      "preview": "design-packs/web-grand-serif-statement/preview.png",
+      "preview": "design-packs/web-grand-serif-statement/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/web-grand-serif-statement/template/index.html",
+      "pages": [
+        {
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-grand-serif-statement/pages/01-desktop.webp"
+        },
+        {
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-grand-serif-statement/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-grand-serif-statement/pages/02-mobile-p1.webp",
+            "design-packs/web-grand-serif-statement/pages/02-mobile-p2.webp"
+          ]
+        },
+        {
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-grand-serif-statement/pages/03-tablet.webp"
+        }
+      ]
     },
     {
       "slug": "web-couture-color-block",
       "track": "web",
       "family": "couture-color-block",
       "display_name": "쿠튀르 컬러 블록",
-      "summary": "흰 캔버스에 딥 버건디·포레스트·코발트의 깊은 채도 솔리드 컬러 블록이 비대칭으로 깔리고 가는 디스플레이 세리프가 얹히는, 정적이고 위엄 있는 패션 하우스 컬러 블로킹 사이트.",
+      "summary": "가상 디자이너 레이블의 시즌 컬렉션 원페이지 — 흰 캔버스에 버건디·포레스트·코발트 솔리드 블록이 섹션마다 한 색씩 좌우를 바꿔 깔리고, 룩북 사진과 거대 세리프가 블록 경계(솔기)를 넘으며 흰 쪽 잉크 / 블록 쪽 웜화이트로 갈린다. 1px 스티치 점선, 가는 Playfair·Bodoni와 Inter 대비, 모션 없음. 단일 파일 HTML 템플릿 6섹션 + 내비·푸터 포함.",
       "axes": {
         "color": "vivid-primary",
         "type": "serif-editorial",
@@ -5313,9 +5817,32 @@
         "space": "airy",
         "motion": "none"
       },
-      "preview": "design-packs/web-couture-color-block/preview.png",
+      "preview": "design-packs/web-couture-color-block/preview.webp",
       "status": "pass",
-      "category": "standard"
+      "category": "standard",
+      "spec_version": "v5",
+      "template": "design-packs/web-couture-color-block/template/index.html",
+      "pages": [
+        {
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-couture-color-block/pages/01-desktop.webp"
+        },
+        {
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-couture-color-block/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-couture-color-block/pages/02-mobile-p1.webp",
+            "design-packs/web-couture-color-block/pages/02-mobile-p2.webp"
+          ]
+        },
+        {
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-couture-color-block/pages/03-tablet.webp"
+        }
+      ]
     },
     {
       "slug": "ppt-bcg-exhibit-deck",
@@ -6553,7 +7080,7 @@
       "family": "monumental-display",
       "category": "premium",
       "display_name": "모뉴멘탈 하이퍼카 디스플레이",
-      "summary": "시네마 블랙 캔버스에 뷰포트를 가로지르는 모뉴멘탈 디스플레이 타이포·풀블리드 풀스크린 스테이트먼트·EB 블루 단 한 점·느린 페이드 모션의 하이퍼카 절제 웹 스타일.",
+      "summary": "가상 전기 하이퍼카 모델 공개 원페이지 — 시네마 블랙 두 단계, 화면 폭을 채우는 Anton 한 단어 위에 선 SVG 차체, 1px 광선(시그니처), 거대 숫자 쇼피스, 평면도·제원표, 팔레트 도장 4종 컨피규레이터, 99대 할당 그리드와 예약 폼. 나이트 블루는 화면당 한 점. 단일 파일 HTML 템플릿 8섹션 포함.",
       "axes": {
         "color": "dark",
         "type": "heavy-display",
@@ -6561,35 +7088,31 @@
         "space": "balanced",
         "motion": "subtle"
       },
-      "preview": "design-packs/web-monumental-hypercar-display/preview.png",
+      "preview": "design-packs/web-monumental-hypercar-display/preview.webp",
       "pages": [
         {
-          "id": "hero",
-          "label": "히어로 (모뉴멘탈 타이포)",
-          "img": "design-packs/web-monumental-hypercar-display/pages/01-hero.png"
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-monumental-hypercar-display/pages/01-desktop.webp"
         },
         {
-          "id": "content",
-          "label": "풀스크린 스테이트먼트",
-          "img": "design-packs/web-monumental-hypercar-display/pages/02-content.png"
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-monumental-hypercar-display/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-monumental-hypercar-display/pages/02-mobile-p1.webp",
+            "design-packs/web-monumental-hypercar-display/pages/02-mobile-p2.webp"
+          ]
         },
         {
-          "id": "gallery",
-          "label": "갤러리",
-          "img": "design-packs/web-monumental-hypercar-display/pages/03-gallery.png"
-        },
-        {
-          "id": "testimonial",
-          "label": "헤리티지·인용",
-          "img": "design-packs/web-monumental-hypercar-display/pages/04-testimonial.png"
-        },
-        {
-          "id": "cta-footer",
-          "label": "CTA·푸터",
-          "img": "design-packs/web-monumental-hypercar-display/pages/05-cta-footer.png"
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-monumental-hypercar-display/pages/03-tablet.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/web-monumental-hypercar-display/template/index.html"
     },
     {
       "slug": "web-chiaroscuro-motorsport-editorial",
@@ -6597,7 +7120,7 @@
       "family": "chiaroscuro-editorial",
       "category": "premium",
       "display_name": "키아로스쿠로 모터스포츠 에디토리얼",
-      "summary": "순흑·순백 면이 엣지투엣지로 극적 분할하는 키아로스쿠로 명암 대비에 디스플레이 세리프·좁은 매거진 칼럼·단 한 점의 레이싱 레드·단호한 스냅 모션의 모터스포츠 에디토리얼 웹 스타일.",
+      "summary": "계간 모터스포츠 매거진 원페이지(가상 「UMBRA」 14호 · 24시간 내구 레이스 특집) — 순흑·순백 면이 엣지투엣지로 비대칭 분할하고, 명암 경계에서 반전되는 세리프(터미네이터: 마스트헤드·인터뷰 인용·24시간 낮/밤 밴드·푸터), 거대 랩타임 텔레메트리, 페이지 단 한 점의 레이싱 레드, 120ms 스냅 모션. 단일 파일 HTML 템플릿 8섹션 포함.",
       "axes": {
         "color": "vivid-primary",
         "type": "serif-editorial",
@@ -6605,40 +7128,31 @@
         "space": "dense",
         "motion": "snappy"
       },
-      "preview": "design-packs/web-chiaroscuro-motorsport-editorial/preview.png",
+      "preview": "design-packs/web-chiaroscuro-motorsport-editorial/preview.webp",
       "pages": [
         {
-          "id": "hero",
-          "label": "히어로 (흑백 분할)",
-          "img": "design-packs/web-chiaroscuro-motorsport-editorial/pages/01-hero.png"
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-chiaroscuro-motorsport-editorial/pages/01-desktop.webp"
         },
         {
-          "id": "nav",
-          "label": "헤더·내비게이션",
-          "img": "design-packs/web-chiaroscuro-motorsport-editorial/pages/02-nav.png"
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-chiaroscuro-motorsport-editorial/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-chiaroscuro-motorsport-editorial/pages/02-mobile-p1.webp",
+            "design-packs/web-chiaroscuro-motorsport-editorial/pages/02-mobile-p2.webp"
+          ]
         },
         {
-          "id": "content",
-          "label": "헤리티지 스토리 콘텐츠",
-          "img": "design-packs/web-chiaroscuro-motorsport-editorial/pages/03-content.png"
-        },
-        {
-          "id": "gallery",
-          "label": "모델 갤러리",
-          "img": "design-packs/web-chiaroscuro-motorsport-editorial/pages/04-gallery.png"
-        },
-        {
-          "id": "testimonial",
-          "label": "레이스 기록·인용",
-          "img": "design-packs/web-chiaroscuro-motorsport-editorial/pages/05-testimonial.png"
-        },
-        {
-          "id": "cta-footer",
-          "label": "CTA·푸터",
-          "img": "design-packs/web-chiaroscuro-motorsport-editorial/pages/06-cta-footer.png"
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-chiaroscuro-motorsport-editorial/pages/03-tablet.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/web-chiaroscuro-motorsport-editorial/template/index.html"
     },
     {
       "slug": "web-radical-subtraction-white",
@@ -6646,7 +7160,7 @@
       "family": "radical-subtraction",
       "category": "premium",
       "display_name": "래디컬 섭트랙션 화이트",
-      "summary": "풀뷰포트 시네마틱 사진·짧은 중앙 정렬 헤드라인·외곽선/솔리드 버튼 페어만 남기고 장식 UI를 전부 제거한 순수 무채·섹션 스냅 스크롤의 극단적 환원 클린 화이트 웹 스타일.",
+      "summary": "극단적으로 덜어낸 흰 화면의 제품 원페이지(가상 생활가전 「여백 숨 01」 공기청정기) — 중앙 축 하나, 무채 4색, 글자 크기 5종, 섹션마다 100dvh 한 장과 버튼 페어 한 쌍. 거대 타이포 대신 제품 비주얼의 스케일(대형 제품 → 빈 방 속 90px 제품 → 화면보다 큰 윗면 그릴)로 위계를 만들고, '표시등 한 점'을 시그니처로 변주한다. 단일 파일 HTML 템플릿 6섹션 포함.",
       "axes": {
         "color": "mono",
         "type": "minimal-sans",
@@ -6654,40 +7168,27 @@
         "space": "airy",
         "motion": "snappy"
       },
-      "preview": "design-packs/web-radical-subtraction-white/preview.png",
+      "preview": "design-packs/web-radical-subtraction-white/preview.webp",
       "pages": [
         {
-          "id": "hero",
-          "label": "히어로 (풀뷰포트 사진)",
-          "img": "design-packs/web-radical-subtraction-white/pages/01-hero.png"
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-radical-subtraction-white/pages/01-desktop.webp"
         },
         {
-          "id": "nav",
-          "label": "헤더·내비게이션",
-          "img": "design-packs/web-radical-subtraction-white/pages/02-nav.png"
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-radical-subtraction-white/pages/02-mobile.webp"
         },
         {
-          "id": "features",
-          "label": "풀뷰포트 기능 스택",
-          "img": "design-packs/web-radical-subtraction-white/pages/03-features.png"
-        },
-        {
-          "id": "pricing",
-          "label": "가격·구성 옵션",
-          "img": "design-packs/web-radical-subtraction-white/pages/04-pricing.png"
-        },
-        {
-          "id": "gallery",
-          "label": "갤러리",
-          "img": "design-packs/web-radical-subtraction-white/pages/05-gallery.png"
-        },
-        {
-          "id": "cta-footer",
-          "label": "예약 CTA·푸터",
-          "img": "design-packs/web-radical-subtraction-white/pages/06-cta-footer.png"
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-radical-subtraction-white/pages/03-tablet.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/web-radical-subtraction-white/template/index.html"
     },
     {
       "slug": "web-art-nouveau-florido",
@@ -6695,7 +7196,7 @@
       "family": "art-nouveau",
       "category": "premium",
       "display_name": "아르누보 플로리도",
-      "summary": "휘감기는 식물 채찍 곡선 SVG 장식·흐르는 디스플레이 세리프·머스터드/세이지/플럼 벨 에포크 팔레트·비대칭 유기 곡선 프레임·드로우 모션의 1890년대 아르누보 웹 스타일.",
+      "summary": "1890년대 아르누보 원페이지(가상 꽃 아틀리에 「메종 브리유」) — 크림 바탕 위 테이퍼 채찍 덩굴이 아치 이미지 프레임을 휘감고, 섹션 경계·달력 축·가격 리더선으로 변주된다. 머스터드/세이지/플럼 6색, Cormorant·EB Garamond + Noto Serif KR 세리프만. 단일 파일 HTML 템플릿 8섹션 포함.",
       "axes": {
         "color": "earth",
         "type": "serif-editorial",
@@ -6703,40 +7204,31 @@
         "space": "balanced",
         "motion": "playful"
       },
-      "preview": "design-packs/web-art-nouveau-florido/preview.png",
+      "preview": "design-packs/web-art-nouveau-florido/preview.webp",
       "pages": [
         {
-          "id": "hero",
-          "label": "히어로 (곡선 장식 프레임)",
-          "img": "design-packs/web-art-nouveau-florido/pages/01-hero.png"
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-art-nouveau-florido/pages/01-desktop.webp"
         },
         {
-          "id": "nav",
-          "label": "헤더·내비게이션",
-          "img": "design-packs/web-art-nouveau-florido/pages/02-nav.png"
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-art-nouveau-florido/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-art-nouveau-florido/pages/02-mobile-p1.webp",
+            "design-packs/web-art-nouveau-florido/pages/02-mobile-p2.webp"
+          ]
         },
         {
-          "id": "content",
-          "label": "콘텐츠 상세",
-          "img": "design-packs/web-art-nouveau-florido/pages/03-content.png"
-        },
-        {
-          "id": "gallery",
-          "label": "갤러리",
-          "img": "design-packs/web-art-nouveau-florido/pages/04-gallery.png"
-        },
-        {
-          "id": "testimonial",
-          "label": "후기",
-          "img": "design-packs/web-art-nouveau-florido/pages/05-testimonial.png"
-        },
-        {
-          "id": "cta-footer",
-          "label": "CTA·푸터",
-          "img": "design-packs/web-art-nouveau-florido/pages/06-cta-footer.png"
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-art-nouveau-florido/pages/03-tablet.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/web-art-nouveau-florido/template/index.html"
     },
     {
       "slug": "web-de-stijl-neoplastic",
@@ -6744,7 +7236,7 @@
       "family": "de-stijl",
       "category": "premium",
       "display_name": "데 스틸 네오플라스틱",
-      "summary": "굵은 순흑 수직·수평 선이 페이지를 비대칭 직사각형 면으로 분할하고 소수의 면만 삼원색으로 채우는 정적·모션 없는 1917년 신조형주의 웹 스타일.",
+      "summary": "1917년 신조형주의 원페이지(가상 건축사사무소 「가로세로」) — 화면 전체를 순흑 수직·수평 선이 비대칭 직사각형 면으로 나누고 일부 면만 빨강·노랑·파랑으로 채운다. 모든 섹션이 같은 축선 A–E를 공유해 페이지가 하나의 구성으로 읽히고, '가로로 긴 면엔 가로쓰기·세로로 긴 면엔 세로쓰기' 방향 규칙이 시그니처(히어로 가로/세로·세로 섹션 라벨·월 단위 비례 공정 띠). 곡선·사선·모션 0. 단일 파일 HTML 템플릿 7섹션 포함.",
       "axes": {
         "color": "vivid-primary",
         "type": "heavy-display",
@@ -6752,35 +7244,31 @@
         "space": "balanced",
         "motion": "none"
       },
-      "preview": "design-packs/web-de-stijl-neoplastic/preview.png",
+      "preview": "design-packs/web-de-stijl-neoplastic/preview.webp",
       "pages": [
         {
-          "id": "hero",
-          "label": "히어로 (면 분할 구성)",
-          "img": "design-packs/web-de-stijl-neoplastic/pages/01-hero.png"
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-de-stijl-neoplastic/pages/01-desktop.webp"
         },
         {
-          "id": "features",
-          "label": "기능 그리드",
-          "img": "design-packs/web-de-stijl-neoplastic/pages/02-features.png"
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-de-stijl-neoplastic/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-de-stijl-neoplastic/pages/02-mobile-p1.webp",
+            "design-packs/web-de-stijl-neoplastic/pages/02-mobile-p2.webp"
+          ]
         },
         {
-          "id": "content",
-          "label": "콘텐츠 상세",
-          "img": "design-packs/web-de-stijl-neoplastic/pages/03-content.png"
-        },
-        {
-          "id": "gallery",
-          "label": "갤러리",
-          "img": "design-packs/web-de-stijl-neoplastic/pages/04-gallery.png"
-        },
-        {
-          "id": "cta-footer",
-          "label": "CTA·푸터",
-          "img": "design-packs/web-de-stijl-neoplastic/pages/05-cta-footer.png"
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-de-stijl-neoplastic/pages/03-tablet.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/web-de-stijl-neoplastic/template/index.html"
     },
     {
       "slug": "web-aurora-french-modernism",
@@ -6788,7 +7276,7 @@
       "family": "aurora-modernism",
       "category": "premium",
       "display_name": "오로라 프렌치 모더니즘",
-      "summary": "노랑→시안→핑크 오로라 메시 그라디언트 면이 섹션 배경을 채우고 버튼·카드는 zero-radius 직각·큰 지오메트릭 산세리프·스냅 모션의 프랑스 모더니즘 웹 스타일.",
+      "summary": "프렌치 모더니즘 색면 원페이지(가상 협업 캔버스 「aplat」) — 종이 바탕 위에 시안→노랑→핑크 회화적 오로라를 그리드 열로 잘라 낸 '색면 건반'이 히어로 계단(7단계)·차트 막대·CTA 폴립틱·푸터 띠로 변주되고, 직각 zero-radius 컴포넌트·잉크 단색 글자·Syne 라틴으로 위계를 세운다. 시안과 핑크를 맞닿지 않게 해 보라 0. 단일 파일 HTML 템플릿 7섹션 포함.",
       "axes": {
         "color": "gradient",
         "type": "heavy-display",
@@ -6796,40 +7284,31 @@
         "space": "balanced",
         "motion": "snappy"
       },
-      "preview": "design-packs/web-aurora-french-modernism/preview.png",
+      "preview": "design-packs/web-aurora-french-modernism/preview.webp",
       "pages": [
         {
-          "id": "hero",
-          "label": "히어로 (오로라 그라디언트)",
-          "img": "design-packs/web-aurora-french-modernism/pages/01-hero.png"
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-aurora-french-modernism/pages/01-desktop.webp"
         },
         {
-          "id": "nav",
-          "label": "헤더·내비게이션",
-          "img": "design-packs/web-aurora-french-modernism/pages/02-nav.png"
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-aurora-french-modernism/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-aurora-french-modernism/pages/02-mobile-p1.webp",
+            "design-packs/web-aurora-french-modernism/pages/02-mobile-p2.webp"
+          ]
         },
         {
-          "id": "features",
-          "label": "기능 그리드",
-          "img": "design-packs/web-aurora-french-modernism/pages/03-features.png"
-        },
-        {
-          "id": "pricing",
-          "label": "가격표",
-          "img": "design-packs/web-aurora-french-modernism/pages/04-pricing.png"
-        },
-        {
-          "id": "gallery",
-          "label": "갤러리",
-          "img": "design-packs/web-aurora-french-modernism/pages/05-gallery.png"
-        },
-        {
-          "id": "cta-footer",
-          "label": "CTA·푸터",
-          "img": "design-packs/web-aurora-french-modernism/pages/06-cta-footer.png"
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-aurora-french-modernism/pages/03-tablet.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/web-aurora-french-modernism/template/index.html"
     },
     {
       "slug": "web-orbital-warm-editorial",
@@ -6837,7 +7316,7 @@
       "family": "orbital-warm",
       "category": "premium",
       "display_name": "오비탈 웜 에디토리얼",
-      "summary": "따뜻한 크림 캔버스에 완전 라운드 알약 도형이 궤도처럼 겹쳐 모듈러 블록 그리드로 배치되고 세리프 헤딩·산세리프 본문 에디토리얼 위계·코랄/앰버 듀오·궤도 회전 playful 모션의 따뜻한 브랜드 웹 스타일.",
+      "summary": "따뜻한 크림 캔버스의 원페이지 템플릿(가상 가계부 앱 「달무리」). 앱 게이지에서 페이지로 뻗어 나가는 동심원 궤도와 코랄·앰버 행성, 세로 캡슐 앱 목업, Fraunces·Noto Serif KR 세리프 헤딩과 Inter·Pretendard 본문의 에디토리얼 위계. 잉크 다크 쇼피스(거대 숫자 38), 달 위상 8주 커리큘럼, 알약 요금 행, 코랄 알약 CTA까지 9섹션.",
       "axes": {
         "color": "earth",
         "type": "mixed",
@@ -6845,40 +7324,31 @@
         "space": "airy",
         "motion": "playful"
       },
-      "preview": "design-packs/web-orbital-warm-editorial/preview.png",
+      "preview": "design-packs/web-orbital-warm-editorial/preview.webp",
       "pages": [
         {
-          "id": "hero",
-          "label": "히어로 (알약 궤도)",
-          "img": "design-packs/web-orbital-warm-editorial/pages/01-hero.png"
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-orbital-warm-editorial/pages/01-desktop.webp"
         },
         {
-          "id": "nav",
-          "label": "헤더·내비게이션",
-          "img": "design-packs/web-orbital-warm-editorial/pages/02-nav.png"
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-orbital-warm-editorial/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-orbital-warm-editorial/pages/02-mobile-p1.webp",
+            "design-packs/web-orbital-warm-editorial/pages/02-mobile-p2.webp"
+          ]
         },
         {
-          "id": "features",
-          "label": "기능 그리드 (알약 모듈)",
-          "img": "design-packs/web-orbital-warm-editorial/pages/03-features.png"
-        },
-        {
-          "id": "content",
-          "label": "콘텐츠 상세",
-          "img": "design-packs/web-orbital-warm-editorial/pages/04-content.png"
-        },
-        {
-          "id": "testimonial",
-          "label": "후기·로고월",
-          "img": "design-packs/web-orbital-warm-editorial/pages/05-testimonial.png"
-        },
-        {
-          "id": "cta-footer",
-          "label": "CTA·푸터",
-          "img": "design-packs/web-orbital-warm-editorial/pages/06-cta-footer.png"
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-orbital-warm-editorial/pages/03-tablet.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/web-orbital-warm-editorial/template/index.html"
     },
     {
       "slug": "web-acid-display-tech-zine",
@@ -6886,7 +7356,7 @@
       "family": "acid-tech-zine",
       "category": "premium",
       "display_name": "애시드 디스플레이 테크 진",
-      "summary": "짙은 캔버스에 애시드 민트·울트라바이올렛 듀오 강조가 충돌하고 굵은 포스터 디스플레이·의도적으로 어긋난 비대칭 진(zine) 레이아웃·하드 오프셋 스냅 모션의 테크 매거진 웹 스타일.",
+      "summary": "가상 격월간 테크 진 「HOTFIX」 18호 원페이지. 짙은 캔버스에 애시드 민트·울트라바이올렛 듀오가 부딪치고, 확장폭 Archivo 900 마스트헤드가 잡지 표지처럼 첫 화면을 채운다. 애시드 테이프(찢은 끝 띠)와 하드 오프셋 그림자가 시그니처다. 표지·차례·민트 색면 피처(+2.3°C)·리뷰 5종·바이올렛 색면 해커톤(48시간)·지난 호 더미·구독으로 구성한 단일 파일 HTML 템플릿, 7섹션.",
       "axes": {
         "color": "dark",
         "type": "heavy-display",
@@ -6894,35 +7364,31 @@
         "space": "balanced",
         "motion": "snappy"
       },
-      "preview": "design-packs/web-acid-display-tech-zine/preview.png",
+      "preview": "design-packs/web-acid-display-tech-zine/preview.webp",
       "pages": [
         {
-          "id": "hero",
-          "label": "히어로 (듀오 강조)",
-          "img": "design-packs/web-acid-display-tech-zine/pages/01-hero.png"
+          "id": "desktop",
+          "label": "데스크톱",
+          "img": "design-packs/web-acid-display-tech-zine/pages/01-desktop.webp"
         },
         {
-          "id": "nav",
-          "label": "헤더·내비게이션",
-          "img": "design-packs/web-acid-display-tech-zine/pages/02-nav.png"
+          "id": "mobile",
+          "label": "모바일",
+          "img": "design-packs/web-acid-display-tech-zine/pages/02-mobile-p1.webp",
+          "imgs": [
+            "design-packs/web-acid-display-tech-zine/pages/02-mobile-p1.webp",
+            "design-packs/web-acid-display-tech-zine/pages/02-mobile-p2.webp"
+          ]
         },
         {
-          "id": "content",
-          "label": "기사 콘텐츠",
-          "img": "design-packs/web-acid-display-tech-zine/pages/03-content.png"
-        },
-        {
-          "id": "gallery",
-          "label": "기사 그리드 갤러리",
-          "img": "design-packs/web-acid-display-tech-zine/pages/04-gallery.png"
-        },
-        {
-          "id": "cta-footer",
-          "label": "구독 CTA·푸터",
-          "img": "design-packs/web-acid-display-tech-zine/pages/05-cta-footer.png"
+          "id": "tablet",
+          "label": "태블릿",
+          "img": "design-packs/web-acid-display-tech-zine/pages/03-tablet.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/web-acid-display-tech-zine/template/index.html"
     },
     {
       "slug": "ppt-samsung-ir-restrained",

@@ -3,19 +3,25 @@ display_name: 오비탈 웜 에디토리얼
 track: web
 family: orbital-warm
 category: premium
-spec_version: v3.1-2026-08-16
-reference_mode: style_synthesis
-summary: 따뜻한 크림 캔버스에 완전 라운드 알약 도형이 궤도처럼 겹쳐 모듈러 블록 그리드로 배치되고 세리프 헤딩·산세리프 본문 에디토리얼 위계·코랄/앰버 듀오·궤도 회전 playful 모션의 따뜻한 브랜드 웹 스타일.
+summary: 따뜻한 크림 캔버스의 원페이지 템플릿(가상 가계부 앱 「달무리」). 앱 게이지에서 페이지로 뻗어 나가는 동심원 궤도와 코랄·앰버 행성, 세로 캡슐 앱 목업, Fraunces·Noto Serif KR 세리프 헤딩과 Inter·Pretendard 본문의 에디토리얼 위계. 잉크 다크 쇼피스(거대 숫자 38), 달 위상 8주 커리큘럼, 알약 요금 행, 코랄 알약 CTA까지 9섹션.
 axes: { color: earth, type: mixed, layout: block-grid, space: airy, motion: playful }
-pages:
-  - { id: hero, label: 히어로 (알약 궤도), kind: hero }
-  - { id: nav, label: 헤더·내비게이션, kind: nav }
-  - { id: features, label: 기능 그리드 (알약 모듈), kind: features }
-  - { id: content, label: 콘텐츠 상세, kind: content }
-  - { id: testimonial, label: 후기·로고월, kind: testimonial }
-  - { id: cta-footer, label: CTA·푸터, kind: cta-footer }
+reference_mode: style_synthesis
 sources:
   - { title: "awesome-claude-design — Mastercard design system", url: "https://github.com/VoltAgent/awesome-claude-design", type: official }
-license: "원자산은 각 출처 라이선스를 따름(awesome-claude-design MIT). 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. Mastercard는 디자인 결의 brand_inspiration 영감 출처로만 참조하며 로고·독점 폰트 명세를 포함하지 않는다 — 타이포는 공개 웹폰트(Fraunces·Inter, OFL)로 대체한다. 색값은 본 팩 자체 지정값."
+license: "원자산은 각 출처 라이선스를 따름(awesome-claude-design MIT). 본 팩이 배포하는 것은 디자인 명세·토큰·자체 제작 HTML 템플릿이며 원자산 사본이 아님. Mastercard는 디자인 결의 영감 출처로만 참조하며 로고·브랜드명·독점 폰트·사이트 구조를 쓰지 않는다. 템플릿의 브랜드(달무리)·인물·수치는 전부 가상. 타이포는 공개 웹폰트(OFL)로 대체."
 source_depth: partial
 status: pass
+spec_version: v5
+template: template/index.html
+template_sections: 9
+pages:
+  - { id: desktop, label: 데스크톱 1440 전체, kind: full, file: pages/01-desktop.png }
+  - { id: mobile, label: 모바일 390 전체, kind: full, file: pages/02-mobile.png }
+  - { id: tablet, label: 태블릿 834 전체, kind: full, file: pages/03-tablet.png }
+fonts:
+  - { name: Fraunces, role: "라틴·숫자 헤딩, 거대 숫자, 가격 (opsz 9–144)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Fraunces" }
+  - { name: Noto Serif KR, role: "한글 헤딩·인용 (500/600)", license: OFL-1.1, url: "https://fonts.google.com/noto/specimen/Noto+Serif+KR" }
+  - { name: Inter, role: "라틴 본문·UI (400/500/600)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Inter" }
+  - { name: Pretendard Variable, role: "한글 본문", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Georgia / system-ui, role: "폴백", license: "system font", url: "" }
+qa: {check_web: pass, render: pass, visual_review: pass}

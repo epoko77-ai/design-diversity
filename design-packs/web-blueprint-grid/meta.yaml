@@ -2,15 +2,20 @@ slug: web-blueprint-grid
 display_name: 블루프린트 그리드
 track: web
 family: blueprint-grid
-summary: 24px 헤어라인 도트/라인 그리드를 의도적으로 노출하고 콘텐츠를 격자에 스냅, 흑백 양극 + 단일 시그널 레드 + 모서리 십자 마커 + 등폭 라벨의 청사진형 웹 스타일.
+summary: 엔지니어링 도면형 원페이지(가상 협동로봇 관절 모듈 제조사) — 24px 헤어라인 격자 노출, 존 번호·표제란을 갖춘 도면 시트 히어로, 3각법 정면도·단면도·분해도 인라인 SVG, 치수선 시그니처(핵심 치수만 시그널 레드), 흑백 양극과 등폭 라벨. 단일 파일 HTML 템플릿 8섹션 포함.
 axes: { color: mono, type: mono, layout: strict-grid, space: balanced, motion: subtle }
 sources:
   - { title: "Vercel aesthetic: 블루프린트 그리드 디자인 완전 가이드", url: "https://www.setproduct.com/blog/complete-guide-to-blueprint-grid-design", type: article, brand_inspiration: "Vercel — 콘텐츠 뒤 미세 도트/라인 그리드 + 등폭 영향 타이포 + 흑백 양극 팔레트 원리만 차용. Geist 폰트·로고 미사용." }
   - { title: "Vercel Design System Breakdown: Colors, Typography, Tokens", url: "https://seedflip.co/blog/vercel-design-system", type: article, brand_inspiration: "Vercel — 시스템적 스페이싱·순흑백 토큰 구조 참고." }
 fonts:
-  - { name: "IBM Plex Sans", source: "Google Fonts", license: "SIL Open Font License 1.1" }
-  - { name: "JetBrains Mono", source: "Google Fonts", license: "SIL Open Font License 1.1" }
-  - { name: "IBM Plex Mono", source: "Google Fonts", license: "SIL Open Font License 1.1" }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. Geist(OFL) 대신 오픈 대체 폰트(IBM Plex 계열·JetBrains Mono)를 명세. 시그널 컬러는 브랜드 고유색이 아닌 팩 지정값."
+  - { name: IBM Plex Sans, role: "라틴·숫자·디스플레이", license: OFL-1.1, url: "https://fonts.google.com/specimen/IBM+Plex+Sans" }
+  - { name: IBM Plex Sans KR, role: "한글 본문·제목", license: OFL-1.1, url: "https://fonts.google.com/specimen/IBM+Plex+Sans+KR" }
+  - { name: JetBrains Mono, role: "라벨·숫자·도면 안 글자", license: OFL-1.1, url: "https://fonts.google.com/specimen/JetBrains+Mono" }
+  - { name: IBM Plex Mono, role: "등폭 폴백", license: OFL-1.1, url: "https://fonts.google.com/specimen/IBM+Plex+Mono" }
+license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰·템플릿이며 원자산 사본이 아님. Geist(OFL) 대신 오픈 대체 폰트(IBM Plex 계열·JetBrains Mono)를 명세. 시그널 컬러는 브랜드 고유색이 아닌 팩 지정값. 템플릿의 브랜드(마디 로보틱스)·제품·인물·수치는 전부 가상."
 source_depth: full
 status: pass
+spec_version: v5
+template: template/index.html
+template_sections: 8
+qa: {check_web: pass, render: pass, visual_review: pass}

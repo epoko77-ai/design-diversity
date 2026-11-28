@@ -1,21 +1,28 @@
 slug: web-chiaroscuro-motorsport-editorial
-spec_version: v3.1-2026-08-16
+spec_version: v5
 reference_mode: style_synthesis
 display_name: 키아로스쿠로 모터스포츠 에디토리얼
 track: web
 family: chiaroscuro-editorial
 category: premium
-summary: 순흑·순백 면이 엣지투엣지로 극적 분할하는 키아로스쿠로 명암 대비에 디스플레이 세리프·좁은 매거진 칼럼·단 한 점의 레이싱 레드·단호한 스냅 모션의 모터스포츠 에디토리얼 웹 스타일.
+summary: "계간 모터스포츠 매거진 원페이지(가상 「UMBRA」 14호 · 24시간 내구 레이스 특집) — 순흑·순백 면이 엣지투엣지로 비대칭 분할하고, 명암 경계에서 반전되는 세리프(터미네이터: 마스트헤드·인터뷰 인용·24시간 낮/밤 밴드·푸터), 거대 랩타임 텔레메트리, 페이지 단 한 점의 레이싱 레드, 120ms 스냅 모션. 단일 파일 HTML 템플릿 8섹션 포함."
 axes: { color: vivid-primary, type: serif-editorial, layout: full-bleed, space: dense, motion: snappy }
 pages:
-  - { id: hero, label: 히어로 (흑백 분할), kind: hero }
-  - { id: nav, label: 헤더·내비게이션, kind: nav }
-  - { id: content, label: 헤리티지 스토리 콘텐츠, kind: content }
-  - { id: gallery, label: 모델 갤러리, kind: gallery }
-  - { id: testimonial, label: 레이스 기록·인용, kind: testimonial }
-  - { id: cta-footer, label: CTA·푸터, kind: cta-footer }
+  - { id: desktop, label: 데스크톱 1440 전체, kind: page }
+  - { id: mobile, label: 모바일 390 전체, kind: page }
+  - { id: tablet, label: 태블릿 834 전체, kind: page }
 sources:
   - { title: "awesome-design-md — Ferrari DESIGN.md", url: "https://github.com/VoltAgent/awesome-design-md", type: official }
-license: "원자산은 각 출처 라이선스를 따름(awesome-design-md MIT). 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. Ferrari는 디자인 결의 brand_inspiration 영감 출처로만 참조하며 로고·독점 폰트 명세를 포함하지 않는다 — 타이포는 공개 웹폰트(Newsreader·Inter, OFL)로 대체한다. 레이싱 레드는 본 팩 자체 지정값."
+license: "원자산은 각 출처 라이선스를 따름(awesome-design-md MIT). 본 팩이 배포하는 것은 디자인 명세·토큰·자체 제작 템플릿이며 원자산 사본이 아님. 출처 브랜드는 명암 대비·세리프·레드 한 점이라는 디자인 결의 영감으로만 참조하며, 로고·브랜드명·독점 폰트·원 사이트 레이아웃을 포함하지 않는다. 템플릿의 매거진·팀·드라이버·서킷·시리즈는 모두 가상. 레이싱 레드는 본 팩 자체 지정값."
 source_depth: partial
 status: pass
+template: template/index.html
+template_sections: 8
+template_genre: "가상 계간 모터스포츠 매거진 「UMBRA」 — 표지·차례·레이스 리포트·텔레메트리·인터뷰·포토 에세이·시즌 결산·정기구독"
+fonts:
+  - { name: Newsreader, role: "라틴 디스플레이·숫자 (600, 600 italic, opsz 6–72)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Newsreader" }
+  - { name: Noto Serif KR, role: "한글 디스플레이 (600)", license: OFL-1.1, url: "https://fonts.google.com/noto/specimen/Noto+Serif+KR" }
+  - { name: Inter, role: "라틴 본문·라벨 (400, 700)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Inter" }
+  - { name: Pretendard Variable, role: "한글 본문·라벨", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Georgia / Times New Roman, role: "디스플레이 폴백", license: "system font", url: "" }
+qa: {check_web: pass, render: pass, visual_review: pass}

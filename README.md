@@ -88,6 +88,7 @@ v5로 리뉴얼된 PPT 팩은 `prompt.md`·`tokens.json`에 더해 **`template.p
   ```
   폰트 레지스트리(`scripts/pptx_kit/fonts/fonts.json`)는 `make_fonts.py`로 로컬에서 생성하며 커밋하지 않습니다. 레지스트리가 없으면 `check_pack.py`가 팩별 폰트를 미등록으로 보고합니다.
 - **팩 발행(관리자)**: `python3 scripts/promote_v5.py <slug...>` — 작업 폴더의 완성본을 `design-packs/`로 반영하고 `catalog.json`을 갱신합니다(멱등). 페이지는 1600x900 WebP로 변환됩니다.
+- **웹 30팩**: 단일 HTML 템플릿(`design-packs/web-*/template/index.html`), 사이트에서 라이브 데모·HTML 다운로드 제공. 발행은 `python3 scripts/promote_web.py <slug...>`.
 
 ## 저장소 구성
 

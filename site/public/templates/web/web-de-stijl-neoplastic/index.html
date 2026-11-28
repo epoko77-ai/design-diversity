@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가로세로 건축사사무소 — 수직과 수평으로만 짓는다</title>
+<meta name="description" content="수직과 수평, 두 방향으로만 짓는 가상의 건축사사무소 원페이지. 데 스테일 신조형주의 웹 템플릿.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* ==========================================================
+   TOKENS — 색·폰트·선 굵기·축선(열)은 여기서만 바꾼다.
+   팔레트는 원본 5색 고정: 흰·검 + 빨강·노랑·파랑. 회색·그라디언트 0.
+   ========================================================== */
+:root{
+  --paper:#FFFFFF;   /* 흰 면 — 화면의 55~70% */
+  --ink:#1A1A1A;     /* 분할선·글자 */
+  --red:#E30613;     /* 면적 8~15% · 위 글자는 흰색만 */
+  --yellow:#FFD500;  /* 면적 4~10% · 위 글자는 검정만 */
+  --blue:#0050A0;    /* 면적 8~15% · 위 글자는 흰색만 */
+
+  --font-display:"Archivo Black","Pretendard Variable",Pretendard,"Arial Black",sans-serif;
+  --font-body:"Archivo","Pretendard Variable",Pretendard,Helvetica,Arial,sans-serif;
+
+  --fs-display:clamp(2.4rem,5vw,4.6rem);   /* 원본 H1 */
+  --fs-h2:clamp(1.5rem,2.6vw,2.2rem);      /* 원본 H2·면 제목·세로 라벨 */
+  --fs-title:1.25rem;                      /* 카드 제목 */
+  --fs-body:1rem;
+  --fs-small:.875rem;                      /* 한글 캡션 */
+  --fs-label:.75rem;                       /* 영문 대문자 라벨 */
+
+  --rule-section:12px;  /* 섹션 사이 주 분할선 */
+  --rule:10px;          /* 섹션 안 면 사이 */
+  --rule-minor:6px;     /* 중첩 면 사이(보조선) — 6px 미만 금지 */
+  --pad:clamp(20px,3vw,44px);
+  --nav-h:72px;
+
+  /* 축선 A–E: 모든 섹션이 같은 열을 공유해 세로선이 페이지 끝까지 이어진다 */
+  --cols:1.2fr 4.4fr 1fr 2.4fr 2fr;
+  --focus:4px solid var(--ink);
+}
+@media (max-width:1119px){
+  :root{--cols:64px 3fr .8fr 1.6fr 1.5fr;--rule:8px;--rule-section:10px}
+}
+@media (max-width:767px){
+  :root{--rule:6px;--rule-section:8px;--pad:20px;--nav-h:60px}
+}
+
+/* ---------- base ---------- */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--ink);-webkit-text-size-adjust:100%}
+body{background:var(--ink);color:var(--ink);font-family:var(--font-body);font-size:var(--fs-body);font-weight:500;line-height:1.6;word-break:keep-all;overflow-wrap:break-word;font-synthesis:none;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,svg{display:block}
+ul,ol{list-style:none}
+a{color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-80px;z-index:9;background:var(--yellow);color:var(--ink);padding:12px 20px;border:4px solid var(--ink);font-weight:800;text-decoration:none}
+.skip:focus{top:12px}
+:focus-visible{outline:var(--focus);outline-offset:2px}
+.is-blue :focus-visible,.is-red :focus-visible{outline-color:var(--paper)}
+
+/* 타입 */
+.d{font-family:var(--font-display);font-weight:900;letter-spacing:-.01em;line-height:1.05}
+.lbl{font-family:"Archivo",var(--font-body);font-size:var(--fs-label);font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:1.3}
+.cap{font-size:var(--fs-small);font-weight:700;line-height:1.45}
+.h2{font-family:var(--font-display);font-weight:900;font-size:var(--fs-h2);line-height:1.12;letter-spacing:-.015em}
+.disp{font-family:var(--font-display);font-weight:900;font-size:var(--fs-display);line-height:1.04;letter-spacing:-.025em}
+.ttl{font-family:var(--font-display);font-weight:900;font-size:var(--fs-title);line-height:1.2}
+p{max-width:36em}
+.nw{white-space:nowrap}
+
+/* 면(plane) — 모든 칸은 검정 선 위에 놓인 면이다 */
+.p{background:var(--paper);color:var(--ink);padding:var(--pad);min-width:0;position:relative}
+.is-red{background:var(--red);color:var(--paper)}
+.is-blue{background:var(--blue);color:var(--paper)}
+.is-yellow{background:var(--yellow);color:var(--ink)}
+.flush{padding:0}
+
+/* 섹션 = 같은 축선을 쓰는 그리드. 사이 간격은 body의 검정이 보이며 선이 된다 */
+.sec{display:grid;grid-template-columns:var(--cols);gap:var(--rule);margin-top:var(--rule-section)}
+
+/* 버튼·링크 — 상태 변화는 0ms 즉시 교체 */
+.btn{display:inline-flex;align-items:center;min-height:52px;padding:12px 28px;border:4px solid var(--ink);background:var(--red);color:var(--paper);font-family:var(--font-display);font-weight:900;font-size:1rem;line-height:1.2;letter-spacing:.01em;text-decoration:none;cursor:pointer;transition:none}
+.btn:hover{background:var(--blue)}
+.btn:active{background:var(--ink)}
+.btn--2{background:var(--paper);color:var(--ink)}
+.btn--2:hover{background:var(--yellow);color:var(--ink)}
+.btn--2:active{background:var(--ink);color:var(--paper)}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.ln{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px;font-weight:700}
+.ln:hover{text-decoration-thickness:6px}
+.ln:active{color:var(--red)}
+.is-blue .ln:active,.is-red .ln:active{color:var(--yellow)}
+
+/* 시그니처: 방향 규칙 — 세로로 긴 면에는 세로쓰기 */
+.vt{writing-mode:vertical-rl;text-orientation:upright}
+
+/* ---------- NAV ---------- */
+.nav{display:grid;grid-template-columns:var(--cols);grid-template-areas:"mark brand menu menu cta";gap:var(--rule);height:var(--nav-h)}
+.mark{grid-area:mark;display:flex;align-items:center;padding:0 var(--pad)}
+.mark svg{width:32px;height:32px}
+.brand{grid-area:brand;display:flex;align-items:center;gap:16px;padding:0 var(--pad);text-decoration:none}
+.brand b{font-family:var(--font-display);font-weight:900;font-size:1.3rem;letter-spacing:-.01em}
+.nav nav{grid-area:menu;min-width:0}
+.menu{display:flex;height:100%;gap:var(--rule-minor);background:var(--ink)}
+.menu li{flex:1;display:flex}
+.menu a{flex:1;display:flex;align-items:center;padding:0 18px;background:var(--paper);text-decoration:none;font-weight:800;font-size:.9375rem;transition:none}
+.menu a:hover{background:var(--ink);color:var(--paper)}
+.menu a[aria-current="true"]{background:var(--yellow);color:var(--ink)}
+.nav-cta{grid-area:cta;display:flex;align-items:center;padding:0 var(--pad);background:var(--blue);color:var(--paper);font-family:var(--font-display);font-weight:900;text-decoration:none;transition:none}
+.nav-cta:hover{background:var(--red)}
+.nav-cta:active{background:var(--ink)}
+
+/* ---------- HERO ---------- */
+.hero{grid-template-rows:minmax(0,5fr) minmax(200px,2.2fr) minmax(88px,1fr);height:clamp(720px,calc(100svh - var(--nav-h) - var(--rule-section)),940px);
+  grid-template-areas:
+   "tag  word word word sero"
+   "red  lead yel  fact sero"
+   "meta meta meta meta hint"}
+.tag{grid-area:tag;display:flex;flex-direction:column;justify-content:space-between}
+.tag .vt{font-size:var(--fs-small);font-weight:700;letter-spacing:.06em}
+.word{grid-area:word;container-type:inline-size;display:flex;flex-direction:column;justify-content:space-between}
+.word h1{font-family:var(--font-display);font-weight:900;font-size:38cqi;line-height:.8;letter-spacing:-.045em;white-space:nowrap;margin-left:-.05em;padding-bottom:.02em}
+.sero{grid-area:sero;container-type:inline-size;overflow:hidden;padding:var(--pad) 0 0 0;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between}
+.sero .vt{font-family:var(--font-display);font-weight:900;font-size:72cqw;line-height:1;letter-spacing:-.04em;margin-left:13cqw}
+.sero .lbl{padding:0 0 var(--pad) 13cqw}
+.h-red{grid-area:red}
+.h-yel{grid-area:yel}
+.lead{grid-area:lead;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.lead p{font-size:1.0625rem;max-width:30em}
+.fact{grid-area:fact;display:grid;grid-template-rows:repeat(3,1fr);gap:var(--rule-minor);background:var(--ink)}
+.fact div{background:var(--paper);padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fact b{font-family:var(--font-display);font-weight:900;font-size:var(--fs-title)}
+.meta{grid-area:meta;display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.meta ol{display:flex;flex-wrap:wrap;gap:6px 28px}
+.meta li{font-weight:700}
+.meta li span{font-family:"Archivo";font-weight:800;margin-left:6px}
+.hint{grid-area:hint;display:flex;align-items:center}
+
+/* ---------- 섹션 라벨 (A열) ---------- */
+.lab{grid-area:lab;display:flex;flex-direction:column;gap:18px;padding:var(--pad) 0 var(--pad) calc(var(--pad) * .9)}
+.lab .no{font-family:var(--font-display);font-size:var(--fs-title);line-height:1}
+.lab .vt{font-family:var(--font-display);font-weight:900;font-size:var(--fs-h2);letter-spacing:.04em;line-height:1}
+.lab .lbl{margin-top:auto}
+
+/* ---------- 01 원칙 ---------- */
+.prin{grid-template-areas:
+   "lab stmt stmt intro intro"
+   "lab r1n  r1d  r1d   r1x"
+   "lab r2n  r2d  r2d   r2x"
+   "lab r3n  r3d  r3d   r3x"}
+.stmt{grid-area:stmt;padding-bottom:calc(var(--pad) * 2.4)}
+.intro{grid-area:intro;display:flex;align-items:flex-end}
+.rn{display:flex;flex-direction:column;gap:10px}
+.rn .lbl{opacity:1}
+.rd,.rx{display:flex;align-items:flex-start}
+.rx .cap{display:block;margin-bottom:6px}
+.rx p{font-size:var(--fs-small);line-height:1.55}
+.r1n{grid-area:r1n}.r1d{grid-area:r1d}.r1x{grid-area:r1x}
+.r2n{grid-area:r2n}.r2d{grid-area:r2d}.r2x{grid-area:r2x}
+.r3n{grid-area:r3n}.r3d{grid-area:r3d}.r3x{grid-area:r3x}
+.rx-in{display:flex;flex-direction:column}
+
+/* ---------- 02 작업 ---------- */
+.works{grid-template-rows:auto 360px 300px 250px;grid-template-areas:
+   "lab head head head head"
+   "lab p1   p2   p2   p3"
+   "lab p1   wred p4   p3"
+   "lab p5   p5   wyel all"}
+.head{grid-area:head;display:flex;align-items:flex-end;justify-content:space-between;gap:32px;flex-wrap:wrap}
+.head p{max-width:30em}
+.proj{display:flex;flex-direction:column;padding:0;text-decoration:none;transition:none}
+.slot{flex:1;position:relative;min-height:0;background:var(--paper)}
+.slot .dw{position:absolute;left:28px;top:44px;width:calc(100% - 56px);height:calc(100% - 44px)}
+.slot-tag{position:absolute;left:16px;top:14px;font-family:"Archivo";font-size:var(--fs-label);font-weight:700;letter-spacing:.06em}
+.cap-band{border-top:var(--rule-minor) solid var(--ink);padding:12px 18px 14px;display:flex;flex-direction:column;gap:2px;background:var(--paper)}
+.cap-band strong{font-family:var(--font-display);font-weight:900;font-size:1.0625rem;line-height:1.25}
+.cap-band span{font-size:var(--fs-small);font-weight:600}
+.proj:hover .slot{background:var(--yellow)}
+.proj:hover .cap-band strong{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+.proj:focus-visible{outline-offset:-10px}
+.dw rect{fill:var(--paper);stroke:var(--ink);stroke-width:6px;vector-effect:non-scaling-stroke}
+.dw .r{fill:var(--red)}.dw .b{fill:var(--blue)}.dw .y{fill:var(--yellow)}.dw .k{fill:var(--ink)}
+.p1{grid-area:p1}.p2{grid-area:p2}.p3{grid-area:p3}.p4{grid-area:p4}.p5{grid-area:p5}
+.wred{grid-area:wred}.wyel{grid-area:wyel}
+.all{grid-area:all;display:flex;flex-direction:column;justify-content:space-between;gap:16px;text-decoration:none;transition:none}
+.all:hover{background:var(--ink);color:var(--paper)}
+
+/* ---------- 03 수치 ---------- */
+.nums{grid-template-rows:minmax(540px,auto) auto;grid-template-areas:
+   "lab big  big  ntxt stk"
+   "lab m1   m2   m2   m3"}
+.big{grid-area:big;container-type:inline-size;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.big .giant{font-family:var(--font-display);font-size:47cqi;line-height:.74;letter-spacing:-.05em;margin-left:-.04em;white-space:nowrap}
+.ntxt{grid-area:ntxt;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.stk{grid-area:stk;display:grid;grid-template-rows:26fr 9fr 6fr;gap:var(--rule-minor);background:var(--ink)}
+.stk > div{background:var(--paper);padding:16px 20px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;min-height:0}
+.stk > div:first-child{align-items:flex-start;flex-direction:column;justify-content:flex-end}
+.stk > .is-blue{background:var(--blue)}
+.stk > .is-yellow{background:var(--yellow)}
+.stk b{font-family:var(--font-display);font-size:var(--fs-h2);line-height:1}
+.stk .cap{line-height:1.3}
+.m{display:flex;flex-direction:column;gap:6px}
+.m b{font-family:var(--font-display);font-weight:900;font-size:var(--fs-h2);line-height:1.1}
+.m1{grid-area:m1}.m2{grid-area:m2}.m3{grid-area:m3}
+
+/* ---------- 04 과정 ---------- */
+.proc{grid-template-areas:
+   "lab phead phead pnote pnote"
+   "lab tl    tl    tl    tl"}
+.phead{grid-area:phead;display:flex;flex-direction:column;gap:18px}
+.pnote{grid-area:pnote;display:flex;flex-direction:column;justify-content:flex-end;gap:12px}
+.pnote ul{display:grid;grid-template-columns:1fr auto;gap:4px 24px;max-width:20em}
+.pnote li{display:contents}
+.pnote li span:last-child{font-family:"Archivo";font-weight:800}
+.tlw{grid-area:tl;padding:0}
+.tl{display:grid;grid-template-columns:1fr 2fr 3fr 3fr 1fr 8fr;gap:var(--rule-minor);background:var(--ink);min-height:340px}
+.step{background:var(--paper);padding:22px 18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.step.is-red{background:var(--red)}.step.is-blue{background:var(--blue)}.step.is-yellow{background:var(--yellow)}
+.step .sn{font-family:var(--font-display);font-size:var(--fs-body);line-height:1}
+.step .vb{display:flex;flex-direction:column;gap:8px}
+.step strong{font-family:var(--font-display);font-weight:900;font-size:var(--fs-title);line-height:1.2}
+.step .mo{font-family:"Archivo";font-weight:800;font-size:var(--fs-small)}
+.step .dt{font-size:var(--fs-small);line-height:1.5;font-weight:600}
+.step.nar{padding:22px 0;align-items:center}
+.step.nar .vb{writing-mode:vertical-rl;text-orientation:upright;gap:6px}
+.step.nar .dt{display:none}
+
+/* ---------- 05 사무소 ---------- */
+.studio{grid-template-areas:
+   "lab sintro ptn   ptn   ptn"
+   "lab quote  staff staff sinfo"}
+.sintro{grid-area:sintro;display:flex;flex-direction:column;gap:18px}
+.ptn{grid-area:ptn;display:grid;gap:var(--rule-minor);background:var(--ink)}
+.ptn li{background:var(--paper);padding:20px var(--pad);display:grid;grid-template-columns:minmax(7.5em,1fr) minmax(9em,1.1fr) 2fr;gap:8px 24px;align-items:baseline}
+.ptn li strong{font-family:var(--font-display);font-weight:900;font-size:var(--fs-title)}
+.ptn li .cap{font-weight:700}
+.ptn li p{font-size:var(--fs-small);line-height:1.55}
+.quote{grid-area:quote;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.quote blockquote p{font-family:var(--font-display);font-weight:900;font-size:clamp(1.25rem,1.9vw,1.6rem);line-height:1.38;letter-spacing:-.01em}
+.staff{grid-area:staff;display:grid;grid-template-columns:2fr 1fr;gap:24px}
+.staff ul{columns:2;column-gap:24px}
+.staff li{font-weight:600;line-height:1.9}
+.staff h3{margin-bottom:10px}
+.sinfo{grid-area:sinfo;display:flex;flex-direction:column;gap:10px}
+.sinfo p{font-size:var(--fs-small);line-height:1.6}
+
+/* ---------- 06 문의 ---------- */
+.cta{min-height:clamp(380px,46vh,460px);grid-template-areas:"lab ask ask how how"}
+.cta .lab{color:var(--paper)}
+.ask{grid-area:ask;display:flex;flex-direction:column;justify-content:space-between;gap:28px}
+.ask p{font-size:1.0625rem;max-width:28em}
+.how{grid-area:how;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.how dl{display:grid;grid-template-columns:auto 1fr;border-top:var(--rule-minor) solid var(--ink)}
+.how dt,.how dd{padding:12px 0;border-bottom:var(--rule-minor) solid var(--ink)}
+.how dt{padding-right:20px;font-size:var(--fs-small);font-weight:700}
+.how dd{font-weight:700}
+
+/* ---------- FOOTER ---------- */
+.foot{grid-template-areas:"fw addr links links fye" "copy copy copy copy copy";grid-template-rows:auto 48px}
+.fw{grid-area:fw;padding:var(--pad) 0 var(--pad) calc(var(--pad) * .9)}
+.fw .vt{font-family:var(--font-display);font-weight:900;font-size:var(--fs-h2);line-height:1;letter-spacing:.04em}
+.addr{grid-area:addr;display:flex;flex-direction:column;gap:12px}
+.addr p{font-size:var(--fs-small)}
+.links{grid-area:links;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.links h3{margin-bottom:16px}
+.links li+li{margin-top:10px}
+.links a{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px;font-weight:600}
+.links a:hover{text-decoration-thickness:6px}
+.fye{grid-area:fye}
+.copy{grid-area:copy;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 var(--pad);font-size:var(--fs-label);font-weight:700;letter-spacing:.04em}
+
+/* ---------- TABLET 768–1119 ---------- */
+@media (max-width:1119px){
+  .menu a{padding:0 10px;font-size:.875rem}
+  .brand{gap:10px}
+  .brand .lbl{display:none}
+  .lab .lbl,.lab .no{display:none}
+  .lab{padding-left:0;align-items:center}
+  .fw{padding-left:0;display:flex;justify-content:center}
+  .tag{display:none}
+  .hero{grid-template-areas:
+   "red  word word word sero"
+   "red  lead lead fact sero"
+   "yel  meta meta meta hint"}
+  .meta ol li:nth-child(n+3){display:none}
+  .fact div{padding:0 14px}
+  .step{padding:18px 12px}
+  .step.nar{padding:18px 0}
+  .step.nar .vb{gap:4px}
+  .step.nar strong{font-size:1rem;line-height:1.1}
+  .step.nar .mo{font-size:.75rem;line-height:1.1}
+  .ptn li{grid-template-columns:1fr;gap:4px}
+  .staff{grid-template-columns:1fr}
+  .stk > div{padding:12px 14px}
+  .stk > div:not(:first-child){flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:4px}
+  .stk b{font-size:1.5rem}
+}
+
+/* ---------- MOBILE ≤767 : 면이 가로 밴드가 되면 글자도 가로로 ---------- */
+@media (max-width:767px){
+  .nav{height:auto;grid-template-columns:auto 1fr auto;grid-template-areas:"mark brand cta" "menu menu menu";grid-template-rows:60px 52px}
+  .mark{padding:0 16px}
+  .mark svg{width:26px;height:26px}
+  .brand{padding:0 4px 0 16px}
+  .brand b{font-size:1.15rem}
+  .nav-cta{padding:0 16px;font-size:.9375rem}
+  .menu a{justify-content:flex-start;padding:0 12px}
+
+  .sec{grid-template-columns:1fr 1fr}
+  .vt{writing-mode:horizontal-tb}
+  .lab{flex-direction:row;align-items:baseline;gap:14px;padding:16px 20px}
+  .lab .no{display:block}
+  .lab .lbl{display:block;margin:0 0 0 auto}
+  .lab .vt{letter-spacing:0}
+
+  .hero{height:auto;grid-template-columns:1fr 1fr .78fr;grid-template-rows:auto auto 76px auto;
+   grid-template-areas:
+   "word word word"
+   "lead lead sero"
+   "red  yel  sero"
+   "fact fact fact"}
+  .tag,.meta,.hint{display:none}
+  .word{padding:28px 20px 22px}
+  .word h1{font-size:43cqi}
+  .word .lbl{margin-bottom:56px}
+  .sero{padding:20px 0 0 0}
+  .sero .vt{writing-mode:vertical-rl;font-size:76cqw;margin-left:12cqw}
+  .sero .lbl{display:none}
+  .lead .btns{flex-direction:column;align-items:stretch}
+  .lead .btn{justify-content:center;padding:12px 16px}
+  .fact{grid-template-rows:auto;grid-template-columns:repeat(3,1fr)}
+  .fact div{flex-direction:column;align-items:flex-start;padding:14px 16px;gap:2px}
+
+  .prin{grid-template-areas:"lab lab" "stmt stmt" "intro intro" "r1n r1n" "r1d r1d" "r1x r1x" "r2n r2n" "r2d r2d" "r2x r2x" "r3n r3n" "r3d r3d" "r3x r3x"}
+  .stmt{padding-bottom:40px}
+
+  .works{grid-template-rows:none;grid-template-areas:"lab lab" "head head" "p1 p1" "p2 p2" "p3 wred" "p4 p4" "p5 p5" "wyel all"}
+  .slot{flex:none;aspect-ratio:var(--ar-m,4/3)}
+  .wred{min-height:120px}
+  .wyel{min-height:150px}
+
+  .nums{grid-template-rows:none;grid-template-areas:"lab lab" "big big" "ntxt ntxt" "stk stk" "m1 m2" "m3 m3"}
+  .big{min-height:0}
+  .big .giant{font-size:66cqi;margin-top:40px}
+  .stk{grid-template-rows:208px 72px 56px}
+  .stk > div:not(:first-child){flex-direction:row;align-items:center;justify-content:space-between;padding:0 20px}
+  .stk > div:not(:first-child) b{font-size:1.5rem}
+
+  .proc{grid-template-areas:"lab lab" "phead phead" "pnote pnote" "tl tl"}
+  .tl{grid-template-columns:1fr;grid-template-rows:1fr 2fr 3fr 3fr 1fr 8fr;height:940px;min-height:0}
+  .step,.step.nar{padding:12px 20px;align-items:flex-start;flex-direction:row;gap:14px}
+  .step .vb{flex-direction:column;gap:2px}
+  .step.nar .vb{writing-mode:horizontal-tb;flex-direction:row;align-items:baseline;gap:10px}
+  .step.nar .mo{font-size:var(--fs-small)}
+  .step.nar strong{font-size:var(--fs-title)}
+  .step .sn{padding-top:4px}
+
+  .studio{grid-template-areas:"lab lab" "sintro sintro" "ptn ptn" "quote quote" "staff staff" "sinfo sinfo"}
+
+  .cta{min-height:0;grid-template-areas:"lab lab" "ask ask" "how how"}
+  .ask{min-height:340px}
+  .how .btns{flex-direction:column;align-items:stretch}
+  .how .btn{justify-content:center}
+
+  .foot{grid-template-columns:64px 1fr;grid-template-rows:auto auto 56px auto;grid-template-areas:"fw addr" "fw links" "fye fye" "copy copy"}
+  .fw{padding:20px 0;display:flex;justify-content:center}
+  .fw .vt{writing-mode:vertical-rl}
+  .copy{flex-direction:column;align-items:flex-start;justify-content:center;padding:14px 20px;gap:4px}
+}
+@media (max-width:767px) and (min-width:0){
+  .slot .dw{left:20px;width:calc(100% - 40px);top:40px;height:calc(100% - 40px)}
+}
+
+/* 모션 — 원본 규칙: 트랜지션·애니메이션 0. 상태 변화는 즉시 교체만 */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+
+<header class="nav" aria-label="주 메뉴">
+  <div class="p mark" aria-hidden="true">
+    <svg viewBox="0 0 32 32"><rect width="32" height="32" fill="var(--ink)"/><rect x="0" y="0" width="17" height="19" fill="var(--red)"/><rect x="21" y="0" width="11" height="9" fill="var(--paper)"/><rect x="21" y="13" width="11" height="6" fill="var(--paper)"/><rect x="0" y="23" width="9" height="9" fill="var(--paper)"/><rect x="13" y="23" width="13" height="9" fill="var(--blue)"/><rect x="30" y="23" width="2" height="9" fill="var(--yellow)"/></svg>
+  </div>
+  <a class="p brand" href="#top"><b>가로세로</b><span class="lbl">Garosero Architects</span></a>
+  <nav aria-label="섹션">
+    <ul class="menu">
+      <li><a href="#principles">원칙</a></li>
+      <li><a href="#works">작업</a></li>
+      <li><a href="#process">과정</a></li>
+      <li><a href="#studio">사무소</a></li>
+    </ul>
+  </nav>
+  <a class="nav-cta" href="#contact">상담 예약</a>
+</header>
+
+<main id="main">
+
+<!-- HERO : 화면 전체가 하나의 구성. 가로로 긴 면엔 "가로", 세로로 긴 면엔 "세로" -->
+<section class="sec hero" id="top" aria-labelledby="h-hero">
+  <div class="p tag">
+    <span class="vt">서울 성수동 건축사사무소</span>
+    <span class="lbl">Est.<br>2014</span>
+  </div>
+  <div class="p word">
+    <span class="lbl">Garosero Architects — Seoul</span>
+    <h1 id="h-hero"><span aria-hidden="true">가로</span><span class="sr">가로세로 건축사사무소 — 수직과 수평으로만 짓는다</span></h1>
+  </div>
+  <div class="p is-blue sero" aria-hidden="true">
+    <span class="vt">세로</span>
+    <span class="lbl">90°</span>
+  </div>
+  <div class="p is-red h-red" aria-hidden="true"></div>
+  <div class="p lead">
+    <p>수직과 수평, 두 방향으로만 짓는 건축사사무소입니다. 2014년 성수동 창고 3층에서 시작해 서울·제주·파주에 집과 도서관 41채를 지었습니다.</p>
+    <div class="btns">
+      <a class="btn" href="#contact">상담 예약</a>
+      <a class="btn btn--2" href="#works">작업 보기</a>
+    </div>
+  </div>
+  <div class="p is-yellow h-yel" aria-hidden="true"></div>
+  <div class="p flush fact">
+    <div><span class="cap">준공</span><b>41채</b></div>
+    <div><span class="cap">진행 중</span><b>7건</b></div>
+    <div><span class="cap">사람</span><b>14명</b></div>
+  </div>
+  <div class="p meta">
+    <span class="lbl">최근 준공</span>
+    <ol>
+      <li>을지로 세로빌딩<span>2024</span></li>
+      <li>성수 공방주택<span>2023</span></li>
+      <li>제주 수평집<span>2022</span></li>
+      <li>연희 계단도서관<span>2021</span></li>
+    </ol>
+  </div>
+  <div class="p hint"><a class="ln" href="#principles">원칙 세 줄 읽기</a></div>
+</section>
+
+<!-- 01 원칙 -->
+<section class="sec prin" id="principles" aria-labelledby="h-prin">
+  <div class="p lab"><span class="no">01</span><span class="vt" aria-hidden="true">원칙</span><span class="lbl">Principles</span></div>
+  <div class="p stmt">
+    <h2 id="h-prin" class="disp">벽은 세우고, 바닥은 눕힌다. 그 사이는 비워 둔다.</h2>
+  </div>
+  <div class="p intro">
+    <p>가로세로는 설계 규칙 세 가지를 12년째 바꾸지 않았습니다. 규칙이 적을수록 건축주와 나눌 이야기가 많아지기 때문입니다. 아래 세 줄은 준공한 41채에 모두 그대로 적용됐습니다.</p>
+  </div>
+
+  <div class="p is-red rn r1n"><span class="lbl">Rule 1</span><h3 class="h2">수직과 수평만</h3></div>
+  <div class="p rd r1d"><p>경사 지붕, 곡면 벽, 사선 창을 쓰지 않습니다. 빗물이 흐르는 2% 물매를 빼면 모든 면은 0° 아니면 90°입니다.</p></div>
+  <div class="p rx r1x"><div class="rx-in"><span class="cap">적용 — 연희 계단도서관</span><p>계단 112단을 수평 판과 수직 벽, 두 가지 부재로만 풀었습니다.</p></div></div>
+
+  <div class="p rn r2n"><span class="lbl">Rule 2</span><h3 class="h2">색은 문과 창틀에만</h3></div>
+  <div class="p rd r2d"><p>벽은 흰 회벽, 구조는 검은 철로 둡니다. 빨강·파랑·노랑은 한 집에 문 세 짝까지만 칠합니다.</p></div>
+  <div class="p rx r2x"><div class="rx-in"><span class="cap">적용 — 성수 공방주택</span><p>현관은 빨강, 작업실은 파랑, 다락 창은 노랑.</p></div></div>
+
+  <div class="p rn r3n"><span class="lbl">Rule 3</span><h3 class="h2">같은 방은 두 번 만들지 않는다</h3></div>
+  <div class="p rd r3d"><p>한 집에서 가장 큰 방과 가장 작은 방의 면적비를 6 대 1 이상으로 둡니다. 큰 방에는 모이고, 작은 방에는 숨습니다.</p></div>
+  <div class="p is-yellow rx r3x"><div class="rx-in"><span class="cap">적용 — 제주 수평집</span><p>거실 54㎡, 서재 9㎡. 정확히 6 대 1.</p></div></div>
+</section>
+
+<!-- 02 작업 -->
+<section class="sec works" id="works" aria-labelledby="h-works">
+  <div class="p lab"><span class="no">02</span><span class="vt" aria-hidden="true">작업</span><span class="lbl">Works</span></div>
+  <div class="p head">
+    <h2 id="h-works" class="h2">41채 가운데 다섯 채</h2>
+    <p class="cap">주택 26 · 공공 9 · 근린생활 6. 그중 규칙이 가장 또렷하게 남은 다섯 채를 골랐습니다.</p>
+  </div>
+
+  <a class="p proj p1" href="#works" style="--ar-m:4/5">
+    <div class="slot">
+      <span class="slot-tag">이미지 교체 · 4:5</span>
+      <svg class="dw" viewBox="0 0 400 440" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+        <rect x="3" y="300" width="96" height="137"/><rect x="99" y="232" width="96" height="205"/><rect x="195" y="164" width="96" height="273"/><rect x="291" y="96" width="106" height="341"/>
+        <rect class="r" x="316" y="128" width="52" height="96"/><rect x="128" y="357" width="40" height="80"/><rect class="k" x="195" y="250" width="96" height="14"/>
+      </svg>
+    </div>
+    <div class="cap-band"><strong>연희 계단도서관</strong><span>2021 · 공공 · 1,840㎡</span></div>
+  </a>
+
+  <a class="p proj p2" href="#works" style="--ar-m:3/2">
+    <div class="slot">
+      <span class="slot-tag">이미지 교체 · 3:2</span>
+      <svg class="dw" viewBox="0 0 400 230" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+        <rect x="3" y="80" width="210" height="147"/><rect x="213" y="20" width="140" height="207"/>
+        <rect class="r" x="36" y="147" width="44" height="80"/><rect class="b" x="118" y="110" width="64" height="58"/><rect class="y" x="246" y="44" width="74" height="40"/><rect x="246" y="120" width="74" height="107"/>
+      </svg>
+    </div>
+    <div class="cap-band"><strong>성수 공방주택</strong><span>2023 · 주택 · 286㎡</span></div>
+  </a>
+
+  <a class="p proj p3" href="#works" style="--ar-m:2/5">
+    <div class="slot">
+      <span class="slot-tag">이미지 교체 · 2:5</span>
+      <svg class="dw" viewBox="0 0 200 500" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+        <rect x="40" y="65" width="120" height="48"/><rect x="40" y="113" width="120" height="48"/><rect x="40" y="161" width="120" height="48"/><rect class="r" x="40" y="209" width="120" height="48"/><rect x="40" y="257" width="120" height="48"/><rect x="40" y="305" width="120" height="48"/><rect x="40" y="353" width="120" height="48"/><rect x="40" y="401" width="120" height="48"/><rect x="40" y="449" width="120" height="48"/>
+        <rect x="120" y="20" width="40" height="45"/><rect class="b" x="56" y="449" width="34" height="48"/>
+      </svg>
+    </div>
+    <div class="cap-band"><strong>을지로 세로빌딩</strong><span>2024 · 근린생활 · 9층</span></div>
+  </a>
+
+  <div class="p is-red wred" aria-hidden="true"></div>
+
+  <a class="p proj p4" href="#works" style="--ar-m:4/3">
+    <div class="slot">
+      <span class="slot-tag">이미지 교체 · 4:3</span>
+      <svg class="dw" viewBox="0 0 400 200" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+        <rect class="k" x="3" y="86" width="394" height="16"/><rect x="24" y="102" width="352" height="95"/><rect class="y" x="52" y="124" width="188" height="36"/><rect x="290" y="127" width="44" height="70"/>
+      </svg>
+    </div>
+    <div class="cap-band"><strong>제주 수평집</strong><span>2022 · 주택 · 198㎡</span></div>
+  </a>
+
+  <a class="p proj p5" href="#works" style="--ar-m:16/9">
+    <div class="slot">
+      <span class="slot-tag">이미지 교체 · 16:9</span>
+      <svg class="dw" viewBox="0 0 640 170" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+        <rect x="3" y="20" width="430" height="147"/>
+        <rect x="30" y="44" width="40" height="40"/><rect x="88" y="44" width="40" height="40"/><rect x="146" y="44" width="40" height="40"/><rect class="b" x="204" y="44" width="40" height="40"/><rect x="262" y="44" width="40" height="40"/><rect x="320" y="44" width="40" height="40"/><rect x="378" y="44" width="30" height="40"/>
+        <rect x="30" y="102" width="40" height="40"/><rect x="88" y="102" width="40" height="40"/><rect x="146" y="102" width="40" height="40"/><rect class="r" x="262" y="107" width="48" height="60"/>
+        <rect x="433" y="88" width="180" height="79"/>
+      </svg>
+    </div>
+    <div class="cap-band"><strong>파주 서고</strong><span>2019 · 공공 · 2,460㎡</span></div>
+  </a>
+
+  <div class="p is-yellow wyel" aria-hidden="true"></div>
+  <a class="p all" href="#works">
+    <span class="lbl">Archive</span>
+    <span><span class="ttl">준공 41채 전체 목록</span><br><span class="cap">연도순 · 용도별로 봅니다</span></span>
+  </a>
+</section>
+
+<!-- 03 수치 -->
+<section class="sec nums" id="numbers" aria-labelledby="h-nums">
+  <div class="p lab"><span class="no">03</span><span class="vt" aria-hidden="true">수치</span><span class="lbl">Figures</span></div>
+  <div class="p big">
+    <h2 id="h-nums" class="cap">준공한 건물 · 2014–2026</h2>
+    <p class="giant" aria-label="41채">41</p>
+  </div>
+  <div class="p is-red ntxt">
+    <span class="lbl">Per year</span>
+    <p>12년 동안 한 해 평균 3.4채를 지었습니다. 한 해에 다섯 채 넘게 착수하지 않는다는 규칙 때문입니다. 대신 한 채에 평균 18개월을 씁니다.</p>
+  </div>
+  <div class="p flush stk">
+    <div><b>26</b><span class="cap">주택 — 단독 21 · 다가구 5</span></div>
+    <div class="is-blue"><span class="cap">공공 — 도서관 4 · 서고 2 · 주민센터 3</span><b>9</b></div>
+    <div class="is-yellow"><span class="cap">근린생활</span><b>6</b></div>
+  </div>
+  <div class="p m m1"><b>12년</b><span class="cap">2014년 성수동 창고 3층, 책상 두 개로 시작했습니다.</span></div>
+  <div class="p m m2"><b>14명</b><span class="cap">파트너 3 · 건축가 9 · 운영 2</span></div>
+  <div class="p m m3"><b>18개월</b><span class="cap">첫 상담부터 준공까지 평균</span></div>
+</section>
+
+<!-- 04 과정 -->
+<section class="sec proc" id="process" aria-labelledby="h-proc">
+  <div class="p lab"><span class="no">04</span><span class="vt" aria-hidden="true">과정</span><span class="lbl">Process</span></div>
+  <div class="p phead">
+    <h2 id="h-proc" class="h2">첫 상담부터 열쇠까지, 평균 18개월</h2>
+    <p>아래 띠의 칸 폭은 기간에 비례합니다. 한 달이 한 칸이고, 가장 긴 칸은 현장입니다. 짧은 칸은 세로로 적었습니다.</p>
+  </div>
+  <div class="p pnote">
+    <span class="lbl">Now — 진행 중 7건</span>
+    <ul>
+      <li><span>계획</span><span>2</span></li>
+      <li><span>기본설계</span><span>1</span></li>
+      <li><span>실시설계</span><span>2</span></li>
+      <li><span>시공·감리</span><span>2</span></li>
+    </ul>
+  </div>
+  <div class="p tlw">
+    <ol class="tl" aria-label="설계 단계와 기간">
+      <li class="step nar is-yellow"><span class="sn">1</span><div class="vb"><strong>대화</strong><span class="mo">1개월</span><span class="dt">첫 상담 90분 · 대지 답사 1회</span></div></li>
+      <li class="step"><span class="sn">2</span><div class="vb"><strong>계획</strong><span class="mo">2개월</span><span class="dt">배치 3안 · 모형 2개</span></div></li>
+      <li class="step"><span class="sn">3</span><div class="vb"><strong>기본설계</strong><span class="mo">3개월</span><span class="dt">평면·입면 확정, 공사비 1차 산정</span></div></li>
+      <li class="step"><span class="sn">4</span><div class="vb"><strong>실시설계</strong><span class="mo">3개월</span><span class="dt">도면 약 140장 · 시방서 · 시공사 견적 3곳</span></div></li>
+      <li class="step nar is-red"><span class="sn">5</span><div class="vb"><strong>인허가</strong><span class="mo">1개월</span><span class="dt">건축허가 접수</span></div></li>
+      <li class="step is-blue"><span class="sn">6</span><div class="vb"><strong>시공·감리</strong><span class="mo">8개월</span><span class="dt">주 1회 현장 방문, 월 1회 사진 보고서. 준공 후 1년간 하자 점검 2회.</span></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 05 사무소 -->
+<section class="sec studio" id="studio" aria-labelledby="h-studio">
+  <div class="p lab"><span class="no">05</span><span class="vt" aria-hidden="true">사무소</span><span class="lbl">Studio</span></div>
+  <div class="p is-red sintro">
+    <h2 id="h-studio" class="h2">열네 명이 한 층을 씁니다</h2>
+    <p>성수동 붉은 벽돌 창고 3층, 기둥 없는 <span class="nw">420㎡</span> 한 칸에서 일합니다. 모형 작업대가 회의 탁자를 겸합니다.</p>
+  </div>
+  <ul class="p flush ptn" aria-label="파트너">
+    <li><strong>한도윤</strong><span class="cap">대표건축가 · 2014 설립</span><p>주택 26채 가운데 19채를 총괄했습니다. 2020년부터 건축학과 겸임교수.</p></li>
+    <li><strong>서지안</strong><span class="cap">파트너 · 2016 합류</span><p>공공 9건 총괄. 연희 계단도서관, 파주 서고.</p></li>
+    <li><strong>문태오</strong><span class="cap">파트너 · 2019 합류</span><p>근린생활 6건과 주택 7채. 을지로 세로빌딩.</p></li>
+  </ul>
+  <div class="p is-yellow quote">
+    <blockquote><p>“벽 하나를 옮기는 데 석 달이 걸렸다. 지금은 그 벽 앞에서 매일 아침을 먹는다.”</p></blockquote>
+    <span class="cap">이도희 — 성수 공방주택 건축주</span>
+  </div>
+  <div class="p staff">
+    <div><h3 class="lbl">Architects — 건축가 9</h3>
+      <ul><li>강민서</li><li>김해솔</li><li>박도현</li><li>오세린</li><li>윤재하</li><li>이준우</li><li>정다온</li><li>최유진</li><li>홍시우</li></ul></div>
+    <div><h3 class="lbl">Office — 운영 2</h3>
+      <ul style="columns:1"><li>배수아</li><li>임하람</li></ul></div>
+  </div>
+  <div class="p sinfo">
+    <h3 class="lbl">Visit</h3>
+    <p>서울 성동구 성수동<br>붉은 벽돌 창고 3층</p>
+    <p>화–토 10:00–19:00<br>견학 매달 첫째 토요일 11:00</p>
+  </div>
+</section>
+
+<!-- 06 문의 -->
+<section class="sec cta" id="contact" aria-labelledby="h-cta">
+  <div class="p is-red lab"><span class="no">06</span><span class="vt" aria-hidden="true">문의</span><span class="lbl">Contact</span></div>
+  <div class="p is-blue ask">
+    <span class="lbl">상담 예약</span>
+    <h2 id="h-cta" class="disp">다음 집의 첫 선을 같이 긋겠습니다.</h2>
+    <p>첫 상담은 90분이고 비용이 없습니다. 대지 주소와 원하는 방의 개수만 가져오시면 됩니다.</p>
+  </div>
+  <div class="p how">
+    <dl>
+      <dt>상담일</dt><dd>매주 화·목, 하루 두 팀</dd>
+      <dt>한 달</dt><dd>8팀까지 받습니다</dd>
+      <dt>2027 상반기</dt><dd>착수 가능 3자리 남음</dd>
+    </dl>
+    <div class="btns">
+      <a class="btn" href="#contact">상담 예약</a>
+      <a class="btn btn--2" href="mailto:studio@example.com">메일로 문의</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="sec foot" aria-label="사이트 정보">
+  <div class="p fw" aria-hidden="true"><span class="vt">가로세로</span></div>
+  <div class="p addr">
+    <span class="ttl">가로세로 건축사사무소</span>
+    <p>서울 성동구 성수동 붉은 벽돌 창고 3층<br>화–토 10:00–19:00</p>
+  </div>
+  <div class="p links">
+    <div><h3 class="lbl">Site</h3><ul><li><a href="#principles">원칙</a></li><li><a href="#works">작업</a></li><li><a href="#process">과정</a></li><li><a href="#studio">사무소</a></li></ul></div>
+    <div><h3 class="lbl">News</h3><ul><li><a href="#contact">소식지 구독</a></li><li><a href="#studio">채용 공고</a></li><li><a href="#studio">견학 신청</a></li></ul></div>
+  </div>
+  <div class="p is-red fye" aria-hidden="true"></div>
+  <div class="copy"><span>© 2014–2026 가로세로 건축사사무소</span><span>이 페이지의 모든 선은 수직 아니면 수평입니다</span></div>
+</footer>
+
+<script>
+/* 현재 섹션 메뉴 칸을 노랑으로 — 즉시 교체, 애니메이션 없음 */
+(function(){var L=[].slice.call(document.querySelectorAll('.menu a'));if(!('IntersectionObserver'in window))return;
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;L.forEach(function(a){a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+e.target.id);if(a.hasAttribute('aria-current'))a.setAttribute('aria-current','true')})})},{rootMargin:'-45% 0px -50% 0px'});
+L.forEach(function(a){var s=document.querySelector(a.getAttribute('href'));if(s)io.observe(s)})})();
+</script>
+</body>
+</html>

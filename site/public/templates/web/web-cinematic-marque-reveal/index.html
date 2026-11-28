@@ -1,0 +1,1011 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VAUREL NOCTURNE — 월드 프리미어 2027. 3. 14</title>
+<meta name="description" content="바우렐의 첫 오버이어 헤드폰 녹턴. 평균 −42dB 노이즈 캔슬링, 60시간 재생. 3월 14일 20시 공개, 일곱 도시 1,400석 청음 시사회.">
+<!--
+  Cinematic Marque Reveal · v5 웹 템플릿
+  - 장르: 가상 오디오 브랜드 VAUREL의 신제품 공개 페이지. 영화 한 편처럼 "여섯 장면 + 타이틀 카드"로 진행한다.
+  - 토큰: 아래 :root 한 곳에서 색·폰트·간격·모션을 바꾼다. 본문 CSS에는 hex를 직접 쓰지 않는다(SVG 아트 내부 제외).
+  - 시그니처: 레터박스 프레임. 히어로(위아래 검은 바 + 21:9 프레임) → 장면 슬레이트(.slate, 얇은 바 + 타임코드)
+              → 재료 장면의 21:9 프레임 → 타이틀 카드(.final, 바가 닫힘) → 푸터(.fin, 마지막 바 "END OF REEL 1").
+  - 거대 타이포는 히어로 NOCTURNE(27.4cqi) > −42(24cqi) > 60(16cqi) > 03.14(12cqi) 순으로 크기를 다르게 둔다.
+  - 이미지 자리: .kv / .ph 안의 SVG·CSS 아트는 교체용 자리다. 캡션("키 비주얼 교체 · 21:9")을 지우고 <img>나 <video>로 바꾼다.
+  - 숫자는 서로 맞물린다: 78dB − 42dB = 36dB / 60시간 = 120분 × 30편 / 10분 충전 = 6시간 = 3편 /
+    시사회 7회 × 200석 = 1,400석 = 프리미어 에디션 일련번호 0001–1400. 하나를 바꾸면 같은 숫자를 모두 고친다.
+  - 가상 브랜드·인물·장소. 실존 회사명·로고를 넣지 않는다.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  /* 색 — 원본 팩 팔레트 그대로 (밝은 배경 없음) */
+  --bg:#0a0a0b;        /* 잉크 블랙 · 기본 배경 */
+  --panel:#121214;     /* surface[0] · 패널·차트 장면 */
+  --black:#000000;     /* surface[1] · 레터박스 바 */
+  --text:#f2f2f0;      /* 오프화이트 */
+  --meta:#7d7d80;      /* 보조 메타 · 아웃라인 버튼 테두리 */
+  --accent:#ff4d2e;    /* 시그널 오렌지-레드 · 화면당 4% 이하 */
+  --border:#2a2a2d;    /* 헤어라인 */
+  --overlay:linear-gradient(to top, rgba(10,10,11,.8), rgba(10,10,11,0) 62%);
+
+  /* 폰트 */
+  --font-marque:"Anton","Archivo","Pretendard Variable",Pretendard,"Arial Narrow",sans-serif;
+  --font-sans:"Archivo","Pretendard Variable",Pretendard,system-ui,sans-serif;
+
+  /* 타입 스케일 */
+  --fs-display:clamp(3rem,11vw,9rem);      /* 원본 display 토큰 */
+  --fs-sub:clamp(1.4rem,3vw,2.6rem);       /* 원본 subdisplay 토큰 */
+  --fs-h2:clamp(1.875rem,3.4vw,3rem);
+  --fs-h3:clamp(1.125rem,1.5vw,1.375rem);
+  --fs-lead:clamp(1.0625rem,1.3vw,1.25rem);
+  --fs-body:1.0625rem;
+  --fs-small:.875rem;
+  --fs-label:.75rem;
+
+  /* 그리드·간격 (8px 단위) */
+  --max:1440px;
+  --pad:56px;
+  --gutter:24px;
+  --nav-h:64px;
+  --slate-h:56px;
+  --s1:8px; --s2:16px; --s3:24px; --s4:32px; --s5:48px; --s6:64px; --s7:96px; --s8:128px;
+  --sec:var(--s8);
+
+  /* 형태·모션 */
+  --radius:0;
+  --rule:1px solid var(--border);
+  --dur:420ms;
+  --ease:cubic-bezier(.65,0,.35,1);
+  --stagger:80ms;
+  --hover:160ms;
+
+  /* 필름 그레인 (인라인 SVG, 외부 요청 없음) */
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.22'/></svg>");
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 var(--fs-body)/1.7 var(--font-sans);word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+svg{display:block}
+a{color:inherit}
+h1,h2,h3,p,figure,dl,dd,ol,ul{margin:0}
+ol,ul{padding:0;list-style:none}
+button,input{font:inherit;color:inherit}
+section[id]{scroll-margin-top:var(--nav-h)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:var(--pad);top:-80px;z-index:50;background:var(--text);color:var(--bg);padding:12px 16px;font-weight:700;text-decoration:none}
+.skip:focus{top:12px}
+:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+
+.wrap{max-width:var(--max);margin-inline:auto;padding-inline:var(--pad)}
+.g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter)}
+.cq{container-type:inline-size}
+.nw{white-space:nowrap}
+
+/* 공통 글자 역할 */
+.label{font:600 var(--fs-label)/1.35 var(--font-sans);letter-spacing:.16em;color:var(--meta);font-variant-numeric:tabular-nums}
+.label.ko{letter-spacing:.04em}
+.label b{color:var(--text);font-weight:600}
+.h2{font:800 var(--fs-h2)/1.16 var(--font-sans);letter-spacing:-.03em;color:var(--text)}
+.lead{font-size:var(--fs-lead);line-height:1.65}
+.body{max-width:34em}
+.muted{color:var(--meta)}
+.disp{display:block;font:400 var(--fs-display)/.86 var(--font-marque);letter-spacing:-.01em;text-transform:uppercase}
+
+/* 버튼 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;font:700 .9375rem/1 var(--font-sans);letter-spacing:.02em;text-decoration:none;border:1px solid transparent;border-radius:var(--radius);cursor:pointer;white-space:nowrap;transition:background-color var(--hover) ease,color var(--hover) ease,border-color var(--hover) ease}
+.btn small{font:600 var(--fs-label)/1 var(--font-sans);letter-spacing:.12em;font-variant-numeric:tabular-nums}
+.btn--signal{background:var(--accent);color:var(--bg)}
+.btn--signal:hover{background:var(--text);color:var(--bg)}
+.btn--line{background:transparent;color:var(--text);border-color:var(--meta)}
+.btn--line:hover{background:var(--text);color:var(--bg);border-color:var(--text)}
+.btn svg{width:10px;height:12px;fill:currentColor}
+.link{color:var(--text);text-decoration:underline;text-decoration-color:var(--meta);text-underline-offset:.3em;text-decoration-thickness:1px;transition:text-decoration-color var(--hover) ease,color var(--hover) ease}
+.link:hover{color:var(--accent);text-decoration-color:var(--accent)}
+
+/* 스텝 인디케이터 (원본 시그니처: 01 — 02 — 03, 활성만 시그널) */
+.steps{display:flex;align-items:center;gap:8px;font:600 var(--fs-label)/1 var(--font-sans);letter-spacing:.1em;color:var(--meta);font-variant-numeric:tabular-nums}
+.steps li{display:flex;align-items:center;gap:8px}
+.steps li+li::before{content:"";width:16px;height:1px;background:var(--border)}
+.steps .on{color:var(--accent)}
+.seg{display:flex;gap:4px}
+.seg i{width:20px;height:2px;background:var(--border)}
+.seg i.on{background:var(--accent)}
+
+/* ───────── 내비 = 위쪽 레터박스 바 ───────── */
+.nav{position:sticky;top:0;z-index:30;height:var(--nav-h);background:var(--black)}
+.nav-in{height:100%;display:flex;align-items:center;gap:var(--s4)}
+.brand{font:800 15px/1 var(--font-sans);font-stretch:125%;letter-spacing:.34em;color:var(--text);text-decoration:none;margin-right:auto;padding:8px 0}
+.nav-links{display:flex;gap:26px}
+.nav-links a{position:relative;display:flex;align-items:baseline;gap:7px;padding:10px 0;font:500 .8125rem/1 var(--font-sans);letter-spacing:.02em;color:var(--text);text-decoration:none;transition:color var(--hover) ease}
+.nav-links a b{font:600 var(--fs-label)/1 var(--font-sans);letter-spacing:.1em;color:var(--meta);font-variant-numeric:tabular-nums;transition:color var(--hover) ease}
+.nav-links a:hover b,.nav-links a[aria-current] b{color:var(--accent)}
+.nav-links a[aria-current]::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1px;background:var(--accent)}
+.nav .tc{min-width:15ch;text-align:right}
+.nav .btn{min-height:40px;padding:0 16px;font-size:.875rem}
+.progress{position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--border)}
+.progress i{display:block;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:0 50%}
+
+/* ───────── 히어로 · 레터박스 + 21:9 프레임 ───────── */
+.hero{background:var(--black);display:grid;grid-template-rows:minmax(56px,.55fr) auto minmax(132px,1fr);min-height:calc(100svh - var(--nav-h))}
+.hero-top{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);width:100%}
+.kv{position:relative;overflow:hidden;aspect-ratio:21/9;background:var(--panel);isolation:isolate}
+.kv-art{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.kv::before{content:"";position:absolute;inset:0;background:var(--grain);opacity:.6;z-index:-1;pointer-events:none}
+.kv--hero::after{content:"";position:absolute;inset:0;background:var(--overlay);z-index:-1}
+.crop{position:absolute;width:18px;height:18px;border:0 solid var(--meta);pointer-events:none}
+.crop.tl{top:16px;left:16px;border-width:1px 0 0 1px}
+.crop.tr{top:16px;right:16px;border-width:1px 1px 0 0}
+.crop.bl{bottom:16px;left:16px;border-width:0 0 1px 1px}
+.crop.br{bottom:16px;right:16px;border-width:0 1px 1px 0}
+.kv-in{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding-block:44px 34px}
+.kv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s3)}
+.presents{display:grid;gap:10px}
+.presents .pk{font:500 .9375rem/1.4 var(--font-sans);color:var(--text)}
+.slot-tag{font:600 11px/1 var(--font-sans);letter-spacing:.06em;color:var(--meta);border:var(--rule);background:rgba(0,0,0,.55);padding:7px 10px;white-space:nowrap}
+.marque{font:400 27.4cqi/.86 var(--font-marque);letter-spacing:-.01em;text-transform:uppercase;white-space:nowrap;margin-left:-.012em;color:var(--text)}
+.hero-bot{width:100%;align-items:center;row-gap:var(--s3);padding-block:var(--s3)}
+.hero-sub{grid-column:1/6;font:700 1.375rem/1.4 var(--font-sans);letter-spacing:-.02em}
+.hero-cta{grid-column:6/10;display:flex;flex-wrap:wrap;gap:12px}
+.hero-meta{grid-column:10/13;display:grid;justify-items:end;gap:12px}
+
+/* ───────── 장면 슬레이트 (얇은 레터박스 바) ───────── */
+.slate{background:var(--black);border-block:var(--rule)}
+.slate-in{height:var(--slate-h);display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:var(--s4)}
+.slate .sc-t{font:600 .8125rem/1 var(--font-sans);letter-spacing:.04em;color:var(--text)}
+.slate .sc-t span{color:var(--meta);letter-spacing:.16em;margin-left:10px;font-size:var(--fs-label)}
+
+.scene{position:relative}
+.scene--ink{background:var(--bg)}
+.scene--black{background:var(--black)}
+.scene--panel{background:var(--panel)}
+.scene-in{padding-block:var(--sec)}
+
+/* 와이프 등장 — JS가 html.js를 붙였을 때만, 모션 허용 환경에서만 */
+.wipe>span{display:block}
+
+/* ───────── 01 정적 ───────── */
+.sil-grid{align-items:end;row-gap:var(--s3)}
+.n42-box{grid-column:1/8;display:flex;align-items:flex-start;gap:14px}
+.n42{font:400 24cqi/.86 var(--font-marque);letter-spacing:-.01em;margin-left:-.02em}
+.n42 .mn{display:inline-block;width:.34em;height:.105em;background:currentColor;vertical-align:.34em;margin-right:.05em}
+.unit{font:800 3rem/1 var(--font-sans);font-stretch:125%;letter-spacing:-.02em;margin-top:.15em}
+.sil-copy{grid-column:8/13;display:grid;gap:var(--s3);padding-bottom:6px}
+.n-cap{grid-column:1/8}
+.facts{border-top:var(--rule)}
+.facts div{display:grid;grid-template-columns:minmax(0,9em) 1fr;gap:var(--s2);padding:12px 0;border-bottom:var(--rule);font-size:.9375rem;line-height:1.5}
+.facts dt{color:var(--meta)}
+.facts dd{font-variant-numeric:tabular-nums}
+
+.ruler{margin-top:var(--s7)}
+.r-track{position:relative;height:176px}
+.r-track::before{content:"";position:absolute;left:0;right:0;top:88px;height:1px;background:var(--meta)}
+.r-track::after{content:"";position:absolute;left:0;right:0;top:84px;height:9px;background:repeating-linear-gradient(90deg,var(--border) 0 1px,transparent 1px 10%);}
+.mk{position:absolute;left:var(--x);top:88px;width:0;height:0}
+.mk::before{content:"";position:absolute;left:0;width:1px;height:30px;background:var(--meta)}
+.mk.up::before{bottom:0}
+.mk.dn::before{top:0}
+.mk>span{position:absolute;left:-1px;display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.mk.up>span{bottom:36px}
+.mk.dn>span{top:36px}
+.mk.end>span{left:auto;right:0}
+.mk b{font:700 1.375rem/1 var(--font-sans);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.mk em{font-style:normal;font-size:.875rem;color:var(--meta)}
+.mk.on::before{background:var(--accent)}
+.mk.on b{color:var(--accent)}
+.mk.on::after{content:"";position:absolute;left:-4px;top:-4px;width:9px;height:9px;background:var(--accent)}
+.r-span{position:absolute;left:var(--a);right:calc(100% - var(--b));top:6px;height:12px;border:1px solid var(--text);border-bottom:0}
+.r-span b{position:absolute;left:50%;top:-11px;transform:translateX(-50%);background:var(--bg);padding:0 12px;font:700 .9375rem/1.4 var(--font-sans);letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.r-legend{display:none}
+.ruler figcaption{margin-top:var(--s2)}
+
+/* ───────── 02 재료 ───────── */
+.mat-head{align-items:end;row-gap:var(--s4)}
+.mat-h{grid-column:1/9;display:grid;gap:var(--s3)}
+.mat-h .h2{display:block}
+.mat-body{grid-column:9/13;display:grid;gap:var(--s2);padding-bottom:6px}
+.kv--mat{margin-top:var(--s6);background:
+  linear-gradient(101deg,transparent 30%,rgba(242,242,240,.13) 46%,rgba(242,242,240,.03) 55%,transparent 64%),
+  repeating-radial-gradient(circle at 72% 138%,rgba(242,242,240,.085) 0 1px,transparent 1.6px 6px),
+  radial-gradient(120% 95% at 72% 125%,var(--border) 0%,var(--panel) 46%,var(--black) 82%)}
+.kv-cap{position:absolute;left:var(--pad);bottom:28px;display:flex;gap:12px;align-items:center}
+.fno{position:absolute;top:28px;right:var(--pad);font:600 11px/1 var(--font-sans);letter-spacing:.16em;color:var(--meta);font-variant-numeric:tabular-nums}
+.strip{position:relative;margin-top:var(--s3);background:var(--panel);padding:40px 28px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3)}
+.strip::before,.strip::after{content:"";position:absolute;left:28px;right:28px;height:8px;background:repeating-linear-gradient(90deg,var(--black) 0 12px,transparent 12px 28px)}
+.strip::before{top:14px}
+.strip::after{bottom:14px}
+.still{display:grid;gap:14px;align-content:start}
+.ph{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--black);border:var(--rule)}
+.ph svg{position:absolute;inset:0;width:100%;height:100%}
+.ph .fno{top:12px;left:12px;right:auto}
+.ph .slot-tag{position:absolute;right:10px;bottom:10px;font-size:10px;padding:5px 8px}
+.still figcaption{display:grid;gap:4px;font-size:.9375rem;line-height:1.55}
+.still figcaption b{font-weight:700}
+.still figcaption span{color:var(--meta)}
+
+/* ───────── 03 소리 ───────── */
+.snd-grid{row-gap:var(--s5)}
+.snd-copy{grid-column:1/5;display:grid;gap:var(--s3);align-content:start}
+.fr{grid-column:5/13}
+.fr-plot{position:relative;aspect-ratio:2/1;margin-left:44px;border-left:var(--rule);border-bottom:var(--rule)}
+.fr-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fr-plot .grid-l{stroke:var(--border);stroke-width:1;vector-effect:non-scaling-stroke}
+.fr-plot .grid-0{stroke:var(--meta);stroke-width:1;vector-effect:non-scaling-stroke}
+.fr-plot .band{fill:var(--border);opacity:.55}
+.fr-plot .tgt{fill:none;stroke:var(--meta);stroke-width:1.5;stroke-dasharray:6 6;vector-effect:non-scaling-stroke}
+.fr-plot .mea{fill:none;stroke:var(--text);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.fr-y span{position:absolute;right:calc(100% + 10px);transform:translateY(-50%);font:600 11px/1 var(--font-sans);color:var(--meta);font-variant-numeric:tabular-nums;white-space:nowrap}
+.fr-dot{position:absolute;width:11px;height:11px;margin:-5px 0 0 -5px;background:var(--accent)}
+.fr-note{position:absolute;margin:-38px 0 0 12px;font:700 .8125rem/1 var(--font-sans);color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+.fr-x{position:relative;height:28px;margin-left:44px}
+.fr-x span{position:absolute;top:10px;transform:translateX(-50%);font:600 11px/1 var(--font-sans);color:var(--meta);font-variant-numeric:tabular-nums}
+.fr-x span:first-child{transform:none}
+.fr-x span:last-child{transform:translateX(-100%)}
+.fr figcaption{margin:var(--s3) 0 0 44px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;font-size:.875rem;color:var(--meta)}
+.lg{display:inline-flex;align-items:center;gap:10px}
+.lg i{display:inline-block;width:28px;height:0;border-top:2.5px solid var(--text)}
+.lg i.d{border-top:1.5px dashed var(--meta)}
+.lg i.b{height:12px;border:0;background:var(--border)}
+.lg i.a{width:10px;height:10px;border:0;background:var(--accent)}
+.spec{grid-column:1/13;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:var(--gutter);border-top:var(--rule)}
+.spec div{padding:20px 0 0;display:grid;gap:8px}
+.spec dd{font:700 1.375rem/1.25 var(--font-sans);letter-spacing:-.015em;font-variant-numeric:tabular-nums}
+
+/* ───────── 04 러닝타임 ───────── */
+.rt-grid{align-items:end;row-gap:var(--s4)}
+.n60-box{grid-column:1/6;display:flex;align-items:flex-end;gap:16px}
+.n60{font:400 16cqi/.86 var(--font-marque);letter-spacing:-.01em;margin-left:-.02em}
+.n60-box em{font:800 clamp(1.5rem,2.6vw,2.25rem)/1 var(--font-sans);font-style:normal;letter-spacing:-.03em;padding-bottom:.25em}
+.rt-copy{grid-column:7/13;display:grid;gap:var(--s3);padding-bottom:8px}
+.reel{margin-top:var(--s6)}
+.cells{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px}
+.cells li{position:relative;height:72px;background:var(--panel);border:var(--rule)}
+.cells li span{position:absolute;left:5px;top:6px;font:600 10px/1 var(--font-sans);color:var(--meta);font-variant-numeric:tabular-nums}
+.cells li.ch{background:var(--accent);border-color:var(--accent)}
+.cells li.ch span{color:var(--bg)}
+.reel-ax{position:relative;height:30px;border-top:var(--rule);margin-top:10px}
+.reel-ax span{position:absolute;left:var(--x);top:8px;transform:translateX(-50%);font:600 11px/1 var(--font-sans);color:var(--meta);font-variant-numeric:tabular-nums}
+.reel-ax span:first-child{transform:none}
+.reel-ax span:last-child{transform:translateX(-100%)}
+.reel-note{margin-top:var(--s2);display:flex;flex-wrap:wrap;gap:8px 32px;font-size:.9375rem}
+.reel-note span{display:inline-flex;align-items:center;gap:10px}
+.reel-note i{width:10px;height:10px;background:var(--accent)}
+.reel-note i.p{background:var(--panel);outline:1px solid var(--border)}
+
+/* ───────── 05 크레딧 ───────── */
+.credits{max-width:860px;margin-inline:auto;text-align:center}
+.credits .h2{margin-top:var(--s2)}
+.c-group{margin-top:var(--s7)}
+.c-gh{font:400 1.75rem/1 var(--font-marque);letter-spacing:.06em;text-transform:uppercase}
+.c-gh span{display:block;margin-top:10px;font:600 var(--fs-label)/1 var(--font-sans);letter-spacing:.16em;color:var(--meta)}
+.c-list{margin-top:var(--s4);display:grid;gap:12px}
+.c-list div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:40px;align-items:baseline}
+.c-list dt{text-align:right;font:500 .875rem/1.5 var(--font-sans);letter-spacing:.02em;color:var(--meta)}
+.c-list dd{text-align:left;font-size:1.0625rem;line-height:1.5;font-variant-numeric:tabular-nums}
+.c-end{margin:var(--s7) auto 0;max-width:30em;color:var(--meta);font-size:.9375rem}
+
+/* ───────── 06 시사회 · 예약 ───────── */
+.prem{row-gap:var(--s6)}
+.prem-h{grid-column:1/7}
+.prem-lead{grid-column:8/13;align-self:end}
+.board{grid-column:1/9}
+.b-row{display:grid;grid-template-columns:44px 104px 64px minmax(0,1fr) 64px 104px;gap:var(--s2);align-items:baseline;padding:16px 0;border-bottom:var(--rule)}
+.b-head{padding:0 0 12px;border-bottom:1px solid var(--meta)}
+.b-row .no,.b-row .dt,.b-row .tm,.b-row .st{font-variant-numeric:tabular-nums}
+.b-row .no{color:var(--meta);font:600 var(--fs-label)/1.5 var(--font-sans);letter-spacing:.1em}
+.b-row .dt{font-weight:700}
+.b-row .dt small{margin-left:6px;font:600 11px/1 var(--font-sans);letter-spacing:.12em;color:var(--meta)}
+.b-row .pl b{font-weight:700;margin-right:8px}
+.b-row .pl span{color:var(--meta)}
+.b-row .st{color:var(--meta)}
+.b-row .ss{text-align:right;font-size:.9375rem}
+.b-row .ss.out{color:var(--meta);text-decoration:line-through}
+.b-row .pm{display:inline-block;width:8px;height:8px;background:var(--accent);margin-left:8px;vertical-align:.1em}
+.b-total{display:flex;justify-content:space-between;padding-top:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.b-total span{color:var(--meta);font-weight:500}
+.prem-note{margin-top:var(--s4);font-size:.9375rem;color:var(--meta);max-width:44em}
+.tickets{grid-column:9/13;display:grid;gap:var(--s3);align-content:start}
+.ticket{position:relative;border:1px solid var(--meta);background:var(--bg)}
+.ticket.hot{border-color:var(--text)}
+.t-main{padding:24px 24px 22px;display:grid;gap:10px}
+.t-main h3{font:800 var(--fs-h3)/1.3 var(--font-sans);letter-spacing:-.02em}
+.price{font:800 1.75rem/1 var(--font-sans);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.price span{font-size:1rem;font-weight:700;margin-left:4px}
+.t-list{display:grid;gap:4px;font-size:.9375rem;color:var(--meta);line-height:1.5}
+.t-list .sw{display:inline-block;width:10px;height:10px;background:var(--accent);margin-right:8px;vertical-align:0}
+.t-stub{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 24px;border-top:1px dashed var(--meta)}
+.t-stub::before,.t-stub::after{content:"";position:absolute;top:-8px;width:9px;height:15px;background:var(--panel);border:1px solid var(--meta)}
+.t-stub::before{left:-1px;border-left:0}
+.t-stub::after{right:-1px;border-right:0}
+.ticket.hot .t-stub::before{border-color:var(--text)}
+.ticket.hot .t-stub::after{border-color:var(--text)}
+
+/* ───────── 타이틀 카드 · 바가 닫힌다 ───────── */
+.final{background:var(--black)}
+.lb{min-height:96px;display:flex;align-items:center;padding-block:var(--s2)}
+.lb .wrap{width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--s1) var(--s3)}
+.lb .link{white-space:nowrap}
+.final-frame{position:relative;background:radial-gradient(90% 140% at 78% 0%,var(--border) 0%,var(--panel) 38%,var(--bg) 80%);border-block:var(--rule);overflow:hidden;isolation:isolate}
+.final-frame::before{content:"";position:absolute;left:0;right:0;top:20%;height:1px;background:linear-gradient(90deg,transparent,rgba(242,242,240,.35) 78%,transparent);z-index:-1}
+.final-grid{padding-block:var(--s7);align-items:end;row-gap:var(--s4)}
+.n-date{grid-column:1/7;font:400 12cqi/.86 var(--font-marque);letter-spacing:-.01em;margin-left:-.02em}
+.n-date small{display:block;margin-top:18px;font:600 var(--fs-label)/1 var(--font-sans);letter-spacing:.16em;color:var(--meta)}
+.final-copy{grid-column:7/13;display:grid;gap:var(--s3)}
+.notify{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--s1)}
+.notify input{flex:1 1 220px;min-width:0;height:48px;padding:0 16px;background:var(--black);border:1px solid var(--meta);border-radius:var(--radius);color:var(--text)}
+.notify input::placeholder{color:var(--meta)}
+.notify input:focus-visible{outline:2px solid var(--text);outline-offset:-2px}
+.form-msg{flex-basis:100%;min-height:1.6em;font-size:.875rem;color:var(--meta)}
+
+/* ───────── 푸터 ───────── */
+.foot{background:var(--bg);border-top:var(--rule)}
+.foot-grid{padding-block:var(--s6) var(--s5);row-gap:var(--s4)}
+.foot-brand{grid-column:1/5;display:grid;gap:var(--s2);align-content:start}
+.foot-brand .brand{font-size:22px;justify-self:start}
+.foot-brand p{font-size:.875rem;color:var(--meta);line-height:1.6}
+.foot-col{grid-column:span 2;display:grid;gap:14px;align-content:start}
+.foot-col:nth-of-type(1){grid-column:7/9}
+.foot-col ul{display:grid;gap:8px;font-size:.9375rem}
+.foot-col a{text-decoration:none;transition:color var(--hover) ease}
+.foot-col a:hover{color:var(--accent)}
+.foot-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--s2) var(--s4);padding-block:var(--s3);border-top:var(--rule);font-size:.8125rem;color:var(--meta)}
+.foot-meta .end{display:flex;align-items:center;gap:var(--s3)}
+.dots{display:flex;gap:6px}
+.dots i{width:6px;height:6px;background:var(--border)}
+.dots i.on{background:var(--accent)}
+.fin{background:var(--black);height:72px;display:flex;align-items:center}
+.fin .wrap{width:100%;display:flex;justify-content:space-between}
+
+/* ───────── 모션: 허용 환경 + JS일 때만 숨겼다가 와이프 ───────── */
+@media (prefers-reduced-motion: no-preference){
+  .js .wipe>span{clip-path:inset(-.1em 100% -.1em 0);transition:clip-path var(--dur) var(--ease);transition-delay:calc(var(--i,0) * var(--stagger))}
+  .js .wipe.in>span{clip-path:inset(-.1em -.1em -.1em 0)}
+  .js .reveal{clip-path:inset(0 100% 0 0);transition:clip-path var(--dur) var(--ease)}
+  .js .reveal[data-step="1"]{clip-path:inset(0 66.6% 0 0)}
+  .js .reveal[data-step="2"]{clip-path:inset(0 33.3% 0 0)}
+  .js .reveal[data-step="3"]{clip-path:inset(0 0 0 0)}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition:none;animation:none;scroll-behavior:auto}
+}
+
+/* ───────── 태블릿 720–1099px · 8열 ───────── */
+@media (max-width:1099px){
+  :root{--pad:32px;--gutter:20px;--sec:var(--s7)}
+  .g12{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .nav .tc{display:none}
+  .nav-links{gap:18px}
+  .nav-links a span{display:none}
+  .hero{min-height:0;grid-template-rows:auto auto auto}
+  .hero-top{padding-block:var(--s3)}
+  .hero-sub{grid-column:1/9}
+  .hero-cta{grid-column:1/6}
+  .hero-meta{grid-column:6/9}
+  .n42-box{grid-column:1/9}
+  .n42{font-size:30cqi}
+  .sil-copy{grid-column:3/9}
+  .n-cap{grid-column:1/9;grid-row:2}
+  .mat-h{grid-column:1/9}
+  .mat-body{grid-column:3/9}
+  .strip{padding:40px 20px;gap:var(--s2)}
+  .strip::before,.strip::after{left:20px;right:20px}
+  .snd-copy{grid-column:1/9}
+  .snd-copy .body{max-width:none}
+  .fr{grid-column:1/9}
+  .spec{grid-column:1/9;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:var(--s2)}
+  .n60-box{grid-column:1/5}
+  .n60{font-size:22cqi}
+  .rt-copy{grid-column:4/9}
+  .cells{gap:2px}
+  .cells li span{display:none}
+  .prem-h{grid-column:1/9}
+  .prem-lead{grid-column:3/9}
+  .board{grid-column:1/9}
+  .tickets{grid-column:1/9;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .n-date{grid-column:1/9;font-size:18cqi}
+  .final-copy{grid-column:3/9}
+  .foot-brand{grid-column:1/9}
+  .foot-col,.foot-col:nth-of-type(1){grid-column:span 2}
+}
+
+/* ───────── 모바일 ≤719px · 4열 ───────── */
+@media (max-width:719px){
+  :root{--pad:20px;--gutter:16px;--nav-h:56px;--slate-h:48px;--sec:72px}
+  .g12{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .nav-links{display:none}
+  .brand{font-size:13px;letter-spacing:.28em}
+  .hero-top{flex-direction:column;align-items:flex-start;gap:6px;padding-block:var(--s2)}
+  .kv{aspect-ratio:16/9}
+  .kv-in{padding-block:18px 16px}
+  .presents .pk{display:none}
+  .slot-tag{font-size:10px;padding:5px 7px}
+  .crop{display:none}
+  .hero-sub,.hero-cta,.hero-meta{grid-column:1/5}
+  .hero-sub{font-size:1.25rem}
+  .hero-bot{padding-block:var(--s3) var(--s5)}
+  .hero-cta .btn{flex:1 1 100%}
+  .hero-meta{justify-items:start}
+  .slate-in{grid-template-columns:auto 1fr auto;gap:var(--s2)}
+  .slate .tc{display:none}
+  .slate .sc-t span{display:none}
+  .seg i{width:10px}
+  .n42-box{grid-column:1/5}
+  .n42{font-size:46cqi}
+  .unit{font-size:2rem}
+  .sil-copy,.n-cap{grid-column:1/5}
+  .facts div{grid-template-columns:minmax(0,7.5em) 1fr}
+  .r-track{height:120px}
+  .r-track::before{top:64px}
+  .r-track::after{top:60px}
+  .mk{top:64px}
+  .mk em{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .mk b{font-size:1rem}
+  .mk::before{height:20px}
+  .mk.up>span{bottom:26px}
+  .mk.dn>span{top:26px}
+  .r-span{top:4px}
+  .r-legend{display:grid;grid-template-columns:3em 1fr;gap:6px 12px;margin-top:var(--s3);font-size:.875rem}
+  .r-legend dt{font-weight:700;font-variant-numeric:tabular-nums}
+  .r-legend dd{color:var(--meta)}
+  .r-legend .on{color:var(--accent)}
+  .mat-h,.mat-body{grid-column:1/5}
+  .kv-cap{left:var(--pad);bottom:14px}
+  .kv-cap .label{display:none}
+  .fno{top:14px}
+  .strip{grid-template-columns:1fr;padding:36px 16px;gap:var(--s4)}
+  .strip::before,.strip::after{left:16px;right:16px}
+  .snd-copy,.fr,.spec{grid-column:1/5}
+  .fr-plot,.fr-x{margin-left:30px}
+  .fr figcaption{margin-left:0}
+  .fr-x .mn{display:none}
+  .spec dd{font-size:1.125rem}
+  .n60-box{grid-column:1/5}
+  .n60{font-size:40cqi}
+  .rt-copy{grid-column:1/5}
+  .cells{gap:2px}
+  .cells li{height:48px}
+  .c-list div{column-gap:16px}
+  .c-list dd{font-size:.9375rem}
+  .prem-h,.prem-lead,.board,.tickets{grid-column:1/5}
+  .tickets{grid-template-columns:1fr}
+  .b-head{display:none}
+  .b-row{grid-template-columns:32px minmax(0,1fr) auto;row-gap:4px;column-gap:12px}
+  .b-row .no{grid-row:1/3}
+  .b-row .dt{grid-column:2}
+  .b-row .tm{grid-column:3;text-align:right}
+  .b-row .pl{grid-column:2/4}
+  .b-row .st{display:none}
+  .b-row .ss{grid-column:2/4;text-align:left;font-size:.875rem}
+  .lb{min-height:64px}
+  .hide-m{display:none}
+  .c-list div{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+  .lb .tc{display:none}
+  .n-date{grid-column:1/5;font-size:30cqi}
+  .final-copy{grid-column:1/5}
+  .final-grid{padding-block:var(--s6)}
+  .foot-brand{grid-column:1/5}
+  .foot-col,.foot-col:nth-of-type(1){grid-column:span 2}
+  .foot-col:nth-of-type(3){grid-column:1/3}
+  .fin{height:56px}
+}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<!-- 내비 = 위쪽 레터박스 바 -->
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="바우렐 홈">VAUREL</a>
+    <nav aria-label="장면">
+      <ol class="nav-links">
+        <li><a href="#silence" data-sc="silence" aria-label="01 정적"><b>01</b><span>정적</span></a></li>
+        <li><a href="#material" data-sc="material" aria-label="02 재료"><b>02</b><span>재료</span></a></li>
+        <li><a href="#sound" data-sc="sound" aria-label="03 소리"><b>03</b><span>소리</span></a></li>
+        <li><a href="#runtime" data-sc="runtime" aria-label="04 러닝타임"><b>04</b><span>러닝타임</span></a></li>
+        <li><a href="#credits" data-sc="credits" aria-label="05 크레딧"><b>05</b><span>크레딧</span></a></li>
+        <li><a href="#premiere" data-sc="premiere" aria-label="06 시사회"><b>06</b><span>시사회</span></a></li>
+      </ol>
+    </nav>
+    <span class="label tc" data-tc aria-hidden="true">TC 00:00:00:00</span>
+    <a class="btn btn--line" href="#premiere">사전 예약</a>
+  </div>
+  <div class="progress" aria-hidden="true"><i></i></div>
+</header>
+
+<main id="main">
+
+<!-- 00 히어로 · 타이틀 시퀀스 -->
+<section class="hero" aria-labelledby="h-hero">
+  <div class="wrap hero-top">
+    <p class="label">REEL 1 · <b>SCENE 00</b> / 06</p>
+    <p class="label"><span class="hide-m">WORLD PREMIERE — </span><b>2027.03.14 SUN 20:00</b> KST</p>
+  </div>
+
+  <div class="kv kv--hero">
+    <svg class="kv-art" viewBox="0 0 2100 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id="hgBg" cx=".7" cy=".42" r=".62">
+          <stop offset="0" stop-color="#2a2a2d"/><stop offset=".42" stop-color="#121214"/><stop offset="1" stop-color="#000"/>
+        </radialGradient>
+        <radialGradient id="hgCup" cx=".64" cy=".28" r=".9">
+          <stop offset="0" stop-color="#1e1e21"/><stop offset=".6" stop-color="#0c0c0d"/><stop offset="1" stop-color="#040404"/>
+        </radialGradient>
+        <linearGradient id="hgRim" x1="0" y1="1" x2="1" y2="0">
+          <stop offset=".5" stop-color="#f2f2f0" stop-opacity="0"/><stop offset=".82" stop-color="#f2f2f0" stop-opacity=".95"/><stop offset=".93" stop-color="#f2f2f0" stop-opacity=".35"/><stop offset="1" stop-color="#f2f2f0" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="hgFlare" x1="0" x2="1">
+          <stop offset="0" stop-color="#f2f2f0" stop-opacity="0"/><stop offset=".797" stop-color="#f2f2f0" stop-opacity=".6"/><stop offset="1" stop-color="#f2f2f0" stop-opacity="0"/>
+        </linearGradient>
+        <filter id="hgBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/></filter>
+      </defs>
+      <rect width="2100" height="900" fill="url(#hgBg)"/>
+      <path d="M1300 214C1240 40 1020-40 700-10" fill="none" stroke="#0c0c0d" stroke-width="86"/>
+      <path d="M1343 200C1283 26 1050-62 700-54" fill="none" stroke="url(#hgRim)" stroke-width="2.5"/>
+      <rect x="1318" y="150" width="40" height="124" fill="#111113" transform="rotate(-18 1338 212)"/>
+      <ellipse cx="1480" cy="520" rx="300" ry="345" fill="url(#hgCup)"/>
+      <ellipse cx="1480" cy="520" rx="300" ry="345" fill="none" stroke="url(#hgRim)" stroke-width="20" filter="url(#hgBlur)" opacity=".55"/>
+      <ellipse cx="1480" cy="520" rx="300" ry="345" fill="none" stroke="url(#hgRim)" stroke-width="3"/>
+      <ellipse cx="1468" cy="528" rx="236" ry="276" fill="none" stroke="#202023" stroke-width="2"/>
+      <ellipse cx="1462" cy="534" rx="150" ry="178" fill="none" stroke="#18181b" stroke-width="1.5"/>
+      <ellipse cx="1462" cy="534" rx="150" ry="178" fill="none" stroke="url(#hgRim)" stroke-width="1.5" opacity=".4"/>
+      <rect x="0" y="255" width="2100" height="2" fill="url(#hgFlare)"/>
+      <rect x="760" y="240" width="1340" height="32" fill="url(#hgFlare)" opacity=".2" filter="url(#hgBlur)"/>
+      <circle cx="1673" cy="256" r="44" fill="#f2f2f0" opacity=".22" filter="url(#hgBlur)"/>
+      <circle cx="1673" cy="256" r="4.5" fill="#f2f2f0"/>
+    </svg>
+    <span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span>
+    <div class="wrap kv-in">
+      <div class="kv-head">
+        <p class="presents"><span class="label" lang="en">VAUREL PRESENTS</span><span class="pk">바우렐 제공 · 여섯 장면으로 공개하는 첫 헤드폰</span></p>
+        <p class="slot-tag">키 비주얼 교체 · 21:9</p>
+      </div>
+      <div class="cq">
+        <h1 id="h-hero" class="marque wipe" lang="en"><span>Nocturne</span><span class="sr-only" lang="ko"> — 바우렐 녹턴, 노이즈 캔슬링 헤드폰</span></h1>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap g12 hero-bot">
+    <p class="hero-sub"><span class="nw">지하철 객실의 78dB가 36dB로 내려앉는다.</span><br>바우렐의 첫 오버이어 헤드폰, 녹턴.</p>
+    <div class="hero-cta">
+      <a class="btn btn--signal" href="#premiere">사전 예약 <small>589,000원부터</small></a>
+      <a class="btn btn--line" href="#final"><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M0 0l10 6-10 6z"/></svg>예고편 <small>2:14</small></a>
+    </div>
+    <div class="hero-meta">
+      <p class="label">RUNNING TIME <b>118 MIN</b></p>
+      <ol class="steps" aria-hidden="true"><li class="on">01</li><li>02</li><li>03</li><li>04</li><li>05</li><li>06</li></ol>
+    </div>
+  </div>
+</section>
+
+<!-- 01 정적 · 쇼피스(거대 숫자) -->
+<section id="silence" class="scene scene--ink" data-scene aria-labelledby="h-silence">
+  <div class="slate"><div class="wrap slate-in">
+    <p class="label">SCENE <b>01</b> / 06</p>
+    <p class="sc-t">정적<span lang="en">SILENCE</span></p>
+    <p class="label tc" aria-hidden="true">TC 00:06:24:10</p>
+    <span class="seg" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span>
+  </div></div>
+  <div class="wrap scene-in">
+    <div class="g12 sil-grid cq">
+      <div class="n42-box" aria-hidden="true">
+        <p class="n42 wipe"><span><i class="mn"></i>42</span></p><span class="unit">dB</span>
+      </div>
+      <div class="sil-copy">
+        <h2 id="h-silence" class="h2">소음은 지우고,<br>대사는 남긴다.</h2>
+        <p class="lead">출근길 지하철 객실은 평균 78dB다. 녹턴을 쓰면 36dB, 도서관 열람실보다 조용해진다. 평균 42dB를 덜어내는 셈이다.</p>
+        <dl class="facts">
+          <div><dt>마이크</dt><dd>12개 — 소음 8 · 목소리 4</dd></div>
+          <div><dt>보정 주기</dt><dd>초당 48,000회</dd></div>
+          <div><dt>통화 중 바람 소음</dt><dd>−18dB</dd></div>
+          <div><dt>주변음 듣기</dt><dd>3단계 · 왼쪽 버튼 한 번</dd></div>
+        </dl>
+      </div>
+      <p class="n-cap label ko">평균 소음 감쇠 · 100Hz–1kHz · 자체 측정 2026.11</p>
+    </div>
+
+    <figure class="ruler" aria-labelledby="ruler-cap">
+      <div class="r-track">
+        <span class="r-span" style="--a:12%;--b:96%" aria-hidden="true"><b>−42dB</b></span>
+        <span class="mk dn" style="--x:0%"><span><b>30</b><em>새벽 세 시 침실</em></span></span>
+        <span class="mk up on" style="--x:12%"><span><b>36</b><em>녹턴 착용</em></span></span>
+        <span class="mk dn" style="--x:20%"><span><b>40</b><em>도서관 열람실</em></span></span>
+        <span class="mk up" style="--x:70%"><span><b>65</b><em>점심시간 카페</em></span></span>
+        <span class="mk dn end" style="--x:96%"><span><b>78</b><em>출근길 지하철 객실</em></span></span>
+      </div>
+      <dl class="r-legend" aria-hidden="true">
+        <dt>30</dt><dd>새벽 세 시 침실</dd>
+        <dt class="on">36</dt><dd>녹턴 착용</dd>
+        <dt>40</dt><dd>도서관 열람실</dd>
+        <dt>65</dt><dd>점심시간 카페</dd>
+        <dt>78</dt><dd>출근길 지하철 객실</dd>
+      </dl>
+      <figcaption id="ruler-cap" class="label ko">소음 수준 비교 · dB(A) · 30–80 구간</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 02 재료 · 풀블리드 21:9 스텝 리빌 -->
+<section id="material" class="scene scene--black" data-scene aria-labelledby="h-material">
+  <div class="slate"><div class="wrap slate-in">
+    <p class="label">SCENE <b>02</b> / 06</p>
+    <p class="sc-t">재료<span lang="en">MATERIAL</span></p>
+    <p class="label tc" aria-hidden="true">TC 00:21:40:02</p>
+    <span class="seg" aria-hidden="true"><i></i><i class="on"></i><i></i><i></i><i></i><i></i></span>
+  </div></div>
+  <div class="scene-in">
+    <div class="wrap g12 mat-head">
+      <h2 id="h-material" class="mat-h">
+        <span class="disp wipe" lang="en"><span>Material</span></span>
+        <span class="h2">알루미늄 한 덩어리에서<br>4시간 20분.</span>
+      </h2>
+      <div class="mat-body">
+        <p>하우징은 6061 알루미늄 블록 하나를 4시간 20분 동안 깎아 만든다. 이음매가 없어서 손톱으로 쓸어도 걸리는 데가 없다.</p>
+        <p class="muted">표면에 남은 0.02mm 공구 자국은 일부러 지우지 않았다. 빛이 닿는 각도에 따라 결이 보인다.</p>
+      </div>
+    </div>
+
+    <figure class="kv kv--mat reveal">
+      <svg class="kv-art" viewBox="0 0 2100 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="mgArc" x1="0" y1="0" x2="1" y2="0">
+            <stop offset=".2" stop-color="#f2f2f0" stop-opacity="0"/><stop offset=".55" stop-color="#f2f2f0" stop-opacity=".75"/><stop offset=".8" stop-color="#f2f2f0" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <circle cx="1512" cy="1242" r="780" fill="none" stroke="url(#mgArc)" stroke-width="3"/>
+        <circle cx="1512" cy="1242" r="742" fill="none" stroke="url(#mgArc)" stroke-width="1" opacity=".5"/>
+      </svg>
+      <span class="crop tl"></span><span class="crop tr"></span><span class="crop bl"></span><span class="crop br"></span>
+      <span class="fno">F 0412</span>
+      <figcaption class="kv-cap"><span class="slot-tag">이미지 교체 · 21:9</span><span class="label">하우징 근접 촬영 · 측광 45°</span></figcaption>
+    </figure>
+
+    <div class="wrap">
+      <div class="strip" role="list">
+        <figure class="still" role="listitem">
+          <div class="ph">
+            <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+              <defs>
+                <radialGradient id="pgBg" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#2a2a2d"/><stop offset=".55" stop-color="#121214"/><stop offset="1" stop-color="#000"/></radialGradient>
+                <linearGradient id="pgRim" x1="0" y1="1" x2="1" y2="0"><stop offset=".4" stop-color="#f2f2f0" stop-opacity="0"/><stop offset=".84" stop-color="#f2f2f0" stop-opacity=".7"/><stop offset="1" stop-color="#f2f2f0" stop-opacity="0"/></linearGradient>
+              </defs>
+              <rect width="1600" height="900" fill="url(#pgBg)"/>
+              <ellipse cx="820" cy="470" rx="520" ry="330" fill="#0b0b0c" stroke="url(#pgRim)" stroke-width="3"/>
+              <ellipse cx="820" cy="470" rx="468" ry="288" fill="none" stroke="#7d7d80" stroke-width="2" stroke-dasharray="10 12" opacity=".45"/>
+              <ellipse cx="820" cy="470" rx="300" ry="170" fill="#040404" stroke="#2a2a2d" stroke-width="2"/>
+            </svg>
+            <span class="fno">F 0587</span><span class="slot-tag">이미지 교체 · 16:9</span>
+          </div>
+          <figcaption><b>이어패드</b><span>양가죽과 메모리폼 18mm. 안경다리가 닿는 자리를 2mm 더 파냈다.</span></figcaption>
+        </figure>
+        <figure class="still" role="listitem">
+          <div class="ph">
+            <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+              <defs>
+                <radialGradient id="dgDome" cx=".44" cy=".4" r=".55"><stop offset="0" stop-color="#f2f2f0" stop-opacity=".9"/><stop offset=".1" stop-color="#7d7d80"/><stop offset=".42" stop-color="#2a2a2d"/><stop offset="1" stop-color="#0a0a0b"/></radialGradient>
+              </defs>
+              <rect width="1600" height="900" fill="#050505"/>
+              <circle cx="800" cy="450" r="410" fill="none" stroke="#2a2a2d" stroke-width="2"/>
+              <circle cx="800" cy="450" r="350" fill="none" stroke="#151517" stroke-width="40"/>
+              <circle cx="800" cy="450" r="300" fill="none" stroke="#2a2a2d" stroke-width="1.5"/>
+              <circle cx="800" cy="450" r="250" fill="url(#dgDome)"/>
+              <circle cx="800" cy="450" r="180" fill="none" stroke="#f2f2f0" stroke-width="1" opacity=".12"/>
+              <circle cx="800" cy="450" r="110" fill="none" stroke="#f2f2f0" stroke-width="1" opacity=".1"/>
+            </svg>
+            <span class="fno">F 0733</span><span class="slot-tag">이미지 교체 · 16:9</span>
+          </div>
+          <figcaption><b>드라이버</b><span>40mm 베릴륨 돔. 두께 25µm, 종이 한 장의 4분의 1이다.</span></figcaption>
+        </figure>
+        <figure class="still" role="listitem">
+          <div class="ph">
+            <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+              <rect width="1600" height="900" fill="#0a0a0b"/>
+              <rect x="0" y="372" width="1600" height="156" fill="#161618"/>
+              <rect x="0" y="372" width="1600" height="2" fill="#f2f2f0" opacity=".55"/>
+              <rect x="0" y="526" width="1600" height="2" fill="#2a2a2d"/>
+              <g fill="#2a2a2d">
+                <rect x="232" y="410" width="6" height="80"/><rect x="318" y="410" width="6" height="80"/><rect x="404" y="410" width="6" height="80"/><rect x="490" y="410" width="6" height="80"/><rect x="576" y="410" width="6" height="80"/><rect x="662" y="410" width="6" height="80"/><rect x="748" y="410" width="6" height="80"/>
+                <rect x="920" y="410" width="6" height="80"/><rect x="1006" y="410" width="6" height="80"/><rect x="1092" y="410" width="6" height="80"/><rect x="1178" y="410" width="6" height="80"/><rect x="1264" y="410" width="6" height="80"/><rect x="1350" y="410" width="6" height="80"/>
+              </g>
+              <rect x="834" y="396" width="6" height="108" fill="#f2f2f0" opacity=".8"/>
+            </svg>
+            <span class="fno">F 0861</span><span class="slot-tag">이미지 교체 · 16:9</span>
+          </div>
+          <figcaption><b>헤드밴드</b><span>스테인리스 슬라이더 14단, 한 단에 4mm. 손을 떼도 길이가 밀리지 않는다.</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 소리 · 주파수 응답 -->
+<section id="sound" class="scene scene--panel" data-scene aria-labelledby="h-sound">
+  <div class="slate"><div class="wrap slate-in">
+    <p class="label">SCENE <b>03</b> / 06</p>
+    <p class="sc-t">소리<span lang="en">SOUND</span></p>
+    <p class="label tc" aria-hidden="true">TC 00:38:12:16</p>
+    <span class="seg" aria-hidden="true"><i></i><i></i><i class="on"></i><i></i><i></i><i></i></span>
+  </div></div>
+  <div class="wrap scene-in">
+    <div class="g12 snd-grid">
+      <div class="snd-copy">
+        <h2 id="h-sound" class="h2">귀가 듣는 전 구간,<br>기준 곡선 ±1.5dB.</h2>
+        <p class="body">20Hz부터 20kHz까지 측정 곡선이 기준 곡선에서 1.5dB 넘게 벌어지지 않는다. 40Hz만 3dB 남짓 올렸다. 극장 저음이 가슴에 닿는 자리다.</p>
+        <p class="body muted">조율은 청음 패널 312명이 2년 동안 블라인드로 고른 곡선을 따랐다.</p>
+      </div>
+
+      <figure class="fr" aria-labelledby="fr-cap">
+        <div class="fr-plot">
+          <svg viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <g class="grid-l">
+              <line x1="132.6" y1="0" x2="132.6" y2="400"/><line x1="233" y1="0" x2="233" y2="400"/><line x1="333.3" y1="0" x2="333.3" y2="400"/><line x1="466" y1="0" x2="466" y2="400"/><line x1="566.3" y1="0" x2="566.3" y2="400"/><line x1="666.7" y1="0" x2="666.7" y2="400"/><line x1="799.3" y1="0" x2="799.3" y2="400"/><line x1="899.7" y1="0" x2="899.7" y2="400"/><line x1="1000" y1="0" x2="1000" y2="400"/>
+              <line x1="0" y1="0" x2="1000" y2="0"/><line x1="0" y1="100" x2="1000" y2="100"/><line x1="0" y1="300" x2="1000" y2="300"/>
+            </g>
+            <line class="grid-0" x1="0" y1="200" x2="1000" y2="200"/>
+            <path class="band" d="M0 110C16.7 110 70.1 109.3 100.3 110C130.6 110.7 154.8 109.3 181.4 114C207.9 118.7 234.1 130 259.4 138C284.7 146 304.3 156.7 333.3 162C362.4 167.3 394.8 168.7 433.7 170C472.5 171.3 527.5 171 566.3 170C605.2 169 640.2 167.3 666.7 164C693.2 160.7 705.8 151 725.4 150C744.9 149 767.3 154.7 784.1 158C800.8 161.3 806.4 163 825.7 170C845 177 877.5 192 899.7 200C921.8 208 941.6 213 958.4 218C975.1 223 993.1 228 1000 230L1000 290C993.1 288 975.1 283 958.4 278C941.6 273 921.8 268 899.7 260C877.5 252 845 237 825.7 230C806.4 223 800.8 221.3 784.1 218C767.3 214.7 744.9 209 725.4 210C705.8 211 693.2 220.7 666.7 224C640.2 227.3 605.2 229 566.3 230C527.5 231 472.5 231.3 433.7 230C394.8 228.7 362.4 227.3 333.3 222C304.3 216.7 284.7 206 259.4 198C234.1 190 207.9 178.7 181.4 174C154.8 169.3 130.6 170.7 100.3 170C70.1 169.3 16.7 170 0 170Z"/>
+            <path class="tgt" d="M0 140C16.7 140 70.1 139.3 100.3 140C130.6 140.7 154.8 139.3 181.4 144C207.9 148.7 234.1 160 259.4 168C284.7 176 304.3 186.7 333.3 192C362.4 197.3 394.8 198.7 433.7 200C472.5 201.3 527.5 201 566.3 200C605.2 199 640.2 197.3 666.7 194C693.2 190.7 705.8 181 725.4 180C744.9 179 767.3 184.7 784.1 188C800.8 191.3 806.4 193 825.7 200C845 207 877.5 222 899.7 230C921.8 238 941.6 243 958.4 248C975.1 253 993.1 258 1000 260"/>
+            <path class="mea" d="M0 156C9.8 153 42 142 58.7 138C75.4 134 83.6 132 100.3 132C117.1 132 136.9 132.7 159 138C181.1 143.3 203.9 155 233 164C262 173 294.5 185 333.3 192C372.2 199 427.1 204.7 466 206C504.8 207.3 532.9 203 566.3 200C599.8 197 640.2 194.3 666.7 188C693.2 181.7 708.6 163 725.4 162C742.1 161 750.3 172.7 767 182C783.7 191.3 809 215.7 825.7 218C842.4 220.3 855 195.3 867.4 196C879.7 196.7 884.5 211.7 899.7 222C914.8 232.3 941.6 247.7 958.4 258C975.1 268.3 993.1 279.7 1000 284"/>
+          </svg>
+          <div class="fr-y" aria-hidden="true"><span style="top:0">+10</span><span style="top:25%">+5</span><span style="top:50%">0 dB</span><span style="top:75%">−5</span><span style="top:100%">−10</span></div>
+          <span class="fr-dot" style="left:10.03%;top:33%" aria-hidden="true"></span>
+          <span class="fr-note" style="left:10.03%;top:33%" aria-hidden="true">40Hz · +3.4dB</span>
+        </div>
+        <div class="fr-x" aria-hidden="true">
+          <span style="left:0">20Hz</span><span class="mn" style="left:13.26%">50</span><span style="left:23.3%">100</span><span class="mn" style="left:33.33%">200</span><span class="mn" style="left:46.6%">500</span><span style="left:56.63%">1k</span><span class="mn" style="left:66.67%">2k</span><span class="mn" style="left:79.93%">5k</span><span style="left:89.97%">10k</span><span style="left:100%">20k</span>
+        </div>
+        <figcaption id="fr-cap">
+          <span class="lg"><i></i>녹턴 측정값</span>
+          <span class="lg"><i class="d"></i>기준 곡선</span>
+          <span class="lg"><i class="b"></i>허용 범위 ±1.5dB</span>
+          <span class="lg"><i class="a"></i>최대 저역 강조</span>
+          <span class="sr-only">측정 곡선은 20Hz에서 20kHz까지 기준 곡선 ±1.5dB 안에 있고, 40Hz에서 +3.4dB로 가장 높다.</span>
+        </figcaption>
+      </figure>
+
+      <dl class="spec">
+        <div><dt class="label ko">드라이버</dt><dd>40mm 베릴륨 돔</dd></div>
+        <div><dt class="label ko">재생 대역</dt><dd>4Hz–48kHz</dd></div>
+        <div><dt class="label ko">왜곡률 (94dB)</dt><dd>0.05% 이하</dd></div>
+        <div><dt class="label ko">무손실 재생</dt><dd>24bit · 96kHz</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- 04 러닝타임 · 30편 릴 -->
+<section id="runtime" class="scene scene--ink" data-scene aria-labelledby="h-runtime">
+  <div class="slate"><div class="wrap slate-in">
+    <p class="label">SCENE <b>04</b> / 06</p>
+    <p class="sc-t">러닝타임<span lang="en">RUNTIME</span></p>
+    <p class="label tc" aria-hidden="true">TC 00:55:03:08</p>
+    <span class="seg" aria-hidden="true"><i></i><i></i><i></i><i class="on"></i><i></i><i></i></span>
+  </div></div>
+  <div class="wrap scene-in">
+    <div class="g12 rt-grid cq">
+      <p class="n60-box" aria-hidden="true"><span class="n60 wipe"><span>60</span></span><em>시간</em></p>
+      <div class="rt-copy">
+        <h2 id="h-runtime" class="h2">120분짜리 영화 30편을<br>한 번 충전으로.</h2>
+        <p class="body">노이즈 캔슬링을 켜고 60시간을 간다. 10분만 충전해도 6시간, 영화 세 편이다. 배터리가 바닥나면 3.5mm 케이블을 꽂는다. 소리는 끊기지 않는다.</p>
+      </div>
+    </div>
+    <figure class="reel" aria-labelledby="reel-cap">
+      <ol class="cells" aria-hidden="true">
+        <li class="ch"><span>01</span></li><li class="ch"><span>02</span></li><li class="ch"><span>03</span></li><li><span>04</span></li><li><span>05</span></li><li><span>06</span></li><li><span>07</span></li><li><span>08</span></li><li><span>09</span></li><li><span>10</span></li>
+        <li><span>11</span></li><li><span>12</span></li><li><span>13</span></li><li><span>14</span></li><li><span>15</span></li><li><span>16</span></li><li><span>17</span></li><li><span>18</span></li><li><span>19</span></li><li><span>20</span></li>
+        <li><span>21</span></li><li><span>22</span></li><li><span>23</span></li><li><span>24</span></li><li><span>25</span></li><li><span>26</span></li><li><span>27</span></li><li><span>28</span></li><li><span>29</span></li><li><span>30</span></li>
+      </ol>
+      <div class="reel-ax" aria-hidden="true"><span style="--x:0%">0h</span><span style="--x:16.667%">10h</span><span style="--x:33.333%">20h</span><span style="--x:50%">30h</span><span style="--x:66.667%">40h</span><span style="--x:83.333%">50h</span><span style="--x:100%">60h</span></div>
+      <figcaption id="reel-cap" class="reel-note">
+        <span><i></i>10분 충전 = 3편 · 6시간</span>
+        <span><i class="p"></i>한 칸 = 영화 1편 · 120분</span>
+        <span class="muted">완충 100분 · USB-C · 볼륨 50% 기준 자체 측정</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 05 크레딧 · 사양을 엔드 크레딧으로 -->
+<section id="credits" class="scene scene--black" data-scene aria-labelledby="h-credits">
+  <div class="slate"><div class="wrap slate-in">
+    <p class="label">SCENE <b>05</b> / 06</p>
+    <p class="sc-t">크레딧<span lang="en">CREDITS</span></p>
+    <p class="label tc" aria-hidden="true">TC 01:49:30:00</p>
+    <span class="seg" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="on"></i><i></i></span>
+  </div></div>
+  <div class="wrap scene-in">
+    <div class="credits">
+      <p class="label" lang="en">END CREDITS</p>
+      <h2 id="h-credits" class="h2">만든 사람들과<br>들어간 것들</h2>
+
+      <div class="c-group">
+        <h3 class="c-gh" lang="en">Direction<span lang="ko">연출</span></h3>
+        <dl class="c-list">
+          <div><dt>음향 설계</dt><dd>서하준</dd></div>
+          <div><dt>산업 디자인</dt><dd>마야 린드그렌</dd></div>
+          <div><dt>튜닝</dt><dd>오세린 · 정다온</dd></div>
+          <div><dt>소재 연구</dt><dd>이브 샤틀레</dd></div>
+          <div><dt>펌웨어</dt><dd>박이안 외 6명</dd></div>
+          <div><dt>청음 패널</dt><dd>312명 · 서울, 코펜하겐</dd></div>
+        </dl>
+      </div>
+
+      <div class="c-group">
+        <h3 class="c-gh" lang="en">Cast<span lang="ko">사양</span></h3>
+        <dl class="c-list">
+          <div><dt>드라이버</dt><dd>40mm 베릴륨 돔</dd></div>
+          <div><dt>하우징</dt><dd>6061 알루미늄 단일 블록</dd></div>
+          <div><dt>무게</dt><dd>298g</dd></div>
+          <div><dt>노이즈 캔슬링</dt><dd>평균 −42dB · 마이크 12개</dd></div>
+          <div><dt>재생 대역</dt><dd>4Hz–48kHz</dd></div>
+          <div><dt>임피던스</dt><dd>32Ω</dd></div>
+          <div><dt>배터리</dt><dd>60시간 · 노이즈 캔슬링 켬</dd></div>
+          <div><dt>충전</dt><dd>USB-C · 10분에 6시간</dd></div>
+          <div><dt>연결</dt><dd>블루투스 5.4 · 3.5mm 유선 · USB-C 디지털</dd></div>
+          <div><dt>이어패드</dt><dd>양가죽 · 메모리폼 18mm</dd></div>
+          <div><dt>색상</dt><dd>그래파이트 · 엠버 스티치(프리미어 에디션)</dd></div>
+        </dl>
+      </div>
+
+      <div class="c-group">
+        <h3 class="c-gh" lang="en">In the box<span lang="ko">구성품</span></h3>
+        <dl class="c-list">
+          <div><dt>케이스</dt><dd>하드 케이스 · 펠트 안감</dd></div>
+          <div><dt>케이블</dt><dd>USB-C 1.2m · 3.5mm 1.5m</dd></div>
+          <div><dt>보증</dt><dd>3년 · 이어패드 무상 교체 1회</dd></div>
+        </dl>
+      </div>
+
+      <p class="c-end">녹턴은 바우렐이 만든 첫 번째 헤드폰이다. 4년, 시제품 31개, 청음 패널 312명이 걸렸다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 06 시사회 · 예약 -->
+<section id="premiere" class="scene scene--panel" data-scene aria-labelledby="h-premiere">
+  <div class="slate"><div class="wrap slate-in">
+    <p class="label">SCENE <b>06</b> / 06</p>
+    <p class="sc-t">시사회<span lang="en">PREMIERE</span></p>
+    <p class="label tc" aria-hidden="true">TC 01:52:16:12</p>
+    <span class="seg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="on"></i></span>
+  </div></div>
+  <div class="wrap scene-in">
+    <div class="g12 prem">
+      <h2 id="h-premiere" class="h2 prem-h">일곱 도시, 1,400석.<br>먼저 듣고 정한다.</h2>
+      <p class="prem-lead lead">3월 14일 서울을 시작으로 2주 동안 일곱 번 상영한다. 회차마다 200석, 좌석마다 녹턴 한 대. 예고편 2분 14초가 끝나면 나머지 40분은 직접 고른 음악으로 채운다.</p>
+
+      <div class="board">
+        <div class="b-row b-head label ko" aria-hidden="true"><span>회차</span><span>날짜</span><span>시각</span><span>도시 · 상영관</span><span>좌석</span><span style="text-align:right">상태</span></div>
+        <ol aria-label="청음 시사회 일정">
+          <li class="b-row"><span class="no">01</span><span class="dt">03.14<small>SUN</small></span><span class="tm">20:00</span><span class="pl"><b>서울</b><span>성수 리버홀</span><i class="pm" title="프리미어"></i></span><span class="st">200석</span><span class="ss out">매진</span></li>
+          <li class="b-row"><span class="no">02</span><span class="dt">03.15<small>MON</small></span><span class="tm">19:30</span><span class="pl"><b>서울</b><span>한남 스크리닝룸</span></span><span class="st">200석</span><span class="ss">잔여 18석</span></li>
+          <li class="b-row"><span class="no">03</span><span class="dt">03.18<small>THU</small></span><span class="tm">19:30</span><span class="pl"><b>부산</b><span>수영 필름하우스</span></span><span class="st">200석</span><span class="ss">잔여 64석</span></li>
+          <li class="b-row"><span class="no">04</span><span class="dt">03.20<small>SAT</small></span><span class="tm">15:00</span><span class="pl"><b>대구</b><span>동성로 3관</span></span><span class="st">200석</span><span class="ss">잔여 102석</span></li>
+          <li class="b-row"><span class="no">05</span><span class="dt">03.21<small>SUN</small></span><span class="tm">15:00</span><span class="pl"><b>광주</b><span>양림 아트시네마</span></span><span class="st">200석</span><span class="ss">잔여 131석</span></li>
+          <li class="b-row"><span class="no">06</span><span class="dt">03.25<small>THU</small></span><span class="tm">19:30</span><span class="pl"><b>대전</b><span>은행동 스테이지</span></span><span class="st">200석</span><span class="ss">잔여 147석</span></li>
+          <li class="b-row"><span class="no">07</span><span class="dt">03.28<small>SUN</small></span><span class="tm">17:00</span><span class="pl"><b>제주</b><span>탑동 상영관</span></span><span class="st">200석</span><span class="ss">3월 1일 신청</span></li>
+        </ol>
+        <p class="b-total"><span>7회 × 200석</span>1,400석</p>
+        <p class="prem-note">시사회는 무료이며 1인 1석입니다. 관람객 1,400명에게 프리미어 에디션 우선 예약 코드를 한 장씩 드립니다. 일반 배송은 4월 11일부터 순서대로 진행합니다.</p>
+      </div>
+
+      <div class="tickets">
+        <article class="ticket" aria-labelledby="t1">
+          <div class="t-main">
+            <p class="label">EDITION 01 · GRAPHITE</p>
+            <h3 id="t1">녹턴 그래파이트</h3>
+            <p class="price">589,000<span>원</span></p>
+            <ul class="t-list"><li>하드 케이스 · 케이블 2종</li><li>4월 11일부터 순서대로 배송</li></ul>
+          </div>
+          <div class="t-stub"><span class="label">ADMIT ONE</span><a class="btn btn--line" href="#final">사전 예약</a></div>
+        </article>
+        <article class="ticket hot" aria-labelledby="t2">
+          <div class="t-main">
+            <p class="label">EDITION 02 · PREMIERE</p>
+            <h3 id="t2">녹턴 프리미어 에디션</h3>
+            <p class="price">749,000<span>원</span></p>
+            <ul class="t-list"><li><i class="sw" aria-hidden="true"></i>엠버 스티치 · 일련번호 각인</li><li>알루미늄 케이스 · 1,400대 한정</li></ul>
+          </div>
+          <div class="t-stub"><span class="label">NO. <b>0001–1400</b></span><a class="btn btn--signal" href="#final">시사회 신청</a></div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 타이틀 카드 · CTA -->
+<section id="final" class="final" aria-labelledby="h-final">
+  <div class="lb"><div class="wrap"><p class="label">FINAL TITLE · <b>VAUREL NOCTURNE</b></p><p class="label tc" aria-hidden="true">TC 01:57:00:00</p></div></div>
+  <div class="final-frame">
+    <div class="wrap g12 cq final-grid">
+      <p class="n-date" aria-hidden="true"><span class="wipe"><span>03.14</span></span><small>SUN · 20:00 KST · ONLINE</small></p>
+      <div class="final-copy">
+        <p class="label" lang="en">WORLD PREMIERE</p>
+        <h2 id="h-final" class="h2">3월 14일 20시,<br>2분 14초의 첫 상영.</h2>
+        <p class="body">같은 시각 사전 예약이 열린다. 알림을 신청하면 공개 10분 전에 메일을 한 통 보낸다. 그 외에는 보내지 않는다.</p>
+        <form class="notify" action="#" novalidate>
+          <label class="sr-only" for="em">이메일 주소</label>
+          <input id="em" name="email" type="email" autocomplete="email" placeholder="이메일 주소" required>
+          <button class="btn btn--signal" type="submit">알림 신청</button>
+          <p class="form-msg" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="lb"><div class="wrap"><p class="label ko">사전 예약 <b>589,000원부터</b> · 4월 11일 배송</p><a class="link label ko" href="#premiere">시사회 일정 보기</a></div></div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap g12 foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="#top" aria-label="바우렐 처음으로">VAUREL</a>
+      <p>서울 성수 · 코펜하겐 노르하운<br>청음실 화–일 11:00–20:00</p>
+    </div>
+    <nav class="foot-col" aria-labelledby="f1"><h2 id="f1" class="label ko">제품</h2><ul><li><a href="#top">녹턴</a></li><li><a href="#premiere">프리미어 에디션</a></li><li><a href="#credits">사양 전체</a></li></ul></nav>
+    <nav class="foot-col" aria-labelledby="f2"><h2 id="f2" class="label ko">지원</h2><ul><li><a href="#top">사용 설명서</a></li><li><a href="#top">보증 등록</a></li><li><a href="#top">수리 접수</a></li></ul></nav>
+    <nav class="foot-col" aria-labelledby="f3"><h2 id="f3" class="label ko">바우렐</h2><ul><li><a href="#top">소개</a></li><li><a href="#top">청음실</a></li><li><a href="#top">채용</a></li></ul></nav>
+  </div>
+  <div class="wrap foot-meta">
+    <p>© 2027 VAUREL Audio. 이 페이지의 브랜드·인물·장소는 템플릿용 가상입니다.</p>
+    <div class="end"><span class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="on"></i></span><span class="label">TC 01:58:00:00 · FIN</span></div>
+  </div>
+  <div class="fin"><div class="wrap"><p class="label" lang="en">END OF REEL 1</p><p class="label" lang="en">VAUREL · 2027</p></div></div>
+</footer>
+
+<script>
+(function(){
+  var d=document.documentElement;
+  var rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var hasIO='IntersectionObserver' in window;
+  /* 와이프·스텝 리빌: 모션 허용 + IO 지원일 때만 */
+  if(!rm&&hasIO){
+    d.classList.add('js');
+    document.querySelectorAll('.wipe').forEach(function(el){
+      el.querySelectorAll(':scope>span').forEach(function(s,i){s.style.setProperty('--i',i)});
+    });
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.3});
+    document.querySelectorAll('.wipe').forEach(function(el){io.observe(el)});
+    var ko=new IntersectionObserver(function(es){es.forEach(function(e){
+      var r=e.intersectionRatio,s=r>.7?3:r>.4?2:r>.1?1:0;
+      if(s>(+e.target.dataset.step||0))e.target.dataset.step=s;
+    })},{threshold:[0,.1,.4,.7,1]});
+    document.querySelectorAll('.reveal').forEach(function(el){ko.observe(el)});
+  }
+  /* 내비 현재 장면 */
+  var links=[].slice.call(document.querySelectorAll('.nav-links a'));
+  if(hasIO){
+    var so=new IntersectionObserver(function(es){es.forEach(function(e){
+      if(!e.isIntersecting)return;
+      links.forEach(function(a){a.dataset.sc===e.target.id?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')});
+    })},{rootMargin:'-45% 0px -50% 0px'});
+    document.querySelectorAll('[data-scene]').forEach(function(s){so.observe(s)});
+  }
+  /* 진행 헤어라인 + 타임코드(118분 = 7,080초, 24fps) */
+  var bar=document.querySelector('.progress i'),tc=document.querySelector('[data-tc]'),tick=false;
+  function p2(n){return(n<10?'0':'')+n}
+  function upd(){
+    var h=d.scrollHeight-window.innerHeight,p=h>0?Math.min(1,window.scrollY/h):0;
+    bar.style.transform='scaleX('+p+')';
+    var f=Math.round(p*7080*24),s=Math.floor(f/24);
+    tc.textContent='TC '+p2(Math.floor(s/3600))+':'+p2(Math.floor(s/60)%60)+':'+p2(s%60)+':'+p2(f%24);
+    tick=false;
+  }
+  window.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(upd)}},{passive:true});
+  /* 알림 신청 (데모: 실제 전송은 action을 연결) */
+  var form=document.querySelector('.notify');
+  form.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var em=form.querySelector('input'),msg=form.querySelector('.form-msg');
+    msg.textContent=em.checkValidity()?'신청했습니다. 3월 14일 19:50에 메일을 보냅니다.':'이메일 주소를 다시 확인해 주세요.';
+  });
+})();
+</script>
+</body>
+</html>

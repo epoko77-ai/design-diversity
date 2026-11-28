@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UMBRA 14호 — 해가 진 뒤의 15시간 · 계간 모터스포츠 매거진</title>
+<meta name="description" content="계간 모터스포츠 매거진 UMBRA 2027 겨울호. 솔스티스 내구 시리즈 최종전 카르스트 24시, 북항 모터웍스 41번 차의 712랩 기록.">
+<!--
+  Chiaroscuro Motorsport Editorial · v5 웹 템플릿
+  - 토큰: :root 한 곳에서 색·폰트·간격을 바꾼다. 색은 6개(순흑·순백·잉크·메타 2종·레이싱 레드)로 고정.
+  - 면: 모든 구획은 .f-black(순흑 면) 또는 .f-white(순백 면) 클래스를 단다. 면이 --meta·--rule·--focus·--btn-* 를
+        바꿔 주므로 안쪽 컴포넌트는 면을 옮겨도 자동으로 반전된다. 회색 배경 면은 없다.
+  - 시그니처: 터미네이터(.term) — 명암 경계를 가로지르는 세리프가 경계에서 반전된다.
+        히어로 마스트헤드(세로 58/42) · 인터뷰 인용(가로 50/50) · 24시간 밴드(낮/밤 7/63/30) · 푸터 워드마크(세로 30/70).
+  - 레이싱 레드(--red)는 페이지 전체에서 단 한 번, 히어로 H1의 키워드에만 쓴다(.red). 두 번째 사용 금지.
+  - 이미지 자리: .slot 안의 인라인 SVG는 추상 플레이트다. 사진을 넣을 때 <svg>를 <img>로 바꾸면
+        흑백 처리(grayscale)와 hover 컬러 해제가 자동 적용된다. 각 자리에 "이미지 교체 · 비율" 표시가 있다.
+  - 가상 매거진·팀·드라이버·서킷. 숫자는 서로 맞물려 있다(prompt.md 0절 참고).
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Newsreader:ital,opsz,wght@0,6..72,600;1,6..72,600&family=Noto+Serif+KR:wght@600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  /* 색 — 원본 팩 팔레트 그대로 */
+  --black:#0A0A0A;          /* bg: 순흑 면 */
+  --white:#FFFFFF;          /* bg_alt: 순백 면 */
+  --ink:#1A1A1A;            /* text: 백 면 위 본문 */
+  --meta-on-black:#C4C4C4;  /* text_meta: 흑 면 위 메타 (11.1:1) */
+  --meta-on-white:#6A6A6A;  /* 백 면 위 메타 (5.4:1) */
+  --red:#D40000;            /* accent: 페이지 전체 단 한 번 */
+
+  /* 폰트 */
+  --f-display:"Newsreader","Noto Serif KR",Georgia,"Times New Roman",serif;
+  --f-body:"Inter","Pretendard Variable",Pretendard,system-ui,sans-serif;
+
+  /* 타입 스케일 — 거대 요소는 화면마다 하나, 크기를 서로 다르게 */
+  --fs-mast:calc((100cqi - 2 * var(--gutter)) / 3.95);  /* 히어로 마스트헤드: 콘텐츠 폭을 정확히 채움(UMBRA 폭 = 3.95em) */
+  --fs-giant:clamp(4rem,14vw,13.5rem);       /* 텔레메트리 랩타임 */
+  --fs-issue:clamp(4.5rem,9vw,8.5rem);       /* 차례의 호수 */
+  --fs-foot:11.2cqi;                         /* 푸터 워드마크 */
+  --fs-display:clamp(2.6rem,4.8vw,4.6rem);   /* H1 */
+  --fs-quote:clamp(1.9rem,4.9vw,4.6rem);     /* 인터뷰 인용 */
+  --fs-h2:clamp(2rem,3.4vw,3.1rem);
+  --fs-index:clamp(2.75rem,6vw,5.5rem);      /* 꼭지 쪽 번호 */
+  --fs-figure:clamp(1.75rem,2.6vw,2.4rem);   /* 섹터 기록·순위 점수 */
+  --fs-h3:1.25rem;
+  --fs-lead:clamp(1.1rem,1.35vw,1.25rem);
+  --fs-body:1rem;
+  --fs-small:.875rem;
+  --fs-cap:.8125rem;
+  --fs-label:.75rem;
+
+  /* 간격 — 8px 베이스 */
+  --s1:8px; --s2:16px; --s3:24px; --s4:32px; --s5:48px; --s6:64px; --s7:96px;
+  --gutter:clamp(24px,5vw,80px);   /* 면 내부 패딩 */
+  --sec:clamp(64px,8vw,112px);     /* 섹션 상하 */
+  --col-gap:32px;
+  --nav-h:60px;
+
+  /* 형태·모션 */
+  --radius:0;
+  --dur:120ms;
+  --ease:cubic-bezier(.3,0,.2,1);
+}
+
+/* ---------- 기본 ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:var(--nav-h)}
+body{margin:0;background:var(--white);color:var(--ink);font:400 var(--fs-body)/1.7 var(--f-body);word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,p,ol,ul,dl,dd,figure,blockquote{margin:0}
+ol,ul{padding:0;list-style:none}
+a{color:inherit;text-decoration:none}
+svg{display:block}
+img{display:block;max-width:100%}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.nw{white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* 면 — 명암 컨텍스트. 안쪽 컴포넌트는 이 변수만 참조한다 */
+.f-black{background:var(--black);color:var(--white);--meta:var(--meta-on-black);--rule:var(--meta-on-black);--focus:var(--white);--btn-bg:var(--white);--btn-fg:var(--black);--plate-tag-bg:var(--white);--plate-tag-fg:var(--black)}
+.f-white{background:var(--white);color:var(--ink);--meta:var(--meta-on-white);--rule:var(--ink);--focus:var(--ink);--btn-bg:var(--black);--btn-fg:var(--white);--plate-tag-bg:var(--black);--plate-tag-fg:var(--white)}
+
+:focus-visible{outline:2px solid var(--focus,var(--ink));outline-offset:2px}
+.skip{position:absolute;left:var(--gutter);top:-100px;z-index:100;background:var(--white);color:var(--ink);padding:12px 20px;font:700 var(--fs-small)/1 var(--f-body)}
+.skip:focus{top:8px}
+
+/* 타이포 */
+.kicker{font:700 var(--fs-label)/1.4 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--meta)}
+.h2{font:600 var(--fs-h2)/1.14 var(--f-display);letter-spacing:-.015em;margin-top:12px}
+.h3{font:600 var(--fs-h3)/1.35 var(--f-display);letter-spacing:-.01em}
+.lead{font:600 var(--fs-lead)/1.62 var(--f-display);letter-spacing:-.005em}
+.meta{color:var(--meta);font-size:var(--fs-cap);line-height:1.55}
+.cap{font:400 var(--fs-cap)/1.5 var(--f-body);color:var(--meta)}
+.cap i{font-style:italic}
+.mono-label{font:700 .6875rem/1 var(--f-body);letter-spacing:.14em;text-transform:uppercase}
+.red{color:var(--red)}  /* 페이지 유일 레드 — 백 면 위 텍스트(5.5:1)에만 */
+
+/* 버튼·링크 — 명도 반전쌍 */
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 28px;background:var(--btn-bg);color:var(--btn-fg);border:1px solid var(--btn-bg);border-radius:var(--radius);font:700 .875rem/1 var(--f-body);letter-spacing:.06em;cursor:pointer;transition:background-color 110ms var(--ease),color 110ms var(--ease)}
+.btn:hover{background:transparent;color:var(--btn-bg)}
+.btn:active{opacity:.85;transition-duration:80ms}
+.btn-sm{min-height:36px;padding:8px 18px;font-size:.8125rem}
+.more{display:inline-flex;gap:8px;align-items:center;font:700 .875rem/1 var(--f-body);letter-spacing:.04em;border-bottom:1px solid currentColor;min-height:0;padding:6px 0 5px;transition:color var(--dur) var(--ease)}
+.more:hover{color:var(--meta)}
+.tl{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:transparent;transition:text-decoration-color var(--dur) var(--ease)}
+.tl:hover{text-decoration-color:currentColor}
+
+/* ---------- 내비 ---------- */
+.nav{position:sticky;top:0;z-index:50;height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 var(--gutter);border-bottom:1px solid var(--meta-on-black)}
+.brand{display:flex;align-items:baseline;gap:10px}
+.brand-w{font:600 1.25rem/1 var(--f-display);letter-spacing:.02em}
+.brand-n{font:700 .6875rem/1 var(--f-body);letter-spacing:.14em;color:var(--meta)}
+.menu{display:flex;gap:28px}
+.menu a{position:relative;font:700 .8125rem/1 var(--f-body);letter-spacing:.04em;padding:8px 0}
+.menu a::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1px;background:var(--white);opacity:0;transition:opacity 110ms var(--ease)}
+.menu a:hover::after,.menu a[aria-current="true"]::after{opacity:1}
+.nav-r{display:flex;align-items:center;gap:16px}
+.menu-btn{display:none;width:44px;height:44px;margin-right:-12px;background:none;border:0;color:var(--white);cursor:pointer;position:relative}
+.menu-btn span{position:absolute;left:12px;width:20px;height:1px;background:currentColor;transition:transform var(--dur) var(--ease)}
+.menu-btn span:first-child{top:18px}.menu-btn span:last-child{top:25px}
+.menu-btn[aria-expanded="true"] span:first-child{transform:translateY(3.5px) rotate(45deg)}
+.menu-btn[aria-expanded="true"] span:last-child{transform:translateY(-3.5px) rotate(-45deg)}
+.drawer{position:fixed;inset:var(--nav-h) 0 0 0;z-index:49;padding:16px var(--gutter);overflow:auto}
+.drawer a{display:flex;justify-content:space-between;align-items:center;height:64px;border-bottom:1px solid color-mix(in srgb,var(--meta-on-black) 30%,transparent);font:600 1.6rem/1 var(--f-display)}
+.drawer a span{font:700 .6875rem/1 var(--f-body);letter-spacing:.14em;color:var(--meta)}
+
+/* ---------- 시그니처: 터미네이터 ---------- */
+/* 명암 경계(--split)를 가로지르는 글자를 두 벌 겹쳐, 각 면 쪽만 잘라 보여 준다 */
+.term{position:relative;container-type:inline-size;padding-block:var(--tpad,0px);--split:58%}
+.term::before,.term::after{content:"";position:absolute;top:0;bottom:0}
+.term::before{left:0;width:var(--split);background:var(--black)}
+.term::after{left:var(--split);right:0;background:var(--white)}
+.term-a,.term-b{z-index:1;display:block;white-space:nowrap}
+.term-a{position:relative;color:var(--white);clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.term-b{position:absolute;left:0;right:0;top:var(--tpad,0px);color:var(--black);clip-path:inset(0 0 0 var(--split))}
+/* 가로 경계 변형: 위 흑 / 아래 백 */
+.term.h::before{width:auto;right:0;bottom:50%}
+.term.h::after{left:0;top:50%}
+.term.h .term-a{clip-path:inset(0 0 50% 0)}
+.term.h .term-b{clip-path:inset(50% 0 0 0)}
+
+/* ---------- 히어로: 표지 ---------- */
+.hero{display:grid;grid-template-columns:58fr 42fr;grid-template-areas:"fl fr" "mast mast" "plate story";grid-template-rows:auto auto 1fr;min-height:clamp(640px,calc(100svh - var(--nav-h)),1000px)}
+.folio{display:flex;justify-content:space-between;gap:16px;padding:20px var(--gutter) 0;font:700 .6875rem/1.4 var(--f-body);letter-spacing:.16em;text-transform:uppercase;color:var(--meta)}
+.folio-l{grid-area:fl}.folio-r{grid-area:fr}
+.mast{grid-area:mast;--tpad:clamp(16px,2vw,28px)}
+.mast .term-a,.mast .term-b{padding:0 var(--gutter);font:600 var(--fs-mast)/.8 var(--f-display);letter-spacing:-.035em;text-box:trim-both cap alphabetic;margin-left:-.02em}
+.hero-plate{grid-area:plate;display:flex;flex-direction:column;padding:8px var(--gutter) 32px;min-height:0}
+.circuit{flex:1 1 auto;width:100%;min-height:280px;max-height:520px}
+.circuit .rd{fill:none;stroke:var(--white);stroke-width:9;stroke-linejoin:round}
+.circuit .rd-in{fill:none;stroke:var(--black);stroke-width:6;stroke-linejoin:round}
+.circuit .tk{stroke:var(--white);stroke-width:2}
+.circuit .ln{stroke:var(--meta-on-black);stroke-width:1;fill:none}
+.circuit .pit{stroke:var(--meta-on-black);stroke-width:1;stroke-dasharray:3 4;fill:none}
+.circuit text{fill:var(--meta-on-black);font:700 12px var(--f-body);letter-spacing:.06em}
+.circuit .cn{font-size:13px}
+.circuit .sx{fill:var(--white);font:700 13px var(--f-body)}
+.circuit .tt{fill:var(--white);font:italic 600 34px var(--f-display);letter-spacing:-.01em}
+.circuit .wf{fill:var(--white)}
+.plate-legend{display:flex;justify-content:space-between;gap:24px;border-top:1px solid var(--rule);padding-top:14px}
+.hero-story{grid-area:story;display:flex;flex-direction:column;padding:20px var(--gutter) 32px}
+.hero h1{font:600 var(--fs-display)/1.1 var(--f-display);letter-spacing:-.02em;margin-top:14px}
+.hero .lead-p{margin-top:20px;max-width:30em;font-size:1.0625rem;line-height:1.7}
+.hero .acts{display:flex;flex-wrap:wrap;align-items:center;gap:28px;margin-top:32px}
+.cover-lines{margin-top:auto;padding-top:40px}
+.cover-lines a{display:grid;grid-template-columns:3.2rem 1fr;gap:12px;align-items:baseline;padding:12px 0;border-top:1px solid var(--rule);transition:color var(--dur) var(--ease)}
+.cover-lines a:hover{color:var(--meta)}
+.cover-lines b{font:600 1.05rem/1 var(--f-display)}
+.cover-lines span{font-size:var(--fs-small);line-height:1.45}
+
+/* ---------- 차례 ---------- */
+.contents{display:grid;grid-template-columns:66fr 34fr}
+.toc-wrap{padding:var(--sec) var(--gutter)}
+.toc{margin-top:40px;border-bottom:1px solid var(--rule)}
+.toc a{display:grid;grid-template-columns:4.5rem 9.5rem 1fr auto;gap:var(--s3);align-items:baseline;padding:18px 0;border-top:1px solid var(--rule);transition:background-color 110ms var(--ease),color 110ms var(--ease)}
+.toc a:hover{background:var(--black);color:var(--white);--meta:var(--meta-on-black)}
+.toc a:focus-visible{outline-offset:-2px}
+.toc .pg{font:600 1.6rem/1 var(--f-display)}
+.toc .t{font:600 1.25rem/1.35 var(--f-display);letter-spacing:-.01em}
+.toc .by{font-size:var(--fs-cap);color:var(--meta)}
+.editor{padding:var(--sec) var(--gutter);display:flex;flex-direction:column}
+.issue{font:600 var(--fs-issue)/.8 var(--f-display);letter-spacing:-.04em;margin:20px 0 0 -.04em}
+.issue-meta{margin-top:20px;padding-bottom:28px;border-bottom:1px solid var(--rule)}
+.editor .h3{margin-top:32px}
+.editor p.body{margin-top:12px;font-size:.9375rem;line-height:1.75;color:var(--meta-on-black);max-width:28em}
+.sign{margin-top:20px;font:600 1rem/1 var(--f-display)}
+
+/* ---------- 이미지 자리 ---------- */
+.slot{position:relative;overflow:hidden;background:var(--black)}
+.slot svg,.slot img{width:100%;height:100%}
+.slot img{object-fit:cover;filter:grayscale(1) contrast(1.1);transition:filter 130ms var(--ease)}
+.slot-tag{position:absolute;right:12px;bottom:12px;z-index:2;padding:5px 8px;background:var(--plate-tag-bg);color:var(--plate-tag-fg);font:700 .6875rem/1 var(--f-body);letter-spacing:.06em}
+.slot.on-white .slot-tag{background:var(--black);color:var(--white)}
+
+/* ---------- 레이스 리포트 ---------- */
+.band{aspect-ratio:24/7}
+.band-cap{display:flex;justify-content:space-between;gap:24px;padding:10px var(--gutter) 0}
+.report-body{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--col-gap);padding:var(--s7) var(--gutter) var(--sec)}
+.rep-side{grid-column:1/span 4}
+.rep-main{grid-column:5/span 8}
+.idx{font:600 var(--fs-index)/.85 var(--f-display);letter-spacing:-.03em;margin:0 0 20px -.03em}
+.facts{margin-top:32px;border-bottom:1px solid var(--rule)}
+.facts div{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:11px 0;border-top:1px solid var(--rule)}
+.facts dt{font-size:var(--fs-small);color:var(--meta)}
+.facts dd{font:700 .9375rem/1.3 var(--f-body);font-variant-numeric:tabular-nums}
+.stints{margin-top:32px}
+.stints .kicker{margin-bottom:12px}
+.stint-bar{display:flex;height:28px;border:1px solid var(--ink)}
+.stint-bar i{display:block;height:100%}
+.stint-bar i:nth-child(1){background:var(--black)}
+.stint-bar i:nth-child(2){background:var(--white);border-left:1px solid var(--ink);border-right:1px solid var(--ink)}
+.stint-bar i:nth-child(3){background:var(--black)}
+.stint-list{margin-top:10px;display:grid;grid-template-columns:1fr auto;gap:4px 16px;font-size:var(--fs-small)}
+.stint-list span:nth-child(even){font-variant-numeric:tabular-nums;font-weight:700}
+.rep-main .h2{margin-top:0;max-width:15em}
+.rep-main .lead{margin-top:20px;max-width:34em}
+.cols{margin-top:40px;column-count:2;column-gap:var(--col-gap);column-rule:1px solid var(--rule);font-size:var(--fs-body);line-height:1.8}
+.cols p+p{margin-top:16px}
+.cols .sub{break-after:avoid;font:600 1.2rem/1.4 var(--f-display);margin:28px 0 10px}
+.cols p:first-child::first-letter{float:left;font:600 3.6em/.82 var(--f-display);margin:.06em .1em 0 0}
+
+/* ---------- 텔레메트리 ---------- */
+.tele-in{padding:var(--sec) var(--gutter) var(--s6)}
+.tele-top{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--col-gap);align-items:end}
+.lap-wrap{grid-column:1/span 8}
+.lap{font:600 var(--fs-giant)/.82 var(--f-display);letter-spacing:-.035em;font-variant-numeric:lining-nums tabular-nums;margin:28px 0 0 -.04em;white-space:nowrap}
+.lap-cap{margin-top:20px}
+.tele-text{grid-column:9/span 4;padding-bottom:6px}
+.tele-text .h2{margin-top:12px}
+.tele-text p{margin-top:16px;font-size:.9375rem;line-height:1.75;color:var(--meta-on-black)}
+.sectors{display:grid;grid-template-columns:repeat(3,1fr);margin-top:var(--s6);border-top:1px solid var(--rule)}
+.sector{padding:18px 24px 0 0}
+.sector+.sector{padding-left:24px;border-left:1px solid var(--rule)}
+.sector b{display:block;margin-top:10px;font:600 var(--fs-figure)/1 var(--f-display);font-variant-numeric:lining-nums tabular-nums}
+.sector .meta{margin-top:8px}
+.trace{position:relative;margin-top:var(--s6)}
+.trace-head{display:flex;justify-content:space-between;gap:16px;align-items:baseline;flex-wrap:wrap;margin-bottom:16px}
+.legend{display:flex;gap:24px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{display:inline-block;width:28px;border-top:2px solid var(--white)}
+.legend i.d{border-top:1px dashed var(--meta-on-black)}
+.trace-plot{position:relative;height:clamp(150px,17vw,240px);border-bottom:1px solid var(--rule)}
+.trace-plot svg{width:100%;height:100%;overflow:visible}
+.trace-plot .n{fill:none;stroke:var(--white);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.trace-plot .dy{fill:none;stroke:var(--meta-on-black);stroke-width:1;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
+.trace-plot .sb{stroke:var(--meta-on-black);stroke-width:1;stroke-dasharray:2 4;vector-effect:non-scaling-stroke}
+.trace-plot .ax{position:absolute;left:0;font:700 .6875rem/1 var(--f-body);color:var(--meta);letter-spacing:.06em}
+.trace-x{position:relative;height:40px}
+.trace-x span{position:absolute;top:10px;transform:translateX(-50%);font:700 .6875rem/1.3 var(--f-body);letter-spacing:.06em;color:var(--meta);text-align:center;white-space:nowrap}
+.trace-x span.s{color:var(--white);top:26px}
+/* 24시간 밴드 — 낮/밤 면이 그대로 데이터가 된다 */
+.band24{position:relative}
+.band24-head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 var(--gutter) 16px}
+.band24-plot{position:relative;height:clamp(180px,18vw,260px)}
+.band24-plot svg{width:100%;height:100%}
+.band24 .ln-w{fill:none;stroke:var(--white);stroke-width:2;vector-effect:non-scaling-stroke}
+.band24 .ln-b{fill:none;stroke:var(--black);stroke-width:2;vector-effect:non-scaling-stroke}
+.band24 .lbl{position:absolute;font:700 .6875rem/1.35 var(--f-body);letter-spacing:.06em;white-space:nowrap}
+.band24 .lbl b{display:block;font:600 1.4rem/1.1 var(--f-display);letter-spacing:0;margin-top:4px}
+.band24 .edge{position:absolute;top:0;bottom:0;width:0}
+.band24 .edge span{position:absolute;top:12px;left:10px;font:700 .6875rem/1.3 var(--f-body);letter-spacing:.06em;white-space:nowrap}
+.band24 .best{position:absolute;width:10px;height:10px;border:2px solid var(--white);background:var(--black);transform:translate(-50%,-50%)}
+.band24-x{position:relative;height:36px;background:var(--white);color:var(--meta-on-white)}
+.band24-x span{position:absolute;top:10px;transform:translateX(-50%);font:700 .6875rem/1 var(--f-body);letter-spacing:.06em}
+.band24-x span:first-child{transform:none;left:var(--gutter) !important}
+.band24-x span:last-child{transform:translateX(-100%);left:calc(100% - var(--gutter)) !important}
+
+/* ---------- 인터뷰 ---------- */
+.iv-top{padding:var(--sec) var(--gutter) var(--s5);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--col-gap);align-items:end}
+.iv-top .hd{grid-column:1/span 7}
+.iv-top .intro{grid-column:9/span 4;font-size:.9375rem;line-height:1.75;color:var(--meta-on-black)}
+.iv-quote{--tpad:clamp(28px,3.4vw,52px)}
+.iv-quote .term-a,.iv-quote .term-b{padding:0 var(--gutter);font:600 var(--fs-quote)/1.2 var(--f-display);letter-spacing:-.025em;white-space:normal}
+.iv-quote .ql{display:block}  /* 문장마다 줄을 나눠, 줄 수가 짝수일 때 경계가 줄 사이에 오게 한다 */
+.iv-body{padding:var(--s5) var(--gutter) var(--sec);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--col-gap)}
+.iv-attr{grid-column:1/-1;display:flex;justify-content:space-between;gap:24px;padding-bottom:var(--s6)}
+.portrait{grid-column:1/span 4}
+.portrait .slot{aspect-ratio:3/4;outline:1px solid var(--ink);outline-offset:-1px}
+.portrait .cap{margin-top:8px}
+.qa{grid-column:6/span 7;column-count:2;column-gap:var(--col-gap);column-rule:1px solid var(--rule)}
+.qa dt{break-after:avoid;font:600 1.15rem/1.45 var(--f-display);letter-spacing:-.01em;padding-top:4px}
+.qa dt::before{content:"Q.";display:block;font:700 .6875rem/1 var(--f-body);letter-spacing:.14em;color:var(--meta);margin-bottom:8px}
+.qa dd{margin:10px 0 28px;font-size:var(--fs-body);line-height:1.8;break-inside:avoid-column}
+
+/* ---------- 포토 에세이 ---------- */
+.photo{padding:var(--sec) var(--gutter)}
+.photo-head{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--col-gap);align-items:end;margin-bottom:40px}
+.photo-head .hd{grid-column:1/span 7}
+.photo-head p{grid-column:9/span 4;font-size:.9375rem;line-height:1.75;color:var(--meta-on-black)}
+.plates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+.plate{display:flex;flex-direction:column;background:var(--white)}
+.plate .slot{aspect-ratio:4/3;flex:1 1 auto}
+.plate.big{grid-column:1/span 2;grid-row:1/span 2}
+.plate.big .slot{aspect-ratio:auto}
+.plate figcaption{height:48px;flex:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 16px;background:var(--white);color:var(--ink);transition:background-color 110ms var(--ease),color 110ms var(--ease)}
+.plate figcaption b{font:600 1.05rem/1.2 var(--f-display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plate figcaption span{font:700 .875rem/1 var(--f-body);font-variant-numeric:tabular-nums;color:var(--meta-on-white);transition:color 110ms var(--ease)}
+.plate:hover figcaption{background:var(--black);color:var(--white)}
+.plate:hover figcaption span{color:var(--meta-on-black)}
+.plate:hover .slot img{filter:none}
+
+/* ---------- 시즌 ---------- */
+.season{display:grid;grid-template-columns:34fr 66fr}
+.stand{padding:var(--sec) var(--gutter)}
+.stand p{margin-top:20px;font-size:.9375rem;line-height:1.75;color:var(--meta-on-black)}
+.st-table{width:100%;margin-top:36px;border-collapse:collapse}
+.st-table th{text-align:left;font:700 .6875rem/1 var(--f-body);letter-spacing:.14em;color:var(--meta);padding:0 0 10px}
+.st-table td{padding:12px 0;border-top:1px solid var(--rule);font-size:var(--fs-small)}
+.st-table td:first-child{width:2.2rem;font-weight:700}
+.st-table td:last-child,.st-table th:last-child{text-align:right}
+.st-table td:last-child{font:600 1.25rem/1 var(--f-display);font-variant-numeric:lining-nums tabular-nums}
+.st-table tr.us td{color:var(--white)}
+.st-table tr.us td:nth-child(2)::after{content:"";display:inline-block;width:6px;height:6px;background:var(--white);margin-left:8px;vertical-align:middle}
+.next{margin-top:36px;padding:16px 0 0;border-top:1px solid var(--rule)}
+.next b{display:block;margin-top:8px;font:600 1.25rem/1.35 var(--f-display)}
+.cal{padding:var(--sec) var(--gutter);display:flex;flex-direction:column}
+.cal .next{margin-top:auto;padding-top:20px;border-top:1px solid var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.cal .next b{margin-top:0}
+.cal .cal-note{margin-bottom:var(--s6)}
+.cal-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+.scroll-x{overflow-x:auto;margin-top:32px}
+.cal-table{width:100%;min-width:600px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.cal-table th{height:40px;background:var(--black);color:var(--white);text-align:left;padding:0 14px;font:700 .6875rem/1 var(--f-body);letter-spacing:.14em}
+.cal-table td{height:48px;padding:0 14px;border-bottom:1px solid var(--ink);font-size:var(--fs-small)}
+.cal-table td.c{font:600 1.05rem/1.2 var(--f-display)}
+.cal-table td.r,.cal-table th.r{text-align:right}
+.cal-table td.p{font-weight:700}
+.cal-table tr.now td{background:var(--black);color:var(--white);border-bottom-color:var(--black)}
+.cal-table tr.now td .tag{margin-left:10px;font:700 .625rem/1 var(--f-body);letter-spacing:.14em;border:1px solid currentColor;padding:3px 6px;vertical-align:2px}
+.cal-table tfoot td{border-bottom:0;font-weight:700;height:56px}
+.cal-table tfoot td.r{font:600 1.6rem/1 var(--f-display);font-variant-numeric:lining-nums tabular-nums}
+.cal-note{margin-top:16px}
+
+/* ---------- CTA ---------- */
+.cta{padding:clamp(80px,10vw,136px) var(--gutter);text-align:center;display:flex;flex-direction:column;align-items:center}
+.cta .h2{font-size:var(--fs-display);line-height:1.1;margin-top:16px;max-width:13em}
+.cta .price{margin-top:24px;font-size:1.0625rem;color:var(--meta-on-black)}
+.cta .price b{color:var(--white)}
+.cta .acts{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:28px;margin-top:36px}
+.cta .meta{margin-top:40px}
+
+/* ---------- 푸터 ---------- */
+.foot-mark{--split:30%;--tpad:clamp(28px,3.6vw,56px)}
+.foot-top{position:relative;--tpad:clamp(28px,3.6vw,56px)}
+.foot-tag{position:absolute;z-index:2;right:var(--gutter);bottom:var(--tpad);margin:0;text-align:right;color:var(--meta-on-white);font-size:var(--fs-cap);line-height:1.6}
+.foot-tag b{display:block;color:var(--ink);font:600 1.25rem/1.3 var(--f-display)}
+.foot-mark .term-a,.foot-mark .term-b{padding:0 var(--gutter);font:600 var(--fs-foot)/.8 var(--f-display);letter-spacing:-.03em;text-box:trim-both cap alphabetic}
+.foot-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--col-gap);padding:var(--s6) var(--gutter) var(--s5);border-top:1px solid var(--ink)}
+.foot-cols h2{font:700 .6875rem/1 var(--f-body);letter-spacing:.16em;text-transform:uppercase;margin-bottom:14px}
+.foot-cols li+li{margin-top:8px}
+.foot-cols a{color:var(--meta-on-white);font-size:.9375rem;transition:color var(--dur) var(--ease)}
+.foot-cols a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.foot-cols p{color:var(--meta-on-white);font-size:var(--fs-cap);line-height:1.6}
+.foot-bot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 var(--gutter);padding:16px 0 32px;border-top:1px solid var(--ink);font-size:.75rem;color:var(--meta-on-white)}
+
+/* ---------- 진입 모션 (snappy · 모션 허용 시에만) ---------- */
+@media (prefers-reduced-motion:no-preference){
+  .js [data-wipe]{clip-path:inset(0 100% 0 0);transition:clip-path 140ms var(--ease)}
+  .js [data-wipe].in{clip-path:inset(0 0 0 0)}
+  .js [data-fade]{opacity:0;transition:opacity 120ms var(--ease);transition-delay:calc(var(--i,0) * 40ms)}
+  .js [data-fade].in{opacity:1}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+}
+
+/* ---------- 반응형 ---------- */
+@media (max-width:1180px){
+  .menu{gap:20px}
+}
+@media (max-width:1023px){
+  .menu{display:none}
+  .menu-btn{display:block}
+  .hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"fl" "mast" "story" "plate";min-height:0}
+  .folio-r{display:none}
+  .folio-l{padding-bottom:4px}
+  .mast{--tpad:clamp(14px,3vw,28px)}
+  .mast::before{width:auto;right:0;bottom:50%}
+  .mast::after{left:0;top:50%}
+  .mast .term-a{clip-path:inset(0 0 50% 0)}
+  .mast .term-b{clip-path:inset(50% 0 0 0)}
+  .hero-story{padding-top:32px;padding-bottom:var(--s6)}
+  .cover-lines{padding-top:40px}
+  .hero-plate{padding-top:var(--s5)}
+  .circuit{min-height:0;height:auto;aspect-ratio:800/470;flex:none}
+  .contents{grid-template-columns:minmax(0,1fr)}
+  .rep-side{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:var(--col-gap);align-items:start}
+  .rep-side .hd{grid-column:1/-1}
+  .rep-main{grid-column:1/-1;margin-top:var(--s6)}
+  .lap-wrap,.tele-text{grid-column:1/-1}
+  .tele-text{margin-top:40px;max-width:36em}
+  .iv-top .hd,.iv-top .intro{grid-column:1/-1}
+  .iv-top .intro{margin-top:24px;max-width:36em}
+  .portrait{grid-column:1/span 5}
+  .qa{grid-column:1/-1;margin-top:var(--s5)}
+  .portrait .slot{aspect-ratio:4/3}
+  .photo-head .hd,.photo-head p{grid-column:1/-1}
+  .photo-head p{margin-top:20px;max-width:36em}
+  .plates{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .plate.big{grid-column:1/-1;grid-row:auto}
+  .plate.big .slot{aspect-ratio:16/9}
+  .plate:last-child{grid-column:1/-1}
+  .plate:last-child .slot{aspect-ratio:16/7}
+  .foot-tag{display:none}
+  .season{grid-template-columns:minmax(0,1fr)}
+  .foot-cols{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:40px}
+  .foot-mark{--split:40%}
+  .foot-mark{--fs-foot:calc((100cqi - 2 * var(--gutter)) / 3.98)}
+}
+@media (max-width:767px){
+  :root{--col-gap:24px}
+  .foot-tag{display:none}
+  .nav .btn-sm{display:none}
+  .toc a{grid-template-columns:3.4rem 1fr;row-gap:6px}
+  .toc .lb{grid-column:2}
+  .toc .t{grid-column:2}
+  .toc .by{grid-column:2}
+  .band{aspect-ratio:4/3}
+  .band-cap{flex-direction:column;gap:4px}
+  .rep-side{grid-template-columns:1fr}
+  .cols{column-count:1}
+  .sectors{grid-template-columns:1fr}
+  .sector,.sector+.sector{padding:16px 0;border-left:0;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:1fr auto;align-items:baseline}
+  .sector b{margin:0;grid-row:1/span 2;grid-column:2}
+  .trace-x span.c{display:none}
+  .band24 .lbl.hide-m,.band24 .edge span,.band24-x span.h{display:none}
+  .portrait{grid-column:1/-1}
+  .qa{column-count:1}
+  .plates{grid-template-columns:1fr}
+  .plate:last-child .slot{aspect-ratio:4/3}
+  .plate.big .slot{aspect-ratio:4/3}
+  .iv-attr{flex-direction:column;gap:6px}
+  .plate-legend{flex-direction:column;gap:4px}
+  .foot-mark{--split:44%}
+  .foot-cols{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+
+<!-- ============ 내비 ============ -->
+<header class="nav f-black">
+  <a class="brand" href="#cover" aria-label="UMBRA 14호 표지로"><span class="brand-w">UMBRA</span><span class="brand-n num">No.14</span></a>
+  <nav class="menu" aria-label="이번 호 섹션">
+    <a href="#contents">차례</a>
+    <a href="#report">레이스 리포트</a>
+    <a href="#telemetry">텔레메트리</a>
+    <a href="#interview">인터뷰</a>
+    <a href="#photo">포토 에세이</a>
+    <a href="#season">시즌</a>
+  </nav>
+  <div class="nav-r">
+    <a class="btn btn-sm" href="#subscribe">정기구독</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="drawer" aria-label="메뉴 열기"><span></span><span></span></button>
+  </div>
+</header>
+<div id="drawer" class="drawer f-black" hidden>
+  <nav aria-label="모바일 메뉴">
+    <a href="#contents">차례 <span>012</span></a>
+    <a href="#report">레이스 리포트 <span>018</span></a>
+    <a href="#telemetry">텔레메트리 <span>046</span></a>
+    <a href="#interview">인터뷰 <span>058</span></a>
+    <a href="#photo">포토 에세이 <span>074</span></a>
+    <a href="#season">시즌 결산 <span>096</span></a>
+    <a href="#subscribe">정기구독 <span>4권</span></a>
+  </nav>
+</div>
+
+<main id="main">
+<!-- ============ 01 히어로 · 표지 (흑 58 / 백 42) ============ -->
+<section class="hero" id="cover" aria-labelledby="cover-title">
+  <div class="folio folio-l f-black"><span>계간 모터스포츠 매거진</span><span class="num">No. 14</span></div>
+  <div class="folio folio-r f-white"><span>2027 겨울호</span><span class="num">132쪽 · 18,000원</span></div>
+
+  <div class="mast term" aria-hidden="true">
+    <span class="term-a">UMBRA</span>
+    <span class="term-b">UMBRA</span>
+  </div>
+
+  <div class="hero-plate f-black">
+    <svg class="circuit" viewBox="0 0 800 470" role="img" aria-label="카르스트 링 배치도. 길이 6.214km, 코너 19개. 섹터 기록 S1 38.112초, S2 44.507초, S3 35.685초.">
+      <!-- 북쪽 표시 -->
+      <path class="ln" d="M36 70 V30 M30 42 L36 30 L42 42"/>
+      <text x="31" y="88">N</text>
+      <!-- 피트레인 -->
+      <path class="pit" d="M196 405 H520"/>
+      <text x="530" y="410">PIT</text>
+      <!-- 트랙: 흰 외곽 + 흑 안쪽 = 두 줄 도로 -->
+      <path class="rd" d="M160 390 L560 390 C640 390 668 362 680 320 C694 272 662 246 676 200 C690 150 740 120 728 84 C716 50 660 56 650 92 C642 120 600 132 540 128 L330 112 C280 108 252 128 262 158 C272 190 316 196 318 228 C320 262 280 276 246 270 C196 262 150 236 120 262 C84 294 96 390 160 390 Z"/>
+      <path class="rd-in" d="M160 390 L560 390 C640 390 668 362 680 320 C694 272 662 246 676 200 C690 150 740 120 728 84 C716 50 660 56 650 92 C642 120 600 132 540 128 L330 112 C280 108 252 128 262 158 C272 190 316 196 318 228 C320 262 280 276 246 270 C196 262 150 236 120 262 C84 294 96 390 160 390 Z"/>
+      <!-- 스타트/피니시 + 체커 -->
+      <path class="tk" d="M230 378 V402"/>
+      <g class="wf"><rect x="236" y="368" width="4" height="4"/><rect x="244" y="368" width="4" height="4"/><rect x="240" y="372" width="4" height="4"/><rect x="248" y="372" width="4" height="4"/></g>
+      <!-- 섹터 경계 -->
+      <path class="tk" d="M596 118 V142"/>
+      <path class="tk" d="M276 202 L302 190"/>
+      <text class="sx" x="608" y="166">S1  38.112</text>
+      <text class="sx" x="318" y="178">S2  44.507</text>
+      <text class="sx" x="262" y="360">S3  35.685</text>
+      <!-- 최고 속도 지점 -->
+      <circle cx="548" cy="390" r="6" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+      <text x="470" y="368">304 km/h</text>
+      <!-- 코너 번호 -->
+      <text class="cn" x="696" y="372">1</text>
+      <text class="cn" x="702" y="250">3</text>
+      <text class="cn" x="752" y="120">4</text>
+      <text class="cn" x="686" y="40">5</text>
+      <text class="cn" x="232" y="134">7</text>
+      <text class="cn" x="334" y="246">9</text>
+      <text class="cn" x="236" y="298">11</text>
+      <text class="cn" x="122" y="244">14</text>
+      <text class="cn" x="70" y="338">19</text>
+      <!-- 서킷 이름 -->
+      <text class="tt" x="410" y="288">Karst Ring</text>
+      <text x="412" y="314">6.214 KM · 19 CORNERS</text>
+      <!-- 축척 -->
+      <path class="ln" d="M600 450 H778 M600 444 V456 M689 446 V454 M778 444 V456"/>
+      <text x="600" y="436">0</text><text x="754" y="436">500 M</text>
+    </svg>
+    <div class="plate-legend">
+      <span class="mono-label" style="color:var(--white)">PLATE 01 — 카르스트 링</span>
+      <span class="cap num">일몰 16:41 · 일출 07:53 · 피트 직선 930 m</span>
+    </div>
+  </div>
+
+  <div class="hero-story f-white">
+    <p class="kicker">커버 스토리 · 솔스티스 내구 시리즈 R8</p>
+    <h1 id="cover-title">해가 진 뒤의<br><span class="red">15시간</span></h1>
+    <p class="lead-p">1년 중 밤이 가장 긴 주말, 북항 모터웍스 41번 차는 카르스트 링을 712바퀴 돌았다. 그중 452바퀴가 어둠 속이었다.</p>
+    <div class="acts">
+      <a class="btn" href="#report">커버 스토리 읽기</a>
+      <a class="more" href="#subscribe">정기구독 <span aria-hidden="true">→</span></a>
+    </div>
+    <nav class="cover-lines" aria-label="이번 호 주요 기사">
+      <a href="#telemetry"><b class="num">046</b><span>텔레메트리 — 밤이 2.9초를 줬다</span></a>
+      <a href="#interview"><b class="num">058</b><span>인터뷰 — 서도윤, 마지막 스틴트</span></a>
+    </nav>
+  </div>
+</section>
+
+<!-- ============ 02 차례 (백 66 / 흑 34) ============ -->
+<section class="contents" id="contents" aria-labelledby="toc-title">
+  <div class="toc-wrap f-white">
+    <p class="kicker" data-fade>차례 · 2027 겨울호</p>
+    <h2 class="h2" id="toc-title" data-fade style="--i:1">가장 긴 밤, 일곱 개의 기록</h2>
+    <ol class="toc">
+      <li><a href="#contents"><span class="pg num">012</span><span class="kicker lb">에디터의 말</span><span class="t">가장 긴 밤을 기록하는 법</span><span class="by">노은서</span></a></li>
+      <li><a href="#report"><span class="pg num">018</span><span class="kicker lb">레이스 리포트</span><span class="t">41.6초, 24시간 끝에 남은 거리</span><span class="by">윤재현</span></a></li>
+      <li><a href="#telemetry"><span class="pg num">046</span><span class="kicker lb">텔레메트리</span><span class="t">밤이 2.9초를 줬다</span><span class="by">데이터팀</span></a></li>
+      <li><a href="#interview"><span class="pg num">058</span><span class="kicker lb">인터뷰</span><span class="t">서도윤, 마지막 스틴트</span><span class="by">강민서</span></a></li>
+      <li><a href="#photo"><span class="pg num">074</span><span class="kicker lb">포토 에세이</span><span class="t">03:00의 피트레인</span><span class="by">한유진</span></a></li>
+      <li><a href="#season"><span class="pg num">096</span><span class="kicker lb">시즌 결산</span><span class="t">149점, 7점 모자란 해</span><span class="by">윤재현</span></a></li>
+      <li><a href="#subscribe"><span class="pg num">118</span><span class="kicker lb">다음 호</span><span class="t">2028 개막전, 알카스르 6시간 프리뷰</span><span class="by">편집부</span></a></li>
+    </ol>
+  </div>
+  <aside class="editor f-black" aria-labelledby="ed-title">
+    <p class="kicker">이번 호</p>
+    <p class="issue num" aria-hidden="true">14</p>
+    <p class="issue-meta meta">2027 겨울호 · 2027년 12월 28일 발행<br>132쪽 · 18,000원</p>
+    <h3 class="h3" id="ed-title">에디터의 말 — 가장 긴 밤을 기록하는 법</h3>
+    <p class="body">동지 주간의 24시간 레이스는 밤이 낮보다 두 배 가까이 길다. 우리는 이번 호를 그 비율대로 만들었다. 132쪽 중 84쪽이 어둠 속에서 찍고 쓴 기록이다.</p>
+    <p class="body">사진은 모두 흑백으로 실었다. 헤드라이트와 어둠 사이에는 회색이 없었기 때문이다.</p>
+    <p class="sign">편집장 노은서</p>
+  </aside>
+</section>
+
+<!-- ============ 03 레이스 리포트 (백 면 + 흑 이미지 밴드) ============ -->
+<section class="report f-white" id="report" aria-labelledby="rep-title">
+  <div class="slot band" data-wipe>
+    <svg viewBox="0 0 1440 420" preserveAspectRatio="xMidYMid slice" role="img" aria-label="이미지 교체 자리: 14번 코너를 지나는 차들의 장노출 헤드라이트 궤적">
+      <rect width="1440" height="420" fill="#0A0A0A"/>
+      <g fill="none" stroke-linecap="round">
+        <path d="M-40 338 C330 340 600 286 860 210 C1090 146 1270 120 1480 122" stroke="#FFFFFF" stroke-width=".5"/>
+        <path d="M-40 352 C340 354 620 300 880 222 C1100 156 1280 132 1480 136" stroke="#FFFFFF" stroke-width=".9"/>
+        <path d="M-40 372 C360 372 640 318 900 236 C1110 170 1290 150 1480 158" stroke="#FFFFFF" stroke-width="3"/>
+        <path d="M-40 386 C380 384 660 330 920 248 C1120 186 1300 168 1480 176" stroke="#FFFFFF" stroke-width="1.25"/>
+        <path d="M-40 400 C400 398 690 346 940 262 C1140 198 1310 184 1480 194" stroke="#C4C4C4" stroke-width="5"/>
+        <path d="M-40 412 C420 410 700 360 960 276 C1150 214 1320 202 1480 214" stroke="#FFFFFF" stroke-width=".6"/>
+      </g>
+      <g fill="#FFFFFF" font-family="Newsreader, Georgia, serif" font-weight="600" font-size="13" text-anchor="middle">
+        <rect x="1096" y="300" width="30" height="38"/><rect x="1150" y="292" width="30" height="38"/><rect x="1204" y="284" width="30" height="38"/>
+        <text x="1111" y="324" fill="#0A0A0A">150</text><text x="1165" y="316" fill="#0A0A0A">100</text><text x="1219" y="308" fill="#0A0A0A">50</text>
+      </g>
+      <path d="M1111 338 V420 M1165 330 V420 M1219 322 V420" stroke="#C4C4C4" stroke-width="1"/>
+    </svg>
+    <span class="slot-tag">이미지 교체 · 24:7 (모바일 4:3)</span>
+  </div>
+  <div class="band-cap">
+    <p class="cap"><i>PLATE 02 — 14번 코너, 노출 22초. 브레이크 보드 150·100·50만 조명이 닿는다.</i></p>
+    <p class="cap">사진 한유진</p>
+  </div>
+
+  <div class="report-body">
+    <div class="rep-side">
+      <div class="hd">
+        <p class="idx num" aria-hidden="true">018</p>
+        <p class="kicker">레이스 리포트 · 글 윤재현</p>
+      </div>
+      <dl class="facts">
+        <div><dt>완주 랩</dt><dd>712랩</dd></div>
+        <div><dt>주행 거리</dt><dd>4,424 km</dd></div>
+        <div><dt>피트 스톱</dt><dd>31회</dd></div>
+        <div><dt>종합 순위</dt><dd>2위</dd></div>
+        <div><dt>우승 차와 격차</dt><dd>41.6초</dd></div>
+        <div><dt>대회 최고 랩</dt><dd>1:58.304</dd></div>
+      </dl>
+      <div class="stints">
+        <p class="kicker">드라이버 주행 시간 · 합계 24:00</p>
+        <div class="stint-bar" role="img" aria-label="서도윤 8시간 41분, 이하람 8시간 2분, 마티아스 렌 7시간 17분">
+          <i style="width:36.18%"></i><i style="width:33.47%"></i><i style="width:30.35%"></i>
+        </div>
+        <div class="stint-list">
+          <span>서도윤</span><span>8:41</span>
+          <span>이하람</span><span>8:02</span>
+          <span>마티아스 렌</span><span>7:17</span>
+        </div>
+      </div>
+    </div>
+
+    <article class="rep-main">
+      <h2 class="h2" id="rep-title" data-fade>41.6초, 24시간 끝에 남은 거리</h2>
+      <p class="lead" data-fade style="--i:1">토요일 오후 3시에 출발한 41번 차는 일요일 오후 3시에 체커기를 받았다. 우승 차와의 거리는 한 바퀴의 3분의 1, 41.6초였다.</p>
+      <div class="cols">
+        <p>출발 신호는 토요일 오후 3시에 떨어졌다. 기온 4도, 노면 7도. 첫 스틴트를 맡은 이하람은 첫 한 시간 동안 순위를 다섯 계단 올렸고, 해가 지기 직전 49바퀴째에 차를 마티아스 렌에게 넘겼다.</p>
+        <p>오후 4시 41분, 해가 서킷 서쪽 능선 뒤로 넘어갔다. 그때부터 일요일 오전 7시 53분까지 15시간 12분이다. 카르스트 링의 코너 19개 가운데 조명이 닿는 곳은 피트 직선과 14번 코너뿐이다. 나머지는 헤드라이트가 비추는 40미터 앞이 전부다.</p>
+        <p>밤은 차를 느리게 만들 것 같지만 기록은 반대로 말한다. 41번 차의 야간 클린 랩 평균은 1분 59초 7, 주간은 2분 2초 6이었다. 대회 최고 랩 1분 58초 304도 새벽 3시 12분, 362번째 바퀴에서 나왔다.</p>
+        <h3 class="sub">9초와 23분</h3>
+        <p>41.6초는 어디서 사라졌나. 팀이 꼽은 첫 번째는 새벽 1시 20분의 피트 스톱이다. 오른쪽 앞 휠 너트가 한 번에 물리지 않아 정차가 9초 길어졌다. 두 번째는 새벽 5시 58분부터 23분 동안 내린 이슬비다. 슬릭 타이어로 버틴 결정이 옳았는지는 지금도 팀 안에서 의견이 갈린다.</p>
+        <p>마지막 3시간 11분은 서도윤이 혼자 달렸다. 일요일 오전 11시 49분에 운전석에 앉은 그는 우승 차와의 격차를 58초에서 41.6초까지 줄였다. 체커기가 내려갈 때 두 차 사이에는 한 바퀴의 3분의 1이 남아 있었다.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 04 텔레메트리 (흑 면 · 쇼피스) ============ -->
+<section class="tele f-black" id="telemetry" aria-labelledby="tele-title">
+  <div class="tele-in">
+    <div class="tele-top">
+      <div class="lap-wrap">
+        <p class="kicker">046 · 텔레메트리 — 대회 최고 랩</p>
+        <p class="lap" aria-label="1분 58초 304">1:58.304</p>
+        <p class="lap-cap meta num">랩 362 · 일요일 03:12 · 서도윤 · 기온 −3℃ · 노면 1℃</p>
+      </div>
+      <div class="tele-text">
+        <h2 class="h2" id="tele-title">밤이 2.9초를 줬다</h2>
+        <p>야간 452바퀴의 클린 랩 평균은 1분 59초 7, 주간 260바퀴는 2분 2초 6이다. 기온이 4도에서 영하 3도로 내려가는 동안 흡기 온도도 함께 내려갔고, 엔진은 직선에서 시속 6km를 더 냈다.</p>
+        <p>운전은 더 어려워졌다. 브레이킹 지점은 헤드라이트가 보드를 비추는 순간으로 바뀌었고, 드라이버는 코스를 눈이 아니라 기억으로 달렸다.</p>
+      </div>
+    </div>
+
+    <div class="sectors" role="list">
+      <div class="sector" role="listitem"><span class="kicker">S1 · 2.150 km</span><b>38.112</b><p class="meta num">주간 베스트 대비 −0.912</p></div>
+      <div class="sector" role="listitem"><span class="kicker">S2 · 2.150 km</span><b>44.507</b><p class="meta num">주간 베스트 대비 −1.004</p></div>
+      <div class="sector" role="listitem"><span class="kicker">S3 · 1.914 km</span><b>35.685</b><p class="meta num">주간 베스트 대비 −0.692</p></div>
+    </div>
+
+    <div class="trace">
+      <div class="trace-head">
+        <p class="kicker">속도 트레이스 · km/h · 랩 거리 6,214 m</p>
+        <p class="legend meta"><span><i></i>야간 베스트 1:58.304 (랩 362)</span><span><i class="d"></i>주간 베스트 2:00.912 (랩 672)</span></p>
+      </div>
+      <div class="trace-plot">
+        <span class="ax" style="top:-2px">300</span><span class="ax" style="bottom:4px">80</span>
+        <svg viewBox="0 0 1200 240" preserveAspectRatio="none" role="img" aria-label="한 바퀴 속도 변화. 최고 시속 304km는 피트 직선 끝, 최저 시속 72km는 5번 헤어핀. 야간 랩이 모든 구간에서 주간 랩보다 빠르다.">
+          <path class="sb" d="M415.2 0 V240 M830.4 0 V240"/>
+          <path class="dy" d="M0.0 63.6 L57.9 45.6 L125.5 36.6 L146.8 39.6 L158.4 129.6 L169.9 176.1 L185.4 152.1 L222.1 105.6 L241.4 117.6 L274.2 84.6 L309.0 68.1 L328.3 122.1 L343.7 192.6 L357.3 210.6 L376.6 182.1 L415.2 110.9 L482.8 63.6 L560.0 41.1 L579.3 84.6 L590.9 152.1 L608.3 135.6 L629.5 146.1 L652.7 132.6 L672.0 152.1 L704.9 110.9 L753.1 87.6 L801.4 78.6 L830.4 98.1 L869.0 73.4 L926.9 57.6 L975.2 48.6 L994.5 114.6 L1008.0 168.6 L1027.4 152.1 L1054.4 131.1 L1073.7 159.6 L1100.7 122.1 L1149.0 84.6 L1200.0 63.6"/>
+          <path class="n" d="M0.0 60.0 L57.9 41.5 L125.5 32.3 L146.8 35.4 L158.4 127.7 L169.9 175.4 L185.4 150.8 L222.1 103.1 L241.4 115.4 L274.2 81.5 L309.0 64.6 L328.3 120.0 L343.7 192.3 L357.3 210.8 L376.6 181.5 L415.2 108.5 L482.8 60.0 L560.0 36.9 L579.3 81.5 L590.9 150.8 L608.3 133.8 L629.5 144.6 L652.7 130.8 L672.0 150.8 L704.9 108.5 L753.1 84.6 L801.4 75.4 L830.4 95.4 L869.0 70.0 L926.9 53.8 L975.2 44.6 L994.5 112.3 L1008.0 167.7 L1027.4 150.8 L1054.4 129.2 L1073.7 158.5 L1100.7 120.0 L1149.0 81.5 L1200.0 60.0"/>
+        </svg>
+      </div>
+      <div class="trace-x" aria-hidden="true">
+        <span class="c" style="left:14.2%">T1</span>
+        <span class="c" style="left:10.5%;top:26px">직선 끝 · 304</span>
+        <span class="c" style="left:29.8%">T5 · 72</span>
+        <span class="s" style="left:34.6%">S1 | S2</span>
+        <span class="c" style="left:49.2%">T7</span>
+        <span class="c" style="left:56%">T9</span>
+        <span class="c" style="left:66.8%">T11</span>
+        <span class="s" style="left:69.2%">S2 | S3</span>
+        <span class="c" style="left:84%">T17</span>
+        <span class="c" style="left:89.5%">T19</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 24시간 밴드: x축 1px = 1분(1440분), 일몰 16:41 · 일출 07:53 -->
+  <div class="band24">
+    <div class="band24-head">
+      <p class="kicker">24시간 밴드 · 시간대별 클린 랩 평균 — 위로 갈수록 빠름</p>
+      <p class="meta num">15:00 출발 → 15:00 체커 · 밤 912분(63.3%)</p>
+    </div>
+    <div class="band24-plot">
+      <svg viewBox="0 0 1440 240" preserveAspectRatio="none" role="img" aria-label="시간대별 평균 랩타임. 일몰 뒤 기록이 빨라져 새벽 3시대에 1분 58초 9로 가장 빠르고, 일출 뒤 다시 2분 2초대로 느려진다.">
+        <defs>
+          <clipPath id="cl-night"><rect x="101" y="0" width="912" height="240"/></clipPath>
+          <clipPath id="cl-day"><rect x="0" y="0" width="101" height="240"/><rect x="1013" y="0" width="427" height="240"/></clipPath>
+        </defs>
+        <rect x="0" y="0" width="101" height="240" fill="#FFFFFF"/>
+        <rect x="101" y="0" width="912" height="240" fill="#0A0A0A"/>
+        <rect x="1013" y="0" width="427" height="240" fill="#FFFFFF"/>
+        <path class="ln-w" clip-path="url(#cl-night)" d="M30 188.4 L90 170.4 L150 123.6 L210 105.6 L270 91.2 L330 84.0 L390 73.2 L450 66.0 L510 62.4 L570 58.8 L630 55.2 L690 51.6 L750 44.4 L810 48.0 L870 58.8 L930 69.6 L990 98.4 L1050 141.6 L1110 166.8 L1170 181.2 L1230 188.4 L1290 195.6 L1350 192.0 L1410 184.8"/>
+        <path class="ln-b" clip-path="url(#cl-day)" d="M30 188.4 L90 170.4 L150 123.6 L210 105.6 L270 91.2 L330 84.0 L390 73.2 L450 66.0 L510 62.4 L570 58.8 L630 55.2 L690 51.6 L750 44.4 L810 48.0 L870 58.8 L930 69.6 L990 98.4 L1050 141.6 L1110 166.8 L1170 181.2 L1230 188.4 L1290 195.6 L1350 192.0 L1410 184.8"/>
+      </svg>
+      <div class="edge" style="left:7.014%"><span style="color:var(--white)">일몰 16:41</span></div>
+      <div class="edge" style="left:70.347%"><span style="color:var(--ink)">일출 07:53</span></div>
+      <span class="best" style="left:50.83%;top:9.6%" aria-hidden="true"></span>
+      <p class="lbl hide-m" style="left:52.5%;top:27%;color:var(--white)">03:12 · 랩 362<b class="num">1:58.304</b></p>
+      <p class="lbl" style="left:12%;bottom:12%;color:var(--white)">야간 평균 · 452랩<b class="num">1:59.7</b></p>
+      <p class="lbl" style="left:74%;top:28%;color:var(--ink)">주간 평균 · 260랩<b class="num">2:02.6</b></p>
+    </div>
+    <div class="band24-x num" aria-hidden="true">
+      <span style="left:0">15:00</span><span class="h" style="left:12.5%">18:00</span><span style="left:25%">21:00</span><span class="h" style="left:37.5%">00:00</span><span style="left:50%">03:00</span><span class="h" style="left:62.5%">06:00</span><span style="left:75%">09:00</span><span class="h" style="left:87.5%">12:00</span><span style="left:100%">15:00</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 인터뷰 (흑 / 터미네이터 인용 / 백) ============ -->
+<section class="iv" id="interview" aria-labelledby="iv-title">
+  <div class="iv-top f-black">
+    <div class="hd">
+      <p class="kicker">058 · 인터뷰 · 글 강민서</p>
+      <h2 class="h2" id="iv-title">서도윤, 마지막 스틴트</h2>
+      <p class="meta num" style="margin-top:12px">41번 차 드라이버 · 31세 · 이번 대회 주행 8시간 41분, 그중 밤 5시간 30분</p>
+    </div>
+    <p class="intro">세 드라이버 가운데 가장 오래 운전석에 있었고, 마지막 3시간 11분을 혼자 달렸다. 레이스 다음 날 아침, 피트 2층 브리핑룸에서 만났다.</p>
+  </div>
+  <figure class="iv-quote term h">
+    <blockquote class="term-a"><span class="ql">밤에는 트랙이 사라진다.</span><span class="ql">브레이크 보드의 숫자만 남는다.</span></blockquote>
+    <span class="term-b" aria-hidden="true"><span class="ql">밤에는 트랙이 사라진다.</span><span class="ql">브레이크 보드의 숫자만 남는다.</span></span>
+  </figure>
+  <div class="iv-body f-white">
+    <p class="iv-attr"><span class="kicker">— 서도윤, 레이스 다음 날</span><span class="cap num">인터뷰 2027.12.20 · 카르스트 링 피트 2층</span></p>
+    <div class="portrait">
+      <div class="slot on-white">
+        <svg viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="이미지 교체 자리: 드라이버 인물 사진, 3:4">
+          <defs>
+            <clipPath id="pl"><rect x="0" y="0" width="150" height="400"/></clipPath>
+            <clipPath id="pr"><rect x="150" y="0" width="150" height="400"/></clipPath>
+            <g id="helm" fill="none" stroke-width="2">
+              <circle cx="150" cy="186" r="94"/>
+              <path d="M66 172 Q150 152 234 172 L230 212 Q150 198 70 212 Z"/>
+              <path d="M30 400 C48 334 104 314 150 314 C196 314 252 334 270 400"/>
+            </g>
+          </defs>
+          <rect x="0" y="0" width="150" height="400" fill="#0A0A0A"/>
+          <rect x="150" y="0" width="150" height="400" fill="#FFFFFF"/>
+          <g clip-path="url(#pl)" stroke="#FFFFFF"><use href="#helm"/><path d="M66 172 Q150 152 234 172 L230 212 Q150 198 70 212 Z" fill="#FFFFFF"/></g>
+          <g clip-path="url(#pr)" stroke="#0A0A0A"><use href="#helm"/><path d="M66 172 Q150 152 234 172 L230 212 Q150 198 70 212 Z" fill="#0A0A0A"/></g>
+        </svg>
+        <span class="slot-tag">이미지 교체 · 3:4</span>
+      </div>
+      <p class="cap"><i>서도윤. 마지막 스틴트를 마친 일요일 오후 3시 7분.</i></p>
+    </div>
+    <dl class="qa">
+      <dt>밤에 더 빨랐다. 왜인가.</dt>
+      <dd>공기가 차가워지면 엔진이 숨을 더 크게 쉰다. 노면도 식어서 타이어가 덜 미끄러진다. 숫자로는 한 바퀴에 2.9초다. 대신 눈이 할 일을 몸의 기억이 대신한다.</dd>
+      <dt>어둠 속에서 무엇을 기준점으로 삼나.</dt>
+      <dd>브레이크 보드다. 14번 코너 앞 100미터 보드가 헤드라이트에 하얗게 떠오르는 순간을 기다린다. 그보다 0.3초 먼저 발은 이미 움직이고 있다.</dd>
+      <dt>새벽 3시 12분의 랩을 기억하나.</dt>
+      <dd>기억나지 않는다. 무전에서 ‘베스트’라는 말을 듣고서야 알았다. 좋은 랩은 대체로 그렇다. 끝나고 나서야 내 것이 된다.</dd>
+      <dt>41.6초가 모자랐다.</dt>
+      <dd>피트 스톱 31번 중 한 번이 9초 길었다. 새벽 비에 잃은 시간도 있다. 다 더하면 41.6초보다 길다. 그러니 변명할 게 없다. 내년 동지에 다시 온다.</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- ============ 06 포토 에세이 (흑 면 · 비대칭 그리드) ============ -->
+<section class="photo f-black" id="photo" aria-labelledby="ph-title">
+  <div class="photo-head">
+    <div class="hd">
+      <p class="kicker">074 · 포토 에세이 · 사진 한유진</p>
+      <h2 class="h2" id="ph-title">03:00의 피트레인</h2>
+    </div>
+    <p>한유진은 일몰부터 일출까지 15시간 12분 동안 피트레인 끝 한 자리를 지켰다. 셔터를 1,216번 눌렀고, 그중 여섯 장을 골랐다. 시간 순서가 아니라 밝기 순서로 실었다.</p>
+  </div>
+  <div class="plates">
+    <figure class="plate big" data-wipe>
+      <div class="slot">
+        <svg viewBox="0 0 800 520" preserveAspectRatio="xMidYMid slice" role="img" aria-label="이미지 교체 자리: 타이밍 라인을 지나는 41번 차의 속도 잔상">
+          <rect width="800" height="520" fill="#0A0A0A"/>
+          <path d="M560 70 V450" stroke="#FFFFFF" stroke-width="1"/><rect x="548" y="62" width="24" height="10" fill="#FFFFFF"/>
+          <g stroke-linecap="butt">
+            <path d="M0 300 H612" stroke="#FFFFFF" stroke-width="9"/>
+            <path d="M80 286 H640" stroke="#FFFFFF" stroke-width="1.5"/>
+            <path d="M0 316 H596" stroke="#C4C4C4" stroke-width="2.5"/>
+            <path d="M210 274 H660" stroke="#FFFFFF" stroke-width=".8"/>
+            <path d="M40 328 H580" stroke="#FFFFFF" stroke-width=".8"/>
+            <path d="M320 264 H652" stroke="#C4C4C4" stroke-width=".6"/>
+            <path d="M0 340 H500" stroke="#C4C4C4" stroke-width=".6"/>
+          </g>
+          <rect x="612" y="293" width="58" height="14" fill="#FFFFFF"/>
+          <path d="M0 420 H800" stroke="#C4C4C4" stroke-width=".6" stroke-dasharray="2 6"/>
+        </svg>
+        <span class="slot-tag">이미지 교체 · 4:3</span>
+      </div>
+      <figcaption><b>랩 362, 대회 최고 랩</b><span>03:12</span></figcaption>
+    </figure>
+    <figure class="plate" data-wipe>
+      <div class="slot">
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="이미지 교체 자리: 어둠을 가르는 두 줄기 헤드라이트">
+          <rect width="400" height="300" fill="#0A0A0A"/>
+          <polygon points="-10,170 410,96 410,150 -10,182" fill="#FFFFFF"/>
+          <polygon points="-10,194 410,170 410,228 -10,204" fill="#FFFFFF"/>
+          <path d="M0 252 H400" stroke="#C4C4C4" stroke-width=".75"/>
+        </svg>
+        <span class="slot-tag">이미지 교체 · 4:3</span>
+      </div>
+      <figcaption><b>14번 코너의 헤드라이트</b><span>21:47</span></figcaption>
+    </figure>
+    <figure class="plate" data-wipe>
+      <div class="slot">
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="이미지 교체 자리: 피트월에서 내민 피트보드">
+          <rect width="400" height="300" fill="#0A0A0A"/>
+          <path d="M210 300 V196" stroke="#FFFFFF" stroke-width="3"/>
+          <rect x="120" y="60" width="180" height="136" fill="#FFFFFF"/>
+          <g fill="#0A0A0A" font-family="Newsreader, Georgia, serif" font-weight="600">
+            <text x="136" y="116" font-size="46">41</text><text x="222" y="116" font-size="46">P2</text>
+            <text x="136" y="176" font-size="38">L241</text>
+          </g>
+          <path d="M120 128 H300" stroke="#0A0A0A" stroke-width="1"/>
+        </svg>
+        <span class="slot-tag">이미지 교체 · 4:3</span>
+      </div>
+      <figcaption><b>피트보드, P2</b><span>23:05</span></figcaption>
+    </figure>
+    <figure class="plate" data-wipe>
+      <div class="slot on-white">
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="이미지 교체 자리: 9번 코너 탈출부의 연석">
+          <rect width="400" height="300" fill="#FFFFFF"/>
+          <path d="M-20 262 C120 244 220 186 296 104 C330 66 360 20 380 -20" fill="none" stroke="#0A0A0A" stroke-width="46"/>
+          <path d="M-20 262 C120 244 220 186 296 104 C330 66 360 20 380 -20" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-dasharray="22 22"/>
+          <path d="M-20 300 C130 284 250 220 330 132 C362 96 386 50 404 10" fill="none" stroke="#0A0A0A" stroke-width="1"/>
+        </svg>
+        <span class="slot-tag">이미지 교체 · 4:3</span>
+      </div>
+      <figcaption><b>9번 코너 탈출, 연석</b><span>01:30</span></figcaption>
+    </figure>
+    <figure class="plate" data-wipe>
+      <div class="slot">
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="이미지 교체 자리: 바이저에 맺힌 새벽 이슬비">
+          <defs>
+            <pattern id="rain" width="34" height="46" patternUnits="userSpaceOnUse" patternTransform="rotate(16)">
+              <path d="M6 0 V20" stroke="#FFFFFF" stroke-width="1"/><path d="M23 22 V34" stroke="#C4C4C4" stroke-width=".7"/>
+            </pattern>
+          </defs>
+          <rect width="400" height="300" fill="#0A0A0A"/>
+          <rect width="400" height="300" fill="url(#rain)"/>
+          <rect x="0" y="206" width="400" height="6" fill="#FFFFFF"/>
+        </svg>
+        <span class="slot-tag">이미지 교체 · 4:3</span>
+      </div>
+      <figcaption><b>이슬비 23분</b><span>05:58</span></figcaption>
+    </figure>
+    <figure class="plate" data-wipe>
+      <div class="slot">
+        <svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="이미지 교체 자리: 지평선 위로 해가 뜨는 순간">
+          <defs>
+            <clipPath id="sky"><rect x="0" y="0" width="400" height="172"/></clipPath>
+            <clipPath id="gnd"><rect x="0" y="172" width="400" height="128"/></clipPath>
+          </defs>
+          <rect x="0" y="0" width="400" height="172" fill="#FFFFFF"/>
+          <rect x="0" y="172" width="400" height="128" fill="#0A0A0A"/>
+          <circle cx="262" cy="172" r="54" fill="none" stroke="#0A0A0A" stroke-width="2" clip-path="url(#sky)"/>
+          <circle cx="262" cy="172" r="54" fill="none" stroke="#FFFFFF" stroke-width="2" clip-path="url(#gnd)"/>
+          <path d="M0 262 C120 234 260 228 400 242" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+        </svg>
+        <span class="slot-tag">이미지 교체 · 4:3</span>
+      </div>
+      <figcaption><b>일출, 밤이 끝난 시각</b><span>07:53</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ 07 시즌 결산 (흑 34 / 백 66) ============ -->
+<section class="season" id="season" aria-labelledby="se-title">
+  <div class="stand f-black">
+    <p class="kicker">096 · 시즌 결산</p>
+    <h2 class="h2" id="se-title">149점, 7점 모자란 해</h2>
+    <p>마지막 라운드에서 41번 차를 앞선 차는 #8 베르텍스 레이싱이었다. 24시간 레이스는 점수가 두 배라 1위와 2위의 차이가 14점이다. 두 차의 순서가 바뀌었다면 챔피언도 바뀌었다.</p>
+    <table class="st-table">
+      <caption class="sr">2027 드라이버즈 챔피언십 최종 순위</caption>
+      <thead><tr><th scope="col">순위</th><th scope="col">차량</th><th scope="col">점수</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>#8 베르텍스 레이싱</td><td>156</td></tr>
+        <tr class="us"><td>2</td><td>#41 북항 모터웍스</td><td>149</td></tr>
+        <tr><td>3</td><td>#23 노르데 GT</td><td>131</td></tr>
+        <tr><td>4</td><td>#5 하르마탄 모터스포츠</td><td>118</td></tr>
+        <tr><td>5</td><td>#77 카이로스 엔듀런스</td><td>104</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="cal f-white">
+    <div class="cal-head">
+      <h3 class="h3">2027 솔스티스 내구 시리즈 · 41번 차 기록</h3>
+      <p class="meta">8라운드 · 2위 이상 5회 · 우승 2회</p>
+    </div>
+    <div class="scroll-x" tabindex="0" role="region" aria-label="2027 시즌 라운드별 결과 표">
+      <table class="cal-table">
+        <thead><tr><th scope="col">R</th><th scope="col">날짜</th><th scope="col">서킷</th><th scope="col">형식</th><th scope="col">결과</th><th scope="col" class="r">점수</th></tr></thead>
+        <tbody>
+          <tr><td>R1</td><td>03.13</td><td class="c">알카스르 서킷</td><td>6시간</td><td class="p">4위</td><td class="r">12</td></tr>
+          <tr><td>R2</td><td>04.17</td><td class="c">포르타 마리나</td><td>6시간</td><td class="p">2위</td><td class="r">18</td></tr>
+          <tr><td>R3</td><td>05.22</td><td class="c">베르겐하임 링</td><td>1,000 km</td><td class="p">1위</td><td class="r">25</td></tr>
+          <tr><td>R4</td><td>06.26</td><td class="c">남해 해협 서킷</td><td>6시간</td><td class="p">6위</td><td class="r">8</td></tr>
+          <tr><td>R5</td><td>08.21</td><td class="c">솔베르크 하이츠</td><td>6시간</td><td class="p">3위</td><td class="r">15</td></tr>
+          <tr><td>R6</td><td>09.25</td><td class="c">미사키다이</td><td>8시간</td><td class="p">1위</td><td class="r">25</td></tr>
+          <tr><td>R7</td><td>10.30</td><td class="c">산타 루치아 시가지</td><td>6시간</td><td class="p">5위</td><td class="r">10</td></tr>
+          <tr class="now"><td>R8</td><td>12.18</td><td class="c">카르스트 링 <span class="tag">이번 호</span></td><td>24시간 · 점수 2배</td><td class="p">2위</td><td class="r">36</td></tr>
+        </tbody>
+        <tfoot><tr><td colspan="5">시즌 합계 · 챔피언십 2위</td><td class="r">149</td></tr></tfoot>
+      </table>
+    </div>
+    <p class="cal-note meta">순위 점수 25·18·15·12·10·8. 24시간 레이스만 2배를 준다. 모든 라운드는 토요일 출발이다.</p>
+    <div class="next">
+      <p class="kicker">2028 개막전</p>
+      <b>3월 11일(토) · 알카스르 서킷 6시간</b>
+      <a class="more" href="#subscribe">15호 예고 <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 08 정기구독 CTA (흑 면 · 유일한 중앙축) ============ -->
+<section class="cta f-black" id="subscribe" aria-labelledby="cta-title">
+  <p class="kicker">정기구독 · 2028년 4권</p>
+  <h2 class="h2" id="cta-title">가장 긴 밤은 해마다 돌아온다</h2>
+  <p class="price num">1년 4권 <b>64,000원</b> · 권당 16,000원(정가보다 2,000원 낮음)</p>
+  <div class="acts">
+    <a class="btn" href="#subscribe">정기구독 신청</a>
+    <a class="more" href="#cover">14호만 구매 · 18,000원 <span aria-hidden="true">→</span></a>
+  </div>
+  <p class="meta num">15호는 2028년 3월 25일에 나온다 — 알카스르 개막전 리포트와 2028 시즌 캘린더.</p>
+</section>
+</main>
+
+<!-- ============ 푸터 (터미네이터 워드마크 30/70) ============ -->
+<footer class="foot f-white">
+  <div class="foot-top">
+    <div class="foot-mark term" aria-hidden="true">
+      <span class="term-a">UMBRA</span>
+      <span class="term-b">UMBRA</span>
+    </div>
+    <p class="foot-tag">계간 · 3·6·9·12월 발행<b>가장 긴 밤의 기록</b></p>
+  </div>
+  <div class="foot-cols">
+    <div><h2>매거진</h2><ul><li><a href="#contents">이번 호 차례</a></li><li><a href="#cover">과월호 13권</a></li><li><a href="#subscribe">정기구독</a></li><li><a href="#subscribe">단권 구매</a></li></ul></div>
+    <div><h2>시리즈</h2><ul><li><a href="#season">2027 시즌 기록</a></li><li><a href="#season">최종 순위</a></li><li><a href="#telemetry">텔레메트리 아카이브</a></li></ul></div>
+    <div><h2>편집부</h2><ul><li><a href="#cover">기고 안내</a></li><li><a href="#cover">사진 제보</a></li><li><a href="#cover">광고 문의</a></li></ul></div>
+    <div><h2>고지</h2><p>이 사이트에 나오는 매거진·팀·드라이버·서킷·시리즈는 모두 가상입니다. 사진 자리는 교체용 플레이트입니다.</p></div>
+  </div>
+  <div class="foot-bot"><span class="num">© 2027 UMBRA 편집부 · 계간 모터스포츠 매거진 · 14호</span><a class="tl" href="#cover">맨 위로 ↑</a></div>
+</footer>
+
+<script>
+(()=>{
+  const d=document;d.documentElement.classList.add('js');
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.2});
+  d.querySelectorAll('[data-wipe],[data-fade]').forEach(el=>io.observe(el));
+  const links=[...d.querySelectorAll('.menu a')];
+  const spy=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;links.forEach(a=>{if(a.hash==='#'+e.target.id)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})}),{rootMargin:'-45% 0px -50% 0px'});
+  links.forEach(a=>{const s=d.querySelector(a.hash);if(s)spy.observe(s)});
+  const btn=d.querySelector('.menu-btn'),dr=d.getElementById('drawer');
+  const set=o=>{btn.setAttribute('aria-expanded',o);btn.setAttribute('aria-label',o?'메뉴 닫기':'메뉴 열기');dr.hidden=!o;d.body.style.overflow=o?'hidden':''};
+  btn.addEventListener('click',()=>set(btn.getAttribute('aria-expanded')!=='true'));
+  dr.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});
+  d.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dr.hidden){set(false);btn.focus()}});
+})();
+</script>
+</body>
+</html>

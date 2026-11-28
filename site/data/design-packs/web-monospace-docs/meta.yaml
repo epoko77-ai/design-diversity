@@ -2,15 +2,18 @@ slug: web-monospace-docs
 display_name: Monospace Docs
 track: web
 family: monospace-docs
-summary: 전면 모노스페이스 타이포·흰 배경·헤어라인 격자·각진 코드 블록으로 짠 라이트 모드 문서/레퍼런스 사이트 스타일. 정보 밀도와 정렬 정밀함만으로 성립.
+summary: 가상 오픈소스 라이브러리의 라이트 모드 문서 랜딩 템플릿. 전면 모노스페이스(한글은 IBM Plex Sans KR 폴백), 1px 헤어라인과 #f6f6f4 회색 면, 블루 한 점으로 짰다. 시그니처는 편집기식 열 눈금자와 원고지 셀이다. 히어로의 40칸 표본에서 한글 표가 블루 가이드선에 닫히고, 사이드 내비 문서·API 표·칸으로 쪼갠 벤치마크 막대가 이어진다. 원페이지 8섹션.
 axes: { color: mono, type: mono, layout: strict-grid, space: dense, motion: none }
 sources:
   - { title: "Geist Design System — Vercel", url: "https://vercel.com/geist/introduction", type: official }
   - { title: "Carbon Design System — IBM", url: "https://carbondesignsystem.com/", type: official }
   - { title: "Geist UI — GitHub", url: "https://github.com/geist-org/geist-ui", type: official }
 fonts:
-  - { name: "IBM Plex Mono", source: "Google Fonts", license: "SIL Open Font License 1.1" }
-  - { name: "JetBrains Mono", source: "Google Fonts", license: "SIL Open Font License 1.1" }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
+  - { name: "IBM Plex Mono", source: "Google Fonts", license: "SIL Open Font License 1.1", url: "https://fonts.google.com/specimen/IBM+Plex+Mono", weights: [300, 400, 500, 600] }
+  - { name: "IBM Plex Sans KR", source: "Google Fonts", license: "SIL Open Font License 1.1", url: "https://fonts.google.com/specimen/IBM+Plex+Sans+KR", weights: [300, 400, 500, 600], role: "한글 글리프 폴백" }
+license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰·템플릿이며 원자산 사본이 아님. 템플릿 속 브랜드(gyeol)·인물은 가상."
 source_depth: full
+spec_version: v5
+template: template/index.html
 status: pass
+qa: {check_web: pass, render: pass, visual_review: pass}

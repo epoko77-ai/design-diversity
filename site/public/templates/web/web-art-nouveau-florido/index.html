@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메종 브리유 — 서촌 꽃 아틀리에</title>
+<meta name="description" content="플로럴 폼 없이 가지와 덩굴로 형태를 잡는 서촌의 꽃 아틀리에. 이번 주 제철 꽃 21종, 금요일 다발은 수요일 18시 마감.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Cormorant+SC:wght@500;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Serif+KR:wght@400;500;600&display=swap">
+<style>
+/* ============ 1. 토큰 — 색·폰트·간격은 여기서만 바꾼다 ============ */
+:root{
+  /* 색 — 원본 팔레트 6색 + 버튼 눌림 1색(원본 인터랙션 절) */
+  --bg:#F2EBD9;          /* 크림 캔버스 */
+  --bg-alt:#EAE1CB;      /* 표면 변주 */
+  --ink:#2E2A22;         /* 본문·헤드라인 */
+  --plum:#6B4869;        /* 라벨·키커·딥 강조·CTA 면 */
+  --plum-press:#5A3C58;  /* 솔리드 버튼 hover */
+  --gold:#C9A227;        /* 곡선·프레임 전용 (텍스트 금지) */
+  --sage:#6E7E5B;        /* 보조 곡선·잎 */
+  /* 장식 SVG가 읽는 색 — 섹션마다 덮어써서 톤을 바꾼다 */
+  --o-gold:var(--gold); --o-sage:var(--sage); --o-plum:var(--plum); --o-cream:var(--bg);
+  /* 폰트 — 라틴은 Cormorant/EB Garamond, 한글은 Noto Serif KR로 자동 폴백 */
+  --f-display:"Cormorant Garamond","Noto Serif KR",Georgia,"Times New Roman",serif;
+  --f-sc:"Cormorant SC","Cormorant Garamond","Noto Serif KR",Georgia,serif;
+  --f-body:"EB Garamond","Noto Serif KR",Georgia,serif;
+  /* 타이포 스케일 */
+  --t-hero:clamp(3.1rem,8.2vw,7.8rem);
+  --t-num:clamp(15rem,38vw,34rem);
+  --t-h2-xl:clamp(2.3rem,4.4vw,4rem);
+  --t-h2:clamp(1.9rem,3.2vw,2.9rem);
+  --t-stat:clamp(2.1rem,3vw,2.6rem);
+  --t-price:1.6rem;
+  --t-month:1.9rem;
+  --t-h3:1.35rem;
+  --t-quote:clamp(1.5rem,2.6vw,2.1rem);
+  --t-lead:1.25rem;
+  --t-body:1.1rem;
+  --t-small:.95rem;
+  --t-label:.82rem;
+  --t-cap:.78rem;
+  --t-drop:5.4rem;
+  /* 간격 (8px 단위) */
+  --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;--s8:128px;
+  --sec:clamp(80px,9vw,128px);
+  --max:1080px; --max-wide:1280px; --px:56px;
+  --band-h:clamp(48px,5vw,72px);
+  /* 형태 — 4모서리 균일 radius 금지 */
+  --r-card:60px 8px 60px 8px;
+  --r-btn:26px 8px 26px 8px;
+  --r-panel:80px 12px 80px 12px;
+  --r-chip:10px 2px 10px 2px;
+  /* 모션 */
+  --ease:cubic-bezier(.34,1.2,.64,1); --dur:420ms;
+  --wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 8' preserveAspectRatio='none'%3E%3Cpath d='M0 5.2C12 2.4 22 2 36 4.4S62 7.4 78 4.6 104 1.6 120 3.4' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+@media (max-width:1079px){:root{--px:40px;--r-panel:64px 10px 64px 10px}}
+@media (max-width:719px){:root{--px:24px;--r-card:40px 8px 40px 8px;--r-panel:40px 8px 40px 8px}}
+
+/* ============ 2. 기본 ============ */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:96px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:var(--t-body);line-height:1.75;word-break:keep-all;overflow-wrap:break-word;font-synthesis-style:none;font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+svg{display:block;overflow:visible}
+symbol{overflow:visible}
+a{color:inherit}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;margin:0;color:inherit;letter-spacing:-.01em}
+p,figure,blockquote,dl,dd{margin:0}
+.wrap{max-width:calc(var(--max) + 2*var(--px));margin:0 auto;padding:0 var(--px)}
+.wide{max-width:calc(var(--max-wide) + 2*var(--px));margin:0 auto;padding:0 var(--px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:16px;top:-60px;z-index:99;background:var(--plum);color:var(--bg);padding:10px 18px;border-radius:var(--r-chip);text-decoration:none}
+.skip:focus{top:12px}
+:focus-visible{outline:2px solid var(--plum);outline-offset:3px}
+.on-plum :focus-visible{outline-color:var(--bg)}
+.label{display:block;font-family:var(--f-body);font-size:var(--t-label);font-weight:500;letter-spacing:.16em;font-variant-caps:small-caps;color:var(--plum);line-height:1.5}
+.label .ko{letter-spacing:.06em}
+.nw{white-space:nowrap}
+.sec{position:relative;padding:var(--sec) 0}
+.sec-head h2{font-size:var(--t-h2);line-height:1.2;margin-top:20px}
+.sec-head p{margin-top:24px;max-width:34em}
+
+/* 곡선 밑줄 링크 — 세이지 옅은 곡선 위로 머스터드 곡선이 좌→우로 그려진다 */
+.u{position:relative;text-decoration:none;padding-bottom:3px}
+.u::before,.u::after{content:"";position:absolute;left:0;right:0;bottom:-5px;height:8px;-webkit-mask:var(--wave) 0 50%/100% 100% no-repeat;mask:var(--wave) 0 50%/100% 100% no-repeat;pointer-events:none}
+.u::before{background:var(--sage);opacity:.5}
+.u::after{background:var(--gold);transform:scaleX(0);transform-origin:left center;transition:transform 300ms var(--ease)}
+.u:hover::after,.u[aria-current]::after{transform:scaleX(1)}
+.u:active{color:var(--plum)}
+.nav .u::before,.ft .u::before{display:none}
+.on-plum .u::before{background:var(--bg);opacity:.45}
+
+/* 버튼 — 비대칭 알약 */
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:48px;padding:11px 28px;border:1.5px solid var(--gold);border-radius:var(--r-btn);font-family:var(--f-body);font-size:1rem;font-weight:500;letter-spacing:.04em;line-height:1.3;color:var(--ink);background:transparent;text-decoration:none;cursor:pointer;transition:background-color var(--dur) var(--ease),border-color var(--dur) var(--ease),transform 120ms ease}
+.btn svg{width:15px;height:15px;color:var(--sage);transition:transform 360ms var(--ease)}
+.btn:hover{border-width:2px;padding:10.5px 27.5px}
+.btn:hover svg{transform:scale(1.08) rotate(-8deg)}
+.btn:active{transform:scale(.97)}
+.btn-solid{background:var(--plum);border-color:var(--plum);color:var(--bg)}
+.btn-solid svg{color:var(--gold)}
+.btn-solid:hover{background:var(--plum-press);border-color:var(--plum-press)}
+.btn-cream{border-color:var(--gold);color:var(--bg);font-size:1.1rem}
+.btn-cream svg{color:var(--gold)}
+
+/* 장식 공통 */
+.band{position:relative;height:var(--band-h);overflow:hidden;pointer-events:none}
+.band svg{width:100%;height:100%}
+.band.fx svg{transform:scaleX(-1)} .band.fy svg{transform:scaleY(-1)} .band.fxy svg{transform:scale(-1,-1)}
+.fil{position:absolute;width:var(--fs,140px);height:var(--fs,140px);pointer-events:none;z-index:0}
+.fil.tl{top:var(--fo,0);left:var(--fo,0)}
+.fil.tr{top:var(--fo,0);right:var(--fo,0);transform:scaleX(-1)}
+.fil.bl{bottom:var(--fo,0);left:var(--fo,0);transform:scaleY(-1)}
+.fil.br{bottom:var(--fo,0);right:var(--fo,0);transform:scale(-1,-1)}
+.wm{position:absolute;width:min(40vw,480px);height:min(40vw,480px);opacity:.15;pointer-events:none;z-index:0}
+
+/* 이미지 슬롯 — 상단 아치 + 머스터드 이중 프레임. 사진은 .slot 안에 <img>로 넣는다 */
+.slot{position:relative;aspect-ratio:var(--ar,3/4);background:var(--tone,var(--bg-alt));border-radius:50% 50% 8px 8px/var(--ry,37.5%) var(--ry,37.5%) 8px 8px;outline:1.5px solid var(--gold);outline-offset:7px;overflow:hidden;isolation:isolate}
+.slot>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slot .motif{position:absolute;left:8%;top:12%;width:84%;height:auto;aspect-ratio:1;opacity:.42;transition:transform 360ms var(--ease)}
+.slot-cap{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:2;background:var(--bg);color:var(--ink);font-size:var(--t-cap);letter-spacing:.06em;line-height:1.4;padding:4px 12px;border-radius:var(--r-chip);white-space:nowrap}
+.t-sage{--tone:var(--sage);--o-gold:var(--bg);--o-sage:var(--bg);--o-plum:var(--bg)}
+.t-plum{--tone:var(--plum);--o-gold:var(--gold);--o-sage:var(--bg);--o-plum:var(--bg)}
+.t-gold{--tone:var(--gold);--o-gold:var(--plum);--o-sage:var(--plum);--o-plum:var(--plum)}
+.t-alt{--tone:var(--bg-alt)}
+.t-alt .motif{opacity:.7}
+
+/* ============ 3. 헤더 ============ */
+.hd{position:sticky;top:0;z-index:50;background:var(--bg)}
+.hd-in{height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.brand{display:flex;align-items:baseline;gap:12px;text-decoration:none;white-space:nowrap}
+.brand b{font-family:var(--f-sc);font-weight:600;font-size:1.3rem;letter-spacing:.05em}
+.brand span{font-size:var(--t-cap);color:var(--plum);letter-spacing:.08em}
+.nav ul{display:flex;gap:28px;list-style:none;margin:0;padding:0}
+.nav a{font-size:var(--t-small)}
+.nav a[aria-current]{color:var(--plum)}
+.hd-cta{min-height:40px;padding:7px 22px;font-size:var(--t-label);letter-spacing:.08em}
+.hd-cta:hover{padding:6.5px 21.5px}
+.hd-band{height:20px;opacity:.55;overflow:hidden;margin-top:-12px}
+.hd-band svg{width:100%;height:100%}
+.burger{display:none;width:48px;height:48px;align-items:center;justify-content:center;background:none;border:0;color:var(--ink);cursor:pointer;border-radius:var(--r-chip)}
+.burger svg{width:26px;height:26px}
+.ov{position:fixed;inset:0;z-index:40;background:var(--bg);padding:120px var(--px) 48px;overflow:auto}
+.ov[hidden]{display:none}
+.ov ul{list-style:none;margin:0;padding:0;display:grid;gap:28px}
+.ov a{font-family:var(--f-display);font-size:1.6rem;text-decoration:none}
+.ov .fil{--fs:120px}
+
+/* ============ 4. 히어로 ============ */
+.hero{position:relative;overflow:hidden;padding-top:clamp(16px,3vw,40px)}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:clamp(40px,7vw,112px);align-items:start}
+.hero-copy{position:relative;padding-top:88px}
+.hero-copy .fil{--fs:120px;left:-58px;top:6px}
+.hero h1{font-size:var(--t-hero);line-height:1.08;letter-spacing:-.025em;margin:24px 0 32px}
+.hero h1 .l2{display:block;padding-left:1.4em}
+.lead{font-size:var(--t-lead);line-height:1.6;max-width:29em}
+.cta-row{display:flex;flex-wrap:wrap;gap:16px;margin-top:32px}
+.hero-meta{display:grid;grid-template-columns:auto 1fr;gap:8px 24px;margin-top:48px;font-size:var(--t-small);line-height:1.6;max-width:34em}
+.hero-meta dt{font-size:var(--t-label);letter-spacing:.16em;font-variant-caps:small-caps;color:var(--plum);padding-top:1px}
+.hero-arch{position:relative;margin:28px 14px 0 0}
+.arch-box{position:relative}
+.hero-arch .slot{outline:none}
+.hero-arch .motif{left:6%;top:14%;width:88%;opacity:.5}
+.arch-orn{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.arch-orn .fr{fill:none;stroke:var(--gold);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.hero-arch figcaption{margin-top:40px;font-size:var(--t-small);display:flex;gap:12px;align-items:baseline}
+.hero .wm{left:34%;bottom:36px;width:min(44vw,600px);height:min(44vw,600px)}
+.hero .band{margin-top:56px}
+
+/* ============ 5. 아틀리에 (콘텐츠 상세) ============ */
+.atl{overflow:hidden}
+.atl-grid{display:grid;grid-template-columns:5fr 7fr;gap:clamp(40px,7vw,96px);align-items:start}
+.atl-img{position:relative;margin-top:96px}
+.atl-img .fil{--fs:110px;right:-34px;bottom:-34px;left:auto;top:auto}
+.atl-img figcaption{margin-top:28px;font-size:var(--t-small)}
+.atl h2{font-size:var(--t-h2);line-height:1.2;margin:20px 0 48px}
+.cols{position:relative;columns:2;column-gap:48px}
+.cols p+p{margin-top:1.1em}
+.cols-curve{position:absolute;left:50%;top:6px;bottom:6px;width:24px;transform:translateX(-50%);opacity:.3}
+.cols-curve path{fill:none;stroke:var(--sage);stroke-width:1;vector-effect:non-scaling-stroke}
+.drop{float:left;position:relative;isolation:isolate;font-family:var(--f-display);font-size:var(--t-drop);font-weight:600;line-height:.86;color:var(--plum);margin:8px 18px 0 0;padding:8px 10px 4px 12px}
+.drop svg{position:absolute;left:-12px;top:-14px;width:76px;height:76px;z-index:-1}
+.pull{position:relative;margin:56px 0 0 -14%;padding:8px 0 0 64px;max-width:40em}
+.pull p{font-family:var(--f-display);font-style:italic;font-weight:500;font-size:var(--t-quote);line-height:1.4}
+.pull .qm{position:absolute;left:0;top:-18px;font-family:var(--f-display);font-size:6rem;line-height:1;color:var(--gold)}
+.pull cite{display:block;margin-top:16px;font-style:normal}
+.sign{display:flex;gap:16px;align-items:center;margin-top:48px;font-size:var(--t-small)}
+.sign svg{width:110px;height:20px}
+
+/* ============ 6. 꽃 달력 (쇼피스 · 풀블리드 덩굴) ============ */
+.cal-sec{background:var(--bg-alt);overflow:hidden}
+.cal-head{display:grid;grid-template-columns:7fr 5fr;gap:48px;align-items:end;position:relative;z-index:1}
+.cal-head h2{font-size:var(--t-h2-xl);line-height:1.08;margin-top:20px}
+.cal{position:relative;margin-top:72px;z-index:1}
+.cal ol{list-style:none;margin:0;padding:0}
+.cal li .mn{font-family:var(--f-display);font-size:var(--t-month);font-weight:600;line-height:1;font-variant-numeric:lining-nums}
+.cal li .mn small{font-size:.5em;margin-left:2px;font-weight:500}
+.cal li .fl{display:block;font-size:var(--t-small);line-height:1.45;margin-top:8px}
+.cal li .ct{display:block;font-size:var(--t-cap);letter-spacing:.06em;color:var(--plum);margin-top:4px}
+.cal li.now .mn{color:var(--plum)}
+.cal li.now .tag{display:inline-block;margin-left:8px;vertical-align:4px;font-size:var(--t-cap);letter-spacing:.08em;color:var(--bg);background:var(--plum);padding:1px 10px;border-radius:var(--r-chip)}
+.seg,.seg-bud{display:none}
+.cal-note{margin-top:40px;font-size:var(--t-small)}
+.cal-sec .fil.tr{--fs:150px}
+.cal-sec .fil.bl{--fs:130px}
+.cal-head .wm{left:30%;top:-64px;width:300px;height:300px;opacity:.14}
+@media (max-width:1079px){.cal-head .wm{left:auto;right:-60px;top:-90px;width:220px;height:220px}}
+@media (min-width:1080px){
+  .cal{padding:136px 0}
+  .cal-vine{width:100%;height:auto;aspect-ratio:1440/240}
+  .cal li{position:absolute;left:calc((var(--i) + .5)*100%/12);width:15%;height:136px;display:flex;flex-direction:column;text-align:center;transform:translateX(var(--sx,-50%))}
+  .cal li.up{top:0;justify-content:flex-end;padding-bottom:6px}
+  .cal li.dn{bottom:0;justify-content:flex-start;padding-top:10px}
+  .cal li.first{--sx:-22%} .cal li.last{--sx:-78%}
+}
+
+/* ============ 7. 다발 갤러리 ============ */
+.gal-sec{overflow:hidden}
+.gal-head{display:grid;grid-template-columns:6fr 5fr;gap:48px;align-items:end}
+.gal{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;align-items:start;margin-top:80px}
+.gal-col{display:grid;gap:56px}
+.gal-col:nth-child(2){margin-top:40px}
+.gal-col:nth-child(3){margin-top:80px}
+.tile figcaption{margin-top:26px}
+.tile h3{font-size:var(--t-h3);line-height:1.3}
+.tile .meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:var(--t-small)}
+.tile .meta b{font-weight:500}
+.tile .meta span{color:var(--plum)}
+.tile:hover .motif{transform:scale(1.06)}
+.gal-sec .wm{right:-60px;bottom:40px;opacity:.12}
+.gal-sec .fil.tl{--fs:140px;--fo:24px}
+.gal-sec .fil.br{--fs:120px;--fo:24px}
+
+/* ============ 8. 숫자 (쇼피스 · 플럼 풀블리드) ============ */
+.num-sec{background:var(--plum);color:var(--bg);overflow:hidden;--o-sage:var(--bg);--o-plum:var(--bg)}
+.num-sec .label{color:var(--bg)}
+.num-sec .band{opacity:.9}
+.num-grid{position:relative;z-index:1;display:grid;grid-template-columns:5fr 7fr;gap:clamp(32px,6vw,96px);align-items:center}
+.zero{position:relative;font-family:var(--f-display);font-weight:500;font-size:var(--t-num);line-height:.8;text-align:center;letter-spacing:0;font-variant-numeric:lining-nums}
+.zero svg{position:absolute;left:50%;top:50%;width:62%;height:auto;aspect-ratio:2/3;transform:translate(-46%,-52%)}
+.num-copy h2{font-size:var(--t-h2-xl);line-height:1.1;margin-top:20px}
+.num-copy>p{margin-top:24px;max-width:31em}
+.stats{list-style:none;margin:48px 0 0;padding:0}
+.stats li{position:relative;display:grid;grid-template-columns:10.5rem 1fr;gap:4px 28px;align-items:baseline;padding:22px 0}
+.stats li::before{content:"";position:absolute;left:0;right:0;top:-4px;height:8px;background:var(--gold);opacity:.75;-webkit-mask:var(--wave) 0 50%/100% 100% no-repeat;mask:var(--wave) 0 50%/100% 100% no-repeat}
+.stats li:nth-child(even)::before{transform:scaleX(-1)}
+.stat-n{font-family:var(--f-display);font-size:var(--t-stat);font-weight:500;line-height:1;font-variant-numeric:lining-nums;white-space:nowrap}
+.stat-n small{font-size:.42em;margin-left:4px;font-family:var(--f-body)}
+.stats b{display:block;font-weight:500}
+.stats .sd span{display:block;font-size:var(--t-small)}
+.num-sec .fil{--fs:150px;--fo:28px}
+
+/* ============ 9. 수업 (메뉴 + 덩굴 리더) ============ */
+.cls-grid{display:grid;grid-template-columns:4fr 7fr;gap:clamp(40px,7vw,104px);align-items:start}
+.cls-side{position:relative}
+.cls-side .slot{margin-top:56px;max-width:360px}
+.cls-side h2{font-size:var(--t-h2);line-height:1.2;margin-top:20px}
+.cls-side>p{margin-top:24px}
+.menu{list-style:none;margin:0;padding:0}
+.menu li{padding:30px 0 28px;position:relative}
+.menu li+li::before{content:"";position:absolute;left:0;width:62%;top:0;height:8px;background:var(--sage);opacity:.35;-webkit-mask:var(--wave) 0 50%/100% 100% no-repeat;mask:var(--wave) 0 50%/100% 100% no-repeat}
+.menu li:nth-child(odd)+li::before{left:auto;right:0;transform:scaleX(-1)}
+.menu-top{display:flex;align-items:flex-end;gap:16px}
+.menu-top h3{font-size:var(--t-h3);line-height:1.3}
+.menu-top h3 em{display:block;font-family:var(--f-body);font-style:normal;font-size:var(--t-label);letter-spacing:.16em;font-variant-caps:small-caps;color:var(--plum);font-weight:500;margin-bottom:4px}
+.leader{flex:1;min-width:48px;height:16px;margin-bottom:9px}
+.leader path{fill:none;stroke:var(--gold);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.leader circle{fill:var(--sage)}
+.price{font-family:var(--f-display);font-size:var(--t-price);font-weight:600;line-height:1.1;white-space:nowrap;font-variant-numeric:lining-nums}
+.price small{font-family:var(--f-body);font-size:.55em;font-weight:500;margin-left:2px}
+.menu p{margin-top:10px;font-size:var(--t-small);line-height:1.65;max-width:36em}
+.menu-note{margin-top:24px;font-size:var(--t-small);color:var(--plum)}
+.cls-sec .fil.tr{--fs:130px;--fo:20px}
+.cls-sec .fil.bl{--fs:90px;--fo:0}
+
+/* ============ 10. 후기 ============ */
+.voice-sec{position:relative;background:var(--bg-alt);overflow:hidden;padding:clamp(72px,8vw,112px) 0}
+.qcard{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:clamp(40px,5vw,56px) clamp(28px,6vw,72px);border:1.5px solid var(--gold);border-radius:var(--r-card);background:var(--bg)}
+.qcard .fil{--fs:88px;--fo:10px}
+.qcard .qm{position:absolute;font-family:var(--f-display);font-size:5.6rem;line-height:1;color:var(--gold);pointer-events:none}
+.qcard .qm.o{left:-24px;top:-30px}
+.qcard .qm.c{right:-20px;bottom:-62px}
+.qcard blockquote p{font-family:var(--f-display);font-size:var(--t-quote);line-height:1.5;font-weight:500}
+.qcard footer{margin-top:28px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline}
+.qcard footer .label{display:inline}
+.qcard footer span{font-size:var(--t-label)}
+.voice-note{position:relative;z-index:1;max-width:760px;margin:48px auto 0;font-size:var(--t-small);display:flex;gap:12px;align-items:center}
+.voice-note svg{width:18px;height:18px;color:var(--sage);flex:none}
+.voice-sec .wm.l{left:-120px;top:20%;width:380px;height:380px;opacity:.12;transform:scaleX(-1)}
+.voice-sec .wm.r{right:-100px;bottom:-40px;width:340px;height:340px;opacity:.12}
+
+/* ============ 11. CTA ============ */
+.cta-sec{padding:var(--sec) 0 calc(var(--sec)*.75)}
+.cta-panel{position:relative;overflow:hidden;background:var(--plum);color:var(--bg);border-radius:var(--r-panel);padding:clamp(48px,6vw,88px) clamp(28px,7vw,104px);--o-gold:var(--bg);--o-sage:var(--gold);--o-plum:var(--gold)}
+.cta-panel .fil{--fs:100px;--fo:18px;opacity:.9}
+.cta-panel .label{color:var(--bg)}
+.cta-panel h2{position:relative;z-index:1;font-size:var(--t-h2-xl);line-height:1.12;margin-top:20px;max-width:13em}
+.cta-panel>p{position:relative;z-index:1;margin-top:24px;max-width:32em}
+.cta-panel .cta-row{position:relative;z-index:1;margin-top:40px;align-items:center;gap:28px}
+.cta-info{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 40px;margin-top:56px;padding-top:32px}
+.cta-info::before{content:"";position:absolute;left:0;width:72%;top:0;height:10px;background:var(--gold);-webkit-mask:var(--wave) 0 50%/100% 100% no-repeat;mask:var(--wave) 0 50%/100% 100% no-repeat}
+.cta-info dt{font-size:var(--t-label);letter-spacing:.16em;font-variant-caps:small-caps}
+.cta-info dd{font-size:var(--t-small);margin-top:4px}
+
+/* ============ 12. 푸터 ============ */
+.ft{padding:0 0 40px}
+.ft-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:48px;padding-top:40px}
+.ft-col{position:relative}
+.ft-col+.ft-col .vc{position:absolute;left:-30px;top:0;bottom:0;width:14px;opacity:.25}
+.vc path{fill:none;stroke:var(--sage);stroke-width:1;vector-effect:non-scaling-stroke}
+.ft .brand b{font-size:1.6rem}
+.ft-col>p{margin-top:16px;font-size:var(--t-small);max-width:24em}
+.ft h3{font-family:var(--f-body);font-size:var(--t-label);font-weight:500;letter-spacing:.16em;font-variant-caps:small-caps;color:var(--plum)}
+.ft ul{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.ft ul a,.ft address{font-size:var(--t-small);font-style:normal;line-height:1.7}
+.ft address{margin-top:16px}
+.ft-bot{margin-top:64px;text-align:center}
+.ft-bot svg{width:40%;min-width:220px;height:auto;aspect-ratio:600/36;margin:0 auto}
+.ft-bot p{margin-top:16px;font-size:var(--t-label);letter-spacing:.04em}
+
+/* ============ 13. 모션 ============ */
+@keyframes grow{from{clip-path:inset(108% -40% -40% -40%)}to{clip-path:inset(-40% -40% -40% -40%)}}
+@keyframes bloomin{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+.arch-orn{animation:grow 1600ms cubic-bezier(.45,0,.2,1) 150ms both}
+.rv [data-rv]{opacity:0;transform:translateY(20px);transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease);transition-delay:var(--d,0ms)}
+.rv [data-rv].in{opacity:1;transform:none}
+.rv .band[data-rv]{transform:none;transition-duration:800ms}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:opacity 200ms linear!important;scroll-behavior:auto!important}
+  .btn:hover svg,.tile:hover .motif{transform:none}
+}
+
+/* ============ 14. 반응형 ============ */
+@media (max-width:1079px){
+  .nav,.hd-cta{display:none}
+  .burger{display:inline-flex}
+  .hero-grid{grid-template-columns:7fr 5fr;gap:48px}
+  .hero-copy{padding-top:56px}
+  .hero-copy .fil{display:none}
+  .hero-meta{grid-template-columns:1fr;gap:2px}
+  .hero-meta dd+dt{margin-top:12px}
+  .atl-grid{grid-template-columns:5fr 7fr}
+  .atl-img{margin-top:72px}
+  .cols{columns:1}
+  .cols-curve{display:none}
+  .pull{margin-left:0}
+  .cal-head,.gal-head{grid-template-columns:1fr;gap:20px}
+  .cal-vine{display:none}
+  .cal ol{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(6,auto);column-gap:40px}
+  .cal li{position:relative;padding:14px 0 14px 60px;min-height:96px}
+  .seg{display:block;position:absolute;left:12px;top:0;width:28px;height:100%}
+  .seg path{fill:none;stroke:var(--gold);stroke-width:1.6;vector-effect:non-scaling-stroke}
+  .cal li:nth-child(even) .seg{transform:scaleX(-1)}
+  .seg-bud{display:block;position:absolute;left:20px;top:26px;width:12px;height:12px;background:var(--gold);border-radius:0 50% 50% 50%;transform:rotate(45deg)}
+  .cal li.now .seg-bud{background:var(--plum);width:16px;height:16px;left:18px}
+  .gal{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 32px}
+  .gal-col{gap:48px}
+  .gal-col:nth-child(3){margin-top:0;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+  .gal-col:nth-child(3) .tile:nth-child(2){margin-top:40px}
+  .num-grid{grid-template-columns:4fr 7fr}
+  .stats li{grid-template-columns:9rem 1fr}
+  .cls-grid{grid-template-columns:1fr}
+  .cls-side{display:grid;grid-template-columns:1fr minmax(0,240px);gap:40px;align-items:end}
+  .cls-side .slot{margin-top:0}
+  .cta-info{grid-template-columns:1fr 1fr}
+}
+@media (max-width:719px){
+  .brand span{display:none}
+  .hero-grid{grid-template-columns:1fr;gap:56px}
+  .hero-copy{padding-top:40px}
+  .hero h1 .l2{padding-left:1.1em}
+  .hero-arch{max-width:300px;margin:8px auto 0 18%}
+  .hero .wm{width:70vw;height:70vw;left:-10vw;bottom:30%}
+  .atl-grid{grid-template-columns:1fr}
+  .atl-img{margin-top:0;max-width:300px;order:2}
+  .pull{padding-left:48px}
+  .pull .qm{font-size:4.6rem;top:-10px}
+  .cal ol{grid-template-columns:1fr;grid-auto-flow:row;grid-template-rows:none}
+  .gal{grid-template-columns:1fr;gap:48px}
+  .gal-col,.gal-col:nth-child(2),.gal-col:nth-child(3){margin-top:0;grid-template-columns:1fr;gap:48px}
+  .gal-col:nth-child(3) .tile:nth-child(2){margin-top:0}
+  .tile{width:min(100%,250px)}
+  .gal-col .tile:nth-child(2){margin-left:auto}
+  .num-grid{grid-template-columns:1fr;gap:8px}
+  .zero{text-align:left;padding-left:8px;margin-bottom:40px}
+  .zero svg{left:28%;width:58%}
+  .stats li{grid-template-columns:1fr;gap:6px}
+  .cls-side{display:block}
+  .cls-side .slot{margin-top:48px;max-width:260px}
+  .menu-top{flex-wrap:wrap;gap:8px 12px}
+  .menu-top h3{flex:1 1 100%}
+  .leader{margin-bottom:10px}
+  .qcard .qm.o{left:-6px;top:-34px;font-size:4.6rem}
+  .qcard .qm.c{right:-4px;bottom:-52px;font-size:4.6rem}
+  .cta-info{grid-template-columns:1fr}
+  .ft-grid{grid-template-columns:1fr;gap:40px}
+  .ft-col+.ft-col .vc{display:none}
+  .ft-col+.ft-col::before{content:"";display:block;width:56%;height:8px;margin-bottom:28px;background:var(--sage);opacity:.35;-webkit-mask:var(--wave) 0 50%/100% 100% no-repeat;mask:var(--wave) 0 50%/100% 100% no-repeat}
+  .fil{--fs:72px!important}
+  .sec>.fil{--fo:0!important}
+  .qcard{padding-top:72px}
+  .qcard .fil{--fs:56px!important}
+}
+</style>
+</head>
+<body>
+<!-- 장식 스프라이트: 채찍 곡선(whiplash)·코너 덩굴·꽃 모티프. 색은 --o-gold / --o-sage / --o-plum / --o-cream 을 따른다 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<symbol id="band-a" viewBox="0 0 1440 80"><path fill="var(--o-gold,#C9A227)" d="M-30,44.9l9.8,2.3 9.8,1.9 9.8,1.8 9.9,1.6 9.9,1.4 10,1.2 10,1 9.9,0.9 10.1,0.6 10,0.5 10,0.2 10,0 10,-0.1 10.1,-0.3 10,-0.4 10,-0.5 10,-0.6 9.9,-0.7 10,-0.7 10,-0.6 10,-0.7 10,-0.5 9.9,-0.5 10,-0.5 10,-0.3 10,-0.2 10,-0.1 10,0 10,0.1 10,0.1 10,0.1 10,0.2 10,0.2 10,0.1 10,0.1 10,0 10,-0.2 10,-0.2 10,-0.4 10,-0.6 10,-0.8 10,-0.9 10,-1 9.9,-1.3 9.9,-1.3 9.9,-1.4 9.9,-1.6 9.9,-1.6 9.9,-1.6 9.8,-1.6 9.9,-1.5 9.9,-1.5 9.9,-1.4 9.9,-1.2 9.9,-1.1 10,-0.9 10,-0.7 9.9,-0.4 10,-0.3 10,0 10,0.2 10,0.3 9.9,0.6 10,0.7 10,0.9 9.9,0.9 10,1 9.9,1.1 10,1 9.9,1.1 10,1 9.9,0.9 10,0.8 10,0.7 10,0.7 10,0.5 10,0.3 10,0.3 10,0.2 10,0.1 10,0 10,0 10,0 10,0 10,0.1 10,0.1 10,0.2 10,0.4 10,0.4 10,0.6 9.9,0.7 10,0.8 9.9,1 10,1.1 9.9,1.2 9.9,1.3 9.9,1.3 9.9,1.3 10,1.4 9.9,1.2 9.9,1.3 10,1.1 9.9,0.9 10,0.8 10,0.7 10,0.4 4,0.1 5.9,0.8 5,0.2 5.5,-0.1 6.5,-0.7 7.4,-1.3 7.8,-2 8.1,-2.7 8.3,-3.4 7.2,-3.6 5.6,-3.3 4.1,-2.9 3.2,-2.5 2.2,-2.1 1.7,-1.8 1.3,-1.6 1.1,-1.6 0.7,-1.4 0.3,-0.5 0.1,-0.5 0.1,-0.5 0.1,-1 0,-1 -0.1,-1 -0.1,-1 -0.3,-1 -0.3,-1 -0.4,-0.9 -0.5,-1 -0.5,-0.8 -0.7,-0.8 -0.7,-0.7 -0.8,-0.7 -0.8,-0.6 -0.9,-0.4 -1,-0.4 -1,-0.3 -1,-0.1 -1,-0.1 -1,0.1 -1,0.3 -1,0.3 -0.5,0.3 -0.4,0.2 -0.4,0.3 -0.4,0.4 -0.4,0.3 -0.3,0.4 -0.3,0.4 -0.3,0.5 -0.3,0.5 -0.1,0.4 -0.2,0.5 -0.1,0.6 0,0.5 0,0.5 0,0.5 0.1,0.5 0.2,0.5 0.2,0.5 0.3,0.4 0.3,0.4 0.4,0.4 0.4,0.3 0.5,0.3 0.5,0.2 0.5,0.1 0.5,0 0.5,0 0.5,-0.2 0.5,-0.2 0.4,-0.3 0.4,-0.4 0.3,-0.4 0.1,-0.5 0,-0.6 -0.1,-0.5 -0.2,-0.4 -0.4,-0.4 -0.4,-0.2 -0.5,-0.1 -0.1,0.2 0.5,0 0.5,0.2 0.3,0.4 0.2,0.4 0.1,0.5 -0.1,0.4 -0.1,0.5 -0.3,0.4 -0.3,0.3 -0.4,0.3 -0.5,0.2 -0.4,0.1 -0.5,0 -0.5,0 -0.4,-0.1 -0.5,-0.2 -0.4,-0.3 -0.4,-0.3 -0.3,-0.3 -0.3,-0.4 -0.2,-0.4 -0.2,-0.4 -0.2,-0.5 -0.1,-0.5 0,-0.4 0,-0.5 0.1,-0.5 0.1,-0.5 0.1,-0.4 0.2,-0.5 0.2,-0.4 0.2,-0.4 0.3,-0.4 0.3,-0.3 0.4,-0.4 0.4,-0.3 0.3,-0.3 0.5,-0.2 0.4,-0.2 0.9,-0.4 0.9,-0.2 1,-0.1 1,0 0.9,0.2 1,0.2 0.9,0.4 0.8,0.4 0.8,0.6 0.8,0.6 0.7,0.7 0.6,0.8 0.5,0.8 0.5,0.9 0.4,0.9 0.3,0.9 0.2,0.9 0.1,1 0.1,1 0,1 -0.1,1 -0.1,0.4 -0.1,0.5 -0.2,0.4 -0.7,1.3 -1.1,1.6 -1.3,1.6 -1.7,1.8 -2.2,2 -3.1,2.5 -4.1,2.8 -5.5,3.3 -7.2,3.6 -8.3,3.4 -8.1,2.6 -7.7,2 -7.4,1.3 -6.4,0.7 -5.5,0.1 -4.9,-0.2 -6,-0.8 -4,-0.2 -10,-0.4 -10,-0.6 -9.9,-0.8 -10,-1 -9.9,-1.1 -9.9,-1.3 -9.9,-1.3 -10,-1.3 -9.9,-1.4 -9.9,-1.3 -9.9,-1.3 -9.9,-1.2 -10,-1.1 -9.9,-1 -10,-0.9 -10,-0.7 -10,-0.6 -10,-0.5 -10,-0.3 -10,-0.2 -10,-0.2 -10,0 -10,-0.1 -10,0 -10,0 -10,-0.1 -10,-0.1 -10,-0.2 -10,-0.3 -10,-0.4 -10,-0.5 -9.9,-0.6 -10,-0.8 -10,-0.8 -9.9,-0.9 -10,-1 -9.9,-1.1 -10,-1.1 -9.9,-1.1 -10,-1 -9.9,-1 -10,-0.8 -10,-0.8 -10,-0.5 -10,-0.4 -10,-0.2 -10,0 -10,0.2 -10,0.5 -10,0.6 -10,0.9 -10,1.1 -9.9,1.2 -9.9,1.3 -9.9,1.5 -9.9,1.5 -9.9,1.6 -9.9,1.6 -9.8,1.6 -9.9,1.5 -9.9,1.4 -9.9,1.3 -9.9,1.2 -10,1.1 -9.9,0.9 -10,0.7 -10,0.5 -9.9,0.4 -10,0.3 -10,0.1 -10,0 -10,-0.1 -10,-0.1 -10,-0.2 -10,-0.2 -10,-0.2 -10,-0.2 -10,0 -10,0 -10,0 -10.1,0.2 -10,0.3 -10,0.4 -10,0.5 -10,0.6 -9.9,0.6 -10,0.6 -10,0.7 -10,0.6 -10,0.6 -9.9,0.5 -10,0.4 -10,0.3 -10,0.1 -10,-0.1 -9.9,-0.2 -10,-0.5 -10,-0.6 -9.9,-0.9 -9.9,-1 -9.9,-1.3 -9.9,-1.3 -9.9,-1.3 -9.9,-1.4 -9.9,-1.4 -10,-1.2zM167.9,53.4l3.2,-4.6 1.7,-3.7 1.2,-3.4 1,-3.4 0.7,-3.5 0.5,-3.5 0,-3.1 -0.1,0 -0.5,3 -0.5,3.5 -0.8,3.4 -1.1,3.3 -1.3,3.3 -1.8,3.6 -2.3,5zM468.2,37.3l3,4 2.1,2.7 1.7,2.5 1.5,2.6 1.3,2.7 1.2,3.3 0.7,1.3 0.1,0 -0.3,-1.5 -1.1,-3.4 -1.2,-2.8 -1.4,-2.7 -1.7,-2.5 -2.1,-2.9 -3.8,-3.4zM832.2,42.2l3.9,-4.8 2.2,-4 1.7,-3.7 1.3,-3.3 1,-3.4 0.8,-4 0.3,-3 -0.1,-0.1 -0.7,3 -1,3.9 -1,3.4 -1.4,3.2 -1.8,3.6 -2.3,3.8 -3,5.3zM1078.4,54l3.4,3 2.3,1.8 2.2,2.1 1.6,1.8 1.6,2 1.6,2.4 1.2,1.7 0.1,-0.1 -0.8,-1.8 -1.6,-2.6 -1.5,-2.1 -1.6,-1.9 -2.2,-2.2 -2.3,-2 -3.9,-2.2z"/><path fill="var(--o-sage,#6E7E5B)" d="M1470,31.3l-10,-0.5 -10,-0.1 -10,0 -10,0.2 -10,0.4 -10,0.4 -10,0.4 -10,0.3 -10,0.2 -10,0.1 -10,0 -10,-0.2 -9.9,-0.3 -10,-0.3 -10,-0.5 -10,-0.4 -10,-0.4 -10,-0.4 -10,-0.2 -10,-0.1 -10,0 -10.1,0.3 -10,0.6 -9.9,0.8 -10,1 -9.9,1.2 -10,1.4 -9.9,1.5 -9.8,1.7 -9.9,1.7 -9.8,1.7 -9.9,1.6 -9.9,1.5 -9.9,1.4 -9.9,1.2 -9.9,1 -10,0.7 -9.9,0.5 -10,0.2 -10,0 -10,-0.2 -10,-0.3 -10,-0.5 -10,-0.6 -9.9,-0.6 -10,-0.6 -10,-0.5 -10,-0.4 -10,-0.3 -10,-0.2 -10,-0.1 -10,0 -10,0.2 -10,0.2 -10,0.3 -10,0.2 -10,0.2 -10,0.2 -10,-0.1 -10,-0.1 -10,-0.4 -10,-0.6 -9.9,-0.8 -10,-1 -9.9,-1.2 -9.9,-1.4 -9.8,-1.5 -9.9,-1.6 -9.9,-1.7 -9.9,-1.6 -9.8,-1.6 -9.9,-1.4 -10,-1.3 -9.9,-1.1 -10,-0.8 -10,-0.6 -10,-0.4 -10,0 -10,0.1 -10,0.4 -10,0.6 -10,0.7 -9.9,0.8 -10,0.8 -10,0.8 -9.9,0.8 -10,0.7 -10,0.6 -10,0.4 -10,0.3 -10,0.2 -10,0.1 -10,-0.1 -10,0 -10,-0.1 -10,-0.1 -10,0 -10,0.1 -10,0.2 -10,0.5 -10,0.6 -9.9,0.8 -10,1 -9.9,1.2 -9.9,1.3 -9.9,1.5 -4.5,0.6 -1.9,0.1 -3,-0.1 -5,-0.6 -9.8,-1.8 -9.9,-1.7 -6,-0.6 -4,-0.1 -3,0.1 -2.5,0.3 -2,0.3 -1.9,0.6 -1.4,0.5 -1.4,0.6 -1.3,0.7 -1.3,0.8 -1.2,1 -1.5,1.3 -0.4,0.2 -0.9,0.3 -1,0.2 -0.9,0.2 -1,0 -1,0 -1,-0.2 -0.9,-0.2 -0.9,-0.4 -0.9,-0.5 -0.8,-0.5 -0.7,-0.7 -0.7,-0.7 -0.5,-0.8 -0.4,-0.9 -0.2,-0.4 -0.1,-0.5 -0.1,-0.5 0,-0.5 -0.1,-0.5 0.1,-0.4 0,-0.5 0.2,-0.5 0.1,-0.5 0.2,-0.4 0.2,-0.4 0.3,-0.4 0.3,-0.4 0.4,-0.3 0.3,-0.3 0.5,-0.3 0.4,-0.2 0.4,-0.1 0.5,-0.1 0.5,0 0.5,0 0.4,0.1 0.5,0.2 0.4,0.2 0.4,0.3 0.3,0.4 0.2,0.4 0.2,0.5 0,0.5 0,0.4 -0.2,0.5 -0.3,0.4 -0.4,0.3 -0.4,0.1 -0.5,0 -0.4,-0.2 -0.3,-0.4 -0.1,0.1 0.3,0.4 0.5,0.2 0.5,0 0.5,-0.1 0.4,-0.3 0.3,-0.4 0.2,-0.5 0.1,-0.5 0,-0.6 -0.2,-0.4 -0.2,-0.5 -0.4,-0.4 -0.4,-0.4 -0.4,-0.2 -0.5,-0.2 -0.5,-0.2 -0.5,0 -0.5,0 -0.5,0.1 -0.5,0.1 -0.5,0.3 -0.4,0.2 -0.5,0.3 -0.3,0.4 -0.4,0.4 -0.3,0.4 -0.2,0.4 -0.2,0.5 -0.2,0.5 -0.1,0.5 -0.1,0.5 0,0.5 0,0.5 0.1,0.6 0,0.5 0.2,0.5 0.1,0.5 0.5,0.9 0.5,0.8 0.7,0.8 0.8,0.7 0.8,0.6 0.9,0.4 1,0.4 1,0.3 1,0.1 1,0.1 1,-0.1 1,-0.1 1,-0.2 1,-0.4 0.5,-0.2 1.4,-1.3 1.2,-0.9 1.2,-0.9 1.4,-0.7 1.3,-0.6 1.4,-0.5 1.9,-0.5 2,-0.4 2.4,-0.2 3,-0.1 4,0.1 6,0.6 9.8,1.7 9.9,1.8 4.9,0.6 3.1,0.1 2,-0.1 4.4,-0.6 9.9,-1.4 9.9,-1.4 10,-1.1 9.9,-1 10,-0.9 10,-0.6 9.9,-0.4 10,-0.2 10,-0.1 10,0 10,0.1 10,0.1 10,0.1 10,0 10,0 10,-0.2 10,-0.3 10,-0.4 10,-0.6 10,-0.7 10,-0.7 9.9,-0.8 10,-0.8 10,-0.8 10,-0.7 9.9,-0.6 10,-0.3 10,-0.2 10,0.1 10,0.3 10,0.6 9.9,0.9 9.9,1.1 10,1.3 9.8,1.5 9.9,1.5 9.9,1.7 9.8,1.6 9.9,1.6 9.9,1.6 9.9,1.4 9.9,1.2 10,1 10,0.8 10,0.6 10,0.4 10,0.2 10,0.1 10,-0.2 10,-0.2 10,-0.2 10,-0.2 10,-0.3 10,-0.1 10,0 10,0.1 10,0.2 9.9,0.3 10,0.5 10,0.5 10,0.6 10,0.6 10,0.6 10,0.5 10,0.3 10,0.2 10,0.1 10,-0.3 10,-0.4 10,-0.8 10,-0.9 9.9,-1.2 9.9,-1.4 9.9,-1.5 9.9,-1.6 9.9,-1.7 9.8,-1.7 9.9,-1.6 9.8,-1.5 9.9,-1.4 10,-1.2 9.9,-1 9.9,-0.7 10,-0.6 10,-0.3 10,0 10,0.1 9.9,0.2 10,0.4 10,0.5 10,0.4 10,0.5 10,0.3 10,0.3 10,0.2 10,0 10,0 10,-0.2 10.1,-0.3 10,-0.4 9.9,-0.4 10,-0.3 10,-0.4 10,-0.4 10,-0.2 10,-0.3zM1178.5,39.4l-2.7,-3.7 -1.9,-2.2 -1.7,-2.5 -1.3,-2.1 -1.1,-2.2 -1.1,-2.8 -0.8,-1.8 -0.1,0 0.4,2 1,2.8 1.1,2.4 1.2,2.2 1.7,2.5 1.8,2.5 3.5,3zM738.6,30.5l-4,4 -2.2,3.4 -1.8,3.1 -1.3,2.7 -1,2.9 -1.1,3.4 -0.2,2 0.1,0 0.7,-1.9 1.1,-3.3 1.1,-2.8 1.4,-2.6 1.8,-3 2.3,-3.3 3.1,-4.5zM463,36.3l-2,-3.5 -1.7,-2.5 -1.2,-2.2 -1,-2.3 -0.9,-2.3 -0.8,-2.9 -0.1,-0.9 0.1,-0.4 0.2,-0.5 0.2,-0.3 0.3,-0.4 0.3,-0.3 0.5,-0.2 0.4,-0.1 0.4,0 0.5,0.1 0.4,0.2 0.3,0.3 0.2,0.4 0,0.4 -0.1,0.4 -0.3,0.3 -0.4,0.1 -0.3,-0.1 -0.1,-0.3 0.2,-0.3 0,-0.1 -0.5,0.3 0.1,0.6 0.6,0.3 0.6,-0.2 0.4,-0.4 0.2,-0.5 0,-0.6 -0.3,-0.5 -0.4,-0.4 -0.5,-0.3 -0.5,-0.1 -0.6,0 -0.5,0.1 -0.5,0.2 -0.5,0.3 -0.3,0.4 -0.3,0.5 -0.3,0.5 -0.1,0.6 0.1,1 0.7,3 0.8,2.4 1,2.4 1.2,2.3 1.6,2.6 2.9,2.9z"/><path fill="var(--o-sage,#6E7E5B)" d="M176.1,28.2C183.2,24.6 183.4,15.6 176,9.4C173.5,14.5 171.5,23.2 176.1,28.2zM479.7,56.4C475.3,61.4 477.7,68.6 483.1,71.9C485.9,66.5 484.9,59 479.7,56.4zM843.4,16C845.6,16.6 847.9,14.7 848.7,12.6C846.3,12.4 843.7,13.9 843.4,16zM843.4,16C844.2,13.7 842.4,11.3 839.4,11.1C840,12.8 841.3,15.4 843.4,16zM1092.3,68.8C1089.3,74 1092.9,80 1098.3,81.9C1099.7,76.5 1097.4,70.1 1092.3,68.8zM1167.8,22.1C1171.9,17.5 1169.5,11 1164.6,8C1162.1,13 1163.1,19.8 1167.8,22.1zM727,52C725.1,51.3 723,52.8 722.2,54.5C724.2,54.8 726.5,53.8 727,52zM727,52C726.1,53.9 727.5,56.1 730.1,56.5C729.6,55 728.7,52.6 727,52z"/><path fill="var(--o-gold,#C9A227)" d="M843.4,16C849.7,15.9 851,10 845.3,4C837.9,7.9 837.3,14 843.4,16z"/><path fill="var(--o-plum,#6B4869)" d="M727,52C721.6,51.6 720,56.5 724.5,62.1C731.1,59.3 732,54.2 727,52z"/></symbol>
+<symbol id="band-b" viewBox="0 0 1440 80"><path fill="var(--o-gold,#C9A227)" d="M1470,37.9l-10,-1 -10,-0.5 -10,-0.3 -10,-0.2 -10,0 -10,0.1 -10,0.1 -10,0 -10,0 -10,-0.1 -10,-0.2 -10,-0.3 -9.9,-0.5 -10,-0.6 -9.9,-0.8 -10,-0.9 -9.9,-1 -10,-1.1 -9.9,-1.2 -9.9,-1.1 -10,-1.2 -9.9,-1.1 -10,-1.1 -9.9,-0.9 -10,-0.8 -10,-0.6 -10,-0.4 -10.1,-0.2 -10,0.1 -10,0.2 -10,0.5 -10,0.7 -10,0.9 -10,1.1 -9.9,1.1 -9.9,1.2 -10,1.3 -9.9,1.3 -9.9,1.3 -9.9,1.2 -10,1.1 -9.9,1 -9.9,0.9 -10,0.7 -10,0.5 -10,0.5 -10,0.2 -9.9,0.2 -10,0.1 -10,-0.1 -10,0 -10,-0.1 -10,0 -10,0 -10.1,0.1 -10,0.2 -10,0.4 -10,0.5 -10,0.6 -9.9,0.8 -10,0.9 -10,1 -9.9,1.1 -10,1.1 -9.9,1.2 -9.9,1.2 -9.9,1.2 -10,1.1 -9.9,0.9 -10,0.9 -10,0.6 -9.9,0.4 -10,0.3 -10,0 -10,-0.3 -10,-0.4 -10,-0.7 -9.9,-0.8 -10,-1 -9.9,-1.1 -9.9,-1.2 -9.9,-1.3 -10,-1.2 -9.9,-1.3 -9.9,-1.2 -10,-1.1 -9.9,-1 -10,-0.8 -10,-0.8 -10,-0.5 -10,-0.5 -10,-0.2 -10,-0.2 -10,-0.1 -10,0.1 -10,0 -10,0.1 -10,0.1 -10,0 -10,-0.1 -10,-0.2 -10,-0.3 -10,-0.4 -9.9,-0.6 -10,-0.7 -10,-0.9 -9.9,-1 -10,-0.4 -10.1,0.3 -8.9,0.9 -7.9,1.4 -6.3,1.5 -5.3,1.8 -4.2,1.7 -3.1,1.6 -2.6,1.5 -2.1,1.5 -1.9,1.6 -1.5,1.4 -1.3,1.5 -0.9,1.2 -1.1,1.6 -0.4,0.3 -0.8,0.6 -0.8,0.5 -0.9,0.4 -0.9,0.4 -0.9,0.2 -1,0.2 -1,0.1 -0.9,0 -1,-0.1 -1,-0.2 -0.9,-0.4 -0.9,-0.4 -0.8,-0.5 -0.8,-0.6 -0.6,-0.7 -0.6,-0.7 -0.5,-0.9 -0.4,-0.9 -0.1,-0.4 -0.1,-0.5 -0.1,-0.5 0,-0.5 0,-0.4 0.1,-0.5 0.1,-0.5 0.1,-0.5 0.2,-0.4 0.2,-0.4 0.2,-0.4 0.3,-0.4 0.3,-0.4 0.4,-0.3 0.4,-0.3 0.4,-0.2 0.4,-0.2 0.5,-0.2 0.5,0 0.4,-0.1 0.5,0.1 0.5,0 0.4,0.2 0.4,0.2 0.4,0.3 0.4,0.3 0.2,0.4 0.2,0.4 0.2,0.5 0,0.5 -0.1,0.4 -0.1,0.5 -0.3,0.4 -0.3,0.3 -0.4,0.2 -0.5,0.1 -0.5,-0.1 -0.4,-0.2 -0.3,-0.4 -0.1,0 0.3,0.5 0.5,0.2 0.5,0.1 0.5,0 0.5,-0.2 0.4,-0.4 0.3,-0.4 0.2,-0.5 0.1,-0.5 -0.1,-0.5 -0.1,-0.6 -0.2,-0.4 -0.3,-0.5 -0.4,-0.3 -0.4,-0.4 -0.4,-0.2 -0.5,-0.2 -0.5,-0.1 -0.6,-0.1 -0.5,0.1 -0.5,0.1 -0.5,0.1 -0.5,0.2 -0.4,0.3 -0.5,0.3 -0.4,0.3 -0.3,0.4 -0.3,0.4 -0.3,0.4 -0.2,0.5 -0.2,0.5 -0.2,0.5 -0.1,0.5 0,0.5 0,0.5 0,0.6 0,0.5 0.1,0.5 0.2,0.5 0.4,0.9 0.5,0.9 0.6,0.9 0.7,0.7 0.8,0.6 0.9,0.6 0.9,0.4 1,0.3 1,0.2 1,0.2 1.1,0 1,-0.1 1,-0.2 1,-0.3 0.9,-0.3 0.9,-0.5 0.9,-0.5 0.8,-0.6 0.5,-0.4 1.1,-1.6 0.9,-1.2 1.3,-1.5 1.4,-1.4 1.9,-1.5 2.1,-1.4 2.5,-1.6 3.2,-1.5 4.1,-1.7 5.2,-1.8 6.3,-1.5 7.8,-1.4 9,-0.9 10,-0.3 9.9,0.5 10,1 9.9,0.9 10,0.7 10,0.6 10,0.5 10,0.3 10,0.2 10,0.1 10,0 10,0 10,-0.1 10,-0.1 10,0 10,0.1 10,0.2 10,0.3 10,0.4 10,0.6 9.9,0.7 10,0.9 9.9,1 10,1.2 9.9,1.2 9.9,1.2 9.9,1.3 10,1.3 9.9,1.2 9.9,1.2 10,1 10,0.8 10,0.7 10,0.5 10,0.2 10,0 10,-0.2 10,-0.4 10,-0.6 10,-0.8 9.9,-1 10,-1 9.9,-1.2 10,-1.2 9.9,-1.1 9.9,-1.2 10,-1.1 9.9,-1 10,-0.9 9.9,-0.7 10,-0.6 10,-0.5 10,-0.3 10,-0.2 10,-0.1 10,0 10,0.1 10,0.1 10,0 10,0.1 10,-0.1 10,-0.1 10,-0.3 10,-0.4 10,-0.5 10,-0.7 10,-0.9 9.9,-1 10,-1 9.9,-1.2 10,-1.3 9.9,-1.2 9.9,-1.3 9.9,-1.2 9.9,-1.1 10,-1.1 9.9,-0.8 10,-0.7 10,-0.5 9.9,-0.2 10,-0.1 10,0.2 10,0.5 9.9,0.6 10,0.8 9.9,0.9 10,1.1 9.9,1.1 9.9,1.2 9.9,1.2 10,1.2 9.9,1.1 10,1.1 10,0.9 9.9,0.8 10,0.6 10,0.5 10.1,0.4 10,0.2 10,0.1 10,0.1 10,-0.1 10,0 10,-0.1 10,0 10,-0.1 10,-0.1 10,0 10,-0.2zM1304,33.2l-2.1,-5.1 -1.6,-3.7 -1.1,-3.3 -0.8,-2.9 -0.5,-3 -0.4,-3.5 -0.2,-2 -0.2,0 -0.1,2.1 0.2,3.5 0.5,3 0.7,3 1,3.4 1.5,3.8 3,4.7zM1005.3,38.5l-3.6,4.9 -2.1,4.1 -1.5,3.8 -1.1,3.4 -0.9,3.5 -0.6,4 -0.2,3 0.2,0.1 0.5,-3 0.8,-4 0.9,-3.4 1.2,-3.3 1.6,-3.6 2.1,-4 2.8,-5.4zM691,50.6l-2,-4.7 -1.4,-3.1 -1,-2.8 -0.8,-2.9 -0.6,-2.9 -0.3,-3.5 -0.3,-1.5 -0.1,0 -0.2,1.5 0.3,3.5 0.5,3 0.7,3 0.9,2.9 1.4,3.3 2.7,4.3zM348.6,41l-1,4.5 -0.1,3.1 0.2,3.1 0.4,2.5 0.5,2.5 0.9,3 0.5,1.4 0.3,0.5 0.4,0.4 0.4,0.4 0.5,0.2 0.5,0.2 0.6,0.1 0.5,0 0.6,-0.1 0.5,-0.2 0.4,-0.3 0.4,-0.4 0.3,-0.5 0.1,-0.6 0,-0.5 -0.2,-0.6 -0.4,-0.4 -0.5,-0.3 -0.6,0 -0.5,0.3 -0.2,0.6 0.2,0.6 0.6,0 0,-0.2 -0.4,-0.1 -0.1,-0.3 0.1,-0.3 0.4,-0.2 0.4,0 0.4,0.2 0.3,0.3 0.1,0.4 0,0.5 -0.1,0.4 -0.2,0.4 -0.4,0.3 -0.3,0.3 -0.5,0.1 -0.4,0.1 -0.5,0 -0.4,-0.1 -0.5,-0.2 -0.4,-0.2 -0.3,-0.3 -0.3,-0.3 -0.2,-0.4 -0.5,-1.4 -0.8,-2.9 -0.4,-2.5 -0.3,-2.5 0,-3 0.1,-3 0,-4.6z"/><path fill="var(--o-sage,#6E7E5B)" d="M-30,46.9l9.9,1.5 9.9,1.4 9.9,1.2 10,1.2 9.9,1 10,0.7 10,0.5 10,0.3 10.1,0 10,-0.3 10,-0.6 10,-0.9 9.9,-1.1 10,-1.2 9.9,-1.4 9.9,-1.4 9.9,-1.4 9.9,-1.4 9.9,-1.3 9.9,-1.1 9.9,-1 10,-0.8 10,-0.6 9.9,-0.4 10,-0.3 10,-0.2 10,0 10,-0.1 10,0 10,-0.1 10,-0.2 10,-0.2 10,-0.5 10,-0.5 10,-0.7 10,-0.7 10,-0.9 9.9,-0.8 10,-0.9 9.9,-0.7 10,-0.6 10,-0.5 10,-0.2 10,0 9.9,0.3 10,0.6 10,0.9 9.9,1 9.9,1.3 9.9,1.5 9.9,1.5 9.8,1.6 9.9,1.5 9.9,1.5 9.9,1.4 10,1.2 9.9,1 10,0.8 10,0.6 10,0.4 10,0.2 10,0 10,-0.1 10,-0.2 10,-0.2 10,-0.2 10,-0.1 10,-0.1 10,0.1 10,0.2 10,0.3 10,0.4 9.9,0.5 10,0.5 10,0.5 10,0.4 10,0.3 10,0.2 10,-0.1 10,-0.3 10,-0.6 10,-0.8 10,-1 9.9,-1.2 9.9,-1.5 9.9,-1.5 9.8,-1.7 9.9,-1.6 9.9,-1.6 9.9,-1.5 9.9,-1.4 9.9,-1.2 9.9,-0.9 10,-0.7 10,-0.5 10,-0.2 10,0 10,0.2 10,0.4 9.9,0.4 10,0.5 10,0.5 10,0.5 10,0.4 10,0.2 10,0.2 10,0 10.5,-0.1 7,0.4 8.9,1.2 9.8,1.9 9.7,2.2 9.9,1.8 4,0.4 2.5,0.1 2,-0.2 1.5,-0.2 1,-0.2 0.9,-0.4 1,-0.4 0.8,-0.5 0.9,-0.6 0.7,-0.7 0.6,-0.8 0.3,-0.5 0.2,-0.5 0.3,-0.9 0.2,-1 0.1,-1 0,-1.1 -0.2,-1 -0.2,-1 -0.4,-0.9 -0.5,-0.9 -0.6,-0.8 -0.7,-0.8 -0.4,-0.3 -0.4,-0.3 -0.4,-0.3 -0.5,-0.2 -0.4,-0.2 -0.5,-0.2 -0.5,-0.1 -0.5,-0.1 -0.6,-0.1 -0.5,0 -0.5,0.1 -0.5,0.1 -0.5,0.1 -0.5,0.2 -0.4,0.3 -0.4,0.3 -0.4,0.3 -0.4,0.4 -0.3,0.4 -0.2,0.5 -0.2,0.5 -0.1,0.5 -0.1,0.5 0.1,0.5 0.1,0.5 0.1,0.5 0.3,0.5 0.4,0.3 0.4,0.4 0.4,0.2 0.5,0.1 0.6,0 0.5,-0.1 0.4,-0.3 0.4,-0.4 0.2,-0.5 0,-0.5 -0.2,-0.5 -0.4,-0.3 -0.1,0.1 0.4,0.3 0.2,0.4 -0.1,0.5 -0.1,0.4 -0.4,0.4 -0.4,0.2 -0.5,0.1 -0.4,0 -0.5,-0.1 -0.4,-0.2 -0.4,-0.3 -0.3,-0.4 -0.2,-0.4 -0.2,-0.4 -0.1,-0.5 0,-0.5 0,-0.5 0.2,-0.4 0.1,-0.5 0.3,-0.4 0.3,-0.4 0.3,-0.3 0.4,-0.4 0.4,-0.2 0.4,-0.2 0.4,-0.2 0.5,-0.2 0.5,-0.1 0.5,0 0.4,0 0.5,0 0.5,0.1 0.5,0.1 0.4,0.2 0.5,0.2 0.4,0.2 0.4,0.3 0.4,0.3 0.4,0.3 0.6,0.7 0.6,0.8 0.5,0.8 0.3,1 0.3,0.9 0.1,1 0,1 -0.1,0.9 -0.2,1 -0.2,0.9 -0.2,0.5 -0.3,0.4 -0.6,0.7 -0.7,0.7 -0.8,0.6 -0.8,0.5 -0.9,0.4 -0.9,0.3 -1,0.2 -1.4,0.3 -2,0.1 -2.5,0 -4,-0.5 -9.8,-1.8 -9.7,-2.2 -9.9,-1.9 -8.9,-1.2 -7,-0.5 -10.5,0.2 -10,-0.1 -10,-0.1 -10,-0.3 -10,-0.4 -10,-0.5 -9.9,-0.5 -10,-0.5 -10,-0.4 -10,-0.4 -10,-0.2 -10,0 -10,0.2 -10,0.4 -10,0.7 -10,0.9 -9.9,1.2 -9.9,1.4 -9.9,1.5 -9.9,1.6 -9.9,1.6 -9.8,1.6 -9.9,1.6 -9.9,1.4 -9.9,1.2 -10,1 -9.9,0.8 -10,0.6 -10,0.2 -10,0.1 -10,-0.2 -10,-0.3 -9.9,-0.4 -10,-0.5 -10,-0.5 -10,-0.5 -10,-0.4 -10,-0.3 -10,-0.2 -10,-0.1 -10,0 -10,0.1 -10,0.2 -10,0.2 -10,0.1 -10,0.1 -10,0 -10,-0.2 -10,-0.4 -9.9,-0.6 -10,-0.8 -9.9,-1 -9.9,-1.2 -9.9,-1.4 -9.9,-1.5 -9.9,-1.6 -9.9,-1.6 -9.9,-1.5 -9.9,-1.5 -9.9,-1.3 -9.9,-1.1 -10,-0.8 -10,-0.6 -10,-0.4 -10,0 -10,0.2 -10,0.4 -10,0.6 -10,0.8 -10,0.8 -10,0.8 -9.9,0.9 -10,0.7 -10,0.7 -9.9,0.5 -10,0.4 -10,0.3 -10,0.1 -10,0.1 -10,0 -10,0 -10,0.1 -10,0.1 -10,0.3 -10,0.4 -10,0.6 -10,0.8 -10,1 -9.9,1.1 -9.9,1.3 -9.9,1.3 -9.9,1.5 -9.9,1.4 -9.9,1.3 -10,1.2 -9.9,1.1 -9.9,0.8 -10,0.6 -10,0.3 -9.9,0 -10,-0.3 -10,-0.5 -9.9,-0.8 -10,-0.9 -9.9,-1 -10,-1 -9.9,-1 -10,-0.7zM298.2,37.6l2.7,-3.6 1.3,-2.8 1.1,-2.8 0.7,-2.5 0.5,-2.5 0.4,-3 0,-2 -0.1,0 -0.4,2 -0.5,2.9 -0.6,2.4 -0.8,2.4 -1.2,2.7 -1.3,2.7 -1.9,4.1zM626.2,47.9l2.4,4.4 1.8,3 1.3,2.7 1.1,2.8 0.9,2.8 0.8,3.5 0.4,1.4 0.1,0 0,-1.5 -0.7,-3.5 -0.8,-3 -1,-2.8 -1.2,-2.8 -1.7,-3.2 -3.3,-3.9zM1050.5,36.3l2.8,-2.9 1.6,-2.6 1.1,-2.3 1,-2.3 0.8,-2.4 0.7,-3 0,-1 -0.2,0 -0.4,0.9 -0.7,2.9 -0.9,2.3 -1,2.3 -1.2,2.1 -1.7,2.5 -2,3.5z"/><path fill="var(--o-sage,#6E7E5B)" d="M1297.2,9.7C1303.3,5.7 1302.7,-2.5 1298,-7.6C1293.5,-2.6 1292.5,5.6 1297.2,9.7zM995.4,65.3C993.1,64.7 990.9,66.7 990.3,68.9C992.7,69 995.1,67.3 995.4,65.3zM995.4,65.3C994.7,67.5 996.6,69.8 999.6,69.9C998.9,68.3 997.5,65.7 995.4,65.3zM684.5,29.2C690.1,25.5 689.5,17.9 685.1,13.3C681.1,17.9 680.2,25.4 684.5,29.2zM304.9,18.4C310.3,15.7 310.6,8.8 305,4C303,7.8 301.4,14.5 304.9,18.4zM635,68.5C633.1,68.5 631.9,70.5 631.8,72.3C633.6,71.9 635.2,70.1 635,68.5zM635,68.5C634.9,70.3 636.8,71.7 639.1,71.2C638.2,70.1 636.6,68.4 635,68.5zM1058.4,19.8C1063.5,17.9 1064.5,11.8 1060,6.9C1057.8,10.2 1055.7,15.9 1058.4,19.8z"/><path fill="var(--o-gold,#C9A227)" d="M995.4,65.3C989.1,65.6 988,71.5 994.1,77.3C1001.2,73 1001.5,66.9 995.4,65.3z"/><path fill="var(--o-plum,#6B4869)" d="M635,68.5C630.2,70 630.6,74.8 636.4,77.9C641,73.2 639.9,68.5 635,68.5z"/></symbol>
+<symbol id="navband" viewBox="0 0 1440 24"><path fill="var(--o-gold,#C9A227)" d="M26,14l14,0.2 14,0.1 14,0 14,-0.1 14,-0.2 14,-0.1 14,0.1 14,0.1 14,0.2 14,0.3 14,0.5 14,0.4 14,0.5 14,0.3 14,0.3 14,0 14,-0.1 14,-0.3 14,-0.5 14,-0.6 14,-0.8 13.9,-0.7 14,-0.8 14,-0.7 14,-0.6 14,-0.4 14,-0.2 13.9,-0.1 14,0 14,0.1 14,0.2 14,0.1 14,0.1 14.1,0 14,-0.1 14,-0.3 14,-0.3 14,-0.5 14,-0.4 13.9,-0.4 14,-0.4 14,-0.2 14,0 14,0.1 14,0.4 14,0.5 13.9,0.7 14,0.8 14,0.7 14,0.8 14,0.7 14,0.5 14,0.4 14,0.2 14,0.1 14,0 14,-0.2 14,-0.1 14,-0.1 14,-0.1 14,0.1 14,0.1 14,0.3 14,0.4 14,0.5 13.9,0.4 14,0.5 14.1,0.3 14,0.2 14,0 14,-0.2 14,-0.4 14,-0.6 14,-0.7 13.9,-0.7 14,-0.8 14,-0.8 14,-0.6 14,-0.5 14,-0.4 13.9,-0.2 14,-0.1 14,0.1 14,0.1 14,0.1 14,0.1 14,0 14,-0.1 14.1,-0.3 14,-0.3 13.9,-0.5 14,-0.5 14,-0.5 14,-0.4 14,-0.3 14,-0.2 14,-0.1 14,0.2 14,0.2 2.5,0.1 0,-0.1 -2.5,-0.2 -14,-0.6 -14,-0.2 -14,-0.1 -14,0.2 -14,0.3 -14,0.4 -14,0.5 -14,0.4 -14,0.4 -14,0.3 -14,0.2 -14,0.1 -14,0 -14,-0.1 -14,-0.2 -14,-0.1 -14,-0.1 -14,0.1 -14,0.2 -14,0.3 -14,0.5 -14,0.6 -13.9,0.8 -14,0.7 -14,0.8 -14,0.6 -14,0.6 -14,0.4 -13.9,0.1 -14,0 -14,-0.2 -14,-0.3 -14,-0.5 -14,-0.4 -14,-0.5 -14,-0.4 -14,-0.3 -14,-0.2 -14,0 -14,0 -14,0.1 -14,0.2 -14,0.1 -14,0 -14,-0.1 -14,-0.2 -14,-0.4 -14,-0.5 -13.9,-0.7 -14,-0.8 -14,-0.7 -14,-0.8 -14,-0.7 -14,-0.5 -14,-0.3 -14,-0.2 -14,0 -14,0.3 -14,0.3 -14,0.4 -14,0.5 -14,0.4 -14,0.4 -14,0.3 -14,0.1 -14,0 -13.9,0 -14,-0.2 -14,-0.1 -14,-0.1 -14.1,0 -14,0.1 -14,0.2 -14,0.5 -14,0.6 -14,0.7 -13.9,0.7 -14,0.8 -14,0.8 -14,0.7 -13.9,0.5 -14,0.3 -14,0.2 -14,-0.1 -14,-0.2 -14,-0.3 -14,-0.4 -14,-0.4 -14,-0.4 -14,-0.3 -14,-0.2 -14,-0.1 -14,0 -14,0.1 -14,0.2 -14,0.2 -14,0.2 -14,0.1 -14,-0.1z"/><path fill="var(--o-sage,#6E7E5B)" d="M26,13.9C25.7,9 20.5,6.4 15.9,7.4C17.4,11.7 21.9,15.2 26,13.9zM1414,8.5C1418.3,10.9 1423.3,8 1424.1,2C1420.5,2.4 1415.2,4.4 1414,8.5z"/></symbol>
+<symbol id="fil-a" viewBox="0 0 160 160"><path fill="var(--o-gold,#C9A227)" d="M5.1,158l-0.3,-6 -0.2,-6 -0.3,-6 -0.2,-6 -0.1,-6 -0.1,-6 0,-6 0.1,-5.9 0.1,-6 0.2,-6 0.4,-6 0.4,-6 0.5,-5.9 0.7,-6 0.8,-5.9 0.9,-5.9 1.1,-5.8 1.3,-5.8 1.6,-5.8 1.9,-5.6 2.2,-5.5 2,-3.9 2,-3.4 2,-2.8 0.8,-1 1,-1 1.8,-1.6 2,-1.5 2.4,-1.5 3,-1.7 3.6,-1.5 4.1,-1.5 5.7,-1.6 5.8,-1.2 5.9,-0.9 5.9,-0.7 6,-0.5 6,-0.4 5.9,-0.2 6,-0.1 6,-0.1 6,0 6,0 6,0 6,0.1 6,0 6,0 6,0 6,-0.1 6,-0.2 6,-0.2 3,-0.3 0,-0.2 -3,-0.1 -6,0 -6,0 -6,0 -6,-0.1 -6,-0.2 -6,-0.1 -6,-0.2 -6,-0.1 -6,-0.1 -6,-0.1 -6,0 -6,0.1 -6,0.1 -6.1,0.3 -6,0.5 -6,0.6 -6,0.9 -5.9,1.2 -5.9,1.6 -4.3,1.6 -3.7,1.6 -3.2,1.7 -2.6,1.7 -2.1,1.5 -1.9,1.7 -1.2,1.2 -1,1.2 -2,2.9 -2.1,3.6 -2,4.1 -2.3,5.6 -1.9,5.8 -1.6,5.8 -1.3,5.9 -1.1,6 -0.9,5.9 -0.8,6 -0.5,6 -0.5,6 -0.4,6 -0.2,6 -0.1,6 -0.1,6 0,6.1 0.2,6 0.2,6 0.2,6 0.4,6 0.4,6 0.6,5.9 0.6,6zM24,21.1l3.2,2.5 3.6,1.7 3.6,1.7 3.7,1.7 3.5,1.8 3.5,1.9 3.4,2 3.3,2.3 2.2,1.9 2.2,2.1 1.9,2.2 1.8,2.3 1.6,2.5 1.4,2.7 1.2,2.7 1.1,3.3 0.4,1.4 0,0.4 0,0.5 -0.1,1 -0.2,0.9 -0.3,0.9 -0.3,0.9 -0.5,0.9 -0.5,0.8 -0.6,0.8 -0.6,0.7 -0.8,0.6 -0.8,0.6 -0.8,0.5 -0.9,0.3 -0.9,0.3 -1,0.1 -1,0 -0.9,-0.1 -0.5,-0.1 -0.5,-0.1 -0.4,-0.2 -0.5,-0.2 -0.4,-0.2 -0.4,-0.3 -0.4,-0.3 -0.3,-0.3 -0.3,-0.4 -0.3,-0.3 -0.3,-0.4 -0.2,-0.5 -0.2,-0.4 -0.1,-0.5 -0.1,-0.4 0,-0.5 0,-0.5 0,-0.5 0.2,-0.4 0.1,-0.5 0.3,-0.4 0.2,-0.4 0.4,-0.3 0.3,-0.3 0.5,-0.2 0.4,-0.2 0.5,-0.1 0.4,0 0.5,0 0.4,0.2 0.4,0.2 0.4,0.4 0.2,0.4 0.1,0.4 0,0.4 -0.1,0.5 -0.2,0.3 -0.4,0.3 -0.4,0.1 -0.5,-0.2 0,0.2 0.5,0.2 0.5,-0.1 0.5,-0.2 0.3,-0.5 0.2,-0.5 0,-0.6 -0.2,-0.5 -0.3,-0.4 -0.4,-0.4 -0.4,-0.3 -0.5,-0.2 -0.6,-0.1 -0.5,0 -0.5,0.1 -0.5,0.2 -0.5,0.3 -0.4,0.3 -0.3,0.4 -0.4,0.4 -0.2,0.5 -0.2,0.4 -0.2,0.5 0,0.6 -0.1,0.5 0.1,0.5 0.1,0.5 0.1,0.5 0.2,0.5 0.2,0.5 0.3,0.4 0.3,0.4 0.4,0.4 0.3,0.4 0.4,0.3 0.5,0.3 0.4,0.3 0.5,0.2 0.5,0.2 0.5,0.1 0.5,0.1 1,0.2 1,0 1.1,-0.2 1,-0.2 0.9,-0.4 0.9,-0.5 0.9,-0.6 0.8,-0.6 0.7,-0.8 0.6,-0.8 0.6,-0.9 0.5,-0.9 0.4,-0.9 0.3,-1 0.2,-1 0.1,-1 0.1,-0.6 -0.1,-0.6 -0.4,-1.4 -1.1,-3.4 -1.1,-2.8 -1.4,-2.7 -1.6,-2.6 -1.8,-2.5 -2,-2.2 -2.2,-2.2 -2.3,-2 -3.2,-2.3 -3.5,-2.2 -3.5,-2 -3.6,-1.8 -3.6,-1.8 -3.6,-1.7 -3.5,-1.8 -3.9,-1.3zM44,12.1l2,-0.7 0.9,-0.4 0.9,-0.4 0.9,-0.3 1,-0.1 1,-0.1 0.9,0 1,0.1 1.5,0.3 2.4,0.6 3.5,1 0,-0.2 -3.3,-1.3 -2.4,-0.8 -1.6,-0.3 -1,-0.1 -1.1,-0.1 -1,0.1 -1.1,0.1 -1,0.3 -1,0.3 -1,0.5 -1.5,1.3z"/><path fill="var(--o-sage,#6E7E5B)" d="M5,112C13.3,118.1 24.9,113.4 30,104.8C21,101.4 8.9,103.9 5,112zM108,8C103.8,16 109.4,24.9 120.3,26.3C119.4,19.7 115.6,10 108,8zM60,12C61.5,13.5 64.1,13 65.6,11.7C63.8,10.5 61.2,10.5 60,12zM60,12C61.6,10.6 61.3,8 59,6.5C58.8,8.1 58.6,10.7 60,12z"/><path fill="var(--o-plum,#6B4869)" d="M60,12C64.9,14.8 68.6,10.8 66.7,3.5C59.3,3.4 56.2,7.8 60,12z"/></symbol>
+<symbol id="fil-b" viewBox="0 0 160 160"><path fill="var(--o-gold,#C9A227)" d="M18,18.1l5.1,-0.6 4.8,-1.2 4.8,-1.1 4.9,-0.9 4.9,-0.7 5,-0.6 4.9,-0.4 5,-0.2 5,-0.2 5,0 5,0 5,0.1 5,0.2 5,0.1 5,0.2 5,0.2 5,0.1 5,0 5.1,0 5,-0.1 5,-0.1 5,-0.3 5,-0.5 5,-0.5 4.9,-0.7 3.5,-0.6 0.4,0 0.5,0.1 0.9,0.3 0.9,0.5 0.8,0.5 0.4,0.3 0.3,0.3 0.3,0.4 0.3,0.3 0.3,0.4 0.2,0.5 0.2,0.4 0.2,0.4 0.1,0.5 0.1,0.5 0.1,0.4 0,0.5 -0.1,0.5 -0.1,0.5 -0.1,0.4 -0.2,0.5 -0.2,0.4 -0.3,0.4 -0.3,0.3 -0.4,0.3 -0.4,0.3 -0.4,0.2 -0.5,0.1 -0.4,0.1 -0.5,0 -0.5,-0.1 -0.4,-0.1 -0.4,-0.2 -0.4,-0.3 -0.3,-0.4 -0.2,-0.4 -0.1,-0.4 0,-0.5 0.1,-0.4 0.2,-0.4 0.4,-0.2 0.4,-0.2 0.4,0 0.4,0.2 0.3,0.4 0.1,-0.1 -0.3,-0.4 -0.4,-0.3 -0.6,-0.1 -0.5,0.1 -0.4,0.4 -0.3,0.5 -0.2,0.5 0,0.5 0.2,0.6 0.2,0.5 0.4,0.4 0.4,0.3 0.4,0.3 0.5,0.1 0.6,0.1 0.5,0 0.5,-0.1 0.5,-0.1 0.5,-0.2 0.5,-0.3 0.4,-0.4 0.3,-0.4 0.3,-0.4 0.3,-0.4 0.2,-0.5 0.2,-0.5 0.1,-0.5 0,-0.5 0,-0.6 0,-0.5 -0.1,-0.5 -0.1,-0.5 -0.2,-0.5 -0.2,-0.5 -0.3,-0.4 -0.3,-0.5 -0.3,-0.4 -0.3,-0.4 -0.4,-0.3 -0.4,-0.4 -0.9,-0.5 -0.9,-0.5 -1,-0.3 -0.5,-0.1 -0.6,-0.1 -3.4,0.6 -5,0.6 -5,0.5 -5,0.4 -5,0.2 -4.9,0.2 -5,0 -5,-0.1 -5,-0.1 -5,-0.2 -5,-0.2 -5,-0.2 -5.1,-0.2 -5,-0.2 -5,-0.2 -5,-0.1 -5,-0.1 -5,0.1 -5.1,0.2 -5,0.3 -5,0.5 -5,0.7 -5,0.8 -4.9,1.1 -4.9,1.2 -4.5,2.4zM17.9,18l-2.2,4.6 -1.1,4.9 -0.8,5 -0.7,5 -0.5,5 -0.3,5 -0.2,5 -0.1,5.1 0,5 0.1,5 0.2,5 0.2,5 0.2,5 0.2,5 0.2,5 0.1,5 0.1,5 0.1,5 -0.1,5 -0.2,5 -0.2,5 -0.4,5 -0.6,4.9 -0.6,5 -0.9,4.9 -0.7,3.4 0.1,0.6 0.1,0.5 0.3,1 0.4,1 0.5,0.8 0.3,0.5 0.4,0.4 0.3,0.3 0.4,0.4 0.5,0.3 0.4,0.2 0.5,0.3 0.4,0.2 0.5,0.1 0.6,0.1 0.5,0.1 0.5,0 0.5,0 0.5,-0.1 0.5,-0.2 0.5,-0.2 0.5,-0.2 0.4,-0.3 0.4,-0.3 0.4,-0.4 0.3,-0.5 0.2,-0.4 0.2,-0.5 0.1,-0.6 0,-0.5 0,-0.5 -0.2,-0.5 -0.2,-0.5 -0.3,-0.4 -0.4,-0.4 -0.5,-0.3 -0.5,-0.1 -0.6,0 -0.5,0.1 -0.5,0.3 -0.4,0.4 -0.2,0.5 0.1,0.6 0.3,0.4 0.5,0.3 0,-0.1 -0.4,-0.3 -0.2,-0.4 0.1,-0.4 0.1,-0.4 0.3,-0.4 0.4,-0.2 0.5,-0.1 0.4,0.1 0.4,0.1 0.4,0.2 0.4,0.3 0.2,0.4 0.2,0.4 0.2,0.5 0,0.4 0,0.5 -0.1,0.5 -0.2,0.4 -0.2,0.4 -0.3,0.4 -0.3,0.3 -0.3,0.4 -0.4,0.2 -0.5,0.2 -0.4,0.2 -0.5,0.1 -0.4,0.1 -0.5,0 -0.5,0 -0.5,-0.1 -0.4,-0.1 -0.5,-0.1 -0.4,-0.2 -0.5,-0.2 -0.4,-0.3 -0.4,-0.2 -0.3,-0.4 -0.4,-0.3 -0.3,-0.4 -0.3,-0.3 -0.4,-0.9 -0.4,-0.9 -0.3,-0.9 -0.1,-0.5 0,-0.4 0.7,-3.4 0.9,-4.9 0.8,-5 0.6,-5 0.4,-5 0.3,-5 0.3,-5 0.1,-5 0,-5 0,-5 -0.1,-5 -0.2,-5 -0.1,-5 -0.2,-5 -0.1,-5 -0.1,-5 0,-5 0.1,-5 0.1,-5 0.3,-5 0.4,-4.9 0.5,-5 0.8,-4.9 0.9,-4.9 1,-4.8 0.4,-5.1zM20,20C19.7,27.4 28.2,31 32.4,23.8C32.9,15.6 24,13.7 20,20zM20,20C12.9,22.1 12.1,31.2 20.2,33C28.2,30.9 27.2,21.8 20,20zM20,20C15.8,13.9 6.9,15.9 7.7,24.2C12.1,31.2 20.5,27.4 20,20zM20,20C24.6,14.2 19.8,6.3 12.2,9.6C6.9,16 13.1,22.7 20,20zM20,20C27,22.5 33,15.6 27.5,9.4C19.8,6.3 15.3,14.3 20,20z"/><path fill="var(--o-plum,#6B4869)" d="M20,20m-4.5,0a4.5,4.5 0 1 0 9,0a4.5,4.5 0 1 0-9,0z"/><path fill="var(--o-sage,#6E7E5B)" d="M70,11C67.5,18.6 73.8,25.9 81.3,27.5C81.7,20.1 76.9,11.9 70,11zM14,78C13.1,85.9 20.6,91.8 30.2,89.8C27.3,84.6 21,77.5 14,78zM104,15C108.3,9.8 105.5,2.7 100,-0.5C97.4,5.1 98.7,12.6 104,15z"/></symbol>
+<symbol id="fil-c" viewBox="0 0 160 160"><path fill="var(--o-gold,#C9A227)" d="M3,3.1l4.7,1.8 4.9,1.1 4.8,1.1 4.7,1.4 4.7,1.6 4.6,1.8 4.5,2.1 4.4,2.3 4.2,2.6 4.1,2.7 3.9,3.1 3.8,3.3 3.4,3.5 3.2,3.7 3,4 2.6,4.2 2.1,4 1.7,4 1.5,4.3 1.2,4.3 0.4,1.9 0,0.4 0,0.4 -0.2,1.5 -0.3,1.4 -0.4,1.4 -0.5,1.4 -0.7,1.3 -0.7,1.3 -0.8,1.2 -1,1.1 -1,1 -1.1,1 -1.2,0.8 -1.3,0.7 -1.3,0.6 -1.4,0.5 -1.4,0.3 -0.9,0.1 -1,0.1 -1,0 -1,-0.1 -0.9,-0.2 -1,-0.2 -0.9,-0.3 -0.9,-0.4 -0.8,-0.5 -0.8,-0.5 -0.8,-0.6 -0.7,-0.7 -0.7,-0.7 -0.5,-0.8 -0.5,-0.8 -0.4,-0.9 -0.3,-0.9 -0.3,-0.9 -0.1,-1 0,-1 0.1,-0.9 0.2,-1 0.4,-0.9 0.4,-0.8 0.6,-0.8 0.6,-0.7 0.4,-0.3 0.4,-0.3 0.4,-0.3 0.4,-0.2 0.5,-0.2 0.4,-0.1 0.5,-0.1 0.4,-0.1 0.5,-0.1 0.5,0.1 0.5,0 0.4,0.1 0.5,0.1 0.5,0.2 0.4,0.2 0.4,0.3 0.3,0.3 0.4,0.4 0.3,0.3 0.2,0.4 0.2,0.5 0.1,0.4 0.1,0.5 0,0.5 0,0.4 -0.2,0.5 -0.2,0.4 -0.2,0.4 -0.3,0.4 -0.4,0.2 -0.4,0.3 -0.4,0.1 -0.5,0 -0.5,0 -0.4,-0.1 -0.4,-0.3 -0.4,-0.3 -0.1,0 0.4,0.5 0.4,0.3 0.5,0.2 0.5,0.1 0.5,0 0.5,-0.2 0.5,-0.2 0.4,-0.4 0.4,-0.3 0.3,-0.5 0.2,-0.5 0.1,-0.5 0.1,-0.5 0,-0.5 -0.1,-0.6 -0.1,-0.5 -0.2,-0.5 -0.3,-0.4 -0.3,-0.4 -0.4,-0.4 -0.4,-0.4 -0.4,-0.2 -0.5,-0.3 -0.4,-0.2 -0.5,-0.2 -0.5,-0.1 -0.6,0 -0.5,0 -0.5,0 -0.5,0.1 -0.5,0.1 -0.5,0.2 -0.5,0.2 -0.5,0.2 -0.4,0.3 -0.4,0.3 -0.4,0.3 -0.7,0.8 -0.7,0.8 -0.4,0.9 -0.4,1 -0.3,1 -0.1,1 0,1 0.1,1.1 0.2,1 0.4,1 0.4,0.9 0.5,0.9 0.6,0.8 0.7,0.8 0.7,0.7 0.8,0.7 0.9,0.6 0.9,0.4 1,0.5 0.9,0.3 1,0.3 1,0.1 1.1,0.2 1,0 1,-0.1 1.1,-0.1 1.5,-0.3 1.4,-0.5 1.4,-0.6 1.4,-0.7 1.3,-0.9 1.2,-1 1.1,-1.1 1,-1.1 0.9,-1.3 0.7,-1.3 0.7,-1.4 0.6,-1.5 0.4,-1.4 0.4,-1.5 0.2,-1.5 0,-0.6 0,-0.6 -0.4,-2 -1.1,-4.4 -1.5,-4.3 -1.7,-4.2 -2.1,-4.1 -2.6,-4.3 -2.9,-4.1 -3.3,-3.9 -3.5,-3.7 -3.7,-3.4 -4,-3.1 -4.1,-3 -4.3,-2.6 -4.4,-2.4 -4.6,-2.2 -4.7,-2 -4.7,-1.7 -4.9,-1.5 -4.9,-1.2 -5,-1 -5.1,0.3zM10,70C3.7,67.2 -3.6,71.9 -6,78.3C0.4,79.3 8.3,75.9 10,70zM96,30C97.3,23.4 91.4,18.5 83.4,20.1C85.5,24.4 90.2,30.4 96,30z"/><path fill="var(--o-sage,#6E7E5B)" d="M2.9,3l-0.1,5.1 0.8,5 0.8,4.9 0.8,5 0.8,4.9 0.8,5 0.8,4.9 0.7,5 0.7,4.9 0.6,5 0.7,5 0.5,5 0.5,4.9 0.4,5 0.4,5 0.3,5 0.2,5 0.1,5.1 0,5 0,5 -0.1,5 -0.2,5 -0.3,5 -0.4,5 -0.5,5 -0.6,4.9 -0.7,5 -0.8,5 -0.8,4.9 -0.4,2.5 0.2,0 0.6,-2.4 0.9,-5 0.8,-4.9 0.7,-5 0.6,-5 0.6,-5 0.4,-5 0.4,-5 0.2,-5 0.2,-5 0.1,-5 0,-5.1 -0.1,-5 -0.2,-5 -0.2,-5 -0.3,-5 -0.4,-5 -0.4,-5.1 -0.5,-5 -0.6,-4.9 -0.6,-5 -0.6,-5 -0.7,-5 -0.7,-5 -0.8,-4.9 -0.7,-5 -0.8,-4.9 -0.7,-5 -0.8,-5 -1.4,-4.8zM40,14C47.8,18.9 58.3,14.1 62.7,6.1C54.4,3.6 43.3,6.5 40,14zM16,112C15.5,114.3 17.5,116.4 19.6,117.1C19.7,114.7 18.1,112.2 16,112zM16,112C18.2,112.7 20.5,110.8 20.6,107.8C18.9,108.5 16.4,109.9 16,112zM14,96l0.9,1.3 0.6,0.7 0.6,0.7 0.5,0.8 0.4,0.9 0.3,0.9 0.2,1 0.1,1 0,0.9 0,1.5 -0.3,1.5 -0.3,1.4 -0.5,1.5 -0.5,1.3 -0.1,0.6 0.2,0 0.3,-0.4 0.7,-1.4 0.5,-1.4 0.3,-1.5 0.3,-1.5 0.1,-1.5 0,-1.1 0,-1 -0.2,-1.1 -0.3,-1 -0.4,-0.9 -0.6,-1 -0.6,-0.8 -0.7,-0.8 -1.5,-0.6z"/><path fill="var(--o-plum,#6B4869)" d="M16,112C16.4,118.3 22.3,119.3 27.9,113.2C23.6,106.1 17.6,105.9 16,112z"/></symbol>
+<symbol id="divider" viewBox="0 0 600 36"><path fill="var(--o-gold,#C9A227)" d="M6,22.1l7.8,1.9 8,0.9 8,0.5 8,0.4 8.1,0.2 8,0 8,-0.1 8,-0.2 8,-0.3 8,-0.4 8,-0.5 8,-0.5 8,-0.6 8,-0.7 8,-0.6 7.9,-0.7 8,-0.7 8,-0.7 7.9,-0.7 8,-0.7 8,-0.6 8,-0.6 7.9,-0.5 8,-0.5 8,-0.4 8,-0.3 8,-0.2 8,-0.2 8,0 8,0.2 8,0.2 8,0.4 8,0.6 7.9,0.8 6.5,0.6 0,-0.2 -6.4,-0.9 -8,-0.8 -8,-0.6 -8,-0.5 -8,-0.3 -8,-0.2 -8,-0.1 -8,0.1 -8,0.2 -8,0.2 -8,0.4 -8,0.4 -8,0.5 -8,0.5 -8,0.6 -8,0.6 -7.9,0.6 -8,0.7 -8,0.6 -8,0.6 -8,0.7 -7.9,0.6 -8,0.5 -8,0.5 -8,0.4 -8,0.4 -7.9,0.3 -8,0.1 -8,0.1 -8,-0.1 -8,-0.3 -8,-0.4 -7.9,-0.6 -8,-0.7 -8,-0.1zM300,18C306.1,16.4 306.8,8.7 300,7C293.2,8.6 294,16.3 300,18zM300,18C303.4,23.2 311,21.6 310.5,14.6C306.8,8.6 299.7,11.7 300,18zM300,18C296.1,22.9 300,29.6 306.5,26.9C311,21.6 305.9,15.8 300,18zM300,18C294.1,15.8 289,21.5 293.5,26.9C300,29.6 303.9,22.9 300,18zM300,18C300.3,11.7 293.2,8.6 289.5,14.6C289,21.6 296.6,23.2 300,18z"/><path fill="var(--o-sage,#6E7E5B)" d="M316,18.1l5.8,1.5 6,0.9 6,0.5 6,0.5 6,0.3 6,0.1 6,0.1 6,0 6.1,-0.1 6,-0.2 6,-0.3 6,-0.4 6,-0.3 5.9,-0.5 6,-0.5 6,-0.5 6,-0.5 6,-0.5 5.9,-0.6 6,-0.5 6,-0.6 6,-0.5 6,-0.5 5.9,-0.5 6,-0.5 6,-0.3 6,-0.4 6,-0.3 6,-0.2 6,-0.2 6,0 6,0 5.9,0.1 6,0.3 6,0.3 6,0.5 6,0.6 5.9,0.7 4.5,0.6 0.5,-0.1 0.5,-0.1 0.5,-0.2 0.5,-0.2 0.5,-0.2 0.4,-0.3 0.4,-0.3 0.4,-0.3 0.4,-0.4 0.3,-0.4 0.3,-0.4 0.2,-0.5 0.3,-0.5 0.1,-0.4 0.1,-0.6 0.1,-0.5 0,-0.5 0,-0.5 -0.1,-0.5 -0.2,-0.5 -0.2,-0.5 -0.3,-0.4 -0.3,-0.5 -0.4,-0.3 -0.4,-0.3 -0.5,-0.3 -0.5,-0.1 -0.5,-0.1 -0.5,0 -0.6,0.1 -0.5,0.2 -0.4,0.4 -0.4,0.4 -0.2,0.4 -0.2,0.6 0.1,0.5 0.2,0.5 0.3,0.4 0.5,0.3 0.6,0 0.4,-0.3 0.3,-0.4 -0.1,-0.1 -0.3,0.4 -0.4,0.2 -0.4,-0.1 -0.4,-0.2 -0.3,-0.3 -0.1,-0.5 0,-0.4 0.1,-0.4 0.2,-0.4 0.3,-0.4 0.4,-0.2 0.4,-0.2 0.5,-0.1 0.5,0 0.4,0.1 0.5,0.1 0.4,0.2 0.4,0.3 0.3,0.3 0.3,0.4 0.3,0.4 0.2,0.4 0.1,0.5 0.1,0.4 0,0.5 0,0.5 -0.1,0.5 -0.1,0.4 -0.1,0.5 -0.2,0.4 -0.3,0.5 -0.2,0.3 -0.3,0.4 -0.4,0.4 -0.3,0.3 -0.4,0.3 -0.4,0.2 -0.5,0.2 -0.4,0.2 -0.5,0.2 -0.4,0.1 -0.5,0.1 -4.4,-0.7 -6,-0.7 -6,-0.6 -5.9,-0.5 -6,-0.4 -6,-0.3 -6,-0.1 -6,-0.1 -6,0.1 -6.1,0.1 -6,0.2 -6,0.2 -6,0.3 -5.9,0.4 -6,0.4 -6,0.4 -6,0.5 -6,0.5 -6,0.5 -5.9,0.5 -6,0.6 -6,0.5 -6,0.5 -6,0.4 -5.9,0.5 -6,0.4 -6,0.3 -6,0.3 -6,0.2 -6,0.2 -6,0.1 -6,0 -5.9,-0.1 -6,-0.3 -6,-0.3 -6,-0.4 -5.9,-0.7 -6,-0.5 -6,-0.3zM160,18C162.5,11.8 157.8,5.8 151.6,4.4C150.8,10.5 154.3,17.2 160,18zM440,15C445.7,15 449.1,9.2 446.7,2.7C443.3,5.2 438.9,10.2 440,15z"/><path fill="var(--o-plum,#6B4869)" d="M300,18m-3.6,0a3.6,3.6 0 1 0 7.2,0a3.6,3.6 0 1 0-7.2,0z"/></symbol>
+<symbol id="flower" viewBox="0 0 400 400"><path fill="var(--o-gold,#C9A227)" d="M206.1,398l-1.6,-5.4 -2,-4.5 -1.6,-4.1 -1.2,-4.2 -0.9,-3.8 -0.6,-4.4 -0.3,-4.4 0,-4.4 0.5,-5.4 0.8,-5.9 1.3,-5.8 1.5,-5.7 1.7,-5.7 1.9,-5.7 2,-5.7 1.9,-5.7 2,-5.6 1.9,-5.8 1.8,-5.7 1.7,-5.8 1.4,-5.9 1.2,-5.9 0.9,-6 0.6,-6 0.2,-6.1 -0.2,-6.1 -0.5,-6 -1,-6 -1.4,-5.9 -1.8,-5.7 -2.1,-5.7 -2.5,-5.5 -2.7,-5.4 -2.9,-4.1 -0.2,0 2,4.7 2.7,5.3 2.4,5.5 2,5.6 1.7,5.7 1.3,5.8 1,5.9 0.5,5.9 0.1,6 -0.2,5.9 -0.7,6 -0.9,5.9 -1.2,5.8 -1.5,5.8 -1.7,5.7 -1.9,5.7 -1.9,5.7 -2.1,5.6 -2,5.7 -2,5.6 -2,5.8 -1.8,5.7 -1.6,5.9 -1.3,5.9 -1,6 -0.5,5.6 0,4.6 0.2,4.6 0.6,4.5 0.9,4.1 1.2,4.4 1.6,4.3 2.3,4.6 3.8,4.2zM206,214l-3.2,-5.1 -3.3,-4.9 -3.1,-5 -2.8,-5.3 -2.5,-5.4 -2.1,-5.5 -1.8,-5.7 -1.5,-5.7 -1.2,-5.8 -0.9,-5.9 -0.6,-5.9 -0.4,-5.9 -0.2,-6 0.2,-5.9 0.3,-6 0.6,-5.9 0.9,-5.9 1.1,-5.8 1.4,-5.8 1.6,-5.7 1.8,-5.7 2.2,-5.5 2.4,-5.5 2.7,-5.2 2.9,-5.2 3.3,-4.9 3,-3.9 -1.3,0.2 0,0.1 3.5,4.8 3.2,5 2.9,5.2 2.6,5.3 2.4,5.5 2,5.5 1.8,5.7 1.6,5.7 1.3,5.8 1,5.9 0.8,5.9 0.6,5.9 0.3,6 0,5.9 -0.2,5.9 -0.4,6 -0.7,5.9 -1,5.8 -1.3,5.8 -1.6,5.8 -1.8,5.6 -2.2,5.5 -2.5,5.4 -2.9,5.1 -3.2,5 -3.3,4.3 -2.4,4.5 4.2,-3 3.4,-4.4 3.3,-5.1 3,-5.3 2.6,-5.5 2.2,-5.7 1.9,-5.7 1.6,-5.9 1.3,-5.9 1.1,-6 0.7,-6 0.4,-6 0.2,-6.1 0,-6 -0.3,-6.1 -0.6,-6 -0.8,-6 -1.1,-5.9 -1.3,-5.9 -1.5,-5.9 -1.9,-5.8 -2.1,-5.6 -2.4,-5.6 -2.6,-5.5 -3,-5.2 -3.3,-5.2 -3.6,-4.8 -0.6,-0.7 -1.9,0.2 -3,4.1 -3.4,5.1 -3,5.2 -2.8,5.4 -2.4,5.6 -2.2,5.6 -1.9,5.8 -1.7,5.8 -1.3,5.9 -1.2,5.9 -0.8,6 -0.7,6 -0.3,6.1 -0.2,6 0.2,6.1 0.4,6 0.6,6 1,6 1.2,5.9 1.5,5.9 1.9,5.8 2.1,5.7 2.5,5.5 2.9,5.4 3.2,5.1 3.9,4.7 4.6,4zM200,205.9l-4.9,-1.2 -5,-0.6 -4.9,-0.6 -4.9,-0.8 -4.9,-0.9 -4.8,-1.1 -4.8,-1.3 -4.8,-1.5 -4.7,-1.6 -4.6,-1.8 -4.6,-2 -4.5,-2.2 -4.3,-2.4 -4.3,-2.5 -4.2,-2.8 -4,-2.9 -3.8,-3.1 -3.7,-3.3 -3.6,-3.5 -3.3,-3.8 -3,-3.9 -2.8,-4.1 -2.5,-4.2 -2.2,-4.5 -1.9,-4.6 -1.5,-4.7 -1,-4.4 -0.4,-2.4 -0.1,-3 0,-2.4 0.3,-2.5 0.3,-1.9 0.5,-1.9 0.7,-1.9 0.8,-1.8 0.9,-1.7 1.1,-1.7 1.2,-1.5 1,-1.1 1.1,-1 1.2,-0.9 1.2,-0.8 1.3,-0.7 1.3,-0.6 1.4,-0.4 1.5,-0.3 1.4,-0.2 1.5,-0.1 1.5,0.1 1.4,0.3 1,0.2 1.3,0.5 1.4,0.6 1.2,0.8 1.2,0.9 0.3,0.3 0.2,0.4 0.2,0.4 0.2,0.5 0.1,0.4 0.1,0.5 0,0.5 0,0.4 -0.1,0.5 -0.1,0.5 -0.1,0.4 -0.2,0.4 -0.3,0.4 -0.2,0.4 -0.4,0.3 -0.3,0.3 -0.4,0.2 -0.5,0.2 -0.4,0.1 -0.5,0.1 -0.4,-0.1 -0.5,-0.1 -0.4,-0.2 -0.3,-0.2 -0.4,-0.3 -0.2,-0.4 -0.1,-0.4 0,-0.5 0,-0.4 0.2,-0.3 0.4,-0.3 0.3,-0.2 0.4,0 0.4,0.2 0.2,0.3 0,0.5 0.1,0 0.1,-0.5 -0.2,-0.5 -0.5,-0.4 -0.6,0 -0.5,0.1 -0.5,0.4 -0.2,0.5 -0.2,0.6 0.1,0.6 0.1,0.5 0.3,0.5 0.4,0.4 0.5,0.3 0.5,0.2 0.5,0.2 0.5,0 0.6,0 0.5,-0.2 0.5,-0.2 0.5,-0.2 0.4,-0.3 0.4,-0.4 0.3,-0.4 0.3,-0.5 0.2,-0.5 0.2,-0.5 0.1,-0.5 0.1,-0.5 0,-0.5 0,-0.6 -0.1,-0.5 -0.2,-0.5 -0.1,-0.5 -0.3,-0.5 -0.2,-0.4 -0.4,-0.5 -1.2,-0.9 -1.3,-0.8 -1.4,-0.7 -1.4,-0.5 -1,-0.3 -1.6,-0.3 -1.5,-0.1 -1.5,0.1 -1.5,0.2 -1.5,0.3 -1.5,0.5 -1.4,0.6 -1.4,0.7 -1.3,0.8 -1.2,0.9 -1.1,1 -1.1,1.1 -1.3,1.6 -1.1,1.7 -1,1.8 -0.9,1.9 -0.6,1.9 -0.6,2 -0.3,2 -0.3,2.5 -0.1,2.5 0.1,3.1 0.3,2.5 1,4.5 1.5,4.8 1.9,4.7 2.2,4.5 2.5,4.4 2.8,4.2 3.1,4 3.3,3.8 3.5,3.6 3.8,3.4 3.9,3.3 4,3 4.2,2.8 4.3,2.6 4.4,2.5 4.5,2.2 4.7,2.1 4.6,1.9 4.8,1.7 4.8,1.5 4.8,1.4 5,1.2 4.9,1 5,0.8 5,0.7 5,0.3 5.1,-0.6zM212,206.1l5.6,-0.1 5.5,-1 5.3,-1.5 5.3,-1.6 5.2,-1.8 5.2,-2 5.1,-2.2 5,-2.4 4.9,-2.6 4.8,-2.8 4.6,-2.9 4.6,-3.2 4.4,-3.4 4.2,-3.5 4.1,-3.8 3.9,-3.9 3.6,-4.2 3.5,-4.3 3.2,-4.5 2.9,-4.8 2.6,-4.9 2.2,-5 1.9,-5.2 1.4,-4.9 1.1,-4.9 0.8,-5.4 0.1,-2.6 0,-2.5 -0.2,-2.1 -0.4,-2 -0.5,-1.9 -0.5,-1.5 -0.7,-1.4 -0.7,-1.3 -0.8,-1.3 -1,-1.2 -1,-1.1 -1.1,-1.1 -1.3,-0.9 -1.3,-0.8 -1.4,-0.7 -1.4,-0.5 -1.5,-0.4 -1.5,-0.2 -1.6,0 -1.5,0.1 -1.5,0.2 -1.5,0.4 -1.4,0.5 -1.4,0.7 -1.3,0.8 -1.2,0.9 -0.5,0.3 -0.3,0.5 -0.2,0.5 -0.3,0.4 -0.1,0.5 -0.2,0.5 0,0.6 -0.1,0.5 0.1,0.5 0,0.5 0.1,0.6 0.2,0.5 0.3,0.4 0.2,0.5 0.4,0.4 0.4,0.4 0.4,0.3 0.5,0.2 0.5,0.2 0.5,0.2 0.5,0 0.6,-0.1 0.5,-0.1 0.5,-0.2 0.5,-0.4 0.3,-0.4 0.3,-0.4 0.2,-0.6 0,-0.5 -0.1,-0.6 -0.3,-0.5 -0.5,-0.4 -0.5,-0.2 -0.6,0.1 -0.5,0.3 -0.2,0.6 0.2,0.5 0.1,-0.1 -0.1,-0.4 0.2,-0.3 0.4,-0.2 0.4,0 0.4,0.1 0.3,0.3 0.2,0.4 0.1,0.4 0,0.4 -0.2,0.4 -0.2,0.4 -0.3,0.3 -0.4,0.3 -0.4,0.2 -0.4,0.1 -0.5,0.1 -0.4,-0.1 -0.5,-0.1 -0.4,-0.2 -0.4,-0.2 -0.4,-0.3 -0.3,-0.3 -0.3,-0.3 -0.2,-0.4 -0.2,-0.5 -0.2,-0.4 -0.1,-0.5 -0.1,-0.4 0,-0.5 0.1,-0.5 0,-0.4 0.1,-0.5 0.2,-0.4 0.2,-0.5 0.2,-0.4 0.3,-0.3 0.3,-0.3 1.2,-0.9 1.3,-0.7 1.3,-0.7 1.4,-0.5 1.4,-0.3 1.5,-0.3 1.4,0 1.5,0 1.4,0.3 1.5,0.3 1.3,0.5 1.3,0.7 1.3,0.7 1.2,0.9 1,1 1,1.1 0.9,1.2 0.8,1.2 0.7,1.3 0.5,1.4 0.5,1.3 0.5,1.9 0.4,2 0.1,1.9 0.1,2.5 -0.2,2.4 -0.8,5.4 -1.1,4.9 -1.4,4.7 -2,5.1 -2.2,5 -2.6,4.8 -2.9,4.6 -3.2,4.5 -3.5,4.2 -3.6,4.1 -3.9,3.8 -4,3.7 -4.3,3.4 -4.3,3.3 -4.5,3.1 -4.7,2.9 -4.7,2.7 -4.9,2.5 -4.9,2.3 -5.1,2.1 -5.1,1.9 -5.2,1.8 -5.2,1.5 -5.3,1.3 -5.3,1.3 -5.2,1.9zM206.1,200l-0.9,-6 -1.3,-5.8 -1,-5.9 -1,-5.9 -0.7,-6 -0.6,-5.9 -0.5,-6 -0.3,-6 -0.2,-6 0,-6 0.2,-6 0.3,-6 0.4,-6 0.6,-5.9 0.8,-6 0.9,-5.9 1,-5.9 1.2,-5.9 1.1,-4.9 -0.2,0 -1.3,4.8 -1.2,5.9 -1.1,5.9 -1,5.9 -0.8,6 -0.6,6 -0.5,6 -0.3,6 -0.2,6 0,6 0.1,6 0.2,6 0.4,6 0.6,6 0.7,6 0.9,6 1.1,5.9 1.2,5.9 1.8,5.7zM206.1,70l0.3,-4 0,-4 -0.1,-4 0,-4 -0.2,-2 -0.2,0 -0.2,2 0,4 -0.1,4 0,4 0.3,4zM196.1,70l0.2,-1.6 -0.3,-1 -0.4,-1 -0.4,-1 -0.6,-0.8 -1,-1.3 -1.4,-1.5 -3,-2.7 -2.5,-2.4 -1,-1.2 -0.6,-0.8 -0.4,-0.8 -0.2,-0.5 -0.1,-0.5 -0.1,-0.4 -0.2,-0.5 -0.2,0 -0.1,0.5 0.1,0.6 0.1,0.5 0.2,0.5 0.5,0.9 0.5,0.9 1,1.2 2.6,2.5 2.9,2.8 1.3,1.5 0.9,1.2 0.5,0.8 0.4,0.9 0.3,0.9 0.3,0.9 0.5,1.4zM216.1,70l0.5,-1.4 0.3,-0.9 0.3,-0.9 0.4,-0.9 0.5,-0.8 0.9,-1.2 1.3,-1.5 2.9,-2.8 2.6,-2.5 1,-1.2 0.5,-0.9 0.5,-0.9 0.2,-0.5 0.1,-0.5 0.1,-0.6 -0.1,-0.5 -0.2,0 -0.2,0.5 -0.1,0.4 -0.1,0.5 -0.2,0.5 -0.4,0.8 -0.6,0.8 -1,1.2 -2.5,2.4 -3,2.7 -1.4,1.5 -1,1.3 -0.6,0.8 -0.4,1 -0.4,1 -0.3,1 0.2,1.6z"/><path fill="var(--o-sage,#6E7E5B)" d="M204,391.9l-5,-3.3 -5.1,-3.1 -5.1,-3.2 -5,-3.2 -4.9,-3.4 -4.7,-3.6 -4.7,-3.8 -4.4,-3.9 -4.4,-4.1 -4.2,-4.3 -4,-4.4 -3.8,-4.6 -3.6,-4.7 -3.4,-4.9 -3.2,-5 -3,-5.2 -2.7,-5.3 -2.5,-5.4 -2.2,-5.5 -2,-5.6 -1.7,-5.7 -1.5,-5.8 -1.2,-5.9 -0.9,-5.8 -0.6,-6 -0.4,-5.9 0,-6 0.2,-5.9 0.4,-6 0.7,-5.9 1,-5.9 0.9,-4.3 -1.8,0.5 2.2,5.6 2.2,5.6 2.2,5.6 2.3,5.5 2.4,5.5 2.5,5.5 2.4,5.5 2.6,5.5 2.6,5.4 2.6,5.4 2.7,5.4 2.7,5.3 2.8,5.4 2.9,5.3 2.8,5.2 2.9,5.3 3,5.2 3,5.2 3,5.2 3,5.2 3.1,5.2 3.1,5.1 3.1,5.2 3.1,5.1 3.2,5.1 3.1,5.2 3.1,5.1 3.2,5.1 3.4,4.9 1.5,1.4 0.2,0 -0.6,-2.1 -2.8,-5.3 -3.2,-5.1 -3.1,-5.1 -3.1,-5.1 -3.2,-5.1 -3.1,-5.2 -3.1,-5.1 -3.1,-5.1 -3,-5.2 -3.1,-5.2 -3,-5.2 -3,-5.2 -2.9,-5.2 -2.9,-5.2 -2.9,-5.3 -2.8,-5.3 -2.8,-5.3 -2.7,-5.3 -2.7,-5.4 -2.6,-5.4 -2.6,-5.4 -2.5,-5.4 -2.5,-5.5 -2.4,-5.5 -2.4,-5.5 -2.3,-5.5 -2.3,-5.5 -2.2,-5.6 -2.1,-5.6 -2.1,-0.3 -0.9,4.5 -1,5.9 -0.7,6 -0.4,6.1 -0.2,6 0,6.1 0.4,6 0.6,6 1,6 1.2,5.9 1.4,5.9 1.8,5.8 2,5.7 2.3,5.6 2.5,5.5 2.8,5.4 3,5.2 3.2,5.1 3.5,5 3.7,4.8 3.8,4.6 4.1,4.5 4.2,4.3 4.4,4.2 4.6,3.9 4.6,3.8 4.9,3.7 4.9,3.4 5.1,3.3 5.2,3.1 5.3,2.7 5.7,2.3zM210,380.1l5.8,-2.1 5.2,-2.9 5.2,-3.2 5,-3.3 4.9,-3.5 4.9,-3.7 4.6,-3.8 4.6,-3.9 4.4,-4.2 4.3,-4.2 4.1,-4.5 3.9,-4.6 3.7,-4.8 3.5,-4.9 3.3,-5.1 3,-5.2 2.8,-5.4 2.5,-5.5 2.1,-5.6 1.9,-5.7 1.5,-5.9 1.2,-5.9 0.8,-6 0.4,-6 0,-6.1 -0.4,-6 -0.8,-5.9 -0.2,-0.6 -0.3,-0.5 -0.5,-0.9 -0.6,-0.8 -0.7,-0.8 -0.8,-0.7 -0.8,-0.6 -0.8,-0.6 -1,-0.4 -0.9,-0.4 -1,-0.3 -1,-0.2 -1.1,0 -1,0 -1,0.2 -1,0.3 -1,0.4 -0.9,0.6 -0.4,0.3 -0.4,0.4 -0.3,0.3 -0.4,0.4 -0.3,0.5 -0.2,0.4 -0.3,0.5 -0.2,0.5 -0.1,0.5 -0.1,0.5 -0.1,0.5 0,0.5 0,0.6 0.1,0.5 0.2,0.5 0.2,0.5 0.2,0.5 0.3,0.4 0.3,0.4 0.4,0.4 0.5,0.3 0.4,0.2 0.5,0.2 0.6,0.1 0.5,0.1 0.6,-0.1 0.5,-0.1 0.5,-0.2 0.4,-0.4 0.4,-0.4 0.3,-0.4 0.2,-0.6 0,-0.5 -0.1,-0.6 -0.2,-0.5 -0.5,-0.3 -0.5,-0.2 -0.5,0 0,0.1 0.5,0.1 0.3,0.2 0.3,0.4 0.2,0.4 0,0.4 0,0.4 -0.2,0.4 -0.2,0.4 -0.3,0.3 -0.4,0.3 -0.4,0.2 -0.4,0.1 -0.5,0 -0.4,0 -0.5,-0.1 -0.4,-0.2 -0.4,-0.2 -0.4,-0.3 -0.4,-0.3 -0.3,-0.3 -0.2,-0.4 -0.2,-0.4 -0.2,-0.5 -0.1,-0.4 -0.1,-0.5 0,-0.5 0,-0.4 0.1,-0.5 0.1,-0.5 0.1,-0.4 0.2,-0.5 0.2,-0.4 0.2,-0.4 0.3,-0.4 0.3,-0.4 0.4,-0.3 0.3,-0.3 0.4,-0.3 0.8,-0.5 0.9,-0.4 0.9,-0.3 1,-0.1 0.9,-0.1 1,0.1 0.9,0.2 1,0.2 0.9,0.4 0.8,0.4 0.8,0.6 0.8,0.6 0.7,0.6 0.6,0.8 0.6,0.8 0.5,0.8 0.2,0.4 0.2,0.4 0.7,5.9 0.4,6 -0.1,6 -0.4,5.9 -0.9,5.9 -1.2,5.9 -1.5,5.8 -1.9,5.6 -2.2,5.6 -2.5,5.4 -2.8,5.3 -3.1,5.1 -3.3,5 -3.5,4.9 -3.7,4.6 -3.9,4.6 -4.1,4.3 -4.2,4.2 -4.4,4.1 -4.6,3.8 -4.7,3.8 -4.8,3.5 -4.9,3.4 -5,3.3 -5.1,3.1 -5.2,3 -4.8,3.6z"/><path fill="var(--o-plum,#6B4869)" d="M206,40m-4,0a4,4 0 1 0 8,0a4,4 0 1 0-8,0zM184,50m-3.2,0a3.2,3.2 0 1 0 6.4,0a3.2,3.2 0 1 0-6.4,0zM228,50m-3.2,0a3.2,3.2 0 1 0 6.4,0a3.2,3.2 0 1 0-6.4,0z"/></symbol>
+<symbol id="spray" viewBox="0 0 200 300"><path fill="var(--o-gold,#C9A227)" d="M96.1,300l-1.3,-5.9 -1,-4.8 -1.1,-4.8 -0.8,-5.4 -0.4,-5.3 0,-5.9 0.5,-5.9 0.8,-5.9 1.2,-5.8 1.4,-5.8 1.7,-5.7 1.8,-5.7 1.9,-5.7 2,-5.7 2,-5.6 2.1,-5.7 2,-5.6 1.9,-5.7 1.7,-5.8 1.7,-5.8 1.4,-5.9 1.2,-5.9 0.9,-6 0.6,-6 0.2,-6.1 -0.2,-6 -0.5,-6.1 -1,-6 -1.3,-5.9 -1.7,-5.8 -2.1,-5.6 -2.3,-5.6 -2,-5.6 -1.5,-5.2 -0.9,-4.9 -0.6,-4.9 -0.3,-4.5 0.1,-4.4 0.4,-4 0.7,-3.9 1,-3.8 1.2,-3.8 1.5,-3.6 1.8,-3.6 2.1,-3.3 2.4,-3.2 2.6,-3 2.4,-2.5 2.7,-2.2 2.8,-2.1 2.9,-1.8 3.1,-1.7 3.1,-1.3 3.3,-1.2 3.4,-0.8 2.9,-0.6 3,-0.3 2.4,-0.1 0.4,0.1 1,0.4 0.8,0.4 0.9,0.4 0.8,0.6 0.8,0.6 0.7,0.7 0.6,0.7 0.5,0.8 0.5,0.8 0.4,0.9 0.3,1 0.1,0.9 0.1,1 0,0.9 -0.2,1 -0.3,0.9 -0.4,0.9 -0.5,0.8 -0.3,0.4 -0.3,0.3 -0.4,0.4 -0.3,0.3 -0.4,0.2 -0.4,0.3 -0.5,0.2 -0.4,0.1 -0.5,0.2 -0.5,0 -0.4,0.1 -0.5,0 -0.5,-0.1 -0.4,-0.1 -0.5,-0.1 -0.4,-0.2 -0.4,-0.2 -0.4,-0.3 -0.4,-0.3 -0.3,-0.4 -0.2,-0.4 -0.2,-0.4 -0.2,-0.5 0,-0.4 0,-0.5 0,-0.4 0.2,-0.5 0.2,-0.4 0.2,-0.4 0.4,-0.3 0.4,-0.2 0.4,-0.1 0.4,-0.1 0.5,0.1 0.4,0.2 0.3,0.2 0.3,0.4 0.1,0.4 -0.1,0.5 -0.2,0.4 0.1,0.1 0.3,-0.4 0.1,-0.6 0,-0.5 -0.3,-0.5 -0.4,-0.4 -0.5,-0.2 -0.5,-0.1 -0.6,0 -0.5,0.2 -0.5,0.3 -0.4,0.3 -0.3,0.5 -0.3,0.4 -0.1,0.5 -0.1,0.6 0,0.5 0.1,0.5 0.1,0.6 0.2,0.4 0.3,0.5 0.4,0.4 0.4,0.4 0.4,0.3 0.4,0.2 0.5,0.3 0.5,0.1 0.5,0.1 0.6,0.1 0.5,0 0.5,0 0.5,-0.1 0.5,-0.2 0.5,-0.1 0.5,-0.3 0.4,-0.2 0.5,-0.3 0.4,-0.3 0.4,-0.4 0.3,-0.4 0.4,-0.4 0.5,-0.8 0.5,-1 0.3,-1 0.1,-1 0.1,-1 -0.1,-1.1 -0.2,-1 -0.3,-1 -0.4,-0.9 -0.4,-0.9 -0.6,-0.9 -0.7,-0.8 -0.7,-0.7 -0.8,-0.6 -0.9,-0.6 -0.9,-0.5 -0.9,-0.4 -1,-0.4 -0.5,-0.1 -2.6,0 -3,0.3 -3,0.5 -3.4,0.9 -3.3,1.1 -3.3,1.4 -3.1,1.7 -3,1.8 -2.9,2.1 -2.7,2.3 -2.5,2.5 -2.7,3 -2.4,3.2 -2.1,3.4 -1.9,3.6 -1.6,3.7 -1.3,3.9 -1,3.9 -0.7,4 -0.4,4 -0.2,4.5 0.2,4.6 0.6,5 0.9,5 1.5,5.3 2,5.7 2.2,5.6 2,5.6 1.7,5.7 1.3,5.8 0.9,5.9 0.4,6 0.1,5.9 -0.2,5.9 -0.7,6 -0.9,5.8 -1.2,5.9 -1.5,5.8 -1.6,5.7 -1.8,5.7 -2,5.7 -2,5.6 -2.1,5.6 -2.1,5.7 -2,5.6 -2,5.7 -1.9,5.7 -1.7,5.8 -1.5,5.9 -1.2,5.9 -1,6.1 -0.5,6 -0.1,6.1 0.4,5.6 0.8,5.6 1.1,5 1.8,4.7 3.1,5.3zM104.5,213.8l6,-1 5.9,-1.2 5.9,-0.8 6,-0.5 5.5,0.1 5.5,0.4 6,0.9 3.9,0.6 0.1,-0.1 -3.9,-1 -6,-1 -5.6,-0.6 -5.5,-0.1 -6.1,0.3 -6,0.8 -6,1.1 -5.7,2zM115.6,137l-5.5,-2.7 -5.7,-1.8 -5.9,-1.5 -5,-0.8 -5,-0.5 -5.1,-0.1 -6,0.3 -2,0.4 0,0.1 2,0 6,-0.2 5,0.2 5,0.6 4.9,0.9 5.8,1.6 5.6,1.9 5.8,1.8zM107.4,70.4l6,-0.8 6,-1 5.9,-0.7 6,-0.3 5.6,0.1 5.9,0.6 6,1 5.4,1.1 0,-0.1 -5.3,-1.5 -6,-1.1 -6,-0.7 -5.6,-0.3 -6,0.2 -6.1,0.6 -6,1 -5.8,1.8zM142.6,40.7l2.9,-5.3 2,-5.7 1.4,-5.4 1,-4.9 0.5,-4.5 0.3,-5.1 -0.2,-6 -0.3,-1 -0.1,0 -0.1,1 0,6 -0.3,5 -0.6,4.4 -1.1,4.9 -1.5,5.3 -2.1,5.6 -1.9,5.7zM158.1,49.6l-4.5,2.4 -4.2,2.6 -4.5,2.3 -4.1,1.8 -4.3,1.5 -4.3,1.1 -5,0.9 -1,0.1 -0.4,0 -0.4,-0.1 -0.5,-0.2 -0.4,-0.2 -0.5,-0.2 -0.3,-0.3 -0.4,-0.3 -0.4,-0.3 -0.3,-0.4 -0.2,-0.4 -0.3,-0.4 -0.1,-0.4 -0.2,-0.5 0,-0.5 -0.1,-0.4 0.1,-0.5 0.1,-0.5 0.2,-0.4 0.2,-0.4 0.3,-0.4 0.3,-0.4 0.4,-0.2 0.4,-0.2 0.5,-0.1 0.4,-0.1 0.5,0.1 0.4,0.1 0.4,0.3 0.3,0.3 0.2,0.5 0,0.4 0,0.4 -0.3,0.4 -0.3,0.2 -0.5,0 -0.3,-0.2 -0.2,-0.4 -0.1,0.1 0.1,0.5 0.5,0.3 0.5,0 0.5,-0.3 0.4,-0.4 0.1,-0.6 -0.1,-0.5 -0.2,-0.5 -0.4,-0.5 -0.4,-0.3 -0.5,-0.2 -0.6,-0.1 -0.5,0.1 -0.5,0.1 -0.5,0.2 -0.5,0.3 -0.4,0.4 -0.3,0.4 -0.2,0.5 -0.2,0.5 -0.2,0.5 0,0.5 0,0.6 0.1,0.5 0.1,0.5 0.2,0.5 0.2,0.5 0.3,0.4 0.4,0.4 0.3,0.4 0.4,0.4 0.5,0.3 0.4,0.2 0.5,0.3 0.5,0.1 0.5,0.2 0.6,0 1,-0.1 5,-0.8 4.4,-1.1 4.4,-1.4 4.2,-1.7 4.6,-2.2 4.4,-2.6 3.8,-3.3zM153.2,56.6l-2.4,5.6 -1.6,5.8 -1.1,6 -0.6,5 -0.2,5.1 0.1,5 0.7,6 0.4,2 0.2,0 -0.1,-2 -0.5,-6 -0.1,-5 0.3,-5 0.7,-5 1.2,-5.8 1.7,-5.8 1.4,-5.8zM147.9,54.7l3.1,-5.2 2.4,-4.4 2.3,-3.3 2.4,-3.2 2.8,-2.9 2.9,-2.8 2.6,-2.4 -0.1,-0.1 -2.9,2.1 -3,2.7 -2.8,2.9 -2.6,3.2 -2.4,3.3 -2.6,4.4 -2.2,5.7z"/><path fill="var(--o-sage,#6E7E5B)" d="M149.2,212.3C153.6,224.9 168.6,227.6 179.7,221.4C172.8,211.3 158.8,205.7 149.2,212.3zM75.4,130.4C75.6,127 72.1,124.4 68.9,124.1C69.5,127.5 72.4,130.5 75.4,130.4zM75.4,130.4C72.1,130 69.3,133.2 70,137.5C72.1,136.1 75.4,133.4 75.4,130.4zM154.2,70.4C152.8,74 155.6,78 159,79.5C159.6,75.7 157.6,71.3 154.2,70.4zM154.2,70.4C157.7,72 162,69.5 162.8,64.6C159.9,65.4 155.4,67.1 154.2,70.4zM150.2,2.8C159.7,-3.7 158.6,-16.8 146.8,-24.4C144,-16.6 142.6,-3.7 150.2,2.8zM148.6,97.1C145.2,97.1 142.9,100.7 142.7,103.9C146.1,103.2 149,100.1 148.6,97.1zM148.6,97.1C148.4,100.4 151.8,103 156.1,102.1C154.5,100 151.6,96.9 148.6,97.1zM166.4,30.5C174.9,33.7 182.8,26.9 184.3,18.4C176,17.6 167.1,22.6 166.4,30.5z"/><path fill="var(--o-plum,#6B4869)" d="M75.4,130.4C73.2,121.6 64.6,121.7 58.2,131.8C66.1,140.6 74.7,139.4 75.4,130.4z"/><path fill="var(--o-gold,#C9A227)" d="M154.2,70.4C153.3,80.7 162.8,83.8 173.5,75.3C168.2,62.6 158.4,60.8 154.2,70.4zM148.6,97.1C139.9,99.7 140.5,108.3 150.9,114.2C159.4,105.8 157.6,97.3 148.6,97.1z"/></symbol>
+<symbol id="wreath" viewBox="0 0 300 300"><path fill="var(--o-gold,#C9A227)" d="M186.1,50.8l4.5,-0.7 2.9,-0.2 2.5,0 2,0.2 2,0.3 1.9,0.5 1.8,0.6 1.4,0.6 1.3,0.7 1.6,1.1 1.6,1.2 1.4,1.3 1.7,1.8 1.9,2.3 2.6,3.6 3.7,5.9 3.9,5.9 4.3,5.6 4.3,5.5 1.9,2.9 1.4,2.6 1,2.2 0.8,2.3 0.6,2.4 0.5,2.4 0.3,2.9 0,3.9 -0.3,7 0,4.6 0.2,2.5 0.3,2.1 0.4,1.5 0.6,2 0.9,1.9 0.9,1.8 1.7,2.6 4.2,5.6 4.2,5.6 1.8,2.9 1.3,2.6 0.9,2.3 0.6,1.8 0.4,1.9 0.3,1.9 0.1,1.9 0,1.9 -0.2,1.9 -0.5,2.4 -0.7,2.8 -1.3,3.7 -2.7,6.4 -2.7,6.5 -2.4,6.6 -2.5,6.5 -1.5,3.1 -1.3,2 -1.1,1.6 -1.2,1.5 -1.3,1.4 -1.4,1.3 -1.5,1.1 -1.6,1.1 -2.1,1.1 -2.7,1.2 -3.7,1.3 -6.7,1.9 -5.8,1.7 -2.4,1 -1.9,0.9 -1.8,1.1 -1.3,0.9 -1.2,1 -1.5,1.5 -1.4,1.6 -2.1,2.9 -3.9,5.8 -2.8,4.1 -1.9,2.2 -1.6,1.7 -1.8,1.6 -1.6,1.2 -1.5,1 -2.1,1.2 -2.2,1 -2.8,0.9 -3.3,0.9 -6.8,1.3 -6.9,1.4 -6.8,1.7 -6.8,1.7 -3.8,0.8 -2.9,0.3 -2.4,0 -1.9,-0.1 -1.8,-0.3 -1.9,-0.5 -1.8,-0.6 -1.7,-0.7 -1.7,-0.9 -1.5,-1.1 -1.9,-1.5 -1.8,-1.6 -2.3,-2.4 -3.4,-4.3 -4.2,-5.6 -2.6,-3.2 -1.7,-1.9 -1.6,-1.4 -1.6,-1.3 -1.8,-1.1 -1.9,-1 -2.4,-1.1 -3.8,-1.4 -6.6,-2.1 -3.7,-1.4 -2.6,-1.3 -2.1,-1.2 -1.9,-1.3 -1.9,-1.6 -2.1,-2 -2.6,-2.9 -4.4,-5.4 -4.3,-5 -4.3,-4.3 -5.2,-4.7 -4.7,-4.4 -2.3,-2.5 -1.4,-2 -1,-1.6 -0.9,-1.7 -0.8,-1.7 -0.4,-1.3 -0.4,-1.4 -0.2,-1.4 -0.2,-1.4 0,-1.4 0.1,-1.9 0.2,-1.9 0.4,-1.9 0.7,-2.3 1,-2.7 1.9,-4 3.3,-6.2 2.9,-5.9 1.2,-2.8 0.8,-2.5 0.6,-2.5 0.5,-3.1 0.5,-6 0.5,-6.9 0.5,-2.9 0.7,-2.8 0.7,-2.3 1.2,-2.7 1.8,-3.5 3.6,-6 2.4,-4.4 1.3,-2.8 1.1,-2.9 1.1,-3.9 1.4,-6.9 1.5,-6.8 1,-3.3 1,-2.8 1,-2.2 1,-1.6 1.1,-1.6 1.2,-1.5 1,-1 1.1,-1 1.2,-0.8 1.2,-0.8 1.7,-0.9 1.8,-0.8 1.8,-0.6 2.4,-0.5 2.9,-0.5 3.9,-0.3 7,-0.2 7.1,-0.2 4.5,-0.4 4.5,-0.9 6.8,-1.6 4.9,-1.1 0.5,-0.3 0.9,-0.6 0.8,-0.6 0.8,-0.7 0.7,-0.8 0.6,-0.9 0.6,-0.8 0.4,-1 0.4,-1 0.3,-1 0.2,-1 0,-1.1 -0.1,-1 -0.1,-1 -0.3,-1.1 -0.5,-0.9 -0.5,-0.9 -0.7,-0.8 -0.7,-0.8 -0.5,-0.3 -0.4,-0.3 -0.5,-0.2 -0.5,-0.2 -0.5,-0.2 -0.5,-0.2 -0.5,-0.1 -0.5,0 -0.6,0 -0.5,0 -0.5,0.1 -0.5,0.2 -0.5,0.2 -0.5,0.2 -0.5,0.3 -0.4,0.3 -0.4,0.4 -0.3,0.4 -0.3,0.5 -0.2,0.5 -0.2,0.5 0,0.5 -0.1,0.6 0.1,0.5 0.2,0.6 0.2,0.4 0.3,0.5 0.4,0.4 0.4,0.3 0.5,0.2 0.6,0.1 0.5,0 0.5,-0.1 0.5,-0.3 0.4,-0.4 0.2,-0.4 0.1,-0.6 -0.1,-0.5 -0.3,-0.4 -0.1,0.1 0.3,0.4 0.1,0.4 -0.2,0.5 -0.2,0.4 -0.4,0.3 -0.4,0.2 -0.4,0.1 -0.5,-0.1 -0.4,-0.1 -0.4,-0.2 -0.4,-0.3 -0.3,-0.3 -0.2,-0.4 -0.2,-0.4 -0.1,-0.5 0,-0.4 0,-0.5 0.1,-0.4 0.1,-0.5 0.2,-0.4 0.3,-0.4 0.2,-0.3 0.4,-0.4 0.3,-0.2 0.4,-0.3 0.4,-0.2 0.5,-0.1 0.4,-0.2 0.5,0 0.5,-0.1 0.4,0 0.5,0.1 0.5,0.1 0.4,0.1 0.4,0.2 0.5,0.2 0.4,0.2 0.4,0.3 0.3,0.3 0.7,0.6 0.6,0.8 0.5,0.8 0.3,0.8 0.3,1 0.2,0.9 0,0.9 -0.1,1 -0.1,0.9 -0.3,0.9 -0.3,0.9 -0.5,0.9 -0.5,0.8 -0.6,0.7 -0.6,0.7 -0.7,0.7 -0.8,0.5 -0.8,0.6 -0.3,0.1 -4.9,1.1 -6.8,1.6 -4.4,0.7 -4.4,0.4 -7,0.2 -7,0 -4.1,0.3 -3,0.5 -2.5,0.6 -1.9,0.6 -2,0.8 -1.8,0.9 -1.3,0.9 -1.3,0.9 -1.2,1 -1.1,1.1 -1.3,1.6 -1.2,1.7 -1,1.8 -1.1,2.3 -1.1,2.9 -1.1,3.4 -1.5,6.8 -1.5,6.8 -1.1,3.8 -1,2.8 -1.3,2.6 -2.4,4.3 -3.7,6 -1.8,3.6 -1.3,2.9 -0.8,2.4 -0.7,3 -0.6,3.1 -0.6,7 -0.5,5.9 -0.5,2.9 -0.5,2.3 -0.8,2.3 -1.1,2.7 -2.9,5.7 -3.4,6.2 -1.9,4.2 -1.1,2.9 -0.7,2.4 -0.5,2.1 -0.3,2.1 -0.1,2.1 0.1,1.6 0.1,1.5 0.3,1.6 0.4,1.5 0.5,1.6 0.8,1.9 1,1.8 1.1,1.8 1.6,2.1 2.4,2.7 4.7,4.5 5.2,4.7 4.2,4.2 4.2,4.9 4.4,5.4 2.7,3.1 2.2,2.1 2,1.7 2.2,1.5 2.2,1.3 2.8,1.4 3.8,1.4 6.7,2.2 3.7,1.3 2.2,1 1.7,0.9 1.5,1 1.5,1.2 1.4,1.3 1.7,1.7 2.5,3.1 4.1,5.6 3.5,4.3 2.5,2.7 1.9,1.7 2,1.6 1.8,1.2 1.9,1 1.9,0.9 2,0.6 2.1,0.5 2,0.3 2.2,0.2 2.6,-0.1 3.1,-0.3 4,-0.7 6.8,-1.8 6.8,-1.7 6.8,-1.4 6.9,-1.3 3.5,-0.9 2.9,-1.1 2.4,-1 2.3,-1.3 1.7,-1.1 1.7,-1.3 1.9,-1.8 1.8,-1.8 2,-2.4 2.9,-4.2 3.8,-5.8 2,-2.8 1.3,-1.4 1.3,-1.4 1.1,-0.9 1.1,-0.8 1.6,-1 1.7,-0.8 2.3,-0.9 5.7,-1.7 6.7,-1.9 3.9,-1.4 2.8,-1.3 2.3,-1.2 1.7,-1.2 1.7,-1.3 1.5,-1.4 1.5,-1.5 1.3,-1.6 1.2,-1.7 1.3,-2.3 1.5,-3.2 2.6,-6.6 2.3,-6.6 2.6,-6.4 2.7,-6.5 1.4,-3.9 0.7,-3 0.5,-2.5 0.2,-2.1 0,-2.1 -0.1,-2.1 -0.4,-2 -0.4,-2 -0.7,-2 -1,-2.4 -1.4,-2.7 -1.9,-3.1 -4.2,-5.6 -4.3,-5.6 -1.6,-2.4 -0.9,-1.7 -0.8,-1.8 -0.6,-1.8 -0.3,-1.4 -0.3,-1.9 -0.2,-2.4 0,-4.4 0.2,-7.1 -0.1,-4 -0.3,-3.1 -0.5,-2.5 -0.7,-2.4 -0.9,-2.5 -1.1,-2.3 -1.5,-2.6 -2,-3 -4.3,-5.5 -4.3,-5.5 -3.9,-5.8 -3.8,-5.8 -2.7,-3.7 -1.9,-2.3 -1.8,-1.9 -1.6,-1.3 -1.6,-1.2 -1.7,-1.1 -1.4,-0.6 -1.4,-0.6 -2,-0.6 -1.9,-0.5 -2,-0.2 -2.1,-0.1 -2.5,0 -3,0.4 -4.4,0.8zM226.5,77.2l5.6,0.2 4.1,-0.6 3.5,-0.8 3.4,-1.1 3.3,-1.3 3.2,-1.6 2.5,-1.6 0,-0.1 -2.8,1.2 -3.2,1.5 -3.3,1.2 -3.4,0.9 -3.4,0.7 -4,0.5 -5.5,0.8zM240.5,122l-5,3.5 -4,3 -3.9,2.3 -3.6,1.9 -3.6,1.6 -4.3,1.5 -4.4,1.3 0,0.1 4.5,-0.9 4.4,-1.3 3.8,-1.6 3.6,-1.8 4,-2.3 4.2,-2.9 4.4,-4.3zM258.5,168.5l3.6,4.8 4.4,4.2 4.3,3.6 4.1,2.9 3.9,2.4 4.4,2.3 5.6,2.3 1,0.2 0,-0.1 -0.8,-0.6 -5.5,-2.4 -4.4,-2.3 -3.8,-2.5 -4,-2.9 -4.1,-3.6 -4.2,-4.3 -4.4,-4.1zM236.4,212.9l-4.9,-2.5 -3.6,-1.7 -3.1,-1.7 -2.9,-2 -2.7,-2.2 -2.6,-2.4 -2.2,-2 -0.1,0.1 1.9,2.3 2.5,2.5 2.8,2.3 2.9,2.1 3,1.9 3.6,1.8 5.4,1.6zM195.7,239.4l1.8,5.9 2.2,4.6 2.4,3.9 2.3,3.4 2.5,3.2 3.2,3.3 3.4,3 0.1,-0.1 -3.1,-3.3 -3,-3.4 -2.5,-3.1 -2.2,-3.4 -2.2,-4 -2.1,-4.6 -2.7,-5.4zM151.4,259l-4.2,-4.4 -4.3,-4.1 -3.7,-4.1 -3,-4 -2.4,-3.7 -2.5,-4.4 -2.5,-5.4 -0.5,-0.9 -0.1,0 0.2,1.1 2.4,5.5 2.3,4.4 2.5,3.9 2.9,4.1 3.6,4.2 4.3,4.3 4.9,3.6zM107.5,236.6l-5.6,0.6 -3.9,1.1 -3.4,1.2 -3.2,1.4 -3.2,1.7 -2.9,1.9 -2.4,2 0.1,0.1 2.6,-1.6 3,-1.8 3.1,-1.6 3.2,-1.3 3.4,-1.1 3.9,-1 5.3,-1.4zM68.4,212.6l2.4,-5.6 1.8,-4.7 1.9,-4.1 2,-3.5 2.2,-3.4 2.8,-3.5 3,-3.5 -0.1,-0.1 -3.3,3.2 -2.9,3.5 -2.4,3.3 -2.1,3.6 -2,4.1 -2,4.7 -1.4,5.9zM39.7,171.5l-4.3,-4.3 -4.9,-3.5 -4.7,-3 -4.5,-2.3 -4.2,-1.8 -4.8,-1.6 -5.8,-1.6 -1,0 0,0.1 0.9,0.4 5.8,1.6 4.6,1.8 4.1,1.8 4.4,2.4 4.6,3 4.8,3.6 4.9,3.5zM54.3,123l5.2,-1.9 3.7,-1.5 3.3,-1.1 3.4,-0.9 3.5,-0.5 3.5,-0.3 3,-0.3 0,-0.1 -3,-0.2 -3.6,0.2 -3.5,0.5 -3.5,0.7 -3.4,1 -3.8,1.5 -4.8,2.8zM71,78.3l-3.8,-4.7 -3.9,-3.4 -3.7,-2.7 -3.4,-2.3 -3.6,-1.9 -4.1,-1.9 -4.4,-1.4 0,0.1 4.1,1.8 4.1,2 3.5,2 3.3,2.3 3.6,2.8 3.7,3.4 4.5,4zM113.1,54l3.3,5.1 3.5,4.8 2.9,4.7 2.3,4.4 1.7,4.1 1.7,4.7 1.5,5.9 0.4,0.9 0.1,0 0,-1.1 -1.5,-5.8 -1.5,-4.8 -1.7,-4.2 -2.2,-4.6 -2.8,-4.8 -3.5,-4.9 -4.1,-4.4zM138.3,38.9l-5.1,-2.4 -3.9,-1.1 -3.5,-0.7 -3.6,-0.4 -3.5,-0.1 -3.6,0.1 -3,0.5 0,0.1 3,0 3.5,-0.1 3.5,0.3 3.5,0.5 3.4,0.8 3.9,1.1 5.3,1.5zM127.7,35.2l-6.1,-0.7 -5,-0.5 -4.4,-0.7 -3.9,-1 -3.9,-1.2 -4.2,-1.7 -4.1,-1.9 -0.1,0.1 4,2.3 4.2,1.8 3.8,1.4 4,1 4.5,0.9 5.1,0.6 6.1,-0.3zM129.8,40.5l3.4,-5 2.7,-5.4 2,-5.2 1.5,-4.8 1.1,-4.4 0.8,-5 0.5,-6 -0.1,-1 -0.1,0 -0.3,0.9 -0.6,6 -0.9,4.9 -1.1,4.4 -1.6,4.7 -2.2,5 -2.7,5.4 -2.5,5.4z"/><path fill="var(--o-sage,#6E7E5B)" d="M50,113.6l-2.3,6.6 -2.1,6.7 -1.9,6.8 -1.6,6.8 -1.6,6.9 -1.2,6.9 -1,7 -0.5,7 -0.1,6.6 0.4,6 0.8,5.5 1.1,5.5 1.4,4.8 1.8,4.8 2.1,4.5 2.5,4.5 2.8,4.2 3.1,3.9 3.4,3.8 3.7,3.5 4.3,3.5 4.9,3.5 5.6,3.4 6.3,3.2 6.5,2.8 6.5,2.5 6.7,2.2 6.7,2 6.8,2 6.7,1.8 6.8,1.8 6.8,1.8 6.8,1.6 6.9,1.5 6.9,1.2 7,0.9 7,0.4 6.5,-0.1 6,-0.5 5.5,-0.8 5.4,-1.3 4.8,-1.5 4.7,-1.9 4.5,-2.3 4.3,-2.5 4.1,-2.9 3.9,-3.2 3.7,-3.5 3.7,-4.1 3.4,-4.4 3.3,-5 3.5,-6.1 3.1,-6.3 2.6,-6.5 2.4,-6.6 2.1,-6.7 2,-6.7 1.9,-6.8 1.9,-6.7 1.8,-6.8 1.7,-6.8 1.6,-6.8 1.4,-6.9 1.1,-6.9 0.7,-7 0.2,-7 -0.2,-6.1 -0.7,-5.9 -1,-5.5 -1.3,-4.8 -1.6,-4.8 -2,-4.6 -2.4,-4.4 -2.6,-4.3 -3,-4 -3.3,-3.8 -3.6,-3.6 -4.1,-3.6 -4.4,-3.3 -5.5,-3.5 -3.5,-1.9 -0.3,-0.4 -0.6,-0.8 -0.5,-0.8 -0.4,-0.9 -0.2,-0.9 -0.2,-1 0,-1 0.1,-1 0.1,-0.4 0.1,-0.5 0.2,-0.4 0.2,-0.5 0.2,-0.4 0.3,-0.4 0.3,-0.4 0.3,-0.3 0.4,-0.4 0.4,-0.2 0.4,-0.3 0.4,-0.2 0.5,-0.2 0.5,-0.1 0.4,0 0.5,-0.1 0.5,0.1 0.5,0.1 0.4,0.1 0.4,0.2 0.4,0.3 0.4,0.3 0.3,0.4 0.3,0.4 0.1,0.4 0.2,0.4 0,0.5 -0.1,0.5 -0.1,0.4 -0.2,0.4 -0.3,0.4 -0.4,0.2 -0.5,0.2 -0.4,0 -0.5,-0.1 -0.4,-0.3 -0.2,-0.4 0,-0.5 0.2,-0.4 -0.1,-0.1 -0.2,0.5 0,0.5 0.2,0.5 0.4,0.3 0.5,0.2 0.6,0 0.5,-0.1 0.4,-0.3 0.4,-0.4 0.3,-0.4 0.2,-0.6 0,-0.5 0,-0.5 -0.1,-0.5 -0.2,-0.5 -0.3,-0.5 -0.3,-0.4 -0.4,-0.3 -0.5,-0.3 -0.5,-0.2 -0.4,-0.2 -0.6,-0.1 -0.5,0 -0.5,0 -0.5,0.1 -0.5,0.1 -0.5,0.2 -0.5,0.2 -0.4,0.2 -0.4,0.4 -0.4,0.3 -0.4,0.4 -0.3,0.4 -0.3,0.4 -0.2,0.4 -0.3,0.5 -0.1,0.5 -0.2,0.5 -0.1,0.5 -0.1,1 0,1 0.2,1 0.3,1 0.4,1 0.5,0.8 0.6,0.9 0.4,0.4 3.4,2 5.5,3.5 4.4,3.3 4.1,3.6 3.6,3.5 3.2,3.8 3,4 2.6,4.2 2.3,4.4 2,4.6 1.6,4.7 1.3,4.8 1,5.4 0.6,6 0.2,6 -0.2,6.9 -0.8,7 -1.1,6.9 -1.4,6.8 -1.6,6.8 -1.7,6.8 -1.8,6.8 -1.9,6.7 -1.9,6.8 -2,6.7 -2.2,6.6 -2.3,6.6 -2.7,6.4 -3,6.3 -3.5,6.1 -3.3,4.9 -3.4,4.3 -3.7,4.1 -3.6,3.4 -3.8,3.1 -4.1,2.9 -4.3,2.5 -4.4,2.2 -4.6,1.8 -4.8,1.5 -5.3,1.3 -5.4,0.8 -5.9,0.5 -6.5,0 -6.9,-0.4 -7,-0.9 -6.8,-1.2 -6.9,-1.5 -6.7,-1.6 -6.8,-1.8 -6.8,-1.9 -6.7,-1.8 -6.7,-2 -6.7,-2 -6.6,-2.3 -6.5,-2.4 -6.4,-2.8 -6.2,-3.2 -5.5,-3.4 -4.9,-3.4 -4.2,-3.5 -3.5,-3.4 -3.4,-3.7 -3,-3.9 -2.7,-4.1 -2.4,-4.3 -2.1,-4.5 -1.7,-4.7 -1.4,-4.7 -1.1,-5.3 -0.7,-5.4 -0.4,-6 0.1,-6.4 0.5,-6.9 1,-6.9 1.3,-6.9 1.5,-6.8 1.7,-6.8 1.7,-6.8 1.6,-6.8 1.5,-6.8z"/><path fill="var(--o-gold,#C9A227)" d="M252.1,70.3C259,74.2 266.6,69.5 267.7,59.9C262.1,60.6 253.7,63.7 252.1,70.3zM214.3,198.4C216.6,190.8 210.2,184.4 202.8,183.6C202.6,190.8 207.5,198.3 214.3,198.4zM82.9,246.5C75.6,243.5 68.6,249.1 68.6,258.7C74.1,257.3 82.1,253.3 82.9,246.5zM79.9,116.5C84,123.2 93,122.9 98.6,117.9C93.4,112.9 84.6,111.5 79.9,116.5z"/><path fill="var(--o-sage,#6E7E5B)" d="M211.7,137.2C204.9,130.3 194.2,133.3 188.9,140.9C196.6,145.3 207.5,144.5 211.7,137.2zM289.8,191.1C288.3,193.9 290.1,197.6 292.7,199.2C293.7,196.1 292.5,192.2 289.8,191.1zM289.8,191.1C292.5,192.9 296.3,191.3 297.4,187.3C295,187.7 291.1,188.6 289.8,191.1zM213.6,266.7C211.7,276.2 220.1,283.4 231.7,281C228.8,274.7 222,266.1 213.6,266.7zM128.2,228C135.1,218.7 129.6,206.8 119.7,201.9C115.9,211.8 118.9,224.5 128.2,228zM84.4,184.2C86.1,186.3 89.5,186 91.6,184.5C89.5,182.8 86.1,182.5 84.4,184.2zM84.4,184.2C86.6,182.7 86.6,179.3 83.8,177.1C83.4,179.1 82.8,182.4 84.4,184.2zM5.5,153.4C2,142.4 -10.9,139.8 -21.6,149C-14.9,153.8 -2.9,158.9 5.5,153.4zM44.1,60C42.2,50.5 31.6,47.1 21.8,53.8C27,58.5 36.6,63.8 44.1,60zM130.4,88.6C122.1,96.6 125.4,109.3 134.2,115.8C139.7,106.7 139,93.7 130.4,88.6zM112.1,34.8C112.2,32.7 109.9,31 107.9,30.9C108.2,33 110.2,35 112.1,34.8zM112.1,34.8C109.9,34.6 108.1,36.8 108.7,39.5C110,38.6 112.1,36.8 112.1,34.8zM96,27.5C95.5,17.8 85.5,13 76.5,15.2C79.3,23.7 88.1,30.3 96,27.5zM141.6,3.7C151.9,-1.7 152.2,-14.9 141.3,-23.8C137.7,-16.3 134.8,-3.6 141.6,3.7z"/><path fill="var(--o-gold,#C9A227)" d="M289.8,191.1C288,199.5 295.4,203.1 305.1,197.2C302.1,186.3 294.2,183.8 289.8,191.1zM112.1,34.8C110.6,29.2 105,29.3 100.9,35.9C106.1,41.6 111.7,40.7 112.1,34.8z"/><path fill="var(--o-plum,#6B4869)" d="M84.4,184.2C90.4,188.3 95.5,183.7 94,174.2C84.5,173.1 80.1,178.5 84.4,184.2z"/></symbol>
+<symbol id="burger" viewBox="0 0 24 24"><path fill="currentColor" d="M3,7.1l1.7,0 0.8,-0.3 0.9,-0.2 1,-0.1 0.9,0 2.1,0.2 2,0.3 1.1,0 1,-0.1 1.1,-0.1 1,-0.3 0.4,-0.4 0,-0.2 -0.6,0 -0.9,0.2 -1,0.1 -1,0 -1,-0.2 -2,-0.3 -2,-0.4 -1.1,-0.1 -1.1,-0.1 -1.1,0.2 -1.1,0.3 -1.1,1.3zM17,6C18.8,7.3 20.9,6.3 21.8,4.4C19.9,3.7 17.6,4.2 17,6zM3,13.1l1.7,0 0.8,-0.3 0.9,-0.2 0.9,-0.1 0.9,0 1,0.1 2,0.3 0.5,0 0.6,0 0.6,-0.3 0.1,-0.6 -0.5,0.1 -0.3,0.1 -0.5,0 -0.4,-0.1 -1.9,-0.5 -1,-0.2 -1.1,-0.2 -1.1,0 -1.1,0.1 -1.1,0.3 -1,1.3zM13,12C13.3,14.2 15.5,15 17.4,14.3C16.7,12.5 14.7,11.2 13,12zM3,19.1l1.7,0 0.8,-0.3 1,-0.2 0.9,-0.1 1,0 2,0.2 2,0.3 1.1,0 0.6,-0.1 0.5,-0.1 0.5,-0.1 0.5,-0.2 0.4,-0.4 0,-0.2 -0.6,0 -0.4,0.1 -0.5,0.1 -0.5,0.1 -0.5,0 -1,-0.1 -2,-0.4 -2,-0.4 -1.1,-0.1 -1.1,0 -1.1,0.1 -1.1,0.3 -1.1,1.3zM16,18C17.8,19.3 19.9,18.3 20.8,16.4C18.9,15.7 16.6,16.2 16,18z"/></symbol>
+<symbol id="tleaf" viewBox="0 0 16 16"><path fill="currentColor" d="M2,10C7,12.7 12.8,9.3 14.8,4.2C9.6,3 3.4,5.3 2,10z"/></symbol>
+</defs></svg>
+
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="hd">
+  <div class="wide hd-in">
+    <a class="brand" href="#top" aria-label="메종 브리유 처음으로"><b>Maison Vrille</b><span>메종 브리유</span></a>
+    <nav class="nav" aria-label="주 메뉴">
+      <ul>
+        <li><a class="u" href="#atelier">아틀리에</a></li>
+        <li><a class="u" href="#calendar">꽃 달력</a></li>
+        <li><a class="u" href="#bouquets">다발</a></li>
+        <li><a class="u" href="#classes">수업</a></li>
+        <li><a class="u" href="#voices">후기</a></li>
+      </ul>
+    </nav>
+    <a class="btn hd-cta" href="#order">주문 문의</a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="메뉴 열기"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#burger"/></svg></button>
+  </div>
+  <div class="hd-band" aria-hidden="true"><svg viewBox="0 0 1440 24" preserveAspectRatio="xMidYMid slice"><use href="#navband"/></svg></div>
+</header>
+
+<div class="ov" id="menu" hidden>
+  <svg class="fil tr" viewBox="0 0 160 160" aria-hidden="true"><use href="#fil-b"/></svg>
+  <svg class="fil bl" viewBox="0 0 160 160" aria-hidden="true"><use href="#fil-a"/></svg>
+  <nav aria-label="모바일 메뉴">
+    <ul>
+      <li><a href="#atelier">아틀리에</a></li>
+      <li><a href="#calendar">꽃 달력</a></li>
+      <li><a href="#bouquets">다발</a></li>
+      <li><a href="#classes">수업</a></li>
+      <li><a href="#voices">후기</a></li>
+      <li><a href="#order">주문 문의</a></li>
+    </ul>
+  </nav>
+</div>
+
+<main id="main">
+<!-- ===== 히어로 ===== -->
+<section class="hero" id="top" aria-labelledby="h-hero">
+  <svg class="wm" viewBox="0 0 400 400" aria-hidden="true"><use href="#flower"/></svg>
+  <div class="wide hero-grid">
+    <div class="hero-copy">
+      <svg class="fil tl" viewBox="0 0 160 160" aria-hidden="true"><use href="#fil-a"/></svg>
+      <span class="label">Atelier Floral · <span class="ko">서촌 꽃 아틀리에 · 2019</span></span>
+      <h1 id="h-hero">곧은 줄기는<span class="l2">없다.</span></h1>
+      <p class="lead">브리유는 꽃을 세우지 않고 휘게 둡니다. 월·수·금 새벽 시장에서 들인 제철 꽃 21종을 가지와 덩굴로만 받쳐, 한 다발씩 묶습니다.</p>
+      <div class="cta-row">
+        <a class="btn btn-solid" href="#bouquets">이번 주 다발 보기<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#tleaf"/></svg></a>
+        <a class="btn" href="#classes">수업 일정<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#tleaf"/></svg></a>
+      </div>
+      <dl class="hero-meta">
+        <dt>This week</dt><dd>작약 · 은방울꽃 · 클레마티스 외 18종</dd>
+        <dt>Next close</dt><dd>수요일 18:00 마감 — 금요일 수령분</dd>
+      </dl>
+    </div>
+    <figure class="hero-arch">
+      <div class="arch-box">
+        <div class="slot t-sage">
+          <svg class="motif" viewBox="0 0 400 400" aria-hidden="true"><use href="#flower"/></svg>
+          <span class="slot-cap">이미지 교체 · 3:4</span>
+        </div>
+        <svg class="arch-orn" viewBox="0 0 300 400" aria-hidden="true"><path class="fr" d="M0,400V150A150,150 0 0 1 300,150V400"/><path class="fr fr2" d="M-10,410V150A160,160 0 0 1 310,150V410"/><path fill="var(--o-gold,#C9A227)" d="M-64,448.1l4.9,-1.3 4.3,-1.6 4.1,-2 4.4,-2.5 4.3,-2.8 4,-3.1 3.8,-3.4 3.5,-3.7 3.6,-4.2 3.4,-4.6 3,-4.7 2.7,-4.9 2.4,-5 2.1,-5.2 0.8,-2.5 0.1,-1 -0.1,-0.6 -0.6,-3 -1.7,-6.8 -1.1,-6.3 -0.7,-5.4 -0.3,-4.9 0.1,-4.9 0.3,-5.4 0.8,-5.9 1.4,-6.7 1.7,-6.8 2,-6.6 2.1,-6.7 2.2,-6.7 2,-6.7 1.7,-6.9 1.4,-6.9 0.8,-6.1 0.3,-5.5 0,-5.1 -0.3,-5.1 -0.7,-5.5 -1.2,-6.5 -1.7,-6.8 -1.9,-6.8 -2.2,-6.7 -2.1,-6.7 -2.1,-6.6 -1.8,-6.7 -1.5,-6.8 -0.9,-5.9 -0.5,-5.4 -0.2,-4.9 0.2,-4.9 0.5,-5.4 1,-5.9 1.5,-6.8 1.8,-6.7 2.1,-6.7 2.1,-6.6 2.1,-6.7 2,-6.7 2.1,-6.7 1.9,-6.8 1.7,-6.8 1.3,-7 1,-6.9 0.8,-7 0.6,-7 0.6,-7 0.7,-6.9 1,-6.9 1.3,-6.3 1.4,-5.3 1.6,-4.7 1.6,-4.1 1.8,-3.5 1.9,-3.5 2.2,-3.3 2.3,-3.1 2.6,-3 2.8,-2.8 3,-2.6 3.1,-2.4 3.3,-2.2 3.8,-2.3 4.4,-2.2 5,-2.2 6.6,-2.3 6.6,-2 6.8,-1.8 6.8,-1.7 6.8,-1.7 6.8,-1.8 6.7,-2.2 6.6,-2.5 6.4,-2.7 6.4,-3 6.3,-3.1 6.3,-3 6.3,-2.9 6.5,-2.7 6.1,-2 5.3,-1.5 4.8,-0.9 4.5,-0.6 3.9,-0.3 4,0 3.9,0.3 3.9,0.5 3.9,0.7 3.9,1.1 3.7,1.3 3.7,1.5 4,2 3.8,2.2 4.2,2.8 4.7,3.6 5.3,4.5 5.1,4.8 5,4.9 4.9,5 5,4.9 5.1,4.8 5.4,4.6 5.5,4.3 5.8,4 5.8,3.9 5.9,3.8 5.8,3.8 5.7,4.1 5.5,4.3 4.5,3.9 3.5,3.6 3,3.3 2.7,3.6 2.2,3.3 2,3.4 2.6,4.9 0.6,0.8 0.7,0.8 0.7,0.7 0.4,0.4 0.5,0.3 0.4,0.3 0.5,0.2 0.5,0.2 0.5,0.2 0.5,0.1 0.5,0.1 0.5,0 0.5,0 1.1,0 1,-0.2 1,-0.3 1,-0.3 0.9,-0.5 1.3,-0.7 1.3,-0.9 1.6,-1.2 1.9,-1.6 2.2,-2.2 2.3,-2.6 2.7,-3.6 3.1,-4.6 3.3,-5.6 2.7,-5.4 2.3,-5.6 1.6,-4.7 1.4,-4.9 0.7,-3.4 0.5,-3.5 0.2,-2.5 0,-2.5 -0.1,-2 -0.3,-2 -0.3,-1.5 -0.4,-1.5 -0.3,-0.5 -0.5,-0.9 -0.7,-0.8 -0.6,-0.7 -0.8,-0.7 -0.8,-0.7 -0.8,-0.6 -0.9,-0.5 -0.9,-0.4 -1,-0.3 -1,-0.3 -1,-0.2 -1,0 -1,0 -1.1,0.2 -0.9,0.2 -1,0.4 -0.9,0.5 -0.9,0.5 -0.4,0.4 -0.4,0.3 -0.3,0.4 -0.4,0.4 -0.3,0.4 -0.2,0.4 -0.3,0.5 -0.2,0.4 -0.2,0.5 -0.2,0.5 -0.1,0.5 -0.1,0.5 0,0.5 0,0.6 0,0.5 0.1,0.5 0.1,0.5 0.2,0.5 0.2,0.5 0.3,0.4 0.2,0.5 0.4,0.4 0.3,0.3 0.4,0.4 0.5,0.3 0.4,0.2 0.5,0.2 0.5,0.2 0.5,0.1 0.6,0 0.5,-0.1 0.5,-0.1 0.5,-0.1 0.5,-0.3 0.4,-0.3 0.4,-0.4 0.3,-0.4 0.3,-0.4 0.2,-0.5 0,-0.6 0,-0.5 -0.1,-0.5 -0.2,-0.5 -0.3,-0.4 -0.4,-0.4 -0.5,-0.2 -0.5,-0.1 -0.6,0.1 -0.4,0.2 -0.4,0.3 -0.2,0.5 -0.1,0.5 0.2,0 0,-0.5 0.2,-0.4 0.4,-0.3 0.4,-0.2 0.5,0 0.4,0.1 0.4,0.3 0.4,0.3 0.2,0.3 0.2,0.5 0.1,0.4 0,0.5 -0.1,0.5 -0.1,0.4 -0.3,0.4 -0.3,0.4 -0.3,0.3 -0.4,0.3 -0.4,0.2 -0.5,0.1 -0.5,0.1 -0.4,0 -0.5,0 -0.5,-0.1 -0.4,-0.1 -0.5,-0.2 -0.4,-0.2 -0.4,-0.3 -0.3,-0.3 -0.4,-0.3 -0.3,-0.4 -0.2,-0.4 -0.3,-0.4 -0.1,-0.5 -0.2,-0.4 -0.1,-0.5 -0.1,-0.5 0,-0.5 0,-0.4 0,-0.5 0.1,-0.5 0.1,-0.5 0.2,-0.4 0.1,-0.5 0.2,-0.4 0.3,-0.4 0.2,-0.4 0.3,-0.4 0.3,-0.4 0.4,-0.3 0.3,-0.4 0.4,-0.3 0.8,-0.5 0.9,-0.4 0.9,-0.4 0.9,-0.2 1,-0.2 1,0 1,0.1 0.9,0.1 1,0.2 0.9,0.4 0.9,0.4 0.8,0.5 0.8,0.5 0.8,0.6 0.7,0.7 0.6,0.8 0.6,0.8 0.5,0.8 0.2,0.4 0.4,1.4 0.3,1.4 0.3,2 0.1,2 0,2.5 -0.2,2.4 -0.5,3.5 -0.7,3.4 -1.3,4.8 -1.7,4.7 -2.3,5.5 -2.7,5.4 -3.2,5.6 -3.1,4.5 -2.7,3.6 -2.3,2.6 -2.2,2.1 -1.8,1.6 -1.6,1.2 -1.2,0.8 -1.3,0.7 -0.9,0.4 -0.9,0.3 -1,0.3 -0.9,0.2 -1,0 -0.4,0 -0.5,0 -0.5,-0.1 -0.4,-0.1 -0.5,-0.2 -0.4,-0.2 -0.4,-0.2 -0.4,-0.2 -0.4,-0.3 -0.4,-0.3 -0.7,-0.7 -0.6,-0.7 -0.6,-0.8 -2.5,-4.9 -2,-3.4 -2.3,-3.4 -2.7,-3.6 -3,-3.4 -3.5,-3.6 -4.5,-4 -5.6,-4.3 -5.7,-4.1 -5.8,-3.9 -5.9,-3.8 -5.8,-3.9 -5.7,-4 -5.5,-4.3 -5.3,-4.5 -5.1,-4.8 -5,-4.9 -4.9,-5 -4.9,-5 -5.1,-4.8 -5.4,-4.6 -4.8,-3.6 -4.2,-2.8 -3.9,-2.3 -4.1,-2 -3.7,-1.6 -3.8,-1.3 -3.9,-1.1 -4,-0.8 -4,-0.6 -4,-0.2 -4,0 -4.1,0.2 -4.5,0.6 -4.9,1 -5.4,1.4 -6.2,2.1 -6.5,2.6 -6.4,2.9 -6.3,3.1 -6.3,3 -6.4,3 -6.4,2.7 -6.5,2.4 -6.7,2.1 -6.7,1.9 -6.8,1.6 -6.8,1.7 -6.8,1.7 -6.7,2 -6.7,2.4 -5.1,2.2 -4.5,2.3 -3.9,2.3 -3.4,2.2 -3.2,2.5 -3.1,2.7 -2.8,2.8 -2.7,3.1 -2.5,3.2 -2.2,3.4 -2,3.5 -1.8,3.7 -1.7,4.2 -1.7,4.8 -1.4,5.4 -1.3,6.4 -1.1,6.9 -0.7,7 -0.6,7 -0.7,7 -0.7,6.9 -1,6.9 -1.4,6.8 -1.6,6.8 -2,6.7 -2,6.7 -2.1,6.7 -2.1,6.6 -2.2,6.7 -2.1,6.7 -1.9,6.8 -1.5,6.9 -1,6 -0.5,5.5 -0.2,5.1 0.1,5.1 0.5,5.5 0.9,6 1.5,6.9 1.8,6.8 2.1,6.8 2.1,6.6 2.1,6.7 2,6.7 1.6,6.7 1.2,6.4 0.6,5.3 0.3,5 0,4.9 -0.4,5.4 -0.8,5.8 -1.3,6.8 -1.8,6.8 -2,6.6 -2.1,6.7 -2.2,6.7 -2,6.7 -1.8,6.8 -1.4,7 -0.9,6 -0.4,5.6 0,5.1 0.3,5.1 0.6,5.5 1.2,6.5 1.6,6.8 0.6,2.9 0.1,0.3 -0.8,2.3 -2,5 -2.4,4.9 -2.6,4.7 -2.9,4.5 -3.3,4.4 -3.5,4.1 -3.4,3.5 -3.5,3.4 -3.8,3.2 -3.9,2.9 -4.1,2.7 -3.9,2.2 -4,2.1 -4.4,2.2zM-17.5,379.4l4.8,-3.7 4,-3.2 3.3,-2.2 3.5,-2 3.6,-1.7 3.8,-1.5 3.3,-1.2 0,-0.1 -3.5,0.8 -3.8,1.4 -3.8,1.6 -3.6,1.9 -3.4,2.3 -4.1,3 -4.2,4.5zM-2.2,295.1l-3.9,-4 -3.3,-2.4 -3,-1.9 -3.2,-1.6 -3.3,-1.4 -3.4,-1.1 -3,-0.6 0,0.1 2.9,1 3.3,1.2 3.2,1.5 3,1.7 2.9,1.9 3.2,2.5 4.5,3.2zM-18.5,200.3l5.4,-2.8 5.1,-3 4.5,-2.2 4.2,-1.6 4.3,-1.3 4.8,-1.1 5.9,-1.1 0,-0.1 -6,0.6 -4.9,1 -4.4,1.3 -4.2,1.5 -4.6,2.1 -5.3,2.9 -4.8,3.7zM3.4,106.9l-3.6,-3.6 -3.3,-2.3 -3.1,-1.7 -2.8,-1.3 -2.8,-1.1 -3.4,-1.1 -2.5,-0.6 -0.6,0.1 -0.5,0.1 -0.5,0.2 -0.5,0.3 -0.4,0.3 -0.4,0.3 -0.3,0.4 -0.3,0.5 -0.2,0.5 -0.1,0.5 -0.1,0.6 0.1,0.5 0.2,0.5 0.3,0.5 0.3,0.4 0.5,0.3 0.5,0.2 0.6,0 0.5,-0.1 0.5,-0.3 0.3,-0.5 0.1,-0.6 -0.2,-0.5 -0.5,-0.4 -0.6,0.1 -0.2,0.5 0.1,0.1 0.3,-0.3 0.3,-0.1 0.4,0.3 0.1,0.4 -0.1,0.4 -0.3,0.3 -0.3,0.3 -0.5,0.1 -0.4,-0.1 -0.4,-0.1 -0.4,-0.3 -0.3,-0.3 -0.2,-0.4 -0.2,-0.5 0,-0.4 0,-0.5 0.1,-0.4 0.2,-0.5 0.3,-0.4 0.3,-0.3 0.3,-0.3 0.4,-0.3 0.4,-0.2 0.5,-0.1 0.4,-0.1 0.4,-0.1 2.4,0.7 3.3,1.1 2.8,1.1 2.6,1.4 3,1.8 3.2,2.3 4.2,2.8zM45.1,23.5l4.9,3.7 4,2.9 3.1,2.6 2.9,2.8 2.7,3 2.4,3.2 2.1,2.9 0.1,-0.1 -1.8,-3.1 -2.3,-3.3 -2.6,-3.2 -2.9,-2.9 -3.1,-2.7 -4,-3.1 -5.5,-2.8zM124.1,-3.9l4.9,3.4 4.6,3 3.9,3.1 3.4,2.9 3,3.3 2.9,3.5 3,3.9 0.1,0 -2.7,-4.3 -2.8,-3.6 -3,-3.3 -3.3,-3.1 -3.9,-3.2 -4.6,-3.1 -5.4,-2.6zM207.5,-2.9l4.9,-1.2 3.3,-1.6 2.6,-1.5 2.5,-1.7 2.4,-1.9 2.6,-2.5 0.9,-1.2 -0.1,-0.1 -1.2,0.9 -2.6,2.4 -2.4,1.8 -2.5,1.6 -2.7,1.4 -3.2,1.3 -4.5,2.2zM272.4,51.1l-0.5,6.1 -0.3,4.5 -0.6,3.9 -0.8,3.5 -1,3.3 -1.5,3.8 -1.1,2.8 0.1,0.1 1.6,-2.7 1.5,-3.7 1.2,-3.4 0.9,-3.5 0.7,-4 0.4,-4.6 -0.4,-6.1zM340.8,60.2l-2.4,-4.4 -2.2,-2.8 -2.1,-2.3 -2.2,-2 -2.4,-1.9 -2.9,-2 -1.3,-0.7 -0.6,-0.2 -0.6,0 -0.5,0 -0.5,0.1 -0.5,0.2 -0.5,0.3 -0.4,0.3 -0.4,0.4 -0.3,0.5 -0.2,0.5 -0.1,0.5 0,0.5 0.1,0.6 0.3,0.5 0.3,0.4 0.5,0.3 0.5,0.1 0.6,0 0.5,-0.3 0.4,-0.4 0,-0.6 -0.2,-0.6 -0.6,-0.1 -0.4,0.4 0.1,0 0.3,-0.1 0.3,0.1 0.2,0.3 -0.1,0.4 -0.2,0.3 -0.4,0.2 -0.4,0.1 -0.5,-0.2 -0.3,-0.2 -0.3,-0.4 -0.2,-0.4 -0.1,-0.4 0,-0.5 0.1,-0.4 0.2,-0.4 0.3,-0.4 0.3,-0.3 0.4,-0.3 0.4,-0.2 0.4,-0.1 0.5,-0.1 0.4,0 0.5,0 0.4,0.1 1.2,0.8 2.9,2 2.3,1.9 2.1,2.1 1.9,2.2 2.1,2.8 3.1,3.9zM331.4,22.3l-4.6,-3.2 -3.3,-2.2 -2.8,-2.1 -2.6,-2.3 -2.4,-2.6 -2.3,-2.7 -1.9,-2.3 -0.1,0 1.6,2.6 2.2,2.8 2.4,2.7 2.5,2.4 2.8,2.3 3.4,2.3 5,2.4z"/><path fill="var(--o-sage,#6E7E5B)" d="M8.8,363.8C15.5,370 25.4,366.7 30,359.3C22.6,355.5 12.3,356.8 8.8,363.8zM15.7,187.1C15.7,190.2 18.9,192.3 21.7,192.5C21.1,189.5 18.4,186.9 15.7,187.1zM15.7,187.1C18.7,187.4 21.1,184.4 20.3,180.5C18.5,181.9 15.6,184.4 15.7,187.1zM67.2,44.5C63.2,52.7 69,61.3 77.4,63.7C79,55.5 75,46 67.2,44.5zM149.8,19.2C147.3,20.5 146.8,24.1 147.9,26.6C150.2,24.8 151.2,21.4 149.8,19.2zM149.8,19.2C150.9,21.8 154.5,22.6 157.4,20.2C155.4,19.3 152.1,18 149.8,19.2zM226.6,-14.5C233.2,-13 238.3,-18.6 236.9,-26.7C232.5,-24.8 226.4,-20.3 226.6,-14.5zM311.5,4.9C314.7,-2.3 309.3,-9.5 302,-11.3C300.9,-4.2 304.7,3.9 311.5,4.9zM359.3,318C365.5,321.9 372.7,317.8 375.3,311.3C368.9,309.5 361,312 359.3,318zM312.3,232.2C312.1,225.5 305.4,221.9 298,225.3C300.9,229 306.7,233.8 312.3,232.2zM319.6,193.8C321.7,193.7 323.2,191.3 323.2,189.2C321,189.8 319.2,191.9 319.6,193.8zM319.6,193.8C319.6,191.6 317.3,190 314.6,190.8C315.7,192 317.6,194 319.6,193.8z"/><path fill="var(--o-gold,#C9A227)" d="M-25.3,282.2C-27.5,274.6 -36.2,272.5 -43.7,278.6C-39.2,282 -31.1,285.7 -25.3,282.2zM266.7,79C258.2,79.8 254.3,88.7 256.5,96.5C263.8,93.8 269.3,85.9 266.7,79z"/><path fill="var(--o-plum,#6B4869)" d="M15.7,187.1C17.9,195 25.7,194.6 31.2,185.3C23.7,177.6 16.1,179 15.7,187.1zM319.6,193.8C325.1,191.9 324.5,186.3 317.6,182.8C312.3,188.4 313.7,193.9 319.6,193.8z"/><path fill="var(--o-gold,#C9A227)" d="M149.8,19.2C144.2,24.4 147.9,30.8 158,31.4C161.3,21.8 156.8,16 149.8,19.2z"/><path fill="var(--o-sage,#6E7E5B)" d="M372.1,452l-2.4,-5 -2.3,-5 -2.3,-5.4 -2.1,-5.6 -1.7,-5.8 -1.5,-5.7 -1.4,-5.9 -1.2,-5.8 -1.1,-5.9 -1.1,-5.9 -1,-6 -1,-5.9 -1,-5.9 -1.1,-5.9 -1.1,-6 -1.1,-5.9 -1.3,-5.8 -1.5,-5.9 -1.6,-5.8 -1.7,-5.8 -2,-5.7 -2.3,-5.6 -2.5,-5.5 -2.7,-5.3 -2.5,-5.4 -2.2,-5.6 -1.8,-5.7 -1.4,-5.8 -1,-5.9 -0.6,-6 -0.2,-5.9 0.3,-6 0.6,-5.5 1.1,-5.3 1.3,-4.8 1.7,-4.7 1.8,-4.1 2.1,-4 2.2,-3.3 2.4,-3.2 1.3,-1.6 0.2,-0.5 0.3,-1 0.3,-0.9 0.2,-1.1 0,-1 0,-1 -0.1,-1 -0.2,-1 -0.3,-1 -0.4,-0.9 -0.5,-1 -0.5,-0.8 -0.7,-0.8 -0.8,-0.7 -0.8,-0.6 -0.9,-0.5 -1,-0.3 -1,-0.3 -1,-0.1 -0.5,0 -0.5,0 -0.5,0.1 -0.5,0.1 -0.5,0.2 -0.5,0.2 -0.5,0.2 -0.4,0.3 -0.4,0.3 -0.4,0.3 -0.4,0.4 -0.3,0.4 -0.3,0.5 -0.2,0.4 -0.2,0.5 -0.1,0.5 -0.1,0.5 0,0.6 0,0.5 0.1,0.5 0.2,0.5 0.2,0.5 0.3,0.4 0.4,0.4 0.4,0.3 0.4,0.3 0.5,0.2 0.6,0.1 0.5,0 0.5,-0.1 0.5,-0.2 0.5,-0.3 0.4,-0.4 0.2,-0.5 0.1,-0.5 0,-0.5 -0.2,-0.5 -0.4,-0.4 -0.5,-0.2 -0.5,0 0,0.1 0.5,0 0.4,0.2 0.3,0.4 0.1,0.4 0,0.5 -0.1,0.4 -0.2,0.4 -0.4,0.3 -0.3,0.3 -0.5,0.2 -0.4,0 -0.5,0 -0.5,-0.1 -0.4,-0.1 -0.4,-0.3 -0.4,-0.3 -0.3,-0.3 -0.2,-0.4 -0.2,-0.5 -0.2,-0.4 -0.1,-0.5 0,-0.4 0,-0.5 0.1,-0.5 0.1,-0.5 0.2,-0.4 0.2,-0.4 0.2,-0.4 0.3,-0.4 0.4,-0.4 0.3,-0.3 0.4,-0.3 0.4,-0.2 0.5,-0.2 0.4,-0.2 0.5,-0.2 0.4,-0.1 0.5,0 0.5,-0.1 0.5,0 1,0.1 0.9,0.3 0.9,0.3 0.9,0.5 0.7,0.6 0.8,0.6 0.6,0.8 0.5,0.8 0.5,0.9 0.4,0.9 0.3,0.9 0.1,1 0.1,0.9 0,1 0,1 -0.2,0.9 -0.3,1 -0.3,0.9 -0.2,0.4 -1.3,1.5 -2.4,3.2 -2.2,3.4 -2.1,4 -1.9,4.1 -1.7,4.8 -1.4,4.8 -1.1,5.4 -0.7,5.5 -0.3,6 0.1,6.1 0.6,6 1,6 1.4,5.8 1.8,5.8 2.1,5.6 2.5,5.5 2.7,5.4 2.5,5.5 2.2,5.5 1.9,5.7 1.8,5.7 1.5,5.8 1.4,5.9 1.2,5.8 1.2,5.9 1,5.9 1,5.9 1,6 1,5.9 0.9,5.9 1.1,6 1,5.9 1.2,5.9 1.4,5.9 1.5,5.8 1.7,5.8 2,5.7 2.4,5.6 2.7,4.9 3.5,4.3zM341,334.2l3.7,-4.1 2.6,-3 2.5,-2.5 2.4,-1.9 2.4,-1.7 3,-1.8 1.7,-1.1 0,-0.1 -1.9,0.7 -3.1,1.8 -2.6,1.6 -2.4,1.9 -2.6,2.4 -2.8,3 -3,4.7zM328.3,247.8l-2.4,-4.4 -2.3,-2.8 -2.2,-2.2 -2.2,-2 -2.5,-1.8 -3,-1.9 -1.4,-0.6 -0.1,0.1 1.2,1 2.9,1.9 2.4,1.9 2.1,2 2.1,2.3 2.1,2.7 3.2,3.9zM330.5,217.9l-2.8,-4.8 -2.2,-3.4 -1.6,-3.1 -1.5,-3.2 -1.1,-3.3 -0.9,-3.4 -0.8,-2.9 -0.1,0 0.3,3 0.9,3.5 1,3.4 1.4,3.3 1.6,3.2 2,3.5 3.7,4.3zM-14,299.9l-4.3,-2.6 -3.9,-2.1 -3.8,-2.3 -3.6,-2.6 -3.8,-3.2 -3.2,-3.2 -3.2,-3.7 -2.7,-3.6 -2.4,-3.8 -1.8,-3.6 -1.6,-3.6 -1.3,-3.8 -1,-3.8 -0.5,-3.5 -0.4,-3.4 0,-3.5 0.2,-3.5 0.4,-2.9 0.6,-3 0.5,-1.9 0.2,-0.4 0.3,-0.4 0.6,-0.7 0.7,-0.7 0.8,-0.6 0.8,-0.5 0.9,-0.3 0.9,-0.3 0.5,-0.1 0.5,0 0.5,0 0.5,0 0.4,0.1 0.5,0.1 0.5,0.1 0.4,0.2 0.5,0.2 0.4,0.2 0.4,0.3 0.3,0.3 0.4,0.4 0.3,0.4 0.2,0.4 0.2,0.4 0.2,0.4 0.1,0.5 0.1,0.5 0,0.5 -0.1,0.4 -0.1,0.5 -0.2,0.4 -0.2,0.5 -0.3,0.3 -0.3,0.4 -0.4,0.2 -0.5,0.2 -0.4,0.1 -0.5,0 -0.4,0 -0.5,-0.2 -0.4,-0.3 -0.3,-0.3 -0.1,-0.4 -0.1,-0.5 0.1,-0.4 0.2,-0.4 0.4,-0.2 0.4,-0.1 0.4,0.2 0.1,-0.1 -0.4,-0.3 -0.6,0 -0.5,0.3 -0.3,0.5 -0.1,0.5 0,0.6 0.3,0.5 0.3,0.4 0.5,0.3 0.5,0.2 0.5,0.1 0.5,0 0.5,-0.2 0.5,-0.2 0.5,-0.3 0.4,-0.3 0.3,-0.4 0.3,-0.5 0.2,-0.5 0.1,-0.5 0.1,-0.5 0,-0.5 -0.1,-0.6 -0.1,-0.5 -0.2,-0.5 -0.2,-0.4 -0.3,-0.5 -0.3,-0.4 -0.4,-0.4 -0.4,-0.3 -0.4,-0.3 -0.4,-0.3 -0.5,-0.2 -0.5,-0.2 -0.5,-0.2 -0.5,-0.1 -0.5,-0.1 -0.5,0 -0.5,0 -0.6,0 -0.5,0.1 -1,0.3 -0.9,0.4 -0.9,0.5 -0.9,0.6 -0.7,0.7 -0.7,0.8 -0.3,0.4 -0.2,0.5 -0.6,2 -0.6,2.9 -0.5,3 -0.3,3.6 0.1,3.5 0.3,3.5 0.5,3.5 1,4 1.3,3.8 1.5,3.8 1.8,3.6 2.4,3.9 2.6,3.7 3.3,3.8 3.2,3.3 3.8,3.3 3.7,2.8 3.8,2.4 4.1,2.2 4.9,1.4z"/></svg>
+      </div>
+      <figcaption><span class="label">No. 05</span>작약 한 아름, 5월 셋째 주</figcaption>
+    </figure>
+  </div>
+  <div class="band" aria-hidden="true"><svg viewBox="0 0 1440 80" preserveAspectRatio="xMidYMid slice"><use href="#band-a"/></svg></div>
+</section>
+
+<!-- ===== 아틀리에 ===== -->
+<section class="sec atl" id="atelier" aria-labelledby="h-atl">
+  <div class="wrap atl-grid">
+    <figure class="atl-img" data-rv>
+      <div class="slot t-alt" style="--ar:4/5;--ry:40%">
+        <svg class="motif" viewBox="0 0 200 300" style="left:22%;top:10%;width:56%;aspect-ratio:2/3" aria-hidden="true"><use href="#spray"/></svg>
+        <span class="slot-cap">이미지 교체 · 4:5</span>
+      </div>
+      <svg class="fil br" viewBox="0 0 160 160" aria-hidden="true"><use href="#fil-c"/></svg>
+      <figcaption><span class="label">Seochon, 2F</span>서촌 덩굴길 12, 작업대 두 개와 개수대 하나</figcaption>
+    </figure>
+    <div class="atl-copy">
+      <span class="label">L'atelier · <span class="ko">아틀리에</span></span>
+      <h2 id="h-atl">꽃을 세우지 않고,<br>휘게 둡니다</h2>
+      <div class="cols">
+        <svg class="cols-curve" viewBox="0 0 24 600" preserveAspectRatio="none" aria-hidden="true"><path d="M12,0C22,90 2,160 12,250S24,420 10,500 14,580 12,600"/></svg>
+        <p><span class="drop" aria-hidden="true"><svg viewBox="0 0 160 160"><use href="#fil-b"/></svg>플</span><span class="sr">플</span>로리스트 한지오는 2019년 서촌 골목 2층에 작업실을 열었습니다. 첫날 정한 규칙은 하나, 플로럴 폼을 쓰지 않는 것입니다. 형태는 버드나무 가지와 클레마티스 덩굴로 잡고, 줄기는 끝까지 물에 닿게 둡니다.</p>
+        <p>다발의 곡선은 1890년대 장식미술에서 빌려 왔습니다. 줄기가 한 번 크게 휘었다가 끝에서 말려 올라가고, 꽃봉오리가 그 끝을 맺는 구성입니다.</p>
+        <p>같은 다발은 두 번 묶지 않습니다. 시장에 나온 줄기의 휨이 매주 다르기 때문입니다. 다발 하나에 평균 40분이 걸리고, 월요일은 새벽 시장과 손질에 씁니다.</p>
+      </div>
+      <blockquote class="pull">
+        <span class="qm" aria-hidden="true">“</span>
+        <p>다발의 형태는 꽃이 정하지 않습니다. 줄기가 어디로 휘고 싶어 하는지를 먼저 봅니다.</p>
+        <cite class="label">한지오 · <span class="ko">대표 플로리스트</span></cite>
+      </blockquote>
+    </div>
+  </div>
+  <div class="band fx" aria-hidden="true" style="margin-top:clamp(56px,7vw,96px);margin-bottom:calc(var(--sec)*-1)"><svg viewBox="0 0 1440 80" preserveAspectRatio="xMidYMid slice"><use href="#band-b"/></svg></div>
+</section>
+
+<!-- ===== 꽃 달력 (쇼피스) ===== -->
+<section class="sec cal-sec" id="calendar" aria-labelledby="h-cal">
+  <svg class="fil tr" viewBox="0 0 160 160" aria-hidden="true"><use href="#fil-c"/></svg>
+  <svg class="fil bl" viewBox="0 0 160 160" aria-hidden="true"><use href="#fil-a"/></svg>
+  <div class="wrap cal-head">
+    <svg class="wm" viewBox="0 0 300 300" aria-hidden="true"><use href="#wreath"/></svg>
+    <div>
+      <span class="label">Calendrier · <span class="ko">꽃 달력</span></span>
+      <h2 id="h-cal">열두 달,<br>한 줄기</h2>
+    </div>
+    <p>시장에 나오는 꽃은 달마다 바뀌고, 브리유의 다발도 따라 바뀝니다. 2026년 한 해 동안 달마다 가장 많이 묶은 꽃 두 가지와 그달의 다발 수입니다.</p>
+  </div>
+  <div class="cal">
+    <svg class="cal-vine" viewBox="0 0 1440 240" aria-hidden="true"><path fill="var(--o-gold,#C9A227)" d="M-20,120.3l8.6,5.1 8.8,4.8 8.8,4.8 8.9,4.5 9.2,4.2 9.3,3.7 9.7,3 8.8,2.1 8.5,1.3 8.6,0.7 8.6,0.1 9.5,-0.6 10,-1.3 9.9,-1.9 9.8,-2.2 9.7,-2.5 9.7,-2.5 9.7,-2.5 9.7,-2.4 9.7,-2.2 9.8,-2 9.8,-1.8 9.8,-1.7 9.9,-1.7 9.9,-1.7 9.8,-1.9 9.8,-2.1 9.8,-2.3 9.6,-2.8 9.6,-3 9.5,-3.4 9.3,-3.5 9.3,-3.7 9.3,-3.8 9.3,-3.7 9.3,-3.4 9.5,-3.1 9.6,-2.6 8.7,-1.7 8.4,-1.1 7.9,-0.3 7.9,0.2 7.9,0.9 8.2,1.5 9.6,2.5 9.5,3.1 9.3,3.5 9.2,3.9 9.1,4 9.2,4.1 9.1,4 9.3,3.8 9.4,3.6 9.5,3.2 9.6,2.8 9.8,2.4 9.8,2 9.9,1.8 9.9,1.5 9.9,1.3 9.9,1.4 9.9,1.4 9.9,1.6 9.8,1.6 9.8,1.9 9.8,1.9 9.9,1.9 9.8,1.8 9.9,1.6 10,1.2 10,0.7 9.6,-0.1 8.5,-0.6 9.5,-1.4 8.8,-2 9.6,-3 9.4,-3.5 9.2,-4.1 9,-4.4 8.9,-4.6 8.8,-4.7 8.8,-4.7 8.9,-4.6 9,-4.4 9.1,-4 9.3,-3.5 9.5,-3 9.7,-2.4 9.8,-1.6 9.9,-1.1 9.9,-0.4 10,0 10,0.4 9.9,0.6 10,0.6 10,0.7 10,0.6 10,0.5 10,0.4 10,0.3 9.9,0.4 10,0.6 9.9,0.9 9.9,1.3 9.8,1.7 9.7,2.3 9.6,2.8 9.4,3.3 9.2,3.8 9.1,4.1 9,4.4 8.9,4.5 8.9,4.5 9,4.5 9.1,4.2 9.2,3.9 9.5,3.4 9.6,2.7 8.4,1.8 8,1 7.5,0.4 8,-0.1 9.5,-0.8 9.9,-1.5 9.8,-2.1 9.7,-2.6 9.7,-2.7 9.5,-2.9 9.6,-2.9 9.6,-2.7 9.7,-2.6 9.7,-2.3 9.8,-2.1 9.8,-2 9.8,-1.8 9.8,-1.8 9.9,-1.8 9.8,-2 9.7,-2.2 9.7,-2.5 9.7,-2.8 9.5,-3 9.4,-3.3 9.4,-3.5 9.4,-3.5 9.4,-3.4 9.4,-3.2 9.6,-2.9 9.7,-2.4 9.3,-1.6 8.4,-0.9 8,-0.1 8,0.4 7.9,1 8.3,1.7 9.6,2.7 9.5,3.2 5.6,2 0,-0.1 -5.5,-2.3 -9.4,-3.5 -9.6,-2.7 -8.4,-1.7 -8,-1.1 -8,-0.4 -8,0.2 -8.5,0.8 -9.4,1.7 -9.7,2.4 -9.6,2.8 -9.5,3.3 -9.4,3.4 -9.4,3.5 -9.3,3.4 -9.5,3.3 -9.5,3 -9.6,2.8 -9.7,2.5 -9.7,2.1 -9.8,2 -9.8,1.8 -9.9,1.8 -9.8,1.8 -9.8,1.9 -9.8,2.1 -9.8,2.4 -9.6,2.6 -9.7,2.7 -9.5,2.8 -9.6,2.9 -9.6,2.7 -9.7,2.5 -9.7,2.1 -9.9,1.6 -9.4,0.8 -8,0 -7.4,-0.4 -7.9,-1 -8.3,-1.8 -9.6,-2.7 -9.3,-3.4 -9.2,-3.9 -9.1,-4.2 -8.9,-4.4 -8.9,-4.6 -9,-4.5 -9,-4.4 -9.1,-4.1 -9.3,-3.8 -9.4,-3.4 -9.6,-2.8 -9.8,-2.4 -9.9,-1.7 -9.9,-1.3 -10,-0.9 -10,-0.6 -10,-0.4 -10,-0.4 -10,-0.4 -10,-0.5 -9.9,-0.6 -10,-0.7 -10,-0.7 -10,-0.5 -10,-0.4 -10,-0.1 -10.1,0.4 -9.9,1.1 -10,1.6 -9.7,2.4 -9.6,3 -9.4,3.6 -9.2,4 -9,4.4 -8.9,4.6 -8.8,4.7 -8.9,4.7 -8.8,4.6 -9,4.3 -9.1,4 -9.3,3.5 -9.5,2.9 -8.7,2 -9.4,1.4 -8.4,0.6 -9.4,0 -10,-0.6 -9.8,-1.2 -9.9,-1.6 -9.8,-1.9 -9.8,-1.9 -9.8,-1.9 -9.9,-1.9 -9.8,-1.7 -9.9,-1.6 -9.9,-1.4 -9.9,-1.4 -9.9,-1.3 -9.9,-1.6 -9.8,-1.7 -9.8,-2 -9.6,-2.4 -9.6,-2.8 -9.4,-3.2 -9.3,-3.6 -9.3,-3.8 -9.1,-4 -9.1,-4.1 -9.2,-4 -9.2,-3.9 -9.4,-3.6 -9.6,-3.2 -9.7,-2.5 -8.4,-1.6 -8.1,-0.9 -8,-0.2 -8.1,0.3 -8.5,1.1 -8.9,1.7 -9.8,2.6 -9.5,3.1 -9.4,3.5 -9.4,3.7 -9.2,3.7 -9.3,3.7 -9.3,3.6 -9.4,3.3 -9.5,3 -9.6,2.7 -9.7,2.3 -9.8,2.1 -9.8,1.8 -9.8,1.7 -9.9,1.6 -9.8,1.7 -9.9,1.9 -9.8,2 -9.8,2.2 -9.7,2.4 -9.7,2.4 -9.7,2.6 -9.7,2.4 -9.7,2.2 -9.8,1.8 -9.8,1.3 -9.4,0.6 -8.4,-0.1 -8.4,-0.7 -8.3,-1.3 -8.6,-2.1 -9.5,-3 -9.2,-3.5 -9.2,-4 -9,-4.2 -9,-4.4 -8.9,-4.4 -9.2,-4.1zM60,152.4C65.6,151.5 65.9,146.1 60,141.6C54.1,146.1 54.4,151.5 60,152.4zM180,132.4C174.4,133.3 174.1,138.7 180,143.2C185.9,138.7 185.6,133.3 180,132.4zM300,100.1C305.6,99.2 305.9,93.8 300,89.3C294.1,93.8 294.4,99.2 300,100.1zM420,97.5C414.4,98.4 414.1,103.8 420,108.3C425.9,103.8 425.6,98.4 420,97.5zM540,134.4m-5,0a5,5 0 1 0 10,0a5,5 0 1 0-10,0zM660,151.3C654.4,152.2 654.1,157.6 660,162.1C665.9,157.6 665.6,152.2 660,151.3zM780,103.5C785.6,102.6 785.9,97.2 780,92.7C774.1,97.2 774.4,102.6 780,103.5zM900,96.7C894.4,97.6 894.1,103 900,107.5C905.9,103 905.6,97.6 900,96.7zM1020,118.9C1025.6,118 1025.9,112.6 1020,108.1C1014.1,112.6 1014.4,118 1020,118.9zM1140,152.6C1134.4,153.5 1134.1,158.9 1140,163.4C1145.9,158.9 1145.6,153.5 1140,152.6zM1260,123.6C1265.6,122.7 1265.9,117.3 1260,112.8C1254.1,117.3 1254.4,122.7 1260,123.6zM1380,88.3C1374.4,89.2 1374.1,94.6 1380,99.1C1385.9,94.6 1385.6,89.2 1380,88.3zM120,146.5C122,140.7 117.4,135.2 111.5,134.1C111.1,139.8 114.7,146 120,146.5zM360,84.2C358,90 362.6,95.5 368.5,96.6C368.9,90.9 365.3,84.7 360,84.2zM600,144.4C598,150.3 602.6,155.7 608.5,156.9C608.9,151.2 605.3,145 600,144.4zM840,93.4C842,87.6 837.4,82.1 831.5,81C831.1,86.7 834.7,92.9 840,93.4zM1080,147.1C1078,153 1082.6,158.4 1088.5,159.6C1088.9,153.9 1085.3,147.7 1080,147.1zM1320,108.8C1318,114.6 1322.6,120.1 1328.5,121.2C1328.9,115.6 1325.3,109.4 1320,108.8z"/><path fill="var(--o-sage,#6E7E5B)" d="M1460,127l-9.8,-1.9 -9.9,-1.7 -9.8,-1.9 -9.7,-2.1 -9.7,-2.3 -9.6,-2.7 -9.6,-3 -9.4,-3.2 -9.5,-3.2 -9.5,-3.3 -9.5,-2.9 -9.8,-2.6 -9.3,-1.8 -8,-0.9 -7.1,-0.3 -8.1,0.2 -8,0.9 -8.4,1.5 -9.7,2.4 -9.6,3 -9.5,3.3 -9.4,3.4 -9.4,3.4 -9.5,3.1 -9.5,2.9 -9.7,2.6 -9.7,2.1 -9.8,1.9 -9.9,1.6 -9.8,1.5 -9.9,1.5 -9.9,1.6 -9.9,1.8 -9.8,1.9 -9.8,2.1 -9.7,2.2 -9.8,2 -9.8,1.7 -9.9,1.2 -9.4,0.6 -8.5,-0.2 -7.9,-0.8 -8.3,-1.4 -8.7,-2.1 -9.5,-3.1 -9.3,-3.5 -9.2,-3.9 -9.2,-4 -9.2,-4 -9.2,-3.8 -9.4,-3.5 -9.6,-3 -9.7,-2.4 -9.9,-1.9 -9.9,-1.3 -10,-0.9 -10,-0.6 -10,-0.5 -10,-0.4 -10,-0.5 -10,-0.6 -9.9,-0.6 -10,-0.6 -10,-0.5 -10.1,-0.1 -10,0.3 -10,1 -9.4,1.7 -9.7,2.4 -9.6,3.1 -9.3,3.5 -9.2,4 -9.2,4.1 -9,4.2 -9.2,4.1 -9.2,3.7 -9.4,3.3 -9.6,2.7 -8.8,1.7 -9.4,1.2 -9.9,0.5 -10,-0.1 -10,-0.7 -9.9,-0.9 -9.9,-1.1 -10,-1.1 -9.9,-1 -10,-0.9 -10,-0.8 -9.9,-0.8 -10,-0.9 -9.9,-1.2 -9.8,-1.7 -9.8,-2.1 -9.6,-2.6 -9.5,-3.1 -9.4,-3.5 -9.2,-3.8 -9.2,-3.9 -9.3,-3.8 -9.3,-3.6 -9.5,-3.3 -9.7,-2.6 -8.3,-1.6 -8,-1 -8,-0.3 -8.1,0.3 -8.9,0.9 -9.9,1.7 -9.8,2.1 -9.7,2.4 -9.7,2.5 -9.7,2.5 -9.7,2.3 -9.8,2.1 -9.8,1.8 -9.9,1.7 -9.8,1.6 -9.9,1.7 -9.8,1.8 -9.8,2.1 -9.7,2.4 -9.7,2.8 -9.5,2.9 -9.5,3.2 -9.5,3.1 -9.6,3 -9.6,2.6 -9.8,2 -8.4,1.1 -7.4,0.5 -7,-0.1 -7.9,-0.7 -8.4,-1.3 -9.7,-2.3 -9.6,-2.9 -9.4,-3.3 -9.4,-3.5 -9.3,-3.5 -9.5,-3.4 -9.5,-3.1 -9.6,-2.8 -9.7,-2.3 -9.8,-2 -9.9,-1.7 -9.9,-1.4 -9.9,-1.4 -9.9,-1.4 -9.9,-1.5 -9.8,-1.7 -9.9,-1.9 -9.8,-2 -9.8,-1.8 -9.9,-1.7 -9.9,-1.2 -10,-0.5 -1,-0.1 0,0.2 1,0 10,0.8 9.9,1.3 9.8,1.7 9.8,1.9 9.8,1.9 9.9,1.9 9.8,1.7 9.9,1.5 9.9,1.5 9.9,1.3 9.9,1.5 9.9,1.7 9.7,1.9 9.7,2.4 9.6,2.8 9.5,3.1 9.4,3.4 9.4,3.5 9.4,3.5 9.4,3.3 9.6,2.9 9.8,2.3 8.4,1.4 8,0.7 7,0 7.5,-0.4 8.4,-1.2 9.9,-2 9.6,-2.6 9.6,-2.9 9.5,-3.2 9.5,-3.1 9.5,-3 9.6,-2.7 9.7,-2.4 9.8,-2.1 9.8,-1.8 9.9,-1.7 9.9,-1.6 9.8,-1.6 9.9,-1.9 9.8,-2 9.7,-2.3 9.7,-2.5 9.7,-2.5 9.7,-2.4 9.7,-2.1 9.9,-1.7 8.9,-0.9 8,-0.3 7.9,0.4 7.9,0.9 8.3,1.7 9.7,2.6 9.4,3.2 9.3,3.6 9.2,3.9 9.2,3.9 9.3,3.8 9.4,3.5 9.5,3.1 9.7,2.6 9.8,2.2 9.9,1.6 9.9,1.2 10,1 9.9,0.8 10,0.8 10,0.9 9.9,1 9.9,1.1 10,1.1 10,1 10,0.6 10,0.2 10,-0.5 9.5,-1.2 8.8,-1.8 9.7,-2.7 9.5,-3.3 9.3,-3.7 9.1,-4.1 9.1,-4.1 9.1,-4.2 9.2,-3.9 9.3,-3.6 9.5,-3 9.7,-2.4 9.3,-1.6 9.9,-1 10,-0.3 9.9,0.1 10,0.5 10,0.6 10,0.7 9.9,0.6 10,0.5 10,0.4 10,0.4 10,0.6 9.9,0.9 9.9,1.4 9.8,1.9 9.6,2.4 9.5,3 9.4,3.5 9.2,3.8 9.2,3.9 9.1,4.1 9.3,3.8 9.4,3.6 9.5,3.1 8.8,2.2 8.4,1.4 8,0.8 8.6,0.2 9.5,-0.5 10,-1.2 9.9,-1.8 9.8,-2 9.7,-2.1 9.8,-2.1 9.8,-2 9.8,-1.8 9.9,-1.6 9.9,-1.4 9.9,-1.5 9.9,-1.6 9.8,-1.8 9.8,-2.2 9.7,-2.5 9.6,-2.9 9.5,-3.2 9.4,-3.4 9.4,-3.4 9.5,-3.3 9.5,-2.9 9.7,-2.4 8.3,-1.5 7.9,-0.8 7.9,-0.3 6.9,0.4 7.9,0.9 9.3,1.8 9.6,2.5 9.5,3 9.5,3.2 9.4,3.3 9.5,3.2 9.6,2.9 9.7,2.7 9.7,2.2 9.9,1.9 9.9,1.6 9.9,1.5 9.9,1.2zM60.1,152.4l1.9,-5.7 1.1,-5.9 0.8,-6 0.5,-6 0.2,-6.1 -0.1,-6 -0.2,-6 -0.4,-6 -0.6,-6 -0.6,-6 -0.8,-5.9 -0.8,-6 -0.9,-5.9 -0.9,-6 -0.8,-5.9 -0.7,-6 -0.6,-5.9 -0.5,-6 -0.3,-6 -0.1,-6 0.2,-6 0.5,-5.9 0.9,-5.9 1.2,-5.4 1,-3.9 -0.2,0 -1.3,3.8 -1.2,5.4 -0.9,5.9 -0.6,6 -0.2,6 0,6 0.3,6 0.4,6 0.7,6 0.7,6 0.8,5.9 0.8,6 0.8,5.9 0.8,6 0.7,5.9 0.7,6 0.5,6 0.4,6 0.2,5.9 0,6 -0.3,6 -0.5,6 -0.8,5.9 -1.1,5.8 -0.9,6zM59,69.1C64,71.3 69,67.6 70.2,62.5C65.2,61.7 59.6,64.3 59,69.1zM60,152.4C62.1,152.7 63.8,150.7 64.2,148.7C62.1,148.9 60,150.5 60,152.4zM60,152.4C60.4,150.3 58.5,148.5 55.8,148.7C56.6,150.1 58.1,152.3 60,152.4zM179.9,132.4l1.3,5.4 0.9,3.8 0.9,4.9 0.4,4.5 0.1,4.9 -0.3,6 -0.6,6 -0.9,5.9 -1.1,5.9 -1.1,5.9 -1.2,5.9 -1.1,6 -0.9,5.9 -0.5,6.1 -0.1,5.5 0.2,4 0.5,4 0.7,3.5 1,3.4 1.3,3.3 0.5,0.8 0.2,0 -0.3,-1 -1.2,-3.3 -1,-3.3 -0.7,-3.5 -0.4,-3.9 -0.2,-4 0.1,-5.5 0.6,-6 1,-5.9 1.1,-5.9 1.2,-5.9 1.2,-5.9 1.1,-5.9 1,-6 0.7,-6 0.3,-6.1 -0.1,-5 -0.4,-4.5 -0.8,-5 -0.9,-4 -2.3,-5.1zM179,190.2C178.3,195.7 183.3,199.4 188.6,199C187.9,194 183.7,189.5 179,190.2zM180,132.4C177.9,132.1 176.2,134.1 175.8,136.1C177.9,135.9 180,134.2 180,132.4zM180,132.4C179.6,134.4 181.5,136.3 184.2,136.1C183.4,134.7 181.9,132.5 180,132.4zM300.1,100.1l-0.9,-3.9 -1.3,-4.3 -0.6,-3.4 -0.5,-4 -0.3,-4.4 0.1,-5 0.6,-6 0.9,-5.9 1.1,-5.9 1.2,-5.9 1.3,-5.9 1.1,-6 1,-5.9 0.5,-6.1 0,-4.5 -0.3,-4.1 -0.4,-3 -0.7,-2.9 -0.9,-2.9 -1.1,-2.8 -0.8,-1.3 -0.2,0 0.5,1.5 1.1,2.8 0.9,2.8 0.6,2.9 0.5,3 0.2,4 -0.1,4.5 -0.5,6 -1,5.9 -1.2,5.9 -1.3,5.9 -1.3,5.9 -1.2,5.9 -0.9,6 -0.6,6 -0.2,5.1 0.2,4.5 0.5,4.1 0.7,3.5 1.2,4.4 1.9,3.6zM301,46.6C301.8,41.1 296.8,37.3 291.6,37.6C292.2,42.6 296.3,47.2 301,46.6zM300,100.1C302.1,100.4 303.8,98.4 304.2,96.4C302.1,96.6 300,98.3 300,100.1zM300,100.1C300.4,98.1 298.5,96.2 295.8,96.4C296.6,97.8 298.1,100 300,100.1zM419.9,97.5l-2,5.7 -1.1,6 -0.8,6 -0.4,6 -0.2,6 0.1,6.1 0.4,6 0.5,6 0.7,6 0.8,5.9 0.9,6 0.9,5.9 0.9,6 0.9,5.9 0.8,5.9 0.6,6 0.5,6 0.3,6 0,6 -0.4,6 -0.7,5.4 -1.2,5.9 -1.5,5.8 0.2,0 1.8,-5.7 1.3,-5.9 0.7,-5.5 0.4,-6 0,-6 -0.2,-6.1 -0.5,-6 -0.6,-5.9 -0.8,-6 -0.8,-6 -0.9,-5.9 -0.9,-6 -0.8,-5.9 -0.8,-6 -0.6,-5.9 -0.5,-6 -0.3,-6 -0.1,-6 0.2,-6 0.5,-5.9 0.8,-5.9 1.1,-5.9 1,-5.9zM421,175.2C416,173 411,176.8 409.9,181.9C414.9,182.7 420.4,179.9 421,175.2zM420,97.5C417.9,97.3 416.2,99.3 415.8,101.3C417.9,101.1 420,99.4 420,97.5zM420,97.5C419.6,99.6 421.5,101.5 424.2,101.3C423.4,99.9 421.9,97.7 420,97.5zM540.1,134.5l2.1,-5.7 1.1,-6 0.8,-6 0.4,-6 0.1,-6 -0.2,-6.1 -0.5,-6 -0.6,-6 -0.8,-6 -0.9,-5.9 -1,-5.9 -1,-6 -0.9,-5.9 -0.9,-6 -0.7,-5.9 -0.5,-6 -0.3,-6 0.1,-6 0.4,-6 0.8,-5.4 1,-4.4 1.5,-5.3 -0.2,0 -1.8,5.2 -1,4.4 -0.9,5.5 -0.5,6 0,6 0.2,6 0.5,6 0.7,6 0.8,6 0.9,5.9 1,6 0.9,5.9 0.8,6 0.8,5.9 0.6,6 0.4,6 0.2,6 -0.1,6 -0.5,5.9 -0.8,5.9 -1.1,5.9 -1.1,5.9zM539,61.3C544.1,63.5 549,59.6 550.1,54.5C545.1,53.8 539.5,56.6 539,61.3zM659.9,151.3l0.9,3.4 1,2.8 0.7,2.9 0.5,2.9 0.4,3.5 0.1,3.4 -0.2,4.5 -0.7,5.4 -1.1,5.9 -1.4,5.9 -1.4,5.8 -1.3,5.9 -1.1,6 -0.6,5 0,3.5 0.1,3.1 0.3,2.5 0.5,2.4 0.6,2 0.8,2.4 1.1,2.3 0.8,1.2 0.2,0 -0.6,-1.4 -1,-2.3 -0.8,-2.4 -0.5,-1.9 -0.5,-2.4 -0.3,-2.5 -0.1,-3 0.1,-3.5 0.6,-4.9 1.1,-5.9 1.4,-5.9 1.5,-5.8 1.4,-5.9 1.2,-5.9 0.7,-5.5 0.3,-4.6 -0.1,-3.5 -0.3,-3.6 -0.5,-3 -0.8,-2.9 -0.9,-2.9 -1.9,-3.1zM659,198.4C658,203.8 662.9,207.7 668.2,207.6C667.7,202.6 663.7,197.8 659,198.4zM660,151.3C657.9,151 656.2,153 655.8,155C657.9,154.8 660,153.1 660,151.3zM660,151.3C659.6,153.3 661.5,155.2 664.2,155C663.4,153.6 661.9,151.4 660,151.3zM780.1,103.5l-1.2,-4.9 -1,-3.8 -0.7,-3.9 -0.5,-4.5 -0.2,-4.9 0.2,-5.5 0.6,-6 0.9,-5.9 1.1,-5.9 1.3,-5.9 1.2,-5.9 1.1,-5.9 0.9,-6 0.5,-6 0,-4.5 -0.3,-4.6 -0.5,-3.5 -0.7,-2.9 -0.8,-2.9 -1.1,-2.8 -0.8,-1.3 -0.2,0 0.5,1.5 1.1,2.8 0.8,2.8 0.7,2.9 0.5,3.5 0.2,4.5 -0.1,4.5 -0.5,5.9 -1,6 -1.1,5.9 -1.3,5.8 -1.2,5.9 -1.2,5.9 -1,6 -0.6,6 -0.3,5.6 0.1,5 0.5,4.5 0.7,4 1,4 2.2,4.5zM781,48C781.8,42.5 776.8,38.8 771.5,39.1C772.2,44.1 776.3,48.7 781,48zM780,103.5C782.1,103.8 783.8,101.8 784.2,99.8C782.1,100 780,101.6 780,103.5zM780,103.5C780.4,101.4 778.5,99.6 775.8,99.8C776.6,101.2 778.1,103.4 780,103.5zM899.9,96.7l-2,5.7 -1.1,5.9 -0.8,6 -0.4,6 -0.2,6.1 0.1,6 0.4,6 0.5,6 0.7,6 0.7,5.9 0.9,6 0.9,5.9 0.9,5.9 0.9,6 0.8,5.9 0.7,6 0.5,5.9 0.3,6 0,6 -0.3,6 -0.7,5.9 -1.2,5.9 -1.3,4.8 -0.3,1.5 0.2,0 0.6,-1.4 1.4,-4.8 1.1,-5.9 0.8,-6 0.3,-6 0,-6 -0.2,-6 -0.5,-6 -0.7,-6 -0.7,-5.9 -0.9,-6 -0.9,-5.9 -0.8,-6 -0.9,-5.9 -0.7,-5.9 -0.6,-6 -0.5,-6 -0.3,-6 -0.1,-5.9 0.2,-6 0.5,-6 0.8,-5.9 1.1,-5.8 1,-6zM901,174.9C896,172.6 891,176.5 889.9,181.6C894.9,182.3 900.4,179.6 901,174.9zM900,96.7C897.9,96.5 896.2,98.5 895.8,100.4C897.9,100.3 900,98.6 900,96.7zM900,96.7C899.6,98.8 901.5,100.7 904.2,100.4C903.4,99 901.9,96.9 900,96.7zM1020.1,118.9l2.3,-5.6 0.9,-4.4 0.9,-6 0.4,-6.1 -0.1,-6.1 -0.4,-6 -0.6,-6 -0.9,-6 -1,-5.9 -1.1,-6 -1.1,-5.9 -1,-5.9 -0.9,-6 -0.8,-5.9 -0.4,-6 0,-6 0.4,-5 0.6,-4 0.9,-3.9 1,-3.3 0.9,-2.9 -0.2,0 -1.2,2.7 -1,3.4 -0.9,3.9 -0.7,4 -0.4,5.1 0,6 0.4,6 0.6,6 0.9,6 1,6 1.1,5.9 1,5.9 1,6 0.8,5.9 0.6,6 0.3,6 0,6 -0.4,5.9 -0.9,5.9 -1,4.4 -1.2,5.9zM1019,54.7C1024.1,56.7 1028.9,52.7 1029.9,47.6C1024.9,47 1019.4,49.9 1019,54.7zM1020,118.9C1022.1,119.2 1023.8,117.2 1024.2,115.2C1022.1,115.4 1020,117 1020,118.9zM1020,118.9C1020.4,116.9 1018.5,115 1015.8,115.2C1016.6,116.6 1018.1,118.8 1020,118.9zM1139.9,152.6l0.9,3.4 1,2.8 0.7,2.9 0.6,2.9 0.3,3.4 0.1,3.5 -0.3,4.4 -0.7,5.5 -1.1,5.8 -1.4,5.8 -1.4,5.9 -1.4,5.8 -1,6 -0.5,4.5 0,3.5 0.1,3 0.4,2.5 0.5,2.5 0.8,2.4 0.7,1.9 1.1,2.2 0.6,0.8 0.2,0 -0.4,-1 -1,-2.2 -0.7,-1.9 -0.7,-2.4 -0.5,-2.4 -0.4,-2.4 -0.1,-3 0.1,-3.5 0.5,-4.4 1.1,-5.9 1.3,-5.8 1.5,-5.8 1.5,-5.9 1.2,-5.9 0.8,-5.5 0.3,-4.5 -0.1,-3.5 -0.3,-3.6 -0.5,-3 -0.7,-2.9 -1,-2.9 -1.9,-3zM1139,198.9C1138,204.4 1142.9,208.3 1148.1,208.2C1147.7,203.2 1143.7,198.4 1139,198.9zM1140,152.6C1137.9,152.3 1136.2,154.4 1135.8,156.3C1137.9,156.2 1140,154.5 1140,152.6zM1140,152.6C1139.6,154.7 1141.5,156.6 1144.2,156.3C1143.4,154.9 1141.9,152.8 1140,152.6zM1260.1,123.6l-1.2,-5.9 -1,-4.8 -0.9,-5.9 -0.4,-6 -0.1,-6 0.3,-5.9 0.5,-6 0.8,-5.9 0.9,-6 1,-5.9 1,-5.9 1,-5.9 0.9,-6 0.7,-6 0.6,-5.9 0.2,-6.1 -0.3,-6 -0.5,-5 -0.7,-3.9 -1,-3.9 -1.3,-3.8 -0.5,-0.9 -0.2,0 0.3,1 1.2,3.8 0.9,3.9 0.7,3.9 0.6,4.9 0.1,6 -0.2,6 -0.6,6 -0.7,5.9 -1,5.9 -1,5.9 -1.1,6 -1,5.9 -1,5.9 -0.7,6 -0.6,6 -0.3,6 0,6 0.3,6.1 0.9,6 1,4.9 2.2,5.6zM1261,56.7C1261.6,51.2 1256.4,47.6 1251.2,48.1C1252,53.1 1256.3,57.5 1261,56.7zM1260,123.6C1262.1,123.9 1263.8,121.9 1264.2,119.9C1262.1,120.1 1260,121.7 1260,123.6zM1260,123.6C1260.4,121.6 1258.5,119.7 1255.8,119.9C1256.6,121.3 1258.1,123.5 1260,123.6zM1379.9,88.3l-1.9,5.7 -1.1,5.9 -0.8,6 -0.5,6.1 -0.2,6 0.1,6 0.2,6.1 0.4,6 0.6,6 0.7,6 0.8,5.9 0.8,6 0.9,6 0.8,5.9 0.8,6 0.8,5.9 0.6,6 0.5,6 0.3,6 0,6 -0.2,6 -0.6,6 -1,5.9 -1.4,5.8 -0.6,2.5 0.2,0 0.9,-2.3 1.4,-5.9 1,-5.9 0.6,-6 0.3,-6.1 0,-6 -0.2,-6 -0.5,-6 -0.6,-6 -0.7,-6 -0.8,-6 -0.8,-6 -0.8,-5.9 -0.8,-6 -0.8,-5.9 -0.6,-6 -0.6,-6 -0.4,-6 -0.2,-6 0,-6 0.3,-6 0.5,-5.9 0.8,-6 1.1,-5.9 0.9,-5.9zM1381,171.2C1376,169 1371,172.7 1369.8,177.8C1374.8,178.6 1380.4,175.9 1381,171.2zM1380,88.3C1377.9,88 1376.2,90 1375.8,92C1377.9,91.8 1380,90.1 1380,88.3zM1380,88.3C1379.6,90.3 1381.5,92.2 1384.2,92C1383.4,90.6 1381.9,88.4 1380,88.3zM240,121.1C246.1,121.7 250.4,115.9 250.2,110C244.6,110.9 239.3,115.7 240,121.1zM480,122.2C473.9,121.6 469.6,127.4 469.8,133.3C475.4,132.4 480.7,127.6 480,122.2zM720,133.2C726.1,133.9 730.4,128.1 730.2,122.2C724.6,123.1 719.3,127.9 720,133.2zM960,100.4C966.1,101 970.4,95.2 970.2,89.3C964.6,90.2 959.3,95 960,100.4zM1200,136.6C1193.9,135.9 1189.6,141.8 1189.8,147.7C1195.4,146.8 1200.7,141.9 1200,136.6z"/><path fill="var(--o-plum,#6B4869)" d="M540,134.4C540.6,143 550.6,146.1 554.7,137.4C554.3,127.9 543.8,126.8 540,134.4zM540,134.4C532.1,137.6 532.2,148.2 541.7,149.3C550.7,146 548.5,135.7 540,134.4zM540,134.4C534.5,127.9 524.5,131.3 526.4,140.7C532.3,148.2 541.4,142.9 540,134.4zM540,134.4C544.6,127.2 538.2,118.8 529.9,123.4C524.5,131.3 532.4,138.4 540,134.4zM540,134.4C548.3,136.5 554.4,127.9 547.4,121.4C538.2,118.8 533.9,128.4 540,134.4z"/></svg>
+    <ol>
+      <li class="up first" style="--i:0"><svg class="seg" viewBox="0 0 28 100" preserveAspectRatio="none" aria-hidden="true"><path d="M14,0C26,30 26,70 14,100"/></svg><i class="seg-bud"></i><span class="mn">1<small>월</small></span><span class="fl">아네모네 · 라넌큘러스</span><span class="ct">다발 72</span></li>
+      <li class="dn" style="--i:1"><svg class="seg" viewBox="0 0 28 100" preserveAspectRatio="none" aria-hidden="true"><path d="M14,0C26,30 26,70 14,100"/></svg><i class="seg-bud"></i><span class="mn">2<small>월</small></span><span class="fl">튤립 · 미모사</span><span class="ct">다발 118</span></li>
+      <li class="up" style="--i:2"><svg class="seg" viewBox="0 0 28 100" preserveAspectRatio="none" aria-hidden="true"><path d="M14,0C26,30 26,70 14,100"/></svg><i class="seg-bud"></i><span class="mn">3<small>월</small></span><span class="fl">스위트피 · 히아신스</span><span class="ct">다발 96</span></li>
+      <li class="dn" style="--i:3"><svg class="seg" viewBox="0 0 28 100" preserveAspectRatio="none" aria-hidden="true"><path d="M14,0C26,30 26,70 14,100"/></svg><i class="seg-bud"></i><span class="mn">4<small>월</small></span><span class="fl">라일락 · 클레마티스</span><span class="ct">다발 104</span></li>
+      <li class="up now" style="--i:4"><svg class="seg" viewBox="0 0 28 100" preserveAspectRatio="none" aria-hidden="true"><path d="M14,0C26,30 26,70 14,100"/></svg><i class="seg-bud"></i><span class="mn">5<small>월</small><span class="tag">지금</span></span><span class="fl">작약 · 은방울꽃</span><span class="ct">다발 168 · 한 해 최다</span></li>
+      <li class="dn" style="--i:5"><svg class="seg" viewBox="0 0 28 100" preserveAspectRatio="none" aria-hidden="true"><path d="M14,0C26,30 26,70 14,100"/></svg><i class="seg-bud"></i><span class="mn">6<small>월</small></span><span class="fl">아이리스 · 수국</span><span class="ct">다발 112</span></li>
+      <li class="up" style="--i:6"><svg class="seg" viewBox="0 0 28 100" preserveAspectRatio="none" aria-hidden="true"><path d="M14,0C26,30 26,70 14,100"/></svg><i class="seg-bud"></i><span class="mn">7<small>월</small></span><span class="fl">아가판서스 · 연잎</span><span class="ct">다발 74</span></li>
+      <li class="dn" style="--i:7"><svg class="seg" viewBox="0 0 28 100" preserveAspectRatio="none" aria-hidden="true"><path d="M14,0C26,30 26,70 14,100"/></svg><i class="seg-bud"></i><span class="mn">8<small>월</small></span><span class="fl">해바라기 · 백일홍</span><span class="ct">다발 70</span></li>
+      <li class="up" style="--i:8"><svg class="seg" viewBox="0 0 28 100" preserveAspectRatio="none" aria-hidden="true"><path d="M14,0C26,30 26,70 14,100"/></svg><i class="seg-bud"></i><span class="mn">9<small>월</small></span><span class="fl">다알리아 · 코스모스</span><span class="ct">다발 98</span></li>
+      <li class="dn" style="--i:9"><svg class="seg" viewBox="0 0 28 100" preserveAspectRatio="none" aria-hidden="true"><path d="M14,0C26,30 26,70 14,100"/></svg><i class="seg-bud"></i><span class="mn">10<small>월</small></span><span class="fl">소국 · 맨드라미</span><span class="ct">다발 102</span></li>
+      <li class="up" style="--i:10"><svg class="seg" viewBox="0 0 28 100" preserveAspectRatio="none" aria-hidden="true"><path d="M14,0C26,30 26,70 14,100"/></svg><i class="seg-bud"></i><span class="mn">11<small>월</small></span><span class="fl">열매 가지 · 유칼립투스</span><span class="ct">다발 90</span></li>
+      <li class="dn last" style="--i:11"><svg class="seg" viewBox="0 0 28 100" preserveAspectRatio="none" aria-hidden="true"><path d="M14,0C26,30 26,70 14,100"/></svg><i class="seg-bud"></i><span class="mn">12<small>월</small></span><span class="fl">아마릴리스 · 전나무 가지</span><span class="ct">다발 136</span></li>
+    </ol>
+  </div>
+  <p class="wrap cal-note">열두 달 합계 1,240다발 — 정기 구독 864, 단건 주문 376.</p>
+</section>
+
+<!-- ===== 다발 갤러리 ===== -->
+<section class="sec gal-sec" id="bouquets" aria-labelledby="h-gal">
+  <div class="band fy" aria-hidden="true" style="margin:calc(var(--sec)*-1) 0 var(--sec)"><svg viewBox="0 0 1440 80" preserveAspectRatio="xMidYMid slice"><use href="#band-a"/></svg></div>
+  <svg class="fil tl" viewBox="0 0 160 160" aria-hidden="true" style="top:calc(var(--band-h) + 24px)"><use href="#fil-b"/></svg>
+  <svg class="fil br" viewBox="0 0 160 160" aria-hidden="true"><use href="#fil-c"/></svg>
+  <svg class="wm" viewBox="0 0 400 400" aria-hidden="true"><use href="#flower"/></svg>
+  <div class="wrap">
+    <div class="gal-head">
+      <div>
+        <span class="label">Bouquets · <span class="ko">이번 시즌 다발</span></span>
+        <h2 id="h-gal" style="font-size:var(--t-h2);line-height:1.2;margin-top:20px">여섯 가지 다발,<br>같은 모양은 없습니다</h2>
+      </div>
+      <p>가격은 기본 크기 기준입니다. 이름이 같아도 그 주에 들어온 줄기에 따라 휨과 높이가 달라집니다. 주문은 수령 이틀 전 18시까지 받습니다.</p>
+    </div>
+    <div class="gal">
+      <div class="gal-col">
+        <figure class="tile" data-rv>
+          <div class="slot t-sage"><svg class="motif" viewBox="0 0 400 400" style="transform:scaleX(-1)" aria-hidden="true"><use href="#flower"/></svg><span class="slot-cap">이미지 교체 · 3:4</span></div>
+          <figcaption><h3>작약 한 아름</h3><p class="meta"><b>89,000원</b><span>5–6월 · 작약 7대</span></p></figcaption>
+        </figure>
+        <figure class="tile" data-rv>
+          <div class="slot t-gold" style="--ar:3/5;--ry:30%"><svg class="motif" viewBox="0 0 400 400" style="top:22%" aria-hidden="true"><use href="#flower"/></svg><span class="slot-cap">이미지 교체 · 3:5</span></div>
+          <figcaption><h3>아이리스 단</h3><p class="meta"><b>52,000원</b><span>6월 · 아이리스 9대</span></p></figcaption>
+        </figure>
+      </div>
+      <div class="gal-col">
+        <figure class="tile" data-rv style="--d:90ms">
+          <div class="slot t-plum" style="--ar:3/5;--ry:30%"><svg class="motif" viewBox="0 0 200 300" style="left:18%;top:16%;width:64%;aspect-ratio:2/3" aria-hidden="true"><use href="#spray"/></svg><span class="slot-cap">이미지 교체 · 3:5</span></div>
+          <figcaption><h3>스위트피와 클레마티스</h3><p class="meta"><b>64,000원</b><span>3–4월 · 덩굴 2종</span></p></figcaption>
+        </figure>
+        <figure class="tile" data-rv style="--d:90ms">
+          <div class="slot t-alt"><svg class="motif" viewBox="0 0 200 300" style="left:20%;top:14%;width:60%;aspect-ratio:2/3;transform:scaleX(-1)" aria-hidden="true"><use href="#spray"/></svg><span class="slot-cap">이미지 교체 · 3:4</span></div>
+          <figcaption><h3>양귀비 줄기 다발</h3><p class="meta"><b>58,000원</b><span>5월 · 줄기째 12대</span></p></figcaption>
+        </figure>
+      </div>
+      <div class="gal-col">
+        <figure class="tile" data-rv style="--d:180ms">
+          <div class="slot t-alt"><svg class="motif" viewBox="0 0 300 300" style="left:12%;top:22%;width:76%" aria-hidden="true"><use href="#wreath"/></svg><span class="slot-cap">이미지 교체 · 3:4</span></div>
+          <figcaption><h3>덩굴 리스</h3><p class="meta"><b>120,000원</b><span>11–12월 · 지름 42cm</span></p></figcaption>
+        </figure>
+        <figure class="tile" data-rv style="--d:180ms">
+          <div class="slot t-sage"><svg class="motif" viewBox="0 0 300 300" style="left:14%;top:24%;width:72%;transform:rotate(40deg)" aria-hidden="true"><use href="#wreath"/></svg><span class="slot-cap">이미지 교체 · 3:4</span></div>
+          <figcaption><h3>테이블 센터피스</h3><p class="meta"><b>150,000원부터</b><span>주문 제작 · 길이 90cm</span></p></figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 숫자 (쇼피스) ===== -->
+<section class="sec num-sec on-plum" id="sans-mousse" aria-labelledby="h-num">
+  <div class="band fx" aria-hidden="true" style="margin:calc(var(--sec)*-1) 0 calc(var(--sec)*.6)"><svg viewBox="0 0 1440 80" preserveAspectRatio="xMidYMid slice"><use href="#band-b"/></svg></div>
+  <svg class="fil tr" viewBox="0 0 160 160" aria-hidden="true" style="top:calc(var(--band-h) + 20px)"><use href="#fil-a"/></svg>
+  <svg class="fil bl" viewBox="0 0 160 160" aria-hidden="true"><use href="#fil-c"/></svg>
+  <div class="wide num-grid">
+    <div class="zero" aria-hidden="true">0<svg viewBox="0 0 400 600"><path fill="var(--o-gold,#C9A227)" d="M-30,600l5.6,-4.3 5.2,-4.8 5.1,-4.7 5.1,-4.8 5,-4.9 5,-4.8 5.1,-4.7 5.2,-4.7 5.2,-4.6 5.3,-4.6 5.3,-4.5 5.3,-4.5 5.4,-4.5 5.4,-4.4 5.4,-4.4 5.5,-4.4 5.4,-4.4 5.5,-4.4 5.5,-4.3 5.4,-4.4 5.5,-4.4 5.4,-4.4 5.4,-4.5 5.4,-4.5 5.4,-4.5 5.3,-4.5 5.3,-4.6 5.3,-4.7 5.2,-4.7 5.1,-4.8 5.1,-4.9 5,-4.9 4.9,-5.1 4.8,-5.1 4.7,-5.2 4.6,-5.4 4.5,-5.4 4.3,-5.6 4.1,-5.7 4,-5.8 3.8,-6 3.6,-6.1 3.4,-6.2 3.1,-6.3 3,-6.4 2.6,-6.5 2.4,-6.7 2.2,-6.7 1.9,-6.8 1.7,-6.8 1.5,-6.9 1.2,-6.9 1,-7 0.8,-7 0.7,-7 0.5,-7 0.3,-7 0.3,-7 0.2,-7.1 0.1,-7 0.1,-7 0.1,-7 0.2,-6.9 0.2,-7 0.3,-7 0.4,-7 0.6,-6.9 0.9,-6.9 1,-6.9 1.3,-6.8 1.7,-6.8 1.9,-6.7 2.3,-6.5 2.6,-6.5 3.1,-6.2 3.3,-6.1 3.7,-5.9 4,-5.7 4.3,-5.4 4.6,-5.3 4.8,-5 5.1,-4.7 5.3,-4.5 5.5,-4.3 5.7,-4 5.9,-3.8 6,-3.6 6.1,-3.3 6.2,-3.2 6.3,-3 6.4,-2.8 6.4,-2.7 6.5,-2.7 6.5,-2.6 6.5,-2.7 6.5,-2.7 6.3,-2.9 6.3,-3.1 6.1,-3.6 4.6,-3.1 3.9,-3.1 3,-2.7 2.8,-3 2.2,-2.7 2,-2.9 1.2,-2.2 0.3,-0.5 0.1,-0.6 0.2,-1.5 0.2,-1.5 -0.1,-1.6 -0.1,-1.5 -0.4,-1.5 -0.3,-1 -0.4,-0.9 -0.4,-0.9 -0.5,-0.9 -0.6,-0.9 -0.7,-0.8 -0.7,-0.7 -0.7,-0.7 -0.9,-0.6 -0.8,-0.6 -1,-0.5 -0.9,-0.4 -1,-0.3 -1,-0.2 -1,-0.1 -1.1,0 -1,0.1 -1,0.2 -1,0.3 -1,0.5 -0.9,0.5 -0.8,0.6 -0.7,0.8 -0.7,0.8 -0.5,0.9 -0.4,0.9 -0.2,0.5 -0.1,0.6 0,0.5 -0.1,0.5 0,0.5 0.1,0.5 0.1,0.6 0.1,0.5 0.2,0.5 0.2,0.5 0.2,0.4 0.3,0.5 0.4,0.4 0.4,0.3 0.4,0.4 0.4,0.3 0.5,0.2 0.5,0.2 0.5,0.1 0.5,0.1 0.6,0 0.5,-0.1 0.5,-0.1 0.5,-0.2 0.5,-0.3 0.4,-0.3 0.4,-0.4 0.3,-0.4 0.2,-0.5 0.2,-0.5 0,-0.6 0,-0.5 -0.2,-0.5 -0.2,-0.5 -0.4,-0.4 -0.4,-0.3 -0.5,-0.2 -0.5,0 -0.5,0.1 -0.5,0.3 0.1,0.1 0.4,-0.3 0.5,0 0.4,0.1 0.5,0.2 0.3,0.2 0.3,0.4 0.2,0.4 0.1,0.5 0,0.4 0,0.5 -0.2,0.4 -0.2,0.4 -0.3,0.4 -0.3,0.3 -0.4,0.3 -0.4,0.2 -0.4,0.1 -0.5,0.1 -0.4,0.1 -0.5,0 -0.5,-0.1 -0.4,-0.1 -0.4,-0.2 -0.5,-0.2 -0.4,-0.3 -0.3,-0.2 -0.3,-0.4 -0.3,-0.3 -0.3,-0.4 -0.2,-0.4 -0.2,-0.5 -0.2,-0.4 -0.1,-0.5 -0.1,-0.4 0,-0.5 0,-0.5 0,-0.5 0.1,-0.4 0.1,-0.5 0.1,-0.4 0.4,-0.9 0.5,-0.8 0.6,-0.8 0.7,-0.7 0.7,-0.5 0.9,-0.5 0.8,-0.4 1,-0.3 0.9,-0.2 1,-0.1 0.9,0 1,0.1 0.9,0.2 0.9,0.3 0.9,0.4 0.9,0.4 0.8,0.6 0.8,0.6 0.7,0.6 0.7,0.7 0.6,0.8 0.5,0.8 0.5,0.8 0.4,0.9 0.4,0.9 0.3,0.9 0.3,1.4 0.1,1.5 0.1,1.5 -0.2,1.4 -0.2,1.5 -0.1,0.4 -0.2,0.4 -1.2,2.1 -2,2.9 -2.2,2.7 -2.7,2.9 -2.9,2.6 -4,3.1 -4.5,3 -6,3.5 -6.3,3.1 -6.4,2.8 -6.4,2.7 -6.5,2.6 -6.5,2.6 -6.5,2.6 -6.5,2.7 -6.4,2.9 -6.4,2.9 -6.2,3.2 -6.2,3.3 -6.1,3.6 -5.9,3.8 -5.7,4 -5.6,4.3 -5.4,4.5 -5.3,4.7 -4.9,5.1 -4.6,5.3 -4.4,5.5 -4.1,5.7 -3.8,6 -3.4,6.1 -3.1,6.4 -2.7,6.5 -2.4,6.6 -2,6.8 -1.7,6.8 -1.4,6.9 -1.1,7 -0.8,7 -0.7,7 -0.5,7 -0.3,7 -0.3,7 -0.2,7 -0.1,7 -0.2,7 -0.1,7 -0.3,7 -0.3,6.9 -0.4,7 -0.5,7 -0.7,6.9 -0.8,6.9 -1.1,6.9 -1.2,6.8 -1.5,6.8 -1.7,6.8 -1.9,6.6 -2.2,6.6 -2.4,6.5 -2.7,6.5 -2.9,6.3 -3.2,6.1 -3.3,6.1 -3.6,6 -3.8,5.8 -3.9,5.7 -4.2,5.6 -4.3,5.5 -4.4,5.3 -4.6,5.3 -4.6,5.1 -4.8,5.1 -4.9,5 -5,4.8 -5.1,4.8 -5.1,4.7 -5.2,4.7 -5.2,4.6 -5.3,4.5 -5.4,4.5 -5.4,4.5 -5.4,4.4 -5.4,4.4 -5.5,4.4 -5.4,4.3 -5.5,4.4 -5.5,4.3 -5.5,4.4 -5.5,4.3 -5.5,4.4 -5.5,4.4 -5.4,4.4 -5.4,4.4 -5.4,4.5 -5.4,4.5 -5.3,4.6 -5.3,4.6 -5.3,4.7 -5.2,4.8 -5.1,4.8 -5,4.9 -4.8,5.1 -4.6,5.4 -4.4,5.5 -3.7,6.1zM95.3,490.4l5.7,2.2 5.7,1.9 5.7,2.2 5.4,2.5 5.3,2.8 5.1,3.3 4.9,3.6 4.6,3.9 2.3,1.9 0.1,-0.1 -2.1,-2.2 -4.6,-4 -4.8,-3.7 -5.1,-3.3 -5.3,-3 -5.5,-2.6 -5.6,-2.3 -5.7,-2 -6,-1.2zM201.7,344.5l-3.7,-4.8 -4.4,-4.2 -4.6,-3.9 -4.9,-3.6 -4.7,-3 -5.4,-2.9 -5.5,-2.5 -5.3,-1.8 0,0.2 5.1,2.2 5.4,2.5 5.3,2.9 4.6,3.1 4.8,3.6 4.5,4 4.3,4.2 4.5,4.1zM226.9,170.4l5,0.1 5,-0.3 5,0 5,0.3 5,0.7 4.9,1 4.8,1.4 4.7,1.6 0.9,0.4 0.3,0.3 0.7,0.7 0.2,0.4 0.3,0.4 0.2,0.4 0.2,0.4 0.2,0.5 0.1,0.5 0.1,0.4 0,0.5 0,0.5 0,0.5 -0.1,0.5 -0.1,0.4 -0.2,0.5 -0.2,0.4 -0.3,0.4 -0.3,0.4 -0.3,0.3 -0.4,0.3 -0.4,0.2 -0.4,0.2 -0.5,0.1 -0.5,0.1 -0.4,0 -0.5,-0.1 -0.5,-0.1 -0.4,-0.2 -0.3,-0.3 -0.4,-0.4 -0.2,-0.4 -0.1,-0.4 -0.1,-0.5 0.1,-0.4 0.2,-0.4 0.3,-0.4 0.3,-0.2 0.5,-0.1 0.4,0.1 0.3,0.3 0.2,0.3 -0.1,0.5 0.1,0 0.2,-0.5 -0.1,-0.5 -0.5,-0.4 -0.5,-0.1 -0.6,0.1 -0.4,0.3 -0.4,0.4 -0.2,0.5 -0.1,0.5 0,0.6 0.2,0.5 0.2,0.4 0.4,0.4 0.4,0.4 0.5,0.2 0.5,0.2 0.5,0.1 0.6,0 0.5,-0.1 0.5,-0.1 0.5,-0.2 0.4,-0.3 0.5,-0.3 0.4,-0.3 0.3,-0.4 0.3,-0.5 0.2,-0.4 0.2,-0.5 0.2,-0.5 0.1,-0.5 0,-0.6 0,-0.5 0,-0.5 -0.1,-0.5 -0.1,-0.5 -0.2,-0.5 -0.2,-0.5 -0.2,-0.5 -0.3,-0.4 -0.3,-0.5 -0.7,-0.7 -0.4,-0.4 -1,-0.4 -4.7,-1.8 -4.8,-1.5 -5,-1.1 -5,-0.7 -5,-0.4 -5.1,-0.1 -5.1,0.2 -4.9,1zM322.7,97l1.9,-5.9 0.9,-6 0.7,-6 0.2,-6.1 -0.1,-6.1 -0.6,-6 -1.1,-6 -1.4,-5.9 -0.4,-0.9 -0.1,0 0,1 1.3,5.9 1,6 0.5,6 0.1,6 -0.4,6 -0.7,6 -1.1,5.9 -0.8,6zM380.5,53.7l4.8,-3.6 4.6,-3.9 4.9,-3.5 5,-3.2 4.9,-2.6 5.1,-2.2 5.6,-2 3.9,-1.3 -0.1,-0.1 -3.9,0.9 -5.8,1.9 -5.1,2.2 -5,2.5 -5.2,3.1 -4.9,3.5 -4.8,3.8 -4.1,4.4zM363.2,44.4l-0.1,6.1 0.8,6 1.3,5.9 1.4,4.9 1.8,4.7 2,4.6 2.9,5.3 1.2,1.7 0.1,-0.1 -0.8,-1.8 -2.8,-5.4 -2,-4.5 -1.6,-4.8 -1.3,-4.8 -1.2,-5.9 -0.7,-5.9 -0.9,-6zM361.8,54.1l-1.9,5.7 -1.4,4.8 -1.5,3.8 -1.7,3.6 -2,3.5 -2.3,3.3 -2.1,2.9 0.1,0.1 2.4,-2.6 2.4,-3.3 2.1,-3.5 1.9,-3.7 1.6,-3.7 1.6,-4.9 0.9,-6z"/><path fill="var(--o-gold,#C9A227)" d="M140.1,514.7C137.1,529.6 150.2,540.8 164.7,541.1C163.8,527.2 153.2,513.7 140.1,514.7zM322.7,48.1C333,37.7 328.3,21.8 311.7,15.2C310.3,25.6 311.7,42 322.7,48.1zM349,81.8C339.9,80.5 333.7,88.8 334.1,97.5C342.4,96.4 350,89.6 349,81.8z"/><path fill="var(--o-cream,#F2EBD9)" d="M163.2,317.9C165.2,307.7 156.2,303.6 144.6,311C148.5,324.1 158.1,326.9 163.2,317.9zM419.2,31.4C423.4,40.4 432.7,38.4 437.5,26.2C427.1,18.3 418.1,21.5 419.2,31.4z"/><path fill="var(--o-sage,#6E7E5B)" d="M163.2,317.9C165,314.5 162.7,310.1 159.5,308.3C158.4,312 160,316.6 163.2,317.9zM163.2,317.9C159.9,315.9 155.4,317.9 154.1,322.8C157,322.3 161.7,321 163.2,317.9zM419.2,31.4C419.8,35 424,37 427.5,36.7C426.2,33.2 422.4,30.5 419.2,31.4zM419.2,31.4C422.9,31.1 425.2,27 423.5,22.5C421.6,24.5 418.6,28.1 419.2,31.4z"/><path fill="var(--o-cream,#F2EBD9)" d="M374.6,83.5C368.8,94.2 376.3,105.9 391.1,107.3C389.8,98.6 384.8,85.9 374.6,83.5z"/></svg></div>
+    <div class="num-copy">
+      <span class="label">Sans mousse · <span class="ko">플로럴 폼 없이</span></span>
+      <h2 id="h-num">플로럴 폼,<br>0개</h2>
+      <p>2019년 문을 연 뒤로 한 번도 쓰지 않았습니다. 형태는 가지와 덩굴이 받치고, 줄기는 끝까지 물에 닿습니다. 화병에서 오래 가는 이유가 여기에 있습니다.</p>
+      <ul class="stats">
+        <li><span class="stat-n">1,240<small>다발</small></span><span class="sd"><b>2026년에 묶은 다발</b><span>정기 구독 864 + 단건 주문 376</span></span></li>
+        <li><span class="stat-n">312<small>명</small></span><span class="sd"><b>2026년 수업을 들은 사람</b><span>원데이 240 + 4주 과정 72</span></span></li>
+        <li><span class="stat-n">21<small>종</small></span><span class="sd"><b>이번 주에 들인 제철 꽃</b><span>월·수·금 새벽 시장, 세 번에 나눠서</span></span></li>
+        <li><span class="stat-n">9<small>일</small></span><span class="sd"><b>화병에서 다발이 가는 평균 일수</b><span>2026년 구독 고객 응답 214건 기준</span></span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="band" aria-hidden="true" style="margin:calc(var(--sec)*.6) 0 calc(var(--sec)*-1)"><svg viewBox="0 0 1440 80" preserveAspectRatio="xMidYMid slice"><use href="#band-a"/></svg></div>
+</section>
+
+<!-- ===== 수업 ===== -->
+<section class="sec cls-sec" id="classes" aria-labelledby="h-cls">
+  <svg class="fil tr" viewBox="0 0 160 160" aria-hidden="true"><use href="#fil-b"/></svg>
+  <svg class="fil bl" viewBox="0 0 160 160" aria-hidden="true"><use href="#fil-a"/></svg>
+  <div class="wrap cls-grid">
+    <div class="cls-side">
+      <div>
+        <span class="label">Leçons · <span class="ko">수업</span></span>
+        <h2 id="h-cls">손으로 묶는 법을<br>배웁니다</h2>
+        <p>모든 수업은 정원 6명입니다. 그날 쓰는 꽃값과 도구, 가져갈 다발의 포장이 수강료에 들어 있습니다. 신청은 매월 1일 10시에 엽니다.</p>
+      </div>
+      <div class="slot t-plum" style="--ar:4/5;--ry:40%"><svg class="motif" viewBox="0 0 400 400" style="left:10%;top:16%;width:80%" aria-hidden="true"><use href="#flower"/></svg><span class="slot-cap">이미지 교체 · 4:5</span></div>
+    </div>
+    <ul class="menu">
+      <li data-rv>
+        <div class="menu-top"><h3><em>One day</em>원데이 클래스 — 계절 다발</h3><svg class="leader" viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true"><path d="M0,10C24,4 44,14 72,9S124,3 150,10 186,8 200,6"/></svg><span class="price">120,000<small>원</small></span></div>
+        <p>토요일 10:00–13:00. 그 주의 제철 꽃 다섯 가지로 손잡이 다발 하나를 묶어 갑니다. 2026년에 40회 열었습니다.</p>
+      </li>
+      <li data-rv>
+        <div class="menu-top"><h3><em>Four weeks</em>4주 과정 — 곡선 꽃꽂이</h3><svg class="leader" viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true"><path d="M0,7C30,13 52,4 84,8S132,14 160,7 190,9 200,10"/></svg><span class="price">420,000<small>원</small></span></div>
+        <p>목요일 19:00–22:00, 4회. 가지로 뼈대 잡기, 덩굴 감기, 화병 꽂이, 리스까지 한 주에 하나씩 배웁니다. 2026년 12기를 마쳤습니다.</p>
+      </li>
+      <li data-rv>
+        <div class="menu-top"><h3><em>Bridal</em>웨딩 부케 1:1</h3><svg class="leader" viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true"><path d="M0,9C20,5 40,6 64,10S110,13 140,7 180,5 200,9"/></svg><span class="price">380,000<small>원부터</small></span></div>
+        <p>상담 1회와 제작 1회. 드레스 사진과 식장 조명을 보고 줄기의 길이를 정합니다. 식 이틀 전에 받아 가고, 부토니에 2개가 함께 갑니다.</p>
+      </li>
+      <li data-rv>
+        <div class="menu-top"><h3><em>Abonnement</em>정기 꽃 구독</h3><svg class="leader" viewBox="0 0 200 16" preserveAspectRatio="none" aria-hidden="true"><path d="M0,8C34,12 58,3 90,7S140,13 170,8 194,6 200,7"/></svg><span class="price">월 98,000<small>원</small></span></div>
+        <p>격주 금요일, 서울 전역 배송. 1년에 24번, 그 주에 가장 좋은 줄기로 묶어 보냅니다. 2026년에는 36가구가 받았습니다.</p>
+      </li>
+    </ul>
+  </div>
+  <p class="wrap menu-note">2026년 수강생 312명 — 원데이 40회 × 6명 = 240명, 4주 과정 12기 × 6명 = 72명.</p>
+</section>
+
+<!-- ===== 후기 ===== -->
+<section class="voice-sec" id="voices" aria-labelledby="h-voice">
+  <svg class="wm l" viewBox="0 0 200 300" aria-hidden="true"><use href="#spray"/></svg>
+  <svg class="wm r" viewBox="0 0 400 400" aria-hidden="true"><use href="#flower"/></svg>
+  <h2 id="h-voice" class="sr">후기</h2>
+  <div class="wrap">
+    <figure class="qcard">
+      <svg class="fil tl" viewBox="0 0 160 160" aria-hidden="true"><use href="#fil-b"/></svg>
+      <svg class="fil br" viewBox="0 0 160 160" aria-hidden="true"><use href="#fil-b"/></svg>
+      <span class="qm o" aria-hidden="true">“</span><span class="qm c" aria-hidden="true">”</span>
+      <blockquote><p>식장에서 받은 부케는 줄기가 전부 휘어 있었어요. 식이 끝나고 화병에 옮겨 꽂았더니, 그 곡선 그대로 열흘을 갔습니다.</p></blockquote>
+      <footer><span class="label">윤서하</span><span>2026년 5월 결혼식 · 웨딩 부케 1:1 의뢰</span></footer>
+    </figure>
+    <p class="voice-note"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#tleaf"/></svg>구독 고객 응답 214건 가운데 191건이 “일주일 넘게 갔다”고 답했습니다. 평균은 9일입니다.</p>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="cta-sec" id="order" aria-labelledby="h-cta">
+  <div class="wrap">
+    <div class="cta-panel on-plum" data-rv>
+      <svg class="fil tl" viewBox="0 0 160 160" aria-hidden="true"><use href="#fil-a"/></svg>
+      <svg class="fil br" viewBox="0 0 160 160" aria-hidden="true"><use href="#fil-c"/></svg>
+      <span class="label">Commande · <span class="ko">주문</span></span>
+      <h2 id="h-cta">금요일 다발은 수요일 18시에 마감합니다</h2>
+      <p>이번 주 21종 가운데 골라 주셔도 되고, 색과 쓰임만 알려 주셔도 됩니다. 한지오가 그 주의 줄기로 묶습니다.</p>
+      <div class="cta-row">
+        <a class="btn btn-cream" href="#order">다발 주문 문의<svg viewBox="0 0 16 16" aria-hidden="true"><use href="#tleaf"/></svg></a>
+        <a class="u" href="#order">전화 02-6012-1897</a>
+      </div>
+      <dl class="cta-info">
+        <div><dt>Pick-up</dt><dd>화–토 11:00–19:00, 아틀리에 수령</dd></div>
+        <div><dt>Delivery</dt><dd>서울 전역 퀵 배송 12,000원부터</dd></div>
+        <div><dt>Classes</dt><dd>매월 1일 10:00 다음 달 신청 시작</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="ft">
+  <div class="band fxy" aria-hidden="true"><svg viewBox="0 0 1440 80" preserveAspectRatio="xMidYMid slice"><use href="#band-b"/></svg></div>
+  <div class="wrap ft-grid">
+    <div class="ft-col">
+      <a class="brand" href="#top"><b>Maison Vrille</b></a>
+      <p>메종 브리유. 플로럴 폼 없이 가지와 덩굴로 묶는 서촌의 꽃 아틀리에, 2019년부터.</p>
+    </div>
+    <div class="ft-col">
+      <svg class="vc" viewBox="0 0 14 200" preserveAspectRatio="none" aria-hidden="true"><path d="M7,0C13,40 1,80 7,120S12,180 6,200"/></svg>
+      <h3>Menu · 메뉴</h3>
+      <ul><li><a class="u" href="#atelier">아틀리에</a></li><li><a class="u" href="#calendar">꽃 달력</a></li><li><a class="u" href="#bouquets">다발</a></li><li><a class="u" href="#classes">수업</a></li><li><a class="u" href="#order">주문 문의</a></li></ul>
+    </div>
+    <div class="ft-col">
+      <svg class="vc" viewBox="0 0 14 200" preserveAspectRatio="none" aria-hidden="true"><path d="M7,0C1,50 13,90 7,130S2,180 8,200"/></svg>
+      <h3>Contact · 연락처</h3>
+      <address>서울 종로구 서촌 덩굴길 12, 2층<br>화–토 11:00–19:00 · 일·월 휴무<br>02-6012-1897<br>atelier@vrille.example</address>
+    </div>
+  </div>
+  <div class="wrap ft-bot">
+    <svg viewBox="0 0 600 36" aria-hidden="true"><use href="#divider"/></svg>
+    <p>© 2027 Maison Vrille · 이 템플릿의 브랜드와 인물은 가상입니다.</p>
+  </div>
+</footer>
+
+<script>
+(()=>{const d=document,h=d.documentElement,b=d.querySelector('.burger'),ov=d.getElementById('menu');
+const set=o=>{b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'메뉴 닫기':'메뉴 열기');ov.hidden=!o;d.body.style.overflow=o?'hidden':''};
+b.addEventListener('click',()=>set(b.getAttribute('aria-expanded')!=='true'));
+ov.addEventListener('click',e=>{if(e.target.closest('a'))set(false)});
+d.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden){set(false);b.focus()}});
+const io='IntersectionObserver'in window;
+if(io&&!matchMedia('(prefers-reduced-motion: reduce)').matches){h.classList.add('rv');
+const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');o.unobserve(e.target)}}),{threshold:.15});
+d.querySelectorAll('[data-rv]').forEach(el=>o.observe(el))}
+if(io){const ls=[...d.querySelectorAll('.nav a')],ss=ls.map(a=>d.querySelector(a.getAttribute('href')));
+const s=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){ls.forEach(a=>a.removeAttribute('aria-current'));const i=ss.indexOf(e.target);if(i>-1)ls[i].setAttribute('aria-current','true')}}),{rootMargin:'-45% 0px -50% 0px'});
+ss.forEach(x=>x&&s.observe(x))}})();
+</script>
+</body>
+</html>

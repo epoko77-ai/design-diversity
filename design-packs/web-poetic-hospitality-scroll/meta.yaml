@@ -2,11 +2,19 @@ slug: web-poetic-hospitality-scroll
 display_name: 포에틱 호스피탈리티 스크롤
 track: web
 family: poetic-hospitality-scroll
-summary: 럭셔리 호텔의 시적 웹 — 샌드·리넨 풀블리드 환경 사진·가는 휴머니스트 세리프 시 카피·켄 번스 줌과 디졸브·테라코타 강조 한 톤·극단적 여백.
+summary: 시처럼 천천히 읽히는 부티크 숙소 원페이지(가상 한옥 스테이) — 샌드·리넨 바탕과 풀블리드 장면(새벽 능선·대청 마당·밤의 창), 가는 한글 명조 카피, 테라코타 세로 헤어라인과 세로쓰기 시구, 거대 이탤릭 숫자 9의 식사 섹션. 단일 파일 HTML 템플릿 9섹션 포함.
 axes: { color: earth, type: serif-editorial, layout: full-bleed, space: airy, motion: playful }
 sources:
   - { title: "Mediaboom — Luxury Hotel Website Design", url: "https://mediaboom.com/news/luxury-hotel-website-design/", type: article }
   - { title: "Solid Digital — Best of Web: Top Hotel Websites for Design Inspiration", url: "https://www.soliddigital.com/blog/best-of-web-top-hotel-websites-for-design-inspiration", type: article }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 폰트는 공개 웹폰트(Cormorant Garamond OFL · EB Garamond OFL). 영감 호텔 브랜드의 로고·워드마크·고유색 미복제 — 테라코타는 본 팩 지정값 #b4623f. 환경 사진은 placeholder 규격만."
+license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰·템플릿이며 원자산 사본이 아님. 폰트는 공개 웹폰트(Cormorant Garamond OFL · EB Garamond OFL · Noto Serif KR OFL). 영감 호텔 브랜드의 로고·워드마크·고유색 미복제 — 테라코타는 본 팩 지정값 #b4623f. 이미지 자리는 추상 SVG placeholder."
 source_depth: full
 status: pass
+spec_version: v5
+template: template/index.html
+template_sections: 9
+fonts:
+  - { name: Noto Serif KR, role: "한글 전부(카피·본문·제목)", license: OFL-1.1, url: "https://fonts.google.com/noto/specimen/Noto+Serif+KR" }
+  - { name: Cormorant Garamond, role: "라틴 디스플레이·시각·거대 숫자·챕터 번호(이탤릭)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Cormorant+Garamond" }
+  - { name: EB Garamond, role: "넓은 자간 대문자 라벨", license: OFL-1.1, url: "https://fonts.google.com/specimen/EB+Garamond" }
+qa: {check_web: pass, render: pass, visual_review: pass}

@@ -2,11 +2,21 @@ slug: web-haute-jewelry-noir
 display_name: 오트 주얼리 누아르
 track: web
 family: haute-jewelry-noir
-summary: 오트 주얼리 단일 오브제 쇼케이스 — 순흑 캔버스·중앙 라디얼 스포트라이트·가는 하이콘트라스트 세리프·샴페인 골드 헤어라인·영화적 느린 스크롤 회전.
+summary: 가상 하이주얼리 메종 「Aubrel」의 컬렉션 원페이지 — 순흑 캔버스·라디얼 스포트라이트 속 SVG 보석 한 점, 가는 세리프와 샴페인 골드 헤어라인, 시그니처 '패싯 문자판'(12시 눈금 + 브릴리언트 컷 평면도 + 바늘). 단일 파일 HTML 템플릿 8섹션 포함.
 axes: { color: dark, type: serif-editorial, layout: centered, space: airy, motion: playful }
 sources:
   - { title: "WebGPU — Jewelry Ring 3D Configurator Showcase", url: "https://www.webgpu.com/showcase/jewelry-ring-3d-configurator/", type: article }
   - { title: "Awwwards — Luxury Websites", url: "https://www.awwwards.com/websites/luxury/", type: article }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 폰트는 공개 웹폰트(Cormorant OFL · Bodoni Moda OFL · Inter OFL). 영감 브랜드의 로고·워드마크·독점색 미복제 — 골드는 본 팩 지정값 #c8a96a. 제품 렌더는 placeholder 규격만."
+license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰·자체 제작 템플릿이며 원자산 사본이 아님. 폰트는 공개 웹폰트(OFL). 영감 브랜드의 로고·워드마크·독점색 미복제 — 골드는 본 팩 지정값 #c8a96a. 보석은 템플릿 안에서 SVG로 직접 그린 추상 오브제. 메종·작품·수치는 모두 가상."
 source_depth: full
 status: pass
+spec_version: v5
+template: template/index.html
+template_sections: 8
+fonts:
+  - { name: Cormorant, role: "라틴 디스플레이·숫자·프랑스어 이탤릭", license: OFL-1.1, url: "https://fonts.google.com/specimen/Cormorant" }
+  - { name: Noto Serif KR, role: "한글 제목·본문 (200/300/400)", license: OFL-1.1, url: "https://fonts.google.com/noto/specimen/Noto+Serif+KR" }
+  - { name: Inter, role: "라벨·메타·표 셀 (대문자 0.22em)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Inter" }
+  - { name: Pretendard Variable, role: "Inter 폴백 — 한글 라벨·표 셀", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Bodoni Moda, role: "폴백 스택에만(로드 안 함)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Bodoni+Moda" }
+qa: {check_web: pass, render: pass, visual_review: pass}

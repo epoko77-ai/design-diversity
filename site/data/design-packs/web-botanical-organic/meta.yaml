@@ -2,16 +2,22 @@ slug: web-botanical-organic
 display_name: Botanical Organic
 track: web
 family: botanical
-summary: 베이지·세이지·테라코타 어스 톤에 손그림 식물 일러스트와 불규칙 유기 곡선·종이 질감으로 짠 자연주의 비대칭 웹 스타일.
+summary: 가상 비건 스킨케어 브랜드 원페이지 — 린넨·세이지·테라코타 어스 톤 위에 정교한 SVG 등고선 링(나이테)을 시그니처로, 세리프 헤드라인(Fraunces + 고운바탕), 유기 경계의 밭 구획도, 아치·페블 이미지 슬롯, 흙빛 거대 숫자 섹션. 잎 클립아트 없이 식물성을 곡선 기하로 표현. 단일 파일 HTML 템플릿 7섹션 + 내비·푸터.
 axes: { color: earth, type: serif-editorial, layout: asymmetric, space: airy, motion: subtle }
 sources:
   - { title: "What is Swiss Design — Good Mood Prints", url: "https://www.goodmoodprints.com/goodnews/what-is-swiss-design-exploring-the-influential-design-style", type: article }
   - { title: "Media & Editorial Website Design — Tubik Studio Blog", url: "https://blog.tubikstudio.com/media-editorial-website-design/", type: article }
   - { title: "Editorial Layout Inspiration — Awwwards", url: "https://www.awwwards.com/inspiration/editorial-layout", type: article }
 fonts:
-  - { name: "Fraunces", source: "Google Fonts", license: "SIL Open Font License 1.1" }
-  - { name: "Mulish", source: "Google Fonts", license: "SIL Open Font License 1.1" }
-  - { name: "Caveat", source: "Google Fonts", license: "SIL Open Font License 1.1" }
+  - { name: Fraunces, role: "라틴 디스플레이·숫자 (opsz·SOFT 축)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Fraunces" }
+  - { name: Gowun Batang, role: "한글 디스플레이 세리프 (400/700)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Gowun+Batang" }
+  - { name: Mulish, role: "라틴 본문", license: OFL-1.1, url: "https://fonts.google.com/specimen/Mulish" }
+  - { name: Pretendard Variable, role: "한글 본문", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Caveat, role: "라틴 손글씨 주석 (학명·짧은 메모)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Caveat" }
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: full
 status: pass
+spec_version: v5
+template: template/index.html
+template_sections: 7
+qa: {check_web: pass, render: pass, visual_review: pass}

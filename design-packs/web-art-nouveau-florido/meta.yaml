@@ -3,20 +3,31 @@ display_name: 아르누보 플로리도
 track: web
 family: art-nouveau
 category: premium
-spec_version: v3.1-2026-08-16
+spec_version: v5
 reference_mode: historical_canon
-summary: 휘감기는 식물 채찍 곡선 SVG 장식·흐르는 디스플레이 세리프·머스터드/세이지/플럼 벨 에포크 팔레트·비대칭 유기 곡선 프레임·드로우 모션의 1890년대 아르누보 웹 스타일.
+summary: 1890년대 아르누보 원페이지(가상 꽃 아틀리에 「메종 브리유」) — 크림 바탕 위 테이퍼 채찍 덩굴이 아치 이미지 프레임을 휘감고, 섹션 경계·달력 축·가격 리더선으로 변주된다. 머스터드/세이지/플럼 6색, Cormorant·EB Garamond + Noto Serif KR 세리프만. 단일 파일 HTML 템플릿 8섹션 포함.
 axes: { color: earth, type: serif-editorial, layout: asymmetric, space: balanced, motion: playful }
 pages:
-  - { id: hero, label: 히어로 (곡선 장식 프레임), kind: hero }
-  - { id: nav, label: 헤더·내비게이션, kind: nav }
-  - { id: content, label: 콘텐츠 상세, kind: content }
-  - { id: gallery, label: 갤러리, kind: gallery }
-  - { id: testimonial, label: 후기, kind: testimonial }
+  - { id: hero, label: 히어로 (덩굴 아치), kind: hero }
+  - { id: atelier, label: 아틀리에 (드롭캡·2단·인용), kind: content }
+  - { id: calendar, label: 꽃 달력 (쇼피스), kind: timeline }
+  - { id: bouquets, label: 다발 갤러리, kind: gallery }
+  - { id: numbers, label: 플로럴 폼 0개 (쇼피스), kind: stats }
+  - { id: classes, label: 수업·가격, kind: pricing }
+  - { id: voices, label: 후기, kind: testimonial }
   - { id: cta-footer, label: CTA·푸터, kind: cta-footer }
 sources:
   - { title: "designmd.app — Art Nouveau Florido", url: "https://designmd.app", type: official }
   - { title: "Art Nouveau movement — design canon overview", url: "https://en.wikipedia.org/wiki/Art_Nouveau", type: article }
-license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 아르누보는 퍼블릭 도메인 역사 양식으로 brand_inspiration 영감 출처이며 특정 작품·로고 사본을 포함하지 않는다. 폰트는 공개 웹폰트(Cormorant Garamond·EB Garamond, OFL)로 명세한다. 색값은 본 팩 자체 지정값."
+license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 아르누보는 퍼블릭 도메인 역사 양식으로 영감 출처이며 특정 작품·로고 사본을 포함하지 않는다. 장식 SVG는 본 팩이 생성한 자체 곡선이다. 브랜드 「메종 브리유」와 인물은 가상. 색값은 본 팩 자체 지정값."
 source_depth: full
 status: pass
+template: template/index.html
+template_sections: 8
+fonts:
+  - { name: Cormorant Garamond, role: "디스플레이·숫자·인용", license: OFL-1.1, url: "https://fonts.google.com/specimen/Cormorant+Garamond" }
+  - { name: Cormorant SC, role: "워드마크", license: OFL-1.1, url: "https://fonts.google.com/specimen/Cormorant+SC" }
+  - { name: EB Garamond, role: "본문·라벨(small-caps)", license: OFL-1.1, url: "https://fonts.google.com/specimen/EB+Garamond" }
+  - { name: Noto Serif KR, role: "한글 (라틴 스택의 폴백)", license: OFL-1.1, url: "https://fonts.google.com/noto/specimen/Noto+Serif+KR" }
+  - { name: Georgia / Times New Roman, role: "폴백", license: "system font", url: "" }
+qa: {check_web: pass, render: pass, visual_review: pass}

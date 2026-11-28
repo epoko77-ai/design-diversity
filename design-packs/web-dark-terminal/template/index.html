@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ondol — 같은 빌드를 두 번 돌리지 않는다</title>
+<meta name="description" content="ondol은 원격 빌드 캐시와 분산 실행 CLI다. 콜드 CI 빌드 18분 42초를 1분 06초로 줄인다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Nanum+Gothic+Coding:wght@400;700&display=swap">
+<style>
+/* ============================================================
+   TOKENS — 색·폰트·간격·모션은 전부 여기서만 바꾼다.
+   본문 CSS에는 hex 값을 직접 쓰지 않는다.
+   ============================================================ */
+:root{
+  /* color · 원본 팔레트 6개 */
+  --bg:#0a0a0a;          /* 거의 순흑 */
+  --surface:#141414;     /* 패널·코드 블록·색면 섹션 */
+  --text:#e6e6e6;        /* 본문 */
+  --muted:#8a8a8a;       /* 주석·보조 (bg 대비 5.7:1) */
+  --accent:#00e599;      /* 형광 민트 — 유일한 색, 면적 8% 이하 */
+  --border:#262626;      /* 헤어라인 1px */
+  /* color · 파생 (원본 6색에서만 유도) */
+  --surface-2:#1b1b1b;   /* 패널 hover */
+  --border-ui:#5e5e5e;   /* 버튼 외곽선 (bg 대비 3.0:1) */
+  --cell-off:#1e1e1e;    /* 도트 매트릭스 꺼진 셀 */
+  --on-accent:#0a0a0a;   /* 민트 위 글자 (11.8:1) */
+  --rev-bg:#e6e6e6;      /* 리버스 비디오 섹션 = text 색 */
+  --rev-text:#0a0a0a;    /* = bg 색 */
+  --rev-muted:#575757;   /* 리버스 위 보조 (6.0:1) */
+  --rev-border:#b5b5b5;
+
+  /* type */
+  --font:"JetBrains Mono","Nanum Gothic Coding",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --fs-hero:clamp(2.375rem,14cqi,8rem);      /* 히어로 3줄 — .ed 컨테이너 폭 기준 */
+  --fs-figure:clamp(4.5rem,11vw,9.5rem);      /* 현장 리포트 23→4 */
+  --fs-h2:clamp(1.625rem,3.1vw,2.75rem);
+  --fs-quote:clamp(1.375rem,2.6vw,2.25rem);
+  --fs-h3:clamp(1.0625rem,1.3vw,1.1875rem);
+  --fs-lead:clamp(1rem,1.2vw,1.125rem);
+  --fs-body:.9375rem;
+  --fs-code:.8125rem;
+  --fs-small:.8125rem;
+  --fs-micro:.75rem;
+
+  /* space · 8px 단위 */
+  --s1:8px; --s2:16px; --s3:24px; --s4:32px; --s5:48px; --s6:72px; --s7:96px; --s8:128px;
+  --max:1440px;
+  --pad:clamp(16px,3.4vw,48px);
+  --gap:24px;
+  --gutter:56px;          /* 줄 번호 거터 */
+  --ws-ko:-.16em;         /* 한글 어절 간격 보정 (모노 공백 0.6em이 한글 사이에서 넓어 보임) */
+  --ws-display:-.26em;
+  --nav-h:56px;
+
+  /* motion */
+  --dur:150ms;
+  --ease:ease;
+  --blink:1s step-end infinite;
+}
+
+/* ---------- base ---------- */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:400 var(--fs-body)/1.65 var(--font);word-spacing:var(--ws-ko);word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ol,ul,dl,dd,figure,pre{margin:0}
+ol,ul{padding:0;list-style:none}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+code,pre{font-family:var(--font);word-spacing:0}
+::selection{background:var(--accent);color:var(--on-accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:var(--s2);top:-60px;z-index:99;background:var(--accent);color:var(--on-accent);padding:10px 14px;font-weight:700;text-decoration:none}
+.skip:focus{top:var(--s1)}
+.wrap{max-width:var(--max);margin-inline:auto;padding-inline:var(--pad)}
+section{scroll-margin-top:var(--nav-h)}
+.p{color:var(--accent)}
+.mu{color:var(--muted)}
+.hi{color:var(--accent)}
+.tx{color:var(--text)}
+a.ln{color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;transition:color var(--dur) var(--ease)}
+a.ln:hover{color:var(--text);text-decoration-color:var(--accent)}
+
+/* ---------- signature: block cursor ---------- */
+.cur{display:inline-block;width:.58em;height:.86em;background:var(--accent);vertical-align:-.06em;margin-left:.06em;animation:blink var(--blink)}
+.cur-s{display:inline-block;width:.62em;height:1.15em;background:var(--muted);vertical-align:-.22em;margin-left:.4ch}
+@keyframes blink{50%{opacity:0}}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:.6ch;min-height:44px;padding:0 16px;border:1px solid var(--border-ui);background:var(--surface);color:var(--text);font:500 var(--fs-small)/1 var(--font);text-decoration:none;white-space:nowrap;transition:background-color var(--dur) var(--ease),color var(--dur) var(--ease),border-color var(--dur) var(--ease)}
+.btn::before{content:"[" / "";color:var(--muted)}
+.btn::after{content:"]" / "";color:var(--muted)}
+.btn:hover{background:var(--surface-2);border-color:var(--text)}
+.btn:active{background:var(--bg)}
+.btn--primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.btn--primary::before,.btn--primary::after{color:var(--on-accent)}
+.btn--primary:hover{background:var(--bg);color:var(--accent);border-color:var(--accent)}
+.btn--primary:hover::before,.btn--primary:hover::after{color:var(--accent)}
+.btn--sm{min-height:36px;padding:0 12px}
+.btn[aria-disabled="true"]{opacity:.45;pointer-events:none}
+
+/* ---------- nav ---------- */
+.nav{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--border)}
+.nav-in{height:var(--nav-h);display:flex;align-items:center;gap:var(--s4)}
+.logo{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:1.0625rem;letter-spacing:-.01em;text-decoration:none}
+.logo-b{width:.62em;height:1.05em;background:var(--accent);animation:blink var(--blink)}
+.nav-links{display:flex;gap:var(--s3);font-size:var(--fs-small)}
+.nav-links a{text-decoration:none;padding:6px 0;border-bottom:1px solid transparent;transition:color var(--dur) var(--ease),border-color var(--dur) var(--ease)}
+.nav-links a span{color:var(--muted)}
+.nav-links a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.nav-r{margin-left:auto;display:flex;align-items:center;gap:var(--s2);font-size:var(--fs-small)}
+.nav-ver{color:var(--muted);text-decoration:none}
+.nav-ver:hover{color:var(--accent)}
+.nav-tg{display:none;font-size:var(--fs-small);min-height:36px;padding:0 4px}
+
+/* ---------- tmux status line ---------- */
+.tmux{background:var(--surface);border-bottom:1px solid var(--border);font-size:var(--fs-micro);line-height:1}
+.tmux-in{display:flex;justify-content:space-between;gap:var(--s3);height:32px;align-items:center}
+.tmux p{display:flex;gap:2ch;white-space:nowrap}
+.tm-w.is-on{background:var(--text);color:var(--bg);padding:3px 6px;margin:-3px 0}
+.tmux-r{color:var(--muted)}
+.tmux-r b{color:var(--accent);font-weight:500}
+
+/* ---------- hero ---------- */
+.hero{border-bottom:1px solid var(--border)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);min-height:calc(100svh - var(--nav-h) - 33px)}
+.ed{position:relative;display:flex;flex-direction:column;justify-content:center;padding:var(--s6) var(--s5) var(--s6) calc(var(--gutter) + var(--s3));container-type:inline-size}
+.ed::before{content:"";position:absolute;left:var(--gutter);top:0;bottom:0;border-left:1px solid var(--border)}
+.ed .n{position:absolute;left:calc(-1 * (var(--gutter) + var(--s3)));width:calc(var(--gutter) - 14px);text-align:right;font:400 var(--fs-micro)/1 var(--font);color:var(--muted);letter-spacing:0}
+.ed .n.is-cur{color:var(--text)}
+.ed-ann{position:relative;font-size:var(--fs-small);color:var(--muted);margin-bottom:var(--s4)}
+.ed-ann .n{top:.35em}
+.ed-ann a{color:var(--text);text-decoration:none;border-bottom:1px solid var(--border-ui)}
+.ed-ann a:hover{color:var(--accent);border-color:var(--accent)}
+.ed-ann .tag{color:var(--accent)}
+.h1{font-size:var(--fs-hero);line-height:1.04;font-weight:800;letter-spacing:-.035em;word-spacing:var(--ws-display)}
+.h1 .l{position:relative;display:block;white-space:nowrap}
+.h1 .n{top:.4em}
+.h1 .p{margin-right:.08em}
+.ed-sub{position:relative;max-width:46em;margin-top:var(--s4);font-size:var(--fs-lead);line-height:1.7;color:var(--muted)}
+.ed-sub .n{top:.45em}
+.ed-cta{position:relative;margin-top:var(--s4);display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
+.ed-cta .n{top:1.1rem}
+
+.pane{background:var(--surface);border-inline:1px solid var(--border);display:flex;flex-direction:column;min-width:0;margin:0}
+.pane-t{display:flex;justify-content:space-between;gap:var(--s2);padding:10px 16px;border-bottom:1px solid var(--border);font-size:var(--fs-micro);color:var(--muted);white-space:nowrap}
+.pane-t .t{color:var(--text)}
+.pane-hist{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:16px 16px 0;font-size:var(--fs-micro);line-height:1.8;color:var(--muted);white-space:pre;overflow:hidden}
+.pane .term-body{padding-bottom:24px}
+
+/* install command bar (hero · CTA 공용) */
+.cmd{display:flex;align-items:stretch;min-height:44px;border:1px solid var(--border-ui);background:var(--surface);max-width:100%;min-width:0}
+.cmd code{flex:1;display:flex;align-items:center;gap:1ch;padding:0 14px;font-size:var(--fs-small);white-space:nowrap;overflow-x:auto;min-width:0;scrollbar-width:none}
+.cmd code::-webkit-scrollbar{display:none}
+.copy{flex:none;padding:0 14px;border-left:1px solid var(--border-ui);font-size:var(--fs-small);color:var(--muted);transition:color var(--dur) var(--ease),background-color var(--dur) var(--ease)}
+.copy:hover{color:var(--accent);background:var(--surface-2)}
+.copy.is-done{color:var(--accent)}
+
+/* terminal panel */
+.term{background:var(--surface);border:1px solid var(--border);min-width:0}
+.term-bar{display:flex;justify-content:space-between;gap:var(--s2);padding:10px 16px;border-bottom:1px solid var(--border);font-size:var(--fs-micro);color:var(--muted);white-space:nowrap}
+.term-bar .t{color:var(--text)}
+.term-body{padding:16px 16px 18px;font-size:var(--fs-code);line-height:1.75;overflow-x:auto;white-space:pre;color:var(--text)}
+.term-body .k{color:var(--muted)}
+.term-body .ok{color:var(--accent)}
+.term-body .c{color:var(--muted)}
+.term-body .pr{color:var(--muted)}
+.term-body .rule{color:var(--border-ui)}
+.typed{display:inline-block;vertical-align:bottom;overflow:hidden;white-space:pre;width:17ch;animation:type 1.1s steps(17) .5s both}
+.out{animation:appear 0s linear both;animation-delay:calc(1.8s + var(--i) * .14s)}
+.out-cur{display:inline-block;width:.6em;height:1.1em;background:var(--accent);vertical-align:-.2em;animation:blink var(--blink)}
+@keyframes type{from{width:0}}
+@keyframes appear{from{visibility:hidden}}
+
+/* ---------- section scaffold ---------- */
+.sec{padding-block:var(--s7)}
+.sec--dense{padding-block:var(--s6)}
+.sec--show{padding-block:var(--s8)}
+.band{background:var(--surface);border-block:1px solid var(--border)}
+.sh{margin-bottom:var(--s5);display:grid;gap:var(--s2)}
+.sh-cmd{font-size:var(--fs-small);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-n{display:inline-block;color:var(--text);border:1px solid var(--border-ui);padding:1px 6px;margin-right:1.5ch;font-size:var(--fs-micro)}
+.sh-cmd .tx{color:var(--text)}
+.sh h2{font-size:var(--fs-h2);line-height:1.22;font-weight:700;letter-spacing:-.03em;word-spacing:var(--ws-display);max-width:24em}
+.sh-lead{max-width:44em;color:var(--muted);font-size:var(--fs-lead);line-height:1.7}
+.grid12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap)}
+
+/* ---------- 02 man page ---------- */
+.man{border:1px solid var(--border)}
+.man-head{display:flex;justify-content:space-between;gap:var(--s2);padding:10px 20px;border-bottom:1px solid var(--border);font-size:var(--fs-micro);color:var(--muted);white-space:nowrap}
+.man-body{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.man-l{padding:var(--s4) var(--s4) var(--s4) 20px;border-right:1px solid var(--border)}
+.man-k{font-size:var(--fs-small);font-weight:700;letter-spacing:.06em;color:var(--text);margin-top:var(--s4)}
+.man-k:first-child{margin-top:0}
+.man-i{padding-left:4ch;margin-top:6px;color:var(--muted)}
+.man-i code{color:var(--text)}
+.cmdlist{margin-top:10px;display:grid}
+.cmdlist [role="tab"]{display:grid;grid-template-columns:2ch 7ch minmax(0,1fr);gap:0 1ch;align-items:baseline;text-align:left;padding:10px 12px 10px 1ch;border:1px solid transparent;border-bottom-color:var(--border);color:var(--muted);transition:background-color var(--dur) var(--ease),color var(--dur) var(--ease)}
+.cmdlist [role="tab"]::before{content:" ";color:var(--accent)}
+.cmdlist [role="tab"]:hover{background:var(--surface);color:var(--text)}
+.cmdlist [role="tab"][aria-selected="true"]{background:var(--surface);color:var(--text);border-color:var(--border)}
+.cmdlist [role="tab"][aria-selected="true"]::before{content:">"}
+.cmdlist .cn{color:var(--text);font-weight:700}
+.cmdlist [aria-selected="true"] .cn{color:var(--accent)}
+.cmdlist .new{display:inline-block;margin-left:1ch;font-size:var(--fs-micro);color:var(--accent);font-weight:500}
+.man-r{padding:var(--s4);display:flex;flex-direction:column;gap:var(--s3);min-width:0}
+.man-r [role="tabpanel"]{display:flex;flex-direction:column;gap:var(--s3);min-width:0}
+.man-r [role="tabpanel"][hidden]{display:none}
+.flags{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 3ch;font-size:var(--fs-small)}
+.flags dt{color:var(--text)}
+.flags dd{color:var(--muted)}
+.man-foot{display:flex;justify-content:space-between;gap:var(--s2);padding:10px 20px;border-top:1px solid var(--border);font-size:var(--fs-micro);color:var(--muted)}
+
+/* ---------- 03 benchmark (showpiece) ---------- */
+.bench .grid12{align-items:start;row-gap:var(--s5)}
+.bench-fig{grid-column:1 / -1}
+.matrix{display:block;width:100%;height:auto}
+.mx-off rect{fill:var(--cell-off)}
+.mx-on rect{fill:var(--text)}
+.mx-acc rect{fill:var(--accent)}
+.bench-cap{margin-top:var(--s2);display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 2ch;font-size:var(--fs-small);color:var(--muted)}
+.bench-cap b{color:var(--text);font-weight:700}
+.bench-side{grid-column:1 / span 4;display:grid;gap:var(--s2);align-content:start;font-size:var(--fs-small);color:var(--muted);line-height:1.75}
+.bench-side h3{font-size:var(--fs-h3);color:var(--text);font-weight:700;line-height:1.4;word-spacing:var(--ws-display)}
+.bench-rows{grid-column:6 / span 7}
+.legend{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3);font-size:var(--fs-micro);color:var(--muted);margin-bottom:var(--s3)}
+.lg{display:inline-block;width:16px;height:10px;margin-right:8px;vertical-align:0}
+.lg--base{background:var(--muted)}
+.lg--on{background:var(--accent)}
+.brow{padding:var(--s2) 0 18px;border-top:1px solid var(--border)}
+.brow figcaption{display:flex;justify-content:space-between;gap:var(--s2);font-size:var(--fs-small);margin-bottom:10px}
+.brow .bx{color:var(--accent);font-weight:700}
+.bl-row{display:grid;grid-template-columns:minmax(0,1fr) 7ch;gap:var(--s2);align-items:center;font-size:var(--fs-micro);color:var(--muted);height:20px}
+.trk{position:relative;height:12px}
+.bar{display:block;height:100%;width:max(var(--w),8px);background:linear-gradient(90deg,currentColor calc(100% - 2px),transparent 0) 0 0 / 8px 100% repeat-x}
+.bar--base{color:var(--muted)}
+.bar--on{color:var(--accent)}
+.bl-row .v{text-align:right}
+.bl-row--on .v{color:var(--text)}
+.axis{display:grid;grid-template-columns:minmax(0,1fr) 7ch;gap:var(--s2);border-top:1px solid var(--border);padding-top:8px;font-size:var(--fs-micro);color:var(--muted)}
+.axis-t{position:relative;height:1.4em}
+.axis-t span{position:absolute;left:var(--x);transform:translateX(-50%)}
+.axis-t span:first-child{transform:none}
+.axis-t span:last-child{transform:translateX(-100%)}
+.method{grid-column:1 / -1;margin-top:var(--s3);padding-top:var(--s2);border-top:1px solid var(--border);font-size:var(--fs-micro);color:var(--muted);line-height:1.8}
+.method code{color:var(--text)}
+
+/* ---------- 04 install ---------- */
+.steps{border-top:1px solid var(--border)}
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr) minmax(0,8fr);column-gap:var(--gap);padding-block:var(--s4);border-bottom:1px solid var(--border)}
+.step-n{font-size:var(--fs-small);color:var(--muted)}
+.step-n b{display:block;font-size:1.75rem;line-height:1;color:var(--text);font-weight:800;margin-bottom:6px}
+.step-t h3{font-size:var(--fs-h3);font-weight:700;line-height:1.35;letter-spacing:-.01em}
+.step-t p{margin-top:var(--s1);color:var(--muted);font-size:var(--fs-small);line-height:1.75}
+.step-c{display:grid;gap:var(--s2);min-width:0}
+.tabs [role="tablist"]{display:flex;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.tabs [role="tab"]{padding:10px 16px;font-size:var(--fs-micro);color:var(--muted);border-right:1px solid var(--border);white-space:nowrap;transition:color var(--dur) var(--ease),background-color var(--dur) var(--ease)}
+.tabs [role="tab"]:hover{color:var(--text)}
+.tabs [role="tab"][aria-selected="true"]{color:var(--bg);background:var(--text)}
+.tabs [role="tabpanel"][hidden]{display:none}
+.slot{position:relative;aspect-ratio:16 / 9;border:1px solid var(--border);background:var(--surface);overflow:hidden}
+.slot svg{position:absolute;inset:0;width:100%;height:100%}
+.slot .wf{fill:none;stroke:var(--border);stroke-width:1}
+.slot .wf-a{fill:var(--border)}
+.slot-cap{position:absolute;left:12px;bottom:10px;font-size:var(--fs-micro);color:var(--muted);background:var(--surface);padding:2px 6px;border:1px solid var(--border)}
+.slot-name{position:absolute;left:12px;top:10px;font-size:var(--fs-micro);color:var(--muted)}
+
+/* ---------- 05 field report (reverse video) ---------- */
+.rev{background:var(--rev-bg);color:var(--rev-text)}
+.rev :focus-visible{outline-color:var(--rev-text)}
+.rev ::selection{background:var(--rev-text);color:var(--rev-bg)}
+.rev .sh-cmd{color:var(--rev-muted)}
+.rev .sh-cmd .tx{color:var(--rev-text)}
+.rev .sh-n{color:var(--rev-text);border-color:var(--rev-text)}
+.rev .cur-s{background:var(--rev-text)}
+.fr{align-items:end;row-gap:var(--s5)}
+.fr-q{grid-column:1 / span 7}
+.fr-q blockquote{margin:0}
+.fr-q p{font-size:var(--fs-quote);line-height:1.5;font-weight:700;letter-spacing:-.025em;word-spacing:var(--ws-display)}
+.fr-q p::before{content:"> " / "";color:var(--rev-muted)}
+.fr-q footer{margin-top:var(--s4);font-size:var(--fs-small);color:var(--rev-muted);line-height:1.7}
+.fr-q footer b{color:var(--rev-text)}
+.fr-n{grid-column:9 / span 4;border-left:1px solid var(--rev-text);padding-left:var(--s3);container-type:inline-size}
+.fr-fig{font-size:min(var(--fs-figure),36cqi);line-height:.86;font-weight:800;letter-spacing:-.06em;white-space:nowrap}
+.fr-fig .ar{color:var(--rev-muted);font-weight:400}
+.fr-fig-l{margin-top:var(--s2);font-size:var(--fs-small);color:var(--rev-muted)}
+.fr-dl{margin-top:var(--s4);display:grid;gap:0;font-size:var(--fs-small)}
+.fr-dl div{display:flex;justify-content:space-between;gap:var(--s2);padding:10px 0;border-top:1px solid var(--rev-border)}
+.fr-dl dt{color:var(--rev-muted)}
+.fr-dl dd{font-weight:700;text-align:right}
+.vim{margin-top:var(--s6);display:flex;justify-content:space-between;gap:var(--s2);padding:6px 10px;background:var(--rev-text);color:var(--rev-bg);font-size:var(--fs-micro);white-space:nowrap}
+.vim b{font-weight:700}
+
+/* ---------- 06 pricing ---------- */
+.plans{display:grid;grid-template-columns:minmax(0,2.4fr) repeat(3,minmax(0,3fr));grid-template-rows:repeat(9,auto);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.plans-k,.plan{display:grid;grid-row:1 / span 9;grid-template-rows:subgrid}
+.plans-k > *{padding:14px 16px 14px 0;font-size:var(--fs-small);color:var(--muted);border-top:1px solid var(--border)}
+.plans-k > :first-child{border-top:0;display:flex;align-items:flex-end}
+.plan{border-left:1px solid var(--border);position:relative}
+.plan-h{padding:var(--s3) 20px;display:flex;flex-direction:column;gap:6px}
+.plan-h h3{font-size:var(--fs-h3);font-weight:700}
+.plan-h h3 .mu{font-weight:400}
+.plan-h .price{color:var(--text);font-size:clamp(1.5rem,2.4vw,2rem);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-top:var(--s1)}
+.price small{font-size:var(--fs-micro);font-weight:400;color:var(--muted);letter-spacing:0;margin-left:1ch}
+.plan-h p{font-size:var(--fs-small);color:var(--muted);line-height:1.6}
+.plan dl{display:grid;grid-row:2 / span 7;grid-template-rows:subgrid}
+.plan dl div{display:flex;align-items:center;gap:var(--s2);padding:14px 20px;border-top:1px solid var(--border);font-size:var(--fs-small)}
+.plan dt{display:none;color:var(--muted)}
+.plan dd .no{color:var(--muted)}
+.plan-f{padding:var(--s3) 20px;border-top:1px solid var(--border)}
+.plan--rec{background:var(--surface)}
+.plan--rec::before{content:"";position:absolute;left:-1px;right:0;top:-1px;height:2px;background:var(--accent)}
+.rec{display:inline-flex;align-items:center;gap:8px;font-size:var(--fs-micro);color:var(--accent);font-weight:500}
+.rec::before{content:"";width:.62em;height:1.1em;background:var(--accent)}
+.price-note{margin-top:var(--s2);font-size:var(--fs-micro);color:var(--muted)}
+
+/* ---------- 07 changelog ---------- */
+.cl{row-gap:var(--s5)}
+.cl-side{grid-column:1 / span 5}
+.cl-side .sh{margin-bottom:var(--s4)}
+.cl-ver{border:1px solid var(--border);padding:20px;display:grid;gap:6px;font-size:var(--fs-small);color:var(--muted)}
+.cl-ver b{font-size:clamp(1.75rem,3vw,2.5rem);line-height:1;color:var(--text);font-weight:800;letter-spacing:-.03em}
+.cl-sub{margin-top:var(--s3);display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3);font-size:var(--fs-small)}
+.log{grid-column:7 / span 6;position:relative}
+.rel{position:relative;padding:0 0 var(--s4) 28px}
+.rel::before{content:"";position:absolute;left:4px;top:12px;bottom:0;border-left:1px solid var(--border-ui)}
+.rel:last-child::before{display:none}
+.rel-h{position:relative;display:flex;flex-wrap:wrap;gap:4px 1.5ch;align-items:baseline;font-size:var(--fs-small)}
+.rel-h::before{content:"*" / "";position:absolute;left:-28px;width:10px;text-align:center;color:var(--text);font-weight:800}
+.rel-h .hash{color:var(--muted)}
+.rel-h .tg{color:var(--text);font-weight:700}
+.rel--latest .rel-h .tg{color:var(--accent)}
+.rel-h time{color:var(--muted)}
+.rel-items{margin-top:10px;display:grid;gap:6px;font-size:var(--fs-small)}
+.rel-items li{display:grid;grid-template-columns:6ch minmax(0,1fr);gap:1ch}
+.ty{color:var(--muted)}
+.ty--feat{color:var(--text)}
+.rel-items code{color:var(--accent)}
+
+/* ---------- 08 CTA ---------- */
+.cta-box{position:relative;border:1px solid var(--border);padding:clamp(28px,5vw,72px)}
+.cta-box::before,.cta-box::after{content:"+" / "";position:absolute;color:var(--muted);font-size:var(--fs-small);line-height:1}
+.cta-box::before{left:-.3em;top:-.5em}
+.cta-box::after{right:-.32em;bottom:-.5em}
+.cta-box .sh{margin-bottom:var(--s4)}
+.cta-box .sh h2{font-size:clamp(1.875rem,4.4vw,3.75rem);line-height:1.16;max-width:none}
+.cmd--lg{min-height:64px;width:fit-content}
+.cmd--lg code{font-size:clamp(.8125rem,1.55vw,1.375rem);padding:0 20px}
+.cmd--lg .copy{padding:0 20px}
+.cta-row{margin-top:var(--s3);display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
+.cta-note{font-size:var(--fs-small);color:var(--muted)}
+
+/* ---------- footer ---------- */
+.foot{border-top:1px solid var(--border);padding-block:var(--s6) var(--s4);font-size:var(--fs-small)}
+.ascii{color:var(--border-ui);white-space:nowrap;overflow:hidden;font-size:var(--fs-micro);line-height:1;margin-bottom:var(--s5)}
+.foot-g{row-gap:var(--s5)}
+.foot-brand{grid-column:1 / span 4;display:grid;gap:var(--s2);align-content:start}
+.foot-brand p{color:var(--muted);max-width:30em}
+.status{display:inline-flex;gap:1ch;align-items:center;color:var(--muted)}
+.status::before{content:"";width:8px;height:8px;background:var(--accent)}
+.foot-col{grid-column:span 2}
+.foot-col:first-of-type{grid-column:6 / span 2}
+.foot-col h3{font-size:var(--fs-micro);font-weight:500;color:var(--muted);margin-bottom:var(--s2);letter-spacing:.04em}
+.foot-col ul{display:grid;gap:10px}
+.foot-col a{text-decoration:none;transition:color var(--dur) var(--ease)}
+.foot-col a:hover{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.exit{margin-top:var(--s6);padding-top:var(--s4);border-top:1px solid var(--border);display:grid;gap:var(--s1);color:var(--muted)}
+.exit-big{font-size:clamp(1.75rem,3.6vw,3rem);line-height:1.1;font-weight:800;color:var(--text)}
+.exit-big .cur{width:.6em;height:.9em}
+.legal{margin-top:var(--s4);display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s1) var(--s3);font-size:var(--fs-micro);color:var(--muted)}
+
+/* ============ responsive ============ */
+@media (max-width:1100px){
+  .hero-grid{grid-template-columns:minmax(0,1fr);min-height:0}
+  .ed{padding-right:0;padding-block:var(--s5)}
+  .pane{border:1px solid var(--border);margin-bottom:var(--s5)}
+  .pane-hist{display:none}
+  .bench-side{grid-column:1 / -1}
+  .bench-rows{grid-column:1 / -1}
+  .fr-q{grid-column:1 / span 8}
+  .fr-n{grid-column:9 / span 4}
+}
+@media (max-width:1023px){
+  :root{--gap:20px}
+  .nav-links{gap:var(--s2)}
+  .nav-ver{display:none}
+  .man-body{grid-template-columns:minmax(0,1fr)}
+  .man-l{border-right:0;border-bottom:1px solid var(--border)}
+  .step{grid-template-columns:minmax(0,1fr) minmax(0,4fr);row-gap:var(--s3)}
+  .step-c{grid-column:2}
+  .fr-q,.fr-n{grid-column:1 / -1}
+  .fr-n{border-left:0;padding-left:0;border-top:1px solid var(--rev-text);padding-top:var(--s3)}
+  .cl-side,.log{grid-column:1 / -1}
+  .foot-brand{grid-column:1 / -1}
+  .foot-col,.foot-col:first-of-type{grid-column:span 3}
+}
+@media (max-width:860px){
+  .nav-tg{display:inline-flex;align-items:center}
+  .nav-links{display:none;position:absolute;left:0;right:0;top:var(--nav-h);flex-direction:column;gap:0;background:var(--bg);border-bottom:1px solid var(--border);padding:8px var(--pad) 16px}
+  .nav-links.is-open{display:flex}
+  .nav-links a{display:block;padding:12px 0;border-bottom:1px solid var(--border)}
+}
+@media (max-width:767px){
+  :root{--gutter:30px;--gap:16px}
+  .sec{padding-block:var(--s6)}
+  .sec--dense{padding-block:56px}
+  .sec--show{padding-block:80px}
+  .tmux-r span:not(:first-child){display:none}
+  .tm-w:not(.is-on){display:none}
+  .ed{padding-left:calc(var(--gutter) + 14px);padding-block:var(--s4) var(--s5)}
+  .ed .n{left:calc(-1 * (var(--gutter) + 14px));width:calc(var(--gutter) - 8px)}
+  .ed-cta .btn{display:none}
+  :root{--fs-hero:clamp(2.25rem,13.4cqi,8rem)}
+  .cmd code{white-space:normal;overflow-wrap:anywhere;word-break:break-all;padding-block:10px;display:block}
+  .cmd .copy{padding:0 12px}
+  .grid12{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .man-head span:nth-child(2){display:none}
+  .man-l,.man-r{padding:var(--s3) var(--s2)}
+  .man-i{padding-left:2ch}
+  .cmdlist [role="tab"]{grid-template-columns:2ch minmax(0,1fr);padding-right:8px}
+  .cmdlist .cd{grid-column:2}
+  .step{grid-template-columns:minmax(0,1fr)}
+  .step-c{grid-column:1}
+  .step-n b{display:inline;font-size:1.25rem;margin-right:1ch}
+  .vim span:nth-child(2){display:none}
+  .plans{grid-template-columns:minmax(0,1fr);grid-template-rows:none;border-bottom:0}
+  .plans-k{display:none}
+  .plan,.plan dl{grid-row:auto;grid-template-rows:none;display:block}
+  .plan{border-left:0;border-bottom:1px solid var(--border)}
+  .plan dl div{justify-content:space-between;padding:10px 16px}
+  .plan dt{display:block}
+  .plan dd{text-align:right}
+  .plan-h,.plan-f{padding-inline:16px}
+  .foot-col,.foot-col:first-of-type{grid-column:span 2}
+  .exit-big{font-size:2rem}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none !important;transition:none !important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<!-- ============ NAV ============ -->
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#top" aria-label="ondol 처음으로"><span class="logo-b" aria-hidden="true"></span>ondol</a>
+    <nav aria-label="주요 메뉴">
+      <ul class="nav-links" id="navlinks">
+        <li><a href="#commands"><span>./</span>명령어</a></li>
+        <li><a href="#bench"><span>./</span>벤치마크</a></li>
+        <li><a href="#install"><span>./</span>설치</a></li>
+        <li><a href="#pricing"><span>./</span>가격</a></li>
+        <li><a href="#changelog"><span>./</span>변경기록</a></li>
+      </ul>
+    </nav>
+    <div class="nav-r">
+      <a class="nav-ver" href="#changelog">v2.4.0</a>
+      <a class="btn btn--primary btn--sm" href="#install">설치</a>
+      <button class="nav-tg" type="button" aria-expanded="false" aria-controls="navlinks">[ 메뉴 ]</button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============ 01 HERO ============ -->
+<section class="hero" id="top" aria-labelledby="h-hero">
+  <div class="tmux">
+    <div class="wrap tmux-in">
+      <p class="tmux-l" aria-hidden="true"><span>[ondol]</span><span class="tm-w is-on">0:build*</span><span class="tm-w">1:bench</span><span class="tm-w">2:logs</span></p>
+      <p class="tmux-r"><span>cache <b>94.2%</b> hit</span><span>workers 48/48</span><span>p50 38ms</span><span>seoul-1</span></p>
+    </div>
+  </div>
+  <div class="wrap hero-grid">
+    <div class="ed">
+      <p class="ed-ann"><span class="n" aria-hidden="true">1</span><span class="tag">[new]</span> v2.4.0 — 원격 워커 상한 32 → 48. <a href="#changelog">변경 기록 보기</a></p>
+      <h1 class="h1" id="h-hero">
+        <span class="l"><span class="n" aria-hidden="true">2</span><span class="p" aria-hidden="true">$</span> 같은 빌드를</span>
+        <span class="l"><span class="n" aria-hidden="true">3</span>두 번 돌리지</span>
+        <span class="l"><span class="n is-cur" aria-hidden="true">4</span>않는다.<span class="cur" aria-hidden="true"></span></span>
+      </h1>
+      <p class="ed-sub"><span class="n" aria-hidden="true">5</span>// ondol은 빌드 결과를 입력 해시로 기억한다. 누군가 한 번 만든 결과물은 팀 전체가 다시 쓰고, 남은 작업만 원격 워커 48대에 나눈다.</p>
+      <div class="ed-cta"><span class="n" aria-hidden="true">6</span>
+        <div class="cmd"><code><span class="p" aria-hidden="true">$</span><span data-copy-src>curl -fsSL https://get.ondol.example/install.sh | sh</span></code><button class="copy" type="button" data-copy>[ 복사 ]</button></div>
+        <a class="btn" href="#commands">문서 읽기</a>
+      </div>
+    </div>
+
+    <figure class="pane">
+      <figcaption class="pane-t"><span class="t">+-- 1:zsh --+</span><span>~/monorepo · main</span></figcaption>
+<pre class="pane-hist" aria-hidden="true"><code><span class="tx">~/monorepo $</span> git switch -c fix/retry-backoff
+Switched to a new branch 'fix/retry-backoff'
+<span class="tx">~/monorepo $</span> ondol why //payments:worker
+miss      go.sum  1a2b… → 9f3c…
+impact    하위 타깃 38개 무효화
+<span class="tx">~/monorepo $</span> git log --oneline -3
+8c2f9b1 fix: retry backoff jitter
+3e1d0a4 chore: bump deps
+a91c7e2 feat: idempotency keys
+<span class="tx">~/monorepo $</span> ondol test //payments/... --affected
+affected  42 of 2,140 tests
+[ok] 42 passed · 0 failed · 0m09s
+<span class="tx">~/monorepo $</span> git pull --rebase
+Updating 3e1d0a4..8c2f9b1
+ 47 files changed, 1208 insertions(+)
+<span class="tx">~/monorepo $</span> ondol remote status
+workers   48/48 ready · queue 0</code></pre>
+<pre class="term-body"><code><span class="pr">~/monorepo</span> <span class="p">$</span> <span class="typed">ondol build //...</span>
+<span class="out" style="--i:0"><span class="k">resolve </span>  1,500 targets ........ 0.8s</span>
+<span class="out" style="--i:1"><span class="k">cache   </span>  1,413 hit · 87 miss   <span class="ok">94.2%</span></span>
+<span class="out" style="--i:2"><span class="k">remote  </span>  87 actions → 48 workers</span>
+<span class="out" style="--i:3"><span class="k">upload  </span>  212 MB → cache.seoul-1</span>
+<span class="out" style="--i:4"><span class="rule">──────────────────────────────────</span></span>
+<span class="out" style="--i:5"><span class="ok">[ok]</span> build complete</span>
+<span class="out" style="--i:6"><span class="k">real    </span>  <span class="ok">1m06s</span>    cold 18m42s</span>
+<span class="out" style="--i:7"><span class="k">saved   </span>  17m36s   ×17.0</span>
+<span class="out" style="--i:8"><span class="pr">~/monorepo</span> <span class="p">$</span> <span class="out-cur"></span></span></code></pre>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ 02 COMMANDS (man page) ============ -->
+<section class="sec" id="commands" aria-labelledby="h-commands">
+  <div class="wrap">
+    <header class="sh">
+      <p class="sh-cmd"><span class="sh-n">02</span><span class="p">$</span> <span class="tx">man ondol</span><span class="cur-s" aria-hidden="true"></span></p>
+      <h2 id="h-commands">명령어는 다섯 개.<br>외울 플래그는 거의 없다.</h2>
+    </header>
+    <div class="man">
+      <div class="man-head" aria-hidden="true"><span>ONDOL(1)</span><span>온돌 사용자 명령어</span><span>ONDOL(1)</span></div>
+      <div class="man-body">
+        <div class="man-l">
+          <h3 class="man-k">NAME</h3>
+          <p class="man-i"><code>ondol</code> — 원격 빌드 캐시와 분산 실행 CLI</p>
+          <h3 class="man-k">SYNOPSIS</h3>
+          <p class="man-i"><code>ondol &lt;command&gt; [target...] [--flags]</code></p>
+          <h3 class="man-k">COMMANDS</h3>
+          <div class="cmdlist" role="tablist" aria-label="ondol 명령어" aria-orientation="vertical" data-tabs>
+            <button type="button" role="tab" id="t-init" aria-controls="p-init" aria-selected="false" tabindex="-1"><span class="cn">init</span><span class="cd">저장소를 읽고 ondol.toml을 만든다</span></button>
+            <button type="button" role="tab" id="t-build" aria-controls="p-build" aria-selected="false" tabindex="-1"><span class="cn">build</span><span class="cd">캐시를 먼저 보고, 없는 것만 빌드한다</span></button>
+            <button type="button" role="tab" id="t-test" aria-controls="p-test" aria-selected="false" tabindex="-1"><span class="cn">test</span><span class="cd">바뀐 입력에 닿는 테스트만 돌린다</span></button>
+            <button type="button" role="tab" id="t-why" aria-controls="p-why" aria-selected="true" tabindex="0"><span class="cn">why</span><span class="cd">캐시 미스가 난 이유를 입력 해시로 보여 준다<span class="new">v2.4</span></span></button>
+            <button type="button" role="tab" id="t-remote" aria-controls="p-remote" aria-selected="false" tabindex="-1"><span class="cn">remote</span><span class="cd">원격 워커 상태와 대기열을 본다</span></button>
+          </div>
+        </div>
+        <div class="man-r">
+          <div role="tabpanel" id="p-init" aria-labelledby="t-init" hidden>
+            <div class="term"><div class="term-bar"><span class="t">+-- ondol init --+</span><span>~/monorepo</span></div>
+<pre class="term-body"><code><span class="p">$</span> ondol init
+<span class="k">detected</span>  pnpm workspace · go.work
+<span class="k">targets </span>  1,500  (ts 1,120 · go 380)
+<span class="k">wrote   </span>  ondol.toml
+<span class="k">next    </span>  ondol build //...</code></pre></div>
+            <dl class="flags"><dt>--remote &lt;url&gt;</dt><dd>원격 캐시 주소를 함께 기록한다</dd><dt>--dry-run</dt><dd>파일을 쓰지 않고 감지 결과만 출력한다</dd></dl>
+          </div>
+          <div role="tabpanel" id="p-build" aria-labelledby="t-build" hidden>
+            <div class="term"><div class="term-bar"><span class="t">+-- ondol build --+</span><span>~/monorepo</span></div>
+<pre class="term-body"><code><span class="p">$</span> ondol build //services/... --remote
+<span class="k">cache   </span>  612 hit · 34 miss      <span class="ok">94.7%</span>
+<span class="k">remote  </span>  34 actions → 48 workers
+<span class="ok">[ok]</span> 646 targets in 0m41s</code></pre></div>
+            <dl class="flags"><dt>--remote</dt><dd>캐시에 없는 액션을 원격 워커로 보낸다</dd><dt>--jobs &lt;n&gt;</dt><dd>로컬 동시 실행 수 (기본: 코어 수)</dd><dt>--keep-going</dt><dd>실패한 타깃이 있어도 나머지를 끝까지 빌드한다</dd></dl>
+          </div>
+          <div role="tabpanel" id="p-test" aria-labelledby="t-test" hidden>
+            <div class="term"><div class="term-bar"><span class="t">+-- ondol test --+</span><span>~/monorepo</span></div>
+<pre class="term-body"><code><span class="p">$</span> ondol test //... --affected
+<span class="k">changed </span>  3 files  (api/handler.go …)
+<span class="k">affected</span>  118 of 2,140 tests
+<span class="k">cached  </span>  2,022 results reused
+<span class="ok">[ok]</span> 118 passed · 0 failed · 0m22s</code></pre></div>
+            <dl class="flags"><dt>--affected</dt><dd>변경 파일에 닿는 테스트만 고른다</dd><dt>--flaky-retry &lt;n&gt;</dt><dd>실패한 테스트를 n회까지 다시 돌린다</dd></dl>
+          </div>
+          <div role="tabpanel" id="p-why" aria-labelledby="t-why">
+            <div class="term"><div class="term-bar"><span class="t">+-- ondol why --+</span><span>~/monorepo</span></div>
+<pre class="term-body"><code><span class="p">$</span> ondol why //api:server
+<span class="k">miss    </span>  //api:server   key 7e41…c09
+<span class="k">cause   </span>  input changed
+  <span class="ok">~</span> go.sum              1a2b… → 9f3c…
+  <span class="c">=</span> api/*.go            unchanged (14 files)
+  <span class="c">=</span> toolchain go1.27    unchanged
+<span class="k">impact  </span>  하위 타깃 38개가 함께 무효화됨
+<span class="k">hint    </span>  go.sum 변경은 의존성 갱신 PR로 분리할 것</code></pre></div>
+            <dl class="flags"><dt>--diff</dt><dd>바뀐 입력 파일의 내용 차이까지 출력한다</dd><dt>--json</dt><dd>CI 주석용 JSON으로 출력한다</dd></dl>
+          </div>
+          <div role="tabpanel" id="p-remote" aria-labelledby="t-remote" hidden>
+            <div class="term"><div class="term-bar"><span class="t">+-- ondol remote --+</span><span>~/monorepo</span></div>
+<pre class="term-body"><code><span class="p">$</span> ondol remote status
+<span class="k">region  </span>  seoul-1 · tokyo-2
+<span class="k">workers </span>  48/48 ready   (32 vCPU each)
+<span class="k">queue   </span>  0 waiting · cache p50 38ms
+<span class="k">cache   </span>  6.8 GB used of 500 GB</code></pre></div>
+            <dl class="flags"><dt>--region &lt;id&gt;</dt><dd>특정 리전 워커만 조회한다</dd><dt>--watch</dt><dd>2초마다 갱신한다</dd></dl>
+          </div>
+        </div>
+      </div>
+      <div class="man-foot" aria-hidden="true"><span>ondol 2.4.0</span><span>2026-11-18</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 BENCHMARK (showpiece) ============ -->
+<section class="sec sec--show band bench" id="bench" aria-labelledby="h-bench">
+  <div class="wrap">
+    <header class="sh">
+      <p class="sh-cmd"><span class="sh-n">03</span><span class="p">$</span> <span class="tx">ondol bench --compare --runs 10</span><span class="cur-s" aria-hidden="true"></span></p>
+      <h2 id="h-bench">콜드 CI 빌드,<br>18분 42초에서 1분 06초로.</h2>
+    </header>
+    <div class="grid12">
+      <div class="bench-fig">
+        <svg class="matrix" viewBox="0 0 17 7" role="img" aria-label="17배 빨라짐"><g class="mx-off"><rect x="0.06" y="0.06" width=".88" height=".88"/><rect x="1.06" y="0.06" width=".88" height=".88"/><rect x="3.06" y="0.06" width=".88" height=".88"/><rect x="4.06" y="0.06" width=".88" height=".88"/><rect x="0.06" y="1.06" width=".88" height=".88"/><rect x="3.06" y="1.06" width=".88" height=".88"/><rect x="4.06" y="1.06" width=".88" height=".88"/><rect x="0.06" y="2.06" width=".88" height=".88"/><rect x="1.06" y="2.06" width=".88" height=".88"/><rect x="3.06" y="2.06" width=".88" height=".88"/><rect x="4.06" y="2.06" width=".88" height=".88"/><rect x="0.06" y="3.06" width=".88" height=".88"/><rect x="1.06" y="3.06" width=".88" height=".88"/><rect x="3.06" y="3.06" width=".88" height=".88"/><rect x="4.06" y="3.06" width=".88" height=".88"/><rect x="0.06" y="4.06" width=".88" height=".88"/><rect x="1.06" y="4.06" width=".88" height=".88"/><rect x="3.06" y="4.06" width=".88" height=".88"/><rect x="4.06" y="4.06" width=".88" height=".88"/><rect x="0.06" y="5.06" width=".88" height=".88"/><rect x="1.06" y="5.06" width=".88" height=".88"/><rect x="3.06" y="5.06" width=".88" height=".88"/><rect x="4.06" y="5.06" width=".88" height=".88"/><rect x="0.06" y="6.06" width=".88" height=".88"/><rect x="4.06" y="6.06" width=".88" height=".88"/><rect x="6.06" y="1.06" width=".88" height=".88"/><rect x="7.06" y="1.06" width=".88" height=".88"/><rect x="8.06" y="1.06" width=".88" height=".88"/><rect x="9.06" y="1.06" width=".88" height=".88"/><rect x="6.06" y="2.06" width=".88" height=".88"/><rect x="7.06" y="2.06" width=".88" height=".88"/><rect x="8.06" y="2.06" width=".88" height=".88"/><rect x="10.06" y="2.06" width=".88" height=".88"/><rect x="6.06" y="3.06" width=".88" height=".88"/><rect x="7.06" y="3.06" width=".88" height=".88"/><rect x="9.06" y="3.06" width=".88" height=".88"/><rect x="10.06" y="3.06" width=".88" height=".88"/><rect x="6.06" y="4.06" width=".88" height=".88"/><rect x="8.06" y="4.06" width=".88" height=".88"/><rect x="9.06" y="4.06" width=".88" height=".88"/><rect x="10.06" y="4.06" width=".88" height=".88"/><rect x="6.06" y="5.06" width=".88" height=".88"/><rect x="8.06" y="5.06" width=".88" height=".88"/><rect x="9.06" y="5.06" width=".88" height=".88"/><rect x="10.06" y="5.06" width=".88" height=".88"/><rect x="6.06" y="6.06" width=".88" height=".88"/><rect x="8.06" y="6.06" width=".88" height=".88"/><rect x="9.06" y="6.06" width=".88" height=".88"/><rect x="10.06" y="6.06" width=".88" height=".88"/><rect x="12.06" y="0.06" width=".88" height=".88"/><rect x="13.06" y="0.06" width=".88" height=".88"/><rect x="14.06" y="0.06" width=".88" height=".88"/><rect x="15.06" y="0.06" width=".88" height=".88"/><rect x="16.06" y="0.06" width=".88" height=".88"/><rect x="13.06" y="1.06" width=".88" height=".88"/><rect x="14.06" y="1.06" width=".88" height=".88"/><rect x="15.06" y="1.06" width=".88" height=".88"/><rect x="12.06" y="2.06" width=".88" height=".88"/><rect x="14.06" y="2.06" width=".88" height=".88"/><rect x="16.06" y="2.06" width=".88" height=".88"/><rect x="12.06" y="3.06" width=".88" height=".88"/><rect x="13.06" y="3.06" width=".88" height=".88"/><rect x="15.06" y="3.06" width=".88" height=".88"/><rect x="16.06" y="3.06" width=".88" height=".88"/><rect x="12.06" y="4.06" width=".88" height=".88"/><rect x="14.06" y="4.06" width=".88" height=".88"/><rect x="16.06" y="4.06" width=".88" height=".88"/><rect x="13.06" y="5.06" width=".88" height=".88"/><rect x="14.06" y="5.06" width=".88" height=".88"/><rect x="15.06" y="5.06" width=".88" height=".88"/><rect x="12.06" y="6.06" width=".88" height=".88"/><rect x="13.06" y="6.06" width=".88" height=".88"/><rect x="14.06" y="6.06" width=".88" height=".88"/><rect x="15.06" y="6.06" width=".88" height=".88"/><rect x="16.06" y="6.06" width=".88" height=".88"/><rect x="5.06" y="0.06" width=".88" height=".88"/><rect x="5.06" y="1.06" width=".88" height=".88"/><rect x="5.06" y="2.06" width=".88" height=".88"/><rect x="5.06" y="3.06" width=".88" height=".88"/><rect x="5.06" y="4.06" width=".88" height=".88"/><rect x="5.06" y="5.06" width=".88" height=".88"/><rect x="5.06" y="6.06" width=".88" height=".88"/><rect x="11.06" y="0.06" width=".88" height=".88"/><rect x="11.06" y="1.06" width=".88" height=".88"/><rect x="11.06" y="2.06" width=".88" height=".88"/><rect x="11.06" y="3.06" width=".88" height=".88"/><rect x="11.06" y="4.06" width=".88" height=".88"/><rect x="11.06" y="5.06" width=".88" height=".88"/><rect x="11.06" y="6.06" width=".88" height=".88"/></g><g class="mx-on"><rect x="2.06" y="0.06" width=".88" height=".88"/><rect x="1.06" y="1.06" width=".88" height=".88"/><rect x="2.06" y="1.06" width=".88" height=".88"/><rect x="2.06" y="2.06" width=".88" height=".88"/><rect x="2.06" y="3.06" width=".88" height=".88"/><rect x="2.06" y="4.06" width=".88" height=".88"/><rect x="2.06" y="5.06" width=".88" height=".88"/><rect x="1.06" y="6.06" width=".88" height=".88"/><rect x="2.06" y="6.06" width=".88" height=".88"/><rect x="3.06" y="6.06" width=".88" height=".88"/><rect x="6.06" y="0.06" width=".88" height=".88"/><rect x="7.06" y="0.06" width=".88" height=".88"/><rect x="8.06" y="0.06" width=".88" height=".88"/><rect x="9.06" y="0.06" width=".88" height=".88"/><rect x="10.06" y="0.06" width=".88" height=".88"/><rect x="10.06" y="1.06" width=".88" height=".88"/><rect x="9.06" y="2.06" width=".88" height=".88"/><rect x="8.06" y="3.06" width=".88" height=".88"/><rect x="7.06" y="4.06" width=".88" height=".88"/><rect x="7.06" y="5.06" width=".88" height=".88"/><rect x="7.06" y="6.06" width=".88" height=".88"/></g><g class="mx-acc"><rect x="12.06" y="1.06" width=".88" height=".88"/><rect x="16.06" y="1.06" width=".88" height=".88"/><rect x="13.06" y="2.06" width=".88" height=".88"/><rect x="15.06" y="2.06" width=".88" height=".88"/><rect x="14.06" y="3.06" width=".88" height=".88"/><rect x="13.06" y="4.06" width=".88" height=".88"/><rect x="15.06" y="4.06" width=".88" height=".88"/><rect x="12.06" y="5.06" width=".88" height=".88"/><rect x="16.06" y="5.06" width=".88" height=".88"/></g></svg>
+        <p class="bench-cap"><span><b>17.0×</b> 클린 빌드 · 콜드 CI</span><span>10회 실행 중앙값</span></p>
+      </div>
+      <div class="bench-side">
+        <h3>클린 빌드만 빠른 게 아니다</h3>
+        <p>증분 빌드는 해시 엔진이, 브랜치 전환은 팀이 이미 채운 캐시가, 테스트는 결과 재사용이 줄인다. 가장 큰 배수는 파일 하나를 고친 증분 빌드에서 나온다.</p>
+        <p class="tx">5m12s → 9.4s · 33.2×</p>
+      </div>
+      <div class="bench-rows">
+        <p class="legend"><span><span class="lg lg--base" aria-hidden="true"></span>기존 빌드</span><span><span class="lg lg--on" aria-hidden="true"></span>ondol 원격 캐시</span></p>
+        <figure class="brow">
+          <figcaption><span>클린 빌드 · 콜드 CI</span><span class="bx">17.0×</span></figcaption>
+          <div class="bl-row"><span class="trk"><span class="bar bar--base" style="--w:93.5%"></span></span><span class="v">18m42s</span></div>
+          <div class="bl-row bl-row--on"><span class="trk"><span class="bar bar--on" style="--w:5.5%"></span></span><span class="v">1m06s</span></div>
+        </figure>
+        <figure class="brow">
+          <figcaption><span>증분 빌드 · 파일 1개 수정</span><span class="bx">33.2×</span></figcaption>
+          <div class="bl-row"><span class="trk"><span class="bar bar--base" style="--w:26%"></span></span><span class="v">5m12s</span></div>
+          <div class="bl-row bl-row--on"><span class="trk"><span class="bar bar--on" style="--w:0.8%"></span></span><span class="v">9.4s</span></div>
+        </figure>
+        <figure class="brow">
+          <figcaption><span>브랜치 전환 후 빌드</span><span class="bx">15.1×</span></figcaption>
+          <div class="bl-row"><span class="trk"><span class="bar bar--base" style="--w:39%"></span></span><span class="v">7m48s</span></div>
+          <div class="bl-row bl-row--on"><span class="trk"><span class="bar bar--on" style="--w:2.6%"></span></span><span class="v">31s</span></div>
+        </figure>
+        <figure class="brow">
+          <figcaption><span>전체 테스트 · 2,140개</span><span class="bx">5.0×</span></figcaption>
+          <div class="bl-row"><span class="trk"><span class="bar bar--base" style="--w:57.5%"></span></span><span class="v">11m30s</span></div>
+          <div class="bl-row bl-row--on"><span class="trk"><span class="bar bar--on" style="--w:11.5%"></span></span><span class="v">2m18s</span></div>
+        </figure>
+        <div class="axis" aria-hidden="true"><span class="axis-t"><span style="--x:0%">0</span><span style="--x:25%">5m</span><span style="--x:50%">10m</span><span style="--x:75%">15m</span><span style="--x:100%">20m</span></span><span></span></div>
+      </div>
+      <p class="method">// 측정 2026-11-12 · 가상 모노레포(빌드 타깃 1,500 · 테스트 2,140 · TypeScript·Go 혼합) · CI 러너 8 vCPU / 16 GB · 원격 워커 48대 · 각 시나리오 10회 실행의 중앙값. 재현: <code>ondol bench --compare --runs 10</code></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 INSTALL ============ -->
+<section class="sec sec--dense" id="install" aria-labelledby="h-install">
+  <div class="wrap">
+    <header class="sh">
+      <p class="sh-cmd"><span class="sh-n">04</span><span class="p">$</span> <span class="tx">ondol help install</span><span class="cur-s" aria-hidden="true"></span></p>
+      <h2 id="h-install">설치부터 첫 캐시 적중까지 네 단계</h2>
+      <p class="sh-lead">단일 바이너리 38 MB. 루트 권한 없이 <code class="tx">~/.ondol/bin</code>에 들어가고, 기존 빌드 도구는 그대로 둔다.</p>
+    </header>
+    <ol class="steps">
+      <li class="step">
+        <div class="step-n"><b>01</b>install</div>
+        <div class="step-t"><h3>설치</h3><p>macOS·Linux는 스크립트 한 줄, Windows는 PowerShell 한 줄이다.</p></div>
+        <div class="step-c tabs">
+          <div class="term">
+            <div role="tablist" aria-label="운영체제 선택" data-tabs>
+              <button type="button" role="tab" id="os-unix" aria-controls="po-unix" aria-selected="true" tabindex="0">macOS · Linux</button>
+              <button type="button" role="tab" id="os-win" aria-controls="po-win" aria-selected="false" tabindex="-1">Windows</button>
+              <button type="button" role="tab" id="os-src" aria-controls="po-src" aria-selected="false" tabindex="-1">소스에서 빌드</button>
+            </div>
+<pre class="term-body" role="tabpanel" id="po-unix" aria-labelledby="os-unix"><code><span class="p">$</span> curl -fsSL https://get.ondol.example/install.sh | sh
+<span class="ok">[ok]</span> ondol 2.4.0 (darwin/arm64) → ~/.ondol/bin/ondol</code></pre>
+<pre class="term-body" role="tabpanel" id="po-win" aria-labelledby="os-win" hidden><code><span class="p">&gt;</span> irm https://get.ondol.example/install.ps1 | iex
+<span class="ok">[ok]</span> ondol 2.4.0 (windows/amd64) → %USERPROFILE%\.ondol\bin</code></pre>
+<pre class="term-body" role="tabpanel" id="po-src" aria-labelledby="os-src" hidden><code><span class="p">$</span> go install ondol.example/cli/cmd/ondol@v2.4.0
+<span class="ok">[ok]</span> ondol 2.4.0 → $GOPATH/bin/ondol</code></pre>
+          </div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-n"><b>02</b>init</div>
+        <div class="step-t"><h3>저장소 연결</h3><p>워크스페이스 구조를 읽어 타깃 1,500개를 찾고 설정 파일 하나를 만든다.</p></div>
+        <div class="step-c">
+          <div class="term"><div class="term-bar"><span class="t">+-- ondol.toml --+</span><span>14 lines</span></div>
+<pre class="term-body"><code><span class="c">[cache]</span>
+remote    = <span class="ok">"https://cache.ondol.example/your-team"</span>
+retention = <span class="ok">"30d"</span>
+
+<span class="c">[remote]</span>
+region    = <span class="ok">"seoul-1"</span>
+workers   = 48</code></pre></div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-n"><b>03</b>build</div>
+        <div class="step-t"><h3>첫 빌드는 캐시를 채운다</h3><p>처음 한 번은 콜드 빌드다. 그다음부터는 누가 빌드하든 그 결과를 가져다 쓴다.</p></div>
+        <div class="step-c">
+          <div class="term"><div class="term-bar"><span class="t">+-- 첫 빌드 → 다음 날 --+</span><span>~/monorepo</span></div>
+<pre class="term-body"><code><span class="p">$</span> ondol build //...
+<span class="k">cold    </span>  1,500 actions · 18m42s
+<span class="k">upload  </span>  6.8 GB → cache.seoul-1
+<span class="c"># 다음 날, 동료의 브랜치</span>
+<span class="p">$</span> ondol build //...
+<span class="k">cache   </span>  1,413 hit · 87 miss   <span class="ok">94.2%</span>
+<span class="ok">[ok]</span> build complete · 1m06s</code></pre></div>
+        </div>
+      </li>
+      <li class="step">
+        <div class="step-n"><b>04</b>ci</div>
+        <div class="step-t"><h3>CI에 붙이고 대시보드에서 확인</h3><p>CI 설정에 한 줄을 추가한다. 적중률과 절약 시간은 웹 대시보드에 커밋 단위로 쌓인다.</p></div>
+        <div class="step-c">
+          <div class="term"><div class="term-bar"><span class="t">+-- .ci/build.yml --+</span><span>+3 lines</span></div>
+<pre class="term-body"><code>steps:
+  - run: ondol build //... --remote --ci
+    env:
+      ONDOL_TOKEN: $CI_SECRET_ONDOL</code></pre></div>
+          <div class="slot" role="img" aria-label="이미지 교체 자리 — 대시보드 스크린샷 16:9">
+            <svg viewBox="0 0 160 90" preserveAspectRatio="none" aria-hidden="true">
+              <rect class="wf" x="8" y="14" width="144" height="8"/>
+              <rect class="wf" x="8" y="28" width="34" height="18"/><rect class="wf" x="46" y="28" width="34" height="18"/><rect class="wf" x="84" y="28" width="34" height="18"/><rect class="wf" x="122" y="28" width="30" height="18"/>
+              <rect class="wf" x="8" y="52" width="92" height="30"/><rect class="wf" x="104" y="52" width="48" height="30"/>
+              <rect class="wf-a" x="12" y="74" width="4" height="4"/><rect class="wf-a" x="18" y="70" width="4" height="8"/><rect class="wf-a" x="24" y="66" width="4" height="12"/><rect class="wf-a" x="30" y="72" width="4" height="6"/><rect class="wf-a" x="36" y="62" width="4" height="16"/><rect class="wf-a" x="42" y="68" width="4" height="10"/>
+            </svg>
+            <span class="slot-name">dashboard.png</span>
+            <span class="slot-cap">이미지 교체 · 16:9</span>
+          </div>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 05 FIELD REPORT (reverse video showpiece) ============ -->
+<section class="sec sec--show rev" id="field" aria-labelledby="h-field">
+  <div class="wrap">
+    <header class="sh">
+      <p class="sh-cmd"><span class="sh-n">05</span><span class="tx">$ cat field-report.md</span><span class="cur-s" aria-hidden="true"></span></p>
+      <h2 id="h-field" class="sr">현장 리포트 — 북극성페이 플랫폼팀</h2>
+    </header>
+    <div class="grid12 fr">
+      <figure class="fr-q">
+        <blockquote>
+          <p>PR마다 23분씩 줄 서던 CI 대기열이 사라졌습니다. 이제 리뷰어가 diff를 열기 전에 체크가 먼저 끝나 있습니다.</p>
+        </blockquote>
+        <footer><b>한서진</b> · 북극성페이 플랫폼팀 리드<br>엔지니어 140명 · 모노레포 1개 · 팀 플랜 도입 6주 차</footer>
+      </figure>
+      <div class="fr-n">
+        <p class="fr-fig" aria-label="23분에서 4분으로">23<span class="ar">→</span>4</p>
+        <p class="fr-fig-l">PR 체크 평균 소요 · 분</p>
+        <dl class="fr-dl">
+          <div><dt>월 CI 러너 사용</dt><dd>412,000 → 71,600분</dd></div>
+          <div><dt>절감</dt><dd>−83%</dd></div>
+          <div><dt>캐시 적중률</dt><dd>91.8%</dd></div>
+        </dl>
+      </div>
+    </div>
+    <p class="vim" aria-hidden="true"><b>-- VISUAL --</b><span>3 lines selected</span><span>field-report.md   12,1   All</span></p>
+  </div>
+</section>
+
+<!-- ============ 06 PRICING ============ -->
+<section class="sec" id="pricing" aria-labelledby="h-pricing">
+  <div class="wrap">
+    <header class="sh">
+      <p class="sh-cmd"><span class="sh-n">06</span><span class="p">$</span> <span class="tx">ondol plans --compare</span><span class="cur-s" aria-hidden="true"></span></p>
+      <h2 id="h-pricing">개인은 무료.<br>팀은 사용자당 월 18,000원.</h2>
+    </header>
+    <div class="plans">
+      <div class="plans-k" aria-hidden="true">
+        <span>// 연간 결제 · VAT 별도</span>
+        <span>원격 캐시</span><span>원격 실행</span><span>동시 워커</span><span>캐시 보존</span><span>SSO · 감사 로그</span><span>지원</span><span>업타임 SLA</span>
+        <span></span>
+      </div>
+      <article class="plan">
+        <div class="plan-h"><h3>free <span class="mu">개인</span></h3><p class="price">₩0<small>/ 계속</small></p><p>혼자 쓰는 저장소와 사이드 프로젝트</p></div>
+        <dl>
+          <div><dt>원격 캐시</dt><dd>10 GB</dd></div>
+          <div><dt>원격 실행</dt><dd>월 2,000분</dd></div>
+          <div><dt>동시 워커</dt><dd>4</dd></div>
+          <div><dt>캐시 보존</dt><dd>7일</dd></div>
+          <div><dt>SSO · 감사 로그</dt><dd><span class="no">—</span></dd></div>
+          <div><dt>지원</dt><dd>커뮤니티 포럼</dd></div>
+          <div><dt>업타임 SLA</dt><dd><span class="no">—</span></dd></div>
+        </dl>
+        <div class="plan-f"><a class="btn" href="#install">설치하기</a></div>
+      </article>
+      <article class="plan plan--rec">
+        <div class="plan-h"><span class="rec">추천</span><h3>team <span class="mu">팀</span></h3><p class="price">₩18,000<small>/ 사용자 · 월</small></p><p>모노레포를 함께 쓰는 5명 이상</p></div>
+        <dl>
+          <div><dt>원격 캐시</dt><dd>500 GB</dd></div>
+          <div><dt>원격 실행</dt><dd>월 50,000분</dd></div>
+          <div><dt>동시 워커</dt><dd>48</dd></div>
+          <div><dt>캐시 보존</dt><dd>30일</dd></div>
+          <div><dt>SSO · 감사 로그</dt><dd>SSO</dd></div>
+          <div><dt>지원</dt><dd>영업일 1일 내 응답</dd></div>
+          <div><dt>업타임 SLA</dt><dd>99.9%</dd></div>
+        </dl>
+        <div class="plan-f"><a class="btn btn--primary" href="#cta">14일 체험</a></div>
+      </article>
+      <article class="plan">
+        <div class="plan-h"><h3>self-hosted <span class="mu">자체 호스팅</span></h3><p class="price">견적<small>/ 50석부터</small></p><p>사내망 안에 캐시 서버를 두는 조직</p></div>
+        <dl>
+          <div><dt>원격 캐시</dt><dd>자체 스토리지 (S3 호환)</dd></div>
+          <div><dt>원격 실행</dt><dd>무제한</dd></div>
+          <div><dt>동시 워커</dt><dd>최대 256</dd></div>
+          <div><dt>캐시 보존</dt><dd>정책 직접 설정</dd></div>
+          <div><dt>SSO · 감사 로그</dt><dd>SSO + 감사 로그</dd></div>
+          <div><dt>지원</dt><dd>전담 엔지니어</dd></div>
+          <div><dt>업타임 SLA</dt><dd>99.95%</dd></div>
+        </dl>
+        <div class="plan-f"><a class="btn" href="#cta">영업팀에 문의</a></div>
+      </article>
+    </div>
+    <p class="price-note">// 월 결제는 사용자당 ₩22,000. 원격 실행 초과분은 1,000분당 ₩4,000. 오픈소스 저장소는 team 플랜을 무료로 쓴다.</p>
+  </div>
+</section>
+
+<!-- ============ 07 CHANGELOG ============ -->
+<section class="sec sec--dense band" id="changelog" aria-labelledby="h-changelog">
+  <div class="wrap grid12 cl">
+    <div class="cl-side">
+      <header class="sh">
+        <p class="sh-cmd"><span class="sh-n">07</span><span class="p">$</span> <span class="tx">git log --oneline</span><span class="cur-s" aria-hidden="true"></span></p>
+        <h2 id="h-changelog">한 달에 한 번 릴리스.<br>바뀐 것은 전부 적는다.</h2>
+      </header>
+      <div class="cl-ver"><span>현재 안정 버전</span><b>v2.4.0</b><span>2026-11-18 · Apache-2.0</span></div>
+      <p class="cl-sub"><a class="ln" href="#changelog">전체 변경 기록</a><a class="ln" href="#changelog">RSS 구독</a></p>
+    </div>
+    <ol class="log">
+      <li class="rel rel--latest">
+        <p class="rel-h"><code class="hash">4f1c2a9</code><span class="tg">(tag: v2.4.0, main)</span><time datetime="2026-11-18">2026-11-18</time></p>
+        <ul class="rel-items">
+          <li><span class="ty ty--feat">feat</span><span>원격 실행 워커 상한 32 → 48</span></li>
+          <li><span class="ty ty--feat">feat</span><span><code>ondol why</code> — 캐시 미스 원인을 입력 해시 단위로 추적</span></li>
+          <li><span class="ty">fix</span><span>Windows에서 경로 대소문자 차이로 캐시 키가 갈리던 문제</span></li>
+        </ul>
+      </li>
+      <li class="rel">
+        <p class="rel-h"><code class="hash">9b07de1</code><span class="tg">(tag: v2.3.2)</span><time datetime="2026-10-30">2026-10-30</time></p>
+        <ul class="rel-items">
+          <li><span class="ty">perf</span><span>캐시 조회 p50 61ms → 38ms</span></li>
+          <li><span class="ty">fix</span><span>4 GB를 넘는 아티팩트 업로드가 중간에 끊기던 문제</span></li>
+        </ul>
+      </li>
+      <li class="rel">
+        <p class="rel-h"><code class="hash">c52e8f0</code><span class="tg">(tag: v2.3.0)</span><time datetime="2026-10-02">2026-10-02</time></p>
+        <ul class="rel-items">
+          <li><span class="ty">perf</span><span>증분 해시 엔진 교체 — 파일 1개 수정 빌드 21.6s → 9.4s</span></li>
+          <li><span class="ty ty--feat">feat</span><span><code>ondol test --affected</code> — 변경에 닿는 테스트만 실행</span></li>
+        </ul>
+      </li>
+      <li class="rel">
+        <p class="rel-h"><code class="hash">1d9a03b</code><span class="tg">(tag: v2.2.0)</span><time datetime="2026-08-21">2026-08-21</time></p>
+        <ul class="rel-items">
+          <li><span class="ty ty--feat">feat</span><span>자체 호스팅 캐시 서버 — S3 호환 스토리지 지원</span></li>
+          <li><span class="ty ty--feat">feat</span><span>tokyo-2 리전 추가</span></li>
+        </ul>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 08 CTA ============ -->
+<section class="sec sec--show" id="cta" aria-labelledby="h-cta">
+  <div class="wrap">
+    <div class="cta-box">
+      <header class="sh">
+        <p class="sh-cmd"><span class="sh-n">08</span><span class="p">$</span> <span class="tx">ondol init</span><span class="cur-s" aria-hidden="true"></span></p>
+        <h2 id="h-cta">설치는 한 줄.<br>캐시 적중은 두 번째 빌드부터.</h2>
+      </header>
+      <div class="cmd cmd--lg"><code><span class="p" aria-hidden="true">$</span><span data-copy-src>curl -fsSL https://get.ondol.example/install.sh | sh</span></code><button class="copy" type="button" data-copy>[ 복사 ]</button></div>
+      <div class="cta-row">
+        <a class="btn btn--primary" href="#pricing">팀 플랜 14일 체험</a>
+        <a class="btn" href="#install">설치 가이드</a>
+        <span class="cta-note">// 카드 등록 없음 · 개인 플랜은 계속 무료</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="foot">
+  <div class="wrap">
+    <p class="ascii" aria-hidden="true">+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+</p>
+    <div class="grid12 foot-g">
+      <div class="foot-brand">
+        <a class="logo" href="#top"><span class="logo-b" aria-hidden="true"></span>ondol</a>
+        <p>원격 빌드 캐시와 분산 실행 CLI. 온돌랩스가 만들고 Apache-2.0으로 공개한다.</p>
+        <p class="status">모든 시스템 정상 · 캐시 조회 p50 38ms</p>
+      </div>
+      <div class="foot-col"><h3>// 제품</h3><ul><li><a href="#commands">명령어</a></li><li><a href="#bench">벤치마크</a></li><li><a href="#pricing">가격</a></li><li><a href="#changelog">변경 기록</a></li></ul></div>
+      <div class="foot-col"><h3>// 문서</h3><ul><li><a href="#install">시작하기</a></li><li><a href="#commands">CLI 레퍼런스</a></li><li><a href="#install">ondol.toml</a></li><li><a href="#pricing">자체 호스팅</a></li></ul></div>
+      <div class="foot-col"><h3>// 커뮤니티</h3><ul><li><a href="#top">포럼</a></li><li><a href="#top">소스 저장소</a></li><li><a href="#top">보안 제보</a></li></ul></div>
+      <div class="foot-col"><h3>// 회사</h3><ul><li><a href="#top">소개</a></li><li><a href="#top">채용 · 3개 포지션</a></li><li><a href="#top">상태 페이지</a></li></ul></div>
+    </div>
+    <div class="exit">
+      <span>ondol@seoul-1:~$ exit</span>
+      <span>[프로세스가 코드 0으로 종료됨]</span>
+      <span class="exit-big"><span class="p">$</span> <span class="cur" aria-hidden="true"></span></span>
+    </div>
+    <div class="legal"><span>© 2026 온돌랩스 · 코드 Apache-2.0 · 문서 CC BY 4.0</span><span>서울특별시 · 사업자 정보는 교체 필요</span></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // tabs (man page · install) — 화살표 키 지원
+  document.querySelectorAll('[data-tabs]').forEach(function(list){
+    var tabs=[].slice.call(list.querySelectorAll('[role="tab"]'));
+    function sel(t){
+      tabs.forEach(function(x){
+        var on=x===t; x.setAttribute('aria-selected',on); x.tabIndex=on?0:-1;
+        var p=document.getElementById(x.getAttribute('aria-controls')); if(p) p.hidden=!on;
+      });
+    }
+    tabs.forEach(function(t,i){
+      t.addEventListener('click',function(){sel(t)});
+      t.addEventListener('keydown',function(e){
+        var k=e.key, n=null;
+        if(k==='ArrowDown'||k==='ArrowRight') n=tabs[(i+1)%tabs.length];
+        if(k==='ArrowUp'||k==='ArrowLeft') n=tabs[(i-1+tabs.length)%tabs.length];
+        if(k==='Home') n=tabs[0]; if(k==='End') n=tabs[tabs.length-1];
+        if(n){e.preventDefault(); sel(n); n.focus();}
+      });
+    });
+  });
+  // copy
+  document.querySelectorAll('[data-copy]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var s=b.parentNode.querySelector('[data-copy-src]'); if(!s) return;
+      var done=function(){b.textContent='[ 복사됨 ]'; b.classList.add('is-done'); setTimeout(function(){b.textContent='[ 복사 ]'; b.classList.remove('is-done');},1600);};
+      try{ navigator.clipboard.writeText(s.textContent).then(done,function(){}); }catch(e){}
+    });
+  });
+  // mobile nav
+  var tg=document.querySelector('.nav-tg'), nl=document.getElementById('navlinks');
+  if(tg&&nl){
+    tg.addEventListener('click',function(){var o=nl.classList.toggle('is-open'); tg.setAttribute('aria-expanded',o); tg.textContent=o?'[ 닫기 ]':'[ 메뉴 ]';});
+    nl.addEventListener('click',function(e){if(e.target.closest('a')){nl.classList.remove('is-open'); tg.setAttribute('aria-expanded','false'); tg.textContent='[ 메뉴 ]';}});
+  }
+})();
+</script>
+</body>
+</html>

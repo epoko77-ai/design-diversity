@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ostrel — 재무 마감과 계약 검토를 한 원장에서</title>
+<meta name="description" content="가상 엔터프라이즈 재무·법무 SaaS 오스트렐의 원페이지 템플릿. 월 마감 열하루에서 나흘로.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@1,8..60,400&family=Noto+Serif+KR:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* ============================================================
+   TOKENS — 색·폰트·간격·형태·모션은 전부 여기서만 바꾼다
+   ============================================================ */
+:root{
+  /* color — 원본 팩 팔레트 그대로 */
+  --bg:#f8f8f6;          /* 오프화이트 페이지 바탕 */
+  --bg-alt:#ffffff;      /* 교차 섹션 바탕 */
+  --surface:#ffffff;     /* 제품 화면·카드 표면 */
+  --text:#1a1d24;        /* 잉크 슬레이트-블랙 */
+  --text-meta:#5b6170;   /* 부제·메타 (5.8:1) */
+  --accent:#2d3850;      /* 슬레이트 네이비 — 유일한 강조색, 면적 6% 이하 */
+  --tint:#e8eaef;        /* 연한 슬레이트 틴트 — 태그·하이라이트 면·CTA 밴드 */
+  --border:#e8eaef;      /* 1px 보더 */
+  /* 파생 — 잉크 밴드(보안 섹션 1곳) 전용, 새 색상 아님 */
+  --ink:var(--text);
+  --on-ink:var(--bg);
+  --on-ink-meta:#a3a8b3; /* 잉크 위 메타 7.1:1 */
+  --ink-line:rgba(232,234,239,.16);
+
+  /* type */
+  --f-display:"Geist","Pretendard Variable",Pretendard,"Inter",system-ui,sans-serif;
+  --f-body:"Inter","Pretendard Variable",Pretendard,system-ui,sans-serif;
+  --f-serif:"Source Serif 4","Noto Serif KR",Georgia,serif;
+  --fs-h1:clamp(2.25rem,3.6vw,3.25rem);     /* 상한 52px — 원본 '4rem 초과 금지' */
+  --fs-h2:clamp(1.75rem,2.8vw,2.5rem);
+  --fs-figure:clamp(2.75rem,4.6vw,4rem);    /* 수치 피겨도 4rem 상한 */
+  --fs-metric:clamp(1.75rem,2.6vw,2.375rem);
+  --fs-quote:clamp(1.375rem,2.1vw,1.875rem);
+  --fs-h3:clamp(1.125rem,1.4vw,1.25rem);
+  --fs-lead:clamp(1.0625rem,1.25vw,1.1875rem);
+  --fs-body:1.0625rem;
+  --fs-small:.9375rem;
+  --fs-micro:.8125rem;
+  --fs-label:.78rem;
+
+  /* space — 8px 단위 */
+  --s1:8px;--s2:16px;--s3:24px;--s4:32px;--s5:48px;--s6:64px;--s7:96px;
+  --section:clamp(96px,11vw,152px);
+  --max:1140px;
+  --pad:56px;
+  --gutter:32px;
+  --nav-h:72px;
+
+  /* shape */
+  --r:12px;
+  --r-pill:999px;
+  --line:1px solid var(--border);
+  --rule-double:4px double var(--accent);   /* 시그니처: 마감 이중선 */
+  --shadow:0 2px 8px rgba(26,29,36,.06),0 24px 48px rgba(26,29,36,.10);
+
+  /* motion — snappy */
+  --dur:140ms;
+  --dur-snap:120ms;
+  --dur-in:200ms;
+  --ease:cubic-bezier(.2,0,0,1);
+}
+@media (max-width:1080px){:root{--pad:40px;--gutter:24px}}
+@media (max-width:720px){:root{--pad:24px;--gutter:16px;--nav-h:64px}}
+
+/* ============ base ============ */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:var(--nav-h)}
+body{margin:0;background:var(--bg);color:var(--text);font:400 var(--fs-body)/1.65 var(--f-body);word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+p{margin:0}
+h1,h2,h3,h4{margin:0;font-family:var(--f-display);font-weight:600;letter-spacing:-.02em}
+ul,ol{margin:0;padding:0;list-style:none}
+table{border-collapse:collapse;width:100%}
+.num{font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:var(--pad);top:-60px;z-index:100;background:var(--accent);color:var(--bg);padding:10px 18px;border-radius:var(--r-pill);font-weight:600;text-decoration:none}
+.skip:focus{top:12px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.sec--ink :focus-visible{outline-color:var(--on-ink)}
+
+.wrap{width:100%;max-width:calc(var(--max) + var(--pad)*2);margin-inline:auto;padding-inline:var(--pad)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter)}
+.sec{padding-block:var(--section)}
+.sec--alt{background:var(--bg-alt)}
+.sec--tint{background:var(--tint)}
+.sec--ink{background:var(--ink);color:var(--on-ink)}
+.bleed{overflow-x:clip}
+
+/* type roles */
+.h1{font-size:var(--fs-h1);line-height:1.18;font-weight:600}
+.h2{font-size:var(--fs-h2);line-height:1.22}
+.h3{font-size:var(--fs-h3);line-height:1.35;letter-spacing:-.01em}
+.sf{font-family:var(--f-serif);font-style:italic;font-weight:500;font-synthesis:none;letter-spacing:-.01em}
+.lead{font-size:var(--fs-lead);line-height:1.65;color:var(--text-meta)}
+.meta{color:var(--text-meta)}
+.small{font-size:var(--fs-small)}
+.micro{font-size:var(--fs-micro)}
+
+/* 시그니처 키커: 이중선 + 번호 + 이름 */
+.kicker{display:inline-flex;align-items:center;gap:12px;font:600 var(--fs-label)/1 var(--f-body);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:var(--s3)}
+.kicker::before{content:"";width:28px;height:5px;border-top:1px solid currentColor;border-bottom:1px solid currentColor;flex:none}
+.sec--ink .kicker{color:var(--tint)}
+
+/* buttons & links */
+.btn{display:inline-flex;white-space:nowrap;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 26px;border-radius:var(--r-pill);background:var(--accent);color:var(--bg);font:600 var(--fs-small)/1 var(--f-body);text-decoration:none;border:0;box-shadow:inset 0 0 0 1px var(--accent);cursor:pointer;transition:background-color var(--dur-snap) var(--ease),color var(--dur-snap) var(--ease)}
+.btn:hover{background:var(--bg);color:var(--accent)}
+.btn:active{transform:translateY(1px)}
+.btn--sm{min-height:40px;padding:9px 20px;font-size:.875rem}
+.sec--ink .btn{background:var(--on-ink);color:var(--ink);box-shadow:inset 0 0 0 1px var(--on-ink)}
+.sec--ink .btn:hover{background:var(--ink);color:var(--on-ink)}
+.tlink{font-weight:600;font-size:var(--fs-small);color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px;text-decoration-color:var(--accent);transition:color var(--dur) var(--ease)}
+.tlink:hover{color:var(--text);text-decoration-thickness:2px}
+.sec--ink .tlink{color:var(--on-ink);text-decoration-color:var(--on-ink-meta)}
+
+/* ============ NAV ============ */
+.nav{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid transparent;transition:border-color var(--dur) var(--ease)}
+.nav.is-stuck{border-bottom-color:var(--border)}
+.nav-in{display:flex;align-items:center;height:var(--nav-h);gap:var(--s5)}
+.brand{display:inline-flex;align-items:center;gap:10px;font:600 1.25rem/1 var(--f-display);letter-spacing:-.025em;color:var(--text);text-decoration:none}
+.brand-mark{width:22px;height:10px;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent);flex:none}
+.nav-links{display:flex;gap:var(--s4)}
+.nav-links a,.nav-login{font:500 var(--fs-small)/1 var(--f-body);color:var(--text);text-decoration:underline;text-decoration-color:transparent;text-decoration-thickness:1px;text-underline-offset:7px;transition:text-decoration-color var(--dur) var(--ease),color var(--dur) var(--ease)}
+.nav-links a:hover,.nav-login:hover{color:var(--accent);text-decoration-color:var(--accent)}
+.nav-end{margin-left:auto;display:flex;align-items:center;gap:var(--s3)}
+.menu-btn{display:none;min-height:40px;padding:0 4px;background:none;border:0;font:600 var(--fs-small)/1 var(--f-body);color:var(--text);cursor:pointer;align-items:center;gap:8px}
+.menu-btn i{width:18px;height:7px;border-top:1.5px solid currentColor;border-bottom:1.5px solid currentColor}
+.m-menu{border-top:var(--line);background:var(--bg)}
+.m-menu ul{padding:8px var(--pad) 24px}
+.m-menu a{display:block;padding:14px 0;border-bottom:var(--line);text-decoration:none;font-weight:500}
+
+/* ============ HERO ============ */
+.hero{padding-top:clamp(48px,5vw,72px)}
+.hero-grid{align-items:center}
+.hero-copy{grid-column:1/span 5;position:relative;z-index:2}
+.hero-copy .h1{margin-bottom:var(--s3)}
+.hero-copy .lead{max-width:30em}
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s4);margin-top:40px}
+.trust{display:flex;flex-wrap:wrap;gap:6px 0;margin-top:40px;font-size:var(--fs-micro);color:var(--text-meta)}
+.trust li{padding-right:14px;margin-right:14px;border-right:var(--line);line-height:1.2}
+.trust li:last-child{border:0;margin:0;padding:0}
+.hero-visual{grid-column:6/-1;position:relative;padding-bottom:24px}
+
+/* product screen — 그림자는 제품 화면에만 */
+.shot{position:relative;background:var(--surface);border:var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.shot::after{content:"";position:absolute;inset:0 0 auto;height:44px;background:linear-gradient(rgba(255,255,255,.04),rgba(255,255,255,0));pointer-events:none}
+.shot--right{width:calc(100% + 240px)}
+.shot--left{width:calc(100% + 200px);margin-left:-200px}
+
+/* mock app (em 단위 — .app 글자 크기 하나로 축척) */
+.app{font:400 12px/1.4 var(--f-body);color:var(--text);font-variant-numeric:tabular-nums;text-align:left}
+.app-bar{display:flex;align-items:center;gap:1.5em;height:3.6em;padding:0 1.4em;border-bottom:var(--line);background:var(--bg);white-space:nowrap}
+.app-mark{display:flex;align-items:center;gap:.6em;font:600 1.08em/1 var(--f-display);letter-spacing:-.02em}
+.app-mark::before{content:"";width:1.3em;height:.6em;border-top:2px solid var(--accent);border-bottom:2px solid var(--accent)}
+.crumb{color:var(--text-meta)}
+.crumb b{color:var(--text);font-weight:500}
+.crumb i{font-style:normal;margin:0 .45em;color:#b9bdc6}
+.chip{display:inline-flex;align-items:center;gap:.4em;padding:.28em .7em;border-radius:var(--r-pill);background:var(--tint);color:var(--accent);font-weight:600;font-size:.92em;white-space:nowrap}
+.chip--line{background:transparent;box-shadow:inset 0 0 0 1px var(--accent)}
+.chip--solid{background:var(--accent);color:var(--bg)}
+.app-bar .chip{margin-left:.5em}
+.app-bar .avs{margin-left:auto}
+.avs{display:flex}
+.avs span{width:2.1em;height:2.1em;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--accent);font-weight:600;font-size:.86em;border:2px solid var(--bg);margin-left:-.45em}
+.app-body{display:grid;grid-template-columns:12.5em minmax(0,1fr)}
+.app-side{background:var(--bg);border-right:var(--line);padding:1.3em .9em;display:flex;flex-direction:column;gap:.15em}
+.side-h{font-size:.78em;letter-spacing:.08em;text-transform:uppercase;color:var(--text-meta);padding:.9em .7em .35em}
+.it{display:flex;justify-content:space-between;align-items:center;padding:.52em .7em;border-radius:7px;color:var(--text-meta)}
+.it.on{background:var(--surface);color:var(--text);font-weight:600;box-shadow:inset 0 0 0 1px var(--border)}
+.it b{font-weight:500;color:var(--text-meta)}
+.it .dot{min-width:1.7em;text-align:center;padding:0 .45em;border-radius:var(--r-pill);background:var(--accent);color:var(--bg);font-size:.82em;font-weight:600;line-height:1.6}
+.app-main{padding:1.7em 2em 1.8em}
+.app-head{display:flex;justify-content:space-between;align-items:flex-end;gap:1em;margin-bottom:1.3em}
+.app-k{color:var(--text-meta);font-size:.92em;margin-bottom:.3em}
+.app-t{font:600 1.75em/1.15 var(--f-display);letter-spacing:-.02em}
+.app-t small{font-size:.58em;font-weight:500;color:var(--text-meta);letter-spacing:0;margin-left:.4em}
+.app-pct{font:500 2.2em/1 var(--f-display);letter-spacing:-.03em;color:var(--accent)}
+.phases{display:grid;grid-template-columns:42fr 56fr 35fr 23fr 12fr;gap:.7em}
+.ph i{display:block;height:.5em;border-radius:var(--r-pill);background:var(--tint);overflow:hidden}
+.ph i::before{content:"";display:block;height:100%;width:var(--p);background:var(--accent)}
+.ph span{display:flex;justify-content:space-between;gap:.3em;margin-top:.5em;font-size:.86em;color:var(--text-meta);white-space:nowrap}
+.ph span b{font-weight:500;color:var(--text)}
+.tbl{margin-top:1.6em}
+.tbl th{font-weight:500;font-size:.86em;color:var(--text-meta);text-align:left;padding:.55em .6em;border-bottom:var(--line);white-space:nowrap}
+.tbl td{padding:.82em .6em;border-bottom:var(--line);white-space:nowrap}
+.tbl .r{text-align:right}
+.tbl td:first-child,.tbl th:first-child{padding-left:0}
+.bar{display:inline-block;width:5.5em;height:.4em;border-radius:var(--r-pill);background:var(--tint);vertical-align:middle;margin-right:.6em;overflow:hidden}
+.bar::before{content:"";display:block;height:100%;width:var(--p);background:var(--accent)}
+.tb{display:flex;align-items:flex-end;gap:2.4em;margin-top:1.4em}
+.tb-l{margin-right:auto;color:var(--text-meta);font-size:.92em}
+.tb-l b{display:block;color:var(--text);font-weight:600;font-size:1.08em}
+.tb-v{text-align:right;color:var(--text-meta);font-size:.86em}
+.tb-v b{display:block;margin-top:.2em;padding-bottom:.2em;font:600 1.3em/1.2 var(--f-display);color:var(--text);border-bottom:var(--rule-double)}
+
+.app-body--3{grid-template-columns:12.5em minmax(0,1fr) 15em}
+.app-pane{border-left:var(--line);background:var(--bg);padding:1.5em 1.2em;white-space:normal}
+.pane-h{font-size:.78em;letter-spacing:.08em;text-transform:uppercase;color:var(--text-meta);margin-bottom:.8em}
+.pane-it{padding:.75em 0;border-top:var(--line);color:var(--text-meta);line-height:1.45;font-size:.95em}
+.pane-it b{display:block;color:var(--text);font-weight:600}
+.pane-it span{display:block;margin-top:.2em;font-size:.9em}
+.pane-imp{border-left:2px solid var(--accent);padding-left:.8em;margin-top:.4em}
+
+/* logos strip */
+.logos{margin-top:clamp(56px,6vw,88px);border-top:var(--line);padding-block:28px 36px;align-items:center}
+.logos-cap{grid-column:1/span 3;font-size:var(--fs-micro);color:var(--text-meta);line-height:1.5}
+.logos-cap b{display:block;color:var(--text);font-weight:600;font-size:var(--fs-small)}
+.logos-row{grid-column:4/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--s3);align-items:center}
+.logo{display:flex;align-items:center;gap:8px;color:var(--text-meta);font:600 .8125rem/1 var(--f-display);letter-spacing:.06em;white-space:nowrap}
+.logo svg{width:18px;height:18px;flex:none}
+
+/* ============ SECTION HEAD ============ */
+.sec-head{align-items:end;margin-bottom:clamp(56px,6vw,88px)}
+.sec-title{grid-column:1/span 7}
+.sec-intro{grid-column:9/-1;color:var(--text-meta)}
+
+/* ============ PRODUCT (Counsel) ============ */
+.prod-grid{align-items:start}
+.prod-visual{grid-column:1/span 7}
+.prod-feats{grid-column:9/-1}
+.feat{padding:var(--s3) 0 var(--s3);border-top:var(--line);display:grid;grid-template-columns:44px 1fr;column-gap:8px}
+.feat:last-child{border-bottom:var(--line)}
+.feat-n{font:500 var(--fs-micro)/1.9 var(--f-display);color:var(--accent);font-variant-numeric:tabular-nums}
+.feat h3{margin-bottom:6px}
+.feat p{font-size:var(--fs-small);color:var(--text-meta);line-height:1.6}
+.feat p b{color:var(--text);font-weight:600}
+.cn-body{display:grid;grid-template-columns:11.5em minmax(0,1fr) 15em}
+.cn-list{background:var(--bg);border-right:var(--line);padding:1.1em .8em}
+.cn-list .it{padding:.46em .6em}
+.cn-list .it em{font-style:normal;font-size:.8em;font-weight:600;color:var(--accent)}
+.cn-doc{padding:1.8em 2em;white-space:normal}
+.cn-doc .app-k{margin-bottom:.4em}
+.cn-doc h4{font:600 1.5em/1.25 var(--f-display);letter-spacing:-.02em;margin-bottom:1em}
+.cn-doc p{line-height:1.75;margin-bottom:.9em;font-size:1.08em}
+.cn-note{margin-top:1.2em;padding:.9em 1em;border-radius:8px;background:var(--bg);border:var(--line);border-left:2px solid var(--accent);font-size:.95em;line-height:1.55;color:var(--text-meta)}
+.cn-note b{color:var(--text)}
+.cn-imp{border-left:var(--line);padding:1.6em 1.4em;background:var(--bg);white-space:normal}
+.cn-imp h5{margin:0 0 1.1em;font:600 1.08em/1.3 var(--f-display)}
+.cn-imp dl{margin:0}
+.cn-imp div{padding:.7em 0;border-top:var(--line)}
+.cn-imp dt{font-size:.86em;color:var(--text-meta)}
+.cn-imp dd{margin:.15em 0 0;font-weight:600}
+.cn-imp .chip{margin-top:1.2em}
+
+/* ============ CALENDAR (showpiece) ============ */
+.cal-head{align-items:end}
+.cal-title{grid-column:1/span 6}
+.cal-fig{grid-column:8/-1}
+.cal-fig .fig{display:flex;align-items:baseline;gap:.35em;font:400 var(--fs-figure)/1 var(--f-serif);font-style:italic;font-synthesis:none;letter-spacing:-.02em;color:var(--accent)}
+.cal-fig .fig s{color:var(--text-meta);text-decoration-thickness:2px}
+.cal-fig .fig span{font:400 .5em/1 var(--f-body);font-style:normal;color:var(--text-meta)}
+.cal-fig p{margin-top:var(--s2);font-size:var(--fs-small);color:var(--text-meta)}
+.cal{--cg:var(--gutter);margin-top:clamp(56px,6vw,88px);position:relative}
+.cal-ruler,.cal-row{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--cg)}
+.cal-ruler{border-top:1px solid var(--text);padding-top:10px}
+.cal-ruler span{font:500 var(--fs-micro)/1 var(--f-display);color:var(--text-meta);font-variant-numeric:tabular-nums}
+.cal-cols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--cg);pointer-events:none}
+.cal-cols i{border-left:1px dashed #d6d9e0;margin-left:calc(var(--cg) / -2)}
+.cal-cols i:first-child{border:0}
+.cal-lab{display:flex;justify-content:space-between;gap:16px;margin:36px 0 12px;font-size:var(--fs-micro);color:var(--text-meta)}
+.cal-lab b{color:var(--text);font-weight:600}
+.cal-row{position:relative;height:96px}
+.blk{position:relative;z-index:1;border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;font-size:var(--fs-micro);line-height:1.3;overflow:hidden}
+.blk b{font-weight:600}
+.blk span{opacity:.8;font-variant-numeric:tabular-nums}
+.blk--pre{background:var(--tint);color:var(--text)}
+.blk--post{background:var(--accent);color:var(--bg)}
+.blk--free{border:1px dashed var(--text-meta);color:var(--text-meta);background:var(--bg)}
+.blk--free b{color:var(--text)}
+.mark{position:absolute;top:-30px;bottom:-8px;z-index:2;display:flex;align-items:flex-start;font:600 var(--fs-micro)/1 var(--f-body);white-space:nowrap}
+.mark::before{content:"";position:absolute;left:0;top:20px;bottom:0;width:5px;border-left:1px solid var(--accent);border-right:1px solid var(--accent)}
+.mark span{transform:translateX(-50%);color:var(--accent);padding-left:3px}
+.mark--pre::before{width:0;border-right:0;border-left-color:var(--text-meta)}
+.mark--pre span{color:var(--text-meta)}
+.cal-foot{margin-top:clamp(56px,6vw,88px);align-items:start}
+.cal-note{grid-column:1/span 4}
+.cal-note p+p{margin-top:var(--s2)}
+.cal-tbl{grid-column:6/-1;font-size:var(--fs-small)}
+.cal-tbl caption{text-align:left;font-size:var(--fs-micro);color:var(--text-meta);padding-bottom:10px}
+.cal-tbl th,.cal-tbl td{text-align:left;padding:13px 12px 13px 0;border-bottom:var(--line);vertical-align:top}
+.cal-tbl thead th{font-weight:500;font-size:var(--fs-micro);color:var(--text-meta);border-bottom:1px solid var(--text)}
+.cal-tbl tbody th{font-weight:600}
+.cal-tbl td{color:var(--text-meta);font-variant-numeric:tabular-nums}
+.cal-tbl td.now{color:var(--accent);font-weight:600}
+.cal-tbl tfoot th,.cal-tbl tfoot td{border-bottom:0;padding-top:16px;font-weight:600;color:var(--text)}
+.cal-tbl tfoot td.now{color:var(--accent)}
+.cal-tbl tfoot td span{display:inline-block;padding-bottom:3px;border-bottom:var(--rule-double)}
+
+/* ============ SECURITY (ink band) ============ */
+.sec--ink .h2{color:var(--on-ink)}
+.sec--ink .lead,.sec--ink .meta{color:var(--on-ink-meta)}
+.sec-grid{align-items:start}
+.sec-copy{grid-column:1/span 5}
+.sec-copy .lead{margin-top:var(--s3)}
+.certs{margin-top:var(--s5)}
+.certs li{display:grid;grid-template-columns:9.5em 1fr;gap:16px;padding:14px 0;border-top:1px solid var(--ink-line);font-size:var(--fs-small)}
+.certs li:last-child{border-bottom:1px solid var(--ink-line)}
+.certs b{font:600 var(--fs-small)/1.4 var(--f-display);color:var(--on-ink)}
+.certs span{color:var(--on-ink-meta)}
+.sec-visual{grid-column:7/-1}
+.lg-tabs{display:flex;gap:1.6em;padding:0 1.6em;border-bottom:var(--line);white-space:nowrap}
+.lg-tabs span{padding:.95em 0;color:var(--text-meta)}
+.lg-tabs span.on{color:var(--text);font-weight:600;box-shadow:inset 0 -2px 0 var(--accent)}
+.lg-tabs b{font-weight:500;margin-left:.35em;color:var(--text-meta)}
+.lg{padding:.4em 1.6em 0}
+.lg td{padding:.78em .6em}
+.lg td:first-child{color:var(--text-meta)}
+.lg td.h{font-family:var(--f-display);color:var(--text-meta);letter-spacing:.02em}
+.lg tr.hl td{background:var(--bg)}
+.lg-bar .chip{margin-left:.5em}
+.lg .tbl{width:auto}
+.lg-foot{display:flex;justify-content:flex-start;gap:2.4em;padding:1em 1.6em 1.3em;color:var(--text-meta);font-size:.92em;white-space:nowrap}
+.lg-foot b{color:var(--text);font-weight:600}
+.controls{margin-top:clamp(64px,7vw,104px);row-gap:var(--s4)}
+.ctl{grid-column:span 3;border-top:1px solid var(--ink-line);padding-top:var(--s3)}
+.ctl dt{font-size:var(--fs-micro);color:var(--on-ink-meta);margin-bottom:10px}
+.ctl dd{margin:0;font:500 var(--fs-h3)/1.4 var(--f-display);letter-spacing:-.01em;color:var(--on-ink)}
+.ctl dd small{display:block;margin-top:6px;font:400 var(--fs-small)/1.5 var(--f-body);color:var(--on-ink-meta);letter-spacing:0}
+
+/* ============ CASES ============ */
+.case-grid{align-items:start}
+.slot{grid-column:1/span 4;position:relative;aspect-ratio:4/5;border-radius:var(--r);background:var(--tint);overflow:hidden}
+.slot svg{position:absolute;inset:0;width:100%;height:100%}
+.slot-cap{position:absolute;left:11%;bottom:9%;right:11%;display:flex;justify-content:space-between;font:500 var(--fs-micro)/1.3 var(--f-body);color:var(--text-meta)}
+.slot-cap b{color:var(--accent);font-weight:600}
+.case-body{grid-column:6/-1}
+.quote{margin:0;font:500 var(--fs-quote)/1.5 var(--f-display);letter-spacing:-.02em;color:var(--text)}
+.who{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;margin-top:var(--s4);font-size:var(--fs-small)}
+.who b{font-weight:600}
+.who span{color:var(--text-meta)}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:var(--gutter);margin-top:clamp(48px,5vw,72px)}
+.metric{border-top:1px solid var(--text);padding-top:var(--s2)}
+.metric dd{margin:0;font:500 var(--fs-metric)/1.1 var(--f-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.metric dd small{font-size:.5em;letter-spacing:0;color:var(--text-meta);margin-left:.15em}
+.metric dt{margin-top:10px;font-size:var(--fs-micro);color:var(--text-meta);line-height:1.5}
+.more{margin-top:clamp(72px,8vw,112px)}
+.more-h{font:600 var(--fs-label)/1 var(--f-body);letter-spacing:.1em;color:var(--text-meta);margin-bottom:var(--s2)}
+.case-row{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);align-items:center;padding:22px 24px;margin:0 -24px;border:1px solid transparent;border-top-color:var(--border);border-radius:var(--r);text-decoration:none;color:inherit;background:transparent;transition:transform var(--dur) var(--ease),border-color var(--dur) var(--ease),background-color var(--dur) var(--ease)}
+.case-row:hover{transform:translateY(-2px);border-color:var(--accent);background:var(--surface)}
+.case-row:hover+.case-row{border-top-color:transparent}
+.cr-name{grid-column:1/span 3}
+.cr-name b{display:block;font:600 var(--fs-h3)/1.3 var(--f-display);letter-spacing:-.01em}
+.cr-name span{font-size:var(--fs-micro);color:var(--text-meta)}
+.cr-res{grid-column:4/span 5;font-size:var(--fs-small)}
+.cr-res b{font-weight:600;font-variant-numeric:tabular-nums}
+.cr-plan{grid-column:9/span 3;font-size:var(--fs-micro);color:var(--text-meta)}
+.cr-go{grid-column:12;justify-self:end;color:var(--accent);font-weight:600}
+
+/* ============ PRICING ============ */
+.plans{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);grid-template-rows:repeat(9,auto)}
+.plan{grid-column:span 3;grid-row:1/span 9;display:grid;grid-template-rows:subgrid;padding:0 24px;border:1px solid transparent;border-radius:var(--r);transition:transform var(--dur) var(--ease),border-color var(--dur) var(--ease)}
+.plan--lab{padding-left:0;color:var(--text-meta)}
+.plan:not(.plan--lab):hover{transform:translateY(-2px);border-color:var(--accent)}
+.plan--rec{background:var(--surface);border-color:var(--accent)}
+.pc{padding:15px 0;border-top:var(--line);font-size:var(--fs-small);display:flex;align-items:center}
+.pc-name{border-top:0;padding:28px 0 24px;display:block}
+.pc-name h3{font-size:var(--fs-h3)}
+.pc-name p{margin-top:6px;font-size:var(--fs-micro);color:var(--text-meta);line-height:1.5}
+.pc-name .chip{margin-bottom:12px;font-size:.75rem}
+.plan--lab .pc-name{visibility:hidden}
+.pc-price{display:block;padding:20px 0 22px}
+.price{font:500 var(--fs-metric)/1 var(--f-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.price-u{font-size:var(--fs-micro);color:var(--text-meta);margin-left:4px}
+.plan--rec .price{display:inline-block;padding-bottom:6px;border-bottom:var(--rule-double)}
+.pc-price small{display:block;margin-top:10px;font-size:var(--fs-micro);color:var(--text-meta)}
+.plan--lab .pc-price{display:flex}
+.pc-cta{border-top:0;padding:24px 0 28px}
+.dl{display:none}
+.plans-note{margin-top:var(--s4);font-size:var(--fs-micro);color:var(--text-meta)}
+
+/* ============ FAQ ============ */
+.faq-aside{grid-column:1/span 4;align-self:start;position:sticky;top:calc(var(--nav-h) + 40px)}
+.faq-aside p{margin-top:var(--s3);font-size:var(--fs-small);color:var(--text-meta)}
+.faq-list{grid-column:6/-1}
+.faq-list details{border-top:var(--line)}
+.faq-list details:last-child{border-bottom:var(--line)}
+.faq-list summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:44px 1fr 24px;align-items:baseline;padding:24px 0;font:600 var(--fs-h3)/1.4 var(--f-display);letter-spacing:-.01em;transition:color var(--dur) var(--ease)}
+.faq-list summary::-webkit-details-marker{display:none}
+.faq-list summary:hover{color:var(--accent)}
+.faq-list summary i{font:500 var(--fs-micro)/1 var(--f-display);font-style:normal;color:var(--text-meta);font-variant-numeric:tabular-nums}
+.faq-list summary::after{content:"+";justify-self:end;font:400 1.25rem/1 var(--f-body);color:var(--accent)}
+.faq-list details[open] summary::after{content:"\2212"}
+.faq-list details p{padding:0 32px 28px 44px;color:var(--text-meta);font-size:var(--fs-small);max-width:40em}
+
+/* ============ CTA ============ */
+.cta-grid{align-items:end}
+.cta-copy{grid-column:1/span 6}
+.cta-copy .lead{margin-top:var(--s3);max-width:30em}
+.cta-form{grid-column:8/-1;background:var(--surface);border:var(--line);border-radius:var(--r);padding:32px}
+.cta-form label{display:block;font-size:var(--fs-micro);font-weight:600;margin-bottom:8px}
+.cta-form input{width:100%;height:48px;padding:0 16px;border:1px solid var(--text-meta);border-radius:8px;background:var(--surface);font:400 var(--fs-small)/1 var(--f-body);color:var(--text);transition:border-color var(--dur) var(--ease)}
+.cta-form input::placeholder{color:var(--text-meta)}
+.cta-form input:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.cta-form .btn{width:100%;margin-top:16px}
+.cta-form .note{margin-top:14px;font-size:var(--fs-micro);color:var(--text-meta);line-height:1.5}
+.cta-form output{display:block;margin-top:10px;font-size:var(--fs-micro);color:var(--accent);font-weight:600;min-height:1.2em}
+
+/* ============ FOOTER ============ */
+.foot{background:var(--bg-alt);padding-block:clamp(72px,8vw,112px) 40px}
+.foot-rule{height:5px;border-top:1px solid var(--accent);border-bottom:1px solid var(--accent);margin-bottom:clamp(48px,5vw,72px)}
+.foot-brand{grid-column:1/span 4}
+.foot-brand p{margin-top:var(--s2);font-size:var(--fs-small);color:var(--text-meta);max-width:22em}
+.foot-cols{grid-column:7/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gutter)}
+.foot-cols h2{font:600 var(--fs-label)/1 var(--f-body);letter-spacing:.1em;color:var(--text-meta);margin-bottom:var(--s2)}
+.foot-cols a{display:inline-block;padding:6px 0;font-size:var(--fs-small);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:5px;transition:color var(--dur) var(--ease),text-decoration-color var(--dur) var(--ease)}
+.foot-cols a:hover{color:var(--accent);text-decoration-color:var(--accent)}
+.foot-base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;margin-top:clamp(56px,6vw,88px);padding-top:20px;border-top:var(--line);font-size:var(--fs-micro);color:var(--text-meta)}
+
+/* reveal — 200ms, 10px */
+.reveal{transition:opacity var(--dur-in) var(--ease),transform var(--dur-in) var(--ease)}
+.js .reveal:not(.in){opacity:0;transform:translateY(10px)}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:1080px){
+  .nav-links li:nth-child(n+5){display:none}
+  .nav-login{display:none}
+  .hero-copy{grid-column:1/span 10}
+  .hero-visual{grid-column:1/-1;margin-top:56px}
+  .shot--right{width:calc(100% + var(--pad) + 120px)}
+  .shot--left{width:calc(100% + var(--pad) + 120px);margin-left:calc(-1 * (var(--pad) + 120px))}
+  .app{font-size:11.5px}
+  .logos-cap{grid-column:1/-1;margin-bottom:20px}
+  .logos-row{grid-column:1/-1}
+  .sec-title{grid-column:1/span 10}
+  .sec-intro{grid-column:1/span 9;margin-top:var(--s3)}
+  .prod-visual{grid-column:1/-1}
+  .prod-feats{grid-column:1/-1;margin-top:56px;display:grid;grid-template-columns:1fr 1fr;column-gap:var(--gutter)}
+  .feat:nth-last-child(2){border-bottom:var(--line)}
+  .cal-title{grid-column:1/-1}
+  .cal{--cg:8px}
+  .blk{padding:10px 8px}
+  .cal-fig{grid-column:1/-1;margin-top:var(--s4)}
+  .cal-note{grid-column:1/-1;margin-bottom:var(--s5)}
+  .cal-tbl{grid-column:1/-1}
+  .sec-copy{grid-column:1/span 10}
+  .sec-visual{grid-column:1/-1;margin-top:56px}
+  .ctl{grid-column:span 6}
+  .slot{grid-column:1/span 5}
+  .case-body{grid-column:6/-1}
+  .metrics{grid-template-columns:1fr;row-gap:var(--s3)}
+  .cr-name{grid-column:1/span 4}
+  .cr-res{grid-column:5/span 6}
+  .cr-plan{display:none}
+  .cr-go{grid-column:12}
+  .plan{padding:0 16px}
+  .faq-aside{grid-column:1/-1;position:static;margin-bottom:var(--s5)}
+  .faq-list{grid-column:1/-1}
+  .cta-copy{grid-column:1/-1}
+  .cta-form{grid-column:1/span 9;margin-top:var(--s5)}
+  .foot-brand{grid-column:1/span 5}
+  .foot-cols{grid-column:7/-1}
+}
+@media (max-width:720px){
+  .nav-links{display:none}
+  .menu-btn{display:inline-flex}
+  .nav-end .btn{min-height:40px;padding:9px 18px;font-size:.875rem}
+  .hero-copy{grid-column:1/-1}
+  .hero-visual{margin-top:48px;padding-bottom:0}
+  .shot--right{width:calc(100% + var(--pad))}
+  .shot--left{width:calc(100% + var(--pad));margin-left:calc(-1 * var(--pad))}
+  .app{font-size:10px}
+  .app-side,.cn-list,.app-pane{display:none}
+  .app-body,.app-body--3{grid-template-columns:1fr}
+  .tbl .cur{display:none}
+  .app-main{padding:1.5em 1.5em 1.6em}
+  .crumb{display:none}
+  .logos-row{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:22px}
+  .sec-title,.sec-intro,.sec-copy{grid-column:1/-1}
+  .prod-feats{display:block}
+  .feat:nth-last-child(2){border-bottom:0}
+  .cn-body{grid-template-columns:1fr}
+  .cn-imp{border-left:0;border-top:var(--line)}
+  .cal{--cg:3px}
+  .cal-row{height:56px}
+  .blk{padding:8px 6px;border-radius:6px}
+  .blk b,.blk span{display:none}
+  .blk--free b{display:block;font-size:.75rem}
+  .cal-ruler span{font-size:.6875rem}
+  .cal-ruler .dp{display:none}
+  .mark span{display:none}
+  .mark{top:-6px}
+  .cal-tbl th,.cal-tbl td{padding-right:8px}
+  .certs li{grid-template-columns:1fr;gap:2px}
+  .ctl{grid-column:1/-1}
+  .slot{grid-column:1/-1;max-width:300px}
+  .case-body{grid-column:1/-1;margin-top:var(--s5)}
+  .case-row{margin:0;padding:18px 0;border-radius:0}
+  .case-row:hover{transform:none;background:transparent;border-color:transparent;border-top-color:var(--accent)}
+  .cr-name,.cr-res{grid-column:1/-1}
+  .cr-res{margin-top:6px}
+  .cr-go{display:none}
+  .plans{display:block}
+  .plan{display:block;padding:0 20px;margin-bottom:var(--s3);border-color:var(--border);background:var(--surface)}
+  .plan.plan--lab{display:none}
+  .plan--rec{border-color:var(--accent)}
+  .pc{justify-content:space-between;gap:16px}
+  .pc-name,.pc-price{display:block}
+  .dl{display:block;color:var(--text-meta);flex:none}
+  .pc-price .dl{display:none}
+  .faq-list summary{grid-template-columns:36px 1fr 20px;padding:20px 0}
+  .faq-list details p{padding:0 0 24px 36px}
+  .cta-form{grid-column:1/-1;padding:24px}
+  .foot-brand,.foot-cols{grid-column:1/-1}
+  .foot-cols{margin-top:var(--s5)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+  .js .reveal:not(.in){opacity:1;transform:none}
+  .case-row:hover,.plan:not(.plan--lab):hover{transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+
+<!-- ============ NAV ============ -->
+<header class="nav" id="top">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="Ostrel 처음으로"><span class="brand-mark" aria-hidden="true"></span>Ostrel</a>
+    <nav aria-label="주요 메뉴">
+      <ul class="nav-links">
+        <li><a href="#product">제품</a></li>
+        <li><a href="#close">마감 달력</a></li>
+        <li><a href="#security">보안</a></li>
+        <li><a href="#pricing">가격</a></li>
+        <li><a href="#cases">고객 사례</a></li>
+        <li><a href="#faq">자주 묻는 질문</a></li>
+      </ul>
+    </nav>
+    <div class="nav-end">
+      <a class="nav-login" href="#contact">로그인</a>
+      <a class="btn btn--sm" href="#contact">도입 상담</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="m-menu"><i aria-hidden="true"></i>메뉴</button>
+    </div>
+  </div>
+  <div class="m-menu" id="m-menu" hidden>
+    <ul>
+      <li><a href="#product">제품</a></li>
+      <li><a href="#close">마감 달력</a></li>
+      <li><a href="#security">보안</a></li>
+      <li><a href="#cases">고객 사례</a></li>
+      <li><a href="#pricing">가격</a></li>
+      <li><a href="#faq">자주 묻는 질문</a></li>
+    </ul>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============ 01 HERO ============ -->
+<section class="hero bleed" aria-labelledby="hero-h">
+  <div class="wrap">
+    <div class="grid hero-grid">
+      <div class="hero-copy">
+        <p class="kicker">재무 마감 · 계약 검토</p>
+        <h1 class="h1" id="hero-h">월 마감을<br>열하루에서<br><em class="sf">나흘</em>로.</h1>
+        <p class="lead">오스트렐은 재무팀의 결산과 법무팀의 계약 검토를 한 원장에서 처리합니다. 전표·대사·연결·승인이 같은 기록을 보고, 모든 변경은 10년 동안 남습니다.</p>
+        <div class="hero-actions">
+          <a class="btn" href="#contact">도입 상담 예약</a>
+          <a class="tlink" href="#product">제품 화면 보기</a>
+        </div>
+        <ul class="trust" aria-label="신뢰 지표">
+          <li class="num">재무·법무팀 312곳</li>
+          <li>ISO/IEC 27001</li>
+          <li>ISMS-P</li>
+          <li>SOC 2 Type II</li>
+        </ul>
+      </div>
+
+      <div class="hero-visual">
+        <!-- 제품 화면 목업 (HTML/CSS) — 교체 시 같은 비율의 스크린샷 <img>로 바꾼다 -->
+        <div class="shot shot--right" role="img" aria-label="오스트렐 결산 화면: 대율캐피탈 2026년 10월 결산 D+3, 결산 작업 168건 중 126건 완료, 법인 6곳, 연결 시산표 차변·대변 합계 일치">
+          <div class="app" aria-hidden="true">
+            <div class="app-bar">
+              <span class="app-mark">Ostrel</span>
+              <span class="crumb">대율캐피탈<i>/</i><b>2026년 10월 결산</b></span>
+              <span class="chip"><b>D+3</b>&nbsp;/ 목표 D+4</span>
+              <span class="avs"><span>한</span><span>오</span><span>윤</span></span>
+            </div>
+            <div class="app-body app-body--3">
+              <div class="app-side">
+                <span class="it on">개요</span>
+                <span class="it">전표 <b>1,904</b></span>
+                <span class="it">계정 대사 <span class="dot">28</span></span>
+                <span class="it">연결 조정 <b>9</b></span>
+                <span class="it">검토·승인 <span class="dot">2</span></span>
+                <span class="it">보고</span>
+                <span class="side-h">Counsel</span>
+                <span class="it">계약 검토 <b>12</b></span>
+                <span class="it">회계 영향 <b>3</b></span>
+                <span class="side-h">통제</span>
+                <span class="it">감사 로그</span>
+              </div>
+              <div class="app-main">
+                <div class="app-head">
+                  <div>
+                    <p class="app-k">10월 결산 · 법인 6곳 · 11월 4일(수)</p>
+                    <p class="app-t">결산 작업 126<small>/ 168</small></p>
+                  </div>
+                  <span class="app-pct">75%</span>
+                </div>
+                <div class="phases">
+                  <div class="ph" style="--p:100%"><i></i><span>전표 마감 <b>42/42</b></span></div>
+                  <div class="ph" style="--p:93%"><i></i><span>계정 대사 <b>52/56</b></span></div>
+                  <div class="ph" style="--p:74%"><i></i><span>연결 <b>26/35</b></span></div>
+                  <div class="ph" style="--p:26%"><i></i><span>승인 <b>6/23</b></span></div>
+                  <div class="ph" style="--p:0%"><i></i><span>보고</span></div>
+                </div>
+                <table class="tbl">
+                  <thead><tr><th>법인</th><th class="cur">통화</th><th class="r">계정 대사</th><th>작업</th><th>상태</th></tr></thead>
+                  <tbody>
+                    <tr><td>대율캐피탈 본사</td><td class="cur">KRW</td><td class="r">412 / 412</td><td><span class="bar" style="--p:93%"></span>26/28</td><td><span class="chip chip--line">승인 대기</span></td></tr>
+                    <tr><td>대율리스</td><td class="cur">KRW</td><td class="r">298 / 298</td><td><span class="bar" style="--p:93%"></span>26/28</td><td><span class="chip chip--line">승인 대기</span></td></tr>
+                    <tr><td>대율자산운용</td><td class="cur">KRW</td><td class="r">236 / 241</td><td><span class="bar" style="--p:82%"></span>23/28</td><td><span class="chip">대사 중 · 5</span></td></tr>
+                    <tr><td>대율벤처스</td><td class="cur">KRW</td><td class="r">154 / 160</td><td><span class="bar" style="--p:79%"></span>22/28</td><td><span class="chip">대사 중 · 6</span></td></tr>
+                    <tr><td>Daeyul Singapore</td><td class="cur">SGD</td><td class="r">118 / 127</td><td><span class="bar" style="--p:61%"></span>17/28</td><td><span class="chip">환산 검토</span></td></tr>
+                    <tr><td>Daeyul Vietnam</td><td class="cur">VND</td><td class="r">66 / 74</td><td><span class="bar" style="--p:43%"></span>12/28</td><td><span class="chip">대사 중 · 8</span></td></tr>
+                  </tbody>
+                </table>
+                <div class="tb">
+                  <p class="tb-l"><b>연결 시산표 v14</b>차이 0원 · 14:32 갱신</p>
+                  <p class="tb-v">차변 합계<b>48,216,930,400</b></p>
+                  <p class="tb-v">대변 합계<b>48,216,930,400</b></p>
+                </div>
+              </div>
+              <div class="app-pane">
+                <p class="pane-h">활동</p>
+                <p class="pane-it"><b>한서윤</b>대율리스 결산 승인<span>14:32</span></p>
+                <p class="pane-it"><b>정우진 · 감사인</b>시산표 v14 열람<span>14:29</span></p>
+                <p class="pane-it"><b>오민재</b>JE-2610-1904 수정<span>14:18</span></p>
+                <p class="pane-it"><b>이가은 · 법무</b>세온기계 리스 제7조 의견<span>13:57</span></p>
+                <p class="pane-it pane-imp"><b>회계 영향</b>미지급금 인식일 변경 · 월 312,400,000원</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 고객사 로고 자리 (가상) -->
+    <div class="grid logos">
+      <p class="logos-cap"><b class="num">재무·법무팀 312곳이 매달 이곳에서 장부를 닫습니다</b>로고 교체 영역 · 가상 고객사 6곳</p>
+      <ul class="logos-row" aria-label="고객사 로고 자리">
+        <li class="logo"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2" width="14" height="14"/><path d="M2 9h14"/></svg>DAEYUL</li>
+        <li class="logo"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="9" cy="9" r="7"/><circle cx="9" cy="9" r="2.5"/></svg>SERIN</li>
+        <li class="logo"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 15 9 3l7 12z"/></svg>DAON</li>
+        <li class="logo"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 4h12M3 9h12M3 14h12"/></svg>CHEONGRAM</li>
+        <li class="logo"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 1.5 16.5 9 9 16.5 1.5 9z"/></svg>MUJIN</li>
+        <li class="logo"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 16V8a7 7 0 0 1 14 0v8"/></svg>HARAM</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 PRODUCT — Counsel ============ -->
+<section class="sec sec--alt bleed" id="product" aria-labelledby="prod-h">
+  <div class="wrap">
+    <header class="grid sec-head">
+      <div class="sec-title reveal">
+        <p class="kicker">01 · 제품</p>
+        <h2 class="h2" id="prod-h">재무와 법무가 <em class="sf">같은</em> 장부를 본다</h2>
+      </div>
+      <p class="sec-intro reveal">Close는 결산을, Counsel은 계약 검토를 맡습니다. 둘은 원장 하나를 함께 씁니다. 법무가 지급 조건 한 줄을 고치면 그 금액이 그날 결산 화면에 올라옵니다.</p>
+    </header>
+
+    <div class="grid prod-grid">
+      <div class="prod-visual reveal">
+        <div class="shot shot--left" role="img" aria-label="Counsel 계약 검토 화면: 세온기계 리스 계약 v3 제7조의 수정 내용과 회계 영향 패널">
+          <div class="app" aria-hidden="true">
+            <div class="app-bar">
+              <span class="app-mark">Counsel</span>
+              <span class="crumb">대율리스<i>/</i><b>세온기계 리스 계약 v3</b></span>
+              <span class="chip">상대방 수정본 · 11.03 수신</span>
+            </div>
+            <div class="cn-body">
+              <div class="cn-list">
+                <span class="it">제1조 목적</span>
+                <span class="it">제2조 정의</span>
+                <span class="it">제3조 리스 물건</span>
+                <span class="it">제4조 기간</span>
+                <span class="it">제5조 인도</span>
+                <span class="it">제6조 리스료</span>
+                <span class="it on">제7조 지급 조건 <em>수정</em></span>
+                <span class="it">제8조 보험</span>
+                <span class="it">제9조 위약금 <em>수정</em></span>
+                <span class="it">제10조 해지</span>
+                <span class="it">제11조 보증</span>
+                <span class="it">제12조 관할</span>
+              </div>
+              <div class="cn-doc">
+                <p class="app-k">수정 2곳 · 의견 2건</p>
+                <h4>제7조 (지급 조건)</h4>
+                <p>① 임차인은 리스료를 <del>매월 말일</del> <ins>매월 25일</ins>까지 임대인이 지정한 계좌로 지급한다.</p>
+                <p>② 지급이 <del>30일</del> <ins>15일</ins> 이상 늦어지면 늦어진 금액에 연 <del>6%</del> <ins>12%</ins>의 지연 이자를 더한다.</p>
+                <p>③ 리스료는 매년 1월 소비자물가지수 변동률만큼 조정하되, 그 폭은 3%를 넘지 않는다.</p>
+                <div class="cn-note"><b>법무 · 이가은</b> ②항 지연 이자 12%는 내부 기준 10%를 넘습니다. 10%로 역제안을 권합니다.</div>
+              </div>
+              <div class="cn-imp">
+                <h5>이 조항이 바꾸는 장부</h5>
+                <dl>
+                  <div><dt>계정</dt><dd>미지급금 · 리스료</dd></div>
+                  <div><dt>금액</dt><dd>월 312,400,000원</dd></div>
+                  <div><dt>인식일</dt><dd>말일 → 25일</dd></div>
+                  <div><dt>처음 반영되는 결산</dt><dd>2026년 11월</dd></div>
+                  <div><dt>연간 계약액</dt><dd>3,748,800,000원</dd></div>
+                </dl>
+                <span class="chip chip--line">5억 원 이상 · CFO 승인</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ol class="prod-feats">
+        <li class="feat reveal"><span class="feat-n">01</span><div><h3 class="h3">조항 단위 비교</h3><p>상대방 수정본이 오면 바뀐 문장만 조항별로 모읍니다. 계약 1건 검토가 평균 <b>3.2일에서 0.9일</b>로 줄었습니다.</p></div></li>
+        <li class="feat reveal"><span class="feat-n">02</span><div><h3 class="h3">회계 영향 표시</h3><p>지급 조건·위약금·보증 조항이 바뀌면 해당 계정과 금액을 결산 화면에 바로 띄웁니다.</p></div></li>
+        <li class="feat reveal"><span class="feat-n">03</span><div><h3 class="h3">금액 기준 승인 경로</h3><p>연간 계약액 <b>5억 원 이상</b>은 CFO가 승인합니다. 누가 언제 승인했는지는 감사 로그에 남습니다.</p></div></li>
+        <li class="feat reveal"><span class="feat-n">04</span><div><h3 class="h3">원장 하나</h3><p>계약에서 생긴 미지급금과 선급금이 전표로 이어집니다. 월말에 따로 맞출 항목이 그만큼 줄어듭니다.</p></div></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 CLOSE CALENDAR (showpiece) ============ -->
+<section class="sec" id="close" aria-labelledby="cal-h">
+  <div class="wrap">
+    <div class="grid cal-head">
+      <div class="cal-title reveal">
+        <p class="kicker">02 · 마감 달력</p>
+        <h2 class="h2" id="cal-h">같은 결산을<br><em class="sf">이레</em> 먼저 닫는다</h2>
+      </div>
+      <div class="cal-fig reveal">
+        <p class="fig" aria-label="D+11에서 D+4로"><s>D+11</s><span aria-hidden="true">→</span>D+4</p>
+        <p>영업일 기준 · 대율캐피탈 10월 결산, 도입 전(2025)과 도입 후(2026) 비교</p>
+      </div>
+    </div>
+
+    <div class="cal reveal" role="img" aria-label="도입 전 2025년 10월 결산은 전표 마감 3일, 계정 대사 3일, 연결 조정 2일, 검토·승인 2일, 보고 1일로 11영업일. 도입 후 2026년 10월 결산은 대사·연결·승인·보고 각 1일로 4영업일. 되찾은 7영업일.">
+      <div class="cal-cols" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="cal-ruler" aria-hidden="true">
+        <span><span class="dp">D+</span>1</span><span><span class="dp">D+</span>2</span><span><span class="dp">D+</span>3</span><span><span class="dp">D+</span>4</span><span><span class="dp">D+</span>5</span><span><span class="dp">D+</span>6</span><span><span class="dp">D+</span>7</span><span><span class="dp">D+</span>8</span><span><span class="dp">D+</span>9</span><span><span class="dp">D+</span>10</span><span><span class="dp">D+</span>11</span><span><span class="dp">D+</span>12</span>
+      </div>
+
+      <p class="cal-lab" aria-hidden="true"><span><b>2025년 10월 결산</b> · 도입 전 · 11영업일</span></p>
+      <div class="cal-row" aria-hidden="true">
+        <div class="blk blk--pre" style="grid-column:1/4"><b>전표 마감</b><span>3일</span></div>
+        <div class="blk blk--pre" style="grid-column:4/7"><b>계정 대사</b><span>3일 · 1,312계정</span></div>
+        <div class="blk blk--pre" style="grid-column:7/9"><b>연결 조정</b><span>2일</span></div>
+        <div class="blk blk--pre" style="grid-column:9/11"><b>검토·승인</b><span>2일</span></div>
+        <div class="blk blk--pre" style="grid-column:11/12"><b>보고</b><span>1일</span></div>
+        <span class="mark mark--pre" style="left:calc((100% + var(--cg)) * 11 / 12 - var(--cg) / 2)"><span>11.17 마감</span></span>
+      </div>
+
+      <p class="cal-lab" aria-hidden="true"><span><b>2026년 10월 결산</b> · 도입 후 · 4영업일</span></p>
+      <div class="cal-row" aria-hidden="true">
+        <div class="blk blk--post" style="grid-column:1/2"><b>대사</b><span>D+1</span></div>
+        <div class="blk blk--post" style="grid-column:2/3"><b>연결</b><span>D+2</span></div>
+        <div class="blk blk--post" style="grid-column:3/4"><b>승인</b><span>D+3</span></div>
+        <div class="blk blk--post" style="grid-column:4/5"><b>보고</b><span>D+4</span></div>
+        <div class="blk blk--free" style="grid-column:5/12"><b>되찾은 7일</b><span>재무팀 14명 × 7일 = 98인일 · 예산 재편성과 분석에 씁니다</span></div>
+        <span class="mark" style="left:calc((100% + var(--cg)) * 4 / 12 - var(--cg) / 2)"><span>11.05 마감</span></span>
+      </div>
+    </div>
+
+    <div class="grid cal-foot">
+      <div class="cal-note reveal">
+        <p class="lead">대사를 월말에 몰아서 하지 않습니다. 은행·카드·ERP 거래를 매일 맞춰 두기 때문에, 월이 끝나는 날 남은 미대사 계정은 평균 28개입니다.</p>
+        <p class="small meta">법인 간 거래 상계는 규칙으로 처리하고, 승인은 법인 6곳을 한 화면에서 받습니다.</p>
+      </div>
+      <table class="cal-tbl reveal">
+        <caption>단계별 소요 · 영업일</caption>
+        <thead><tr><th scope="col">단계</th><th scope="col">도입 전</th><th scope="col">도입 후</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">전표 마감</th><td>D+1–3 · 3일</td><td class="now">D+1 · 대사와 함께</td></tr>
+          <tr><th scope="row">계정 대사</th><td>D+4–6 · 3일</td><td class="now">월중 매일 · 잔여분 D+1</td></tr>
+          <tr><th scope="row">연결 조정</th><td>D+7–8 · 2일</td><td class="now">D+2</td></tr>
+          <tr><th scope="row">검토·승인</th><td>D+9–10 · 2일</td><td class="now">D+3</td></tr>
+          <tr><th scope="row">보고</th><td>D+11 · 1일</td><td class="now">D+4</td></tr>
+        </tbody>
+        <tfoot><tr><th scope="row">합계</th><td><span>11영업일</span></td><td class="now"><span>4영업일</span></td></tr></tfoot>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 SECURITY (ink band) ============ -->
+<section class="sec sec--ink bleed" id="security" aria-labelledby="sec-h">
+  <div class="wrap">
+    <div class="grid sec-grid">
+      <div class="sec-copy reveal">
+        <p class="kicker">03 · 보안과 통제</p>
+        <h2 class="h2" id="sec-h">감사인이 묻기 전에<br><em class="sf">기록</em>이 먼저 있다</h2>
+        <p class="lead">전표 한 줄을 고친 사람, 계약 조항을 승인한 사람, 시산표를 열어 본 감사인까지 모두 기록합니다. 각 기록은 앞 기록의 해시를 품고 있어서 나중에 고치면 바로 드러납니다.</p>
+        <ul class="certs" aria-label="인증">
+          <li><b>ISO/IEC 27001</b><span>전 서비스 범위 · 2026년 3월 갱신</span></li>
+          <li><b>ISMS-P</b><span>정보보호·개인정보보호 관리체계 · 2025년 11월 인증</span></li>
+          <li><b>SOC 2 Type II</b><span>감사 기간 2025.06–2026.05 보고서 제공</span></li>
+        </ul>
+      </div>
+      <div class="sec-visual reveal">
+        <div class="shot shot--right" role="img" aria-label="감사 로그 화면: 2026년 11월 4일 기록 1,246건, 해시 체인 검증됨, 보존 기한 2036년 11월 4일">
+          <div class="app" aria-hidden="true">
+            <div class="app-bar lg-bar">
+              <span class="app-mark">감사 로그</span>
+              <span class="crumb">대율캐피탈<i>/</i><b>2026년 11월 4일</b></span>
+              <span class="chip chip--line">해시 체인 검증됨 · 14:32</span>
+            </div>
+            <div class="lg-tabs"><span class="on">전체<b>1,246</b></span><span>승인<b>38</b></span><span>수정<b>212</b></span><span>열람<b>961</b></span><span>권한<b>35</b></span></div>
+            <div class="lg">
+              <table class="tbl">
+                <thead><tr><th>시각</th><th>사용자</th><th>작업</th><th>대상</th><th>해시</th></tr></thead>
+                <tbody>
+                  <tr class="hl"><td>14:32:07</td><td>한서윤 · CFO</td><td><span class="chip chip--solid">결산 승인</span></td><td>대율리스 10월 결산</td><td class="h">7c1e…a94f</td></tr>
+                  <tr><td>14:29:51</td><td>정우진 · 외부 감사인</td><td>열람</td><td>연결 시산표 v14</td><td class="h">3b80…11d2</td></tr>
+                  <tr><td>14:18:12</td><td>오민재 · 재무</td><td>전표 수정</td><td>JE-2610-1904 금액</td><td class="h">e4f2…0c7a</td></tr>
+                  <tr><td>14:02:40</td><td>시스템</td><td>대사 자동 완료</td><td>계정 37개</td><td class="h">91aa…5e30</td></tr>
+                  <tr><td>13:57:03</td><td>이가은 · 법무</td><td>조항 의견</td><td>세온기계 리스 제7조</td><td class="h">0d6b…c218</td></tr>
+                  <tr><td>13:41:26</td><td>권도현 · 관리자</td><td>권한 변경</td><td>결산 검토자 +1</td><td class="h">a5c9…7b04</td></tr>
+                  <tr><td>13:20:15</td><td>정우진 · 외부 감사인</td><td>내보내기</td><td>계정별 원장 PDF</td><td class="h">58e1…d3f6</td></tr>
+                  <tr><td>13:02:48</td><td>윤채린 · 재무</td><td>대사 확정</td><td>대율벤처스 외화예금</td><td class="h">c27d…9a81</td></tr>
+                  <tr><td>12:47:33</td><td>시스템</td><td>환율 반영</td><td>SGD·VND 기준환율</td><td class="h">6f04…e155</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="lg-foot"><span>보존 기한 <b>2036-11-04</b> · 10년</span><span>위변조 0건</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <dl class="grid controls">
+      <div class="ctl reveal"><dt>데이터 위치</dt><dd>서울 리전 한 곳<small>국외 이전 0건 · Enterprise는 전용 테넌트</small></dd></div>
+      <div class="ctl reveal"><dt>암호화</dt><dd>저장 AES-256<small>전송 TLS 1.3 · 키는 고객사별 분리</small></dd></div>
+      <div class="ctl reveal"><dt>감사 로그</dt><dd>10년 보존<small>상법상 장부 보존 기간에 맞춤 · 해시 체인</small></dd></div>
+      <div class="ctl reveal"><dt>접근 통제</dt><dd>역할 37종<small>SSO·SCIM · 금액 기준 승인 한도</small></dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ============ 05 CASES ============ -->
+<section class="sec" id="cases" aria-labelledby="case-h">
+  <div class="wrap">
+    <header class="grid sec-head">
+      <div class="sec-title reveal">
+        <p class="kicker">04 · 고객 사례</p>
+        <h2 class="h2" id="case-h">재무팀 열네 명이 <em class="sf">되찾은</em> 시간</h2>
+      </div>
+      <p class="sec-intro reveal">대율캐피탈은 법인 6곳의 결산과 연 1,100여 건의 계약을 재무팀 14명, 법무팀 5명이 처리합니다. 2025년 3월 Close + Counsel을 도입했습니다.</p>
+    </header>
+
+    <div class="grid case-grid">
+      <figure class="slot reveal" style="margin:0">
+        <svg viewBox="0 0 400 500" fill="none" aria-hidden="true">
+          <g stroke="#2d3850" stroke-width="1.5"><path d="M20 56V20h36M344 20h36v36M380 444v36h-36M56 480H20v-36"/></g>
+          <g stroke="#5b6170" stroke-opacity=".35"><path d="M200 210v80M160 250h80"/></g>
+        </svg>
+        <figcaption class="slot-cap"><span>이미지 교체 · 4:5</span><b>인물 · 한서윤 CFO</b></figcaption>
+      </figure>
+
+      <div class="case-body">
+        <blockquote class="quote reveal">“열하루 걸리던 결산이 나흘에 끝나니 남는 이레를 예산 재편성에 씁니다. 법무가 고친 지급 조건이 그날 장부에 보이는 것, 그게 가장 컸습니다.”</blockquote>
+        <p class="who reveal"><b>한서윤</b><span>대율캐피탈 재무본부장(CFO)</span><span>Close + Counsel · 법인 6곳 · 사용자 19명</span></p>
+        <dl class="metrics">
+          <div class="metric reveal"><dd>D+11 → 4</dd><dt>월 결산 마감 · 영업일</dt></div>
+          <div class="metric reveal"><dd>3.2 → 0.9<small>일</small></dd><dt>계약 1건 검토</dt></div>
+          <div class="metric reveal"><dd>9,408<small>시간</small></dd><dt>연간 되찾은 결산 시간<br>7일 × 14명 × 12개월 × 8시간</dt></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="more">
+      <p class="more-h">다른 사례 · 가상</p>
+      <a class="case-row reveal" href="#contact"><span class="cr-name"><b>세린홀딩스</b><span>지주사 · 법인 9곳</span></span><span class="cr-res">연결 결산 <b>D+9 → D+5</b>, 내부거래 상계 수작업 0건</span><span class="cr-plan">Close + Counsel</span><span class="cr-go" aria-hidden="true">→</span></a>
+      <a class="case-row reveal" href="#contact"><span class="cr-name"><b>다온리테일</b><span>유통 · 계약 월 410건</span></span><span class="cr-res">계약 검토 <b>2.6일 → 0.7일</b>, 위약금 조항 누락 0건</span><span class="cr-plan">Enterprise</span><span class="cr-go" aria-hidden="true">→</span></a>
+      <a class="case-row reveal" href="#contact"><span class="cr-name"><b>청람바이오</b><span>바이오 · 상장 준비</span></span><span class="cr-res">감사인 요청 자료 회신 <b>6일 → 1일</b></span><span class="cr-plan">Close</span><span class="cr-go" aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 PRICING ============ -->
+<section class="sec sec--alt" id="pricing" aria-labelledby="price-h">
+  <div class="wrap">
+    <header class="grid sec-head">
+      <div class="sec-title reveal">
+        <p class="kicker">05 · 가격</p>
+        <h2 class="h2" id="price-h">요금은 <em class="sf">법인</em> 수로 정한다</h2>
+      </div>
+      <p class="sec-intro reveal">모든 플랜에 서울 리전 저장, 10년 감사 로그, 감사인 계정이 들어갑니다. 연 계약은 10개월 요금입니다.</p>
+    </header>
+
+    <div class="plans reveal">
+      <div class="plan plan--lab" aria-hidden="true">
+        <div class="pc pc-name"><h3 class="h3">항목</h3><p>-</p></div>
+        <div class="pc pc-price">월 요금</div>
+        <div class="pc">법인</div>
+        <div class="pc">사용자</div>
+        <div class="pc">계약 검토</div>
+        <div class="pc">감사인 계정</div>
+        <div class="pc">데이터 위치</div>
+        <div class="pc">지원 · 응답</div>
+        <div class="pc pc-cta"></div>
+      </div>
+      <article class="plan" aria-labelledby="p1">
+        <div class="pc pc-name"><h3 class="h3" id="p1">Close</h3><p>재무 마감만 쓰는 팀</p></div>
+        <div class="pc pc-price"><span class="price">120만 원</span><span class="price-u">/ 월</span><small class="num">연 계약 1,200만 원 · 부가세 별도</small></div>
+        <div class="pc"><span class="dl">법인</span>3곳</div>
+        <div class="pc"><span class="dl">사용자</span>15명</div>
+        <div class="pc"><span class="dl">계약 검토</span>—</div>
+        <div class="pc"><span class="dl">감사인 계정</span>2개</div>
+        <div class="pc"><span class="dl">데이터 위치</span>서울 리전</div>
+        <div class="pc"><span class="dl">지원 · 응답</span>이메일 · 1영업일</div>
+        <div class="pc pc-cta"><a class="tlink" href="#contact">상담 예약</a></div>
+      </article>
+      <article class="plan plan--rec" aria-labelledby="p2">
+        <div class="pc pc-name"><span class="chip">312팀 중 188팀이 선택</span><h3 class="h3" id="p2">Close + Counsel</h3><p>결산과 계약 검토를 한 원장에서</p></div>
+        <div class="pc pc-price"><span class="price">240만 원</span><span class="price-u">/ 월</span><small class="num">연 계약 2,400만 원 · 부가세 별도</small></div>
+        <div class="pc"><span class="dl">법인</span>10곳</div>
+        <div class="pc"><span class="dl">사용자</span>40명</div>
+        <div class="pc"><span class="dl">계약 검토</span>월 300건</div>
+        <div class="pc"><span class="dl">감사인 계정</span>5개</div>
+        <div class="pc"><span class="dl">데이터 위치</span>서울 리전</div>
+        <div class="pc"><span class="dl">지원 · 응답</span>전담 매니저 · 4시간</div>
+        <div class="pc pc-cta"><a class="btn" href="#contact">도입 상담 예약</a></div>
+      </article>
+      <article class="plan" aria-labelledby="p3">
+        <div class="pc pc-name"><h3 class="h3" id="p3">Enterprise</h3><p>그룹사·상장사, 법인 11곳부터</p></div>
+        <div class="pc pc-price"><span class="price">별도 협의</span><small>법인·사용자 수에 맞춘 연 계약</small></div>
+        <div class="pc"><span class="dl">법인</span>무제한</div>
+        <div class="pc"><span class="dl">사용자</span>무제한</div>
+        <div class="pc"><span class="dl">계약 검토</span>무제한</div>
+        <div class="pc"><span class="dl">감사인 계정</span>무제한</div>
+        <div class="pc"><span class="dl">데이터 위치</span>서울 · 전용 테넌트</div>
+        <div class="pc"><span class="dl">지원 · 응답</span>전담 팀 · 1시간 · 감사 대응 연 2회</div>
+        <div class="pc pc-cta"><a class="tlink" href="#contact">영업팀 문의</a></div>
+      </article>
+    </div>
+    <p class="plans-note">대율캐피탈(법인 6곳, 사용자 19명)은 Close + Counsel로 씁니다. 플랜은 계약 기간 중 언제든 올릴 수 있고, 차액은 일할 계산합니다.</p>
+  </div>
+</section>
+
+<!-- ============ 07 FAQ ============ -->
+<section class="sec" id="faq" aria-labelledby="faq-h">
+  <div class="wrap grid">
+    <div class="faq-aside reveal">
+      <p class="kicker">06 · 자주 묻는 질문</p>
+      <h2 class="h2" id="faq-h">도입 전에 묻는<br><em class="sf">다섯</em> 가지</h2>
+      <p>여기에 없는 질문은 도입 상담팀이 답합니다. 평일 9시부터 18시까지, 회신은 1영업일 안에 드립니다.</p>
+    </div>
+    <div class="faq-list">
+      <details open class="reveal">
+        <summary><i>Q01</i>도입까지 얼마나 걸리나요</summary>
+        <p>평균 6주입니다. 계정과목표와 거래처 데이터 이관에 2주, 기존 방식과 나란히 돌리는 병행 결산 1회에 4주를 씁니다. 병행 결산 결과가 기존 장부와 일치해야 전환합니다.</p>
+      </details>
+      <details class="reveal">
+        <summary><i>Q02</i>지금 쓰는 ERP는 그대로 두나요</summary>
+        <p>그대로 둡니다. 오스트렐은 ERP의 전표를 읽어 대사·연결·승인을 처리하고, 확정된 조정 전표만 ERP로 돌려보냅니다. 표준 API와 파일 연동 방식 12종을 지원합니다.</p>
+      </details>
+      <details class="reveal">
+        <summary><i>Q03</i>데이터는 어디에 저장되나요</summary>
+        <p>서울 리전 한 곳에만 저장하고 국외로 옮기지 않습니다. 저장할 때 AES-256, 전송할 때 TLS 1.3으로 암호화합니다. Enterprise 플랜은 다른 고객사와 분리된 전용 테넌트를 씁니다.</p>
+      </details>
+      <details class="reveal">
+        <summary><i>Q04</i>외부 감사인도 접속할 수 있나요</summary>
+        <p>읽기 전용 감사인 계정을 Close는 2개, Close + Counsel은 5개까지 추가 요금 없이 드립니다. 감사인이 무엇을 열어 봤는지도 감사 로그에 남습니다.</p>
+      </details>
+      <details class="reveal">
+        <summary><i>Q05</i>해지하면 데이터는 어떻게 되나요</summary>
+        <p>해지 후 90일 동안 전표·계약·감사 로그 전체를 CSV와 PDF로 내려받을 수 있습니다. 90일이 지나면 삭제하고 삭제 확인서를 발급합니다.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 08 CTA ============ -->
+<section class="sec sec--tint" id="contact" aria-labelledby="cta-h">
+  <div class="wrap grid cta-grid">
+    <div class="cta-copy reveal">
+      <p class="kicker">07 · 도입 상담</p>
+      <h2 class="h2" id="cta-h">다음 달 결산을<br><em class="sf">나흘</em> 안에</h2>
+      <p class="lead">45분 상담에서 귀사의 계정과목표와 지난 결산 일정 하나로 병행 결산 계획을 그려 드립니다. 도입까지는 평균 6주가 걸립니다.</p>
+    </div>
+    <form class="cta-form reveal" novalidate>
+      <label for="email">업무 이메일</label>
+      <input id="email" name="email" type="email" autocomplete="email" placeholder="name@company.co.kr" required>
+      <button class="btn" type="submit">상담 일정 받기</button>
+      <output aria-live="polite"></output>
+      <p class="note">회신은 1영업일 안에 드립니다. 요청하신 상담 외의 영업 연락은 하지 않습니다.</p>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-rule" aria-hidden="true"></div>
+    <div class="grid">
+      <div class="foot-brand">
+        <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true"></span>Ostrel</a>
+        <p>장부를 닫는 소프트웨어. 재무팀의 결산과 법무팀의 계약 검토를 한 원장에서.</p>
+      </div>
+      <nav class="foot-cols" aria-label="푸터 메뉴">
+        <div><h2>제품</h2><ul><li><a href="#product">Close</a></li><li><a href="#product">Counsel</a></li><li><a href="#pricing">가격</a></li><li><a href="#security">보안</a></li></ul></div>
+        <div><h2>회사</h2><ul><li><a href="#cases">고객 사례</a></li><li><a href="#contact">채용</a></li><li><a href="#contact">문의</a></li></ul></div>
+        <div><h2>자료</h2><ul><li><a href="#faq">도입 가이드</a></li><li><a href="#faq">API 문서</a></li><li><a href="#security">서비스 상태</a></li></ul></div>
+      </nav>
+    </div>
+    <div class="foot-base">
+      <span>© 2026 Ostrel Inc. · 가상 브랜드 템플릿</span>
+      <span>서울 리전 운영 · 개인정보 처리방침 · 이용약관</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var d=document,de=d.documentElement;de.classList.add('js');
+  var nav=d.querySelector('.nav');function st(){nav.classList.toggle('is-stuck',window.scrollY>8)}
+  window.addEventListener('scroll',st,{passive:true});st();
+  var mb=d.querySelector('.menu-btn'),mm=d.getElementById('m-menu');
+  mb.addEventListener('click',function(){var o=mb.getAttribute('aria-expanded')==='true';mb.setAttribute('aria-expanded',String(!o));mm.hidden=o});
+  mm.addEventListener('click',function(e){if(e.target.closest('a')){mb.setAttribute('aria-expanded','false');mm.hidden=true}});
+  var els=d.querySelectorAll('.reveal');
+  if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -6% 0px'});
+    els.forEach(function(el){io.observe(el)});
+  }else{els.forEach(function(el){el.classList.add('in')})}
+  var f=d.querySelector('.cta-form');
+  f.addEventListener('submit',function(e){e.preventDefault();var v=f.email.value.trim(),o=f.querySelector('output');
+    o.textContent=/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)?v+' 주소로 상담 가능한 일정 세 개를 보냅니다.':'업무 이메일 주소를 확인해 주세요.'});
+})();
+</script>
+</body>
+</html>

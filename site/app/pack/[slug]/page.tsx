@@ -5,6 +5,7 @@ import { getPacks, getPackDetail, AXIS_LABELS, TRACK_LABELS } from "@/lib/packs"
 import type { Axes } from "@/lib/packs";
 import CopyButton from "@/components/CopyButton";
 import PageGallery from "@/components/PageGallery";
+import WebGallery from "@/components/WebGallery";
 import { isV5, previewSrc } from "@/lib/types";
 
 const AXIS_ORDER: (keyof Axes)[] = [
@@ -77,6 +78,8 @@ export default async function PackPage({
     | undefined;
   const sources = pack.meta?.sources ?? [];
   const v5 = isV5(pack);
+  const v5Web = v5 && pack.track === "web";
+  const v5Ppt = v5 && !v5Web;
   const fontsRaw = (pack.meta?.fonts ?? []) as {
     name: string;
     license?: string;
@@ -106,7 +109,11 @@ export default async function PackPage({
             {pack.status !== "pass" && (
               <span className="badge badge-draft">{pack.status}</span>
             )}
-            {v5 && <span className="v5-badge v5-inline">v5 · 네이티브 템플릿</span>}
+            {v5 && (
+              <span className="v5-badge v5-inline">
+                {v5Web ? "v5 · 웹 템플릿" : "v5 · 네이티브 템플릿"}
+              </span>
+            )}
             <span className="slug">{pack.slug}</span>
           </div>
           <h1>
@@ -126,7 +133,19 @@ export default async function PackPage({
           {/* LEFT — preview + token details */}
           <div>
             <div className="section detail-preview">
-              {(pack.category === "premium" || v5) && pack.pages?.length ? (
+              {v5Web && pack.pages?.length ? (
+                <>
+                  <h2>
+                    화면 캡처
+                    <span className="h2-sub">데스크톱 · 모바일 · 태블릿</span>
+                  </h2>
+                  <WebGallery
+                    slug={pack.slug}
+                    pages={pack.pages}
+                    displayName={pack.display_name}
+                  />
+                </>
+              ) : (pack.category === "premium" || v5) && pack.pages?.length ? (
                 <>
                   <h2>
                     상세 페이지 미리보기
@@ -250,7 +269,48 @@ export default async function PackPage({
 
           {/* RIGHT — design-pick skill (primary) + prompt.md (fallback) */}
           <div>
-            {v5 && (
+            {v5Web && (
+              <div className="tpl-box">
+                <h2>HTML 템플릿</h2>
+                <p className="tpl-lead">
+                  외부 JS 없는 단일 파일 원페이지 템플릿입니다. 폰트는 CDN으로
+                  불러오므로 따로 설치할 필요가 없습니다.
+                </p>
+                <div className="web-actions">
+                  <a
+                    className="tpl-dl"
+                    href={`/templates/web/${pack.slug}/index.html`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    라이브 데모 보기 ↗
+                  </a>
+                  <a
+                    className="tpl-dl tpl-dl-alt"
+                    href={`/templates/web/${pack.slug}/index.html`}
+                    download={`${pack.slug}.html`}
+                  >
+                    HTML 템플릿 다운로드
+                  </a>
+                </div>
+                <span className="tpl-dl-meta">{pack.slug}.html</span>
+                <ol className="tpl-steps">
+                  <li>
+                    다운로드한 파일을 <b>브라우저로 열어</b> 결과를 확인합니다.
+                  </li>
+                  <li>
+                    <b>텍스트를 교체</b>하세요. 구조와 서식은 이미 맞춰져 있습니다.
+                  </li>
+                  <li>
+                    <code>:root</code>의 <b>CSS 변수</b>로 색과 폰트를 바꿉니다.
+                  </li>
+                  <li>
+                    <b>이미지 슬롯</b>을 내 이미지로 교체합니다.
+                  </li>
+                </ol>
+              </div>
+            )}
+            {v5Ppt && (
               <div className="tpl-box">
                 <h2>.pptx 템플릿 다운로드</h2>
                 <p className="tpl-lead">

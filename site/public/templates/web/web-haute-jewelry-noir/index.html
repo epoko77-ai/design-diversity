@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minuit — 메종 오브렐 오트 주얼리 컬렉션 2027</title>
+<meta name="description" content="자정의 열두 점. 메종 오브렐의 2027 오트 주얼리 컬렉션 「미뉘」 — 열두 점, 61.30캐럿. 3월 12일부터 24일까지 한남 살롱 비공개 프레젠테이션.">
+<!--
+  Haute Jewelry Noir · v5 웹 템플릿 (단일 파일, 외부 JS 없음)
+  - 토큰: 아래 :root 한 곳에서 색·폰트·간격·모션을 바꾼다. 본문 CSS에는 hex를 직접 쓰지 않는다.
+  - 색은 원본 팩 그대로 5개: 순흑 #070707 · 스포트라이트 #1c1a17 · 오프화이트 #ece7dd · 메타 #8a8478 · 샴페인 골드 #c8a96a.
+    배경은 전 섹션 순흑(라이트 섹션 없음). 리듬은 스포트라이트의 위치·유무와 정보 밀도로 만든다.
+  - 시그니처: '패싯 문자판' — 1px 골드 원 + 12시 눈금 + 브릴리언트 컷 평면도 + 바늘 하나.
+      히어로(보석 둘레 문자판, 바늘 XII) → 섹션 표지(.mk, 바늘이 섹션 번호 I~VII를 가리킴)
+      → 컬렉션 목록(행에 올리면 바늘이 그 시간으로) → 아틀리에(평면도 전개) → 푸터(잘린 거대 문자판).
+  - 보석: 인라인 SVG 심벌(#gem-minuit · #gem-miroir · #gem-goutte). 실제 제품 사진(배경 투명 PNG)으로 바꿀 때는
+    <svg class="gem">를 <img class="gem" src="..." alt="...">로 교체하고 폭 규칙(.gem-*)은 그대로 둔다.
+  - 이미지 자리: .slot (톤 채움 + 골드 모서리 + "이미지 교체 · 비율" 캡션).
+  - 숫자는 서로 맞물린다: 12점 합계 61.30ct, 단 한 점 9 + 한정 3, 57면 = 크라운 33 + 파빌리온 24,
+    원석 18.60ct → 7.12ct(38%), 장인 7명 · 15개월 · 4,320시간(점당 평균 360시간), 살롱 13일 × 4팀 = 52자리.
+  - 브랜드·작품·인물은 모두 가상이다.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Inter:wght@400;500&family=Noto+Serif+KR:wght@200;300;400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  /* color — 원본 팩 팔레트 */
+  --bg:#070707;
+  --spot:#1c1a17;
+  --text:#ece7dd;
+  --meta:#8a8478;
+  --gold:#c8a96a;
+  --gold-line:rgba(200,169,106,.34);   /* 목록·타임라인 행 구분용 옅은 골드 헤어라인 */
+  --gold-faint:rgba(200,169,106,.18);  /* 문자판 보조선 */
+  --slot:#0e0d0b;                      /* 이미지 슬롯 톤 (spot과 bg 사이) */
+  /* type */
+  --f-display:"Cormorant","Noto Serif KR","Bodoni Moda","Times New Roman",serif;
+  --f-kr:"Noto Serif KR","Cormorant",serif;
+  --f-label:"Inter","Pretendard Variable","Pretendard",system-ui,sans-serif;
+  --fs-hero:clamp(4rem,9.2vw,8.5rem);
+  --fs-giant:clamp(9rem,32vw,29rem);
+  --fs-date:clamp(3rem,6.4vw,5.75rem);
+  --fs-h2:clamp(2rem,3.4vw,3.125rem);
+  --fs-statement:clamp(1.75rem,3.6vw,3.25rem);
+  --fs-h3:clamp(1.125rem,1.4vw,1.3125rem);
+  --fs-sub:clamp(1rem,1.6vw,1.25rem);
+  --fs-body:1.0625rem;
+  --fs-small:.9375rem;
+  --fs-label:.75rem;
+  /* space */
+  --pad:clamp(24px,4.45vw,64px);
+  --max:1100px;
+  --max-wide:1312px;
+  --sec:clamp(112px,13vw,200px);
+  --sec-dense:clamp(88px,8.5vw,128px);
+  --gap:clamp(24px,4vh,56px);
+  --dial:clamp(300px,40vw,600px);
+  /* shape */
+  --pill:999px;
+  --hair:1px;
+  /* motion */
+  --dur:900ms;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --dur-hover:260ms;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--f-kr);font-size:var(--fs-body);line-height:1.8;font-weight:400;word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img,svg{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p,dl,dd,ol,ul,figure{margin:0;padding:0}
+ol,ul{list-style:none}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:var(--pad);top:-60px;z-index:100;background:var(--bg);color:var(--text);padding:10px 16px;border:var(--hair) solid var(--gold);font:500 var(--fs-label)/1 var(--f-label);letter-spacing:.12em}
+.skip:focus{top:12px}
+:focus-visible{outline:var(--hair) solid var(--gold);outline-offset:5px}
+::selection{background:var(--gold);color:var(--bg)}
+
+/* ---------- type primitives ---------- */
+.label{font:400 var(--fs-label)/1.5 var(--f-label);letter-spacing:.22em;text-transform:uppercase;color:var(--meta)}
+.label.gold{color:var(--gold)}
+.meta{font:400 .8125rem/1.6 var(--f-label);letter-spacing:.06em;color:var(--meta)}
+.fr{font-family:"Cormorant",serif;font-style:italic;font-weight:400;letter-spacing:.02em}
+.h2{font-family:var(--f-display);font-weight:300;font-size:var(--fs-h2);line-height:1.2;letter-spacing:-.005em}
+.h2 .fr{display:block;margin-top:.35em;font-size:clamp(1.125rem,1.7vw,1.5rem);color:var(--meta);letter-spacing:.04em}
+.body{max-width:27em;color:var(--text)}
+.body.muted{color:var(--meta)}
+.num{font-family:"Cormorant",serif;font-variant-numeric:lining-nums tabular-nums}
+.nowrap{white-space:nowrap}
+
+/* ---------- signature: hairline + facet dial glyph ---------- */
+.mk{display:flex;align-items:center;gap:14px;color:var(--gold)}
+.mk i{display:block;width:clamp(40px,4.4vw,64px);height:var(--hair);background:var(--gold)}
+.mk svg{width:22px;height:22px;overflow:visible}
+.mk .hand{transform:rotate(calc(var(--h,0) * 30deg))}
+.mk-row{display:flex;align-items:center;gap:20px}
+.mk-row.center{justify-content:center;flex-direction:column;gap:18px}
+.seg{display:block;width:48px;height:var(--hair);background:var(--gold)}
+
+/* ---------- controls ---------- */
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;padding:0 30px;border:var(--hair) solid var(--gold);border-radius:var(--pill);color:var(--gold);font:500 var(--fs-label)/1 var(--f-label);letter-spacing:.2em;text-transform:uppercase;white-space:nowrap;transition:background-color var(--dur-hover) ease,color var(--dur-hover) ease}
+.pill:hover{background:var(--gold);color:var(--bg)}
+.pill:active{background:transparent;color:var(--gold)}
+.pill.sm{min-height:36px;padding:0 18px;letter-spacing:.16em}
+.tlink{display:inline-flex;align-items:center;gap:10px;min-height:44px;font:400 var(--fs-label)/1 var(--f-label);letter-spacing:.2em;text-transform:uppercase;color:var(--text);transition:color var(--dur-hover) ease}
+.tlink span{border-bottom:var(--hair) solid var(--gold-line);padding-bottom:6px;transition:border-color var(--dur-hover) ease}
+.tlink:hover{color:var(--gold)}
+.tlink:hover span{border-color:var(--gold)}
+
+/* ---------- nav ---------- */
+.nav{position:fixed;inset:0 0 auto 0;z-index:50;height:76px;padding:0 var(--pad);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;background:linear-gradient(180deg,var(--bg) 0%,rgba(7,7,7,.82) 58%,rgba(7,7,7,0) 100%)}
+.nav-l{display:flex;gap:clamp(20px,2.4vw,36px)}
+.nav-l a,.m-menu a{font:400 .8125rem/1 var(--f-label);letter-spacing:.16em;color:var(--text);padding:10px 0;transition:color var(--dur-hover) ease}
+.nav-l a:hover,.nav-l a[aria-current="true"]{color:var(--gold)}
+.mark{font:500 1.5rem/1 "Cormorant",serif;letter-spacing:.38em;padding-left:.38em;color:var(--text)}
+.nav-r{justify-self:end;display:flex;align-items:center;gap:16px}
+.menu-btn{display:none;min-height:44px;padding:0 4px;background:none;border:0;color:var(--text);font:400 .8125rem/1 var(--f-label);letter-spacing:.16em;cursor:pointer}
+.menu-btn span{display:inline-block;width:18px;height:var(--hair);background:var(--gold);vertical-align:middle;margin-left:10px}
+.m-menu{display:none}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100svh;display:grid;place-items:center;padding:96px var(--pad) 64px;background:radial-gradient(circle at 50% 43%,var(--spot) 0%,var(--bg) 62%);overflow:hidden}
+.hero-grid{width:100%;max-width:var(--max-wide);display:grid;grid-template-columns:minmax(0,1fr) var(--dial) minmax(0,1fr);grid-template-areas:"l stage r" ". title .";column-gap:32px;align-items:center}
+.stage{grid-area:stage;position:relative;aspect-ratio:1;color:var(--gold)}
+.stage .dial{position:absolute;inset:0;width:100%;height:100%;overflow:visible;-webkit-mask-image:linear-gradient(#000 74%,rgba(0,0,0,.28) 90%);mask-image:linear-gradient(#000 74%,rgba(0,0,0,.28) 90%)}
+.gem-wrap{position:absolute;left:50%;top:50%;width:64%;transform:translate(-50%,-52%);perspective:1400px}
+.gem{width:100%;height:auto;overflow:visible}
+.floor{position:absolute;left:12%;right:12%;bottom:-16%;height:14%;background:radial-gradient(ellipse at center,rgba(200,169,106,.13) 0%,rgba(200,169,106,0) 68%)}
+.hero-title{grid-area:title;text-align:center;margin-top:calc(var(--dial) * -.14);position:relative}
+.hero h1{font-family:"Cormorant",serif;font-weight:300;font-size:var(--fs-hero);line-height:.9;letter-spacing:.02em}
+.hero-sub{margin-top:18px;font-family:var(--f-kr);font-weight:300;font-size:var(--fs-sub);letter-spacing:.06em;color:var(--text)}
+.hero-sub .fr{color:var(--meta);margin-left:.4em}
+.hero-l{grid-area:l;align-self:center;max-width:300px;display:grid;gap:20px}
+.hero-l .kr{font-family:var(--f-kr);font-weight:300;font-size:clamp(1.75rem,2.4vw,2.25rem);line-height:1.2;letter-spacing:.04em}
+.hero-l p.body{font-size:var(--fs-small);line-height:1.85;color:var(--meta)}
+.hero-r{grid-area:r;justify-self:end;align-self:center;display:grid;gap:28px;justify-items:end;text-align:right}
+.spec{display:grid;gap:14px}
+.spec div{display:grid;gap:2px}
+.spec dt{font:400 .6875rem/1.4 var(--f-label);letter-spacing:.22em;text-transform:uppercase;color:var(--meta)}
+.spec dd{font-family:var(--f-display);font-weight:400;font-size:1.25rem;line-height:1.3;letter-spacing:.02em}
+.hero-foot{position:absolute;left:var(--pad);right:var(--pad);bottom:28px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+.scroll-cue{display:flex;align-items:center;gap:12px}
+.scroll-cue i{display:block;width:var(--hair);height:28px;background:linear-gradient(var(--gold),rgba(200,169,106,0))}
+
+/* ---------- sections ---------- */
+.sec{position:relative;padding:var(--sec) var(--pad)}
+.sec.dense{padding-top:var(--sec-dense);padding-bottom:var(--sec-dense)}
+.wrap{max-width:var(--max-wide);margin:0 auto}
+.wrap.narrow{max-width:var(--max)}
+.g12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px}
+
+/* I prologue — void */
+.prologue .statement{grid-column:2 / span 9;margin-top:clamp(56px,7vw,96px);font-family:var(--f-kr);font-weight:200;font-size:var(--fs-statement);line-height:1.42;letter-spacing:-.01em}
+.prologue .statement em{font-style:normal;color:var(--meta)}
+.prologue .side{grid-column:8 / span 5;margin-top:clamp(56px,6vw,88px);display:grid;gap:36px}
+.facts{display:flex;flex-wrap:wrap;border-top:var(--hair) solid var(--gold-line)}
+.facts div{flex:1 1 0;min-width:96px;padding:18px 16px 0 0}
+.facts dt{order:2;font:400 .75rem/1.5 var(--f-label);letter-spacing:.12em;color:var(--meta);margin-top:6px}
+.facts div{display:flex;flex-direction:column}
+.facts dd{font-family:"Cormorant",serif;font-weight:300;font-size:clamp(1.75rem,2.4vw,2.25rem);line-height:1;font-variant-numeric:lining-nums}
+
+/* II collection — dense index */
+.collection{background:radial-gradient(circle at 18% 30%,var(--spot) 0%,rgba(7,7,7,0) 34%)}
+.col-aside{grid-column:1 / span 4;align-self:start;position:sticky;top:112px;display:grid;gap:28px;padding-right:24px}
+.col-list{grid-column:5 / span 8}
+.mini{width:min(220px,100%);aspect-ratio:1;color:var(--gold);position:relative}
+.mini svg{width:100%;height:100%;overflow:visible}
+.mini .hand{transform:rotate(calc(var(--h,12) * 30deg));transition:transform var(--dur) var(--ease)}
+.mini-cap{min-height:3.2em}
+.mini-cap b{display:block;font-family:var(--f-display);font-weight:400;font-size:1.375rem;line-height:1.3;color:var(--text)}
+.idx-head,.idx li{display:grid;grid-template-columns:56px minmax(0,1.7fr) minmax(0,.8fr) minmax(0,1.5fr) 64px minmax(0,.8fr);column-gap:16px;align-items:baseline}
+.idx-head{padding:0 0 14px;font:400 .6875rem/1.4 var(--f-label);letter-spacing:.2em;text-transform:uppercase;color:var(--meta)}
+.idx-head .r,.idx .ct{text-align:right}
+.idx li{position:relative;padding:20px 0 18px;border-top:var(--hair) solid var(--gold-line)}
+.idx li::before{content:"";position:absolute;left:0;top:-1px;width:0;height:var(--hair);background:var(--gold);transition:width var(--dur) var(--ease)}
+.idx li:hover::before,.idx li:focus-within::before,.idx li.on::before{width:100%}
+.idx .n{font-family:"Cormorant",serif;font-size:1.0625rem;letter-spacing:.06em;color:var(--meta);transition:color var(--dur-hover) ease}
+.idx li:hover .n,.idx li.on .n,.idx li:focus-within .n{color:var(--gold)}
+.idx .nm{font-family:var(--f-kr);font-weight:400;font-size:1.1875rem;line-height:1.35}
+.idx .nm .fr{display:block;font-size:1rem;color:var(--meta);margin-top:2px}
+.idx .nm a{background-image:linear-gradient(var(--gold),var(--gold));background-size:0 1px;background-repeat:no-repeat;background-position:0 100%;transition:background-size var(--dur) var(--ease)}
+.idx .nm a:hover,.idx .nm a:focus-visible{background-size:100% 1px}
+.idx .ty,.idx .st,.idx .ed{font:400 .875rem/1.55 var(--f-label);letter-spacing:.02em;color:var(--text)}
+.idx .ed{color:var(--meta)}
+.idx .ed.one{color:var(--text)}
+.idx .ct{font-family:"Cormorant",serif;font-size:1.25rem;font-variant-numeric:lining-nums tabular-nums}
+.idx-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px;padding-top:20px;border-top:var(--hair) solid var(--gold)}
+
+/* showcase pieces */
+.show{min-height:100svh;display:grid;align-items:center;overflow:hidden;padding-top:clamp(80px,8vw,120px);padding-bottom:clamp(80px,8vw,120px)}
+.show.left{background:radial-gradient(circle at 30% 54%,var(--spot) 0%,var(--bg) 44%)}
+.show.right{background:radial-gradient(circle at 70% 54%,var(--spot) 0%,var(--bg) 44%)}
+.show .g12{align-items:center}
+.piece{position:relative;display:flex;flex-direction:column;align-items:center;perspective:1400px}
+.left .piece{grid-column:1 / span 6}
+.right .piece{grid-column:7 / span 6;grid-row:1}
+.left .copy{grid-column:8 / span 4}
+.right .copy{grid-column:2 / span 4;grid-row:1}
+.chain{width:var(--hair);height:clamp(80px,16vh,180px);background:linear-gradient(rgba(200,169,106,0),var(--gold))}
+.bail{width:14px;height:22px;border:var(--hair) solid var(--gold);border-radius:var(--pill);margin-bottom:-2px}
+.gem-miroir{width:clamp(180px,20vw,290px)}
+.gem-goutte{width:clamp(190px,21vw,300px)}
+.piece .floor{position:static;width:70%;height:30px;margin-top:22px}
+.copy{display:grid;gap:var(--gap);justify-items:start}
+.copy .body{font-size:1.125rem}
+.copy .spec{gap:10px}
+.copy .spec dd{font-size:1.125rem}
+.ctas{display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px}
+
+/* IV atelier — giant 57 */
+.atelier{background:radial-gradient(circle at 24% 72%,var(--spot) 0%,rgba(7,7,7,0) 36%)}
+.atelier .g12{align-items:end}
+.big57{grid-column:1 / span 6;position:relative}
+.big57 .n{display:block;font-family:"Cormorant",serif;font-weight:300;font-size:var(--fs-giant);line-height:.76;letter-spacing:-.03em;margin-left:-.05em;font-variant-numeric:lining-nums}
+.big57 .label{margin-top:28px}
+.at-copy{grid-column:7 / span 6;display:grid;gap:36px}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;color:var(--gold)}
+.plans figure{display:grid;gap:16px}
+.plans svg{width:100%;aspect-ratio:1;overflow:visible}
+.plans figcaption{display:flex;justify-content:space-between;align-items:baseline;border-top:var(--hair) solid var(--gold-line);padding-top:10px}
+.plans figcaption b{font-family:"Cormorant",serif;font-weight:400;font-size:1.5rem;color:var(--text);font-variant-numeric:lining-nums}
+.parts{display:grid;gap:4px;margin-top:2px}
+.parts div{display:flex;justify-content:space-between;font:400 .8125rem/1.7 var(--f-label);letter-spacing:.04em;color:var(--meta)}
+.parts dd{color:var(--text);font-variant-numeric:tabular-nums}
+
+/* VI provenance — timeline + slots */
+.prov-h{grid-column:1 / span 7;margin-top:40px}
+.prov-p{grid-column:8 / span 5;margin-top:48px}
+.tl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:24px;row-gap:48px;margin-top:clamp(56px,6vw,88px)}
+.tl li{position:relative;border-top:var(--hair) solid var(--gold-line);padding-top:30px;display:grid;gap:8px;align-content:start}
+.tl li svg{position:absolute;left:0;top:-7px;width:13px;height:13px;color:var(--gold);background:var(--bg)}
+.tl li:last-child{border-top-color:var(--gold)}
+.tl .d{font-family:"Cormorant",serif;font-size:1.25rem;letter-spacing:.02em;font-variant-numeric:lining-nums tabular-nums}
+.tl h3{font-family:var(--f-kr);font-weight:400;font-size:var(--fs-h3);line-height:1.35}
+.tl p{font-size:var(--fs-small);line-height:1.75;color:var(--meta)}
+.slots{margin-top:clamp(64px,7vw,104px);align-items:end}
+.slots figure:first-child{grid-column:1 / span 7}
+.slots figure:last-child{grid-column:9 / span 4}
+.slot{position:relative;display:grid;place-items:center;aspect-ratio:var(--ar,16/9);background:
+  linear-gradient(var(--gold),var(--gold)) left top/18px 1px no-repeat,
+  linear-gradient(var(--gold),var(--gold)) left top/1px 18px no-repeat,
+  linear-gradient(var(--gold),var(--gold)) right top/18px 1px no-repeat,
+  linear-gradient(var(--gold),var(--gold)) right top/1px 18px no-repeat,
+  linear-gradient(var(--gold),var(--gold)) left bottom/18px 1px no-repeat,
+  linear-gradient(var(--gold),var(--gold)) left bottom/1px 18px no-repeat,
+  linear-gradient(var(--gold),var(--gold)) right bottom/18px 1px no-repeat,
+  linear-gradient(var(--gold),var(--gold)) right bottom/1px 18px no-repeat,
+  radial-gradient(circle at 50% 45%,var(--spot) 0%,var(--slot) 70%)}
+.slot span{display:flex;flex-direction:column;align-items:center;gap:12px;color:var(--meta)}
+.slot span svg{width:22px;height:22px;color:var(--gold)}
+.slots figcaption{margin-top:14px}
+
+/* VII salon — CTA */
+.salon{background:radial-gradient(circle at 50% 50%,var(--spot) 0%,var(--bg) 58%);text-align:center}
+.salon .wrap{max-width:820px;display:grid;justify-items:center;gap:var(--gap)}
+.salon .date+.label{margin-top:calc(var(--gap) * -.6)}
+.date{font-family:"Cormorant",serif;font-weight:300;font-size:var(--fs-date);line-height:1;letter-spacing:.01em;font-variant-numeric:lining-nums}
+.date span{color:var(--gold);font-weight:300;margin:0 .18em}
+.times{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 0}
+.times li{padding:0 20px;border-left:var(--hair) solid var(--gold-line);font-family:"Cormorant",serif;font-size:1.375rem;font-variant-numeric:lining-nums tabular-nums}
+.times li:first-child{border-left:0}
+.salon .body{margin:0 auto}
+.salon .ctas{justify-content:center}
+
+/* footer */
+.foot{position:relative;overflow:hidden;border-top:var(--hair) solid var(--gold);padding:clamp(96px,10vw,140px) var(--pad) 36px;text-align:center}
+.foot-dial{position:absolute;left:50%;bottom:0;width:min(960px,150vw);aspect-ratio:1;transform:translate(-50%,64%);color:var(--gold);opacity:.6;pointer-events:none;-webkit-mask-image:linear-gradient(rgba(0,0,0,.25),#000 30%);mask-image:linear-gradient(rgba(0,0,0,.25),#000 30%)}
+.foot-dial svg{width:100%;height:100%}
+.foot-in{position:relative;display:grid;justify-items:center;gap:28px}
+.foot .mark{font-size:clamp(2rem,3.4vw,2.75rem)}
+.foot-tag{font-size:1.125rem;color:var(--meta)}
+.foot-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 32px}
+.foot-nav a{font:400 .75rem/1 var(--f-label);letter-spacing:.2em;padding:12px 0;color:var(--text);transition:color var(--dur-hover) ease}
+.foot-nav a:hover{color:var(--gold)}
+.addr{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;gap:12px 56px;margin-top:8px}
+.addr div{display:grid;gap:2px}
+.addr dt{font:400 .6875rem/1.5 var(--f-label);letter-spacing:.22em;text-transform:uppercase;color:var(--meta)}
+.addr dd{font-size:var(--fs-small);line-height:1.6}
+.copy-r{margin-top:clamp(240px,25vw,360px);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 24px;position:relative}
+
+/* motion — reveal & scroll-turn (전부 reduced-motion에서 꺼짐) */
+.js .rv{opacity:0;transform:translateY(16px);transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.js .rv.in{opacity:1;transform:none}
+.glint{animation:glint 5.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.glint:nth-of-type(odd){animation-delay:-2.4s}
+@keyframes glint{0%,100%{opacity:.25;transform:scale(.6)}45%{opacity:1;transform:scale(1)}}
+.hero .gem{animation:float 9s var(--ease) infinite alternate}
+@keyframes float{from{transform:translateY(-6px) rotateY(-8deg)}to{transform:translateY(6px) rotateY(8deg)}}
+@supports (animation-timeline:view()){
+  .turn{animation:turn linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+  @keyframes turn{from{transform:rotateY(-24deg)}to{transform:rotateY(24deg)}}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  .js .rv{opacity:1;transform:none}
+  .turn,.hero .gem{transform:none}
+}
+
+/* ---------- breakpoints: 1080 / 720 ---------- */
+@media (max-width:1080px){
+  .nav-l{gap:20px}
+  .hero{min-height:auto;padding-top:112px;padding-bottom:96px}
+  .hero-grid{--dial:min(68vw,540px);grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"stage stage" "title title" "l r";row-gap:56px}
+  .stage{width:var(--dial);justify-self:center}
+  .hero-title{margin-top:calc(var(--dial) * -.2)}
+  .hero-l{max-width:none}
+  .hero-foot{display:none}
+  .prologue .statement{grid-column:1 / span 11}
+  .prologue .side{grid-column:5 / span 8}
+  .col-aside{grid-column:1 / -1;position:static;grid-template-columns:200px 1fr;align-items:center;padding:0 0 56px}
+  .col-list{grid-column:1 / -1}
+  .left .piece,.right .piece{grid-column:1 / span 6}
+  .left .copy,.right .copy{grid-column:7 / span 6}
+  .right .piece{grid-column:7 / span 6}
+  .right .copy{grid-column:1 / span 6}
+  .big57,.at-copy{grid-column:1 / -1}
+  .at-copy{margin-top:48px}
+  .tl{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .slots figure:first-child{grid-column:1 / span 7}
+  .slots figure:last-child{grid-column:8 / span 5}
+}
+@media (max-width:720px){
+  .nav{grid-template-columns:1fr auto;height:64px}
+  .nav-l,.nav-r .pill{display:none}
+  .mark{font-size:1.25rem}
+  .nav-r{grid-column:2}
+  .menu-btn{display:inline-flex;align-items:center}
+  .m-menu{position:fixed;top:64px;left:0;right:0;z-index:49;background:var(--bg);border-bottom:var(--hair) solid var(--gold-line);padding:8px var(--pad) 24px}
+  .m-menu.open{display:grid}
+  .m-menu a{padding:16px 0;border-top:var(--hair) solid var(--gold-line)}
+  .hero{padding-top:96px;padding-bottom:72px}
+  .hero-grid{--dial:min(88vw,420px);grid-template-columns:minmax(0,1fr);grid-template-areas:"stage" "title" "l" "r";row-gap:48px}
+  .hero-title{margin-top:calc(var(--dial) * -.2)}
+  .hero-r{justify-self:start;justify-items:start;text-align:left;width:100%}
+  .hero-r .spec{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:18px 16px}
+  .g12{column-gap:16px}
+  .prologue .statement,.prologue .side{grid-column:1 / -1}
+  .col-aside{grid-template-columns:minmax(0,1fr);gap:32px}
+  .mini{width:148px}
+  .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}
+  .prov-h,.prov-p{grid-column:1 / -1}
+  .prov-p{margin-top:24px}
+  .idx-head{display:none}
+  .idx li{grid-template-columns:40px minmax(0,1fr) auto;grid-template-areas:"n nm ct" "n ty ed" "n st st";row-gap:4px;column-gap:12px}
+  .idx .n{grid-area:n}.idx .nm{grid-area:nm}.idx .ct{grid-area:ct}.idx .ty{grid-area:ty}.idx .ed{grid-area:ed;text-align:right}.idx .st{grid-area:st}
+  .show{min-height:auto;padding-top:96px;padding-bottom:96px}
+  .show.left,.show.right{background:radial-gradient(circle at 50% 30%,var(--spot) 0%,var(--bg) 52%)}
+  .left .piece,.right .piece,.left .copy,.right .copy{grid-column:1 / -1;grid-row:auto}
+  .copy{margin-top:56px}
+  .gem-miroir{width:52vw}
+  .gem-goutte{width:54vw}
+  .big57 .n{font-size:clamp(9rem,52vw,14rem)}
+  .tl{grid-template-columns:minmax(0,1fr)}
+  .slots figure:first-child,.slots figure:last-child{grid-column:1 / -1}
+  .slots figure:last-child{margin-top:40px;width:72%}
+  .times li{padding:0 14px;font-size:1.25rem}
+  .addr{grid-template-columns:1fr;gap:20px}
+  .copy-r{justify-content:center;text-align:center}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+
+<!-- 공용 SVG 심벌: 보석 3종 + 문자판 + 브릴리언트 평면도 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<symbol id="gem-minuit" viewBox="-203.5 -88.3 407.1 270.1">
+<defs><clipPath id="gem-minuit-c"><polygon points="-197.5,6.0 -194.5,-8.9 -152.7,-37.4 -92.2,-73.7 -17.8,-82.3 67.0,-78.5 112.6,-64.3 197.5,-6.0 197.5,0.9 194.5,15.8 44.7,138.9 0.0,175.7 -197.5,12.8"/></clipPath><linearGradient id="gem-minuit-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0" stop-opacity=".30"/><stop offset=".42" stop-color="#fffaf0" stop-opacity="0"/><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs>
+<g stroke="rgba(255,250,240,0.20)" stroke-width=".7" stroke-linejoin="round">
+<polygon fill="#797369" points="-31.3,-37.7 46.7,-37.1 46.7,-30.2 -31.3,-30.8"/>
+<polygon fill="#21201c" points="-104.5,-32.5 -31.3,-37.7 -31.3,-30.8 -104.5,-25.7"/>
+<polygon fill="#716b61" points="36.7,-59.6 -31.3,-37.7 46.7,-37.1"/>
+<polygon fill="#e6e1d5" points="46.7,-37.1 117.6,-30.9 117.6,-24.0 46.7,-30.2"/>
+<polygon fill="#6b665c" points="36.7,-59.6 46.7,-37.1 117.6,-30.9"/>
+<polygon fill="#46423b" points="-82.0,-56.0 -104.5,-32.5 -31.3,-37.7"/>
+<polygon fill="#0c0c0a" points="-31.3,-30.8 46.7,-30.2 10.7,128.3"/>
+<polygon fill="#0c0c0a" points="-104.5,-25.7 -31.3,-30.8 -24.0,129.4"/>
+<polygon fill="#161512" points="-161.8,-22.4 -104.5,-32.5 -104.5,-25.7 -161.8,-15.6"/>
+<polygon fill="#0c0c0a" points="46.7,-30.2 117.6,-24.0 10.7,128.3"/>
+<polygon fill="#ccc5b7" points="-17.8,-82.3 36.7,-59.6 -31.3,-37.7 -82.0,-56.0"/>
+<polygon fill="#262420" points="-82.0,-56.0 -161.8,-22.4 -104.5,-32.5"/>
+<polygon fill="#857f73" points="117.6,-30.9 170.5,-19.9 170.5,-13.1 117.6,-24.0"/>
+<polygon fill="#0c0c0a" points="-161.8,-15.6 -104.5,-25.7 -24.0,129.4"/>
+<polygon fill="#45413a" points="67.0,-78.5 133.9,-46.1 117.6,-30.9 36.7,-59.6"/>
+<polygon fill="#e1dbce" points="133.9,-46.1 117.6,-30.9 170.5,-19.9"/>
+<polygon fill="#5a554d" points="-17.8,-82.3 67.0,-78.5 36.7,-59.6"/>
+<polygon fill="#0d0c0b" points="117.6,-24.0 170.5,-13.1 39.2,132.3"/>
+<polygon fill="#4e4942" points="-92.2,-73.6 -17.8,-82.3 -82.0,-56.0"/>
+<polygon fill="#0c0c0a" points="-31.3,-30.8 10.7,128.3 0.0,175.7 -24.0,129.4"/>
+<polygon fill="#0c0c0a" points="-194.5,-8.9 -161.8,-22.4 -161.8,-15.6 -194.5,-2.0"/>
+<polygon fill="#312e29" points="-92.2,-73.6 -82.0,-56.0 -161.8,-22.4 -152.7,-37.4"/>
+<polygon fill="#0c0c0b" points="117.6,-24.0 39.2,132.3 0.0,175.7 10.7,128.3"/>
+<polygon fill="#48443d" points="133.9,-46.1 170.5,-19.9 197.5,-6.0"/>
+<polygon fill="#817b70" points="170.5,-19.9 197.5,-6.0 197.5,0.9 170.5,-13.1"/>
+<polygon fill="#0c0c0a" points="-194.5,-2.0 -161.8,-15.6 -44.7,134.8"/>
+<polygon fill="#312f2a" points="-152.7,-37.4 -194.5,-8.9 -161.8,-22.4"/>
+<polygon fill="#0c0c0a" points="-161.8,-15.6 -24.0,129.4 0.0,175.7 -44.7,134.8"/>
+<polygon fill="#0c0c0a" points="170.5,-13.1 197.5,0.9 39.2,132.3"/>
+<polygon fill="#bbb4a7" points="67.0,-78.5 112.6,-64.3 133.9,-46.1"/>
+<polygon fill="#0c0c0a" points="197.5,0.9 44.7,138.9 0.0,175.7 39.2,132.3"/>
+<polygon fill="#0c0c0a" points="-197.5,12.8 -194.5,-2.0 -44.7,134.8"/>
+<polygon fill="#0c0c0a" points="-197.5,12.8 -44.7,134.8 0.0,175.7 -39.2,141.5"/>
+<polygon fill="#0c0c0a" points="-197.5,6.0 -194.5,-8.9 -194.5,-2.0 -197.5,12.8"/>
+<polygon fill="#0c0c0a" points="197.5,0.9 194.5,15.8 44.7,138.9"/>
+<polygon fill="#3a3731" fill-opacity="0.62" points="-112.6,-57.5 -92.2,-73.6 -152.7,-37.4"/>
+<polygon fill="#191815" fill-opacity="0.62" points="112.6,-64.3 152.7,-23.4 197.5,-6.0 133.9,-46.1"/>
+<polygon fill="#444039" fill-opacity="0.62" points="-152.7,-37.4 -197.5,6.0 -194.5,-8.9"/>
+<polygon fill="#0c0c0a" fill-opacity="0.62" points="197.5,-6.0 194.5,8.9 194.5,15.8 197.5,0.9"/>
+<polygon fill="#767166" fill-opacity="0.3" points="112.6,-64.3 92.2,-48.1 17.8,-39.4 -67.0,-43.3 -112.6,-57.5 -92.2,-73.6 -17.8,-82.3 67.0,-78.5"/>
+<polygon fill="#635e55" fill-opacity="0.62" points="161.8,29.3 24.0,144.4 0.0,175.7 44.7,138.9"/>
+<polygon fill="#1f1e1a" fill-opacity="0.62" points="152.7,-23.4 197.5,-6.0 194.5,8.9"/>
+<polygon fill="#4f4b43" fill-opacity="0.62" points="-112.6,-57.5 -152.7,-37.4 -197.5,6.0 -133.9,-14.8"/>
+<polygon fill="#666157" fill-opacity="0.62" points="-117.6,37.7 -39.2,141.5 0.0,175.7 -10.7,145.4"/>
+<polygon fill="#1d1b18" fill-opacity="0.62" points="112.6,-64.3 92.2,-48.1 152.7,-23.4"/>
+<polygon fill="#262420" fill-opacity="0.62" points="-170.5,26.8 -197.5,12.8 -39.2,141.5"/>
+<polygon fill="#c6bfb1" fill-opacity="0.62" points="31.3,44.6 -10.7,145.4 0.0,175.7 24.0,144.4"/>
+<polygon fill="#c0b9ab" fill-opacity="0.62" points="194.5,15.8 161.8,29.3 44.7,138.9"/>
+<polygon fill="#2f2d28" fill-opacity="0.62" points="-170.5,19.9 -197.5,6.0 -197.5,12.8 -170.5,26.8"/>
+<polygon fill="#1f1e1b" fill-opacity="0.62" points="152.7,-23.4 194.5,8.9 161.8,22.4"/>
+<polygon fill="#d5cec0" fill-opacity="0.62" points="-67.0,-43.3 -112.6,-57.5 -133.9,-14.8"/>
+<polygon fill="#504c44" fill-opacity="0.62" points="-133.9,-14.8 -170.5,19.9 -197.5,6.0"/>
+<polygon fill="#0c0c0a" fill-opacity="0.62" points="194.5,8.9 161.8,22.4 161.8,29.3 194.5,15.8"/>
+<polygon fill="#2f2d28" fill-opacity="0.62" points="-117.6,37.7 -170.5,26.8 -39.2,141.5"/>
+<polygon fill="#8c8679" fill-opacity="0.62" points="92.2,-48.1 82.0,-4.9 161.8,22.4 152.7,-23.4"/>
+<polygon fill="#d6cfc1" fill-opacity="0.62" points="161.8,29.3 104.5,39.4 24.0,144.4"/>
+<polygon fill="#928b7e" fill-opacity="0.62" points="92.2,-48.1 17.8,-39.4 82.0,-4.9"/>
+<polygon fill="#938c7f" fill-opacity="0.62" points="-133.9,-14.8 -117.6,30.9 -170.5,19.9"/>
+<polygon fill="#918b7e" fill-opacity="0.62" points="-46.7,44.0 -117.6,37.7 -10.7,145.4"/>
+<polygon fill="#8a8477" fill-opacity="0.62" points="104.5,39.4 31.3,44.6 24.0,144.4"/>
+<polygon fill="#ebe6db" fill-opacity="0.62" points="-67.0,-43.3 -133.9,-14.8 -117.6,30.9 -36.7,-1.3"/>
+<polygon fill="#8e887b" fill-opacity="0.62" points="17.8,-39.4 -67.0,-43.3 -36.7,-1.3"/>
+<polygon fill="#2b2925" fill-opacity="0.62" points="-117.6,30.9 -170.5,19.9 -170.5,26.8 -117.6,37.7"/>
+<polygon fill="#e3ddd0" fill-opacity="0.62" points="31.3,44.6 -46.7,44.0 -10.7,145.4"/>
+<polygon fill="#393631" fill-opacity="0.62" points="82.0,-4.9 161.8,22.4 104.5,32.5"/>
+<polygon fill="#0c0c0a" fill-opacity="0.62" points="161.8,22.4 104.5,32.5 104.5,39.4 161.8,29.3"/>
+<polygon fill="#ded7ca" fill-opacity="0.62" points="17.8,-39.4 -36.7,-1.3 31.3,37.7 82.0,-4.9"/>
+<polygon fill="#948d80" fill-opacity="0.62" points="82.0,-4.9 104.5,32.5 31.3,37.7"/>
+<polygon fill="#fffdf8" fill-opacity="0.62" points="-36.7,-1.3 -46.7,37.1 -117.6,30.9"/>
+<polygon fill="#1e1d19" fill-opacity="0.62" points="-46.7,37.1 -117.6,30.9 -117.6,37.7 -46.7,44.0"/>
+<polygon fill="#12110f" fill-opacity="0.62" points="104.5,32.5 31.3,37.7 31.3,44.6 104.5,39.4"/>
+<polygon fill="#524e46" fill-opacity="0.62" points="-36.7,-1.3 31.3,37.7 -46.7,37.1"/>
+<polygon fill="#403d37" fill-opacity="0.62" points="31.3,37.7 -46.7,37.1 -46.7,44.0 31.3,44.6"/>
+</g>
+<rect x="-203.5" y="-88.3" width="407.1" height="270.1" fill="url(#gem-minuit-g)" clip-path="url(#gem-minuit-c)"/>
+<path class="glint" d="M-79.0,-88.3Q-79.0,-64.3 -71.3,-64.3Q-79.0,-64.3 -79.0,-40.3Q-79.0,-64.3 -86.7,-64.3Q-79.0,-64.3 -79.0,-88.3Z" fill="#fffaf0"/>
+<path class="glint" d="M-95.8,-64.3Q-79.0,-64.3 -79.0,-67.2Q-79.0,-64.3 -62.2,-64.3Q-79.0,-64.3 -79.0,-61.4Q-79.0,-64.3 -95.8,-64.3Z" fill="#fffaf0"/>
+<path class="glint" d="M86.9,-42.2Q86.9,-28.2 91.4,-28.2Q86.9,-28.2 86.9,-14.2Q86.9,-28.2 82.4,-28.2Q86.9,-28.2 86.9,-42.2Z" fill="#fffaf0"/>
+<path class="glint" d="M77.1,-28.2Q86.9,-28.2 86.9,-29.8Q86.9,-28.2 96.7,-28.2Q86.9,-28.2 86.9,-26.5Q86.9,-28.2 77.1,-28.2Z" fill="#fffaf0"/>
+<path class="glint" d="M-23.7,62.5Q-23.7,72.5 -20.5,72.5Q-23.7,72.5 -23.7,82.5Q-23.7,72.5 -26.9,72.5Q-23.7,72.5 -23.7,62.5Z" fill="#fffaf0"/>
+<path class="glint" d="M-30.7,72.5Q-23.7,72.5 -23.7,71.3Q-23.7,72.5 -16.7,72.5Q-23.7,72.5 -23.7,73.7Q-23.7,72.5 -30.7,72.5Z" fill="#fffaf0"/>
+</symbol>
+<symbol id="gem-miroir" viewBox="-127.8 -207.4 257.9 416.0">
+<defs><clipPath id="gem-miroir-c"><polygon points="-121.8,-123.6 -77.2,-178.8 77.2,-201.4 79.3,-200.3 124.0,-158.2 124.0,124.8 79.3,179.9 -75.0,202.6 -77.2,201.4 -121.8,159.4"/></clipPath><linearGradient id="gem-miroir-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0" stop-opacity=".30"/><stop offset=".42" stop-color="#fffaf0" stop-opacity="0"/><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs>
+<g stroke="rgba(236,231,221,0.30)" stroke-width=".7" stroke-linejoin="round">
+<polygon fill="#090909" points="8.8,-41.9 22.2,-68.2 53.7,-33.7 51.0,-16.8"/>
+<polygon fill="#1d1c1b" points="-38.0,-67.7 -13.0,-103.5 22.2,-68.2 8.8,-41.9"/>
+<polygon fill="#e6e0d4" points="22.2,-68.2 68.5,-75.0 62.9,-35.1 53.7,-33.7"/>
+<polygon fill="#56534c" points="-82.4,-96.7 -46.6,-142.8 -13.0,-103.5 -38.0,-67.7"/>
+<polygon fill="#1a1918" points="53.7,-33.7 62.9,-35.1 65.6,-19.0 65.6,77.3 62.9,94.2 53.7,95.6 51.0,79.4 51.0,-16.8"/>
+<polygon fill="#292826" points="-119.7,-122.5 -75.0,-177.7 -46.6,-142.8 -82.4,-96.7"/>
+<polygon fill="#080808" points="8.8,99.6 8.8,-41.9 51.0,-16.8 51.0,79.4"/>
+<polygon fill="#21201e" points="68.5,-75.0 81.9,-52.6 65.6,-19.0 62.9,-35.1"/>
+<polygon fill="#e6e0d4" points="-13.0,-103.5 73.4,-116.2 68.5,-75.0 22.2,-68.2"/>
+<polygon fill="#090909" points="-38.0,119.1 -38.0,-67.7 8.8,-41.9 8.8,99.6"/>
+<polygon fill="#070707" points="-82.4,141.0 -82.4,-96.7 -38.0,-67.7 -38.0,119.1"/>
+<polygon fill="#060606" points="22.2,122.0 8.8,99.6 51.0,79.4 53.7,95.6"/>
+<polygon fill="#0f0f0f" points="81.9,-52.6 81.9,88.9 65.6,77.3 65.6,-19.0"/>
+<polygon fill="#e6e0d4" points="-46.6,-142.8 76.9,-160.9 73.4,-116.2 -13.0,-103.5"/>
+<polygon fill="#0c0c0b" points="73.4,-116.2 98.5,-87.7 81.9,-52.6 68.5,-75.0"/>
+<polygon fill="#070707" points="-119.7,160.5 -119.7,-122.5 -82.4,-96.7 -82.4,141.0"/>
+<polygon fill="#040404" points="68.5,115.2 22.2,122.0 53.7,95.6 62.9,94.2"/>
+<polygon fill="#383632" points="-75.0,-177.7 79.3,-200.3 76.9,-160.9 -46.6,-142.8"/>
+<polygon fill="#0d0d0d" points="81.9,88.9 68.5,115.2 62.9,94.2 65.6,77.3"/>
+<polygon fill="#050505" points="-13.0,147.5 -38.0,119.1 8.8,99.6 22.2,122.0"/>
+<polygon fill="#121211" points="76.9,-160.9 112.6,-125.3 98.5,-87.7 73.4,-116.2"/>
+<polygon fill="#111110" points="98.5,-87.7 98.5,99.1 81.9,88.9 81.9,-52.6"/>
+<polygon fill="#050505" points="-46.6,176.6 -82.4,141.0 -38.0,119.1 -13.0,147.5"/>
+<polygon fill="#040404" points="73.4,134.8 -13.0,147.5 22.2,122.0 68.5,115.2"/>
+<polygon fill="#090909" points="98.5,99.1 73.4,134.8 68.5,115.2 81.9,88.9"/>
+<polygon fill="#050505" points="-75.0,202.6 -119.7,160.5 -82.4,141.0 -46.6,176.6"/>
+<polygon fill="#0c0c0c" points="79.3,-200.3 124.0,-158.2 112.6,-125.3 76.9,-160.9"/>
+<polygon fill="#040404" points="76.9,158.5 -46.6,176.6 -13.0,147.5 73.4,134.8"/>
+<polygon fill="#141413" points="112.6,-125.3 112.6,112.4 98.5,99.1 98.5,-87.7"/>
+<polygon fill="#090909" points="112.6,112.4 76.9,158.5 73.4,134.8 98.5,99.1"/>
+<polygon fill="#040404" points="79.3,179.9 -75.0,202.6 -46.6,176.6 76.9,158.5"/>
+<polygon fill="#1c1b1a" points="124.0,-158.2 124.0,124.8 112.6,112.4 112.6,-125.3"/>
+<polygon fill="#090909" points="124.0,124.8 79.3,179.9 76.9,158.5 112.6,112.4"/>
+<polygon fill="#76726a" fill-opacity="0.9" points="-121.8,-123.6 -77.2,-178.8 -74.4,-166.4 -113.7,-116.4"/>
+<polygon fill="#262523" fill-opacity="0.9" points="-113.7,-116.4 -74.4,-166.4 -70.5,-155.4 -104.5,-110.0"/>
+<polygon fill="#141313" fill-opacity="0.9" points="-121.8,159.4 -121.8,-123.6 -113.7,-116.4 -113.7,141.1"/>
+<polygon fill="#191918" fill-opacity="0.9" points="-104.5,-110.0 -70.5,-155.4 -65.6,-141.9 -94.2,-101.7"/>
+<polygon fill="#e6e0d4" fill-opacity="0.9" points="-77.2,-178.8 77.2,-201.4 61.4,-186.3 -74.4,-166.4"/>
+<polygon fill="#090909" fill-opacity="0.9" points="-113.7,141.1 -113.7,-116.4 -104.5,-110.0 -104.5,124.9"/>
+<polygon fill="#d6d0c5" fill-opacity="0.9" points="-74.4,-166.4 61.4,-186.3 46.8,-172.6 -70.5,-155.4"/>
+<polygon fill="#6c6860" fill-opacity="0.9" points="-104.5,124.9 -104.5,-110.0 -94.2,-101.7 -94.2,107.7"/>
+<polygon fill="#272624" fill-opacity="0.9" points="-70.5,-155.4 46.8,-172.6 33.2,-156.3 -65.6,-141.9"/>
+<polygon fill="#0a0a0a" fill-opacity="0.9" points="-77.2,201.4 -121.8,159.4 -113.7,141.1 -74.4,179.6"/>
+<polygon fill="#1d1c1b" fill-opacity="0.9" points="77.2,-201.4 121.8,-159.4 100.7,-147.8 61.4,-186.3"/>
+<polygon fill="#131312" fill-opacity="0.9" points="-74.4,179.6 -113.7,141.1 -104.5,124.9 -70.5,160.3"/>
+<polygon fill="#646059" fill-opacity="0.9" points="61.4,-186.3 100.7,-147.8 80.7,-137.2 46.8,-172.6"/>
+<polygon fill="#34322e" fill-opacity="0.9" points="46.8,-172.6 80.7,-137.2 61.8,-124.5 33.2,-156.3"/>
+<polygon fill="#1a1a19" fill-opacity="0.9" points="-70.5,160.3 -104.5,124.9 -94.2,107.7 -65.6,139.5"/>
+<polygon fill="#080808" fill-opacity="0.5" points="-65.6,-141.9 33.2,-156.3 61.8,-124.5 61.8,84.9 33.2,125.1 -65.6,139.5 -94.2,107.7 -94.2,-101.7"/>
+<polygon fill="#090909" fill-opacity="0.9" points="77.2,178.8 -77.2,201.4 -74.4,179.6 61.4,159.7"/>
+<polygon fill="#171616" fill-opacity="0.9" points="61.4,159.7 -74.4,179.6 -70.5,160.3 46.8,143.1"/>
+<polygon fill="#413f3a" fill-opacity="0.9" points="121.8,-159.4 121.8,123.6 100.7,109.7 100.7,-147.8"/>
+<polygon fill="#121212" fill-opacity="0.9" points="100.7,-147.8 100.7,109.7 80.7,97.7 80.7,-137.2"/>
+<polygon fill="#0c0c0c" fill-opacity="0.9" points="46.8,143.1 -70.5,160.3 -65.6,139.5 33.2,125.1"/>
+<polygon fill="#767169" fill-opacity="0.9" points="80.7,-137.2 80.7,97.7 61.8,84.9 61.8,-124.5"/>
+<polygon fill="#a49e93" fill-opacity="0.9" points="80.7,97.7 46.8,143.1 33.2,125.1 61.8,84.9"/>
+<polygon fill="#100f0f" fill-opacity="0.9" points="121.8,123.6 77.2,178.8 61.4,159.7 100.7,109.7"/>
+<polygon fill="#181716" fill-opacity="0.9" points="100.7,109.7 61.4,159.7 46.8,143.1 80.7,97.7"/>
+</g>
+<rect x="-127.8" y="-207.4" width="257.9" height="416.0" fill="url(#gem-miroir-g)" clip-path="url(#gem-miroir-c)"/>
+<path class="glint" d="M-72.7,-185.1Q-72.7,-169.1 -67.6,-169.1Q-72.7,-169.1 -72.7,-153.1Q-72.7,-169.1 -77.8,-169.1Q-72.7,-169.1 -72.7,-185.1Z" fill="#fffaf0"/>
+<path class="glint" d="M-83.9,-169.1Q-72.7,-169.1 -72.7,-171.0Q-72.7,-169.1 -61.5,-169.1Q-72.7,-169.1 -72.7,-167.2Q-72.7,-169.1 -83.9,-169.1Z" fill="#fffaf0"/>
+</symbol>
+<symbol id="gem-goutte" viewBox="-142.9 -222.4 284.3 445.3">
+<defs><clipPath id="gem-goutte-c"><polygon points="-136.9,60.6 -133.8,-6.1 -115.1,-72.0 -85.4,-130.8 -50.9,-176.9 -19.4,-206.1 -1.6,-215.8 0.0,-216.4 17.8,-204.9 49.3,-172.6 83.8,-122.9 113.6,-61.1 132.2,6.7 135.4,73.7 121.4,133.3 91.5,179.7 49.1,208.3 47.5,208.9 -1.6,217.0 -50.7,203.9 -93.0,171.0 -123.0,121.6"/></clipPath><linearGradient id="gem-goutte-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf0" stop-opacity=".30"/><stop offset=".42" stop-color="#fffaf0" stop-opacity="0"/><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs>
+<g stroke="rgba(255,246,226,0.22)" stroke-width=".7" stroke-linejoin="round">
+<polygon fill="#241b0d" points="-39.3,45.7 -38.6,46.2 -37.4,47.5 -36.0,49.5 -34.8,52.0 -34.0,54.7 -33.9,57.3 -34.5,59.7 -35.7,61.6 -37.4,62.7 -39.3,63.1 -41.3,62.5 -43.0,61.2 -44.2,59.2 -44.7,56.8 -44.6,54.1 -43.9,51.5 -42.7,49.1 -41.3,47.3 -40.0,46.1"/>
+<polygon fill="#fff6e2" points="-34.8,52.0 -36.0,49.5 42.3,-34.3"/>
+<polygon fill="#846836" points="-34.0,54.7 -34.8,52.0 57.3,5.9"/>
+<polygon fill="#876b39" points="-36.0,49.5 -37.4,47.5 22.4,-68.8"/>
+<polygon fill="#392b15" points="-33.9,57.3 -34.0,54.7 64.1,47.7"/>
+<polygon fill="#af8f54" points="-37.4,47.5 -38.6,46.2 1.9,-94.2"/>
+<polygon fill="#a9884d" points="-38.6,46.2 -39.3,45.7 -13.4,-107.8"/>
+<polygon fill="#584421" points="-34.5,59.7 -33.9,57.3 60.7,87.0"/>
+<polygon fill="#3a2c15" points="-39.3,45.7 -40.0,46.1 -24.4,-108.4"/>
+<polygon fill="#322612" points="-35.7,61.6 -34.5,59.7 47.1,119.8"/>
+<polygon fill="#d4b87f" points="42.3,-34.3 57.3,5.9 -34.8,52.0"/>
+<polygon fill="#4a391b" points="-40.0,46.1 -41.3,47.3 -39.7,-96.3"/>
+<polygon fill="#fff6e2" points="22.4,-68.8 42.3,-34.3 -36.0,49.5"/>
+<polygon fill="#d6ba82" points="57.3,5.9 64.1,47.7 -34.0,54.7"/>
+<polygon fill="#9d7d45" points="1.9,-94.2 22.4,-68.8 -37.4,47.5"/>
+<polygon fill="#1b140a" points="-37.4,62.7 -35.7,61.6 24.7,143.1"/>
+<polygon fill="#251c0d" points="-41.3,47.3 -42.7,49.1 -60.1,-73.0"/>
+<polygon fill="#91743f" points="64.1,47.7 60.7,87.0 -33.9,57.3"/>
+<polygon fill="#f6eacc" points="-13.4,-107.8 1.9,-94.2 -38.6,46.2"/>
+<polygon fill="#3f3017" points="-24.4,-108.4 -13.4,-107.8 -39.3,45.7"/>
+<polygon fill="#140f08" points="-39.3,63.1 -37.4,62.7 -3.7,154.4"/>
+<polygon fill="#271d0e" points="-42.7,49.1 -43.9,51.5 -80.1,-40.5"/>
+<polygon fill="#503e1e" points="60.7,87.0 47.1,119.8 -34.5,59.7"/>
+<polygon fill="#48371b" points="-39.7,-96.3 -24.4,-108.4 -40.0,46.1"/>
+<polygon fill="#140f08" points="-41.3,62.5 -39.3,63.1 -34.1,152.9"/>
+<polygon fill="#1a130a" points="-43.9,51.5 -44.6,54.1 -95.1,-1.8"/>
+<polygon fill="#140f08" points="-43.0,61.2 -41.3,62.5 -62.4,138.6"/>
+<polygon fill="#140f08" points="-44.6,54.1 -44.7,56.8 -101.8,39.3"/>
+<polygon fill="#e2ce9f" points="42.3,-34.3 112.0,-60.5 57.3,5.9"/>
+<polygon fill="#140f08" points="-44.2,59.2 -43.0,61.2 -84.9,113.1"/>
+<polygon fill="#140f08" points="-44.7,56.8 -44.2,59.2 -98.5,78.9"/>
+<polygon fill="#251c0d" points="47.1,119.8 24.7,143.1 -35.7,61.6"/>
+<polygon fill="#fcf2da" points="22.4,-68.8 82.2,-122.3 42.3,-34.3"/>
+<polygon fill="#7a6031" points="57.3,5.9 130.6,7.3 64.1,47.7"/>
+<polygon fill="#271d0e" points="-60.1,-73.0 -39.7,-96.3 -41.3,47.3"/>
+<polygon fill="#fff6e2" points="1.9,-94.2 47.7,-172.0 22.4,-68.8"/>
+<polygon fill="#5d4823" points="64.1,47.7 133.8,74.3 60.7,87.0"/>
+<polygon fill="#fff6e2" points="82.2,-122.3 112.0,-60.5 42.3,-34.3"/>
+<polygon fill="#71582c" points="112.0,-60.5 130.6,7.3 57.3,5.9"/>
+<polygon fill="#140f08" points="24.7,143.1 -3.7,154.4 -37.4,62.7"/>
+<polygon fill="#22190c" points="-80.1,-40.5 -60.1,-73.0 -42.7,49.1"/>
+<polygon fill="#f4e6c6" points="-13.4,-107.8 16.2,-204.3 1.9,-94.2"/>
+<polygon fill="#fff6e2" points="47.7,-172.0 82.2,-122.3 22.4,-68.8"/>
+<polygon fill="#9b7c44" points="130.6,7.3 133.8,74.3 64.1,47.7"/>
+<polygon fill="#6f562a" points="-24.4,-108.4 -1.6,-215.8 -13.4,-107.8"/>
+<polygon fill="#140f08" points="-3.7,154.4 -34.1,152.9 -39.3,63.1"/>
+<polygon fill="#191309" points="-95.1,-1.8 -80.1,-40.5 -43.9,51.5"/>
+<polygon fill="#846837" points="16.2,-204.3 47.7,-172.0 1.9,-94.2"/>
+<polygon fill="#3b2d16" points="60.7,87.0 119.9,133.9 47.1,119.8"/>
+<polygon fill="#5b4722" points="-39.7,-96.3 -19.4,-206.1 -24.4,-108.4"/>
+<polygon fill="#fff6e2" points="-1.6,-215.8 16.2,-204.3 -13.4,-107.8"/>
+<polygon fill="#48371a" points="133.8,74.3 119.9,133.9 60.7,87.0"/>
+<polygon fill="#140f08" points="-34.1,152.9 -62.4,138.6 -41.3,62.5"/>
+<polygon fill="#161108" points="-101.8,39.3 -95.1,-1.8 -44.6,54.1"/>
+<polygon fill="#140f08" points="-62.4,138.6 -84.9,113.1 -43.0,61.2"/>
+<polygon fill="#140f08" points="-98.5,78.9 -101.8,39.3 -44.7,56.8"/>
+<polygon fill="#261c0e" points="-19.4,-206.1 -1.6,-215.8 -24.4,-108.4"/>
+<polygon fill="#140f08" points="-84.9,113.1 -98.5,78.9 -44.2,59.2"/>
+<polygon fill="#251c0d" points="47.1,119.8 89.9,180.3 24.7,143.1"/>
+<polygon fill="#413218" points="-60.1,-73.0 -50.9,-176.9 -39.7,-96.3"/>
+<polygon fill="#312512" points="119.9,133.9 89.9,180.3 47.1,119.8"/>
+<polygon fill="#453519" points="-50.9,-176.9 -19.4,-206.1 -39.7,-96.3"/>
+<polygon fill="#140f08" points="24.7,143.1 47.5,208.9 -3.7,154.4"/>
+<polygon fill="#251b0d" points="-80.1,-40.5 -85.4,-130.8 -60.1,-73.0"/>
+<polygon fill="#181209" points="89.9,180.3 47.5,208.9 24.7,143.1"/>
+<polygon fill="#21180c" points="-85.4,-130.8 -50.9,-176.9 -60.1,-73.0"/>
+<polygon fill="#140f08" points="-3.7,154.4 -1.6,217.0 -34.1,152.9"/>
+<polygon fill="#1c150a" points="-95.1,-1.8 -115.1,-72.0 -80.1,-40.5"/>
+<polygon fill="#140f08" points="47.5,208.9 -1.6,217.0 -3.7,154.4"/>
+<polygon fill="#251c0d" points="-115.1,-72.0 -85.4,-130.8 -80.1,-40.5"/>
+<polygon fill="#140f08" points="-34.1,152.9 -50.7,203.9 -62.4,138.6"/>
+<polygon fill="#140f08" points="-101.8,39.3 -133.8,-6.1 -95.1,-1.8"/>
+<polygon fill="#140f08" points="-62.4,138.6 -93.0,171.0 -84.9,113.1"/>
+<polygon fill="#140f08" points="-98.5,78.9 -136.9,60.6 -101.8,39.3"/>
+<polygon fill="#140f08" points="-84.9,113.1 -123.0,121.6 -98.5,78.9"/>
+<polygon fill="#140f08" points="-1.6,217.0 -50.7,203.9 -34.1,152.9"/>
+<polygon fill="#181209" points="-133.8,-6.1 -115.1,-72.0 -95.1,-1.8"/>
+<polygon fill="#140f08" points="-50.7,203.9 -93.0,171.0 -62.4,138.6"/>
+<polygon fill="#140f08" points="-136.9,60.6 -133.8,-6.1 -101.8,39.3"/>
+<polygon fill="#140f08" points="-93.0,171.0 -123.0,121.6 -84.9,113.1"/>
+<polygon fill="#140f08" points="-123.0,121.6 -136.9,60.6 -98.5,78.9"/>
+<polygon fill="#312512" fill-opacity="0.66" points="83.8,-122.9 113.6,-61.1 85.2,-67.8"/>
+<polygon fill="#281e0e" fill-opacity="0.66" points="113.6,-61.1 132.2,6.7 104.6,-16.0"/>
+<polygon fill="#3f3017" fill-opacity="0.66" points="49.3,-172.6 83.8,-122.9 59.5,-112.4"/>
+<polygon fill="#1f170b" fill-opacity="0.66" points="132.2,6.7 135.4,73.7 113.3,38.0"/>
+<polygon fill="#22190c" fill-opacity="0.66" points="85.2,-67.8 113.6,-61.1 104.6,-16.0"/>
+<polygon fill="#261c0e" fill-opacity="0.66" points="17.8,-204.9 49.3,-172.6 33.1,-145.2"/>
+<polygon fill="#362914" fill-opacity="0.66" points="59.5,-112.4 83.8,-122.9 85.2,-67.8"/>
+<polygon fill="#2a1f0f" fill-opacity="0.66" points="104.6,-16.0 132.2,6.7 113.3,38.0"/>
+<polygon fill="#2a1f0f" fill-opacity="0.66" points="0.0,-216.4 17.8,-204.9 13.4,-162.7"/>
+<polygon fill="#161008" fill-opacity="0.66" points="135.4,73.7 121.4,133.3 109.0,88.6"/>
+<polygon fill="#2e2211" fill-opacity="0.66" points="33.1,-145.2 49.3,-172.6 59.5,-112.4"/>
+<polygon fill="#21180c" fill-opacity="0.66" points="113.3,38.0 135.4,73.7 109.0,88.6"/>
+<polygon fill="#2f2311" fill-opacity="0.66" points="13.4,-162.7 17.8,-204.9 33.1,-145.2"/>
+<polygon fill="#d3b77d" fill-opacity="0.66" points="-17.8,-206.7 0.0,-216.4 -0.8,-163.4"/>
+<polygon fill="#b99a5f" fill-opacity="0.66" points="-0.8,-163.4 0.0,-216.4 13.4,-162.7"/>
+<polygon fill="#352813" fill-opacity="0.66" points="85.2,-67.8 104.6,-16.0 75.4,-20.7"/>
+<polygon fill="#4a391b" fill-opacity="0.66" points="59.5,-112.4 85.2,-67.8 58.7,-55.3"/>
+<polygon fill="#140f08" fill-opacity="0.66" points="121.4,133.3 91.4,179.7 91.4,131.0"/>
+<polygon fill="#261c0e" fill-opacity="0.66" points="104.6,-16.0 113.3,38.0 85.8,17.3"/>
+<polygon fill="#181209" fill-opacity="0.66" points="109.0,88.6 121.4,133.3 91.4,131.0"/>
+<polygon fill="#e1cb9b" fill-opacity="0.66" points="-49.3,-177.5 -17.8,-206.7 -20.5,-147.9"/>
+<polygon fill="#342713" fill-opacity="0.66" points="33.1,-145.2 59.5,-112.4 39.4,-83.1"/>
+<polygon fill="#6d5529" fill-opacity="0.66" points="-20.5,-147.9 -17.8,-206.7 -0.8,-163.4"/>
+<polygon fill="#21180c" fill-opacity="0.66" points="113.3,38.0 109.0,88.6 87.6,54.8"/>
+<polygon fill="#503d1e" fill-opacity="0.66" points="75.4,-20.7 58.7,-55.3 85.2,-67.8"/>
+<polygon fill="#21180c" fill-opacity="0.66" points="85.8,17.3 75.4,-20.7 104.6,-16.0"/>
+<polygon fill="#695127" fill-opacity="0.66" points="13.4,-162.7 33.1,-145.2 21.8,-101.2"/>
+<polygon fill="#5a4622" fill-opacity="0.66" points="58.7,-55.3 39.4,-83.1 59.5,-112.4"/>
+<polygon fill="#2a1f0f" fill-opacity="0.66" points="87.6,54.8 85.8,17.3 113.3,38.0"/>
+<polygon fill="#806534" fill-opacity="0.66" points="-0.8,-163.4 13.4,-162.7 11.8,-107.6"/>
+<polygon fill="#574320" fill-opacity="0.66" points="39.4,-83.1 21.8,-101.2 33.1,-145.2"/>
+<polygon fill="#1a130a" fill-opacity="0.66" points="91.4,131.0 91.4,179.7 62.5,161.0"/>
+<polygon fill="#181209" fill-opacity="0.66" points="109.0,88.6 91.4,131.0 79.8,88.2"/>
+<polygon fill="#fff6e2" fill-opacity="0.66" points="-46.9,-117.8 -49.3,-177.5 -20.5,-147.9"/>
+<polygon fill="#151008" fill-opacity="0.66" points="91.4,179.7 49.1,208.3 62.5,161.0"/>
+<polygon fill="#443419" fill-opacity="0.66" points="21.8,-101.2 11.8,-107.6 13.4,-162.7"/>
+<polygon fill="#21190c" fill-opacity="0.66" points="79.8,88.2 87.6,54.8 109.0,88.6"/>
+<polygon fill="#fff6e2" fill-opacity="0.66" points="-20.5,-147.9 -0.8,-163.4 1.8,-102.2"/>
+<polygon fill="#c3a469" fill-opacity="0.66" points="-83.8,-131.4 -49.3,-177.5 -46.9,-117.8"/>
+<polygon fill="#e0ca99" fill-opacity="0.66" points="11.8,-107.6 1.8,-102.2 -0.8,-163.4"/>
+<polygon fill="#1c150a" fill-opacity="0.66" points="91.4,131.0 62.5,161.0 63.0,114.1"/>
+<polygon fill="#20180c" fill-opacity="0.66" points="63.0,114.1 79.8,88.2 91.4,131.0"/>
+<polygon fill="#fff6e2" fill-opacity="0.66" points="-46.9,-117.8 -20.5,-147.9 -15.8,-85.9"/>
+<polygon fill="#d3b67c" fill-opacity="0.66" points="1.8,-102.2 -15.8,-85.9 -20.5,-147.9"/>
+<polygon fill="#21180c" fill-opacity="0.66" points="62.5,161.0 49.1,208.3 25.9,175.7"/>
+<polygon fill="#c4a66b" fill-opacity="0.66" points="-72.7,-75.8 -83.8,-131.4 -46.9,-117.8"/>
+<polygon fill="#1c150a" fill-opacity="0.66" points="49.1,208.3 0.0,216.4 25.9,175.7"/>
+<polygon fill="#e7d5a9" fill-opacity="0.66" points="-113.6,-72.6 -83.8,-131.4 -72.7,-75.8"/>
+<polygon fill="#231a0d" fill-opacity="0.66" points="39.3,130.2 63.0,114.1 62.5,161.0"/>
+<polygon fill="#fff6e2" fill-opacity="0.66" points="-15.8,-85.9 -35.1,-60.1 -46.9,-117.8"/>
+<polygon fill="#1e160b" fill-opacity="0.66" points="62.5,161.0 25.9,175.7 39.3,130.2"/>
+<polygon fill="#b39358" fill-opacity="0.66" points="-72.7,-75.8 -46.9,-117.8 -35.1,-60.1"/>
+<polygon fill="#a8874c" fill-opacity="0.34" points="11.8,-107.6 21.8,-101.2 39.4,-83.1 58.7,-55.3 75.4,-20.7 85.8,17.3 87.6,54.8 79.8,88.2 63.0,114.1 39.3,130.2 11.8,134.7 -15.7,127.4 -39.4,109.0 -56.2,81.3 -64.0,47.1 -62.2,9.8 -51.8,-27.1 -35.1,-60.1 -15.8,-85.9 1.8,-102.2"/>
+<polygon fill="#21190c" fill-opacity="0.66" points="25.9,175.7 0.0,216.4 -13.3,173.7"/>
+<polygon fill="#fff6e2" fill-opacity="0.66" points="-92.0,-25.9 -113.6,-72.6 -72.7,-75.8"/>
+<polygon fill="#241b0d" fill-opacity="0.66" points="0.0,216.4 -49.1,203.3 -13.3,173.7"/>
+<polygon fill="#21180c" fill-opacity="0.66" points="11.8,134.7 39.3,130.2 25.9,175.7"/>
+<polygon fill="#f4e7c8" fill-opacity="0.66" points="-132.2,-6.7 -113.6,-72.6 -92.0,-25.9"/>
+<polygon fill="#9a7b44" fill-opacity="0.66" points="-35.1,-60.1 -51.8,-27.1 -72.7,-75.8"/>
+<polygon fill="#271d0e" fill-opacity="0.66" points="25.9,175.7 -13.3,173.7 11.8,134.7"/>
+<polygon fill="#fff6e2" fill-opacity="0.66" points="-92.0,-25.9 -72.7,-75.8 -51.8,-27.1"/>
+<polygon fill="#22190c" fill-opacity="0.66" points="-13.3,173.7 -49.1,203.3 -49.9,155.3"/>
+<polygon fill="#d1b378" fill-opacity="0.66" points="-100.7,27.1 -132.2,-6.7 -92.0,-25.9"/>
+<polygon fill="#3c2e16" fill-opacity="0.66" points="-15.7,127.4 11.8,134.7 -13.3,173.7"/>
+<polygon fill="#fff6e2" fill-opacity="0.66" points="-51.8,-27.1 -62.2,9.8 -92.0,-25.9"/>
+<polygon fill="#4f3d1d" fill-opacity="0.66" points="-49.1,203.3 -91.4,170.4 -49.9,155.3"/>
+<polygon fill="#9b7c44" fill-opacity="0.66" points="-135.4,60.0 -132.2,-6.7 -100.7,27.1"/>
+<polygon fill="#413118" fill-opacity="0.66" points="-13.3,173.7 -49.9,155.3 -15.7,127.4"/>
+<polygon fill="#b09055" fill-opacity="0.66" points="-100.7,27.1 -92.0,-25.9 -62.2,9.8"/>
+<polygon fill="#5c4722" fill-opacity="0.66" points="-49.9,155.3 -91.4,170.4 -78.9,122.4"/>
+<polygon fill="#ba9a5f" fill-opacity="0.66" points="-96.4,78.2 -135.4,60.0 -100.7,27.1"/>
+<polygon fill="#45351a" fill-opacity="0.66" points="-91.4,170.4 -121.4,121.0 -78.9,122.4"/>
+<polygon fill="#b08f54" fill-opacity="0.66" points="-121.4,121.0 -135.4,60.0 -96.4,78.2"/>
+<polygon fill="#654e26" fill-opacity="0.66" points="-39.4,109.0 -15.7,127.4 -49.9,155.3"/>
+<polygon fill="#644e25" fill-opacity="0.66" points="-62.2,9.8 -64.0,47.1 -100.7,27.1"/>
+<polygon fill="#574320" fill-opacity="0.66" points="-49.9,155.3 -78.9,122.4 -39.4,109.0"/>
+<polygon fill="#392b15" fill-opacity="0.66" points="-78.9,122.4 -121.4,121.0 -96.4,78.2"/>
+<polygon fill="#c8aa6f" fill-opacity="0.66" points="-96.4,78.2 -100.7,27.1 -64.0,47.1"/>
+<polygon fill="#997a43" fill-opacity="0.66" points="-78.9,122.4 -96.4,78.2 -56.2,81.3"/>
+<polygon fill="#765c2e" fill-opacity="0.66" points="-56.2,81.3 -39.4,109.0 -78.9,122.4"/>
+<polygon fill="#e4d0a2" fill-opacity="0.66" points="-64.0,47.1 -56.2,81.3 -96.4,78.2"/>
+</g>
+<rect x="-142.9" y="-222.4" width="284.3" height="445.3" fill="url(#gem-goutte-g)" clip-path="url(#gem-goutte-c)"/>
+<path class="glint" d="M-38.9,-35.0Q-38.9,-17.0 -33.2,-17.0Q-38.9,-17.0 -38.9,1.0Q-38.9,-17.0 -44.7,-17.0Q-38.9,-17.0 -38.9,-35.0Z" fill="#fffaf0"/>
+<path class="glint" d="M-51.5,-17.0Q-38.9,-17.0 -38.9,-19.2Q-38.9,-17.0 -26.3,-17.0Q-38.9,-17.0 -38.9,-14.9Q-38.9,-17.0 -51.5,-17.0Z" fill="#fffaf0"/>
+<path class="glint" d="M37.3,85.6Q37.3,95.6 40.5,95.6Q37.3,95.6 37.3,105.6Q37.3,95.6 34.1,95.6Q37.3,95.6 37.3,85.6Z" fill="#fffaf0"/>
+<path class="glint" d="M30.3,95.6Q37.3,95.6 37.3,94.4Q37.3,95.6 44.3,95.6Q37.3,95.6 37.3,96.8Q37.3,95.6 30.3,95.6Z" fill="#fffaf0"/>
+</symbol>
+<symbol id="dial-ring" viewBox="-320 -320 640 640">
+  <g fill="none" stroke="currentColor">
+    <circle r="300" stroke-width="1" vector-effect="non-scaling-stroke"/>
+    <circle r="296" stroke-width="7" stroke-dasharray=".9 30.097" stroke-dashoffset=".45" transform="rotate(-90)" opacity=".55"/>
+    <circle r="292" stroke-width="15" stroke-dasharray="1.4 151.49" stroke-dashoffset=".7" transform="rotate(-90)"/>
+  </g>
+</symbol>
+<symbol id="plan-crown" viewBox="-110 -110 220 220"><g fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"><circle r="100" vector-effect="non-scaling-stroke"/><path d="M0.00,-57.00 L40.31,-40.31 L57.00,0.00 L40.31,40.31 L0.00,57.00 L-40.31,40.31 L-57.00,0.00 L-40.31,-40.31ZM0.00,-57.00L30.04,-72.52M30.04,-72.52L40.31,-40.31M30.04,-72.52L0.00,-100.00M30.04,-72.52L70.71,-70.71M30.04,-72.52L38.27,-92.39M40.31,-40.31L72.52,-30.04M72.52,-30.04L57.00,0.00M72.52,-30.04L70.71,-70.71M72.52,-30.04L100.00,0.00M72.52,-30.04L92.39,-38.27M57.00,0.00L72.52,30.04M72.52,30.04L40.31,40.31M72.52,30.04L100.00,0.00M72.52,30.04L70.71,70.71M72.52,30.04L92.39,38.27M40.31,40.31L30.04,72.52M30.04,72.52L0.00,57.00M30.04,72.52L70.71,70.71M30.04,72.52L0.00,100.00M30.04,72.52L38.27,92.39M0.00,57.00L-30.04,72.52M-30.04,72.52L-40.31,40.31M-30.04,72.52L0.00,100.00M-30.04,72.52L-70.71,70.71M-30.04,72.52L-38.27,92.39M-40.31,40.31L-72.52,30.04M-72.52,30.04L-57.00,0.00M-72.52,30.04L-70.71,70.71M-72.52,30.04L-100.00,0.00M-72.52,30.04L-92.39,38.27M-57.00,0.00L-72.52,-30.04M-72.52,-30.04L-40.31,-40.31M-72.52,-30.04L-100.00,0.00M-72.52,-30.04L-70.71,-70.71M-72.52,-30.04L-92.39,-38.27M-40.31,-40.31L-30.04,-72.52M-30.04,-72.52L0.00,-57.00M-30.04,-72.52L-70.71,-70.71M-30.04,-72.52L0.00,-100.00M-30.04,-72.52L-38.27,-92.39" vector-effect="non-scaling-stroke"/></g></symbol>
+<symbol id="plan-pav" viewBox="-110 -110 220 220"><g fill="none" stroke="currentColor" stroke-width="1"><circle r="100" vector-effect="non-scaling-stroke"/><path d="M0.00,0.00L8.80,-21.25M8.80,-21.25L0.00,-100.00M8.80,-21.25L70.71,-70.71M8.80,-21.25L38.27,-92.39M0.00,0.00L21.25,-8.80M21.25,-8.80L70.71,-70.71M21.25,-8.80L100.00,0.00M21.25,-8.80L92.39,-38.27M0.00,0.00L21.25,8.80M21.25,8.80L100.00,0.00M21.25,8.80L70.71,70.71M21.25,8.80L92.39,38.27M0.00,0.00L8.80,21.25M8.80,21.25L70.71,70.71M8.80,21.25L0.00,100.00M8.80,21.25L38.27,92.39M0.00,0.00L-8.80,21.25M-8.80,21.25L0.00,100.00M-8.80,21.25L-70.71,70.71M-8.80,21.25L-38.27,92.39M0.00,0.00L-21.25,8.80M-21.25,8.80L-70.71,70.71M-21.25,8.80L-100.00,0.00M-21.25,8.80L-92.39,38.27M0.00,0.00L-21.25,-8.80M-21.25,-8.80L-100.00,0.00M-21.25,-8.80L-70.71,-70.71M-21.25,-8.80L-92.39,-38.27M0.00,0.00L-8.80,-21.25M-8.80,-21.25L-70.71,-70.71M-8.80,-21.25L0.00,-100.00M-8.80,-21.25L-38.27,-92.39" vector-effect="non-scaling-stroke"/></g></symbol>
+<symbol id="glyph" viewBox="-12 -12 24 24"><g fill="none" stroke="currentColor" stroke-width="1"><circle r="11" vector-effect="non-scaling-stroke"/><path d="M0.00,-5.70 L4.03,-4.03 L5.70,0.00 L4.03,4.03 L0.00,5.70 L-4.03,4.03 L-5.70,0.00 L-4.03,-4.03Z" vector-effect="non-scaling-stroke"/></g></symbol>
+<symbol id="node" viewBox="-7 -7 14 14"><path d="M0.00,-5.98 L4.23,-4.23 L5.98,0.00 L4.23,4.23 L0.00,5.98 L-4.23,4.23 L-5.98,0.00 L-4.23,-4.23Z" fill="var(--bg)" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"/></symbol>
+<symbol id="node-on" viewBox="-7 -7 14 14"><path d="M0.00,-5.98 L4.23,-4.23 L5.98,0.00 L4.23,4.23 L0.00,5.98 L-4.23,4.23 L-5.98,0.00 L-4.23,-4.23Z" fill="currentColor" stroke="currentColor" stroke-width="1"/></symbol>
+</svg>
+
+<header class="nav">
+  <nav class="nav-l" aria-label="주 메뉴">
+    <a href="#collection">컬렉션</a>
+    <a href="#atelier">아틀리에</a>
+    <a href="#provenance">원석</a>
+  </nav>
+  <a class="mark" href="#top" aria-label="메종 오브렐 처음으로">AUBREL</a>
+  <div class="nav-r">
+    <a class="pill sm" href="#salon">살롱 예약</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="m-menu">메뉴<span aria-hidden="true"></span></button>
+  </div>
+</header>
+<nav class="m-menu" id="m-menu" aria-label="모바일 메뉴">
+  <a href="#collection">컬렉션</a><a href="#atelier">아틀리에</a><a href="#provenance">원석</a><a href="#salon">살롱 예약</a>
+</nav>
+
+<main id="main">
+<!-- 00 HERO · 포스터 — 문자판 속의 보석 한 점 -->
+<section class="hero" id="top" aria-labelledby="h-hero">
+  <div class="hero-grid">
+    <div class="stage" aria-hidden="true">
+      <svg class="dial" viewBox="-320 -320 640 640">
+        <use href="#dial-ring" x="-320" y="-320" width="640" height="640"/>
+        <text x="0" y="-252" text-anchor="middle" fill="currentColor" font-family="Cormorant, serif" font-size="17" letter-spacing="2">XII</text>
+        <line x1="0" y1="-236" x2="0" y2="-150" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"/>
+        <circle r="262" fill="none" stroke="currentColor" stroke-opacity=".22" stroke-width="1" vector-effect="non-scaling-stroke" stroke-dasharray="2 6"/>
+      </svg>
+      <div class="gem-wrap">
+        <svg class="gem" viewBox="0 0 407.1 270.1"><use href="#gem-minuit" width="407.1" height="270.1"/></svg>
+        <span class="floor"></span>
+      </div>
+    </div>
+
+    <div class="hero-title">
+      <h1 id="h-hero">Minuit<span class="sr-only"> — 자정의 열두 점, 메종 오브렐 오트 주얼리 컬렉션 2027</span></h1>
+      <p class="hero-sub" aria-hidden="true">자정의 열두 점<span class="fr">— haute joaillerie 2027</span></p>
+    </div>
+
+    <div class="hero-l rv">
+      <p class="label gold">Heure XII · 12 / 12</p>
+      <p class="kr">자정</p>
+      <span class="seg" aria-hidden="true"></span>
+      <p class="body">열두 점 가운데 마지막 한 점. 7.12캐럿 라운드 브릴리언트를 쉰일곱 면으로 깎아 자정의 빛 한 점을 모았다.</p>
+    </div>
+
+    <div class="hero-r rv">
+      <dl class="spec">
+        <div><dt>Carat</dt><dd class="num">7.12 ct</dd></div>
+        <div><dt>Grade</dt><dd>D · IF</dd></div>
+        <div><dt>Métal</dt><dd>플래티넘 950</dd></div>
+        <div><dt>Édition</dt><dd>단 한 점</dd></div>
+      </dl>
+      <div class="ctas">
+        <a class="tlink" href="#salon"><span>살롱 예약</span></a>
+        <a class="pill" href="#collection">컬렉션 보기</a>
+      </div>
+    </div>
+  </div>
+  <div class="hero-foot" aria-hidden="true">
+    <p class="label">Collection 2027 · 12 pièces · 61.30 ct</p>
+    <p class="label scroll-cue">Séoul — Paris <i></i></p>
+  </div>
+</section>
+
+<!-- I PROLOGUE · 여백 -->
+<section class="sec prologue" id="maison" aria-labelledby="h-maison">
+  <div class="wrap g12">
+    <div class="mk-row" style="grid-column:1 / -1">
+      <span class="mk" aria-hidden="true"><i></i><svg viewBox="-12 -12 24 24" style="--h:1"><use href="#glyph" x="-12" y="-12" width="24" height="24"/><line class="hand" x1="0" y1="0" x2="0" y2="-9" stroke="currentColor" vector-effect="non-scaling-stroke"/></svg></span>
+      <p class="label">I · Prologue</p>
+    </div>
+    <h2 class="statement rv" id="h-maison">빛은 어둠이 있어야 보인다. 그래서 우리는 <em>자정을</em> 골랐다.</h2>
+    <div class="side rv">
+      <p class="body muted">1974년 한남동의 작은 세팅 공방에서 시작한 메종 오브렐의 53번째 해. 컬렉션 「미뉘」는 밤의 열두 시간을 열두 점의 보석으로 옮긴다.</p>
+      <dl class="facts">
+        <div><dt>점</dt><dd>12</dd></div>
+        <div><dt>장인</dt><dd>7</dd></div>
+        <div><dt>개월</dt><dd>15</dd></div>
+        <div><dt>시간</dt><dd>4,320</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- II COLLECTION · 빽빽한 목록 -->
+<section class="sec dense collection" id="collection" aria-labelledby="h-collection">
+  <div class="wrap g12">
+    <aside class="col-aside">
+      <div class="mini" aria-hidden="true">
+        <svg viewBox="-320 -320 640 640">
+          <use href="#dial-ring" x="-320" y="-320" width="640" height="640"/>
+          <use href="#plan-crown" x="-180" y="-180" width="360" height="360" opacity=".55"/>
+          <g class="hand"><line x1="0" y1="20" x2="0" y2="-250" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"/><circle cy="-250" r="5" fill="currentColor"/></g>
+        </svg>
+      </div>
+      <div style="display:grid;gap:24px">
+        <div class="mk-row">
+          <span class="mk" aria-hidden="true"><i></i><svg viewBox="-12 -12 24 24" style="--h:2"><use href="#glyph" x="-12" y="-12" width="24" height="24"/><line class="hand" x1="0" y1="0" x2="0" y2="-9" stroke="currentColor" vector-effect="non-scaling-stroke"/></svg></span>
+          <p class="label">II · La collection</p>
+        </div>
+        <h2 class="h2" id="h-collection">열두 시간, 열두 점</h2>
+        <p class="body muted">자정에서 출발해 다음 자정에 닿는다. 아홉 점은 세상에 하나뿐이고, 나머지 세 점도 다섯 개를 넘겨 만들지 않는다.</p>
+        <p class="mini-cap meta" aria-hidden="true"><b data-cap>XII — 자정</b><span data-cap2>목걸이 · 7.12 ct · 단 한 점</span></p>
+      </div>
+    </aside>
+
+    <div class="col-list">
+      <div class="idx-head" aria-hidden="true"><span>Heure</span><span>작품</span><span>종류</span><span>원석</span><span class="r">ct</span><span>에디션</span></div>
+      <ol class="idx">
+        <li data-h="1"><span class="n">I</span><span class="nm">첫 별<span class="fr">Première Étoile</span></span><span class="ty">반지</span><span class="st">다이아몬드 · 라운드</span><span class="ct">3.02</span><span class="ed one">단 한 점</span></li>
+        <li data-h="2"><span class="n">II</span><span class="nm">서리<span class="fr">Givre</span></span><span class="ty">이어 커프</span><span class="st">파베 다이아몬드 86개</span><span class="ct">1.48</span><span class="ed">3점 한정</span></li>
+        <li data-h="3"><span class="n">III</span><span class="nm"><a href="#miroir">검은 거울</a><span class="fr">Miroir Noir</span></span><span class="ty">펜던트</span><span class="st">블랙 스피넬 · 에메랄드 컷</span><span class="ct">8.40</span><span class="ed one">단 한 점</span></li>
+        <li data-h="4"><span class="n">IV</span><span class="nm">잠든 강<span class="fr">Rivière Endormie</span></span><span class="ty">목걸이</span><span class="st">다이아몬드 31개</span><span class="ct">12.60</span><span class="ed one">단 한 점</span></li>
+        <li data-h="5"><span class="n">V</span><span class="nm">등불<span class="fr">Lanterne</span></span><span class="ty">반지</span><span class="st">샴페인 다이아몬드 · 쿠션 컷</span><span class="ct">4.10</span><span class="ed one">단 한 점</span></li>
+        <li data-h="6"><span class="n">VI</span><span class="nm">정적<span class="fr">Silence</span></span><span class="ty">커프 브레이슬릿</span><span class="st">오닉스 · 다이아몬드</span><span class="ct">2.36</span><span class="ed">5점 한정</span></li>
+        <li data-h="7"><span class="n">VII</span><span class="nm"><a href="#goutte">한 방울</a><span class="fr">La Goutte</span></span><span class="ty">펜던트</span><span class="st">샴페인 다이아몬드 · 페어 컷</span><span class="ct">5.27</span><span class="ed one">단 한 점</span></li>
+        <li data-h="8"><span class="n">VIII</span><span class="nm">그믐<span class="fr">Lune Noire</span></span><span class="ty">브로치</span><span class="st">블랙 다이아몬드</span><span class="ct">3.84</span><span class="ed one">단 한 점</span></li>
+        <li data-h="9"><span class="n">IX</span><span class="nm">안개<span class="fr">Brume</span></span><span class="ty">귀걸이</span><span class="st">문스톤 · 다이아몬드</span><span class="ct">6.20</span><span class="ed">2쌍 한정</span></li>
+        <li data-h="10"><span class="n">X</span><span class="nm">숨<span class="fr">Souffle</span></span><span class="ty">반지</span><span class="st">다이아몬드 · 오벌 컷</span><span class="ct">2.51</span><span class="ed one">단 한 점</span></li>
+        <li data-h="11"><span class="n">XI</span><span class="nm">마지막 기차<span class="fr">Dernier Train</span></span><span class="ty">브레이슬릿</span><span class="st">바게트 다이아몬드 44개</span><span class="ct">4.40</span><span class="ed one">단 한 점</span></li>
+        <li data-h="12" class="on"><span class="n">XII</span><span class="nm"><a href="#top">자정</a><span class="fr">Minuit</span></span><span class="ty">목걸이</span><span class="st">다이아몬드 · 라운드 D·IF</span><span class="ct">7.12</span><span class="ed one">단 한 점</span></li>
+      </ol>
+      <div class="idx-foot">
+        <p class="label">Total <span class="num" style="font-size:1.125rem;color:var(--text);letter-spacing:.04em">61.30 ct</span></p>
+        <p class="label">단 한 점 9 · 한정 3</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- III SHOWCASE · 검은 거울 (보석 왼쪽) -->
+<section class="sec show left" id="miroir" aria-labelledby="h-miroir">
+  <div class="wrap g12">
+    <div class="piece" aria-hidden="true">
+      <span class="chain"></span><span class="bail"></span>
+      <svg class="gem gem-miroir turn" viewBox="0 0 257.9 416.0"><use href="#gem-miroir" width="257.9" height="416.0"/></svg>
+      <span class="floor"></span>
+    </div>
+    <div class="copy rv">
+      <div class="mk-row">
+        <span class="mk" aria-hidden="true"><i></i><svg viewBox="-12 -12 24 24" style="--h:3"><use href="#glyph" x="-12" y="-12" width="24" height="24"/><line class="hand" x1="0" y1="0" x2="0" y2="-9" stroke="currentColor" vector-effect="non-scaling-stroke"/></svg></span>
+        <p class="label">III · Heure III</p>
+      </div>
+      <h2 class="h2" id="h-miroir">검은 거울<span class="fr">Miroir Noir</span></h2>
+      <p class="body">빛을 돌려보내지 않는 돌. 8.40캐럿 블랙 스피넬을 계단처럼 깎아, 비추는 대신 들여다보게 했다.</p>
+      <dl class="spec">
+        <div><dt>Pierre</dt><dd>블랙 스피넬 · 에메랄드 컷 8.40 ct</dd></div>
+        <div><dt>Monture</dt><dd>펜던트 · 화이트 골드 18K · 단 한 점</dd></div>
+      </dl>
+      <div class="ctas"><a class="pill" href="#salon">작품 문의</a><a class="tlink" href="#collection"><span>목록으로</span></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- IV ATELIER · 쇼피스 — 거대 숫자 57 + 평면도 -->
+<section class="sec atelier" id="atelier" aria-labelledby="h-atelier">
+  <div class="wrap g12">
+    <div class="mk-row" style="grid-column:1 / -1;margin-bottom:clamp(48px,6vw,88px)">
+      <span class="mk" aria-hidden="true"><i></i><svg viewBox="-12 -12 24 24" style="--h:4"><use href="#glyph" x="-12" y="-12" width="24" height="24"/><line class="hand" x1="0" y1="0" x2="0" y2="-9" stroke="currentColor" vector-effect="non-scaling-stroke"/></svg></span>
+      <p class="label">IV · L'atelier</p>
+    </div>
+    <div class="big57">
+      <span class="n" aria-hidden="true">57</span>
+      <p class="label gold">Facettes · 33 + 24</p>
+    </div>
+    <div class="at-copy">
+      <h2 class="h2 rv" id="h-atelier">한 점에 쉰일곱 면</h2>
+      <p class="body muted rv">라운드 브릴리언트는 윗면 33개와 아랫면 24개로 이루어진다. 「자정」의 7.12캐럿은 18.60캐럿 원석에서 나왔다. 원석의 38%만 남기고, 커팅에만 넉 달을 들였다.</p>
+      <div class="plans">
+        <figure>
+          <svg viewBox="-110 -110 220 220" aria-hidden="true"><use href="#plan-crown" x="-110" y="-110" width="220" height="220"/></svg>
+          <figcaption><span class="label">Couronne · 크라운</span><b>33</b></figcaption>
+          <dl class="parts"><div><dt>테이블</dt><dd>1</dd></div><div><dt>스타</dt><dd>8</dd></div><div><dt>베젤</dt><dd>8</dd></div><div><dt>어퍼 거들</dt><dd>16</dd></div></dl>
+        </figure>
+        <figure>
+          <svg viewBox="-110 -110 220 220" aria-hidden="true"><use href="#plan-pav" x="-110" y="-110" width="220" height="220"/></svg>
+          <figcaption><span class="label">Pavillon · 파빌리온</span><b>24</b></figcaption>
+          <dl class="parts"><div><dt>파빌리온 메인</dt><dd>8</dd></div><div><dt>로어 거들</dt><dd>16</dd></div><div><dt>큘릿</dt><dd>없음</dd></div></dl>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- V SHOWCASE · 한 방울 (보석 오른쪽) -->
+<section class="sec show right" id="goutte" aria-labelledby="h-goutte">
+  <div class="wrap g12">
+    <div class="piece" aria-hidden="true">
+      <span class="chain"></span>
+      <svg class="gem gem-goutte turn" viewBox="0 0 284.3 445.3"><use href="#gem-goutte" width="284.3" height="445.3"/></svg>
+      <span class="floor"></span>
+    </div>
+    <div class="copy rv">
+      <div class="mk-row">
+        <span class="mk" aria-hidden="true"><i></i><svg viewBox="-12 -12 24 24" style="--h:5"><use href="#glyph" x="-12" y="-12" width="24" height="24"/><line class="hand" x1="0" y1="0" x2="0" y2="-9" stroke="currentColor" vector-effect="non-scaling-stroke"/></svg></span>
+        <p class="label">V · Heure VII</p>
+      </div>
+      <h2 class="h2" id="h-goutte">한 방울<span class="fr">La Goutte</span></h2>
+      <p class="body">잠들기 직전 유리창에 맺힌 물방울. 5.27캐럿 샴페인 다이아몬드를 물방울 모양으로 깎아 가는 체인 끝에 매달았다.</p>
+      <dl class="spec">
+        <div><dt>Pierre</dt><dd>샴페인 다이아몬드 · 페어 컷 5.27 ct</dd></div>
+        <div><dt>Monture</dt><dd>펜던트 · 옐로 골드 18K · 단 한 점</dd></div>
+      </dl>
+      <div class="ctas"><a class="pill" href="#salon">작품 문의</a><a class="tlink" href="#collection"><span>목록으로</span></a></div>
+    </div>
+  </div>
+</section>
+
+<!-- VI PROVENANCE · 타임라인 + 이미지 슬롯 -->
+<section class="sec dense provenance" id="provenance" aria-labelledby="h-prov">
+  <div class="wrap g12">
+    <div class="mk-row" style="grid-column:1 / -1">
+      <span class="mk" aria-hidden="true"><i></i><svg viewBox="-12 -12 24 24" style="--h:6"><use href="#glyph" x="-12" y="-12" width="24" height="24"/><line class="hand" x1="0" y1="0" x2="0" y2="-9" stroke="currentColor" vector-effect="non-scaling-stroke"/></svg></span>
+      <p class="label">VI · Provenance</p>
+    </div>
+    <h2 class="h2 rv prov-h" id="h-prov">원석에서 자정까지, 15개월</h2>
+    <p class="body muted rv prov-p">「자정」 한 점이 지나온 길이다. 원석 41개를 받아 하나를 골랐고, 왁스 모형 14개를 깎아 아홉 번째 안으로 정했다.</p>
+    <ol class="tl" style="grid-column:1 / -1">
+      <li><svg aria-hidden="true"><use href="#node"/></svg><p class="d">2025.12</p><h3>선별</h3><p>앤트워프에서 받은 원석 41개 가운데 하나. 18.60캐럿.</p></li>
+      <li><svg aria-hidden="true"><use href="#node"/></svg><p class="d">2026.01 — 02</p><h3>설계</h3><p>왁스 모형 14개. 최종안은 아홉 번째.</p></li>
+      <li><svg aria-hidden="true"><use href="#node"/></svg><p class="d">2026.03 — 06</p><h3>커팅</h3><p>57면, 넉 달. 원석의 38%가 남았다.</p></li>
+      <li><svg aria-hidden="true"><use href="#node"/></svg><p class="d">2026.07 — 09</p><h3>세팅</h3><p>플래티넘 950, 발 네 개를 손으로 물렸다.</p></li>
+      <li><svg aria-hidden="true"><use href="#node"/></svg><p class="d">2026.10</p><h3>감정</h3><p>독립 감정 기관, D 컬러 · IF.</p></li>
+      <li><svg aria-hidden="true"><use href="#node-on"/></svg><p class="d">2026.11 — 2027.02</p><h3>마감</h3><p>체인 318마디를 한 마디씩 이었다.</p></li>
+    </ol>
+    <div class="g12 slots" style="grid-column:1 / -1">
+      <figure>
+        <div class="slot" style="--ar:3/2" role="img" aria-label="이미지 자리: 원석 선별 장면, 3:2"><span><svg viewBox="-12 -12 24 24" aria-hidden="true"><use href="#glyph" x="-12" y="-12" width="24" height="24"/></svg><span class="label">이미지 교체 · 3:2</span></span></div>
+        <figcaption class="meta">앤트워프, 원석 선별 — 2025년 12월</figcaption>
+      </figure>
+      <figure>
+        <div class="slot" style="--ar:4/5" role="img" aria-label="이미지 자리: 세팅 공방, 4:5"><span><svg viewBox="-12 -12 24 24" aria-hidden="true"><use href="#glyph" x="-12" y="-12" width="24" height="24"/></svg><span class="label">이미지 교체 · 4:5</span></span></div>
+        <figcaption class="meta">한남 공방, 손 세팅 — 2026년 8월</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- VII SALON · CTA -->
+<section class="sec salon" id="salon" aria-labelledby="h-salon">
+  <div class="wrap">
+    <div class="mk-row center">
+      <span class="mk" aria-hidden="true"><i></i><svg viewBox="-12 -12 24 24" style="--h:7"><use href="#glyph" x="-12" y="-12" width="24" height="24"/><line class="hand" x1="0" y1="0" x2="0" y2="-9" stroke="currentColor" vector-effect="non-scaling-stroke"/></svg><i></i></span>
+      <p class="label">VII · Le salon</p>
+    </div>
+    <p class="date rv" aria-hidden="true">3.12<span>—</span>3.24</p>
+    <p class="label gold rv">Mars 2027 · 52 rendez-vous</p>
+    <h2 class="h2 rv" id="h-salon">한남 살롱의 비공개 프레젠테이션</h2>
+    <p class="body muted rv">열두 점을 한 점씩 꺼내 보여 드리는 자리입니다. 13일 동안 하루 네 팀, 팀마다 90분으로 모두 52개의 자리를 마련했습니다. 예약이 확정되면 살롱 주소와 방문 안내를 따로 보내 드립니다.</p>
+    <ol class="times" aria-label="하루 네 번의 시작 시각"><li>11:00</li><li>13:30</li><li>16:00</li><li>18:30</li></ol>
+    <div class="ctas">
+      <a class="pill" href="mailto:salon@aubrel.example?subject=%EC%82%B4%EB%A1%B1%20%EC%98%88%EC%95%BD">방문 예약하기</a>
+      <a class="tlink" href="mailto:salon@aubrel.example"><span>salon@aubrel.example</span></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="foot-dial" aria-hidden="true">
+    <svg viewBox="-320 -320 640 640">
+      <use href="#dial-ring" x="-320" y="-320" width="640" height="640"/>
+      <use href="#plan-crown" x="-250" y="-250" width="500" height="500" opacity=".6"/>
+      <line x1="0" y1="0" x2="0" y2="-280" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke"/>
+    </svg>
+  </div>
+  <div class="foot-in">
+    <span class="mk" aria-hidden="true"><i></i><svg viewBox="-12 -12 24 24" style="--h:12"><use href="#glyph" x="-12" y="-12" width="24" height="24"/><line class="hand" x1="0" y1="0" x2="0" y2="-9" stroke="currentColor" vector-effect="non-scaling-stroke"/></svg><i></i></span>
+    <p class="mark">AUBREL</p>
+    <p class="foot-tag fr">Haute joaillerie — Séoul · Paris — depuis 1974</p>
+    <nav class="foot-nav" aria-label="푸터 메뉴">
+      <a href="#collection">컬렉션</a><a href="#atelier">아틀리에</a><a href="#provenance">원석</a><a href="#salon">살롱</a><a href="#top">개인정보 처리방침</a>
+    </nav>
+    <dl class="addr">
+      <div><dt>Séoul</dt><dd>한남 살롱 · 예약제</dd></div>
+      <div><dt>Paris</dt><dd>1구 살롱 · 예약제</dd></div>
+      <div><dt>Contact</dt><dd>salon@aubrel.example</dd></div>
+    </dl>
+  </div>
+  <div class="copy-r"><p class="label">© 2027 Maison Aubrel</p><p class="label">Minuit · 12 pièces · 61.30 ct</p></div>
+</footer>
+
+<script>
+(function(){
+  var d=document, root=d.documentElement, rm=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  root.classList.add('js');
+  // 모바일 메뉴
+  var btn=d.querySelector('.menu-btn'), menu=d.getElementById('m-menu');
+  btn.addEventListener('click',function(){var o=menu.classList.toggle('open');btn.setAttribute('aria-expanded',o)});
+  menu.addEventListener('click',function(e){if(e.target.tagName==='A'){menu.classList.remove('open');btn.setAttribute('aria-expanded','false')}});
+  // 컬렉션 목록 → 문자판 바늘
+  var mini=d.querySelector('.mini'), cap=d.querySelector('[data-cap]'), cap2=d.querySelector('[data-cap2]'), rows=d.querySelectorAll('.idx li');
+  function pick(li){
+    rows.forEach(function(r){r.classList.toggle('on',r===li)});
+    mini.style.setProperty('--h',li.dataset.h);
+    cap.textContent=li.querySelector('.n').textContent+' — '+li.querySelector('.nm').firstChild.textContent;
+    cap2.textContent=li.querySelector('.ty').textContent+' · '+li.querySelector('.ct').textContent+' ct · '+li.querySelector('.ed').textContent;
+  }
+  rows.forEach(function(li){li.addEventListener('mouseenter',function(){pick(li)});li.addEventListener('focusin',function(){pick(li)})});
+  // 등장
+  var rv=d.querySelectorAll('.rv');
+  if(rm||!('IntersectionObserver' in window)){rv.forEach(function(e){e.classList.add('in')})}
+  else{var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});rv.forEach(function(e){io.observe(e)})}
+  // 내비 현재 위치
+  var links=d.querySelectorAll('.nav-l a');
+  if('IntersectionObserver' in window){var so=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.setAttribute('aria-current',a.getAttribute('href')==='#'+e.target.id?'true':'false')})}})},{rootMargin:'-45% 0px -50% 0px'});['collection','atelier','provenance'].forEach(function(id){so.observe(d.getElementById(id))})}
+})();
+</script>
+</body>
+</html>

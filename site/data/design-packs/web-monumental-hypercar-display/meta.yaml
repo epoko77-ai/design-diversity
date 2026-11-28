@@ -1,20 +1,21 @@
 slug: web-monumental-hypercar-display
-spec_version: v3.1-2026-08-16
+spec_version: v5
 reference_mode: style_synthesis
 display_name: 모뉴멘탈 하이퍼카 디스플레이
 track: web
 family: monumental-display
 category: premium
-summary: 시네마 블랙 캔버스에 뷰포트를 가로지르는 모뉴멘탈 디스플레이 타이포·풀블리드 풀스크린 스테이트먼트·EB 블루 단 한 점·느린 페이드 모션의 하이퍼카 절제 웹 스타일.
+summary: 가상 전기 하이퍼카 모델 공개 원페이지 — 시네마 블랙 두 단계, 화면 폭을 채우는 Anton 한 단어 위에 선 SVG 차체, 1px 광선(시그니처), 거대 숫자 쇼피스, 평면도·제원표, 팔레트 도장 4종 컨피규레이터, 99대 할당 그리드와 예약 폼. 나이트 블루는 화면당 한 점. 단일 파일 HTML 템플릿 8섹션 포함.
 axes: { color: dark, type: heavy-display, layout: full-bleed, space: balanced, motion: subtle }
-pages:
-  - { id: hero, label: 히어로 (모뉴멘탈 타이포), kind: hero }
-  - { id: content, label: 풀스크린 스테이트먼트, kind: content }
-  - { id: gallery, label: 갤러리, kind: gallery }
-  - { id: testimonial, label: 헤리티지·인용, kind: testimonial }
-  - { id: cta-footer, label: CTA·푸터, kind: cta-footer }
 sources:
   - { title: "awesome-design-md — Bugatti DESIGN.md", url: "https://github.com/VoltAgent/awesome-design-md", type: official }
-license: "원자산은 각 출처 라이선스를 따름(awesome-design-md MIT). 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. Bugatti는 디자인 결의 brand_inspiration 영감 출처로만 참조하며 로고·독점 폰트 명세를 포함하지 않는다 — 타이포는 공개 웹폰트(Anton·Inter, OFL)로 대체한다. EB 블루는 본 팩 자체 지정값."
+license: "원자산은 각 출처 라이선스를 따름(awesome-design-md MIT). 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. Bugatti는 디자인 결의 brand_inspiration 영감 출처로만 참조하며 로고·독점 폰트 명세를 포함하지 않는다 — 타이포는 공개 웹폰트(Anton·Pretendard, OFL)로 대체한다. 강조색 #1A2D5A는 본 팩 자체 지정값이며 v5에서 '나이트 블루'로 개칭. 템플릿의 브랜드(ORVEN)·모델(OBSIDIAN)·차체 실루엣·수치는 모두 가상이며 실존 차량 형상을 따르지 않는다."
 source_depth: partial
 status: pass
+template: template/index.html
+template_sections: 8
+fonts:
+  - { name: Anton, role: "디스플레이(라틴 대문자 전용)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Anton" }
+  - { name: Pretendard Variable, role: "한글·본문·숫자(라틴은 Inter 계열, 원본 Inter 대체)", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Arial Narrow / Impact, role: "디스플레이 폴백", license: "system font", url: "" }
+qa: {check_web: pass, render: pass, visual_review: pass}

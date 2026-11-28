@@ -1,0 +1,796 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>행간 — 줄과 줄 사이를 읽는 독립 저널</title>
+<meta name="description" content="독자 38,412명이 만드는 광고 없는 독립 저널 행간. 매일 아침 6시 브리핑, 토요일 탐사 기획.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Noto+Serif+KR:wght@400;600;700;900&family=Playfair+Display:wght@700;800;900&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* ================================================================
+   News / Journal Grid — v5 template
+   토큰은 :root 한 곳에만. 본문 CSS에 hex를 직접 쓰지 않는다.
+   ================================================================ */
+@property --c{syntax:'*';inherits:false}
+@property --ct{syntax:'*';inherits:false}
+@property --cm{syntax:'*';inherits:false}
+
+:root{
+  /* 색 — 원본 팔레트(역할 고정) */
+  --paper:#fcfcf9;      /* 뉴스프린트 배경 = 표면 */
+  --ink:#161616;        /* 헤드라인·본문·룰 */
+  --meta:#5a5a5a;       /* 바이라인·데이트라인·캡션 */
+  --red:#c8102e;        /* 키커·속보·풀퀘이트 룰·핵심 링크 — 화면당 5% 이하 */
+  --rule:#161616;
+  --tone:#ebeae4;       /* 이미지 슬롯 채움(파생) */
+  --hair:rgba(22,22,22,.3); /* 슬롯 내부 프레임(파생) */
+
+  /* 글꼴 */
+  --f-head:"Playfair Display","Noto Serif KR",Georgia,serif;  /* 헤드라인: 라틴·숫자 Playfair, 한글 Noto Serif KR */
+  --f-kr:"Noto Serif KR","Playfair Display",Georgia,serif;    /* 제호·한글 대형 */
+  --f-body:"Source Serif 4","Noto Serif KR",Georgia,serif;    /* 본문 */
+  --f-label:"Archivo","Pretendard Variable",Pretendard,system-ui,sans-serif; /* 키커·메타·내비 */
+
+  /* 타이포 스케일 */
+  --t-mast:clamp(6.25rem,13vw,12rem);
+  --t-giant:clamp(7rem,17vw,15.5rem);
+  --t-statement:clamp(2.75rem,9vw,8.25rem);
+  --t-lead:clamp(2.25rem,5vw,4.5rem);
+  --t-h2:clamp(1.75rem,2.7vw,2.5rem);
+  --t-major:1.6rem;
+  --t-std:1.2rem;
+  --t-brief:1rem;
+  --t-deck:1.25rem;
+  --t-body:1.0625rem;
+  --t-small:.9375rem;
+  --t-meta:.75rem;
+
+  /* 간격·그리드 */
+  --gut:24px;
+  --pad:clamp(16px,2.5vw,32px);
+  --max:1280px;
+  --sec:clamp(64px,7vw,104px);     /* 쇼피스 앞뒤 */
+  --sec-dense:clamp(40px,4vw,56px); /* 밀집 섹션 앞뒤 */
+
+  /* 룰 위계 */
+  --r0:.5px solid var(--rule);  /* 기사 안 */
+  --r1:1px solid var(--rule);   /* 블록 구획 */
+  --r3:3px solid var(--rule);   /* 섹션 구분 */
+
+  --ease:100ms linear;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--t-body)/1.72 var(--f-body);word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+p,figure,blockquote{margin:0}
+ul,ol{margin:0;padding:0;list-style:none}
+h1,h2,h3,h4{margin:0}
+svg{display:block}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.skip{position:absolute;left:16px;top:-64px;z-index:10;background:var(--ink);color:var(--paper);padding:10px 14px;font:700 .875rem/1 var(--f-label);text-decoration:none}
+.skip:focus{top:12px}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+/* ---------- 그리드 ---------- */
+.wrap{width:100%;max-width:calc(var(--max) + var(--pad) * 2);margin-inline:auto;padding-inline:var(--pad)}
+.g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gut);row-gap:32px}
+.sub{display:grid;grid-template-columns:subgrid;column-gap:var(--gut);row-gap:24px;align-content:start}
+.g>*,.sub>*{grid-column:var(--c,1/-1);min-width:0}
+.vr,.vrt{position:relative}
+@media (min-width:900px){
+  .vr::before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--gut) / -2);border-left:var(--r1)}
+}
+
+/* ---------- 공통 활자 ---------- */
+.kicker{font:700 .75rem/1.2 var(--f-label);letter-spacing:.08em;text-transform:uppercase;color:var(--red);margin-bottom:10px}
+.label{font:700 .8125rem/1.3 var(--f-label);letter-spacing:.04em;color:var(--ink)}
+.meta{font:500 var(--t-meta)/1.5 var(--f-label);color:var(--meta)}
+.meta b{font-weight:600;color:var(--ink)}
+.hl{font-family:var(--f-head);font-weight:800;line-height:1.22;letter-spacing:-.02em;font-variant-numeric:lining-nums;text-wrap:balance;color:var(--ink)}
+.hl a{text-decoration:none;transition:color var(--ease)}
+.hl a:hover{color:var(--red)}
+.h-lead{font-size:var(--t-lead);font-weight:900;line-height:1.13;letter-spacing:-.035em}
+.h-sec{font-size:var(--t-h2);font-weight:900;line-height:1.18;letter-spacing:-.03em}
+.h-major{font-size:var(--t-major)}
+.h-std{font-size:var(--t-std);font-weight:700}
+.h-brief{font-size:var(--t-brief);font-weight:700;line-height:1.42;letter-spacing:-.01em}
+.deck{font:600 var(--t-deck)/1.55 var(--f-kr);letter-spacing:-.01em}
+.ex{font-size:var(--t-small);line-height:1.66;margin-top:8px}
+.body p+p{margin-top:.85em}
+.dropcap::first-letter{float:left;font:900 3.35em/.84 var(--f-kr);margin:.07em .09em 0 0}
+.more{font:700 .8125rem/1.4 var(--f-label);color:var(--red);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.28em;transition:color var(--ease)}
+.more:hover{color:var(--ink)}
+.tl{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.22em;transition:color var(--ease)}
+.tl:hover{color:var(--red)}
+.num{font-family:var(--f-head);font-variant-numeric:lining-nums tabular-nums}
+
+/* ---------- 버튼·폼 ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border:1px solid var(--ink);border-radius:0;background:var(--ink);color:var(--paper);font:700 .9375rem/1 var(--f-label);text-decoration:none;cursor:pointer;transition:background-color var(--ease),border-color var(--ease),color var(--ease)}
+.btn:hover{background:var(--red);border-color:var(--red)}
+.btn:active{background:var(--ink);border-color:var(--ink)}
+.btn-line{background:transparent;color:var(--ink)}
+.btn-line:hover{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.btn[disabled]{background:transparent;color:var(--meta);border-color:var(--meta);cursor:not-allowed}
+
+/* ---------- 시그니처: 옥스퍼드 룰 + 판면 번호(folio) ---------- */
+.oxford{height:6px;border-top:var(--r3);border-bottom:var(--r1)}
+.folio{position:relative;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;border-top:var(--r3);padding-top:16px}
+.folio::before{content:"";position:absolute;left:0;right:0;top:2px;border-top:var(--r1)}
+.folio-pg{font:900 1.375rem/1 var(--f-head);font-variant-numeric:lining-nums;letter-spacing:-.01em}
+.folio-name{font:700 .875rem/1 var(--f-label);letter-spacing:.02em}
+.folio-meta{margin-left:auto;font:500 var(--t-meta)/1.3 var(--f-label);color:var(--meta)}
+.ref{font:900 .8125rem/1 var(--f-head);font-variant-numeric:lining-nums;border:var(--r1);padding:3px 4px 2px;margin-left:4px;text-decoration:none;display:inline-block}
+
+/* ---------- 이미지 슬롯 ---------- */
+.slot-fill{position:relative;display:block;aspect-ratio:var(--ar,3/2);background-color:var(--tone);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='6'%3E%3Ccircle cx='3' cy='3' r='1.05' fill='%23161616' fill-opacity='.17'/%3E%3C/svg%3E")}
+.slot-fill::before{content:"";position:absolute;inset:10px;border:.5px solid var(--hair)}
+.slot-tag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--paper);padding:7px 10px;font:600 .6875rem/1 var(--f-label);letter-spacing:.06em;white-space:nowrap}
+.slot figcaption{margin-top:9px;font:500 var(--t-meta)/1.55 var(--f-label);color:var(--meta)}
+
+/* ================= 헤더 ================= */
+.util{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:10px;border-bottom:var(--r1);font:500 var(--t-meta)/1.4 var(--f-label);color:var(--meta)}
+.util b{font-weight:600;color:var(--ink)}
+.util-links{display:flex;gap:18px}
+.util-links a{text-decoration:none;color:var(--ink);transition:color var(--ease)}
+.util-links a:hover{color:var(--red)}
+.util-links .on{color:var(--red);font-weight:700}
+.mast{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:24px;padding-block:clamp(6px,.8vw,12px) clamp(10px,1.2vw,18px)}
+.mast-title{display:flex;align-items:flex-start;gap:.07em;font:900 var(--t-mast)/1 var(--f-kr);letter-spacing:-.05em}
+.mast-title a{text-decoration:none}
+.seal{writing-mode:vertical-rl;margin-top:clamp(6px,1.1vw,16px);background:var(--red);color:var(--paper);font:700 clamp(.8125rem,1.1vw,1rem)/1 var(--f-kr);letter-spacing:.14em;padding:.42em .34em .3em}
+.ear{max-width:260px;border-top:var(--r1);border-bottom:var(--r0);padding-block:10px 11px;font:500 .8125rem/1.55 var(--f-label)}
+.ear-r{justify-self:end;text-align:right}
+.ear-k{font-weight:700;font-size:.75rem;letter-spacing:.06em;color:var(--red);margin-bottom:2px}
+.ear a{text-decoration:none}
+.ear a:hover{color:var(--red)}
+.secnav{display:flex;align-items:center;justify-content:space-between;gap:24px;border-bottom:var(--r1)}
+.secnav ul{display:flex;gap:clamp(14px,2.1vw,30px);padding-block:13px;overflow-x:auto;scrollbar-width:none}
+.secnav ul::-webkit-scrollbar{display:none}
+.secnav a{font:600 .9375rem/1.2 var(--f-label);text-decoration:none;white-space:nowrap;transition:color var(--ease)}
+.secnav a:hover{color:var(--red)}
+.secnav a[aria-current]{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:9px}
+.secnav .find{font:600 .8125rem/1 var(--f-label);color:var(--meta);text-decoration:none;white-space:nowrap}
+.ticker{display:flex;align-items:center;gap:14px;padding-block:9px;border-bottom:var(--r0);font:500 .8125rem/1.4 var(--f-label)}
+.badge{flex:none;background:var(--red);color:var(--paper);font:700 .6875rem/1 var(--f-label);letter-spacing:.06em;padding:5px 7px 4px}
+.ticker ul{display:flex;min-width:0;overflow:hidden}
+.ticker li{white-space:nowrap;padding-right:22px}
+.ticker li+li{padding-left:22px;border-left:var(--r0)}
+.ticker time{color:var(--meta);font-variant-numeric:tabular-nums;margin-right:8px}
+.ticker a{text-decoration:none}
+.ticker a:hover{color:var(--red)}
+
+/* ================= A1 1면 ================= */
+.front{padding-top:28px}
+.lead-hl{margin-bottom:4px}
+.lead-text .deck{margin-bottom:18px;padding-bottom:18px;border-bottom:var(--r0)}
+.byline{margin-top:18px;padding-top:12px;border-top:var(--r0);display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px}
+.lead-text .more{display:inline-block;margin-top:14px}
+.side>*+*{margin-top:26px;padding-top:22px;border-top:var(--r1)}
+.popular li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding-block:11px;border-top:var(--r0)}
+.popular li:first-child{border-top:0;padding-top:12px}
+.popular .num{font-size:1.375rem;font-weight:900;line-height:1.05}
+.popular .meta{margin-top:3px}
+.story .meta{margin-top:10px}
+
+/* ================= A2 브리핑 ================= */
+.brief-wrap{margin-top:var(--sec-dense)}
+.brief-intro p.ex{margin-top:14px}
+.today{margin-top:28px;border-top:var(--r1)}
+.today li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-block:12px;border-bottom:var(--r0)}
+.today .num{font-size:1.5rem;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+.today .num small{font:600 .8125rem/1 var(--f-label);margin-left:2px}
+.today .meta{text-align:right}
+.briefs{border-top:var(--r1)}
+.brief{display:grid;grid-template-columns:52px 96px minmax(0,1fr) 44px;gap:20px;padding-block:18px 19px;border-bottom:var(--r0)}
+.brief .num{font-size:1.625rem;font-weight:900;line-height:1}
+.b-meta{font:500 var(--t-meta)/1.5 var(--f-label);color:var(--meta)}
+.b-meta time{display:block;font-size:.875rem;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.b-meta .kicker{margin:2px 0 0}
+.brief .h-brief{font-size:1.125rem}
+.brief .ex{margin-top:4px}
+.brief .ref{justify-self:end;align-self:start}
+
+/* ================= A3 섹션 ================= */
+.sections{margin-top:var(--sec-dense)}
+.sections .g{margin-top:28px}
+.cell .slot{margin-bottom:14px}
+.cell .meta{margin-top:10px}
+.mini{margin-top:14px;padding-top:12px;border-top:var(--r0)}
+.mini li{padding-block:7px}
+.mini li+li{border-top:var(--r0)}
+.minitab{margin-top:16px;width:100%;border-collapse:collapse;font:500 .8125rem/1.3 var(--f-label)}
+.minitab caption{text-align:left;font:700 .75rem/1.4 var(--f-label);color:var(--meta);padding-bottom:8px;border-bottom:var(--r1)}
+.minitab th{text-align:left;font-weight:600;padding:8px 8px 8px 0;width:40px;border-bottom:var(--r0)}
+.minitab td{padding:8px 0;border-bottom:var(--r0)}
+.minitab td.v{text-align:right;width:52px;font-variant-numeric:tabular-nums}
+.minitab .bar{display:block;height:10px;width:calc(var(--v) * 1%);background:var(--ink)}
+.minitab tr.now th,.minitab tr.now td.v{font-weight:700}
+.pq-s{margin-top:16px;border-left:3px solid var(--red);padding:2px 0 2px 14px}
+.pq-s p{font:700 1.0625rem/1.5 var(--f-kr)}
+.pq-s cite{display:block;margin-top:6px;font:500 var(--t-meta)/1.4 var(--f-label);font-style:normal;color:var(--meta)}
+.stack-list li{padding-block:13px;border-top:var(--r0)}
+.stack-list li:first-child{border-top:0;padding-top:0}
+.stack-list .kicker{margin-bottom:5px}
+.stack-list .meta{margin-top:6px}
+.row2{margin-top:32px;padding-top:28px;border-top:var(--r1)}
+.photo .hl{margin-top:2px}
+.corr{border-top:var(--r3);padding-top:14px}
+.corr li{padding-block:14px;border-top:var(--r0);font-size:var(--t-small);line-height:1.62}
+.corr li:first-child{border-top:0}
+.corr .meta{margin-bottom:4px}
+.corr-note{margin-top:4px;padding-top:12px;border-top:var(--r1);font:500 .8125rem/1.55 var(--f-label)}
+
+/* ================= B1 탐사 (쇼피스) ================= */
+.inv{margin-top:var(--sec)}
+.inv-head{margin-top:36px;align-items:end}
+.inv-head .deck{font-size:1.125rem}
+.inv-head .meta{margin-top:12px}
+.inv-main{margin-top:clamp(40px,5vw,72px)}
+.giant{display:flex;align-items:flex-end;gap:.06em;font:900 var(--t-giant)/.78 var(--f-head);letter-spacing:-.045em;font-variant-numeric:lining-nums;margin-left:-.04em;padding-bottom:.17em}
+.giant small{font:900 calc(var(--t-giant) * .26)/1 var(--f-kr);letter-spacing:0;margin-bottom:.12em}
+.giant-cap{margin-top:10px;font:600 clamp(1.125rem,1.7vw,1.5rem)/1.45 var(--f-kr);letter-spacing:-.015em;max-width:34em}
+.substats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:30px;border-top:var(--r1)}
+.substats li{padding:14px 16px 0 0}
+.substats li+li{padding-left:16px;border-left:var(--r0)}
+.substats .num{display:block;font-size:1.75rem;font-weight:800;line-height:1.1}
+.substats .meta{display:block;margin-top:6px}
+.ladder .label{display:block}
+.ladder .label span{font-weight:500;color:var(--meta)}
+.ladder ol{margin-top:12px;border-top:var(--r1)}
+.ladder li{display:grid;grid-template-columns:42px minmax(0,1fr) 40px;align-items:center;gap:12px;padding-block:10px;border-bottom:var(--r0)}
+.lad-k{font:600 .8125rem/1 var(--f-label)}
+.lad-bar i{display:block;height:22px;width:calc(var(--v) * 1%);background:var(--ink)}
+.lad-v{font:800 1.125rem/1 var(--f-head);font-variant-numeric:lining-nums tabular-nums;text-align:right}
+.ladder li.end .lad-bar i{background:var(--red)}
+.ladder li.end .lad-v,.ladder li.end .lad-k{color:var(--red);font-weight:800}
+.ladder figcaption{margin-top:12px}
+.pq{margin-top:clamp(48px,6vw,88px);border-left:3px solid var(--red);padding:4px 0 6px clamp(18px,2.4vw,32px)}
+.pq p{font:700 clamp(1.5rem,2.9vw,2.625rem)/1.36 var(--f-kr);letter-spacing:-.025em;text-wrap:balance}
+.pq cite{display:block;margin-top:16px;font:500 .8125rem/1.5 var(--f-label);font-style:normal;color:var(--meta)}
+.series{margin-top:clamp(48px,6vw,80px);border-top:var(--r1)}
+.series .g{row-gap:0}
+.series li{padding:16px 0 4px}
+.series .num{font-size:1rem;font-weight:900;display:block;margin-bottom:6px}
+.series .h-std{font-size:1.125rem}
+.series .meta{margin-top:6px}
+.series .now{color:var(--red);font-weight:700}
+.crew{margin-top:22px;padding-top:12px;border-top:var(--r0)}
+
+/* ================= C1 오피니언 ================= */
+.opinion{margin-top:var(--sec-dense)}
+.opinion .g{margin-top:28px}
+.edit .h-sec{margin:6px 0 20px;font-size:clamp(1.75rem,2.6vw,2.375rem)}
+.cols2{column-count:2;column-gap:var(--gut);column-rule:var(--r0);font-size:1rem;line-height:1.75}
+.cols2 p+p{margin-top:.8em}
+.edit .meta{margin-top:16px;padding-top:10px;border-top:var(--r0)}
+.col-list li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:18px;padding-block:18px;border-top:var(--r0)}
+.col-list li:first-child{border-top:0;padding-top:4px}
+.mono{display:grid;place-items:center;width:56px;height:56px;border:var(--r1);font:900 1.5rem/1 var(--f-kr)}
+.col-list .kicker{margin-bottom:4px}
+.col-list .h-std{font-size:1.3rem}
+.col-list .meta{margin-top:6px}
+.letters{margin-top:6px;padding-top:14px;border-top:var(--r1);font:500 .875rem/1.55 var(--f-label);display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px}
+
+/* ================= D1 회계 (쇼피스) ================= */
+.ledger-sec{margin-top:var(--sec)}
+.state-row{margin-top:clamp(36px,4.5vw,64px);align-items:end}
+.statement{font:900 var(--t-statement)/1.04 var(--f-head);letter-spacing:-.045em;font-variant-numeric:lining-nums}
+.statement span{display:block}
+.statement em{font-style:normal;color:var(--red)}
+.state-note{font-size:var(--t-small);line-height:1.68;padding-bottom:.6em}
+.stack{display:flex;margin-top:clamp(36px,4vw,56px);height:68px}
+.stack li{flex:0 0 calc(var(--v) * 1%);display:flex;flex-direction:column;justify-content:flex-end;padding:8px 12px;background:var(--ink);color:var(--paper);font:700 .8125rem/1.25 var(--f-label);min-width:0;overflow:hidden}
+.stack li.s2{background:var(--meta)}
+.stack li.s3{background:var(--paper);color:var(--ink);border:var(--r1);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Cpath d='M0 8L8 0' stroke='%23161616' stroke-opacity='.35' stroke-width='.8'/%3E%3C/svg%3E")}
+.stack b{font-size:1.0625rem;font-family:var(--f-head);font-variant-numeric:lining-nums}
+.stack-ad{display:flex;justify-content:flex-end;margin-top:8px;font:700 .8125rem/1.3 var(--f-label);color:var(--red)}
+.ledger-grid{margin-top:28px}
+.ledger{width:100%;border-collapse:collapse;font-size:var(--t-small);line-height:1.5}
+.ledger th{text-align:left;font:700 var(--t-meta)/1.3 var(--f-label);color:var(--meta);padding:0 10px 10px 0;border-bottom:var(--r1)}
+.ledger td{padding:12px 10px 12px 0;border-bottom:var(--r0);vertical-align:top}
+.ledger .r{text-align:right;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums;padding-right:0}
+.ledger td.r{font-family:var(--f-head);font-weight:700}
+.ledger tr.zero td{color:var(--red)}
+.ledger tfoot td{border-top:var(--r1);border-bottom:var(--r3);font-weight:700;padding-top:14px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:var(--r1)}
+.fig{padding:16px 16px 18px 0;border-bottom:var(--r0)}
+.fig:nth-child(2n){padding-left:16px;padding-right:0;border-left:var(--r0)}
+.fig .num{display:block;font-size:2rem;font-weight:800;line-height:1;letter-spacing:-.02em}
+.fig .meta{display:block;margin-top:8px}
+.ledger-more{margin-top:18px}
+
+/* ================= E1 구독 ================= */
+.sub-sec{margin-top:var(--sec)}
+.sub-sec .g{margin-top:36px;align-items:start}
+.sub-pitch .h-sec{font-size:clamp(2rem,3.6vw,3.125rem);line-height:1.16}
+.sub-pitch .ex{font-size:1.0625rem;margin-top:18px}
+.nl-form{display:grid;grid-template-columns:minmax(0,1fr) auto;margin-top:28px}
+.nl-form label{grid-column:1/-1;font:700 .8125rem/1.4 var(--f-label);margin-bottom:8px}
+.nl-form input{min-width:0;height:52px;border:var(--r1);border-right:0;border-radius:0;background:var(--paper);padding:0 14px;font:500 1rem/1 var(--f-label);color:var(--ink)}
+.nl-form input::placeholder{color:var(--meta)}
+.nl-form input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.nl-form .btn{min-height:52px}
+.nl-note{margin-top:10px}
+.coupon{position:relative;border:1px dashed var(--ink);padding:30px clamp(16px,2vw,28px) 22px}
+.coupon-l{position:absolute;top:-.75em;left:20px;background:var(--paper);padding:0 8px;font:700 .75rem/1.5 var(--f-label);letter-spacing:.06em}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.plan{display:flex;flex-direction:column;padding:0 20px;border-left:var(--r0)}
+.plan:first-child{padding-left:0;border-left:0}
+.plan:last-child{padding-right:0}
+.plan .kicker{min-height:1.2em}
+.plan-name{font:800 1.375rem/1.2 var(--f-head)}
+.plan-price{margin:12px 0 2px;font:800 1.75rem/1.1 var(--f-head);font-variant-numeric:lining-nums;letter-spacing:-.01em}
+.plan-price small{font:600 .8125rem/1 var(--f-label);margin-right:4px;letter-spacing:0}
+.plan ul{margin:16px 0 22px;font-size:var(--t-small);line-height:1.5}
+.plan li{padding-block:8px;border-top:var(--r0)}
+.plan .btn{margin-top:auto}
+.coupon-foot{margin-top:20px;padding-top:12px;border-top:var(--r0)}
+
+/* ================= 푸터 ================= */
+.foot{margin-top:var(--sec);padding-bottom:36px}
+.foot-top{margin-top:28px}
+.foot-mast{display:flex;align-items:flex-start;gap:.08em;font:900 3.25rem/.9 var(--f-kr);letter-spacing:-.05em}
+.foot-mast .seal{margin-top:6px;font-size:.6875rem}
+.foot-brand .ex{margin-top:14px;max-width:22em}
+.foot h2{font:700 .8125rem/1.3 var(--f-label);padding-bottom:10px;border-bottom:var(--r1);margin-bottom:6px}
+.foot li a{display:inline-block;padding-block:5px;font:500 .875rem/1.4 var(--f-label);text-decoration:none;transition:color var(--ease)}
+.foot li a:hover{color:var(--red)}
+.imprint{margin-top:36px;padding-top:14px;border-top:var(--r0)}
+.imprint p+p{margin-top:2px}
+.endfolio{margin-top:20px}
+.endfolio .folio-meta{text-transform:uppercase;letter-spacing:.08em}
+
+/* ================= 반응형 ================= */
+@media (max-width:1199px){
+  .brief{grid-template-columns:44px 88px minmax(0,1fr) 40px;gap:16px}
+}
+@media (max-width:899px){
+  .g{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .g>*,.sub>*{grid-column:var(--ct,1/-1)}
+  .vrt::before{content:"";position:absolute;top:0;bottom:0;left:calc(var(--gut) / -2);border-left:var(--r1)}
+  .ht{border-top:var(--r1);padding-top:24px}
+  .util-tag{display:none}
+  .ear{font-size:.75rem;max-width:190px}
+  .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gut);border-top:var(--r1);padding-top:22px}
+  .side>*+*{margin-top:0;padding-top:0;border-top:0}
+  .side>.story+.story{grid-column:1/-1;border-top:var(--r1);padding-top:22px;margin-top:22px}
+  .giant{font-size:clamp(7rem,26vw,13rem)}
+  .plan{padding:0 14px}
+}
+@media (max-width:599px){
+  :root{--gut:16px}
+  .g{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:28px}
+  .g>*,.sub>*{grid-column:var(--cm,1/-1)}
+  .vrt::before{content:none}
+  .ht{border-top:0;padding-top:0}
+  .hm{border-top:var(--r1);padding-top:24px}
+  .util{font-size:.6875rem}
+  .util-links a:not(.on){display:none}
+  .mast{grid-template-columns:1fr;justify-items:center;padding-block:14px 10px}
+  .ear{display:none}
+  .mast-title{font-size:clamp(5.5rem,31vw,8rem)}
+  .secnav .find{display:none}
+  .ticker li:not(:first-child){display:none}
+  .ticker li{white-space:normal;padding-right:0}
+  .br-d{display:none}
+  .h-lead{font-size:clamp(2rem,9.2vw,2.5rem)}
+  .side{display:block;border-top:0;padding-top:0}
+  .side>*+*{margin-top:26px;padding-top:22px;border-top:var(--r1)}
+  .side>.story+.story{margin-top:26px}
+  .brief{grid-template-columns:40px minmax(0,1fr);gap:4px 14px;padding-block:16px}
+  .b-meta{grid-column:2;display:flex;gap:10px;align-items:baseline}
+  .b-meta time{display:inline}
+  .b-meta .kicker{margin:0}
+  .brief .num{grid-row:1 / span 2}
+  .brief>div{grid-column:2}
+  .brief .ref{grid-column:2;justify-self:start}
+  .giant{font-size:clamp(5.5rem,30vw,8.5rem)}
+  .substats{grid-template-columns:1fr}
+  .substats li,.substats li+li{padding:12px 0;border-left:0;border-bottom:var(--r0)}
+  .cols2{column-count:1}
+  .statement{font-size:clamp(2.5rem,12vw,3.5rem)}
+  .stack li span{display:none}
+  .stack li{padding:8px 4px}
+  .stack b{font-size:.8125rem}
+  .ledger .hide-m{display:none}
+  .fig .num{font-size:1.625rem}
+  .plans{grid-template-columns:1fr}
+  .plan,.plan:first-child,.plan:last-child{padding:20px 0 0;border-left:0}
+  .plan+.plan{margin-top:20px;border-top:var(--r1)}
+  .folio-meta{margin-left:0;flex-basis:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+
+<!-- ================= 헤더: 유틸바 · 제호(귀 포함) · 옥스퍼드 룰 · 섹션 내비 · 속보 ================= -->
+<header>
+  <div class="wrap">
+    <div class="util">
+      <p><b><time datetime="2026-11-28">2026년 11월 28일 토요일</time></b> · 제2,422호</p>
+      <p class="util-tag">줄과 줄 사이를 읽는 독립 저널 · 2019년 창간</p>
+      <nav class="util-links" aria-label="계정">
+        <a href="#">로그인</a>
+        <a href="#e1">뉴스레터</a>
+        <a class="on" href="#e1">구독하기 →</a>
+      </nav>
+    </div>
+    <div class="mast">
+      <div class="ear">
+        <p class="ear-k">오늘의 판</p>
+        <p>브리핑 5건 · 기사 23건</p>
+        <p><a href="#b1">탐사 4부작 1회 게재 <span class="ref">B1</span></a></p>
+      </div>
+      <h1 class="mast-title"><a href="#main">행간</a><span class="seal" aria-hidden="true">行間</span></h1>
+      <div class="ear ear-r">
+        <p class="ear-k">독자가 만드는 신문</p>
+        <p>유료 회원 38,412명</p>
+        <p><a href="#d1">광고 수익 0원 <span class="ref">D1</span></a></p>
+      </div>
+    </div>
+    <div class="oxford" role="presentation"></div>
+    <nav class="secnav" aria-label="섹션">
+      <ul>
+        <li><a href="#main" aria-current="page">1면</a></li>
+        <li><a href="#a2">브리핑</a></li>
+        <li><a href="#a3">정치</a></li>
+        <li><a href="#a3">경제</a></li>
+        <li><a href="#a3">사회</a></li>
+        <li><a href="#a3">기후</a></li>
+        <li><a href="#a3">기술</a></li>
+        <li><a href="#a3">문화</a></li>
+        <li><a href="#b1">탐사</a></li>
+        <li><a href="#c1">오피니언</a></li>
+        <li><a href="#d1">회계 공개</a></li>
+      </ul>
+      <a class="find" href="#">기사 검색</a>
+    </nav>
+    <div class="ticker" role="region" aria-label="속보">
+      <span class="badge">속보</span>
+      <ul>
+        <li><a href="#a2"><time datetime="2026-11-27T23:40">23:40</time>예결위 소위, 내년 예산안 의결 하루 연기</a></li>
+        <li><a href="#a2"><time datetime="2026-11-27T22:15">22:15</time>10월 전세보증 사고액 2,140억 원, 석 달 연속 증가</a></li>
+        <li><a href="#a2"><time datetime="2026-11-27T21:30">21:30</time>올겨울 첫 한파특보, 서울 내일 아침 −7도</a></li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ================= A1 · 1면 (히어로) ================= -->
+<section class="wrap front" id="a1" aria-labelledby="lead-h">
+  <div class="g">
+    <article class="sub lead" style="--c:1/10">
+      <div class="lead-hl">
+        <p class="kicker">탐사 · 하청의 사다리 ①</p>
+        <h2 class="hl h-lead" id="lead-h"><a href="#b1">다섯 번 내려간 계약서,<br class="br-d"> 마지막 손엔 38%만 남았다</a></h2>
+      </div>
+      <figure class="slot" style="--c:1/6;--ct:1/4">
+        <span class="slot-fill" role="img" aria-label="이미지 자리 — 신축 현장 사진"><span class="slot-tag">이미지 교체 · 3:2</span></span>
+        <figcaption>경기 화성의 한 물류센터 신축 현장. 5차 하청 작업자들이 오전 7시 조회를 기다리고 있다. 사진 윤재경 기자</figcaption>
+      </figure>
+      <div class="lead-text" style="--c:6/-1;--ct:4/-1">
+        <p class="deck">원청 단가 100은 하청을 다섯 번 거치면 38이 된다. 행간 탐사팀이 여섯 달 동안 하도급 계약서 1,284건을 전수 분석했다.</p>
+        <div class="body">
+          <p class="dropcap">경기 화성의 한 신축 현장에서 타일공 ㄱ씨(54)가 받은 계약서에는 공사 이름과 기간, 그리고 ‘단가는 협의에 따른다’는 한 줄이 적혀 있었다. 그 협의에 참여한 사람은 현장에 없었다.</p>
+          <p>계약서 1,284건 가운데 417건은 단가 결정란이 비어 있었다. 5단계까지 거래를 추적한 212건에서 마지막 단계의 실수령 단가는 원청의 38%였다.</p>
+        </div>
+        <div class="byline meta"><span><b>장도윤·민하람</b> 기자 · 데이터 <b>서이경</b></span><span>06:00 · 14분 분량</span></div>
+        <a class="more" href="#b1">전문 읽기 — 탐사 기획 B1</a>
+      </div>
+    </article>
+
+    <aside class="side vr ht" style="--c:10/13" aria-label="많이 읽은 기사와 속보">
+      <div>
+        <h2 class="label">많이 읽은 기사</h2>
+        <ol class="popular">
+          <li><span class="num">1</span><div><h3 class="hl h-brief"><a href="#b1">“단가표를 처음 본 날, 내 일당은 거기 없었다”</a></h3><p class="meta">탐사 · 9분</p></div></li>
+          <li><span class="num">2</span><div><h3 class="hl h-brief"><a href="#a3">독립서점 412곳 조사, 3곳 중 1곳은 주 4일만 연다</a></h3><p class="meta">문화 · 6분</p></div></li>
+          <li><span class="num">3</span><div><h3 class="hl h-brief"><a href="#a3">전세보증 사고, 다시 늘어난 석 달의 지도</a></h3><p class="meta">경제 · 6분</p></div></li>
+          <li><span class="num">4</span><div><h3 class="hl h-brief"><a href="#c1">한파특보가 늦게 도착하는 동네</a></h3><p class="meta">칼럼 · 5분</p></div></li>
+          <li><span class="num">5</span><div><h3 class="hl h-brief"><a href="#c1">우리가 광고를 받지 않는 이유, 여덟 번째 해</a></h3><p class="meta">편집장의 편지 · 4분</p></div></li>
+        </ol>
+      </div>
+      <article class="story">
+        <p class="kicker"><span class="badge">속보</span></p>
+        <h3 class="hl h-std"><a href="#a2">예결위 소위, 예산안 의결 하루 연기… 쟁점은 지역화폐 7,000억</a></h3>
+        <p class="ex">29일 오전 10시 소위를 다시 연다. 감액 폭과 방식에 대한 이견이 좁혀지지 않았다.</p>
+        <p class="meta">23:40 · 정치팀</p>
+      </article>
+      <article class="story">
+        <p class="kicker">판결</p>
+        <h3 class="hl h-std"><a href="#a2">하청 산재에 원청 공동책임, 첫 1심 판결</a></h3>
+        <p class="ex">재판부는 원청에 손해배상액의 40%를 분담하라고 했다.</p>
+        <p class="meta">19:05 · 사회팀</p>
+      </article>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= A2 · 오늘의 브리핑 ================= -->
+<section class="wrap brief-wrap" id="a2" aria-labelledby="a2-h">
+  <div class="folio"><span class="folio-pg">A2</span><span class="folio-name">오늘의 브리핑</span><span class="folio-meta">매일 06:00 발행 · 5분 분량 · 담당 민하람</span></div>
+  <div class="g" style="margin-top:28px">
+    <div class="brief-intro" style="--c:1/5">
+      <h2 class="hl h-sec" id="a2-h">어젯밤 마감 이후, 바뀐 다섯 가지</h2>
+      <p class="ex">오후 6시 지면 마감 뒤 밤사이 확정된 소식만 골랐습니다. 뉴스레터로 받으면 같은 내용이 아침 6시에 도착합니다.</p>
+      <p style="margin-top:14px"><a class="more" href="#e1">뉴스레터로 받기</a></p>
+      <ul class="today" aria-label="숫자로 본 오늘">
+        <li><span class="num">7,000<small>억 원</small></span><span class="meta">예결위 쟁점 예산</span></li>
+        <li><span class="num">2,140<small>억 원</small></span><span class="meta">10월 전세보증 사고액</span></li>
+        <li><span class="num">−7<small>°C</small></span><span class="meta">서울 내일 아침 최저</span></li>
+      </ul>
+    </div>
+    <ol class="briefs" style="--c:5/13">
+      <li class="brief"><span class="num">01</span><p class="b-meta"><time datetime="2026-11-27T23:40">23:40</time><span class="kicker">정치</span></p><div><h3 class="hl h-brief"><a href="#a3">예결위 소위, 내년 예산안 의결 하루 연기</a></h3><p class="ex">쟁점은 지역화폐 예산 7,000억 원. 29일 오전 10시 소위를 다시 연다.</p></div><a class="ref" href="#a3" aria-label="관련 기사 A3면">A3</a></li>
+      <li class="brief"><span class="num">02</span><p class="b-meta"><time datetime="2026-11-27T22:15">22:15</time><span class="kicker">경제</span></p><div><h3 class="hl h-brief"><a href="#a3">10월 전세보증 사고액 2,140억 원, 석 달 연속 증가</a></h3><p class="ex">7월 1,590억 원에서 석 달 새 35% 늘었다. 수도권 빌라가 61%를 차지했다.</p></div><a class="ref" href="#a3" aria-label="관련 기사 A3면">A3</a></li>
+      <li class="brief"><span class="num">03</span><p class="b-meta"><time datetime="2026-11-27T21:30">21:30</time><span class="kicker">기후</span></p><div><h3 class="hl h-brief"><a href="#a3">올겨울 첫 한파특보, 서울 내일 아침 −7도</a></h3><p class="ex">쪽방 주민 긴급 난방비 지원은 아직 서류 접수 단계에 머물러 있다.</p></div><a class="ref" href="#a3" aria-label="관련 기사 A3면">A3</a></li>
+      <li class="brief"><span class="num">04</span><p class="b-meta"><time datetime="2026-11-27T19:05">19:05</time><span class="kicker">사회</span></p><div><h3 class="hl h-brief"><a href="#b1">하청 산재에 원청 공동책임 조항 첫 적용 판결</a></h3><p class="ex">원청이 손해배상액의 40%를 분담한다. 오늘 탐사 기획과 이어지는 사건이다.</p></div><a class="ref" href="#b1" aria-label="관련 기사 B1면">B1</a></li>
+      <li class="brief"><span class="num">05</span><p class="b-meta"><time datetime="2026-11-27T18:20">18:20</time><span class="kicker">기술</span></p><div><h3 class="hl h-brief"><a href="#a3">공공기관 생성형 AI 도입 지침 개정안 공개</a></h3><p class="ex">입력 프롬프트와 출력물을 5년간 보관하는 ‘기록 보존 의무’가 새로 들어갔다.</p></div><a class="ref" href="#a3" aria-label="관련 기사 A3면">A3</a></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= A3 · 섹션별 기사 그리드 ================= -->
+<section class="wrap sections" id="a3" aria-labelledby="a3-h">
+  <div class="folio"><span class="folio-pg">A3</span><span class="folio-name">섹션</span><span class="folio-meta">정치 · 경제 · 사회 · 기후 · 기술 · 문화</span></div>
+  <h2 class="sr-only" id="a3-h">섹션별 주요 기사</h2>
+  <div class="g">
+    <article class="cell" style="--c:1/4;--ct:1/4">
+      <figure class="slot" style="--ar:4/3"><span class="slot-fill" role="img" aria-label="이미지 자리 — 예결위 회의장"><span class="slot-tag">이미지 교체 · 4:3</span></span></figure>
+      <p class="kicker">정치</p>
+      <h3 class="hl h-major"><a href="#">지역화폐 7,000억을 둘러싼 사흘, 소위 회의록을 다시 읽다</a></h3>
+      <p class="ex">회의록 186쪽에서 ‘지역화폐’는 74번 나왔다. 감액 근거를 숫자로 제시한 발언은 그중 9번이었다.</p>
+      <p class="meta">정치팀 <b>백승원</b> · 8분</p>
+      <ul class="mini">
+        <li><h4 class="hl h-brief"><a href="#">입법조사처 “예산 부수법안 지정 기준 모호”</a></h4></li>
+        <li><h4 class="hl h-brief"><a href="#">선거구 획정, 법정 시한 넘겨 회의 재개</a></h4></li>
+      </ul>
+    </article>
+    <article class="cell vr vrt" style="--c:4/7;--ct:4/7">
+      <p class="kicker">경제</p>
+      <h3 class="hl h-std"><a href="#">전세보증 사고, 다시 늘어난 석 달의 지도</a></h3>
+      <p class="ex">10월 사고액 2,140억 원 가운데 1,305억 원(61%)이 수도권 빌라에서 나왔다. 피해 가구의 절반은 보증금 2억 원 이하였다.</p>
+      <table class="minitab">
+        <caption>월별 보증 사고액 (억 원)</caption>
+        <tbody>
+          <tr><th scope="row">7월</th><td><span class="bar" style="--v:74"></span></td><td class="v">1,590</td></tr>
+          <tr><th scope="row">8월</th><td><span class="bar" style="--v:75"></span></td><td class="v">1,610</td></tr>
+          <tr><th scope="row">9월</th><td><span class="bar" style="--v:88"></span></td><td class="v">1,880</td></tr>
+          <tr class="now"><th scope="row">10월</th><td><span class="bar" style="--v:100"></span></td><td class="v">2,140</td></tr>
+        </tbody>
+      </table>
+      <p class="meta">경제팀 <b>문태하</b> · 6분</p>
+    </article>
+    <article class="cell vr ht hm" style="--c:7/10;--ct:1/4">
+      <p class="kicker">기후</p>
+      <h3 class="hl h-std"><a href="#">첫 한파특보, 쪽방촌 난방비 지원은 아직 서류 단계</a></h3>
+      <p class="ex">서울 시내 쪽방 2,370가구 가운데 긴급 난방비를 받은 가구는 아직 없다. 신청서는 지난주에야 배포됐다.</p>
+      <blockquote class="pq-s"><p>“보일러를 틀면 한 달 생활비가 사라져요.”</p><cite>쪽방 주민 ㅂ씨(71)</cite></blockquote>
+      <p class="meta">기후팀 <b>오지민</b> · 7분</p>
+    </article>
+    <div class="cell vr vrt ht hm" style="--c:10/13;--ct:4/7">
+      <p class="label" style="margin-bottom:14px">기술 · 문화</p>
+      <ul class="stack-list">
+        <li><p class="kicker">기술</p><h3 class="hl h-brief"><a href="#">AI 도입 지침 개정안, ‘기록 보존 의무’가 바꿀 것</a></h3><p class="meta">5분</p></li>
+        <li><p class="kicker">기술</p><h3 class="hl h-brief"><a href="#">공공 데이터 포털 6시간 장애, 원인은 만료된 인증서 하나</a></h3><p class="meta">4분</p></li>
+        <li><p class="kicker">문화</p><h3 class="hl h-brief"><a href="#">독립서점 412곳 조사, 3곳 중 1곳은 주 4일만 연다</a></h3><p class="meta">6분</p></li>
+        <li><p class="kicker">문화</p><h3 class="hl h-brief"><a href="#">다큐 「장부」 상영관 17곳으로 확대</a></h3><p class="meta">3분</p></li>
+      </ul>
+    </div>
+  </div>
+  <div class="g row2">
+    <article class="photo" style="--c:1/9">
+      <figure class="slot" style="--ar:21/9"><span class="slot-fill" role="img" aria-label="이미지 자리 — 새벽 공단 교대 시간"><span class="slot-tag">이미지 교체 · 21:9</span></span></figure>
+      <div class="g" style="margin-top:14px;row-gap:8px">
+        <div style="--c:1/4;--ct:1/3"><p class="kicker">사진 · 이번 주</p><h3 class="hl h-std"><a href="#">새벽 5시 40분, 교대가 시작되는 공단</a></h3></div>
+        <p class="meta" style="--c:4/9;--ct:3/-1">11월 24일 인천의 한 산업단지. 야간조와 주간조가 교대하는 20분 동안 정문 앞 정류장에 312명이 내렸다. 사진 <b>윤재경</b> 기자</p>
+      </div>
+    </article>
+    <aside class="corr vr ht hm" style="--c:9/13" aria-labelledby="corr-h">
+      <h3 class="label" id="corr-h">바로잡습니다 · 반론보도</h3>
+      <ul>
+        <li><p class="meta">11월 21일자 A4면</p>「공공요금 인상의 계산서」 기사 중 ‘가구당 월 1만 2,000원’은 ‘월 1만 2,400원’이 맞아 바로잡습니다.</li>
+        <li><p class="meta">11월 19일자 A6면</p>「배달 수수료의 구조」 기사와 관련해 한 배달업 단체는 “수수료 인하분이 가맹점에 그대로 돌아갔다”고 알려 왔습니다.</li>
+      </ul>
+      <p class="corr-note">행간은 정정을 원래 기사와 같은 크기로 싣습니다. <a class="tl" href="#">정정 요청하기</a></p>
+    </aside>
+  </div>
+</section>
+
+<!-- ================= B1 · 탐사 기획 (쇼피스 1) ================= -->
+<section class="wrap inv" id="b1" aria-labelledby="b1-h">
+  <div class="folio"><span class="folio-pg">B1</span><span class="folio-name">탐사 기획</span><span class="folio-meta">하청의 사다리 · 4부작 중 1회 · 2026. 11. 28.</span></div>
+  <div class="g inv-head">
+    <div style="--c:1/8">
+      <p class="kicker">탐사 · 하청의 사다리 ①</p>
+      <h2 class="hl h-sec" id="b1-h">계약서는 다섯 번 내려갔고,<br class="br-d"> 단가는 매번 18%씩 줄었다</h2>
+    </div>
+    <div style="--c:8/13">
+      <p class="deck">하도급 계약서를 한 장씩 펼쳐 놓고, 원청에서 마지막 작업자까지 같은 공사의 단가를 따라 내려갔다.</p>
+      <p class="meta">글 <b>장도윤·민하람</b> · 데이터 <b>서이경</b> · 사진 <b>윤재경</b></p>
+    </div>
+  </div>
+  <div class="g inv-main">
+    <div style="--c:1/8">
+      <p class="giant" aria-label="1,284건">1,284<small>건</small></p>
+      <p class="giant-cap">하도급 계약서 1,284건. 여섯 달 동안 행간 탐사팀 기자 4명이 한 장씩 읽었다.</p>
+      <ul class="substats">
+        <li><span class="num">417건</span><span class="meta">단가 결정란이 빈 계약 (32.5%)</span></li>
+        <li><span class="num">212건</span><span class="meta">5단계까지 추적한 계약</span></li>
+        <li><span class="num">63명</span><span class="meta">인터뷰한 현장 노동자</span></li>
+      </ul>
+    </div>
+    <figure class="ladder vr ht hm" style="--c:8/13">
+      <span class="label">단계별 실수령 단가 <span>(원청 = 100)</span></span>
+      <ol>
+        <li style="--v:100"><span class="lad-k">원청</span><span class="lad-bar"><i></i></span><span class="lad-v">100</span></li>
+        <li style="--v:82"><span class="lad-k">1차</span><span class="lad-bar"><i></i></span><span class="lad-v">82</span></li>
+        <li style="--v:67"><span class="lad-k">2차</span><span class="lad-bar"><i></i></span><span class="lad-v">67</span></li>
+        <li style="--v:55"><span class="lad-k">3차</span><span class="lad-bar"><i></i></span><span class="lad-v">55</span></li>
+        <li style="--v:46"><span class="lad-k">4차</span><span class="lad-bar"><i></i></span><span class="lad-v">46</span></li>
+        <li class="end" style="--v:38"><span class="lad-k">5차</span><span class="lad-bar"><i></i></span><span class="lad-v">38</span></li>
+      </ol>
+      <figcaption class="meta">주: 5단계까지 추적 가능한 계약 212건의 중앙값. 단계마다 약 18%씩 줄어든다.<br>출처: 행간 탐사팀, 하도급 계약서 1,284건 분석(2026. 5.–10.)</figcaption>
+    </figure>
+  </div>
+  <div class="g">
+    <blockquote class="pq" style="--c:4/12;--ct:1/-1">
+      <p>“계약서에는 ‘협의’라고 적혀 있었어요. 협의한 사람은 아무도 없었고요.”</p>
+      <cite>경기 화성의 5차 하청 타일공 ㄱ씨(54) · 인터뷰 63명 중</cite>
+    </blockquote>
+  </div>
+  <div class="series">
+    <ol class="g">
+      <li style="--c:1/4;--ct:1/4"><span class="num">①</span><h3 class="hl h-std"><a href="#">다섯 번 내려간 계약서</a></h3><p class="meta"><span class="now">오늘 게재</span> · 11월 28일</p></li>
+      <li class="vr vrt" style="--c:4/7;--ct:4/7"><span class="num">②</span><h3 class="hl h-std">단가표의 빈칸</h3><p class="meta">12월 5일 게재 예정</p></li>
+      <li class="vr" style="--c:7/10;--ct:1/4"><span class="num">③</span><h3 class="hl h-std">현장 소장의 장부</h3><p class="meta">12월 12일 게재 예정</p></li>
+      <li class="vr vrt" style="--c:10/13;--ct:4/7"><span class="num">④</span><h3 class="hl h-std">원청은 무엇을 알았나</h3><p class="meta">12월 19일 게재 예정</p></li>
+    </ol>
+    <p class="crew meta">취재 장도윤·민하람·서이경·윤재경 기자 · 제보 <a class="tl" href="#">tips@haenggan.example</a> · 제보자 신원은 기사에 싣지 않습니다.</p>
+  </div>
+</section>
+
+<!-- ================= C1 · 오피니언 ================= -->
+<section class="wrap opinion" id="c1" aria-labelledby="c1-h">
+  <div class="folio"><span class="folio-pg">C1</span><span class="folio-name">오피니언</span><span class="folio-meta">사설 · 칼럼 · 독자 투고</span></div>
+  <h2 class="sr-only" id="c1-h">오피니언</h2>
+  <div class="g">
+    <article class="edit" style="--c:1/8">
+      <p class="kicker">사설</p>
+      <h3 class="hl h-sec">계약서의 빈칸은 행정의 빈칸이다</h3>
+      <div class="cols2">
+        <p class="dropcap">하도급 계약서 1,284건 가운데 417건에서 단가 결정란이 비어 있었다. 빈칸은 우연이 아니다. 단가를 적지 않으면 책임질 사람도 함께 사라진다. 다섯 단계를 내려가는 동안 빈칸은 매번 아래로 넘겨졌고, 마지막 단계의 노동자는 원청 단가의 38%를 받았다.</p>
+        <p>법은 이미 서면 계약을 의무로 정해 두었다. 문제는 서면이 있다는 사실만 확인하고, 그 안이 비어 있는지는 묻지 않는 행정이다. 표준계약서의 단가란을 필수 항목으로 바꾸고, 빈칸으로 제출된 계약을 점검 대상으로 삼으면 된다.</p>
+        <p>새 법이 필요한 일이 아니다. 서식 한 장을 고치는 일이다. 그제 나온 1심 판결은 원청에 손해배상액의 40%를 분담하게 했다. 법원이 먼저 움직였으니, 이제 행정이 따라올 차례다.</p>
+      </div>
+      <p class="meta">2026. 11. 28. · 행간 편집위원회</p>
+    </article>
+    <div class="vr ht hm" style="--c:8/13">
+      <p class="label" style="margin-bottom:14px">칼럼</p>
+      <ul class="col-list">
+        <li><span class="mono" aria-hidden="true">문</span><div><p class="kicker">장부의 뒷면</p><h3 class="hl h-std"><a href="#">단가 38%의 경제학, 차액은 어디로 가는가</a></h3><p class="meta"><b>문태하</b> 경제 에디터 · 격주 토요일</p></div></li>
+        <li><span class="mono" aria-hidden="true">오</span><div><p class="kicker">1.5도의 기록</p><h3 class="hl h-std"><a href="#">한파특보가 늦게 도착하는 동네</a></h3><p class="meta"><b>오지민</b> 기후 담당 기자 · 매주 목요일</p></div></li>
+        <li><span class="mono" aria-hidden="true">한</span><div><p class="kicker">편집장의 편지</p><h3 class="hl h-std"><a href="#">우리가 광고를 받지 않는 이유, 여덟 번째 해</a></h3><p class="meta"><b>한서윤</b> 편집장 · 매월 마지막 토요일</p></div></li>
+      </ul>
+      <p class="letters"><span>11월 독자 투고 214통 가운데 6통을 실었습니다.</span><a class="tl" href="#">투고하기</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= D1 · 회계 공개 (쇼피스 2) ================= -->
+<section class="wrap ledger-sec" id="d1" aria-labelledby="d1-h">
+  <div class="folio"><span class="folio-pg">D1</span><span class="folio-name">행간을 만드는 사람들</span><span class="folio-meta">2025 회계 공개 · 외부 감사 완료</span></div>
+  <div class="g state-row">
+    <h2 class="statement" id="d1-h" style="--c:1/10"><span>광고 <em>0원</em>,</span><span>독자 38,412명.</span></h2>
+    <p class="state-note" style="--c:10/13">2025년 매출 47억 4,604만 원은 전부 독자에게서 나왔습니다. 광고와 협찬 기사는 창간 때부터 받지 않습니다.</p>
+  </div>
+  <ol class="stack" aria-label="2025년 매출 구성">
+    <li style="--v:71"><b>71%</b><span>디지털 구독</span></li>
+    <li class="s2" style="--v:18"><b>18%</b><span>후원 회원</span></li>
+    <li class="s3" style="--v:11"><b>11%</b><span>강연·출판</span></li>
+  </ol>
+  <p class="stack-ad">광고·협찬 0%</p>
+  <div class="g ledger-grid">
+    <div style="--c:1/8">
+      <table class="ledger">
+        <caption class="sr-only">2025년 매출 내역</caption>
+        <thead><tr><th scope="col">항목</th><th scope="col" class="hide-m">산식</th><th scope="col" class="r">금액</th><th scope="col" class="r">비중</th></tr></thead>
+        <tbody>
+          <tr><td>디지털 구독</td><td class="hide-m">31,200명 × 연 108,000원</td><td class="r">33억 6,960만 원</td><td class="r">71%</td></tr>
+          <tr><td>후원 회원</td><td class="hide-m">7,212명 × 연 120,000원</td><td class="r">8억 6,544만 원</td><td class="r">18%</td></tr>
+          <tr><td>강연·출판</td><td class="hide-m">연감 판매 · 강연 41회</td><td class="r">5억 1,100만 원</td><td class="r">11%</td></tr>
+          <tr class="zero"><td>광고·협찬</td><td class="hide-m">창간 이후 받지 않음</td><td class="r">0원</td><td class="r">0%</td></tr>
+        </tbody>
+        <tfoot><tr><td>합계</td><td class="hide-m">유료 회원 38,412명</td><td class="r">47억 4,604만 원</td><td class="r">100%</td></tr></tfoot>
+      </table>
+    </div>
+    <div class="vr ht hm" style="--c:8/13">
+      <ul class="figs">
+        <li class="fig"><span class="num">23명</span><span class="meta">기자 14명 · 편집·운영 9명</span></li>
+        <li class="fig"><span class="num">62%</span><span class="meta">매출 중 인건비 비중</span></li>
+        <li class="fig"><span class="num">121,560명</span><span class="meta">무료 뉴스레터 수신자</span></li>
+        <li class="fig"><span class="num">8년째</span><span class="meta">2019년 3월 창간</span></li>
+      </ul>
+      <p class="ledger-more"><a class="more" href="#">2025 회계 보고서 전문 (PDF · 24쪽)</a></p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= E1 · 구독 CTA ================= -->
+<section class="wrap sub-sec" id="e1" aria-labelledby="e1-h">
+  <div class="folio"><span class="folio-pg">E1</span><span class="folio-name">구독</span><span class="folio-meta">뉴스레터는 무료 · 기사 전문은 회원에게</span></div>
+  <div class="g">
+    <div class="sub-pitch" style="--c:1/6">
+      <h2 class="hl h-sec" id="e1-h">아침 6시,<br>다섯 가지만 보냅니다.</h2>
+      <p class="ex">광고도 추적 픽셀도 없습니다. 어젯밤 마감 이후 바뀐 것만 골라 5분 분량으로 정리합니다. 지금 121,560명이 받고 있습니다.</p>
+      <form class="nl-form" action="#" method="post">
+        <label for="nl-email">이메일 주소</label>
+        <input id="nl-email" name="email" type="email" autocomplete="email" placeholder="name@example.com" required>
+        <button class="btn" type="submit">무료로 받기</button>
+      </form>
+      <p class="nl-note meta">언제든 한 번에 해지할 수 있습니다. 주소는 발송 외에 쓰지 않습니다.</p>
+    </div>
+    <div class="coupon" style="--c:6/13" role="group" aria-labelledby="coupon-l">
+      <p class="coupon-l" id="coupon-l">회원 신청서 — 자르는 선</p>
+      <div class="plans">
+        <div class="plan">
+          <p class="kicker"></p>
+          <h3 class="plan-name">뉴스레터</h3>
+          <p class="plan-price">0원</p>
+          <ul><li>아침 브리핑 매일 5건</li><li>토요일 탐사 요약</li><li>기사 전문 월 3건</li></ul>
+          <a class="btn btn-line" href="#nl-email">무료로 받기</a>
+        </div>
+        <div class="plan">
+          <p class="kicker">회원 31,200명이 고른</p>
+          <h3 class="plan-name">디지털 구독</h3>
+          <p class="plan-price"><small>월</small>9,000원</p>
+          <ul><li>기사 전문 무제한</li><li>탐사 기획 하루 먼저 공개</li><li>2019년부터 지난 기사 전체</li></ul>
+          <a class="btn" href="#">구독하기</a>
+        </div>
+        <div class="plan">
+          <p class="kicker"></p>
+          <h3 class="plan-name">후원 회원</h3>
+          <p class="plan-price"><small>연</small>120,000원</p>
+          <ul><li>디지털 구독 혜택 전부</li><li>연감 『행간 2026』 인쇄판</li><li>분기 편집회의 참관</li></ul>
+          <a class="btn btn-line" href="#">후원하기</a>
+        </div>
+      </div>
+      <p class="coupon-foot meta">해지는 언제든 가능하고, 남은 기간은 날짜로 계산해 돌려드립니다. 단체 구독은 <a class="tl" href="#">따로 문의</a>해 주세요.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= 푸터 ================= -->
+<footer class="wrap foot">
+  <div class="oxford" role="presentation"></div>
+  <div class="g foot-top">
+    <div class="foot-brand" style="--c:1/5">
+      <p class="foot-mast">행간<span class="seal" aria-hidden="true">行間</span></p>
+      <p class="ex">줄과 줄 사이를 읽는 독립 저널. 독자 38,412명이 만들고, 광고는 받지 않습니다.</p>
+    </div>
+    <nav style="--c:5/7;--ct:1/4;--cm:1/3" aria-labelledby="f1"><h2 id="f1">섹션</h2><ul><li><a href="#a3">정치</a></li><li><a href="#a3">경제</a></li><li><a href="#a3">사회</a></li><li><a href="#a3">기후</a></li><li><a href="#a3">기술·문화</a></li></ul></nav>
+    <nav style="--c:7/9;--ct:4/7;--cm:3/5" aria-labelledby="f2"><h2 id="f2">행간</h2><ul><li><a href="#">소개</a></li><li><a href="#">편집 원칙</a></li><li><a href="#d1">회계 공개</a></li><li><a href="#">채용</a></li></ul></nav>
+    <nav style="--c:9/11;--ct:1/4;--cm:1/3" aria-labelledby="f3"><h2 id="f3">구독</h2><ul><li><a href="#e1">뉴스레터</a></li><li><a href="#e1">디지털 구독</a></li><li><a href="#e1">후원 회원</a></li><li><a href="#">단체 구독</a></li></ul></nav>
+    <nav style="--c:11/13;--ct:4/7;--cm:3/5" aria-labelledby="f4"><h2 id="f4">독자</h2><ul><li><a href="#">정정 요청</a></li><li><a href="#">제보하기</a></li><li><a href="#">독자 투고</a></li><li><a href="#">고객센터</a></li></ul></nav>
+  </div>
+  <div class="imprint meta">
+    <p>제호 행간 · 등록번호 서울 아 00000 · 등록일 2019. 3. 4. · 발행·편집인 한서윤 · 청소년보호책임자 문태하</p>
+    <p>서울 중구 예시로 00, 4층 · 제보 tips@haenggan.example · 이 사이트의 기사는 저작권법의 보호를 받습니다.</p>
+  </div>
+  <div class="folio endfolio"><span class="folio-pg">끝</span><span class="folio-name">제2,422호 · 2026. 11. 28. 토</span><span class="folio-meta">© 2026 Haenggan Press · Seoul</span></div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>겹침 OVERPRINT 05 — 을지로 리소 아트북 페어</title>
+<meta name="description" content="제5회 겹침 리소 아트북 페어. 2027년 4월 17–18일, 을지로 옛 대성지물 창고에서 셀러 84팀이 리소로 찍은 진과 아트북을 판다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* ===== 토큰 — 색·폰트·간격·인쇄 효과는 여기서만 바꾼다 ===== */
+:root{
+  /* 원본 팔레트 (tokens.json color) */
+  --paper:#f3eee2;          /* bg · 재생 종이 */
+  --ink:#1a1814;            /* text · border · 잉크 블랙 */
+  --on-ink:#f3eee2;         /* text_on_ink · 블루 면 위 글자 */
+  --pink:#ff4d8d;           /* 잉크 1 · 형광 핑크 (글자색 금지, 2.7:1) */
+  --blue:#2647e0;           /* 잉크 2 · 코발트 블루 */
+  --yellow:#f2b417;         /* 잉크 3 · 머스터드 옐로 */
+  --muted:#5e574c;          /* 파생 · 종이 위 보조 글자 6.2:1 */
+  /* 폰트 */
+  --f-display:"Archivo Black","Pretendard Variable",Pretendard,sans-serif;
+  --f-head:"Archivo","Pretendard Variable",Pretendard,sans-serif;
+  --f-body:"Archivo","Pretendard Variable",Pretendard,sans-serif;
+  --f-kr:"Pretendard Variable",Pretendard,"Archivo",sans-serif;
+  /* 타입 스케일 */
+  --fs-h2:clamp(2rem,4.2vw,3.75rem);
+  --fs-h3:clamp(1.2rem,1.7vw,1.5rem);
+  --fs-lead:clamp(1.125rem,1.45vw,1.3rem);
+  --fs-body:1.05rem;
+  --fs-small:.9375rem;
+  --fs-lbl:.78rem;
+  /* 간격 (8px 단위) */
+  --pad:clamp(16px,2.5vw,40px);
+  --gap:24px;
+  --sec:clamp(72px,9vw,120px);
+  --nav-h:64px;
+  /* 인쇄 효과 */
+  --mis:2px;                /* 판 어긋남 기본 */
+  --mis-hover:5px;          /* hover 시 어긋남 */
+  --grain:.12;              /* 그레인 불투명도 (필수) */
+  --dot:9px;                /* 망점 셀 */
+  /* 형태 · 모션 */
+  --r:2px;
+  --rule:2px solid var(--ink);
+  --dur:140ms;
+  --ease:cubic-bezier(.2,0,0,1);
+}
+@property --c{syntax:'*';inherits:false}
+@property --ct{syntax:'*';inherits:false}
+@property --cm{syntax:'*';inherits:false}
+
+*,*::before,*::after{box-sizing:border-box}
+html{background:var(--paper);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;position:relative;min-width:320px;background:var(--paper);color:var(--ink);font:400 var(--fs-body)/1.6 var(--f-body);word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+/* 그레인 — feTurbulence, multiply, 200px 타일 */
+body::after{content:"";position:absolute;inset:0;z-index:90;pointer-events:none;opacity:var(--grain);mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .09 0 0 0 0 .08 3 0 0 0 -.9'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E") 0 0/200px 200px}
+h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit;text-decoration:none}
+svg{display:block}
+button,input{font:inherit;color:inherit}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:var(--pad);top:-80px;z-index:100;background:var(--ink);color:var(--paper);padding:10px 14px;font-weight:700}
+.skip:focus{top:8px}
+:focus-visible{outline:3px solid var(--focus,var(--ink));outline-offset:3px}
+
+/* ===== 그리드 12 / 6 / 4 ===== */
+.wrap{max-width:1440px;margin-inline:auto;padding-inline:var(--pad);container-type:inline-size}
+.g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gap)}
+.g>*{grid-column:var(--c,1/-1)}
+
+/* ===== 공통 타이포 ===== */
+.lbl{font:700 var(--fs-lbl)/1.35 var(--f-body);letter-spacing:.08em;text-transform:uppercase}
+.h2{font:800 var(--fs-h2)/1.1 var(--f-head);letter-spacing:-.035em;text-shadow:2px 2px 0 var(--blue),-1px -1px 0 var(--pink)}
+.lead{font-size:var(--fs-lead);line-height:1.6;max-width:36em}
+.prose p+p{margin-top:1em}
+.nw{white-space:nowrap}
+.tnum{font-variant-numeric:tabular-nums}
+
+/* ===== 판 겹침 공통 ===== */
+.mb{mix-blend-mode:multiply}
+.fp{fill:var(--pink)}.fb{fill:var(--blue)}.fy{fill:var(--yellow)}.fk{fill:var(--paper)}.fi{fill:var(--ink)}
+.sb{stroke:var(--blue)}.sp{stroke:var(--pink)}.si{stroke:var(--ink)}.sk{stroke:var(--paper)}
+svg text{font-family:var(--f-kr);font-weight:900;letter-spacing:-.03em}
+svg .tl-en{font-family:"Archivo",sans-serif;font-weight:700;letter-spacing:.08em}
+/* 레지스트레이션 마크 ⊕ — 블루판 + 핑크판(어긋남) */
+.reg{width:22px;height:22px;flex:none;overflow:visible}
+.reg use{color:var(--ink)}
+.reg .rp{color:var(--pink);mix-blend-mode:multiply;transform:translate(1.6px,-1.2px)}
+.reg .rb{color:var(--blue);mix-blend-mode:multiply}
+/* 글자 복제판 — data-t를 핑크판으로 한 번 더 찍는다 */
+.dup{position:relative;display:inline-block}
+.dup::after{content:attr(data-t);content:attr(data-t) / "";position:absolute;left:0;top:0;color:var(--dup,var(--pink));mix-blend-mode:multiply;transform:translate(var(--mis),calc(var(--mis) * -.6));pointer-events:none;white-space:nowrap}
+/* 망점 — CSS 원뿔 패턴 × 명암 지도 → SVG 문턱 필터 */
+.ht{background:radial-gradient(circle,#fff,#000) 0 0/var(--dot) var(--dot),var(--shade,radial-gradient(closest-side,#fff 30%,#000));background-blend-mode:multiply}
+
+/* ===== 버튼 · 링크 ===== */
+.btn{--m:var(--mis);display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:12px 22px;background:var(--blue);color:var(--on-ink);font:700 1rem/1.1 var(--f-body);border-radius:var(--r);box-shadow:var(--m) var(--m) 0 var(--pink);transition:box-shadow var(--dur) var(--ease),transform var(--dur) var(--ease),background-color var(--dur) var(--ease);white-space:nowrap}
+.btn:hover{--m:var(--mis-hover);transform:translate(-1px,-1px)}
+.btn:active{--m:0px;transform:translate(2px,2px)}
+.btn-y{background:var(--yellow);color:var(--ink)}
+.btn-sm{min-height:40px;padding:8px 14px;font-size:.9rem}
+.btn .ar{font-family:var(--f-display)}
+.tl{font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.28em;text-decoration-color:var(--pink);transition:color var(--dur) var(--ease)}
+.tl:hover{color:var(--blue);text-decoration-color:var(--blue)}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:20px 28px}
+
+/* ===== 내비 ===== */
+.nav{position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:var(--rule)}
+.nav-in{display:flex;align-items:center;gap:24px;height:var(--nav-h)}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto}
+.brand-kr{font:900 1.65rem/1 var(--f-kr);letter-spacing:-.05em;color:var(--blue)}
+.brand-en{font:400 .78rem/1 var(--f-display);letter-spacing:.06em}
+.nav-links{display:flex;gap:clamp(14px,1.9vw,30px)}
+.nav-links a{display:flex;align-items:baseline;gap:6px;padding:10px 0;font:600 .95rem/1 var(--f-body)}
+.nav-links a span{font:700 .72rem/1 var(--f-body);color:var(--muted)}
+.nav-links a:hover{color:var(--blue);text-decoration:underline 2px var(--pink);text-underline-offset:7px}
+.menu{display:none;position:relative}
+.menu summary{list-style:none;cursor:pointer;padding:9px 12px;border:var(--rule);border-radius:var(--r);font:700 .875rem/1 var(--f-body)}
+.menu summary::-webkit-details-marker{display:none}
+.menu ul{position:absolute;right:0;top:calc(100% + 12px);display:grid;min-width:210px;padding:8px 18px;background:var(--paper);border:var(--rule);box-shadow:4px 4px 0 var(--pink)}
+.menu li+li{border-top:1px solid var(--ink)}
+.menu a{display:block;padding:12px 0;font-weight:600}
+
+/* ===== 히어로 · 포스터 ===== */
+.hero{position:relative;isolation:isolate;background:var(--paper);overflow:clip}
+.hero-in{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto 1fr auto;column-gap:var(--gap);min-height:calc(100svh - var(--nav-h));padding-block:26px 40px}
+.hero-top{grid-column:1/-1;display:grid;grid-template-columns:subgrid;row-gap:6px}
+.hero-top>span{grid-column:span 3}
+.hero-mid{grid-column:1/-1;grid-row:2;align-self:center;display:grid;grid-template-columns:subgrid;position:relative;padding-block:clamp(20px,3vw,40px)}
+.hero-word{grid-column:1/-1;grid-row:1;position:relative;display:flex;flex-direction:column;font:400 24cqi/.8 var(--f-display);letter-spacing:-.02em;font-synthesis:none}
+.hero-word .w{display:block;mix-blend-mode:multiply;filter:url(#rough);transition:transform 180ms var(--ease)}
+.w1{color:var(--blue);margin-left:-.045em}
+.w2{color:var(--pink);align-self:flex-end;margin-top:-.36em;margin-right:-.03em}
+.disc{position:absolute;left:57%;top:50%;width:41cqi;aspect-ratio:1;translate:-50% -50%;rotate:15deg;--shade:radial-gradient(closest-side,#fff 34%,#000 100%);filter:url(#ht-y);mix-blend-mode:multiply}
+.hero-side{grid-column:1/4;grid-row:1;align-self:end;position:relative;z-index:2;display:grid;gap:8px;padding-bottom:6px;font:600 .875rem/1.3 var(--f-body)}
+.hero-side li{display:flex;align-items:center;gap:10px}
+.hero-side i{width:14px;height:14px;flex:none}
+.hero-side code{font:500 .78rem/1 var(--f-body);letter-spacing:.04em;color:var(--muted)}
+.hero-foot{grid-column:1/-1;grid-row:3;display:grid;grid-template-columns:subgrid;row-gap:24px;border-top:var(--rule);padding-top:22px;position:relative;z-index:2}
+.hero-state{grid-column:1/8;font:800 clamp(1.625rem,2.9vw,2.625rem)/1.16 var(--f-kr);letter-spacing:-.035em}
+.hero-lead{grid-column:9/13;display:grid;gap:22px;align-content:start}
+.hero-lead p{font-size:1.0625rem;line-height:1.6}
+.cm{position:absolute;width:16px;height:16px;pointer-events:none}
+.cm::before,.cm::after{content:"";position:absolute;background:var(--ink)}
+.cm::before{left:0;right:0;height:1px}.cm::after{top:0;bottom:0;width:1px}
+.cm.tl{left:-22px;top:4px}.cm.tl::before{top:0}.cm.tl::after{right:0}
+.cm.tr{right:-22px;top:4px}.cm.tr::before{top:0}.cm.tr::after{left:0}
+.cm.bl{left:-22px;bottom:14px}.cm.bl::before{bottom:0}.cm.bl::after{right:0}
+.cm.br{right:-22px;bottom:14px}.cm.br::before{bottom:0}.cm.br::after{left:0}
+.reg-side{position:absolute;top:50%;margin-top:-11px}
+.reg-side.l{left:calc(var(--pad) / -2 - 11px)}.reg-side.r{right:calc(var(--pad) / -2 - 11px)}
+
+/* ===== 섹션 공통 ===== */
+.sec{padding-block:var(--sec)}
+.sh{display:flex;align-items:center;gap:12px;border-top:2px solid currentColor;padding-top:14px;margin-bottom:clamp(36px,5vw,72px)}
+.sh .no{font:400 1rem/1 var(--f-display)}
+.ink{position:relative;isolation:isolate;overflow-x:clip}
+.ink::before{content:"";position:absolute;inset:-3px -14px;z-index:-1;background:var(--bgc);opacity:.92;filter:url(#ink)}
+.ink-b{--bgc:var(--blue);--focus:var(--paper);color:var(--on-ink)}
+.ink-b .h2{text-shadow:2px 2px 0 var(--pink)}
+.ink-b .reg .rb{color:var(--paper);mix-blend-mode:normal}
+.ink-p{--bgc:var(--pink);color:var(--ink)}
+.ink-p .h2{text-shadow:2px 2px 0 var(--blue)}
+.ink-y{--bgc:var(--yellow);color:var(--ink)}
+.ink-y .h2{text-shadow:2px 2px 0 var(--pink)}
+
+/* ===== 01 판 분해 ===== */
+.pl-top{row-gap:28px;align-items:end}
+.plates{margin-top:clamp(48px,6vw,88px);align-items:end;row-gap:32px}
+.pl-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
+.plate svg,.pl-out svg{width:100%;height:auto;outline:2px solid var(--ink);outline-offset:-2px;background:var(--paper)}
+.plate figcaption,.pl-out figcaption{display:grid;gap:2px;margin-top:12px;font-size:var(--fs-small);line-height:1.4}
+.plate figcaption b,.pl-out figcaption b{font:700 var(--fs-lbl)/1.35 var(--f-body);letter-spacing:.08em;text-transform:uppercase}
+.plate figcaption span{color:var(--muted)}
+.chip-i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:0}
+.pl-eq{align-self:center;justify-self:center;font:400 clamp(2.5rem,4vw,3.5rem)/1 var(--f-display);padding-bottom:64px}
+
+/* ===== 02 숫자 ===== */
+.num-top{align-items:end;row-gap:40px}
+.giant{position:relative;display:inline-block;font:400 38cqi/.74 var(--f-display);letter-spacing:-.045em;font-synthesis:none;margin-left:-.05em}
+.giant .kn{position:relative;display:inline-block;color:var(--paper);filter:url(#rough)}
+.giant .kn::before{content:attr(data-t);content:attr(data-t) / "";position:absolute;left:0;top:0;z-index:-1;color:var(--pink);mix-blend-mode:multiply;transform:translate(.03em,.025em);transition:transform 180ms var(--ease)}
+.num-side{display:grid;gap:24px;padding-bottom:.5rem}
+.num-side p{max-width:34em}
+.bar{display:flex;gap:4px;height:56px;margin-top:8px}
+.bar span{flex:var(--v) 1 0}
+.bar .b1{background:var(--paper)}
+.bar .b2{background:radial-gradient(circle,var(--paper) 2.1px,transparent 2.7px) 0 0/7px 7px}
+.bar .b3{background:repeating-linear-gradient(-45deg,var(--paper) 0 2px,transparent 2px 7px)}
+.bar-key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:var(--fs-small)}
+.bar-key b{font-family:var(--f-display);font-weight:400;margin-left:4px}
+.figs{margin-top:clamp(56px,7vw,96px);row-gap:28px}
+.figs>div{border-top:2px solid currentColor;padding-top:14px;display:flex;flex-direction:column-reverse;gap:10px}
+.figs dd{font:400 clamp(2rem,3.4vw,3rem)/.95 var(--f-display);letter-spacing:-.03em;white-space:nowrap}
+.figs dt{font-size:var(--fs-small);line-height:1.45}
+.figs dt b{display:block;font:700 var(--fs-lbl)/1.35 var(--f-body);letter-spacing:.08em;text-transform:uppercase}
+
+/* ===== 03 신간 진 ===== */
+.z-head{row-gap:20px;align-items:end;margin-bottom:clamp(40px,5vw,64px)}
+.zines{row-gap:clamp(40px,5vw,64px);align-items:start}
+.z{position:relative}
+.cv{position:relative}
+.cv svg{width:100%;height:auto}
+.cv .mis{transition:transform var(--dur) var(--ease)}
+.z:hover .mis,.z:focus-within .mis{transform:translate(4px,-3px)}
+.slot-cap{position:absolute;left:10px;bottom:10px;padding:5px 8px;background:var(--paper);color:var(--ink);font:700 .72rem/1.2 var(--f-body);letter-spacing:.06em}
+.z-cap{display:grid;grid-template-columns:1fr auto;column-gap:16px;row-gap:4px;margin-top:14px;padding-top:12px;border-top:2px solid var(--ink)}
+.z-code{grid-column:1/-1;color:var(--muted)}
+.z-t{font:800 var(--fs-h3)/1.25 var(--f-head);letter-spacing:-.025em}
+.z-t a:hover{color:var(--blue)}
+.z-t a::after{content:"";position:absolute;inset:0}
+.z-p{font:700 1.0625rem/1.25 var(--f-body);font-variant-numeric:tabular-nums;align-self:end}
+.z-m{grid-column:1/-1;font-size:var(--fs-small);color:var(--muted)}
+
+/* ===== 04 프로그램 ===== */
+.pg-head{row-gap:24px;align-items:end;margin-bottom:clamp(40px,5vw,64px)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:20px;font-size:var(--fs-small);font-weight:600}
+.legend li{display:flex;align-items:center;gap:8px}
+.chip{display:inline-block;min-width:38px;padding:5px 6px 4px;text-align:center;font:700 .75rem/1 var(--f-body);letter-spacing:.04em;border-radius:var(--r)}
+.c-t{background:var(--pink);color:var(--ink)}
+.c-w{background:var(--blue);color:var(--on-ink)}
+.c-l{background:var(--yellow);color:var(--ink)}
+.days{row-gap:56px}
+.day-h{display:flex;align-items:baseline;gap:16px;padding-top:14px;border-top:4px solid var(--ink);padding-bottom:18px}
+.day-n{font:400 clamp(2.5rem,4vw,3.5rem)/.9 var(--f-display);letter-spacing:-.03em}
+.day-h .lbl{display:block}
+.day-h p{font-size:var(--fs-small);color:var(--muted)}
+.rows li{display:grid;grid-template-columns:64px 52px minmax(0,1fr) auto;column-gap:12px;align-items:baseline;padding:16px 0;border-top:1px solid var(--ink)}
+.rows li:last-child{border-bottom:1px solid var(--ink)}
+.rows .t{font:700 .95rem/1.4 var(--f-body);font-variant-numeric:tabular-nums}
+.rows .rt{font:700 1.0625rem/1.4 var(--f-head)}
+.rows .rm{font-size:var(--fs-small);color:var(--muted);line-height:1.45;margin-top:2px}
+.rows .st{font:700 .8125rem/1.4 var(--f-body);white-space:nowrap}
+
+/* ===== 05 스튜디오 ===== */
+.st-top{row-gap:40px}
+.st-copy{display:grid;gap:24px;align-content:start}
+.ptable{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ptable caption{text-align:left;padding-bottom:12px}
+.ptable tr{border-top:1px solid var(--ink)}
+.ptable tbody tr:first-child{border-top:2px solid var(--ink)}
+.ptable tbody tr:last-child{border-bottom:2px solid var(--ink)}
+.ptable th{text-align:left;padding:15px 12px 15px 0;font:800 1.25rem/1.25 var(--f-head);white-space:nowrap;vertical-align:baseline}
+.ptable td{padding:15px 0;vertical-align:baseline;font-size:var(--fs-small)}
+.ptable .num{text-align:right;font:800 clamp(1.25rem,2vw,1.75rem)/1 var(--f-body);white-space:nowrap;padding-left:12px}
+.ptable .pick th{display:flex;align-items:center;gap:8px}
+.tag{display:inline-block;margin-left:8px;padding:3px 6px;background:var(--ink);color:var(--paper);font:700 .7rem/1.2 var(--f-body);letter-spacing:.04em;vertical-align:2px;white-space:nowrap}
+.st-note{margin-top:14px;font-size:var(--fs-small)}
+.band-cap{margin-top:clamp(56px,7vw,96px);margin-bottom:14px}
+.swatches{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border-top:2px solid var(--ink)}
+.swatch{position:relative;height:clamp(220px,25vw,350px);border-left:1px solid var(--ink)}
+.swatch:first-child{border-left:0}
+.swatch b{position:absolute;left:clamp(8px,1vw,14px);top:12px;font:700 var(--fs-lbl)/1.3 var(--f-body);letter-spacing:.06em;z-index:1}
+.swatch i{position:absolute;inset:48px 0 0;mix-blend-mode:multiply;background:radial-gradient(circle,var(--ic) var(--rd),transparent calc(var(--rd) + .7px)) 0 0/10px 10px}
+.swatch.solid i{background:var(--ic)}
+
+/* ===== 06 안내 ===== */
+.vi{row-gap:56px}
+.slot{position:relative;isolation:isolate;aspect-ratio:4/3;margin-top:clamp(32px,4vw,48px);background:var(--paper);overflow:hidden;outline:2px solid var(--ink);outline-offset:-2px}
+.slot .ht{position:absolute;inset:0;--dot:8px;--shade:linear-gradient(160deg,#000 8%,#fff 92%);filter:url(#ht-b)}
+.slot .sun{position:absolute;right:13%;top:12%;width:27%;aspect-ratio:1;border-radius:50%;background:var(--yellow);mix-blend-mode:multiply;transform:translate(3px,-2px)}
+.slot .ground{position:absolute;left:0;right:0;bottom:0;height:22%;background:var(--paper)}
+.slot-cap.big{left:16px;bottom:16px;padding:7px 10px;font-size:.75rem;outline:2px solid var(--ink)}
+.slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.15);mix-blend-mode:screen}
+.info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gap);margin-top:clamp(40px,5vw,64px)}
+.info>div{border-top:2px solid var(--ink);padding:14px 0 20px}
+.info dt{margin-bottom:6px}
+.info dd{font-weight:600;line-height:1.5}
+.faq h3{margin-bottom:16px}
+.faq details{border-top:1px solid var(--ink)}
+.faq details:last-child{border-bottom:1px solid var(--ink)}
+.faq summary{display:grid;grid-template-columns:44px minmax(0,1fr) 24px;gap:8px;align-items:baseline;padding:18px 0;cursor:pointer;list-style:none;font:700 1.075rem/1.45 var(--f-head)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";justify-self:end;font:400 1.25rem/1 var(--f-display)}
+.faq details[open] summary::after{content:"−"}
+.faq summary:hover{color:var(--blue)}
+.faq .q{font:700 var(--fs-lbl)/1 var(--f-body);letter-spacing:.06em;color:var(--muted)}
+.faq .a{padding:0 32px 22px 52px;max-width:58ch}
+
+/* ===== 07 CTA · 셀러 모집 ===== */
+.cta-g{row-gap:32px;align-items:start}
+.giant.g12{font-size:19cqi;margin-top:-.04em}
+.giant.g12 .kn{color:var(--blue)}
+.cta-copy{display:grid;gap:28px}
+.cta-copy>p{max-width:40em}
+.tbls{border-top:2px solid var(--ink)}
+.tbls li{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.5fr) auto minmax(110px,auto);column-gap:20px;row-gap:4px;align-items:baseline;padding:16px 0;border-bottom:1px solid var(--ink)}
+.tb-n{font:800 1.2rem/1.3 var(--f-head)}
+.tb-s{font-size:var(--fs-small)}
+.tb-p{font:800 1.125rem/1.3 var(--f-body);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tb-r{display:flex;align-items:center;gap:8px;justify-self:end;font:700 .8125rem/1 var(--f-body);white-space:nowrap}
+.tally{display:flex;gap:3px}
+.tally i{width:9px;height:9px;background:var(--blue)}
+
+/* ===== 푸터 · 판 끝 여백 ===== */
+.foot-ink{padding-top:var(--sec)}
+.foot-g{row-gap:40px}
+.foot-mark{font:900 clamp(3.5rem,7vw,6.5rem)/.9 var(--f-kr);letter-spacing:-.06em;--dup:var(--pink);--mis:5px}
+.foot-mark+p{margin-top:20px;max-width:30em;font-size:var(--fs-small)}
+.foot h3{margin-bottom:14px}
+.foot li a{display:inline-block;padding:5px 0;font-weight:600}
+.foot li a:hover{text-decoration:underline 2px var(--yellow);text-underline-offset:5px}
+.sub{display:grid;gap:12px}
+.sub p{font-size:var(--fs-small)}
+.sub-row{display:flex;gap:10px}
+.sub input{flex:1;min-width:0;height:48px;padding:0 14px;border:2px solid var(--paper);border-radius:var(--r);background:var(--paper);color:var(--ink)}
+.sub input::placeholder{color:var(--muted)}
+.sub input:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.sub .msg{min-height:1.4em;font-size:var(--fs-small);font-weight:600}
+.foot-b{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;margin-top:clamp(56px,7vw,96px);padding-block:18px 26px;border-top:2px solid currentColor;font-size:.875rem}
+.sheet{position:relative;color:var(--ink)}
+.sheet-in{display:flex;align-items:center;gap:16px;padding-block:18px 22px}
+.cbar{display:flex;flex:none}
+.cbar i{position:relative;width:26px;height:18px}
+.cbar i+i{margin-left:2px}
+.cbar .ov::before,.cbar .ov::after{content:"";position:absolute;inset:0;mix-blend-mode:multiply}
+.cbar .ov::before{background:var(--a)}.cbar .ov::after{background:var(--b)}
+.slug{margin-left:auto;text-align:right;color:var(--muted)}
+
+/* ===== 브레이크포인트 ===== */
+@media (max-width:1023px){
+  :root{--gap:20px}
+  .g{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .g>*{grid-column:var(--ct,1/-1)}
+  .hero-in{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .nav-links a span{display:none}
+  .hero-word{font-size:23cqi}
+  .disc{width:54cqi;left:60%;top:38%}
+  .hero-side{grid-column:1/-1;grid-row:2;margin-top:28px;grid-auto-flow:column;justify-content:start;gap:8px 24px}
+  .hero-state{grid-column:1/-1}
+  .hero-lead{grid-column:1/-1}
+  .giant{font-size:54cqi}
+  .giant.g12{font-size:28cqi}
+  .pl-eq{display:none}
+  .swatch{height:240px}
+}
+@media (max-width:767px){
+  :root{--gap:16px;--nav-h:58px}
+  .g{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .g>*{grid-column:var(--cm,1/-1)}
+  .hero-in{grid-template-columns:repeat(4,minmax(0,1fr));padding-block:20px 32px}
+  .hero-top{grid-auto-flow:dense}
+  .hero-top>span{grid-column:span 2}
+  .hero-top>span:nth-child(2),.hero-top>span:nth-child(3){grid-column:span 4}
+  .hero-word{font-size:27.5cqi}
+  .disc{width:72cqi;left:62%;top:34%}
+  .hero-side{grid-auto-flow:row}
+  .nav-links,.brand-en{display:none}
+  .menu{display:block}
+  .nav-in{gap:10px}
+  .cm,.reg-side{display:none}
+  .giant{font-size:64cqi}
+  .giant.g12{font-size:40cqi}
+  .rows li{grid-template-columns:52px 44px minmax(0,1fr);row-gap:6px}
+  .rows .st{grid-column:3}
+  .swatches{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .swatch{height:170px}
+  .swatch:nth-child(5){border-left:0}
+  .swatch:nth-child(n+5){border-top:1px solid var(--ink)}
+  .info{grid-template-columns:1fr}
+  .faq .a{padding:0 0 20px 0}
+  .faq summary{grid-template-columns:36px minmax(0,1fr) 20px}
+  .tbls li{grid-template-columns:minmax(0,1fr) auto}
+  .tb-s{grid-column:1/-1;grid-row:2}
+  .tb-r{grid-column:1/-1;justify-self:start;margin-top:6px}
+  .sheet-in{flex-wrap:wrap}
+  .slug{margin-left:0;text-align:left;flex-basis:100%}
+}
+/* ===== 모션: 판이 각기 다른 방향에서 모여 정합된다 (180ms) ===== */
+@media (prefers-reduced-motion:no-preference){
+  .js [data-reg]:not(.in) .w1{transform:translateX(-.06em)}
+  .js [data-reg]:not(.in) .w2{transform:translateX(.06em)}
+  .js [data-reg]:not(.in) .kn::before{transform:translate(.14em,.1em)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body id="top">
+<svg class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- 망점 문턱 필터: 명암(R) ≥ 0.25 인 곳만 잉크. 잉크색은 :root 변수를 따른다 -->
+    <filter id="ht-p" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0"/><feComponentTransfer result="t"><feFuncA type="discrete" tableValues="0 1 1 1"/></feComponentTransfer><feFlood style="flood-color:var(--pink)"/><feComposite in2="t" operator="in"/></filter>
+    <filter id="ht-b" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0"/><feComponentTransfer result="t"><feFuncA type="discrete" tableValues="0 1 1 1"/></feComponentTransfer><feFlood style="flood-color:var(--blue)"/><feComposite in2="t" operator="in"/></filter>
+    <filter id="ht-y" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0"/><feComponentTransfer result="t"><feFuncA type="discrete" tableValues="0 1 1 1"/></feComponentTransfer><feFlood style="flood-color:var(--yellow)"/><feComposite in2="t" operator="in"/></filter>
+    <filter id="ht-k" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0"/><feComponentTransfer result="t"><feFuncA type="discrete" tableValues="0 1 1 1"/></feComponentTransfer><feFlood style="flood-color:var(--ink)"/><feComposite in2="t" operator="in"/></filter>
+    <!-- 잉크 가장자리 번짐 -->
+    <filter id="rough" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <!-- 색면: 가장자리 흔들림 + 종이가 비치는 반점 -->
+    <filter id="ink" x="-1%" y="-1%" width="102%" height="102%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".012 .03" numOctaves="2" seed="9" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="8" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" seed="5" result="n"/><feColorMatrix in="n" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -12.5 0 0 0 9" result="m"/><feComposite in="d" in2="m" operator="in"/></filter>
+    <radialGradient id="coneg" r=".7071"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+    <pattern id="cone" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="url(#coneg)"/></pattern>
+    <pattern id="cone6" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="url(#coneg)"/></pattern>
+    <radialGradient id="sh-round"><stop offset=".3" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+    <linearGradient id="sh-down" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>
+    <pattern id="snow" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="5" cy="6" r="1.8" class="fk"/><circle cx="16" cy="15" r="1.2" class="fk"/></pattern>
+    <symbol id="reg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 0v24M0 12h24" stroke="currentColor" stroke-width="1.5"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#main">본문 바로가기</a>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="겹침 OVERPRINT 05, 처음으로">
+      <span class="brand-kr dup" data-t="겹침">겹침</span><span class="brand-en">OVERPRINT 05</span>
+    </a>
+    <nav aria-label="주 메뉴">
+      <ul class="nav-links">
+        <li><a href="#plates"><span>01</span>판</a></li>
+        <li><a href="#numbers"><span>02</span>숫자</a></li>
+        <li><a href="#zines"><span>03</span>신간</a></li>
+        <li><a href="#program"><span>04</span>프로그램</a></li>
+        <li><a href="#studio"><span>05</span>스튜디오</a></li>
+        <li><a href="#visit"><span>06</span>안내</a></li>
+      </ul>
+      <details class="menu">
+        <summary>메뉴</summary>
+        <ul>
+          <li><a href="#plates">01 판 분해</a></li>
+          <li><a href="#numbers">02 숫자</a></li>
+          <li><a href="#zines">03 신간 진</a></li>
+          <li><a href="#program">04 프로그램</a></li>
+          <li><a href="#studio">05 스튜디오</a></li>
+          <li><a href="#visit">06 안내</a></li>
+        </ul>
+      </details>
+    </nav>
+    <a class="btn btn-sm" href="#sellers">테이블 신청</a>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ===== 히어로 · 포스터 ===== -->
+<section class="hero" aria-labelledby="hero-t">
+  <div class="wrap">
+    <div class="hero-in">
+      <span class="cm tl" aria-hidden="true"></span><span class="cm tr" aria-hidden="true"></span><span class="cm bl" aria-hidden="true"></span><span class="cm br" aria-hidden="true"></span>
+      <svg class="reg reg-side l" viewBox="0 0 24 24" aria-hidden="true"><use href="#reg" class="rb"/><use href="#reg" class="rp"/></svg>
+      <svg class="reg reg-side r" viewBox="0 0 24 24" aria-hidden="true"><use href="#reg" class="rb"/><use href="#reg" class="rp"/></svg>
+
+      <p class="hero-top lbl">
+        <span>제5회 리소 아트북 페어</span>
+        <span class="tnum">2027. 4. 17 SAT — 18 SUN</span>
+        <span>을지로 옛 대성지물 창고 1·2층</span>
+        <span>셀러 84팀 · 입장 무료</span>
+      </p>
+
+      <div class="hero-mid" data-reg>
+        <div class="disc ht" aria-hidden="true"></div>
+        <h1 id="hero-t" class="hero-word">
+          <span class="w w1" aria-hidden="true">Over</span><span class="w w2" aria-hidden="true">print</span>
+          <span class="sr">OVERPRINT 05 — 제5회 겹침 리소 아트북 페어</span>
+        </h1>
+        <ul class="hero-side" aria-label="이 페어의 잉크 세 가지">
+          <li><i style="background:var(--pink)"></i>판 1 · 핑크 <code>#FF4D8D</code></li>
+          <li><i style="background:var(--blue)"></i>판 2 · 블루 <code>#2647E0</code></li>
+          <li><i style="background:var(--yellow)"></i>판 3 · 옐로 <code>#F2B417</code></li>
+        </ul>
+      </div>
+
+      <div class="hero-foot">
+        <p class="hero-state">두 장의 판이 조금 어긋난 자리에서,<br>책이 된다.</p>
+        <div class="hero-lead">
+          <p>리소 인쇄공과 독립출판사, 만화가 84팀이 이틀 동안 테이블을 편다. 파는 것은 전부 리소그래프로 찍은 진과 아트북, 포스터다.</p>
+          <div class="actions">
+            <a class="btn" href="#sellers">셀러 테이블 신청 <span class="ar" aria-hidden="true">→</span></a>
+            <a class="tl" href="#program">프로그램 12개 보기</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 01 판 분해 ===== -->
+<section id="plates" class="sec" aria-labelledby="plates-t">
+  <div class="wrap">
+    <div class="sh"><svg class="reg" viewBox="0 0 24 24" aria-hidden="true"><use href="#reg" class="rb"/><use href="#reg" class="rp"/></svg><span class="no">01</span><span class="lbl">Plates · 판 분해</span></div>
+    <div class="g pl-top">
+      <h2 id="plates-t" class="h2" style="--c:1/7">한 번에 한 색.<br>판은 세 장이다.</h2>
+      <div class="prose" style="--c:8/13">
+        <p class="lead">리소그래프는 색마다 판을 따로 만들고 같은 종이를 세 번 넣는다. 그래서 판은 매번 0.5~1mm씩 어긋나고, 잉크가 겹친 자리에는 드럼에 없던 색이 생긴다.</p>
+        <p>이 페어는 그 어긋남을 고치지 않은 책만 모은다. 아래는 페어 포스터 한 장을 판 세 장으로 나눈 것이다. 판은 먹 한 색으로 만들고, 인쇄기가 드럼마다 색을 입힌다.</p>
+      </div>
+    </div>
+
+    <div class="g plates">
+      <div class="pl-row" style="--c:1/7">
+        <figure class="plate">
+          <svg viewBox="0 0 300 400" role="img" aria-label="판 1: 해 모양 원과 짧은 막대, 먹으로 분판">
+            <circle cx="190" cy="165" r="92" class="fi"/><rect x="28" y="352" width="96" height="12" class="fi"/>
+          </svg>
+          <figcaption><b><i class="chip-i" style="background:var(--pink)"></i>판 1 · 핑크</b><span>해와 표시선 · 스크린 75°</span></figcaption>
+        </figure>
+        <figure class="plate">
+          <svg viewBox="0 0 300 400" role="img" aria-label="판 2: 물결 줄 다섯 개와 제목 글자, 먹으로 분판">
+            <g class="fi"><rect x="28" y="232" width="244" height="10"/><rect x="28" y="256" width="244" height="10"/><rect x="28" y="280" width="244" height="10"/><rect x="28" y="304" width="200" height="10"/><rect x="28" y="328" width="150" height="10"/></g>
+            <text x="28" y="66" font-size="38" class="fi">겹침</text><text x="28" y="88" font-size="11" class="fi tl-en">OVERPRINT 05</text>
+          </svg>
+          <figcaption><b><i class="chip-i" style="background:var(--blue)"></i>판 2 · 블루</b><span>물결과 제목 · 45°</span></figcaption>
+        </figure>
+        <figure class="plate">
+          <svg viewBox="0 0 300 400" role="img" aria-label="판 3: 아래로 갈수록 굵어지는 망점 땅, 먹으로 분판">
+            <g filter="url(#ht-k)"><rect y="146" width="300" height="254" fill="url(#sh-down)"/><rect y="150" width="300" height="250" fill="url(#cone)" class="mb"/></g>
+          </svg>
+          <figcaption><b><i class="chip-i" style="background:var(--yellow)"></i>판 3 · 옐로</b><span>망점 땅 · 0°</span></figcaption>
+        </figure>
+      </div>
+      <p class="pl-eq" aria-hidden="true" style="--c:7/8">=</p>
+      <figure class="pl-out" style="--c:8/12;--ct:2/6">
+        <svg viewBox="0 0 300 400" role="img" aria-label="세 판을 겹친 결과: 핑크 해 아래 블루 물결이 보라색으로 겹치고, 옐로 망점 땅이 해와 만나 주황이 된다">
+          <rect width="300" height="400" class="fk"/>
+          <g class="mb" filter="url(#ht-y)" transform="translate(-2 2)"><rect y="146" width="300" height="254" fill="url(#sh-down)"/><rect y="150" width="300" height="250" fill="url(#cone)" class="mb"/></g>
+          <g class="mb" transform="translate(3 -2)"><circle cx="190" cy="165" r="92" class="fp"/><rect x="28" y="352" width="96" height="12" class="fp"/></g>
+          <g class="mb"><g class="fb"><rect x="28" y="232" width="244" height="10"/><rect x="28" y="256" width="244" height="10"/><rect x="28" y="280" width="244" height="10"/><rect x="28" y="304" width="200" height="10"/><rect x="28" y="328" width="150" height="10"/></g><text x="28" y="66" font-size="38" class="fb">겹침</text><text x="28" y="88" font-size="11" class="fb tl-en">OVERPRINT 05</text></g>
+        </svg>
+        <figcaption><b>= 인쇄물 · 종이를 세 번 넣었다</b><span>핑크판 +0.6mm, 옐로판 −0.4mm 어긋남. 고치지 않았다.</span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 02 숫자 ===== -->
+<section id="numbers" class="sec ink ink-b" aria-labelledby="num-t">
+  <div class="wrap">
+    <div class="sh"><svg class="reg" viewBox="0 0 24 24" aria-hidden="true"><use href="#reg" class="rb"/><use href="#reg" class="rp"/></svg><span class="no">02</span><span class="lbl">Numbers · 숫자</span></div>
+    <div class="g num-top">
+      <p class="giant-wrap" style="--c:1/8" data-reg aria-hidden="true"><span class="giant"><span class="kn" data-t="84">84</span></span></p>
+      <div class="num-side" style="--c:8/13">
+        <h2 id="num-t" class="h2">셀러 84팀,<br>테이블도 84개.</h2>
+        <p>한 팀에 테이블 하나. 1층에 36개, 2층에 48개를 깔고 통로는 1.8m로 둔다. 셀러 열 팀 중 여섯 팀이 진을 만든다.</p>
+        <div class="bar" role="img" aria-label="셀러 구성: 진 52팀, 아트북 20팀, 포스터·인쇄물 12팀"><span class="b1" style="--v:52"></span><span class="b2" style="--v:20"></span><span class="b3" style="--v:12"></span></div>
+        <ul class="bar-key" aria-hidden="true"><li>진<b>52</b></li><li>아트북<b>20</b></li><li>포스터·인쇄물<b>12</b></li></ul>
+      </div>
+    </div>
+    <dl class="g figs">
+      <div style="--c:span 3;--ct:span 3;--cm:span 2"><dt><b>Tables</b>1층 + 2층 테이블</dt><dd>36 + 48</dd></div>
+      <div style="--c:span 3;--ct:span 3;--cm:span 2"><dt><b>Workshop</b>워크숍 좌석 · 4회 × 16석</dt><dd>64</dd></div>
+      <div style="--c:span 3;--ct:span 3;--cm:span 2"><dt><b>Program</b>토크 6 · 워크숍 4 · 라이브 인쇄 2</dt><dd>12</dd></div>
+      <div style="--c:span 3;--ct:span 3;--cm:span 2"><dt><b>Visitors</b>2026년 4회 방문자</dt><dd>6,200</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- ===== 03 신간 진 ===== -->
+<section id="zines" class="sec" aria-labelledby="zines-t">
+  <div class="wrap">
+    <div class="sh"><svg class="reg" viewBox="0 0 24 24" aria-hidden="true"><use href="#reg" class="rb"/><use href="#reg" class="rp"/></svg><span class="no">03</span><span class="lbl">New zines · 신간</span></div>
+    <div class="g z-head">
+      <h2 id="zines-t" class="h2" style="--c:1/8">이번 페어에서<br>처음 나오는 진 6권.</h2>
+      <p style="--c:9/13;--ct:1/6">6권 모두 겹침 스튜디오에서 2도 이하로 찍었다. 부수는 권당 80~300부이고, 다 팔리면 다시 찍지 않는다.</p>
+    </div>
+    <ul class="g zines">
+      <li class="z" style="--c:1/7;--ct:1/-1">
+        <figure class="cv">
+          <svg viewBox="0 0 400 300" role="img" aria-label="표지 시안: 핑크 바탕 펼침면, 오른쪽에 블루 망점 달, 왼쪽에 줄글 막대">
+            <rect width="400" height="300" class="fp"/>
+            <rect x="199.5" width="1" height="300" class="fk" opacity=".7"/>
+            <g class="mis"><g class="mb" filter="url(#ht-b)"><rect x="210" y="18" width="174" height="174" fill="url(#sh-round)"/><rect x="214" y="22" width="166" height="166" fill="url(#cone6)" class="mb"/></g>
+            <g class="fb mb"><rect x="24" y="168" width="150" height="7"/><rect x="24" y="184" width="132" height="7"/><rect x="24" y="200" width="150" height="7"/><rect x="24" y="216" width="118" height="7"/><rect x="24" y="232" width="150" height="7"/><rect x="24" y="248" width="86" height="7"/></g></g>
+            <text x="24" y="62" font-size="27" class="fk">밤의</text><text x="24" y="94" font-size="27" class="fk">인쇄소</text>
+            <text x="226" y="276" font-size="9" class="fk tl-en">MORAE BOOKS</text>
+          </svg>
+          <figcaption class="slot-cap">이미지 교체 · 4:3</figcaption>
+        </figure>
+        <div class="z-cap"><p class="z-code lbl">Z-01 · 2도 핑크+블루 · 펼침면</p><h3 class="z-t"><a href="#zines">밤의 인쇄소</a></h3><p class="z-p">14,000원</p><p class="z-m">모래책방 · 48쪽 · 300부</p></div>
+      </li>
+      <li class="z" style="--c:7/10;--ct:1/4;--cm:1/3">
+        <figure class="cv">
+          <svg viewBox="0 0 300 400" role="img" aria-label="표지 시안: 옐로 바탕에 블루 종이비행기와 점선 비행 경로">
+            <rect width="300" height="400" class="fy"/>
+            <path d="M34 262 262 128 150 300 134 226Z" class="fk" transform="translate(4 -3)"/>
+            <g class="mis"><path d="M34 262 262 128 150 300 134 226Z" class="fb"/><path d="M134 226 262 128" class="sk" stroke-width="3" fill="none"/></g>
+            <path d="M24 356c56-40 90 22 146-14s72-44 110-82" fill="none" class="sb" stroke-width="4" stroke-dasharray="1 11" stroke-linecap="round"/>
+            <text x="24" y="58" font-size="25" class="fb">종이비행</text><text x="24" y="88" font-size="25" class="fb">연습장</text>
+          </svg>
+          <figcaption class="slot-cap">이미지 교체 · 3:4</figcaption>
+        </figure>
+        <div class="z-cap"><p class="z-code lbl">Z-02 · 2도 블루+옐로</p><h3 class="z-t"><a href="#zines">종이비행 연습장</a></h3><p class="z-p">8,000원</p><p class="z-m">소란 스튜디오 · 24쪽 · 120부</p></div>
+      </li>
+      <li class="z" style="--c:10/13;--ct:4/7;--cm:3/5">
+        <figure class="cv">
+          <svg viewBox="0 0 300 400" role="img" aria-label="표지 시안: 종이 바탕에 핑크 지도 블록과 옐로 망점 원이 겹쳐 주황이 된다">
+            <rect width="300" height="400" class="fk"/>
+            <g class="fp mb"><rect x="24" y="96" width="92" height="64"/><rect x="124" y="96" width="56" height="128"/><rect x="188" y="96" width="88" height="40"/><rect x="24" y="168" width="92" height="96"/><rect x="188" y="144" width="88" height="80"/><rect x="24" y="272" width="40" height="104"/><rect x="72" y="272" width="108" height="48"/><rect x="188" y="232" width="88" height="144"/><rect x="72" y="328" width="108" height="48"/></g>
+            <g class="mis"><g class="mb" filter="url(#ht-y)"><rect x="66" y="146" width="198" height="198" fill="url(#sh-round)"/><rect x="70" y="150" width="190" height="190" fill="url(#cone)" class="mb"/></g></g>
+            <text x="24" y="58" font-size="22" class="fp">반쯤 지운 지도</text>
+            <rect x="1" y="1" width="298" height="398" fill="none" class="si" stroke-width="2"/>
+          </svg>
+          <figcaption class="slot-cap">이미지 교체 · 3:4</figcaption>
+        </figure>
+        <div class="z-cap"><p class="z-code lbl">Z-03 · 2도 핑크+옐로</p><h3 class="z-t"><a href="#zines">반쯤 지운 지도</a></h3><p class="z-p">11,000원</p><p class="z-m">오후출판 · 36쪽 · 150부</p></div>
+      </li>
+      <li class="z" style="--c:1/4;--ct:1/4;--cm:1/3">
+        <figure class="cv">
+          <svg viewBox="0 0 300 400" role="img" aria-label="표지 시안: 블루 1도, 종이색으로 뚫은 겹창과 눈송이 점">
+            <rect width="300" height="400" class="fb"/>
+            <rect width="300" height="400" fill="url(#snow)"/>
+            <g class="mis"><rect x="60" y="120" width="180" height="180" fill="none" class="sk" stroke-width="10"/><rect x="96" y="156" width="108" height="108" fill="none" class="sk" stroke-width="6"/><rect x="128" y="188" width="44" height="44" class="fk"/></g>
+            <text x="24" y="58" font-size="24" class="fk">열한 번째 겨울</text>
+          </svg>
+          <figcaption class="slot-cap">이미지 교체 · 3:4</figcaption>
+        </figure>
+        <div class="z-cap"><p class="z-code lbl">Z-04 · 1도 블루</p><h3 class="z-t"><a href="#zines">열한 번째 겨울</a></h3><p class="z-p">7,000원</p><p class="z-m">겨울잠 · 28쪽 · 80부</p></div>
+      </li>
+      <li class="z" style="--c:4/7;--ct:4/7;--cm:3/5">
+        <figure class="cv">
+          <svg viewBox="0 0 300 400" role="img" aria-label="표지 시안: 핑크 고양이 얼굴 위로 블루 수염과 눈이 겹친다">
+            <rect width="300" height="400" class="fk"/>
+            <g class="fp mb"><circle cx="150" cy="236" r="104"/><path d="M58 186 70 92 138 140Z"/><path d="M242 186 230 92 162 140Z"/></g>
+            <g class="mis mb"><g class="sb" stroke-width="5" stroke-linecap="square"><path d="M20 250h96M24 276l92-12M184 250h96M184 264l92 12"/></g><circle cx="112" cy="214" r="13" class="fb"/><circle cx="188" cy="214" r="13" class="fb"/></g>
+            <text x="24" y="58" font-size="24" class="fb">고양이 판화집</text>
+            <rect x="1" y="1" width="298" height="398" fill="none" class="si" stroke-width="2"/>
+          </svg>
+          <figcaption class="slot-cap">이미지 교체 · 3:4</figcaption>
+        </figure>
+        <div class="z-cap"><p class="z-code lbl">Z-05 · 2도 핑크+블루</p><h3 class="z-t"><a href="#zines">고양이 판화집</a></h3><p class="z-p">12,000원</p><p class="z-m">낮잠공방 · 32쪽 · 200부</p></div>
+      </li>
+      <li class="z" style="--c:7/13;--ct:1/-1">
+        <figure class="cv">
+          <svg viewBox="0 0 400 300" role="img" aria-label="표지 시안: 종이 바탕 펼침면, 아래로 짙어지는 블루 망점 물결과 옐로 해가 겹친다">
+            <defs><clipPath id="wave"><path d="M0 130C33 100 67 100 100 130S167 160 200 130 267 100 300 130 367 160 400 130V300H0Z"/></clipPath></defs>
+            <rect width="400" height="300" class="fk"/>
+            <g class="mis"><circle cx="300" cy="112" r="54" class="fy mb"/></g>
+            <g clip-path="url(#wave)"><g class="mb" filter="url(#ht-b)"><rect y="92" width="400" height="208" fill="url(#sh-down)"/><rect y="96" width="400" height="204" fill="url(#cone6)" class="mb"/></g></g><path d="M0 130C33 100 67 100 100 130S167 160 200 130 267 100 300 130 367 160 400 130" fill="none" class="sb mb" stroke-width="3"/><path d="M0 178C33 154 67 154 100 178S167 202 200 178 267 154 300 178 367 202 400 178" fill="none" class="sb mb" stroke-width="2"/>
+            <rect x="199.5" width="1" height="300" class="fi" opacity=".25"/>
+            <text x="24" y="54" font-size="26" class="fb">물의 단면</text>
+            <rect x="1" y="1" width="398" height="298" fill="none" class="si" stroke-width="2"/>
+          </svg>
+          <figcaption class="slot-cap">이미지 교체 · 4:3</figcaption>
+        </figure>
+        <div class="z-cap"><p class="z-code lbl">Z-06 · 2도 블루+옐로 · 펼침면</p><h3 class="z-t"><a href="#zines">물의 단면</a></h3><p class="z-p">13,000원</p><p class="z-m">흐름 · 40쪽 · 180부</p></div>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== 04 프로그램 ===== -->
+<section id="program" class="sec" aria-labelledby="pg-t">
+  <div class="wrap">
+    <div class="sh"><svg class="reg" viewBox="0 0 24 24" aria-hidden="true"><use href="#reg" class="rb"/><use href="#reg" class="rp"/></svg><span class="no">04</span><span class="lbl">Program · 프로그램</span></div>
+    <div class="g pg-head">
+      <h2 id="pg-t" class="h2" style="--c:1/7">이틀, 프로그램 12개.</h2>
+      <div style="--c:8/13">
+        <p>토크 6회, 워크숍 4회, 라이브 인쇄 2회. 워크숍은 회차마다 16석이고 3월 28일 정오에 신청을 엽니다. 토크는 신청 없이 들을 수 있습니다.</p>
+        <ul class="legend"><li><span class="chip c-t">T</span>토크</li><li><span class="chip c-w">W</span>워크숍</li><li><span class="chip c-l">L</span>라이브 인쇄</li></ul>
+      </div>
+    </div>
+    <div class="g days">
+      <article style="--c:1/7;--ct:1/-1" aria-labelledby="d1">
+        <header class="day-h"><span class="day-n tnum">4.17</span><div><h3 id="d1" class="lbl">Sat · 첫째 날</h3><p>11:00–19:00</p></div></header>
+        <ol class="rows">
+          <li><span class="t">11:00</span><span class="chip c-l">L1</span><div><p class="rt">라이브 인쇄 「오늘의 포스터」</p><p class="rm">1층 인쇄대 · 30분마다 한 판, 판당 40장</p></div><span class="st">종일</span></li>
+          <li><span class="t">12:00</span><span class="chip c-t">T1</span><div><p class="rt">두 번 넣은 종이</p><p class="rm">한도윤 · 겹침 스튜디오 인쇄공</p></div><span class="st">2층 라운지</span></li>
+          <li><span class="t">13:30</span><span class="chip c-w">W1</span><div><p class="rt">2도 분판 기초</p><p class="rm">서나래 · 일러스트레이터</p></div><span class="st">16석</span></li>
+          <li><span class="t">15:00</span><span class="chip c-t">T2</span><div><p class="rt">진은 몇 부가 적당한가</p><p class="rm">오세린 · 모래책방 편집자</p></div><span class="st">2층 라운지</span></li>
+          <li><span class="t">16:30</span><span class="chip c-w">W2</span><div><p class="rt">중철 제본 실습</p><p class="rm">문결 · 제본가</p></div><span class="st">16석</span></li>
+          <li><span class="t">18:00</span><span class="chip c-t">T3</span><div><p class="rt">망점으로 그리는 법</p><p class="rm">백하람 · 만화가</p></div><span class="st">2층 라운지</span></li>
+        </ol>
+      </article>
+      <article style="--c:7/13;--ct:1/-1" aria-labelledby="d2">
+        <header class="day-h"><span class="day-n tnum">4.18</span><div><h3 id="d2" class="lbl">Sun · 둘째 날</h3><p>11:00–18:00</p></div></header>
+        <ol class="rows">
+          <li><span class="t">11:00</span><span class="chip c-l">L2</span><div><p class="rt">라이브 인쇄 「셀러 합동 포스터」</p><p class="rm">84팀이 한 칸씩 그린 판을 한 장에 찍는다</p></div><span class="st">종일</span></li>
+          <li><span class="t">12:00</span><span class="chip c-t">T4</span><div><p class="rt">을지로 인쇄골목 40년</p><p class="rm">김정례 · 대성지물 전 대표</p></div><span class="st">2층 라운지</span></li>
+          <li><span class="t">13:30</span><span class="chip c-w">W3</span><div><p class="rt">손으로 만드는 망점</p><p class="rm">백하람 · 만화가</p></div><span class="st">16석</span></li>
+          <li><span class="t">15:00</span><span class="chip c-t">T5</span><div><p class="rt">진을 파는 테이블</p><p class="rm">유다온 · 북페어 셀러 7년</p></div><span class="st">2층 라운지</span></li>
+          <li><span class="t">16:00</span><span class="chip c-w">W4</span><div><p class="rt">3도 겹침 실험</p><p class="rm">한도윤 · 겹침 스튜디오 인쇄공</p></div><span class="st">16석</span></li>
+          <li><span class="t">17:00</span><span class="chip c-t">T6</span><div><p class="rt">다음 판을 넘기며</p><p class="rm">셀러 6인 좌담 · 진행 오세린</p></div><span class="st">2층 라운지</span></li>
+        </ol>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 05 스튜디오 ===== -->
+<section id="studio" class="sec ink ink-p" aria-labelledby="st-t">
+  <div class="wrap">
+    <div class="sh"><svg class="reg" viewBox="0 0 24 24" aria-hidden="true"><use href="#reg" class="rb"/><use href="#reg" class="rp"/></svg><span class="no">05</span><span class="lbl">Studio · 겹침 스튜디오</span></div>
+    <div class="g st-top">
+      <div class="st-copy" style="--c:1/6">
+        <h2 id="st-t" class="h2">페어가 끝나도<br>인쇄기는 돈다.</h2>
+        <p>겹침 스튜디오는 을지로 3가 인쇄골목 2층에 있습니다. 리소 인쇄기 2대와 잉크 드럼 3개(핑크·블루·옐로)로 찍고, 파일을 받은 날부터 3일 안에 납품합니다. 평일 10시부터 19시까지 엽니다.</p>
+        <div class="actions"><a class="btn" href="#studio">인쇄 견적 요청 <span class="ar" aria-hidden="true">→</span></a><a class="tl" href="#studio">파일 가이드 · 판 나누는 법</a></div>
+      </div>
+      <div style="--c:7/13">
+        <table class="ptable">
+          <caption class="lbl">인쇄 가격 · A3 · 100장 · 미색 모조 100g 기준</caption>
+          <tbody>
+            <tr><th scope="row">1도</th><td>드럼 1개 · 종이 1번</td><td class="num">38,000원</td></tr>
+            <tr class="pick"><th scope="row">2도</th><td>판 2장 · 종이 2번 <span class="tag">가장 많이 찍는 도수</span></td><td class="num">64,000원</td></tr>
+            <tr><th scope="row">3도</th><td>판 3장 · 종이 3번</td><td class="num">88,000원</td></tr>
+            <tr><th scope="row">추가 100장</th><td>도수마다</td><td class="num">9,000원</td></tr>
+            <tr><th scope="row">중철 제본</th><td>1부마다</td><td class="num">300원</td></tr>
+          </tbody>
+        </table>
+        <p class="st-note">페어 셀러는 6월 30일까지 인쇄비를 10% 덜 받습니다.</p>
+      </div>
+    </div>
+    <p class="band-cap lbl">겹침표 — 핑크 판 위에 블루와 옐로를 100 · 70 · 40 · 10%로 올렸다</p>
+  </div>
+  <div class="swatches" role="img" aria-label="겹침표: 핑크 위 블루 100%는 짙은 남보라, 옐로 100%는 주홍이 된다. 70·40·10%는 망점 크기로 낸다.">
+    <div class="swatch solid" style="--ic:var(--blue)"><b>B 100</b><i></i></div>
+    <div class="swatch" style="--ic:var(--blue);--rd:4.7px"><b>B 70</b><i></i></div>
+    <div class="swatch" style="--ic:var(--blue);--rd:3.6px"><b>B 40</b><i></i></div>
+    <div class="swatch" style="--ic:var(--blue);--rd:1.8px"><b>B 10</b><i></i></div>
+    <div class="swatch solid" style="--ic:var(--yellow)"><b>Y 100</b><i></i></div>
+    <div class="swatch" style="--ic:var(--yellow);--rd:4.7px"><b>Y 70</b><i></i></div>
+    <div class="swatch" style="--ic:var(--yellow);--rd:3.6px"><b>Y 40</b><i></i></div>
+    <div class="swatch" style="--ic:var(--yellow);--rd:1.8px"><b>Y 10</b><i></i></div>
+  </div>
+</section>
+
+<!-- ===== 06 안내 ===== -->
+<section id="visit" class="sec" aria-labelledby="vi-t">
+  <div class="wrap">
+    <div class="sh"><svg class="reg" viewBox="0 0 24 24" aria-hidden="true"><use href="#reg" class="rb"/><use href="#reg" class="rp"/></svg><span class="no">06</span><span class="lbl">Visit · 안내</span></div>
+    <div class="g vi">
+      <div style="--c:1/7">
+        <h2 id="vi-t" class="h2">을지로 옛 지물 창고,<br>1층과 2층.</h2>
+        <figure class="slot">
+          <div class="ht" aria-hidden="true"></div><div class="sun" aria-hidden="true"></div>
+          <figcaption class="slot-cap big">이미지 교체 · 4:3 · 행사장 외관</figcaption>
+        </figure>
+      </div>
+      <div class="faq" style="--c:8/13">
+        <h3 class="lbl">자주 묻는 질문</h3>
+        <details open><summary><span class="q">Q01</span>입장료가 있나요?</summary><p class="a">없습니다. 사전 등록하면 입구에서 라이브 인쇄 엽서 1장을 드립니다.</p></details>
+        <details><summary><span class="q">Q02</span>카드로 살 수 있나요?</summary><p class="a">셀러마다 다릅니다. 테이블 앞 결제 표시(카드 · 계좌 · 현금)를 확인하세요. 창고 안에는 현금인출기가 없습니다.</p></details>
+        <details><summary><span class="q">Q03</span>워크숍은 어떻게 신청하나요?</summary><p class="a">회차마다 16석이며 3월 28일 정오에 신청을 엽니다. 재료비 15,000원은 현장에서 받습니다.</p></details>
+        <details><summary><span class="q">Q04</span>라이브 인쇄 포스터를 살 수 있나요?</summary><p class="a">30분마다 한 판씩, 판당 40장을 찍어 장당 5,000원에 팝니다. 다 팔리면 다음 판을 기다리시면 됩니다.</p></details>
+        <details><summary><span class="q">Q05</span>반려동물과 함께 가도 되나요?</summary><p class="a">종이와 잉크가 많은 공간이라 안내견만 들어올 수 있습니다.</p></details>
+        <dl class="info">
+          <div><dt class="lbl">장소</dt><dd>을지로 인쇄골목 안, 옛 대성지물 창고 1·2층</dd></div>
+          <div><dt class="lbl">시간</dt><dd>4월 17일(토) 11–19시<br>4월 18일(일) 11–18시</dd></div>
+          <div><dt class="lbl">입장</dt><dd>무료 · 사전 등록하면 리소 엽서 1장</dd></div>
+          <div><dt class="lbl">교통</dt><dd>2·3호선 을지로3가역 4번 출구에서 걸어서 4분</dd></div>
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 07 CTA · 셀러 모집 ===== -->
+<section id="sellers" class="sec ink ink-y" aria-labelledby="cta-t">
+  <div class="wrap">
+    <div class="sh"><svg class="reg" viewBox="0 0 24 24" aria-hidden="true"><use href="#reg" class="rb"/><use href="#reg" class="rp"/></svg><span class="no">07</span><span class="lbl">Sellers · 2차 셀러 모집</span></div>
+    <div class="g cta-g">
+      <p style="--c:1/5" data-reg aria-hidden="true"><span class="giant g12"><span class="kn" data-t="12">12</span></span></p>
+      <div class="cta-copy" style="--c:5/13">
+        <h2 id="cta-t" class="h2">남은 테이블은 12개.<br>3월 14일에 닫는다.</h2>
+        <p>1차 모집에서 72팀이 확정됐다. 2차 12팀은 먼저 온 순서가 아니라 포트폴리오로 고르고, 결과는 3월 21일에 메일로 알린다.</p>
+        <ul class="tbls">
+          <li><span class="tb-n">반 테이블</span><span class="tb-s">90 × 60cm · 의자 1</span><span class="tb-p">60,000원</span><span class="tb-r"><span class="tally" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>남은 7</span></li>
+          <li><span class="tb-n">한 테이블</span><span class="tb-s">180 × 60cm · 의자 2</span><span class="tb-p">110,000원</span><span class="tb-r"><span class="tally" aria-hidden="true"><i></i><i></i><i></i><i></i></span>남은 4</span></li>
+          <li><span class="tb-n">벽면 + 한 테이블</span><span class="tb-s">포스터 벽 2m 포함</span><span class="tb-p">150,000원</span><span class="tb-r"><span class="tally" aria-hidden="true"><i></i></span>남은 1</span></li>
+        </ul>
+        <div class="actions"><a class="btn" href="#sellers">신청서 쓰기 <span class="ar" aria-hidden="true">→</span></a><a class="tl" href="#sellers">셀러 안내서 PDF · 12쪽</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ===== 푸터 ===== -->
+<footer class="foot">
+  <div class="foot-ink ink ink-b">
+  <div class="wrap">
+    <div class="g foot-g">
+      <div style="--c:1/6;--ct:1/-1">
+        <p class="foot-mark dup" data-t="겹침">겹침</p>
+        <p>겹침 프레스 — 을지로 3가의 리소 인쇄 스튜디오 겸 독립출판사. 스튜디오는 2019년, 페어는 2023년에 시작했다.</p>
+      </div>
+      <nav style="--c:6/8;--ct:1/3;--cm:1/3" aria-label="페어"><h3 class="lbl">Fair</h3><ul><li><a href="#plates">판 분해</a></li><li><a href="#zines">신간 진</a></li><li><a href="#program">프로그램</a></li><li><a href="#visit">안내</a></li></ul></nav>
+      <nav style="--c:8/10;--ct:3/5;--cm:3/5" aria-label="스튜디오"><h3 class="lbl">Studio</h3><ul><li><a href="#studio">인쇄 가격</a></li><li><a href="#studio">파일 가이드</a></li><li><a href="#studio">용지 6종</a></li><li><a href="#studio">방문 예약</a></li></ul></nav>
+      <form class="sub" style="--c:10/13;--ct:1/-1" action="#" novalidate>
+        <h3 class="lbl" id="sub-t">다음 판 소식</h3>
+        <p>페어 일정과 신간 입고를 한 달에 한 번 보냅니다.</p>
+        <div class="sub-row"><label class="sr" for="sub-e">이메일</label><input id="sub-e" type="email" placeholder="이메일 주소" autocomplete="email" aria-describedby="sub-t"><button class="btn btn-y" type="submit">받기</button></div>
+        <p class="msg" aria-live="polite"></p>
+      </form>
+    </div>
+    <div class="foot-b"><span>을지로 3가 인쇄골목 2층 · 평일 10–19시 · hello@gyeopchim.example</span><span>© 2027 겹침 프레스</span></div>
+  </div>
+  </div>
+  <div class="sheet">
+    <div class="wrap sheet-in">
+      <svg class="reg" viewBox="0 0 24 24" aria-hidden="true"><use href="#reg" class="rb"/><use href="#reg" class="rp"/></svg>
+      <div class="cbar" aria-hidden="true">
+        <i style="background:var(--pink)"></i><i style="background:radial-gradient(circle,var(--pink) 1.9px,transparent 2.4px) 0 0/5px 5px"></i>
+        <i style="background:var(--blue)"></i><i style="background:radial-gradient(circle,var(--blue) 1.9px,transparent 2.4px) 0 0/5px 5px"></i>
+        <i style="background:var(--yellow)"></i><i style="background:radial-gradient(circle,var(--yellow) 1.9px,transparent 2.4px) 0 0/5px 5px"></i>
+        <i class="ov" style="--a:var(--pink);--b:var(--blue)"></i><i class="ov" style="--a:var(--pink);--b:var(--yellow)"></i><i class="ov" style="--a:var(--blue);--b:var(--yellow)"></i>
+      </div>
+      <svg class="reg" viewBox="0 0 24 24" aria-hidden="true"><use href="#reg" class="rb"/><use href="#reg" class="rp"/></svg>
+      <p class="slug lbl">Overprint 05 · 판 3장 P / B / Y · 2027. 4 · 이 페이지는 잉크 세 가지로만 찍었다</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var d=document,root=d.documentElement;root.classList.add('js');
+  var still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var els=[].slice.call(d.querySelectorAll('[data-reg]'));
+  if(still||!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});}
+  else{var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{rootMargin:'0px 0px -12% 0px'});els.forEach(function(e){io.observe(e)});}
+  var m=d.querySelector('.menu');if(m){m.addEventListener('click',function(e){if(e.target.closest('a'))m.removeAttribute('open');});}
+  var f=d.querySelector('.sub');if(f){f.addEventListener('submit',function(e){e.preventDefault();var i=f.querySelector('input'),o=f.querySelector('.msg');
+    if(!i.value||i.value.indexOf('@')<1){o.textContent='메일 주소를 다시 확인해 주세요.';i.focus();return;}
+    o.textContent='등록했습니다. 다음 소식은 3월 첫 주에 보냅니다.';i.value='';});}
+})();
+</script>
+</body>
+</html>

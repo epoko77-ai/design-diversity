@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAREUM 마름 — 2027 가을·겨울 컬렉션 「솔기」</title>
+<meta name="description" content="디자이너 서하윤의 네 번째 컬렉션. 버건디·포레스트·코발트 세 가지 천으로 지은 32룩. 2027년 3월 6일 토요일 저녁 7시, 성수 직조창 3동.">
+<!--
+  Couture Color Block · v5 웹 템플릿
+  - 토큰: :root 한 곳에서 색·폰트·간격을 바꾼다. 색은 원본 팔레트 7개(흰 캔버스·잉크·블록 위 웜화이트·블록 3색·헤어라인).
+  - 블록 색은 섹션에 --blk 한 번만 지정한다(한 섹션 = 한 색). 블록 위 글자·버튼은 .on-blk 가 자동으로 반전한다.
+  - 시그니처: 솔기(seam). 컬러 블록이 흰 캔버스와 만나는 경계. 블록 안쪽 14px에 1px 스티치 점선이 지나가고,
+    룩북 사진과 거대 타이포가 그 경계를 가로지른다. 경계를 넘는 글자는 흰 쪽에서 잉크, 블록 쪽에서 웜화이트로 바뀐다.
+  - 모션 없음(원본 규칙). 링크·버튼 hover 만 60ms 이하로 즉시 채움·반전.
+  - 가상 레이블·인물. 숫자는 서로 맞물려 있다: 32룩 = 14 + 10 + 8, 선주문 6 + 쇼룸 26 = 32,
+    좌석 240 = 초청 120 + 추첨 120, 86시간 = 6 + 18 + 34 + 12 + 16.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Inter:wght@400;500&family=Noto+Serif+KR:wght@300;400&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  /* ── 색: 원본 팔레트 그대로 ───────────────── */
+  --bg:#ffffff;          /* 흰 캔버스 — 블록과 맞서는 색면 */
+  --ink:#1a1714;         /* 흰 위 글자 */
+  --on-block:#f4efe8;    /* 블록 위 글자(웜화이트) */
+  --burgundy:#5c1f2e;    /* 블록 1 */
+  --forest:#1f3a2c;      /* 블록 2 */
+  --cobalt:#1f3a6e;      /* 블록 3 */
+  --border:#1a1714;      /* 흰 위 헤어라인 */
+  /* 파생(직접 hex 쓰지 않음) */
+  --ink-2:color-mix(in srgb,var(--ink) 72%,var(--bg));          /* 메타·보조 7.1:1 */
+  --stone:color-mix(in srgb,var(--ink) 12%,var(--on-block));     /* 흰 섹션 이미지 슬롯 */
+
+  /* ── 폰트 ─────────────────────────────── */
+  --f-display:"Playfair Display","Noto Serif KR",Georgia,serif;   /* 라틴=Playfair, 한글=Noto Serif KR */
+  --f-didone:"Bodoni Moda","Noto Serif KR",Georgia,serif;         /* 브랜드·라벨·숫자 */
+  --f-body:"Inter","Pretendard Variable",Pretendard,system-ui,sans-serif;
+
+  /* ── 타입 스케일 ───────────────────────── */
+  --t-seam:29vw;                               /* 히어로 거대 워드 */
+  --t-giant:38vw;                              /* 아틀리에 거대 숫자 */
+  --t-mark:17vw;                               /* 푸터 워드마크 */
+  --t-h1:clamp(2.25rem,3.3vw,3.125rem);
+  --t-h2:clamp(2.5rem,5vw,4.5rem);
+  --t-statement:clamp(1.75rem,3.1vw,2.875rem);
+  --t-h3:clamp(1.375rem,1.9vw,1.75rem);
+  --t-lead:clamp(1rem,1.15vw,1.0625rem);
+  --t-body:1rem;
+  --t-small:.875rem;
+  --t-label:.78rem;
+
+  /* ── 레이아웃 ──────────────────────────── */
+  --margin:64px; --gut:24px; --row:4vw;       /* 12열, 행 단위는 vw(포스터 비율 고정) */
+  --split:41.667%;                             /* 히어로 솔기 위치 = 5/12 */
+  --sec:clamp(120px,13vw,200px);               /* 섹션 사이 흰 숨 */
+  --measure:560px;
+  --stitch:6px;                                /* 스티치 점선 한 땀 */
+  --hover:60ms;
+}
+
+/* ── 기본 ─────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--t-body)/1.7 var(--f-body);word-break:keep-all;overflow-wrap:break-word;
+  --fg:var(--ink);--fg-2:var(--ink-2);--inv:var(--bg);--rule:var(--border)}
+img,svg{display:block;max-width:100%}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0}
+ol,ul{padding:0;list-style:none}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:16px;top:-80px;z-index:50;background:var(--ink);color:var(--bg);padding:12px 18px;font-size:var(--t-small)}
+.skip:focus{top:16px}
+.nw{white-space:nowrap}
+
+/* 블록 컨텍스트: 섹션이 --blk 를 정하고, 블록 위 요소는 .on-blk 로 반전 */
+.blk{position:relative;background:var(--blk);color:var(--on-block)}
+.on-blk{--fg:var(--on-block);--fg-2:color-mix(in srgb,var(--on-block) 76%,var(--blk));--inv:var(--blk);--rule:color-mix(in srgb,var(--on-block) 62%,var(--blk));color:var(--fg)}
+/* 시그니처 — 스티치 솔기: 블록이 흰 캔버스와 만나는 변 안쪽 14px, 1px 점선(색 전이 없는 hard-stop 패턴) */
+.stitch-l::after,.stitch-r::after,.stitch-t::after{content:"";position:absolute;pointer-events:none;
+  --sc:color-mix(in srgb,var(--on-block) 58%,var(--blk))}
+.stitch-l::after,.stitch-r::after{top:0;bottom:0;width:1px;background:repeating-linear-gradient(180deg,var(--sc) 0 var(--stitch),transparent var(--stitch) calc(var(--stitch)*2))}
+.stitch-l::after{left:14px}
+.stitch-r::after{right:14px}
+.stitch-t::after{left:0;right:0;top:14px;height:1px;background:repeating-linear-gradient(90deg,var(--sc) 0 var(--stitch),transparent var(--stitch) calc(var(--stitch)*2))}
+
+/* 12열 그리드: [여백][1 … 12][여백] — 라인 1·15 는 화면 끝(풀블리드) */
+.g{display:grid;grid-template-columns:calc(var(--margin) - var(--gut)) repeat(12,minmax(0,1fr)) calc(var(--margin) - var(--gut));column-gap:var(--gut)}
+.g>*{grid-column:2/14;min-width:0}
+
+/* ── 타이포 ─────────────────────────────────── */
+.lbl{font:500 var(--t-label)/1.4 var(--f-didone);letter-spacing:.24em;text-transform:uppercase;color:var(--fg);display:flex;align-items:center;flex-wrap:wrap;gap:0 .9em}
+.lbl .ko{font-family:var(--f-body);letter-spacing:.08em;font-weight:500}
+.lbl .rule{display:inline-block;width:40px;height:1px;background:repeating-linear-gradient(90deg,currentColor 0 var(--stitch),transparent var(--stitch) calc(var(--stitch)*2))}
+.h2{font:400 var(--t-h2)/1.12 var(--f-display);letter-spacing:-.01em;color:var(--fg)}
+.lead{font-size:var(--t-lead);line-height:1.75;color:var(--fg)}
+.meta{font:500 .8rem/1.5 var(--f-body);color:var(--fg-2);letter-spacing:.02em}
+em.it{font-family:"Playfair Display",var(--f-display);font-style:italic}
+
+/* ── 버튼·링크 (고스트, 즉시 채움) ─────────────── */
+.btn{display:inline-flex;align-items:center;gap:.8em;min-height:52px;padding:16px 38px;border:1px solid var(--fg);border-radius:0;background:transparent;color:var(--fg);
+  font:500 .8125rem/1 var(--f-body);letter-spacing:.16em;cursor:pointer;transition:background-color var(--hover) linear,color var(--hover) linear}
+.btn:hover{background:var(--fg);color:var(--inv)}
+.btn:active{background:transparent;color:var(--fg)}
+.tlink{display:inline-flex;align-items:center;gap:.5em;font:500 .875rem/1.4 var(--f-body);letter-spacing:.04em;color:var(--fg);
+  border-bottom:1px solid var(--fg);padding-bottom:3px;transition:color var(--hover) linear,border-color var(--hover) linear}
+.tlink:hover{color:var(--fg-2);border-color:transparent}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:20px 28px}
+
+/* ── 이미지 슬롯: 톤 채움 + 비율 고정 + 대각 코너 마크 + 캡션 ── */
+.slot{position:relative;display:block;width:100%;aspect-ratio:var(--ar,3/4);background:var(--slot,var(--stone));color:var(--slot-fg,var(--ink))}
+.slot::before,.slot::after{content:"";position:absolute;width:14px;height:14px;border:0 solid currentColor;opacity:.9}
+.slot::before{top:12px;left:12px;border-top-width:1px;border-left-width:1px}
+.slot::after{right:12px;bottom:12px;border-right-width:1px;border-bottom-width:1px}
+.slot-cap{position:absolute;left:14px;bottom:12px;font:500 .75rem/1 var(--f-body);letter-spacing:.06em;color:currentColor}
+.cap{margin-top:12px;font-size:var(--t-small);line-height:1.5;color:var(--fg)}
+.cap b{display:block;font:500 .75rem/1.5 var(--f-didone);letter-spacing:.2em;text-transform:uppercase;color:var(--fg-2);margin-bottom:2px}
+
+/* ── 내비 ─────────────────────────────────── */
+.nav{position:absolute;top:0;left:0;right:0;z-index:20;height:104px;display:grid;grid-template-columns:var(--split) 1fr auto;align-items:center}
+.nav .brand{padding:0 0 0 var(--margin);border:0;font:italic 400 1.875rem/1 var(--f-didone);letter-spacing:-.005em;color:var(--ink);justify-self:start}
+.nav ul{display:flex;gap:32px;padding-left:56px}
+.nav a{font:500 .8125rem/1 var(--f-body);letter-spacing:.06em;padding:8px 0;border-bottom:1px solid transparent;transition:border-color var(--hover) linear}
+.nav a:hover{border-color:currentColor}
+.nav .on-blk{color:var(--on-block)}
+.bag{padding-right:var(--margin)}
+.bag a{display:inline-block}
+
+/* ── 00 히어로 · 포스터 ─────────────────────── */
+.hero{--blk:var(--burgundy);--slot:color-mix(in srgb,var(--burgundy) 78%,var(--on-block));--slot-fg:var(--on-block);
+  position:relative;height:clamp(760px,100svh,980px);overflow:hidden;--sw-base:100%}
+.hero-blk{position:absolute;top:0;bottom:0;left:var(--split);right:0}
+.hero-look{position:absolute;left:calc(var(--split) - 10vw);top:clamp(128px,16vh,152px);width:25vw;z-index:2}
+.hero-look figcaption{position:absolute;left:calc(100% + 20px);bottom:0;width:170px}
+.seam-word{position:absolute;left:0;right:0;font:400 var(--t-seam)/1.1 var(--f-display);height:1.1em;
+  top:calc(var(--sw-base) - 40px - .965em);z-index:3;pointer-events:none}
+.seam-word span{position:absolute;inset:0;padding-left:calc(var(--margin) - .05em);white-space:nowrap;letter-spacing:-.025em}
+.sw-ink{color:var(--ink);clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.sw-on{color:var(--on-block);clip-path:inset(0 0 0 var(--split))}
+.hero-copy{position:absolute;left:var(--margin);top:clamp(150px,19vh,180px);width:min(360px,calc(var(--split) - 10vw - var(--margin) - 32px));z-index:4}
+.hero-copy h1{font:300 var(--t-h1)/1.24 var(--f-display);letter-spacing:-.01em;margin:22px 0 22px}
+.hero-copy .lead{margin-bottom:32px}
+.hero-meta{position:absolute;right:var(--margin);bottom:40px;width:min(260px,19vw);z-index:4}
+.hero-meta dl div{display:grid;grid-template-columns:72px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--rule);font-size:var(--t-small);line-height:1.5}
+.hero-meta dt{color:var(--fg-2)}
+.hero-meta .lbl{margin-bottom:16px}
+
+/* ── 01 컬렉션 노트 ─────────────────────────── */
+.sec{padding-top:var(--sec);padding-bottom:var(--sec)}
+.note .note-lbl{grid-column:2/5;grid-row:1;align-self:start;margin-top:1.6rem}
+.note .statement{grid-column:4/13;grid-row:1;font:300 var(--t-statement)/1.5 var(--f-display);letter-spacing:-.005em}
+.note .statement em{font-style:normal;text-decoration:underline dashed 1px;text-decoration-color:color-mix(in srgb,var(--ink) 55%,var(--bg));text-underline-offset:.3em}
+.note-portrait{grid-column:4/7;grid-row:2;margin-top:clamp(64px,8vw,120px)}
+.note-body{grid-column:8/13;grid-row:2;margin-top:clamp(64px,8vw,120px);max-width:var(--measure);align-self:end}
+.note-body p+p{margin-top:1.1em}
+.note-body .sign{margin-top:28px;font:400 1.125rem/1.4 var(--f-display)}
+.chapters{grid-column:4/14;grid-row:3;margin-top:clamp(80px,9vw,140px);border-collapse:collapse;width:100%;font-size:var(--t-small)}
+.chapters caption{display:table-caption;caption-side:top;text-align:left;padding-bottom:20px}
+.chapters caption .ko{margin-left:.9em}
+.chapters th{font:500 .75rem/1.4 var(--f-body);letter-spacing:.12em;color:var(--ink-2);text-align:left;padding:0 16px 12px 0;border-bottom:1px solid var(--border)}
+.chapters td{padding:20px 16px 20px 0;border-bottom:1px solid var(--border);vertical-align:baseline}
+.chapters td:first-child{font:400 1.25rem/1 var(--f-didone);width:9%}
+.chapters td:nth-child(2){font:400 1.375rem/1.3 var(--f-display);width:24%}
+.chapters td:last-child,.chapters th:last-child{text-align:right;padding-right:0;font-variant-numeric:tabular-nums}
+.chapters tfoot td{border-bottom:0;color:var(--ink-2);padding-top:16px}
+.chapters tfoot td:nth-child(2){font:500 var(--t-small)/1.5 var(--f-body)}
+
+/* ── 02 룩북 (블록 좌측 7열 + 경계를 넘는 사진) ─── */
+.lookbook{--blk:var(--forest);--slot:color-mix(in srgb,var(--forest) 78%,var(--on-block));--slot-fg:var(--on-block)}
+.lb-grid{grid-template-rows:repeat(24,var(--row))}
+.lb-grid>*{align-self:start;position:relative}
+.lb-blk{grid-column:1/9;grid-row:1/21;align-self:stretch;z-index:0}
+.lb-head{grid-column:3/7;grid-row:2/8;z-index:1;padding-top:8px}
+.lb-head .h2{margin:24px 0 32px;font-size:clamp(2.5rem,4.4vw,4rem)}
+.lb-chap li a{display:grid;grid-template-columns:44px 1fr auto;gap:8px;padding:10px 0;border-top:1px solid var(--rule);font-size:var(--t-small);transition:color var(--hover) linear}
+.lb-chap li:last-child a{border-bottom:1px solid var(--rule)}
+.lb-chap .rn{font:400 1rem/1.4 var(--f-didone)}
+.lb-chap .ct{color:var(--fg-2);font-variant-numeric:tabular-nums}
+.lb-chap a:hover{color:var(--fg-2)}
+.lb-intro{grid-column:11/14;grid-row:2/8;z-index:1}
+.lb-intro p{font-size:var(--t-small);line-height:1.75;margin:20px 0 28px}
+.look{z-index:2}
+.lb-01{grid-column:3/7;grid-row:9}
+.lb-09{grid-column:7/10;grid-row:3;z-index:3}
+.lb-09 .cap{margin-left:calc(66.667% + var(--gut)*2/3);width:calc(66.667% - var(--gut)/3);--fg:var(--ink);--fg-2:var(--ink-2)}
+.lb-quote{grid-column:7/9;grid-row:12/18;z-index:1;max-width:190px}
+.lb-quote p{font:300 1.125rem/1.6 var(--f-display)}
+.lb-quote span{display:block;margin-top:14px;font:500 .75rem/1.4 var(--f-didone);letter-spacing:.2em;text-transform:uppercase;color:var(--fg-2)}
+.lb-16{grid-column:11/14;grid-row:9}
+.lb-16 .slot{--ar:2/3}
+.lb-31{grid-column:7/9;grid-row:18;z-index:3}
+.lb-31 .cap{margin-top:14px}
+.lb-22{grid-column:9/11;grid-row:20}
+.lb-22 .slot{--ar:1/1}
+
+/* ── 03 아틀리에 (거대 숫자 쇼피스) ───────────── */
+.at-grid{align-items:end}
+.at-num{grid-column:2/8;grid-row:1;font:italic 400 var(--t-giant)/.82 var(--f-didone);letter-spacing:-.04em;margin-left:-.06em;font-variant-numeric:lining-nums}
+.at-copy{grid-column:9/14;grid-row:1;padding-bottom:1.4vw}
+.at-copy .h2{margin:24px 0 24px;font-size:clamp(2.25rem,3.8vw,3.5rem)}
+.at-copy>p{max-width:460px}
+.steps{width:100%;border-collapse:collapse;margin-top:40px;font-size:var(--t-small)}
+.steps td{padding:12px 0;border-top:1px solid var(--border);vertical-align:baseline}
+.steps td:first-child{font:400 .875rem/1 var(--f-didone);color:var(--ink-2);width:44px}
+.steps td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.steps tr:last-child td{border-bottom:1px solid var(--border)}
+.steps tfoot td{border-bottom:0;font-weight:500}
+.hours{grid-column:2/14;grid-row:2;margin-top:clamp(64px,7vw,104px);display:flex;height:64px;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.seg{position:relative;flex:var(--h) 1 0;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:0 12px 10px;min-width:0;font-size:.8125rem;line-height:1.3}
+.seg+.seg::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:repeating-linear-gradient(180deg,var(--ink) 0 var(--stitch),transparent var(--stitch) calc(var(--stitch)*2))}
+.seg b{font:400 1.25rem/1 var(--f-didone);font-variant-numeric:lining-nums}
+.seg i{font-style:normal;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:clip}
+.seg.is-key{background:var(--ink);color:var(--bg)}
+.seg.is-key i{color:color-mix(in srgb,var(--bg) 78%,var(--ink))}
+.hours-note{grid-column:2/14;grid-row:3;margin-top:14px}
+
+/* ── 04 스토어 (블록 우측 + 경계를 넘는 대표 사진) ── */
+.store{--blk:var(--cobalt);--slot:color-mix(in srgb,var(--cobalt) 78%,var(--on-block));--slot-fg:var(--on-block)}
+.st-grid{grid-template-rows:repeat(12,var(--row))}
+.st-grid>*{align-self:start;position:relative}
+.st-blk{grid-column:7/15;grid-row:1/13;align-self:stretch}
+.st-head{grid-column:2/6;grid-row:1/13;padding-top:8px}
+.st-head .h2{margin:24px 0 28px}
+.st-head p{font-size:var(--t-small);line-height:1.75;max-width:340px}
+.st-feature{grid-column:6/10;grid-row:2;z-index:2}
+.st-info{grid-column:10/14;grid-row:2/12;z-index:1}
+.st-info h3{font:400 var(--t-h3)/1.3 var(--f-display);margin:18px 0 12px}
+.st-info .fab{font-size:var(--t-small);color:var(--fg-2);line-height:1.6}
+.price{margin:24px 0;font:500 1.25rem/1 var(--f-body);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.sizes{border:0;margin:0 0 32px;padding:0}
+.sizes legend{padding:0;margin-bottom:12px;font-size:.8125rem;color:var(--fg-2)}
+.sizes .opts{display:flex;flex-wrap:wrap;gap:8px}
+.sizes label{position:relative;cursor:pointer}
+.sizes input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.sizes span{display:grid;place-items:center;width:48px;height:44px;border:1px solid var(--rule);font:500 .875rem/1 var(--f-body);font-variant-numeric:tabular-nums;transition:background-color var(--hover) linear,color var(--hover) linear}
+.sizes label:hover span{border-color:var(--fg)}
+.sizes input:checked+span{background:var(--fg);color:var(--inv);border-color:var(--fg)}
+.sizes input:focus-visible+span{outline:2px solid var(--fg);outline-offset:3px}
+.ship{margin-top:18px;font-size:.8125rem;color:var(--fg-2)}
+.st-list-wrap{margin-top:clamp(72px,8vw,120px)}
+.st-list{grid-column:2/14}
+.st-list li{display:grid;grid-template-columns:48px 80px 2.2fr 1.7fr 72px 128px 64px;gap:24px;align-items:center;padding:14px 0;border-top:1px solid var(--border);font-size:var(--t-small)}
+.st-list li:last-child{border-bottom:1px solid var(--border)}
+.st-list .sl-head{padding:0 0 12px;border-top:0;font:500 .75rem/1.4 var(--f-body);letter-spacing:.12em;color:var(--ink-2)}
+.st-list .sl-head span:first-child{grid-column:2}
+.thumb{--ar:3/4;--slot:var(--stone);--slot-fg:var(--ink)}
+.thumb::before,.thumb::after{width:8px;height:8px;top:6px;left:6px}
+.thumb::after{top:auto;left:auto;right:6px;bottom:6px}
+.sl-look{font:500 .75rem/1.4 var(--f-didone);letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2)}
+.sl-name{font:400 1.0625rem/1.4 var(--f-display)}
+.sl-fab{color:var(--ink-2)}
+.sl-size,.sl-price{font-variant-numeric:tabular-nums}
+.sl-price{text-align:right}
+.st-list .tlink{justify-self:end}
+
+/* ── 05 쇼 · 뉴스레터 (CTA) ─────────────────── */
+.show{padding-bottom:calc(var(--sec) + var(--t-mark)*.48)}
+.show-main{grid-column:2/9}
+.show-main .h2{margin:24px 0 48px;font-size:clamp(2.25rem,4.4vw,4rem);line-height:1.18}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;border-top:1px solid var(--border)}
+.facts div{padding:16px 0 0}
+.facts dt{font-size:.8125rem;color:var(--ink-2)}
+.facts dd{margin-top:4px;font:400 1.25rem/1.35 var(--f-display);font-variant-numeric:lining-nums}
+.show-main>p{margin-top:40px;max-width:var(--measure)}
+.news{grid-column:10/14;align-self:end;border-top:1px solid var(--border);padding-top:24px}
+.news h3{font:400 1.375rem/1.35 var(--f-display)}
+.news ol{margin:16px 0 32px;font-size:var(--t-small);color:var(--ink-2)}
+.news ol li{display:flex;gap:14px;padding:6px 0}
+.news ol span{font-family:var(--f-didone);color:var(--ink)}
+.news label.f{display:block;font-size:.8125rem;color:var(--ink-2);margin-bottom:8px}
+.news input[type=email]{width:100%;height:52px;padding:0 16px;border:1px solid var(--border);border-radius:0;background:var(--bg);font-size:1rem}
+.news input[type=email]::placeholder{color:var(--ink-2)}
+.news input[type=email]:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.check{display:flex;gap:10px;align-items:flex-start;margin:16px 0 24px;font-size:var(--t-small);line-height:1.5;cursor:pointer}
+.check input{width:16px;height:16px;margin:3px 0 0;accent-color:var(--ink);border-radius:0}
+.news .btn{width:100%;justify-content:center}
+.news-msg{min-height:1.5em;margin-top:14px;font-size:.8125rem;color:var(--ink-2)}
+
+/* ── 푸터 (풀블리드 버건디 + 가로 솔기를 넘는 워드마크) ── */
+.foot{--blk:var(--burgundy);--cut:63%;padding-top:calc(var(--t-mark)*.62 + 72px);padding-bottom:40px}
+.foot-mark{position:absolute;left:0;right:0;top:calc(var(--t-mark)*-.63);height:1em;font:italic 400 var(--t-mark)/1 var(--f-didone);z-index:2;pointer-events:none}
+.foot-mark span{position:absolute;inset:0;padding-left:calc(var(--margin) - .04em);white-space:nowrap;letter-spacing:-.01em}
+.fm-ink{color:var(--ink);clip-path:inset(0 0 calc(100% - var(--cut)) 0)}
+.fm-on{color:var(--on-block);clip-path:inset(var(--cut) 0 0 0)}
+.foot-grid{row-gap:48px}
+.foot-addr{grid-column:2/7;font-size:var(--t-small);line-height:1.8}
+.foot-addr p+p{margin-top:16px}
+.foot-col{grid-column:span 2}
+.foot-col:nth-of-type(1){grid-column:8/10}
+.foot-col h3{font:500 .75rem/1.4 var(--f-didone);letter-spacing:.2em;text-transform:uppercase;color:var(--fg-2);margin-bottom:16px}
+.foot-col li{padding:4px 0;font-size:var(--t-small)}
+.foot-col a{border-bottom:1px solid transparent;transition:border-color var(--hover) linear}
+.foot-col a:hover{border-color:currentColor}
+.foot-base{margin-top:96px}
+.foot-base>div{grid-column:2/14;display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px;padding-top:20px;border-top:1px solid var(--rule);font-size:.8125rem;color:var(--fg-2)}
+
+/* ── 태블릿 720–1099 ─────────────────────── */
+@media (max-width:1099px){
+  :root{--margin:32px;--gut:16px;--row:5vw;--split:36%;--t-seam:30vw;--t-giant:40vw;--t-mark:19vw}
+  .nav .hide-t{display:none}
+  .nav ul{gap:24px;padding-left:44px}
+  .hero{height:auto;aspect-ratio:auto;min-height:0;height:calc(122vw);--sw-base:70%}
+  .hero-blk{bottom:30%}
+  .hero-look{left:calc(var(--split) - 12vw);top:150px;width:30vw}
+  .hero-look figcaption{width:150px}
+  .hero-copy{top:auto;bottom:40px;left:var(--margin);right:var(--margin);width:auto;display:grid;grid-template-columns:1fr 1fr;column-gap:40px;align-items:end}
+  .hero-copy .lbl{grid-column:1/-1}
+  .hero-copy h1{margin:18px 0 0;align-self:start}
+  .hero-copy .lead{margin:18px 0 22px}
+  .hero-copy .text{grid-column:2}
+  .hero-meta{top:150px;bottom:auto;width:240px}
+  .note .note-lbl{grid-column:2/14;grid-row:1;margin-bottom:32px}
+  .note .statement{grid-column:2/14;grid-row:2}
+  .note-portrait{grid-column:2/7;grid-row:3}
+  .note-body{grid-column:8/14;grid-row:3}
+  .chapters{grid-column:2/14;grid-row:4}
+  .lb-grid{grid-template-rows:repeat(23,var(--row))}
+  .lb-blk{grid-row:1/20}
+  .lb-head{grid-column:3/7}
+  .lb-intro{grid-column:10/14;grid-row:1/7}
+  .lb-intro p{margin:16px 0 20px}
+  .lb-01{grid-row:10}
+  .lb-09{grid-row:3}
+  .lb-quote{display:none}
+  .lb-16{grid-row:8}
+  .lb-31{grid-column:7/10;grid-row:16}
+  .lb-22{grid-column:11/13;grid-row:17}
+  .at-copy{grid-column:8/14}
+  .at-num{grid-column:2/8}
+  .st-grid{grid-template-rows:repeat(13,var(--row))}
+  .st-blk{grid-row:1/14}
+  .st-head{grid-row:1/14}
+  .st-head .h2{font-size:2.25rem}
+  .st-info{grid-row:2/14}
+  .st-list li{grid-template-columns:44px 64px 2fr 1.4fr 56px 104px;gap:16px}
+  .st-list li>.tlink{display:none}
+  .st-list .sl-head span:last-child{display:none}
+  .show-main{grid-column:2/9}
+  .news{grid-column:9/14}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:16px}
+  .foot-addr{grid-column:2/14}
+  .foot-col:nth-of-type(1){grid-column:2/6}
+  .foot-col{grid-column:span 4}
+}
+
+/* ── 모바일 ≤719 ─────────────────────────── */
+@media (max-width:719px){
+  :root{--margin:20px;--gut:12px;--row:10vw;--split:22%;--t-seam:30vw;--t-giant:66vw;--t-mark:25vw;--sec:96px}
+  .nav{height:64px;grid-template-columns:1fr auto auto}
+  .brand{font-size:1.5rem}
+  .nav ul{padding-left:0;gap:18px}
+  .nav .hide-m{display:none}
+  .nav .on-blk{color:var(--ink)}
+  .bag{padding-left:18px}
+  .hero{height:auto;padding-top:144vw;--sw-base:140vw}
+  .hero-blk{top:64px;bottom:auto;height:calc(140vw - 64px)}
+  .hero-look{left:var(--margin);top:calc(64px + 11vw);width:46vw}
+  .hero-look figcaption{position:static;width:auto}
+  .hero-look figcaption{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .seam-word{top:calc(140vw - 24px - .965em)}
+  .hero-meta{top:calc(64px + 11vw);right:var(--margin);width:38vw}
+  .hero-meta dl div{grid-template-columns:1fr;gap:2px;padding:8px 0;font-size:.8125rem}
+  .hero-meta .lbl{margin-bottom:8px;letter-spacing:.16em}
+  .hero-copy{position:relative;inset:auto;display:block;padding:40px var(--margin) 8px}
+  .hero-copy h1{font-size:2.125rem;margin:16px 0}
+  .hero-copy .lead{margin:0 0 28px}
+  .note .statement{font-size:1.625rem}
+  .note-portrait{grid-column:2/10;grid-row:3}
+  .note-body{grid-column:2/14;grid-row:4;margin-top:48px}
+  .chapters{margin-top:64px;grid-row:5}
+  .chapters thead{display:none}
+  .chapters td:nth-child(3){display:none}
+  .chapters td:first-child{width:14%}
+  .chapters td:nth-child(2){width:auto;font-size:1.125rem}
+  .lb-grid{grid-template-rows:repeat(41,var(--row))}
+  .lb-blk{grid-column:1/13;grid-row:1/20}
+  .lb-head{grid-column:3/12;grid-row:2/8}
+  .lb-head .h2{margin:18px 0 24px}
+  .lb-01{grid-column:3/11;grid-row:10}
+  .lb-09{grid-column:9/14;grid-row:14}
+  .lb-09 .cap{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}
+  .lb-intro{grid-column:2/14;grid-row:21/27}
+  .lb-16{grid-column:2/9;grid-row:27}
+  .lb-31{grid-column:9/14;grid-row:29}
+  .lb-22{grid-column:9/14;grid-row:36}
+  .at-num{grid-column:2/14;grid-row:1}
+  .at-copy{grid-column:2/14;grid-row:2;padding-top:40px}
+  .hours{grid-row:3;height:56px}
+  .hours-note{grid-row:4}
+  .seg{padding:0 6px 8px}
+  .seg i{display:none}
+  .st-grid{grid-template-rows:repeat(29,var(--row))}
+  .st-head{grid-column:2/14;grid-row:1/9}
+  .st-blk{grid-column:4/15;grid-row:9/29}
+  .st-feature{grid-column:2/9;grid-row:10}
+  .st-info{grid-column:5/14;grid-row:17/29}
+  .st-list li{grid-template-columns:44px 1fr auto;grid-template-areas:"t n p" "t f f";gap:4px 14px;align-items:start}
+  .st-list .sl-head{display:none}
+  .st-list .thumb{grid-area:t}
+  .st-list .sl-look{display:none}
+  .sl-name{grid-area:n}
+  .sl-fab{grid-area:f;font-size:.8125rem}
+  .sl-size{display:none}
+  .sl-price{grid-area:p}
+  .show-main,.news{grid-column:2/14}
+  .news{margin-top:72px}
+  .facts{grid-template-columns:1fr 1fr}
+  .foot-col,.foot-col:nth-of-type(1){grid-column:span 6}
+  .foot-col:nth-of-type(1){grid-column:2/8}
+  .foot-col:nth-of-type(2){grid-column:8/14}
+  .foot-col:nth-of-type(3){grid-column:2/8}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+
+<header class="nav">
+  <a class="brand" href="#top" aria-label="마름 MAREUM 처음으로">Mareum</a>
+  <nav class="on-blk" aria-label="주요 메뉴">
+    <ul>
+      <li class="hide-t hide-m"><a href="#note">컬렉션 노트</a></li>
+      <li><a href="#lookbook">룩북</a></li>
+      <li class="hide-t hide-m"><a href="#atelier">아틀리에</a></li>
+      <li><a href="#store">스토어</a></li>
+      <li class="hide-m"><a href="#show">쇼</a></li>
+    </ul>
+  </nav>
+  <div class="bag on-blk"><a class="nav-a" href="#store">장바구니 <span aria-label="0개">(0)</span></a></div>
+</header>
+
+<main id="main">
+<!-- 00 히어로 · 포스터 — 버건디 블록 우측 7열, 솔기를 넘는 사진과 거대 워드 -->
+<section class="hero" id="top" aria-labelledby="hero-h">
+  <div class="hero-blk blk stitch-l" aria-hidden="true"></div>
+  <figure class="hero-look on-blk">
+    <span class="slot" role="img" aria-label="Look 01 버건디 더블 브레스트 멜턴 코트 — 룩북 사진 자리"><span class="slot-cap">이미지 교체 · 3:4</span></span>
+    <figcaption class="cap"><b>Look 01</b>더블 브레스트 멜턴 코트, 버건디</figcaption>
+  </figure>
+  <div class="seam-word" aria-hidden="true"><span class="sw-ink">Seam</span><span class="sw-on">Seam</span></div>
+  <div class="hero-copy">
+    <p class="lbl">Collection 04 <span class="ko">2027 가을·겨울</span></p>
+    <h1 id="hero-h"><span class="sr">마름 2027 가을·겨울 컬렉션 「솔기」. </span>두 장의 천이<br>만나는 자리</h1>
+    <div class="text">
+      <p class="lead">디자이너 서하윤의 네 번째 컬렉션. 버건디·포레스트·코발트 세 가지 천으로 지은 32룩을 3월 6일 성수 직조창 3동에서 처음 공개한다.</p>
+      <div class="actions">
+        <a class="btn" href="#lookbook">룩북 보기</a>
+        <a class="tlink" href="#show">쇼 초대 신청</a>
+      </div>
+    </div>
+  </div>
+  <div class="hero-meta on-blk">
+    <p class="lbl">Seam <span class="ko">솔기</span></p>
+    <dl>
+      <div><dt>쇼</dt><dd>3월 6일 토 19:00</dd></div>
+      <div><dt>장소</dt><dd>성수 직조창 3동</dd></div>
+      <div><dt>구성</dt><dd>32룩 · 세 개의 장</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- 01 컬렉션 노트 — 흰 섹션, 여백 많은 진술문 + 빽빽한 장 목록 -->
+<section class="note sec" id="note" aria-labelledby="note-h">
+  <div class="g">
+    <p class="lbl note-lbl"><span class="rule" aria-hidden="true"></span>01 Note <span class="ko">컬렉션 노트</span></p>
+    <h2 id="note-h" class="statement">솔기는 옷에서 가장 조용한 선이다. 그러나 두 장의 천이 어디서 만나느냐가 어깨의 각도와 걸음의 폭을 정한다. <em>이번 시즌, 우리는 그 선을 겉으로 꺼냈다.</em></h2>
+    <figure class="note-portrait">
+      <span class="slot" style="--ar:4/5" role="img" aria-label="디자이너 서하윤, 성수 작업실 — 인물 사진 자리"><span class="slot-cap">이미지 교체 · 4:5</span></span>
+      <figcaption class="cap"><b>Atelier</b>서하윤, 성수 작업실 · 2026년 11월</figcaption>
+    </figure>
+    <div class="note-body">
+      <p>마름은 2023년 성수동의 2층 작업실에서 다섯 사람으로 시작했고, 이듬해부터 해마다 가을·겨울 컬렉션 하나만 낸다. 네 번째 컬렉션 「솔기」는 버건디 울 멜턴, 포레스트 개버딘, 코발트 실크 트윌 세 가지 천만으로 지었다. 천마다 한 장(章)을 주었고, 모두 32룩이다.</p>
+      <p>코트의 어깨선, 트라우저의 옆선, 드레스의 바이어스 이음. 평소라면 안쪽으로 접어 숨겼을 시접을 겉으로 내어 손으로 한 땀씩 눌렀다. 옷을 입은 사람보다 옷을 지은 손이 먼저 보이는 시즌이기를 바랐다.</p>
+      <p class="sign">— 서하윤, 디자이너</p>
+    </div>
+    <table class="chapters">
+      <caption class="lbl">Three Cloths <span class="ko">세 개의 장 · 32룩</span></caption>
+      <thead><tr><th scope="col">장</th><th scope="col">제목</th><th scope="col">천</th><th scope="col">룩</th><th scope="col">수</th></tr></thead>
+      <tbody>
+        <tr><td>I</td><td>밤의 울</td><td>버건디 울 멜턴 · 640g/㎡</td><td>Look 01–14</td><td>14</td></tr>
+        <tr><td>II</td><td>젖은 숲</td><td>포레스트 울 개버딘 · 310g/㎡</td><td>Look 15–24</td><td>10</td></tr>
+        <tr><td>III</td><td>새벽 항구</td><td>코발트 실크 트윌 · 90g/㎡</td><td>Look 25–32</td><td>8</td></tr>
+      </tbody>
+      <tfoot><tr><td></td><td>합계</td><td>3종</td><td>Look 01–32</td><td>32</td></tr></tfoot>
+    </table>
+  </div>
+</section>
+
+<!-- 02 룩북 — 포레스트 블록 좌측 7열, 사진이 오른쪽·아래 솔기를 넘는다 -->
+<section class="lookbook" id="lookbook" aria-labelledby="lb-h">
+  <div class="g lb-grid">
+    <div class="lb-blk blk stitch-r" aria-hidden="true"></div>
+    <header class="lb-head on-blk">
+      <p class="lbl"><span class="rule" aria-hidden="true"></span>02 Lookbook <span class="ko">룩북</span></p>
+      <h2 id="lb-h" class="h2">32룩,<br>세 개의 장</h2>
+      <ol class="lb-chap">
+        <li><a href="#look-01"><span class="rn">I</span><span>밤의 울 · 버건디</span><span class="ct">Look 01–14</span></a></li>
+        <li><a href="#look-16"><span class="rn">II</span><span>젖은 숲 · 포레스트</span><span class="ct">Look 15–24</span></a></li>
+        <li><a href="#look-31"><span class="rn">III</span><span>새벽 항구 · 코발트</span><span class="ct">Look 25–32</span></a></li>
+      </ol>
+    </header>
+    <div class="lb-intro">
+      <p class="lbl">Five of 32</p>
+      <p>룩북은 천의 무게 순서를 따른다. 가장 무거운 버건디 멜턴에서 시작해 가장 가벼운 코발트 실크로 끝난다. 여기에는 다섯 룩만 싣는다.</p>
+      <a class="btn" href="#lookbook">32룩 전체 보기</a>
+    </div>
+    <figure class="look lb-01 on-blk" id="look-01">
+      <span class="slot" role="img" aria-label="Look 01 버건디 더블 브레스트 멜턴 코트 — 룩북 사진 자리"><span class="slot-cap">이미지 교체 · 3:4</span></span>
+      <figcaption class="cap"><b>Look 01 · I</b>더블 브레스트 멜턴 코트. 어깨 솔기를 겉으로 내어 손으로 눌렀다.</figcaption>
+    </figure>
+    <figure class="look lb-09 on-blk">
+      <span class="slot" role="img" aria-label="Look 09 버건디 케이프 칼라 재킷 — 룩북 사진 자리"><span class="slot-cap">이미지 교체 · 3:4</span></span>
+      <figcaption class="cap"><b>Look 09 · I</b>케이프 칼라 재킷과 와이드 트라우저</figcaption>
+    </figure>
+    <blockquote class="lb-quote on-blk"><p>“멜턴은 빛을 먹는다. 그래서 솔기를 겉으로 냈다.”</p><span>Chapter I</span></blockquote>
+    <figure class="look lb-16" id="look-16">
+      <span class="slot" role="img" aria-label="Look 16 포레스트 개버딘 트렌치 — 룩북 사진 자리"><span class="slot-cap">이미지 교체 · 2:3</span></span>
+      <figcaption class="cap"><b>Look 16 · II</b>겉솔기 개버딘 트렌치</figcaption>
+    </figure>
+    <figure class="look lb-31" id="look-31">
+      <span class="slot" role="img" aria-label="Look 31 코발트 바이어스 슬립 드레스 — 룩북 사진 자리"><span class="slot-cap">이미지 교체 · 3:4</span></span>
+      <figcaption class="cap"><b>Look 31 · III</b>바이어스 컷 슬립 드레스</figcaption>
+    </figure>
+    <figure class="look lb-22">
+      <span class="slot" role="img" aria-label="Look 22 포레스트 랩 스커트와 니트 베스트 — 룩북 사진 자리"><span class="slot-cap">1:1</span></span>
+      <figcaption class="cap"><b>Look 22 · II</b>랩 스커트와 니트 베스트</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 03 아틀리에 — 흰 섹션, 거대 숫자 쇼피스 + 공정표 -->
+<section class="atelier sec" id="atelier" aria-labelledby="at-h">
+  <div class="g at-grid">
+    <p class="at-num" aria-hidden="true">86</p>
+    <div class="at-copy">
+      <p class="lbl"><span class="rule" aria-hidden="true"></span>03 Atelier <span class="ko">아틀리에</span></p>
+      <h2 id="at-h" class="h2">코트 한 벌에<br>86시간</h2>
+      <p>Look 01 더블 브레스트 코트는 마름질부터 마지막 프레스까지 재단사 두 사람이 86시간을 들인다. 기계로 박는 곳은 안감의 직선 두 줄뿐이다.</p>
+      <table class="steps">
+        <caption class="sr">Look 01 코트 공정별 시간</caption>
+        <tbody>
+          <tr><td>01</td><td>마름질 — 천 결을 맞춰 한 장씩 재단</td><td>6시간</td></tr>
+          <tr><td>02</td><td>가봉 세 번 — 입혀 보고 고치기</td><td>18시간</td></tr>
+          <tr><td>03</td><td>패드 스티치 — 깃과 앞판 심지 손바느질</td><td>34시간</td></tr>
+          <tr><td>04</td><td>손 단춧구멍 아홉 개</td><td>12시간</td></tr>
+          <tr><td>05</td><td>겉솔기 마감과 프레스</td><td>16시간</td></tr>
+        </tbody>
+        <tfoot><tr><td></td><td>합계</td><td>86시간</td></tr></tfoot>
+      </table>
+    </div>
+    <div class="hours" role="img" aria-label="공정별 시간 비율 — 마름질 6, 가봉 18, 패드 스티치 34, 단춧구멍 12, 마감 16, 합계 86시간">
+      <span class="seg" style="--h:6"><b>6</b><i>마름질</i></span>
+      <span class="seg" style="--h:18"><b>18</b><i>가봉</i></span>
+      <span class="seg is-key" style="--h:34"><b>34</b><i>패드 스티치 — 가장 긴 공정</i></span>
+      <span class="seg" style="--h:12"><b>12</b><i>단춧구멍</i></span>
+      <span class="seg" style="--h:16"><b>16</b><i>마감</i></span>
+    </div>
+    <p class="hours-note meta">막대 길이 = 공정 시간. 단위 시간, 2026년 11월 작업 기록 기준.</p>
+  </div>
+</section>
+
+<!-- 04 스토어 — 코발트 블록 우측 7열, 대표 사진이 왼쪽 솔기를 넘는다 + 빽빽한 목록 -->
+<section class="store" id="store" aria-labelledby="st-h">
+  <div class="g st-grid">
+    <div class="st-blk blk stitch-l" aria-hidden="true"></div>
+    <header class="st-head">
+      <p class="lbl"><span class="rule" aria-hidden="true"></span>04 Store <span class="ko">스토어</span></p>
+      <h2 id="st-h" class="h2">온라인 선주문,<br>여섯 점</h2>
+      <p>32룩 가운데 여섯 점만 온라인으로 받습니다. 주문이 들어오면 성수 작업실에서 재단을 시작해 6주 안에 보내 드립니다. 나머지 26점은 쇼룸 예약 피팅으로 주문할 수 있습니다.</p>
+    </header>
+    <div class="st-feature">
+      <span class="slot" role="img" aria-label="Look 31 코발트 바이어스 슬립 드레스 — 제품 사진 자리"><span class="slot-cap">이미지 교체 · 3:4</span></span>
+    </div>
+    <div class="st-info on-blk">
+      <p class="lbl">Look 31 <span class="ko">새벽 항구</span></p>
+      <h3>바이어스 컷 슬립 드레스</h3>
+      <p class="fab">코발트 실크 트윌 100% · 안감 없음<br>옆선 겉솔기 손 마감</p>
+      <p class="price"><span class="sr">가격 </span>1,240,000원</p>
+      <fieldset class="sizes">
+        <legend>사이즈</legend>
+        <div class="opts">
+          <label><input type="radio" name="size31" value="34"><span>34</span></label>
+          <label><input type="radio" name="size31" value="36" checked><span>36</span></label>
+          <label><input type="radio" name="size31" value="38"><span>38</span></label>
+          <label><input type="radio" name="size31" value="40"><span>40</span></label>
+          <label><input type="radio" name="size31" value="42"><span>42</span></label>
+        </div>
+      </fieldset>
+      <a class="btn" href="#store">선주문하기</a>
+      <p class="ship">6주 제작 · 국내 무료 배송 · 수선 1회 무료</p>
+    </div>
+  </div>
+  <div class="g st-list-wrap">
+    <ol class="st-list" aria-label="온라인 선주문 6점">
+      <li class="sl-head" aria-hidden="true"><span>룩</span><span>품목</span><span>천</span><span>사이즈</span><span style="text-align:right">가격</span><span></span></li>
+      <li><span class="slot thumb" aria-hidden="true"></span><span class="sl-look">Look 01</span><span class="sl-name">더블 브레스트 멜턴 코트</span><span class="sl-fab">버건디 울 멜턴</span><span class="sl-size">34–44</span><span class="sl-price">2,480,000원</span><a class="tlink" href="#store">선주문</a></li>
+      <li><span class="slot thumb" aria-hidden="true"></span><span class="sl-look">Look 07</span><span class="sl-name">하이웨이스트 울 트라우저</span><span class="sl-fab">버건디 울 멜턴</span><span class="sl-size">34–44</span><span class="sl-price">690,000원</span><a class="tlink" href="#store">선주문</a></li>
+      <li><span class="slot thumb" aria-hidden="true"></span><span class="sl-look">Look 16</span><span class="sl-name">겉솔기 개버딘 트렌치</span><span class="sl-fab">포레스트 울 개버딘</span><span class="sl-size">34–44</span><span class="sl-price">1,860,000원</span><a class="tlink" href="#store">선주문</a></li>
+      <li><span class="slot thumb" aria-hidden="true"></span><span class="sl-look">Look 21</span><span class="sl-name">개버딘 랩 스커트</span><span class="sl-fab">포레스트 울 개버딘</span><span class="sl-size">34–42</span><span class="sl-price">540,000원</span><a class="tlink" href="#store">선주문</a></li>
+      <li><span class="slot thumb" aria-hidden="true"></span><span class="sl-look">Look 27</span><span class="sl-name">실크 트윌 셔츠</span><span class="sl-fab">코발트 실크 트윌</span><span class="sl-size">34–44</span><span class="sl-price">580,000원</span><a class="tlink" href="#store">선주문</a></li>
+      <li><span class="slot thumb" aria-hidden="true"></span><span class="sl-look">Look 31</span><span class="sl-name">바이어스 컷 슬립 드레스</span><span class="sl-fab">코발트 실크 트윌</span><span class="sl-size">34–42</span><span class="sl-price">1,240,000원</span><a class="tlink" href="#store">선주문</a></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 05 쇼 · 뉴스레터 (CTA) — 흰 섹션 -->
+<section class="show sec" id="show" aria-labelledby="show-h">
+  <div class="g">
+    <div class="show-main">
+      <p class="lbl"><span class="rule" aria-hidden="true"></span>05 Show <span class="ko">쇼 초대</span></p>
+      <h2 id="show-h" class="h2">3월 6일 토요일 <span class="nw">저녁 7시,</span><br>성수 직조창 3동</h2>
+      <dl class="facts">
+        <div><dt>좌석</dt><dd>240석</dd></div>
+        <div><dt>프레스·바이어 초청</dt><dd>120석</dd></div>
+        <div><dt>구독자 추첨</dt><dd>120석</dd></div>
+        <div><dt>추첨 발표</dt><dd>2월 27일, 메일</dd></div>
+      </dl>
+      <p>1970년대 방직공장 3동의 콘크리트 바닥 위로 32룩이 한 줄로 걷는다. 쇼는 18분이고, 끝난 뒤 이틀 동안 같은 자리에서 옷을 가까이 볼 수 있다.</p>
+    </div>
+    <form class="news" id="news" novalidate>
+      <h3>뉴스레터 — 시즌마다 네 통</h3>
+      <ol>
+        <li><span>01</span>컬렉션 노트</li>
+        <li><span>02</span>룩북 선공개</li>
+        <li><span>03</span>쇼 초대 추첨</li>
+        <li><span>04</span>아카이브 세일</li>
+      </ol>
+      <label class="f" for="email">이메일</label>
+      <input id="email" name="email" type="email" required autocomplete="email" placeholder="name@example.com">
+      <label class="check"><input type="checkbox" name="draw" checked> 3월 6일 쇼 초대 추첨에 응모합니다</label>
+      <button class="btn" type="submit">구독하기</button>
+      <p class="news-msg" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<!-- 푸터 — 풀블리드 버건디, 워드마크가 가로 솔기를 넘는다 -->
+<footer class="foot blk stitch-t on-blk" aria-labelledby="foot-h">
+  <p class="foot-mark" aria-hidden="true"><span class="fm-ink">Mareum</span><span class="fm-on">Mareum</span></p>
+  <h2 id="foot-h" class="sr">마름 MAREUM</h2>
+  <div class="g foot-grid">
+    <div class="foot-addr">
+      <p class="lbl">Showroom <span class="ko">쇼룸</span></p>
+      <p>서울 성동구 성수이로 7길 24, 2층<br>화–토 11:00–19:00 · 예약제 피팅</p>
+      <p>studio@mareum.example · 02-0000-0000</p>
+    </div>
+    <nav class="foot-col" aria-label="컬렉션">
+      <h3>Collection</h3>
+      <ul><li><a href="#lookbook">AW27 「솔기」</a></li><li><a href="#lookbook">AW26 「여밈」</a></li><li><a href="#lookbook">아카이브</a></li></ul>
+    </nav>
+    <nav class="foot-col" aria-label="스토어">
+      <h3>Store</h3>
+      <ul><li><a href="#store">선주문 6점</a></li><li><a href="#store">사이즈 안내</a></li><li><a href="#store">수선과 반품</a></li></ul>
+    </nav>
+    <nav class="foot-col" aria-label="하우스">
+      <h3>House</h3>
+      <ul><li><a href="#note">서하윤</a></li><li><a href="#atelier">아틀리에</a></li><li><a href="#show">뉴스레터</a></li></ul>
+    </nav>
+  </div>
+  <div class="g foot-base">
+    <div><p>© 2027 MAREUM 마름</p><p>이용약관 · 개인정보처리방침</p><a class="tlink" href="#top">맨 위로</a></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var f=document.getElementById('news'); if(!f) return;
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var m=f.querySelector('.news-msg'), v=f.email.value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){ m.textContent='이메일 주소를 다시 확인해 주세요.'; f.email.focus(); return; }
+    m.textContent=f.draw.checked?'확인 메일을 보냈습니다. 추첨 결과는 2월 27일 같은 주소로 보내 드립니다.':'확인 메일을 보냈습니다.';
+  });
+})();
+</script>
+</body>
+</html>

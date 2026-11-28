@@ -2,7 +2,7 @@ slug: web-risograph-print
 display_name: Risograph Print
 track: web
 family: risograph
-summary: 리소그래프 인쇄 미감을 웹으로 — 2~3색 스폿 잉크 오프셋·망점·그레인 텍스처·형광 핑크/블루의 인쇄 불완전함 재현.
+summary: 리소그래프 2~3도 인쇄를 웹으로 옮긴 원페이지(가상 리소 아트북 페어) — 재생지 바탕에 핑크·블루·옐로 잉크를 multiply로 실제로 겹쳐 찍고, 문턱 필터로 만든 진짜 망점·그레인·잉크 반점, 1~4px 어긋난 판과 레지스트레이션 마크(⊕)를 쓴다. 단일 파일 HTML 템플릿 8섹션 포함.
 axes: { color: vivid-primary, type: heavy-display, layout: block-grid, space: balanced, motion: snappy }
 sources:
   - { title: "PRINT Mag — Swiss Style Principles, Typefaces & Designers", url: "https://www.printmag.com/featured/swiss-style-principles-typefaces-designers/", type: article }
@@ -11,4 +11,12 @@ sources:
 license: "원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님."
 source_depth: partial
 status: pass
-risk_notes: "sources_confidence: low — 1차 정전 부족, 인쇄 기법을 웹으로 옮긴 트렌드 묶음. curator_directive 반영: 그레인 강도(opacity 0.12)·misregistration 오프셋(1~4px)·스폿 잉크 hex를 절차적 CSS/SVG 수치로 명시해 임의 자산 의존 차단."
+spec_version: v5
+template: template/index.html
+template_sections: 8
+fonts:
+  - { name: Archivo Black, role: "라틴 디스플레이·거대 숫자", license: OFL-1.1, url: "https://fonts.google.com/specimen/Archivo+Black" }
+  - { name: Archivo, role: "라틴 제목·본문·라벨(400–800)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Archivo" }
+  - { name: Pretendard Variable, role: "한글 전부(제목 800, 진술문 800, 본문 400)", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+risk_notes: "sources_confidence: low — 1차 정전 부족, 인쇄 기법을 웹으로 옮긴 트렌드 묶음. v5에서 인쇄 효과를 절차적으로 고정: 그레인 opacity 0.12, 판 어긋남 1~4px(거대 숫자는 0.03em), 망점은 SVG 문턱 필터(ht-p/b/y/k), 겹침색은 multiply로 계산. 원본의 '핑크 면 위 종이색 글자'는 2.7:1이라 먹 글자(5.7:1)로 바꿨다."
+qa: {check_web: pass, render: pass, visual_review: pass}

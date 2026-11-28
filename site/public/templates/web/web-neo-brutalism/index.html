@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가판 GAPAN 03 — 성수 주차빌딩 옥상 메이커 마켓</title>
+<meta name="description" content="2027년 4월 17–18일, 성수동 주차빌딩 옥상에 메이커 48팀이 가판을 편다. 입장 무료, 얼리 입장 8,000원.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* =========================================================
+   Neo-Brutalism v5 — 가판 GAPAN 03 (단일 파일 템플릿)
+   색·폰트·간격·형태·모션은 전부 :root 토큰에서 바꾼다.
+   ========================================================= */
+@property --c{syntax:'*';inherits:false}
+@property --ct{syntax:'*';inherits:false}
+@property --cm{syntax:'*';inherits:false}
+:root{
+  /* 색 — 원본 팔레트 그대로 */
+  --bg:#fefef0;          /* 오프화이트 페이지 바탕 */
+  --surface:#ffffff;     /* 카드·보드·입력창 */
+  --ink:#0a0a0a;         /* 텍스트·보더·그림자 */
+  --border:#0a0a0a;
+  --orange:#ff5a36; --yellow:#ffd400; --blue:#2d6cdf; --green:#1ec48f;
+  /* 구역 = 원색 4개 (지도·목록·히어로 타일·푸터 띠가 공유) */
+  --zone-a:var(--orange); --zone-b:var(--yellow); --zone-c:var(--blue); --zone-d:var(--green);
+  /* 폰트 */
+  --f-display:"Archivo Black","Pretendard Variable",Pretendard,"Arial Black",sans-serif;
+  --f-body:"Space Grotesk","Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif;
+  --f-kr:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif;
+  /* 형태 */
+  --bw:3px; --bw-strong:4px; --sh:6px; --sh-up:9px; --sh-sm:4px;
+  /* 간격 (8px 단위) */
+  --max:1320px; --pad:clamp(16px,3.4vw,48px); --gut:24px; --sec:112px; --head:56px;
+  /* 모션 */
+  --dur:120ms; --ease:steps(2,end);
+  /* 문맥 변수 — 섹션 테마가 덮어쓴다 */
+  --placeholder:#5c5c55; /* 입력창 placeholder 전용 (흰 바탕 대비 6.7:1) */
+  --fg:var(--ink); --line:var(--border); --shadow:var(--ink); --focus:var(--ink);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-synthesis:none;font:500 1.0625rem/1.5 var(--f-body);word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:2px}
+svg{display:block}
+b,strong{font-weight:700}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:12px;top:-90px;z-index:100;background:var(--yellow);color:var(--ink);border:var(--bw) solid var(--ink);padding:10px 16px;font-weight:700;text-decoration:none}
+.skip:focus{top:12px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+
+/* ---------- 그리드 ---------- */
+.wrap{max-width:calc(var(--max) + 2*var(--pad));margin-inline:auto;padding-inline:var(--pad)}
+.g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gut)}
+.g>*{grid-column:var(--c,1/-1);min-width:0}
+.sec{padding-block:var(--sec)}
+
+/* ---------- 섹션 테마 ---------- */
+.s-blue{background:var(--blue);--fg:var(--bg);color:var(--fg);--focus:var(--bg)}
+.s-ink{background:var(--ink);--fg:var(--bg);color:var(--fg);--line:var(--bg);--shadow:var(--bg);--focus:var(--yellow)}
+.s-green{background:var(--green)}
+.s-yellow{background:var(--yellow)}
+.s-green,.s-yellow,.s-blue,.s-ink{border-block:var(--bw) solid var(--ink)}
+.hero + .sec{border-top:0}
+.z-a{--zc:var(--zone-a)}.z-b{--zc:var(--zone-b)}.z-c{--zc:var(--zone-c)}.z-d{--zc:var(--zone-d)}.z-k{--zc:var(--ink)}
+.pt-a{fill:var(--zone-a)}.pt-c{fill:var(--zone-c)}.pt-d{fill:var(--zone-d)}.pt-line{fill:none;stroke:var(--ink);stroke-width:1}.pt-pin{fill:var(--yellow);stroke:var(--ink);stroke-width:3}
+
+/* ---------- 타이포 ---------- */
+.display,h2,.big-n,.cta-date,.wt-ch,.brand,.foot-brand{font-family:var(--f-display);font-weight:900;font-synthesis:none}
+.display{font-size:clamp(2.25rem,4.6vw,4.25rem);line-height:1.04;letter-spacing:-.035em}
+h2{font-size:clamp(1.75rem,3.5vw,2.75rem);line-height:1.08;letter-spacing:-.025em}
+h3{font:800 clamp(1.25rem,1.8vw,1.5rem)/1.2 var(--f-kr);letter-spacing:-.015em}
+.label{font:700 .8125rem/1.3 var(--f-body);text-transform:uppercase;letter-spacing:.05em}
+.lead{font-size:clamp(1.0625rem,1.3vw,1.25rem);line-height:1.55}
+.small{font-size:.9375rem;line-height:1.5}
+.hl{background:var(--yellow);color:var(--ink);padding:0 .08em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.nw{white-space:nowrap}
+
+/* ---------- 버튼 (시그니처 동작: 들림 → 눌림) ---------- */
+.btn{--bb:var(--yellow);display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 22px;
+  font:700 1rem/1.2 var(--f-body);color:var(--ink);background:var(--bb);border:var(--bw) solid var(--line);
+  box-shadow:var(--sh) var(--sh) 0 var(--shadow);text-decoration:none;cursor:pointer;
+  transition:transform var(--dur) var(--ease),box-shadow var(--dur) var(--ease),background-color var(--dur) var(--ease)}
+.btn:hover{transform:translate(-3px,-3px);box-shadow:var(--sh-up) var(--sh-up) 0 var(--shadow)}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--shadow)}
+.btn-ghost{--bb:var(--surface)}
+.btn-ink{--bb:var(--ink);color:var(--bg)}
+.btn-sm{min-height:44px;padding:8px 16px;font-size:.9375rem;box-shadow:var(--sh-sm) var(--sh-sm) 0 var(--shadow)}
+.btn-sm:hover{box-shadow:7px 7px 0 var(--shadow)}
+.arrow{font-family:var(--f-display);font-weight:900}
+
+/* ---------- 카드 ---------- */
+.card{background:var(--surface);color:var(--ink);border:var(--bw) solid var(--ink);box-shadow:var(--sh) var(--sh) 0 var(--ink);--focus:var(--ink)}
+
+/* ---------- 섹션 머리: 부스 태그 ---------- */
+.sh{align-items:end;row-gap:22px;margin-bottom:var(--head)}
+.tag{display:inline-flex;align-items:stretch;justify-self:start;background:var(--surface);color:var(--ink);border:var(--bw) solid var(--ink);
+  box-shadow:var(--sh-sm) var(--sh-sm) 0 var(--ink);font:700 .8125rem/1 var(--f-body);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.tag i{width:30px;background:var(--tc,var(--yellow));border-right:var(--bw) solid var(--ink)}
+.tag span{padding:9px 12px}
+.sh-meta{font-size:.9375rem;line-height:1.55}
+
+/* ---------- 내비 ---------- */
+.nav{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:var(--bw) solid var(--ink)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:24px;height:72px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-size:1.625rem;line-height:1;letter-spacing:-.01em;text-decoration:none}
+.brand small{font:700 .75rem/1 var(--f-body);background:var(--ink);color:var(--bg);padding:5px 7px;letter-spacing:.04em}
+.nav-links{display:flex;gap:4px}
+.nav-links a{display:block;padding:8px 12px;font:700 .9375rem/1.2 var(--f-body);text-decoration:none;border:2px solid transparent}
+.nav-links a:hover{background:var(--yellow);border-color:var(--ink)}
+.nav-links a[aria-current]{background:var(--ink);color:var(--bg)}
+.nav-r{display:flex;align-items:center;gap:14px}
+.menu{display:none;position:relative}
+.menu summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:var(--bw) solid var(--ink);background:var(--surface);font:700 .9375rem/1 var(--f-body)}
+.menu summary::-webkit-details-marker{display:none}
+.menu[open] summary{background:var(--ink);color:var(--bg)}
+.menu ul{position:absolute;right:0;top:calc(100% + 12px);min-width:210px;background:var(--surface);border:var(--bw) solid var(--ink);box-shadow:var(--sh) var(--sh) 0 var(--ink);padding:6px}
+.menu a{display:block;padding:11px 12px;font-weight:700;text-decoration:none}
+.menu a:hover{background:var(--yellow)}
+
+/* ---------- 00 히어로 ---------- */
+.hero{padding-top:28px}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--bw);background:var(--ink);border:var(--bw) solid var(--ink)}
+.meta div{background:var(--surface);padding:12px 16px 13px}
+.meta dt{font:700 .75rem/1.2 var(--f-body);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}
+.meta dd{font:700 1rem/1.35 var(--f-body)}
+.word{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gut);margin-top:40px}
+.wt{position:relative;container-type:inline-size;aspect-ratio:.86;background:var(--zc);border:var(--bw-strong) solid var(--ink);
+  box-shadow:var(--sh) var(--sh) 0 var(--ink);display:grid;place-items:center;overflow:hidden}
+.wt-ch{font-size:94cqi;line-height:.8;color:var(--ink);transform:translateY(.05em)}
+.wt-chip{position:absolute;left:10px;background:var(--surface);color:var(--ink);border:2px solid var(--ink);font:700 .75rem/1 var(--f-body);padding:5px 7px;letter-spacing:.03em;white-space:nowrap}
+.wt-chip.t{top:10px}.wt-chip.b{bottom:10px}
+.burst{position:absolute;z-index:2;right:calc(var(--pad)*-.35);top:-38px;width:clamp(76px,9.6vw,138px);aspect-ratio:1;transform:rotate(9deg);display:grid;place-items:center}
+.burst svg{position:absolute;inset:0;width:100%;height:100%}
+.b-sh{fill:var(--ink)}.b-fc{fill:var(--orange);stroke:var(--ink);stroke-width:3}
+.burst span{position:relative;margin:-6% 0 0 -6%;font:900 clamp(.875rem,1.6vw,1.375rem)/1.02 var(--f-kr);text-align:center;letter-spacing:-.02em;color:var(--ink)}
+.hero-sub{margin-top:52px;align-items:end;row-gap:28px}
+.cta-row{display:flex;flex-wrap:wrap;gap:18px 22px;margin-top:26px}
+.ticker{margin-top:60px;background:var(--yellow);border-block:var(--bw) solid var(--ink);overflow:hidden;white-space:nowrap}
+.ticker-track{display:flex;width:max-content;animation:tick 42s linear infinite}
+.ticker-set{display:flex;align-items:center}
+.ticker span{font:900 1.25rem/1 var(--f-display);padding:17px 0;letter-spacing:.01em}
+.ticker i{width:14px;height:14px;margin:0 22px;background:var(--zc);border:2px solid var(--ink)}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* ---------- 01 지도 (쇼피스) ---------- */
+.map-grid{row-gap:36px;align-items:start}
+.board{container-type:inline-size;background:var(--surface);color:var(--ink);border:var(--bw) solid var(--ink);box-shadow:var(--sh) var(--sh) 0 var(--ink);padding:22px;--focus:var(--ink)}
+.plan{--gp:6px;--t:calc((100cqi - 15*var(--gp))/16);display:grid;grid-template-columns:repeat(16,var(--t));
+  grid-template-rows:var(--t) calc(var(--t)*.6) var(--t) calc(var(--t)*.6) var(--t) var(--t) calc(var(--t)*.6) var(--t);gap:var(--gp)}
+.booth{position:relative;grid-column:var(--x);grid-row:var(--y);background:var(--zc);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);
+  scroll-margin-top:200px;transition:transform var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
+.booth .code{position:absolute;left:4px;top:4px;font:700 .625rem/1 var(--f-body);letter-spacing:.02em}
+.booth.z-c .code{color:var(--bg)}
+.booth:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+.booth:target{z-index:3;transform:translate(-3px,-3px);box-shadow:7px 7px 0 var(--ink);outline:3px solid var(--ink);outline-offset:3px}
+.booth:target::after{content:attr(data-name);position:absolute;left:-5px;bottom:calc(100% + 12px);background:var(--ink);color:var(--bg);font:700 .8125rem/1 var(--f-kr);padding:8px 10px;white-space:nowrap}
+.fac{grid-column:var(--x);grid-row:var(--y);display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:8px 10px;border:2px solid var(--ink);font:800 .9375rem/1.15 var(--f-kr);min-width:0;overflow:hidden}
+.fac small{font:700 .625rem/1 var(--f-body);letter-spacing:.08em}
+.fac b{font-weight:800}
+.fac-stage{background:var(--ink);color:var(--bg);font-size:1.375rem}
+.fac-ws{background:var(--bg);border-style:dashed}
+.fac-info{background:var(--bg);font-size:.8125rem;justify-content:center}
+.fac-gate{background:var(--surface);border-width:0 0 0 0;border-top:4px solid var(--ink);justify-content:center;font-size:.875rem}
+.board-cap{display:flex;justify-content:space-between;gap:16px;margin-top:18px;padding-top:12px;border-top:2px solid var(--ink);font:700 .75rem/1.3 var(--f-body);letter-spacing:.05em;text-transform:uppercase}
+.legend-intro{font-size:1.0625rem;line-height:1.55;margin-bottom:28px}
+.legend li{display:grid;grid-template-columns:26px 1fr auto;align-items:center;column-gap:12px;padding:11px 0;border-top:2px solid var(--bg)}
+.legend .sw{width:26px;height:26px;background:var(--zc);border:var(--bw) solid var(--ink)}
+.legend b{font:800 1rem/1.2 var(--f-kr)}
+.legend small{display:block;font-size:.8125rem;font-weight:500;margin-top:2px}
+.legend .n{font:700 1rem/1 var(--f-body)}
+.legend .total{border-top-width:var(--bw);padding-top:13px}
+.facs{margin-top:28px;font-size:.9375rem;line-height:1.5}
+.facs li{padding:7px 0;border-top:1px solid var(--bg)}
+
+/* ---------- 02 메이커 ---------- */
+.feat-label{margin-bottom:18px}
+.feat-grid{row-gap:var(--gut);margin-bottom:80px;align-items:stretch}
+.feat-lg{display:flex;flex-direction:column}
+.slot{position:relative;background:var(--surface);overflow:hidden}
+.slot svg{position:absolute;inset:0;width:100%;height:100%}
+.slot-cap{position:absolute;left:12px;bottom:12px;background:var(--ink);color:var(--bg);font:700 .75rem/1 var(--f-body);padding:7px 9px;letter-spacing:.04em}
+.feat-lg .slot{aspect-ratio:2/1;border-bottom:var(--bw) solid var(--ink)}
+.feat-body{padding:22px 24px 26px;display:flex;flex-direction:column;gap:10px;flex:1}
+.feat-body p{font-size:.9375rem;line-height:1.55}
+.feat-tag{display:inline-flex;align-self:flex-start;gap:8px;align-items:center;font:700 .75rem/1 var(--f-body);letter-spacing:.05em;text-transform:uppercase}
+.feat-tag i{width:14px;height:14px;background:var(--zc);border:2px solid var(--ink)}
+.feat-link{margin-top:auto;align-self:flex-start;font:700 .9375rem/1.2 var(--f-body);text-decoration:none;border-bottom:var(--bw) solid var(--ink);padding-bottom:2px}
+.feat-link:hover{background:var(--yellow)}
+.feat-stack{display:grid;grid-template-rows:1fr 1fr;gap:var(--gut)}
+.feat-sm{display:grid;grid-template-columns:42% 1fr}
+.feat-sm .slot{border-right:var(--bw) solid var(--ink);min-height:200px}
+.idx{row-gap:44px;align-items:start}
+.idx-h{display:flex;align-items:center;gap:12px;background:var(--zc);color:var(--ink);border:var(--bw) solid var(--ink);box-shadow:var(--sh-sm) var(--sh-sm) 0 var(--ink);padding:11px 14px;font:800 1.0625rem/1.2 var(--f-kr);margin-bottom:14px}
+.idx-h.z-c{color:var(--bg)}
+.idx-h b{font:900 1.25rem/1 var(--f-display)}
+.idx-h em{margin-left:auto;font:700 .875rem/1 var(--f-body);font-style:normal}
+.idx ol a{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:baseline;column-gap:10px;padding:8px 4px;border-bottom:2px solid var(--ink);text-decoration:none;font-size:.9375rem;line-height:1.3}
+.idx .code{font:700 .75rem/1 var(--f-body);letter-spacing:.02em}
+.idx .nm{font-weight:700}
+.idx .it{font-size:.8125rem;text-align:right}
+.idx ol a:hover{background:var(--yellow)}
+.recruit{margin-top:28px;padding:20px 20px 22px;background:var(--yellow);display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.recruit-d{font:800 1.5rem/1.1 var(--f-kr);letter-spacing:-.02em}
+
+/* ---------- 03 숫자 (쇼피스, 검정) ---------- */
+.big-row{align-items:end;row-gap:28px}
+.big-n{font-size:clamp(8rem,22vw,20rem);line-height:.76;letter-spacing:-.045em;margin-left:-.05em;white-space:nowrap}
+.stmt{font:800 clamp(1.5rem,2.6vw,2.375rem)/1.22 var(--f-kr);letter-spacing:-.025em}
+.stmt-facts{margin-top:22px;font-size:.9375rem;line-height:1.6}
+.bars{margin-top:96px}
+.bars-cap{margin-bottom:22px}
+.bar-row{align-items:center;padding-block:14px;border-top:2px solid var(--bg)}
+.bar-row:last-of-type{border-bottom:2px solid var(--bg)}
+.bar-l b{display:block;font:800 1.125rem/1.2 var(--f-kr)}
+.bar-l span{font-size:.875rem}
+.bar-t{height:56px}
+.bar{height:100%;width:var(--w);background:var(--bc);border:var(--bw) solid var(--bg);box-shadow:var(--sh) var(--sh) 0 var(--bg)}
+.bar.goal{background:var(--ink);border-style:dashed;box-shadow:none}
+.bar-v{font:700 1.0625rem/1 var(--f-body);text-align:right;white-space:nowrap}
+.facts3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--bw);background:var(--bg);border:var(--bw) solid var(--bg);margin-top:64px}
+.facts3 div{background:var(--ink);padding:24px 24px 26px}
+.facts3 b{display:block;font:900 clamp(2rem,3vw,2.75rem)/1 var(--f-display);margin-bottom:12px}
+.facts3 b i{font-style:normal;color:var(--yellow)}
+.facts3 p{font-size:.9375rem;line-height:1.5}
+
+/* ---------- 04 시간표 ---------- */
+.tt{background:var(--surface);border:var(--bw) solid var(--ink);box-shadow:var(--sh) var(--sh) 0 var(--ink)}
+.tt-hours,.tt-day{display:grid;grid-template-columns:104px 92px repeat(16,minmax(0,1fr))}
+.tt-hours{background:var(--bg);border-bottom:var(--bw) solid var(--ink)}
+.tt-hours span{grid-column:calc(var(--s) + 2)/span 2;font:700 .75rem/1 var(--f-body);letter-spacing:.04em;padding:11px 8px;border-left:2px solid var(--ink)}
+.tt-day{position:relative;grid-template-rows:auto auto;border-bottom:var(--bw) solid var(--ink)}
+.tt-day:last-child{border-bottom:0}
+.tt-col{grid-column:calc(var(--s) + 2)/span 2;grid-row:1/3;border-left:2px dotted var(--ink)}
+.tt-mid{grid-column:2/-1;grid-row:1;border-bottom:2px solid var(--ink)}
+.tt-dh{grid-column:1;grid-row:1/3;display:flex;flex-direction:column;gap:8px;padding:16px 14px;border-right:var(--bw) solid var(--ink);background:var(--bg)}
+.tt-dn{font:900 1.75rem/1 var(--f-display);letter-spacing:-.02em}
+.tt-tr{grid-column:2;grid-row:var(--r);align-self:stretch;display:flex;align-items:center;padding:12px;border-right:2px solid var(--ink);font:800 .9375rem/1.2 var(--f-kr)}
+.tt-evs{display:contents}
+.ev{position:relative;grid-column:calc(var(--s) + 2)/span var(--n);grid-row:var(--r);margin:12px 5px;padding:10px 12px 12px;
+  border:var(--bw) solid var(--ink);box-shadow:var(--sh-sm) var(--sh-sm) 0 var(--ink);background:var(--surface);display:flex;flex-direction:column;gap:4px;min-width:0}
+.ev-stage{background:var(--yellow)}
+.ev-auction{background:var(--orange)}
+.ev-t{font:700 .75rem/1.2 var(--f-body);letter-spacing:.02em}
+.ev-n{font:800 .9375rem/1.25 var(--f-kr)}
+.ev-d{font-size:.8125rem;line-height:1.35}
+.tt-legend{display:flex;flex-wrap:wrap;gap:12px 28px;margin-top:26px;font-size:.875rem;font-weight:700}
+.tt-legend span{display:inline-flex;align-items:center;gap:8px}
+.tt-legend i{width:18px;height:18px;border:var(--bw) solid var(--ink);background:var(--lc)}
+
+/* ---------- 05 입장권 ---------- */
+.tk-list{display:grid;gap:30px}
+.tk{display:grid;grid-template-columns:minmax(140px,2fr) 4fr 4.4fr minmax(210px,2.6fr);background:var(--surface);color:var(--ink);border:var(--bw) solid var(--ink);box-shadow:var(--sh) var(--sh) 0 var(--ink)}
+.tk-stub{background:var(--tc);border-right:var(--bw) solid var(--ink);padding:18px;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.tk-stub .label{font-size:.75rem}
+.tk-time{font:900 1.125rem/1 var(--f-display)}
+.tk-main{padding:24px 28px 26px}
+.tk-main p{margin-top:10px;font-size:.9375rem;line-height:1.55}
+.tk-feat{padding:24px 28px 26px;border-left:2px solid var(--ink)}
+.tk-feat li{position:relative;padding:5px 0 5px 22px;font-size:.9375rem;line-height:1.45}
+.tk-feat li::before{content:"";position:absolute;left:0;top:.72em;width:10px;height:10px;background:var(--ink)}
+.tk-buy{padding:22px 24px 24px;border-left:var(--bw) dashed var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.tk-price{font:900 clamp(1.75rem,2.5vw,2.375rem)/1 var(--f-display);letter-spacing:-.02em}
+.tk-price small{font:800 1rem/1 var(--f-kr);margin-left:2px}
+.tk-pick{transform:translate(-6px,-6px);box-shadow:12px 12px 0 var(--ink)}
+.tk-badge{display:inline-block;vertical-align:middle;margin-left:12px;transform:translateY(-2px) rotate(-3deg);background:var(--ink);color:var(--yellow);font:700 .75rem/1 var(--f-body);padding:6px 8px;letter-spacing:.03em}
+.tk-note{margin-top:34px;max-width:62ch;font-size:.9375rem;line-height:1.6}
+
+/* ---------- 06 안내·FAQ ---------- */
+.info-grid{row-gap:44px;align-items:start}
+.map-slot{aspect-ratio:16/9}
+.info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--bw);background:var(--ink);border:var(--bw) solid var(--ink);margin-top:28px}
+.info div{background:var(--surface);padding:16px 18px 18px}
+.info dt{font:700 .75rem/1.2 var(--f-body);letter-spacing:.07em;text-transform:uppercase;margin-bottom:6px}
+.info dd{font-size:.9375rem;line-height:1.5}
+.faq details{background:var(--surface);border:var(--bw) solid var(--ink);box-shadow:var(--sh-sm) var(--sh-sm) 0 var(--ink);margin-bottom:16px}
+.faq summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:40px 1fr 34px;align-items:center;column-gap:12px;padding:14px 16px;font:800 1.0625rem/1.35 var(--f-kr)}
+.faq summary::-webkit-details-marker{display:none}
+.faq .q{font:700 .8125rem/1 var(--f-body);letter-spacing:.03em}
+.faq .pm{width:34px;height:34px;display:grid;place-items:center;border:var(--bw) solid var(--ink);background:var(--surface);font:900 1.125rem/1 var(--f-display)}
+.faq .pm::before{content:"+"}
+.faq details[open] .pm{background:var(--yellow)}
+.faq details[open] .pm::before{content:"−"}
+.faq details[open] summary{border-bottom:2px solid var(--ink)}
+.faq summary:hover{background:var(--yellow)}
+.faq .a{padding:14px 18px 18px 68px;font-size:.9375rem;line-height:1.6}
+
+/* ---------- CTA (노랑) ---------- */
+.cta{position:relative;overflow:hidden}
+.cta-date{font-size:clamp(4rem,13vw,12rem);line-height:.8;letter-spacing:-.045em;margin-left:-.045em;white-space:nowrap}
+.sticker{position:absolute;right:var(--pad);top:clamp(28px,4vw,56px);transform:rotate(-4deg);background:var(--surface);border:var(--bw) solid var(--ink);box-shadow:var(--sh) var(--sh) 0 var(--ink);padding:10px 14px;font:700 .9375rem/1.2 var(--f-body)}
+.cta-sub{margin-top:52px;align-items:end;row-gap:28px}
+.cta-sub .small{margin-top:12px}
+
+/* ---------- 푸터 (검정 반전) ---------- */
+.foot{background:var(--ink);color:var(--bg);--line:var(--bg);--shadow:var(--bg);--focus:var(--yellow)}
+.strip{display:grid;grid-template-columns:repeat(48,minmax(0,1fr));gap:var(--bw);background:var(--ink);border-bottom:var(--bw) solid var(--ink);height:48px}
+.strip i{background:var(--zc)}
+.foot-in{padding-block:72px 28px;row-gap:44px}
+.foot-brand{font-size:clamp(2.75rem,5.4vw,4.75rem);line-height:.86;letter-spacing:-.02em}
+.foot-tag{margin-top:16px;font-size:.9375rem;line-height:1.55;max-width:34ch}
+.foot-h{font:700 .75rem/1.2 var(--f-body);letter-spacing:.07em;text-transform:uppercase;margin-bottom:12px}
+.foot li{padding:4px 0}
+.foot ul a{color:var(--yellow);text-decoration:none;font-weight:700;font-size:.9375rem}
+.foot ul a:hover{text-decoration:underline}
+.sub label{display:block}
+.sub p{margin:8px 0 14px;font-size:.9375rem;line-height:1.5}
+.sub-row{display:flex;gap:14px}
+.sub input{flex:1;min-width:0;min-height:52px;padding:12px 14px;border:var(--bw) solid var(--bg);background:var(--surface);color:var(--ink);font:500 1rem/1.2 var(--f-body);border-radius:0}
+.sub input::placeholder{color:var(--placeholder)}
+.sub input:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.sub output{display:block;min-height:1.5em;margin-top:12px;font-size:.875rem;font-weight:700;color:var(--yellow)}
+.foot-b{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:2px solid var(--bg);padding-top:20px;font-size:.8125rem}
+.foot-b a{color:var(--bg)}
+
+/* ---------- 태블릿 ≤1023px ---------- */
+@media (max-width:1023px){
+  :root{--gut:20px;--sec:88px;--head:44px}
+  .g{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .g>*{grid-column:var(--ct,1/-1)}
+  .nav-links{display:none}
+  .menu{display:block}
+  .meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wt-chip.b{display:none}
+  .feat-stack{grid-template-rows:none;grid-template-columns:1fr 1fr}
+  .feat-sm{grid-template-columns:1fr}
+  .feat-sm .slot{aspect-ratio:4/3;min-height:0;border-right:0;border-bottom:var(--bw) solid var(--ink)}
+  .tt-hours{display:none}
+  .tt-day{display:block;padding:20px}
+  .tt-col,.tt-mid{display:none}
+  .tt-dh{flex-direction:row;align-items:baseline;gap:14px;border:0;padding:0 0 6px;background:none}
+  .tt-tr{border:0;padding:18px 0 10px}
+  .tt-evs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .ev{margin:0;grid-column:auto;grid-row:auto}
+  .tk{grid-template-columns:150px 1fr 1fr}
+  .tk-buy{grid-column:2/-1;border-left:0;border-top:var(--bw) dashed var(--ink);flex-direction:row;align-items:center}
+  .tk-stub{grid-row:span 2}
+  .facts3{grid-template-columns:1fr}
+  .sticker{position:static;display:inline-block;margin-bottom:28px}
+}
+/* ---------- 모바일 ≤767px ---------- */
+@media (max-width:767px){
+  :root{--gut:16px;--sec:68px;--head:36px;--sh:5px}
+  .g{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .g>*{grid-column:var(--cm,1/-1)}
+  .nav-in{height:64px;gap:12px}
+  .brand{font-size:1.375rem}
+  .nav-r .btn{padding:8px 12px}
+  .word{gap:8px;margin-top:34px}
+  .wt{aspect-ratio:.72;border-width:var(--bw);box-shadow:4px 4px 0 var(--ink)}
+  .wt-chip{left:4px;top:4px!important;padding:3px 4px;font-size:.625rem;border-width:1px}
+  .wt-chip .m-hide{display:none}
+  .burst{top:-30px;right:-6px}
+  .meta div{padding:10px 12px 11px}
+  .meta dd{font-size:.9375rem}
+  .ticker span{font-size:1rem;padding:13px 0}
+  .ticker i{margin:0 14px}
+  .board{padding:10px}
+  .plan{--gp:3px}
+  .booth{border-width:1px;box-shadow:2px 2px 0 var(--ink)}
+  .booth .code,.m-hide{display:none}
+  .fac{padding:3px 4px;font-size:.625rem;border-width:1px}
+  .fac small{display:none}
+  .fac-stage{font-size:.875rem}
+  .board-cap{flex-direction:column;gap:4px}
+  .feat-stack{grid-template-columns:1fr}
+  .feat-sm{grid-template-columns:40% 1fr}
+  .feat-sm .slot{aspect-ratio:auto;min-height:180px;border-bottom:0;border-right:var(--bw) solid var(--ink)}
+  .feat-body{padding:16px 16px 18px}
+  .idx ol a{grid-template-columns:34px minmax(0,1fr) auto}
+  .tt-day{padding:16px}
+  .tt-evs{grid-template-columns:1fr}
+  .tk{grid-template-columns:1fr}
+  .tk-stub{grid-row:auto;flex-direction:row;align-items:center;border-right:0;border-bottom:var(--bw) solid var(--ink);padding:12px 16px}
+  .tk-main,.tk-feat{padding:18px 18px 20px}
+  .tk-feat{border-left:0;border-top:2px solid var(--ink)}
+  .tk-buy{grid-column:auto;padding:16px 18px 18px}
+  .tk-pick{transform:translate(-4px,-4px);box-shadow:9px 9px 0 var(--ink)}
+  .info{grid-template-columns:1fr}
+  .faq summary{grid-template-columns:30px 1fr 30px;padding:12px;font-size:1rem}
+  .faq .pm{width:30px;height:30px}
+  .faq .a{padding:12px 14px 16px 54px}
+  .bar-t{height:40px}
+  .strip{grid-template-columns:repeat(24,minmax(0,1fr));height:auto;grid-auto-rows:18px}
+  .sub-row{flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .ticker-track{transform:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="가판 GAPAN 3회, 맨 위로">GAPAN <small>03</small></a>
+    <nav aria-label="주요 메뉴">
+      <ul class="nav-links">
+        <li><a href="#map">지도</a></li>
+        <li><a href="#makers">메이커</a></li>
+        <li><a href="#numbers">숫자</a></li>
+        <li><a href="#program">시간표</a></li>
+        <li><a href="#tickets">입장권</a></li>
+        <li><a href="#info">안내</a></li>
+      </ul>
+    </nav>
+    <div class="nav-r">
+      <details class="menu">
+        <summary>메뉴</summary>
+        <ul>
+          <li><a href="#map">부스 지도</a></li>
+          <li><a href="#makers">메이커 48팀</a></li>
+          <li><a href="#numbers">숫자</a></li>
+          <li><a href="#program">시간표</a></li>
+          <li><a href="#tickets">입장권</a></li>
+          <li><a href="#info">오는 길 · FAQ</a></li>
+        </ul>
+      </details>
+      <a class="btn btn-sm" href="#tickets">얼리 입장권</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- 00 히어로 · 포스터 -->
+<section class="hero" id="top" aria-labelledby="hero-h">
+  <div class="wrap">
+    <dl class="meta">
+      <div><dt>Edition</dt><dd>제3회 가판 마켓</dd></div>
+      <div><dt>Dates</dt><dd class="nw">2027. 4. 17 토 — 18 일</dd></div>
+      <div><dt>Venue</dt><dd>성수동 주차빌딩 R층</dd></div>
+      <div><dt>Hours</dt><dd>11:00—19:00 · 입장 무료</dd></div>
+    </dl>
+
+    <div class="word" role="img" aria-label="GAPAN — 다섯 글자 타일, 각각 인쇄물·굿즈·패브릭·무대·먹거리 구역">
+      <div class="wt z-a" aria-hidden="true"><span class="wt-chip t">A<span class="m-hide"> 인쇄물</span></span><span class="wt-ch">G</span><span class="wt-chip b">16칸</span></div>
+      <div class="wt z-b" aria-hidden="true"><span class="wt-chip t">B<span class="m-hide"> 굿즈</span></span><span class="wt-ch">A</span><span class="wt-chip b">12칸</span></div>
+      <div class="wt z-c" aria-hidden="true"><span class="wt-chip t">C<span class="m-hide"> 패브릭</span></span><span class="wt-ch">P</span><span class="wt-chip b">12칸</span></div>
+      <div class="wt" style="--zc:var(--surface)" aria-hidden="true"><span class="wt-chip t">S<span class="m-hide"> 무대</span></span><span class="wt-ch">A</span><span class="wt-chip b">공연 8 · 워크숍 10</span></div>
+      <div class="wt z-d" aria-hidden="true"><span class="wt-chip t">D<span class="m-hide"> 먹거리</span></span><span class="wt-ch">N</span><span class="wt-chip b">8칸</span></div>
+      <p class="burst"><svg viewBox="0 0 132 132" aria-hidden="true"><polygon class="b-sh" points="66.0,8.0 75.2,19.9 88.2,12.4 92.1,26.9 107.0,25.0 105.1,39.9 119.6,43.8 112.1,56.8 124.0,66.0 112.1,75.2 119.6,88.2 105.1,92.1 107.0,107.0 92.1,105.1 88.2,119.6 75.2,112.1 66.0,124.0 56.8,112.1 43.8,119.6 39.9,105.1 25.0,107.0 26.9,92.1 12.4,88.2 19.9,75.2 8.0,66.0 19.9,56.8 12.4,43.8 26.9,39.9 25.0,25.0 39.9,26.9 43.8,12.4 56.8,19.9" transform="translate(6 6)"/><polygon class="b-fc" points="66.0,8.0 75.2,19.9 88.2,12.4 92.1,26.9 107.0,25.0 105.1,39.9 119.6,43.8 112.1,56.8 124.0,66.0 112.1,75.2 119.6,88.2 105.1,92.1 107.0,107.0 92.1,105.1 88.2,119.6 75.2,112.1 66.0,124.0 56.8,112.1 43.8,119.6 39.9,105.1 25.0,107.0 26.9,92.1 12.4,88.2 19.9,75.2 8.0,66.0 19.9,56.8 12.4,43.8 26.9,39.9 25.0,25.0 39.9,26.9 43.8,12.4 56.8,19.9"/></svg><span>입장<br>무료</span></p>
+    </div>
+
+    <div class="g hero-sub">
+      <h1 id="hero-h" class="display" style="--c:1/8;--ct:1/-1"><span class="sr">가판 마켓 제3회 — </span>주차장 옥상에<br><span class="hl">가판 48개</span>가 선다.</h1>
+      <div style="--c:8/13;--ct:1/6">
+        <p class="lead">인쇄물·굿즈·옷·먹거리를 만드는 메이커 48팀이 이틀 동안 성수동 주차빌딩 옥상에 판을 편다. 셔터는 오전 11시에 올라가고, 얼리 입장권이 있으면 한 시간 먼저 들어온다.</p>
+        <div class="cta-row">
+          <a class="btn" href="#tickets">얼리 입장권 8,000원 <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="#map">부스 지도 보기</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ticker" aria-hidden="true"><div class="ticker-track"><div class="ticker-set"><span>4.17 SAT</span><i class="z-a"></i><span>4.18 SUN</span><i class="z-c"></i><span>11:00—19:00</span><i class="z-d"></i><span>성수 주차빌딩 R층</span><i class="z-k"></i><span>부스 48</span><i class="z-a"></i><span>입장 무료</span><i class="z-c"></i><span>얼리 입장 10:00</span><i class="z-d"></i><span>워크숍 10회</span><i class="z-k"></i></div><div class="ticker-set"><span>4.17 SAT</span><i class="z-a"></i><span>4.18 SUN</span><i class="z-c"></i><span>11:00—19:00</span><i class="z-d"></i><span>성수 주차빌딩 R층</span><i class="z-k"></i><span>부스 48</span><i class="z-a"></i><span>입장 무료</span><i class="z-c"></i><span>얼리 입장 10:00</span><i class="z-d"></i><span>워크숍 10회</span><i class="z-k"></i></div></div></div>
+</section>
+
+<!-- 01 부스 지도 (쇼피스) -->
+<section class="sec s-blue" id="map" aria-labelledby="map-h">
+  <div class="wrap">
+    <header class="g sh">
+      <p class="tag" style="--tc:var(--yellow)"><i></i><span>01 / 부스 지도</span></p>
+      <h2 id="map-h" style="--c:1/9;--ct:1/-1">옥상 한 층, 통로 네 줄,<br>부스 48칸</h2>
+      <p class="sh-meta" style="--c:9/13;--ct:1/6">부스 한 칸은 2.5 × 2.5m다. 같은 색은 같은 구역이고, 칸마다 메이커 한 팀이 선다.</p>
+    </header>
+    <div class="g map-grid">
+      <figure class="board" style="--c:1/10;--ct:1/-1">
+        <ol class="plan" aria-label="R층 부스 배치도 — 48칸">
+<li class="booth z-a" id="b-A01" style="--x:1;--y:1" data-name="A01 종이새 프레스"><span class="code" aria-hidden="true">A01</span><span class="sr">A01 종이새 프레스 — 리소 진</span></li>
+<li class="booth z-a" id="b-A02" style="--x:2;--y:1" data-name="A02 반쪽인쇄소"><span class="code" aria-hidden="true">A02</span><span class="sr">A02 반쪽인쇄소 — 2도 포스터</span></li>
+<li class="booth z-a" id="b-A03" style="--x:3;--y:1" data-name="A03 흑백상점"><span class="code" aria-hidden="true">A03</span><span class="sr">A03 흑백상점 — 사진집</span></li>
+<li class="booth z-a" id="b-A04" style="--x:4;--y:1" data-name="A04 오후세시 출판"><span class="code" aria-hidden="true">A04</span><span class="sr">A04 오후세시 출판 — 에세이 진</span></li>
+<li class="booth z-a" id="b-A05" style="--x:5;--y:1" data-name="A05 판화방 무늬"><span class="code" aria-hidden="true">A05</span><span class="sr">A05 판화방 무늬 — 목판화</span></li>
+<li class="booth z-a" id="b-A06" style="--x:6;--y:1" data-name="A06 코너북스"><span class="code" aria-hidden="true">A06</span><span class="sr">A06 코너북스 — 독립잡지</span></li>
+<li class="booth z-a" id="b-A07" style="--x:7;--y:1" data-name="A07 도트앤라인"><span class="code" aria-hidden="true">A07</span><span class="sr">A07 도트앤라인 — 엽서 세트</span></li>
+<li class="booth z-a" id="b-A08" style="--x:8;--y:1" data-name="A08 밤산책 프레스"><span class="code" aria-hidden="true">A08</span><span class="sr">A08 밤산책 프레스 — 만화 진</span></li>
+<li class="booth z-a" id="b-A09" style="--x:1;--y:3" data-name="A09 활자공방 이응"><span class="code" aria-hidden="true">A09</span><span class="sr">A09 활자공방 이응 — 활판 카드</span></li>
+<li class="booth z-a" id="b-A10" style="--x:2;--y:3" data-name="A10 접지연구소"><span class="code" aria-hidden="true">A10</span><span class="sr">A10 접지연구소 — 접지 지도</span></li>
+<li class="booth z-a" id="b-A11" style="--x:3;--y:3" data-name="A11 파란잉크"><span class="code" aria-hidden="true">A11</span><span class="sr">A11 파란잉크 — 청사진 프린트</span></li>
+<li class="booth z-a" id="b-A12" style="--x:4;--y:3" data-name="A12 낱장클럽"><span class="code" aria-hidden="true">A12</span><span class="sr">A12 낱장클럽 — 낱장 포스터</span></li>
+<li class="booth z-a" id="b-A13" style="--x:5;--y:3" data-name="A13 모노룸"><span class="code" aria-hidden="true">A13</span><span class="sr">A13 모노룸 — 리소 캘린더</span></li>
+<li class="booth z-a" id="b-A14" style="--x:6;--y:3" data-name="A14 겹겹"><span class="code" aria-hidden="true">A14</span><span class="sr">A14 겹겹 — 콜라주 진</span></li>
+<li class="booth z-a" id="b-A15" style="--x:7;--y:3" data-name="A15 동네지도"><span class="code" aria-hidden="true">A15</span><span class="sr">A15 동네지도 — 일러스트 지도</span></li>
+<li class="booth z-a" id="b-A16" style="--x:8;--y:3" data-name="A16 여백출판"><span class="code" aria-hidden="true">A16</span><span class="sr">A16 여백출판 — 시집</span></li>
+<li class="booth z-b" id="b-B01" style="--x:11;--y:1" data-name="B01 스티커공장 쿵"><span class="code" aria-hidden="true">B01</span><span class="sr">B01 스티커공장 쿵 — 칼선 스티커</span></li>
+<li class="booth z-b" id="b-B02" style="--x:12;--y:1" data-name="B02 핀앤핀"><span class="code" aria-hidden="true">B02</span><span class="sr">B02 핀앤핀 — 에나멜 핀</span></li>
+<li class="booth z-b" id="b-B03" style="--x:13;--y:1" data-name="B03 말랑문구"><span class="code" aria-hidden="true">B03</span><span class="sr">B03 말랑문구 — 메모지</span></li>
+<li class="booth z-b" id="b-B04" style="--x:14;--y:1" data-name="B04 고무도장 상점"><span class="code" aria-hidden="true">B04</span><span class="sr">B04 고무도장 상점 — 고무 스탬프</span></li>
+<li class="booth z-b" id="b-B05" style="--x:15;--y:1" data-name="B05 키링키링"><span class="code" aria-hidden="true">B05</span><span class="sr">B05 키링키링 — 나무 키링</span></li>
+<li class="booth z-b" id="b-B06" style="--x:16;--y:1" data-name="B06 마스킹랩"><span class="code" aria-hidden="true">B06</span><span class="sr">B06 마스킹랩 — 마스킹테이프</span></li>
+<li class="booth z-b" id="b-B07" style="--x:11;--y:3" data-name="B07 굿굿보이"><span class="code" aria-hidden="true">B07</span><span class="sr">B07 굿굿보이 — 캔 배지</span></li>
+<li class="booth z-b" id="b-B08" style="--x:12;--y:3" data-name="B08 손톱만한"><span class="code" aria-hidden="true">B08</span><span class="sr">B08 손톱만한 — 미니어처</span></li>
+<li class="booth z-b" id="b-B09" style="--x:13;--y:3" data-name="B09 네모상회"><span class="code" aria-hidden="true">B09</span><span class="sr">B09 네모상회 — 실 제본 노트</span></li>
+<li class="booth z-b" id="b-B10" style="--x:14;--y:3" data-name="B10 띠지"><span class="code" aria-hidden="true">B10</span><span class="sr">B10 띠지 — 책갈피</span></li>
+<li class="booth z-b" id="b-B11" style="--x:15;--y:3" data-name="B11 오늘의 부적"><span class="code" aria-hidden="true">B11</span><span class="sr">B11 오늘의 부적 — 리소 부적</span></li>
+<li class="booth z-b" id="b-B12" style="--x:16;--y:3" data-name="B12 픽셀문방"><span class="code" aria-hidden="true">B12</span><span class="sr">B12 픽셀문방 — 도트 스티커</span></li>
+<li class="booth z-c" id="b-C01" style="--x:11;--y:5" data-name="C01 모서리 스튜디오"><span class="code" aria-hidden="true">C01</span><span class="sr">C01 모서리 스튜디오 — 실크스크린 티셔츠</span></li>
+<li class="booth z-c" id="b-C02" style="--x:12;--y:5" data-name="C02 천천히"><span class="code" aria-hidden="true">C02</span><span class="sr">C02 천천히 — 손뜨개 모자</span></li>
+<li class="booth z-c" id="b-C03" style="--x:13;--y:5" data-name="C03 두번째 셔츠"><span class="code" aria-hidden="true">C03</span><span class="sr">C03 두번째 셔츠 — 업사이클 셔츠</span></li>
+<li class="booth z-c" id="b-C04" style="--x:14;--y:5" data-name="C04 실밥"><span class="code" aria-hidden="true">C04</span><span class="sr">C04 실밥 — 자수 패치</span></li>
+<li class="booth z-c" id="b-C05" style="--x:15;--y:5" data-name="C05 주머니 상점"><span class="code" aria-hidden="true">C05</span><span class="sr">C05 주머니 상점 — 파우치</span></li>
+<li class="booth z-c" id="b-C06" style="--x:16;--y:5" data-name="C06 바늘방"><span class="code" aria-hidden="true">C06</span><span class="sr">C06 바늘방 — 손수건</span></li>
+<li class="booth z-c" id="b-C07" style="--x:11;--y:6" data-name="C07 오버핏 연구소"><span class="code" aria-hidden="true">C07</span><span class="sr">C07 오버핏 연구소 — 스웻셔츠</span></li>
+<li class="booth z-c" id="b-C08" style="--x:12;--y:6" data-name="C08 쪽빛"><span class="code" aria-hidden="true">C08</span><span class="sr">C08 쪽빛 — 쪽염색 스카프</span></li>
+<li class="booth z-c" id="b-C09" style="--x:13;--y:6" data-name="C09 리폼클럽"><span class="code" aria-hidden="true">C09</span><span class="sr">C09 리폼클럽 — 데님 리폼</span></li>
+<li class="booth z-c" id="b-C10" style="--x:14;--y:6" data-name="C10 양말가게 둘"><span class="code" aria-hidden="true">C10</span><span class="sr">C10 양말가게 둘 — 양말</span></li>
+<li class="booth z-c" id="b-C11" style="--x:15;--y:6" data-name="C11 토트토트"><span class="code" aria-hidden="true">C11</span><span class="sr">C11 토트토트 — 캔버스 토트</span></li>
+<li class="booth z-c" id="b-C12" style="--x:16;--y:6" data-name="C12 해진"><span class="code" aria-hidden="true">C12</span><span class="sr">C12 해진 — 빈티지 니트</span></li>
+<li class="booth z-d" id="b-D01" style="--x:1;--y:8" data-name="D01 작은불 상회"><span class="code" aria-hidden="true">D01</span><span class="sr">D01 작은불 상회 — 핫소스</span></li>
+<li class="booth z-d" id="b-D02" style="--x:2;--y:8" data-name="D02 아침빵"><span class="code" aria-hidden="true">D02</span><span class="sr">D02 아침빵 — 사워도우</span></li>
+<li class="booth z-d" id="b-D03" style="--x:3;--y:8" data-name="D03 풀잎가게"><span class="code" aria-hidden="true">D03</span><span class="sr">D03 풀잎가게 — 미니 화분</span></li>
+<li class="booth z-d" id="b-D04" style="--x:4;--y:8" data-name="D04 콩볶는 옥상"><span class="code" aria-hidden="true">D04</span><span class="sr">D04 콩볶는 옥상 — 드립 커피</span></li>
+<li class="booth z-d" id="b-D05" style="--x:5;--y:8" data-name="D05 단단"><span class="code" aria-hidden="true">D05</span><span class="sr">D05 단단 — 그래놀라</span></li>
+<li class="booth z-d" id="b-D06" style="--x:6;--y:8" data-name="D06 초록손"><span class="code" aria-hidden="true">D06</span><span class="sr">D06 초록손 — 다육 식물</span></li>
+<li class="booth z-d" id="b-D07" style="--x:7;--y:8" data-name="D07 레몬집"><span class="code" aria-hidden="true">D07</span><span class="sr">D07 레몬집 — 레모네이드</span></li>
+<li class="booth z-d" id="b-D08" style="--x:8;--y:8" data-name="D08 꿀벌상점"><span class="code" aria-hidden="true">D08</span><span class="sr">D08 꿀벌상점 — 도시 양봉 꿀</span></li>
+<li class="fac fac-stage" style="--x:1/5;--y:5/7"><small>STAGE</small><span>무대</span></li>
+<li class="fac fac-ws" style="--x:5/9;--y:5/7"><small>WORKSHOP</small><span>워크숍 <b class="m-hide">테이블 12석</b></span></li>
+<li class="fac fac-info" style="--x:9/11;--y:8"><span>안내</span></li>
+<li class="fac fac-info" style="--x:11/13;--y:8"><span>계단<b class="m-hide">·WC</b></span></li>
+<li class="fac fac-gate" style="--x:13/17;--y:8"><span>입구<b class="m-hide"> · 경사로</b> ↓</span></li>
+        </ol>
+        <figcaption class="board-cap"><span>R층 배치도 · 위쪽이 북쪽</span><span>1칸 = 2.5 × 2.5m · 통로 폭 3m</span></figcaption>
+      </figure>
+      <aside style="--c:10/13;--ct:1/-1" aria-label="지도 범례">
+        <p class="legend-intro">입구에서 가까운 아래쪽이 먹거리, 가장 안쪽이 인쇄물이다. 아래 메이커 목록에서 이름을 누르면 이 지도에서 그 칸이 들린다.</p>
+        <ul class="legend">
+          <li><i class="sw z-a"></i><b>A 인쇄물<small>진 · 포스터 · 판화</small></b><span class="n">16</span></li>
+          <li><i class="sw z-b"></i><b>B 굿즈·스티커<small>스티커 · 핀 · 문구</small></b><span class="n">12</span></li>
+          <li><i class="sw z-c"></i><b>C 옷·패브릭<small>티셔츠 · 니트 · 염색</small></b><span class="n">12</span></li>
+          <li><i class="sw z-d"></i><b>D 먹거리·식물<small>커피 · 빵 · 화분</small></b><span class="n">8</span></li>
+          <li class="total"><span></span><b>합계</b><span class="n">48</span></li>
+        </ul>
+        <ul class="facs">
+          <li><b>무대</b> — 이틀 동안 공연·토크 8회</li>
+          <li><b>워크숍 테이블</b> — 회당 12석</li>
+          <li><b>안내 데스크</b> — 워크숍 현장 신청 10:30부터</li>
+          <li><b>화장실</b> — 계단으로 3층</li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- 02 메이커 -->
+<section class="sec" id="makers" aria-labelledby="makers-h">
+  <div class="wrap">
+    <header class="g sh">
+      <p class="tag" style="--tc:var(--orange)"><i></i><span>02 / 메이커</span></p>
+      <h2 id="makers-h" style="--c:1/9;--ct:1/-1">메이커 48팀,<br>412팀 중에서</h2>
+      <p class="sh-meta" style="--c:9/13;--ct:1/6">2회에서 다시 온 26팀과 처음 서는 22팀. 선정 결과는 2027년 2월 28일에 발표했다.</p>
+    </header>
+
+    <p class="label feat-label">처음 서는 22팀 중 셋</p>
+    <div class="g feat-grid">
+      <article class="card feat-lg" style="--c:1/8;--ct:1/-1">
+        <div class="slot" aria-hidden="true">
+          <svg><defs><pattern id="ht1" width="14" height="14" patternUnits="userSpaceOnUse"><circle class="pt-a" cx="7" cy="7" r="3"/></pattern></defs><rect width="100%" height="100%" fill="url(#ht1)"/></svg>
+          <span class="slot-cap">이미지 교체 · 2:1</span>
+        </div>
+        <div class="feat-body">
+          <p class="feat-tag z-a"><i></i>A01 · 인쇄물 · 리소 진</p>
+          <h3>종이새 프레스</h3>
+          <p>망원동 작업실에서 두 사람이 리소그래프 한 대로 진을 찍는다. 2도 인쇄 진 6종과 3월에 낸 새 책 「옥상의 새」 200부를 들고 온다. 일요일 13:00에는 리소 엽서 워크숍(W07)을 연다.</p>
+          <a class="feat-link" href="#b-A01">지도에서 A01 보기 →</a>
+        </div>
+      </article>
+      <div class="feat-stack" style="--c:8/13;--ct:1/-1">
+        <article class="card feat-sm">
+          <div class="slot" aria-hidden="true">
+            <svg><defs><pattern id="ht2" width="12" height="12" patternUnits="userSpaceOnUse"><circle class="pt-c" cx="6" cy="6" r="2.6"/></pattern></defs><rect width="100%" height="100%" fill="url(#ht2)"/></svg>
+            <span class="slot-cap">이미지 교체 · 4:5</span>
+          </div>
+          <div class="feat-body">
+            <p class="feat-tag z-c"><i></i>C01 · 옷·패브릭</p>
+            <h3>모서리 스튜디오</h3>
+            <p>티셔츠를 부스에서 한 장씩 찍는다. 도안 4종, 잉크 2색, 하루 60장.</p>
+            <a class="feat-link" href="#b-C01">C01 보기 →</a>
+          </div>
+        </article>
+        <article class="card feat-sm">
+          <div class="slot" aria-hidden="true">
+            <svg><defs><pattern id="ht3" width="12" height="12" patternUnits="userSpaceOnUse"><circle class="pt-d" cx="6" cy="6" r="2.6"/></pattern></defs><rect width="100%" height="100%" fill="url(#ht3)"/></svg>
+            <span class="slot-cap">이미지 교체 · 4:5</span>
+          </div>
+          <div class="feat-body">
+            <p class="feat-tag z-d"><i></i>D01 · 먹거리</p>
+            <h3>작은불 상회</h3>
+            <p>옥상 텃밭 고추로 담근 핫소스 3종. 맵기 1~3단계를 맛보고 고른다. 150ml 9,000원.</p>
+            <a class="feat-link" href="#b-D01">D01 보기 →</a>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="g idx" aria-label="메이커 전체 목록">
+<div class="idx-col" style="--c:1/4;--ct:1/4"><h3 class="idx-h z-a"><b aria-hidden="true">A</b>인쇄물<em>16팀</em></h3><ol>
+<li><a href="#b-A01"><span class="code">A01</span><span class="nm">종이새 프레스</span><span class="it">리소 진</span></a></li>
+<li><a href="#b-A02"><span class="code">A02</span><span class="nm">반쪽인쇄소</span><span class="it">2도 포스터</span></a></li>
+<li><a href="#b-A03"><span class="code">A03</span><span class="nm">흑백상점</span><span class="it">사진집</span></a></li>
+<li><a href="#b-A04"><span class="code">A04</span><span class="nm">오후세시 출판</span><span class="it">에세이 진</span></a></li>
+<li><a href="#b-A05"><span class="code">A05</span><span class="nm">판화방 무늬</span><span class="it">목판화</span></a></li>
+<li><a href="#b-A06"><span class="code">A06</span><span class="nm">코너북스</span><span class="it">독립잡지</span></a></li>
+<li><a href="#b-A07"><span class="code">A07</span><span class="nm">도트앤라인</span><span class="it">엽서 세트</span></a></li>
+<li><a href="#b-A08"><span class="code">A08</span><span class="nm">밤산책 프레스</span><span class="it">만화 진</span></a></li>
+<li><a href="#b-A09"><span class="code">A09</span><span class="nm">활자공방 이응</span><span class="it">활판 카드</span></a></li>
+<li><a href="#b-A10"><span class="code">A10</span><span class="nm">접지연구소</span><span class="it">접지 지도</span></a></li>
+<li><a href="#b-A11"><span class="code">A11</span><span class="nm">파란잉크</span><span class="it">청사진 프린트</span></a></li>
+<li><a href="#b-A12"><span class="code">A12</span><span class="nm">낱장클럽</span><span class="it">낱장 포스터</span></a></li>
+<li><a href="#b-A13"><span class="code">A13</span><span class="nm">모노룸</span><span class="it">리소 캘린더</span></a></li>
+<li><a href="#b-A14"><span class="code">A14</span><span class="nm">겹겹</span><span class="it">콜라주 진</span></a></li>
+<li><a href="#b-A15"><span class="code">A15</span><span class="nm">동네지도</span><span class="it">일러스트 지도</span></a></li>
+<li><a href="#b-A16"><span class="code">A16</span><span class="nm">여백출판</span><span class="it">시집</span></a></li>
+</ol></div>
+<div class="idx-col" style="--c:4/7;--ct:4/7"><h3 class="idx-h z-b"><b aria-hidden="true">B</b>굿즈·스티커<em>12팀</em></h3><ol>
+<li><a href="#b-B01"><span class="code">B01</span><span class="nm">스티커공장 쿵</span><span class="it">칼선 스티커</span></a></li>
+<li><a href="#b-B02"><span class="code">B02</span><span class="nm">핀앤핀</span><span class="it">에나멜 핀</span></a></li>
+<li><a href="#b-B03"><span class="code">B03</span><span class="nm">말랑문구</span><span class="it">메모지</span></a></li>
+<li><a href="#b-B04"><span class="code">B04</span><span class="nm">고무도장 상점</span><span class="it">고무 스탬프</span></a></li>
+<li><a href="#b-B05"><span class="code">B05</span><span class="nm">키링키링</span><span class="it">나무 키링</span></a></li>
+<li><a href="#b-B06"><span class="code">B06</span><span class="nm">마스킹랩</span><span class="it">마스킹테이프</span></a></li>
+<li><a href="#b-B07"><span class="code">B07</span><span class="nm">굿굿보이</span><span class="it">캔 배지</span></a></li>
+<li><a href="#b-B08"><span class="code">B08</span><span class="nm">손톱만한</span><span class="it">미니어처</span></a></li>
+<li><a href="#b-B09"><span class="code">B09</span><span class="nm">네모상회</span><span class="it">실 제본 노트</span></a></li>
+<li><a href="#b-B10"><span class="code">B10</span><span class="nm">띠지</span><span class="it">책갈피</span></a></li>
+<li><a href="#b-B11"><span class="code">B11</span><span class="nm">오늘의 부적</span><span class="it">리소 부적</span></a></li>
+<li><a href="#b-B12"><span class="code">B12</span><span class="nm">픽셀문방</span><span class="it">도트 스티커</span></a></li>
+</ol></div>
+<div class="idx-col" style="--c:7/10;--ct:1/4"><h3 class="idx-h z-c"><b aria-hidden="true">C</b>옷·패브릭<em>12팀</em></h3><ol>
+<li><a href="#b-C01"><span class="code">C01</span><span class="nm">모서리 스튜디오</span><span class="it">실크스크린 티셔츠</span></a></li>
+<li><a href="#b-C02"><span class="code">C02</span><span class="nm">천천히</span><span class="it">손뜨개 모자</span></a></li>
+<li><a href="#b-C03"><span class="code">C03</span><span class="nm">두번째 셔츠</span><span class="it">업사이클 셔츠</span></a></li>
+<li><a href="#b-C04"><span class="code">C04</span><span class="nm">실밥</span><span class="it">자수 패치</span></a></li>
+<li><a href="#b-C05"><span class="code">C05</span><span class="nm">주머니 상점</span><span class="it">파우치</span></a></li>
+<li><a href="#b-C06"><span class="code">C06</span><span class="nm">바늘방</span><span class="it">손수건</span></a></li>
+<li><a href="#b-C07"><span class="code">C07</span><span class="nm">오버핏 연구소</span><span class="it">스웻셔츠</span></a></li>
+<li><a href="#b-C08"><span class="code">C08</span><span class="nm">쪽빛</span><span class="it">쪽염색 스카프</span></a></li>
+<li><a href="#b-C09"><span class="code">C09</span><span class="nm">리폼클럽</span><span class="it">데님 리폼</span></a></li>
+<li><a href="#b-C10"><span class="code">C10</span><span class="nm">양말가게 둘</span><span class="it">양말</span></a></li>
+<li><a href="#b-C11"><span class="code">C11</span><span class="nm">토트토트</span><span class="it">캔버스 토트</span></a></li>
+<li><a href="#b-C12"><span class="code">C12</span><span class="nm">해진</span><span class="it">빈티지 니트</span></a></li>
+</ol></div>
+<div class="idx-col" style="--c:10/13;--ct:4/7"><h3 class="idx-h z-d"><b aria-hidden="true">D</b>먹거리·식물<em>8팀</em></h3><ol>
+<li><a href="#b-D01"><span class="code">D01</span><span class="nm">작은불 상회</span><span class="it">핫소스</span></a></li>
+<li><a href="#b-D02"><span class="code">D02</span><span class="nm">아침빵</span><span class="it">사워도우</span></a></li>
+<li><a href="#b-D03"><span class="code">D03</span><span class="nm">풀잎가게</span><span class="it">미니 화분</span></a></li>
+<li><a href="#b-D04"><span class="code">D04</span><span class="nm">콩볶는 옥상</span><span class="it">드립 커피</span></a></li>
+<li><a href="#b-D05"><span class="code">D05</span><span class="nm">단단</span><span class="it">그래놀라</span></a></li>
+<li><a href="#b-D06"><span class="code">D06</span><span class="nm">초록손</span><span class="it">다육 식물</span></a></li>
+<li><a href="#b-D07"><span class="code">D07</span><span class="nm">레몬집</span><span class="it">레모네이드</span></a></li>
+<li><a href="#b-D08"><span class="code">D08</span><span class="nm">꿀벌상점</span><span class="it">도시 양봉 꿀</span></a></li>
+</ol><div class="recruit card"><p class="label">4회 메이커 모집</p><p class="recruit-d">2027. 7. 1 오픈</p><p class="small">부스비 하루 60,000원. 판매 수수료는 받지 않는다. 2027년 10월, 같은 옥상.</p><a class="btn btn-sm btn-ghost" href="#sub">모집 알림 받기</a></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 숫자 (쇼피스 · 검정) -->
+<section class="sec s-ink" id="numbers" aria-labelledby="num-h">
+  <div class="wrap">
+    <header class="g sh">
+      <p class="tag" style="--tc:var(--green)"><i></i><span>03 / 숫자</span></p>
+      <h2 id="num-h" style="--c:1/9;--ct:1/-1">세 번째 가판,<br>부스는 처음의 두 배</h2>
+      <p class="sh-meta" style="--c:9/13;--ct:1/6">2025년 10월, 같은 옥상에서 24칸으로 시작했다.</p>
+    </header>
+    <div class="g big-row">
+      <p class="big-n" style="--c:1/8;--ct:1/-1" aria-hidden="true">412</p>
+      <div style="--c:8/13;--ct:1/6">
+        <p class="stmt"><span class="sr">412</span>팀이 이번 회에 지원했다. 옥상에 서는 건 48팀, 8.6 대 1이다.</p>
+        <p class="stmt-facts">심사 2027. 2. 1 — 2. 20 · 심사위원 5명(메이커 3, 운영 2) · 발표 2. 28</p>
+      </div>
+    </div>
+
+    <figure class="bars">
+      <figcaption class="label bars-cap">회차별 방문객 · 3회는 목표치(하루 4,500명 × 2일)</figcaption>
+      <div class="g bar-row">
+        <p class="bar-l" style="--c:1/4;--ct:1/3;--cm:1/-1"><b>1회 · 2025. 10</b><span>부스 24</span></p>
+        <div class="bar-t" style="--c:4/12;--ct:3/6;--cm:1/4"><div class="bar" style="--w:34.4%;--bc:var(--orange)"></div></div>
+        <p class="bar-v" style="--c:12/13;--ct:6/7;--cm:4/5">3,100명</p>
+      </div>
+      <div class="g bar-row">
+        <p class="bar-l" style="--c:1/4;--ct:1/3;--cm:1/-1"><b>2회 · 2026. 5</b><span>부스 36</span></p>
+        <div class="bar-t" style="--c:4/12;--ct:3/6;--cm:1/4"><div class="bar" style="--w:75.6%;--bc:var(--yellow)"></div></div>
+        <p class="bar-v" style="--c:12/13;--ct:6/7;--cm:4/5">6,800명</p>
+      </div>
+      <div class="g bar-row">
+        <p class="bar-l" style="--c:1/4;--ct:1/3;--cm:1/-1"><b>3회 · 2027. 4</b><span>부스 48 · 목표</span></p>
+        <div class="bar-t" style="--c:4/12;--ct:3/6;--cm:1/4"><div class="bar goal" style="--w:100%"></div></div>
+        <p class="bar-v" style="--c:12/13;--ct:6/7;--cm:4/5">9,000명</p>
+      </div>
+    </figure>
+
+    <div class="facts3">
+      <div><b>26<i>팀</i></b><p>2회에서 다시 온 메이커. 2회 36팀 가운데 72%다.</p></div>
+      <div><b>22<i>팀</i></b><p>이번에 처음 서는 메이커. 26팀과 합쳐 48칸을 채운다.</p></div>
+      <div><b>0<i>%</i></b><p>판매 수수료. 메이커에게 받는 돈은 부스비 하루 60,000원뿐이다.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 시간표 -->
+<section class="sec" id="program" aria-labelledby="prog-h">
+  <div class="wrap">
+    <header class="g sh">
+      <p class="tag" style="--tc:var(--blue)"><i></i><span>04 / 시간표</span></p>
+      <h2 id="prog-h" style="--c:1/9;--ct:1/-1">이틀, 두 줄의 시간표</h2>
+      <p class="sh-meta" style="--c:9/13;--ct:1/6">무대 8회는 자유 관람이다. 워크숍 10회는 회당 12석, 모두 120석이고 1회 15,000원(재료비 포함)이다. 예약은 3월 27일 12:00에 연다.</p>
+    </header>
+    <div class="tt">
+<div class="tt-hours" aria-hidden="true"><span style="--s:1">11:00</span><span style="--s:3">12:00</span><span style="--s:5">13:00</span><span style="--s:7">14:00</span><span style="--s:9">15:00</span><span style="--s:11">16:00</span><span style="--s:13">17:00</span><span style="--s:15">18:00</span></div>
+<div class="tt-day"><i class="tt-col" style="--s:1" aria-hidden="true"></i><i class="tt-col" style="--s:3" aria-hidden="true"></i><i class="tt-col" style="--s:5" aria-hidden="true"></i><i class="tt-col" style="--s:7" aria-hidden="true"></i><i class="tt-col" style="--s:9" aria-hidden="true"></i><i class="tt-col" style="--s:11" aria-hidden="true"></i><i class="tt-col" style="--s:13" aria-hidden="true"></i><i class="tt-col" style="--s:15" aria-hidden="true"></i><i class="tt-mid" aria-hidden="true"></i><h3 class="tt-dh"><span class="tt-dn">4.17</span><span class="label">토요일 · SAT</span></h3><h4 class="tt-tr" style="--r:1">무대</h4><ol class="tt-evs"><li class="ev ev-stage" style="--r:1;--s:1;--n:2"><span class="ev-t">11:00–12:00</span><b class="ev-n">오프닝</b><span class="ev-d">48팀 한 줄 소개</span></li><li class="ev ev-stage" style="--r:1;--s:5;--n:4"><span class="ev-t">13:00–15:00</span><b class="ev-n">라이브 드로잉</b><span class="ev-d">동네지도 · 옥상 풍경 한 장</span></li><li class="ev ev-stage" style="--r:1;--s:10;--n:2"><span class="ev-t">15:30–16:30</span><b class="ev-n">토크 「작게 팔고 오래 가기」</b><span class="ev-d">종이새 프레스 × 작은불 상회</span></li><li class="ev ev-stage" style="--r:1;--s:13;--n:4"><span class="ev-t">17:00–19:00</span><b class="ev-n">디제이 셋</b><span class="ev-d">해 지는 주차장 · DJ 옥상정원</span></li></ol><h4 class="tt-tr" style="--r:2">워크숍</h4><ol class="tt-evs"><li class="ev ev-ws" style="--r:2;--s:1;--n:2"><span class="ev-t">11:00–12:00 · W01</span><b class="ev-n">리소 2색 엽서</b><span class="ev-d">모노룸 · 12석</span></li><li class="ev ev-ws" style="--r:2;--s:4;--n:3"><span class="ev-t">12:30–14:00 · W02</span><b class="ev-n">실크스크린 토트</b><span class="ev-d">모서리 스튜디오 · 12석</span></li><li class="ev ev-ws" style="--r:2;--s:8;--n:2"><span class="ev-t">14:30–15:30 · W03</span><b class="ev-n">손제본 진</b><span class="ev-d">여백출판 · 12석</span></li><li class="ev ev-ws" style="--r:2;--s:11;--n:2"><span class="ev-t">16:00–17:00 · W04</span><b class="ev-n">스티커 칼선</b><span class="ev-d">스티커공장 쿵 · 12석</span></li><li class="ev ev-ws" style="--r:2;--s:14;--n:2"><span class="ev-t">17:30–18:30 · W05</span><b class="ev-n">고무도장 새기기</b><span class="ev-d">고무도장 상점 · 12석</span></li></ol></div>
+<div class="tt-day"><i class="tt-col" style="--s:1" aria-hidden="true"></i><i class="tt-col" style="--s:3" aria-hidden="true"></i><i class="tt-col" style="--s:5" aria-hidden="true"></i><i class="tt-col" style="--s:7" aria-hidden="true"></i><i class="tt-col" style="--s:9" aria-hidden="true"></i><i class="tt-col" style="--s:11" aria-hidden="true"></i><i class="tt-col" style="--s:13" aria-hidden="true"></i><i class="tt-col" style="--s:15" aria-hidden="true"></i><i class="tt-mid" aria-hidden="true"></i><h3 class="tt-dh"><span class="tt-dn">4.18</span><span class="label">일요일 · SUN</span></h3><h4 class="tt-tr" style="--r:1">무대</h4><ol class="tt-evs"><li class="ev ev-stage" style="--r:1;--s:1;--n:2"><span class="ev-t">11:00–12:00</span><b class="ev-n">오프닝 라디오</b><span class="ev-d">오늘의 첫 손님 인터뷰</span></li><li class="ev ev-stage" style="--r:1;--s:4;--n:2"><span class="ev-t">12:30–13:30</span><b class="ev-n">토크 「진 한 권의 원가」</b><span class="ev-d">반쪽인쇄소</span></li><li class="ev ev-stage" style="--r:1;--s:7;--n:4"><span class="ev-t">14:00–16:00</span><b class="ev-n">라이브 실크스크린</b><span class="ev-d">모서리 스튜디오 · 관객 티셔츠 40장</span></li><li class="ev ev-auction" style="--r:1;--s:15;--n:2"><span class="ev-t">18:00–19:00</span><b class="ev-n">마감 경매</b><span class="ev-d">48팀이 1점씩 내놓는다</span></li></ol><h4 class="tt-tr" style="--r:2">워크숍</h4><ol class="tt-evs"><li class="ev ev-ws" style="--r:2;--s:2;--n:2"><span class="ev-t">11:30–12:30 · W06</span><b class="ev-n">쪽염색 손수건</b><span class="ev-d">쪽빛 · 12석</span></li><li class="ev ev-ws" style="--r:2;--s:5;--n:3"><span class="ev-t">13:00–14:30 · W07</span><b class="ev-n">리소 2색 엽서</b><span class="ev-d">종이새 프레스 · 12석</span></li><li class="ev ev-ws" style="--r:2;--s:9;--n:2"><span class="ev-t">15:00–16:00 · W08</span><b class="ev-n">자수 패치</b><span class="ev-d">실밥 · 12석</span></li><li class="ev ev-ws" style="--r:2;--s:12;--n:2"><span class="ev-t">16:30–17:30 · W09</span><b class="ev-n">손제본 진</b><span class="ev-d">밤산책 프레스 · 12석</span></li><li class="ev ev-ws" style="--r:2;--s:15;--n:2"><span class="ev-t">18:00–19:00 · W10</span><b class="ev-n">화분 옮겨심기</b><span class="ev-d">초록손 · 12석</span></li></ol></div>
+    </div>
+    <p class="tt-legend"><span><i style="--lc:var(--yellow)"></i>무대 · 자유 관람</span><span><i style="--lc:var(--surface)"></i>워크숍 · 예약제 12석</span><span><i style="--lc:var(--orange)"></i>마감 경매 · 부스마다 1점</span></p>
+  </div>
+</section>
+
+<!-- 05 입장권 (초록) -->
+<section class="sec s-green" id="tickets" aria-labelledby="tk-h">
+  <div class="wrap">
+    <header class="g sh">
+      <p class="tag" style="--tc:var(--yellow)"><i></i><span>05 / 입장권</span></p>
+      <h2 id="tk-h" style="--c:1/9;--ct:1/-1">입장은 무료.<br>한 시간 먼저는 8,000원</h2>
+      <p class="sh-meta" style="--c:9/13;--ct:1/6">판매 시작 3월 27일(토) 12:00. 현장 판매는 없고, 워크숍은 따로 예약한다.</p>
+    </header>
+    <div class="tk-list">
+      <article class="tk">
+        <div class="tk-stub" style="--tc:var(--bg)"><span class="label">Ticket 01 · 토·일</span><span class="tk-time">11:00</span></div>
+        <div class="tk-main"><h3>그냥 오기</h3><p>예약 없이 걸어 들어온다. 토요일과 일요일 모두 11:00부터 19:00까지.</p></div>
+        <ul class="tk-feat"><li>11:00 입장 · 토·일 모두</li><li>워크숍은 남은 자리만 10:30 현장 신청</li><li>일요일 18:00 마감 경매 참여</li></ul>
+        <div class="tk-buy"><p class="tk-price">0<small>원</small></p><a class="btn btn-ghost" href="#info">오는 길 보기</a></div>
+      </article>
+      <article class="tk tk-pick">
+        <div class="tk-stub" style="--tc:var(--yellow)"><span class="label">Ticket 02 · 하루</span><span class="tk-time">10:00</span></div>
+        <div class="tk-main"><h3>얼리 입장 <span class="tk-badge">하루 240장</span></h3><p>셔터가 올라가는 10:00에 들어온다. 첫 물량이 가장 많은 한 시간이다.</p></div>
+        <ul class="tk-feat"><li>10:00 입장 · 날짜를 골라 하루</li><li>3회 기념 리소 포스터 A3 1장(2도)</li><li>토·일 각각 240장</li></ul>
+        <div class="tk-buy"><p class="tk-price">8,000<small>원</small></p><a class="btn" href="#cta">얼리 입장권 사기</a></div>
+      </article>
+      <article class="tk">
+        <div class="tk-stub" style="--tc:var(--orange)"><span class="label">Ticket 03 · 이틀</span><span class="tk-time">10:00</span></div>
+        <div class="tk-main"><h3>이틀 패스</h3><p>토요일과 일요일 모두 10:00에 들어오고, 워크숍을 먼저 예약한다.</p></div>
+        <ul class="tk-feat"><li>토·일 10:00 입장</li><li>워크숍 1회 우선 예약 — 3월 25일, 일반 예약 이틀 전</li><li>캔버스 토트 1개 · 60장 한정</li></ul>
+        <div class="tk-buy"><p class="tk-price">14,000<small>원</small></p><a class="btn btn-ghost" href="#cta">이틀 패스 사기</a></div>
+      </article>
+    </div>
+    <p class="tk-note">10:00 얼리 입장은 하루 300명까지입니다(얼리 입장 240명 + 이틀 패스 60명). 워크숍 1회 15,000원은 입장권과 따로 결제합니다.</p>
+  </div>
+</section>
+
+<!-- 06 안내 · FAQ -->
+<section class="sec" id="info" aria-labelledby="info-h">
+  <div class="wrap">
+    <header class="g sh">
+      <p class="tag" style="--tc:var(--orange)"><i></i><span>06 / 안내</span></p>
+      <h2 id="info-h" style="--c:1/9;--ct:1/-1">오는 길,<br>그리고 자주 묻는 것</h2>
+    </header>
+    <div class="g info-grid">
+      <div style="--c:1/6;--ct:1/-1">
+        <div class="slot map-slot card" aria-hidden="true">
+          <svg><defs><pattern id="gr1" width="28" height="28" patternUnits="userSpaceOnUse"><path class="pt-line" d="M28 0H0V28"/></pattern></defs><rect width="100%" height="100%" fill="url(#gr1)"/><rect class="pt-pin" x="58%" y="36%" width="13%" height="20%"/></svg>
+          <span class="slot-cap">약도 이미지 교체 · 16:9</span>
+        </div>
+        <dl class="info">
+          <div><dt>주소</dt><dd>서울 성동구 성수동2가 가판로 24, 주차빌딩 R층. 경사로로 걸어 올라온다.</dd></div>
+          <div><dt>지하철</dt><dd>2호선 성수역 4번 출구에서 걸어서 7분.</dd></div>
+          <div><dt>주차</dt><dd>주차장이지만 주차는 안 된다. 옥상 전체가 시장이다.</dd></div>
+          <div><dt>비 오는 날</dt><dd>3층 실내로 옮긴다. 부스 번호는 같다.</dd></div>
+        </dl>
+      </div>
+      <div class="faq" style="--c:7/13;--ct:1/-1">
+        <details open><summary><span class="q">Q1</span><span>비가 오면 어떻게 되나요?</span><span class="pm" aria-hidden="true"></span></summary><p class="a">3층 실내 주차장으로 옮깁니다. 부스 번호와 배치는 같고, 무대 공연만 1시간 줄어듭니다. 결정은 전날 18:00에 공지합니다.</p></details>
+        <details><summary><span class="q">Q2</span><span>카드 결제가 되나요?</span><span class="pm" aria-hidden="true"></span></summary><p class="a">48팀 모두 카드와 계좌이체를 받습니다. 현금만 받는 부스는 없습니다.</p></details>
+        <details><summary><span class="q">Q3</span><span>반려견과 함께 가도 되나요?</span><span class="pm" aria-hidden="true"></span></summary><p class="a">목줄을 한 반려견은 들어올 수 있습니다. 먹거리 구역(D) 안쪽만 피해 주세요.</p></details>
+        <details><summary><span class="q">Q4</span><span>얼리 입장권을 환불할 수 있나요?</span><span class="pm" aria-hidden="true"></span></summary><p class="a">4월 14일 23:59까지 전액 환불합니다. 그 뒤에는 양도만 가능합니다.</p></details>
+        <details><summary><span class="q">Q5</span><span>워크숍을 현장에서 신청할 수 있나요?</span><span class="pm" aria-hidden="true"></span></summary><p class="a">예약 후 남은 자리만 당일 10:30부터 안내 데스크에서 받습니다. 회당 12명입니다.</p></details>
+        <details><summary><span class="q">Q6</span><span>다음 메이커 모집은 언제인가요?</span><span class="pm" aria-hidden="true"></span></summary><p class="a">4회(2027년 10월) 모집은 7월 1일에 엽니다. 부스비는 하루 60,000원이고 판매 수수료는 받지 않습니다.</p></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA (노랑) -->
+<section class="sec s-yellow cta" id="cta" aria-labelledby="cta-h">
+  <div class="wrap">
+    <p class="sticker">현장 판매 없음</p>
+    <p class="cta-date" aria-hidden="true">4.17–18</p>
+    <div class="g cta-sub">
+      <div style="--c:1/8;--ct:1/-1">
+        <h2 id="cta-h"><span class="sr">4월 17일부터 18일까지. </span>토요일 아침 10시,<br>옥상 셔터가 올라간다.</h2>
+        <p class="small">얼리 입장권은 3월 27일 12:00부터 하루 240장씩 판다.</p>
+      </div>
+      <div class="cta-row" style="--c:8/13;--ct:1/-1">
+        <a class="btn btn-ink" href="#tickets">얼리 입장권 사기 <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#map">부스 지도 다시 보기</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="strip" aria-hidden="true"><i class="z-a"></i><i class="z-a"></i><i class="z-a"></i><i class="z-a"></i><i class="z-a"></i><i class="z-a"></i><i class="z-a"></i><i class="z-a"></i><i class="z-a"></i><i class="z-a"></i><i class="z-a"></i><i class="z-a"></i><i class="z-a"></i><i class="z-a"></i><i class="z-a"></i><i class="z-a"></i><i class="z-b"></i><i class="z-b"></i><i class="z-b"></i><i class="z-b"></i><i class="z-b"></i><i class="z-b"></i><i class="z-b"></i><i class="z-b"></i><i class="z-b"></i><i class="z-b"></i><i class="z-b"></i><i class="z-b"></i><i class="z-c"></i><i class="z-c"></i><i class="z-c"></i><i class="z-c"></i><i class="z-c"></i><i class="z-c"></i><i class="z-c"></i><i class="z-c"></i><i class="z-c"></i><i class="z-c"></i><i class="z-c"></i><i class="z-c"></i><i class="z-d"></i><i class="z-d"></i><i class="z-d"></i><i class="z-d"></i><i class="z-d"></i><i class="z-d"></i><i class="z-d"></i><i class="z-d"></i></div>
+  <div class="wrap">
+    <div class="g foot-in">
+      <div style="--c:1/5;--ct:1/-1">
+        <p class="foot-brand">GAPAN</p>
+        <p class="foot-tag">가판 마켓 · 3회 · 서울 성수. 주차빌딩 옥상에서 1년에 두 번 여는 메이커 시장. 다음 회는 2027년 10월.</p>
+      </div>
+      <nav style="--c:5/9;--ct:1/-1" aria-label="푸터 메뉴">
+        <div class="g" style="--gut:20px;grid-template-columns:repeat(3,minmax(0,1fr))">
+          <div style="--c:auto;--ct:auto;--cm:auto"><p class="foot-h">시장</p><ul><li><a href="#map">부스 지도</a></li><li><a href="#makers">메이커 48팀</a></li><li><a href="#program">시간표</a></li></ul></div>
+          <div style="--c:auto;--ct:auto;--cm:auto"><p class="foot-h">방문</p><ul><li><a href="#tickets">입장권</a></li><li><a href="#info">오는 길</a></li><li><a href="#info">자주 묻는 것</a></li></ul></div>
+          <div style="--c:auto;--ct:auto;--cm:auto"><p class="foot-h">메이커</p><ul><li><a href="#sub">4회 모집 7. 1</a></li><li><a href="#numbers">부스비 안내</a></li><li><a href="mailto:hello@gapan.example">문의 메일</a></li></ul></div>
+        </div>
+      </nav>
+      <form class="sub" id="sub" style="--c:9/13;--ct:1/5" novalidate>
+        <label class="label" for="em">다음 회 소식</label>
+        <p>메이커 모집과 입장권이 열리는 날에만 보낸다. 한 달에 한 번을 넘지 않는다.</p>
+        <div class="sub-row"><input id="em" name="email" type="email" required autocomplete="email" placeholder="이메일 주소"><button class="btn" type="submit">알림 받기</button></div>
+        <output aria-live="polite"></output>
+      </form>
+    </div>
+    <div class="foot-b"><span>© 2027 가판 마켓 운영위원회</span><a href="#top">맨 위로 ↑</a></div>
+  </div>
+</footer>
+
+<script>
+(()=>{
+  // 구독 폼 (데모) — 실제 전송은 action/fetch로 교체
+  const f=document.getElementById('sub');
+  f.addEventListener('submit',e=>{e.preventDefault();const o=f.querySelector('output'),i=f.querySelector('input');
+    o.textContent=i.checkValidity()?'등록했습니다. 4회 메이커 모집 소식부터 보냅니다.':'이메일 주소를 다시 확인해 주세요.';});
+  // 내비 현재 위치 표시
+  const links=[...document.querySelectorAll('.nav-links a')];
+  if('IntersectionObserver' in window){
+    const io=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;
+      links.forEach(a=>a.hash==='#'+en.target.id?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));}),{rootMargin:'-45% 0px -50% 0px'});
+    document.querySelectorAll('main section[id]').forEach(s=>io.observe(s));
+  }
+})();
+</script>
+</body>
+</html>
