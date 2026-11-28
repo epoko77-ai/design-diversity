@@ -1,6 +1,6 @@
 # Design Diversity
 
-![Design Diversity v5 — 디자인 팩 100종, 전부 바로 씁니다. PPT 60 · 웹 30 · HTML 발표 10 (powered by Opus 5.5)](./assets/v5-renewal.png)
+![Design Diversity v5 — AI에게 맡겨도, 뻔하지 않게. Claude에게 팩 하나만 지정하면 그 디자인 그대로 — PPT 60 · 웹 30 · HTML 발표 10 (powered by Opus 5.5)](./assets/v5-renewal.png)
 
 > AI에게 PPT·웹사이트를 맡기면 결과물이 늘 비슷합니다. **design-pick 스킬**을 설치하면,
 > 서로 뚜렷이 구별되는 **100가지 디자인 스타일** 중 하나를 골라 Claude가 그 스타일대로 만들어 줍니다.
