@@ -17,7 +17,8 @@
 **발행:**
 - GitHub: https://github.com/epoko77-ai/design-diversity (공개)
 - 사이트(production): https://design-diversity.vercel.app — Vercel 프로젝트 `site` (team epoko77-9135), Deployment Protection 해제됨
-- 카탈로그: 100팩 (PPT 50 + 웹 50), 전부 status pass. 표준 80 + 프리미엄 20. 프리미엄 팩은 팩당 5~7 상세페이지(catalog.json schema v2: category + pages). PPT는 차트 + 다이어그램·컴포넌트 키트 포함
+- 카탈로그: 110팩 (PPT 60 + 웹 50). **PPT 60팩 전부 v5 = 팩마다 편집 가능한 네이티브 `template.pptx`(18~22장)** + v5 prompt.md·tokens·meta + 20장 페이지(WebP). 레퍼런스 미러 10팩은 fidelity 게이트 통과(`_workspace/renewal_v5/_fidelity/verdicts.json`), 실제 기업·기관명·로고·문장은 가상 대체
+- v5 엔진: `scripts/pptx_kit/`(kit.py·check_pack.py·render_pp.py·KIT_API.md), 승격 `scripts/promote_v5.py`. 작업 원본·지침서(AGENT_BRIEF.md)·큐는 `_workspace/renewal_v5/`(gitignore). 렌더는 PowerPoint(AppleScript), LibreOffice 금지(Pretendard 굵기 오렌더)
 
 **변경 이력:**
 | 날짜 | 변경 내용 | 대상 | 사유 |
