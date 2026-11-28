@@ -7334,7 +7334,7 @@
       "family": "samsung-global-ir",
       "category": "premium",
       "display_name": "삼성전자 IR 절제",
-      "summary": "삼성·LG 같은 글로벌 대기업이 분기 실적을 발표할 때 쓰는 영문 IR 자료 스타일. 강조는 진한 파랑 한 가지뿐, 표는 가로 줄 한 줄로 정리, 차트는 깨끗한 흰 배경에 막대 두 가지 색만. 화려하지 않으면서 격조 있게 보이는 보수적 톤 — 분기·연간 실적 보고, 글로벌 투자자 대상 IR에 어울립니다.",
+      "summary": "글로벌 대기업 분기 IR 컨퍼런스 콜 덱을 그대로 옮긴 미러 템플릿. 강조는 파랑 #0028A8 한 가지, 흰 본문 상단의 네이비 헤더 그라데이션, 가로 헤어라인 표와 강조열 상자, 회색·파랑 2색 막대 + 흰 점 영업이익 선, 거대 KPI, 다크 네이비 표지·마무리. 가상 회사 한결전자로 바꾼 네이티브 .pptx 템플릿 18장 포함.",
       "axes": {
         "color": "vivid-primary",
         "type": "minimal-sans",
@@ -7342,60 +7342,103 @@
         "space": "balanced",
         "motion": "subtle"
       },
-      "preview": "design-packs/ppt-samsung-ir-restrained/preview.png",
+      "preview": "design-packs/ppt-samsung-ir-restrained/preview.webp",
       "pages": [
         {
           "id": "cover",
-          "label": "표지 (Cover)",
-          "img": "design-packs/ppt-samsung-ir-restrained/pages/01-cover.png"
+          "label": "cover",
+          "img": "design-packs/ppt-samsung-ir-restrained/pages/01-cover.webp"
         },
         {
-          "id": "agenda",
-          "label": "목차 (Index)",
-          "img": "design-packs/ppt-samsung-ir-restrained/pages/02-agenda.png"
+          "id": "disclaimer",
+          "label": "disclaimer",
+          "img": "design-packs/ppt-samsung-ir-restrained/pages/02-disclaimer.webp"
         },
         {
-          "id": "section",
-          "label": "섹션 표지 (Presenters 양식)",
-          "img": "design-packs/ppt-samsung-ir-restrained/pages/03-section.png"
+          "id": "index",
+          "label": "index",
+          "img": "design-packs/ppt-samsung-ir-restrained/pages/03-index.webp"
         },
         {
-          "id": "key-message",
-          "label": "핵심 메시지 (Highlights KPI pair)",
-          "img": "design-packs/ppt-samsung-ir-restrained/pages/04-key-message.png"
+          "id": "presenters",
+          "label": "presenters",
+          "img": "design-packs/ppt-samsung-ir-restrained/pages/04-presenters.webp"
         },
         {
-          "id": "chart",
-          "label": "데이터 차트 (bar_op_combo_frameless)",
-          "img": "design-packs/ppt-samsung-ir-restrained/pages/05-chart.png"
+          "id": "highlights",
+          "label": "highlights",
+          "img": "design-packs/ppt-samsung-ir-restrained/pages/05-highlights.webp"
         },
         {
-          "id": "diagram",
-          "label": "다이어그램 (Memory commentary 양식)",
-          "img": "design-packs/ppt-samsung-ir-restrained/pages/06-diagram.png"
+          "id": "kpi-message",
+          "label": "kpi message",
+          "img": "design-packs/ppt-samsung-ir-restrained/pages/06-kpi-message.webp"
         },
         {
-          "id": "cards",
-          "label": "인포그래픽 카드 그리드 (Business Segment 표 2개)",
-          "img": "design-packs/ppt-samsung-ir-restrained/pages/07-cards.png"
+          "id": "quarterly-trend-hero-chart",
+          "label": "quarterly trend hero chart",
+          "img": "design-packs/ppt-samsung-ir-restrained/pages/07-quarterly-trend-hero-chart.webp"
         },
         {
-          "id": "comparison",
-          "label": "비교 표 (Appendix 1 main + mini-table)",
-          "img": "design-packs/ppt-samsung-ir-restrained/pages/08-comparison.png"
+          "id": "results-financial-data",
+          "label": "results financial data",
+          "img": "design-packs/ppt-samsung-ir-restrained/pages/08-results-financial-data.webp"
         },
         {
-          "id": "narrative",
-          "label": "인용·서술 (segment commentary)",
-          "img": "design-packs/ppt-samsung-ir-restrained/pages/09-narrative.png"
+          "id": "section-index",
+          "label": "section index",
+          "img": "design-packs/ppt-samsung-ir-restrained/pages/09-section-index.webp"
+        },
+        {
+          "id": "segment-tables",
+          "label": "segment tables",
+          "img": "design-packs/ppt-samsung-ir-restrained/pages/10-segment-tables.webp"
+        },
+        {
+          "id": "segment-commentary-stacked",
+          "label": "segment commentary stacked",
+          "img": "design-packs/ppt-samsung-ir-restrained/pages/11-segment-commentary-stacked.webp"
+        },
+        {
+          "id": "segment-commentary-share",
+          "label": "segment commentary share",
+          "img": "design-packs/ppt-samsung-ir-restrained/pages/12-segment-commentary-share.webp"
+        },
+        {
+          "id": "segment-commentary-single",
+          "label": "segment commentary single",
+          "img": "design-packs/ppt-samsung-ir-restrained/pages/13-segment-commentary-single.webp"
+        },
+        {
+          "id": "segment-commentary-two-charts",
+          "label": "segment commentary two charts",
+          "img": "design-packs/ppt-samsung-ir-restrained/pages/14-segment-commentary-two-charts.webp"
+        },
+        {
+          "id": "section-index-appendix",
+          "label": "section index appendix",
+          "img": "design-packs/ppt-samsung-ir-restrained/pages/15-section-index-appendix.webp"
+        },
+        {
+          "id": "appendix-financial-position",
+          "label": "appendix financial position",
+          "img": "design-packs/ppt-samsung-ir-restrained/pages/16-appendix-financial-position.webp"
+        },
+        {
+          "id": "appendix-cash-flow",
+          "label": "appendix cash flow",
+          "img": "design-packs/ppt-samsung-ir-restrained/pages/17-appendix-cash-flow.webp"
         },
         {
           "id": "closing",
-          "label": "결론 (Thank you)",
-          "img": "design-packs/ppt-samsung-ir-restrained/pages/10-closing.png"
+          "label": "closing",
+          "img": "design-packs/ppt-samsung-ir-restrained/pages/18-closing.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-samsung-ir-restrained/template.pptx",
+      "slide_count": 18
     },
     {
       "slug": "ppt-skt-interactive-ai-pyramid",
@@ -7530,7 +7573,7 @@
       "family": "hyundai-cinematic",
       "category": "premium",
       "display_name": "현대차 시네마틱 인베스터데이",
-      "summary": "현대차 인베스터데이처럼 다크 네이비 무대에 미래적 사이안 라인이 흐르는 컨퍼런스 키노트 톤. 거대한 흰색 숫자, ∞ 모양 컨셉 다이어그램, 7장 카드에 큰 사이안 숫자가 박힌 양식 — AI·EV·미래 모빌리티·신사업 발표, 테크 컨퍼런스 키노트에 어울립니다.",
+      "summary": "자동차 그룹 CEO 인베스터 데이처럼 남색 무대 #101838 위에 사이안 #66FFFF 한 색이 발광하는 IR 키노트 템플릿. 좌·우 가장자리의 꼭짓점 발광 셰브런, 제목 아래 수평 렌즈 광선, ∞ 컨셉 다이어그램, 블루→틸 단계 탭이 얹힌 면적·라인 차트, 칸 채움 밸류체인 표, 3+4 번호 카드를 원본 관찰값대로 담은 19장 네이티브 .pptx. 모빌리티·에너지·신사업 투자자 설명회에 맞는다.",
       "axes": {
         "color": "dark",
         "type": "heavy-display",
@@ -7538,60 +7581,108 @@
         "space": "balanced",
         "motion": "subtle"
       },
-      "preview": "design-packs/ppt-hyundai-cinematic-investor-day/preview.png",
+      "preview": "design-packs/ppt-hyundai-cinematic-investor-day/preview.webp",
       "pages": [
         {
-          "id": "cover",
-          "label": "표지 — 좌측 5-stack chevron + 영문 '2024 CEO Investor Day' 흰색 (페이지 번호·헤더 마크 없음)",
-          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/01-cover.png"
+          "id": "cover-chevron-5stack",
+          "label": "cover chevron 5stack",
+          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/01-cover-chevron-5stack.webp"
         },
         {
-          "id": "agenda",
-          "label": "아젠다 — 좌 35% pill stack + 우 60% 키 메시지 + 차량 underlay (본문 mode B)",
-          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/02-agenda.png"
+          "id": "agenda-pill-arrow",
+          "label": "agenda pill arrow",
+          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/02-agenda-pill-arrow.webp"
         },
         {
-          "id": "section",
-          "label": "메인 챕터 슬레이트 — 우측 4-stack chevron + 사이안 영문 타이틀 #66FFFF + (다단어 시) 한글 부제. p-17 sub-chapter Mode C secondary",
-          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/03-section.png"
+          "id": "chapter-single-word",
+          "label": "chapter single word",
+          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/03-chapter-single-word.webp"
         },
         {
-          "id": "key-message",
-          "label": "거대 KPI 히어로 — 흰색 140-160pt + 단위 + 3-pill row + 하단 panoramic 차량 사진 (p-18 양식)",
-          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/04-key-message.png"
+          "id": "kpi-band-2row",
+          "label": "kpi band 2row",
+          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/04-kpi-band-2row.webp"
         },
         {
-          "id": "chart",
-          "label": "라인 차트 + Chevron-tabbed 단계 헤더 (초기/성장기/성숙기) — 사이안 단색 패밀리 tonal, Source 캡션 의무. stacked bar(p-60)·도넛 trio(p-16)·라인+region(p-10) secondary",
-          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/05-chart.png"
+          "id": "kpi-hero-pill-panorama",
+          "label": "kpi hero pill panorama",
+          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/05-kpi-hero-pill-panorama.webp"
         },
         {
-          "id": "diagram",
-          "label": "HYUNDAI WAY ∞ 인피니티 다이어그램 — 컨셉 아키텍처 hero (deck 전체 단 1번). SDV hub-spoke(p-35)·글로벌 지도(p-22) secondary",
-          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/06-diagram.png"
+          "id": "concept-infinity",
+          "label": "concept infinity",
+          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/06-concept-infinity.webp"
         },
         {
-          "id": "cards",
-          "label": "카드 enumerator 그리드 — 4+3 비대칭 7카드, 거대 사이안 SOLID 숫자 01~07 (80-100pt #66FFFF). 3-col icon+bullet(p-26)·4-col KPI(p-04)·pill row(p-18) secondary",
-          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/07-cards.png"
+          "id": "chapter-multi-word",
+          "label": "chapter multi word",
+          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/07-chapter-multi-word.webp"
         },
         {
-          "id": "comparison",
-          "label": "밸류체인 3-col 테이블 + chevron-tab 헤더 (Upstream/Midstream/Downstream) — horizontal hairline only. 시계열 3-col(p-65)·중앙 hub(p-67) secondary",
-          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/08-comparison.png"
+          "id": "narrative-4-stagger",
+          "label": "narrative 4 stagger",
+          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/08-narrative-4-stagger.webp"
         },
         {
-          "id": "narrative",
-          "label": "narrative — 좌 60% 정확히 4-card stack + 우 40% 산업 사진 클로즈업 hero. 중앙 IONIQ+UNIQUE BRAND(p-15) secondary",
-          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/09-narrative.png"
+          "id": "donut-trio-stairs",
+          "label": "donut trio stairs",
+          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/09-donut-trio-stairs.webp"
         },
         {
-          "id": "closing",
-          "label": "클로징 — 좌측 5-stack chevron 미러 + 영문 'THANK YOU' 흰색 72-80pt (표지와 bookend, 헤더 마크·페이지 번호 없음). 3-badge recap(p-69)·4-badge values(p-70) secondary",
-          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/10-closing.png"
+          "id": "sdv-hub-spoke",
+          "label": "sdv hub spoke",
+          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/10-sdv-hub-spoke.webp"
+        },
+        {
+          "id": "cards-3plus4-enumerator",
+          "label": "cards 3plus4 enumerator",
+          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/11-cards-3plus4-enumerator.webp"
+        },
+        {
+          "id": "subchapter-split-panel",
+          "label": "subchapter split panel",
+          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/12-subchapter-split-panel.webp"
+        },
+        {
+          "id": "line-area-stage-band",
+          "label": "line area stage band",
+          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/13-line-area-stage-band.webp"
+        },
+        {
+          "id": "value-chain-table",
+          "label": "value chain table",
+          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/14-value-chain-table.webp"
+        },
+        {
+          "id": "chapter-financial",
+          "label": "chapter financial",
+          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/15-chapter-financial.webp"
+        },
+        {
+          "id": "stacked-bar-invest",
+          "label": "stacked bar invest",
+          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/16-stacked-bar-invest.webp"
+        },
+        {
+          "id": "period-3col-badges",
+          "label": "period 3col badges",
+          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/17-period-3col-badges.webp"
+        },
+        {
+          "id": "three-circle-badge",
+          "label": "three circle badge",
+          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/18-three-circle-badge.webp"
+        },
+        {
+          "id": "closing-thank-you",
+          "label": "closing thank you",
+          "img": "design-packs/ppt-hyundai-cinematic-investor-day/pages/19-closing-thank-you.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-hyundai-cinematic-investor-day/template.pptx",
+      "slide_count": 19
     },
     {
       "slug": "ppt-naver-integrated-report-award",
@@ -7711,7 +7802,7 @@
       "family": "kakao-conservative-earnings",
       "category": "premium",
       "display_name": "카카오 1Q26 보수 IR",
-      "summary": "카카오 분기 실적발표 스타일. 회색 배경에 옐로우 강조 한두 점, 좌측 끝에 반쪽 알약 타이틀, 분기 비교 표에 1분기 칸을 빨강 네모로 둘러싼 IR 분석가 데크 — 보수적 톤의 분기·연간 실적 발표, 테크 기업 IR에 어울립니다.",
+      "summary": "국내 플랫폼 기업 분기 실적발표 원본(15p)을 미러한 보수 IR 템플릿. 회색 캔버스, 좌측 끝 반쪽 알약 타이틀, 직각 막대·직접 라벨, 옐로우 헤더 어닝 표와 현재 분기 빨강 사각, 마지막 막대만 옐로우인 MAU. 네이티브 .pptx 템플릿 18장(v3 미러 슬롯 10 + 원본 문법 확장 8).",
       "axes": {
         "color": "accent-signal",
         "type": "humanist-sans",
@@ -7719,60 +7810,103 @@
         "space": "balanced",
         "motion": "subtle"
       },
-      "preview": "design-packs/ppt-kakao-friendly-card-news/preview.png",
+      "preview": "design-packs/ppt-kakao-friendly-card-news/preview.webp",
       "pages": [
         {
           "id": "cover",
-          "label": "표지 (kakao 옐로우",
-          "img": "design-packs/ppt-kakao-friendly-card-news/pages/01-cover.png"
+          "label": "cover",
+          "img": "design-packs/ppt-kakao-friendly-card-news/pages/01-cover.webp"
         },
         {
-          "id": "agenda",
-          "label": "목차",
-          "img": "design-packs/ppt-kakao-friendly-card-news/pages/02-agenda.png"
+          "id": "disclaimer",
+          "label": "disclaimer",
+          "img": "design-packs/ppt-kakao-friendly-card-news/pages/02-disclaimer.webp"
         },
         {
-          "id": "section",
-          "label": "섹션 표지",
-          "img": "design-packs/ppt-kakao-friendly-card-news/pages/03-section.png"
+          "id": "contents-table",
+          "label": "contents table",
+          "img": "design-packs/ppt-kakao-friendly-card-news/pages/03-contents-table.webp"
         },
         {
-          "id": "key-message",
-          "label": "핵심 메시지",
-          "img": "design-packs/ppt-kakao-friendly-card-news/pages/04-key-message.png"
+          "id": "revenue-mix-tree",
+          "label": "revenue mix tree",
+          "img": "design-packs/ppt-kakao-friendly-card-news/pages/04-revenue-mix-tree.webp"
         },
         {
-          "id": "chart",
-          "label": "데이터 차트",
-          "img": "design-packs/ppt-kakao-friendly-card-news/pages/05-chart.png"
+          "id": "segment-share-stack",
+          "label": "segment share stack",
+          "img": "design-packs/ppt-kakao-friendly-card-news/pages/05-segment-share-stack.webp"
         },
         {
-          "id": "diagram",
-          "label": "다이어그램",
-          "img": "design-packs/ppt-kakao-friendly-card-news/pages/06-diagram.png"
+          "id": "two-row-chart-metric",
+          "label": "two row chart metric",
+          "img": "design-packs/ppt-kakao-friendly-card-news/pages/06-two-row-chart-metric.webp"
         },
         {
-          "id": "cards",
-          "label": "인포그래픽 카드",
-          "img": "design-packs/ppt-kakao-friendly-card-news/pages/07-cards.png"
+          "id": "two-row-chart-inset",
+          "label": "two row chart inset",
+          "img": "design-packs/ppt-kakao-friendly-card-news/pages/07-two-row-chart-inset.webp"
         },
         {
-          "id": "comparison",
-          "label": "비교 표",
-          "img": "design-packs/ppt-kakao-friendly-card-news/pages/08-comparison.png"
+          "id": "three-col-small-multiples",
+          "label": "three col small multiples",
+          "img": "design-packs/ppt-kakao-friendly-card-news/pages/08-three-col-small-multiples.webp"
         },
         {
-          "id": "narrative",
-          "label": "인용·서술",
-          "img": "design-packs/ppt-kakao-friendly-card-news/pages/09-narrative.png"
+          "id": "two-table-red-box",
+          "label": "two table red box",
+          "img": "design-packs/ppt-kakao-friendly-card-news/pages/09-two-table-red-box.webp"
         },
         {
-          "id": "closing",
-          "label": "결론·CTA",
-          "img": "design-packs/ppt-kakao-friendly-card-news/pages/10-closing.png"
+          "id": "combo-profit",
+          "label": "combo profit",
+          "img": "design-packs/ppt-kakao-friendly-card-news/pages/10-combo-profit.webp"
+        },
+        {
+          "id": "stack-ratio-line",
+          "label": "stack ratio line",
+          "img": "design-packs/ppt-kakao-friendly-card-news/pages/11-stack-ratio-line.webp"
+        },
+        {
+          "id": "single-yellow-mau",
+          "label": "single yellow mau",
+          "img": "design-packs/ppt-kakao-friendly-card-news/pages/12-single-yellow-mau.webp"
+        },
+        {
+          "id": "quarter-gantt",
+          "label": "quarter gantt",
+          "img": "design-packs/ppt-kakao-friendly-card-news/pages/13-quarter-gantt.webp"
+        },
+        {
+          "id": "esg-image-slots",
+          "label": "esg image slots",
+          "img": "design-packs/ppt-kakao-friendly-card-news/pages/14-esg-image-slots.webp"
+        },
+        {
+          "id": "appendix-divider",
+          "label": "appendix divider",
+          "img": "design-packs/ppt-kakao-friendly-card-news/pages/15-appendix-divider.webp"
+        },
+        {
+          "id": "full-earnings-table",
+          "label": "full earnings table",
+          "img": "design-packs/ppt-kakao-friendly-card-news/pages/16-full-earnings-table.webp"
+        },
+        {
+          "id": "opex-variance-matrix",
+          "label": "opex variance matrix",
+          "img": "design-packs/ppt-kakao-friendly-card-news/pages/17-opex-variance-matrix.webp"
+        },
+        {
+          "id": "closing-thanks",
+          "label": "closing thanks",
+          "img": "design-packs/ppt-kakao-friendly-card-news/pages/18-closing-thanks.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-kakao-friendly-card-news/template.pptx",
+      "slide_count": 18
     },
     {
       "slug": "ppt-motie-slogan-infographic",
@@ -7780,7 +7914,7 @@
       "family": "korea-gov-slogan-deck",
       "category": "premium",
       "display_name": "산업통상부 슬로건 캘리그래피",
-      "summary": "한국 정부 부처 업무보고 톤. 거대한 한글 캘리그래피 손글씨 슬로건이 풀스크린으로 박히고, 한반도·세계지도 인포그래픽과 영웅 실루엣(이순신 등), 시안+옐로그린 빛이 흐르는 다이어그램이 등장. 차트·표 없이 큰 숫자 카드만 — 정부·공공·정책 비전 발표, 국가 전략 보고에 어울립니다.",
+      "summary": "한국 정부 부처 업무보고 PPT의 시각 문법 미러 템플릿(문구는 전부 새 가상 문장). 화면을 지배하는 한 줄 슬로건(강조 음절 골드), 인용부호로 감싼 정책방향 인트로, 네이비 풀스크린과 페일블루 본문의 교대, 블루 칩 카드, 한반도·세계지도 핀 인포그래픽, 반원 호 글로우 다이어그램. 차트 없이 문장 속 굵은 숫자로 정량을 말한다. 가상 기관 '산업미래부' 기준 네이티브 .pptx 20장.",
       "axes": {
         "color": "navy-mono-with-gold-cyan-accent",
         "type": "slogan-calligraphy-driven",
@@ -7788,60 +7922,113 @@
         "space": "generous-breathing-slogan-dominant",
         "motion": "none"
       },
-      "preview": "design-packs/ppt-motie-slogan-infographic/preview.png",
+      "preview": "design-packs/ppt-motie-slogan-infographic/preview.webp",
       "pages": [
         {
           "id": "cover",
-          "label": "표지",
-          "img": "design-packs/ppt-motie-slogan-infographic/pages/01-cover.png"
+          "label": "cover",
+          "img": "design-packs/ppt-motie-slogan-infographic/pages/01-cover.webp"
         },
         {
-          "id": "agenda",
-          "label": "목차",
-          "img": "design-packs/ppt-motie-slogan-infographic/pages/02-agenda.png"
+          "id": "achievements-row",
+          "label": "achievements row",
+          "img": "design-packs/ppt-motie-slogan-infographic/pages/02-achievements-row.webp"
         },
         {
-          "id": "section",
-          "label": "섹션 표지",
-          "img": "design-packs/ppt-motie-slogan-infographic/pages/03-section.png"
+          "id": "quote-photo",
+          "label": "quote photo",
+          "img": "design-packs/ppt-motie-slogan-infographic/pages/03-quote-photo.webp"
         },
         {
-          "id": "key-message",
-          "label": "핵심 메시지",
-          "img": "design-packs/ppt-motie-slogan-infographic/pages/04-key-message.png"
+          "id": "diagnosis-split",
+          "label": "diagnosis split",
+          "img": "design-packs/ppt-motie-slogan-infographic/pages/04-diagnosis-split.webp"
         },
         {
-          "id": "chart",
-          "label": "데이터 차트",
-          "img": "design-packs/ppt-motie-slogan-infographic/pages/05-chart.png"
+          "id": "slogan-light",
+          "label": "slogan light",
+          "img": "design-packs/ppt-motie-slogan-infographic/pages/05-slogan-light.webp"
         },
         {
-          "id": "diagram",
-          "label": "다이어그램",
-          "img": "design-packs/ppt-motie-slogan-infographic/pages/06-diagram.png"
+          "id": "policy-directions",
+          "label": "policy directions",
+          "img": "design-packs/ppt-motie-slogan-infographic/pages/06-policy-directions.webp"
         },
         {
-          "id": "cards",
-          "label": "인포그래픽 카드",
-          "img": "design-packs/ppt-motie-slogan-infographic/pages/07-cards.png"
+          "id": "direction-intro-1",
+          "label": "direction intro 1",
+          "img": "design-packs/ppt-motie-slogan-infographic/pages/07-direction-intro-1.webp"
         },
         {
-          "id": "comparison",
-          "label": "비교 표",
-          "img": "design-packs/ppt-motie-slogan-infographic/pages/08-comparison.png"
+          "id": "label-list",
+          "label": "label list",
+          "img": "design-packs/ppt-motie-slogan-infographic/pages/08-label-list.webp"
         },
         {
-          "id": "narrative",
-          "label": "인용·서술",
-          "img": "design-packs/ppt-motie-slogan-infographic/pages/09-narrative.png"
+          "id": "korea-map-pins",
+          "label": "korea map pins",
+          "img": "design-packs/ppt-motie-slogan-infographic/pages/09-korea-map-pins.webp"
         },
         {
-          "id": "closing",
-          "label": "결론·CTA",
-          "img": "design-packs/ppt-motie-slogan-infographic/pages/10-closing.png"
+          "id": "isometric-zones",
+          "label": "isometric zones",
+          "img": "design-packs/ppt-motie-slogan-infographic/pages/10-isometric-zones.webp"
+        },
+        {
+          "id": "direction-intro-2",
+          "label": "direction intro 2",
+          "img": "design-packs/ppt-motie-slogan-infographic/pages/11-direction-intro-2.webp"
+        },
+        {
+          "id": "arc-diagram-glow",
+          "label": "arc diagram glow",
+          "img": "design-packs/ppt-motie-slogan-infographic/pages/12-arc-diagram-glow.webp"
+        },
+        {
+          "id": "three-card-strip",
+          "label": "three card strip",
+          "img": "design-packs/ppt-motie-slogan-infographic/pages/13-three-card-strip.webp"
+        },
+        {
+          "id": "industry-grid",
+          "label": "industry grid",
+          "img": "design-packs/ppt-motie-slogan-infographic/pages/14-industry-grid.webp"
+        },
+        {
+          "id": "direction-intro-3",
+          "label": "direction intro 3",
+          "img": "design-packs/ppt-motie-slogan-infographic/pages/15-direction-intro-3.webp"
+        },
+        {
+          "id": "world-map-pins",
+          "label": "world map pins",
+          "img": "design-packs/ppt-motie-slogan-infographic/pages/16-world-map-pins.webp"
+        },
+        {
+          "id": "investment-table",
+          "label": "investment table",
+          "img": "design-packs/ppt-motie-slogan-infographic/pages/17-investment-table.webp"
+        },
+        {
+          "id": "breakwater-3col",
+          "label": "breakwater 3col",
+          "img": "design-packs/ppt-motie-slogan-infographic/pages/18-breakwater-3col.webp"
+        },
+        {
+          "id": "closing-assembly",
+          "label": "closing assembly",
+          "img": "design-packs/ppt-motie-slogan-infographic/pages/19-closing-assembly.webp"
+        },
+        {
+          "id": "closing-quote",
+          "label": "closing quote",
+          "img": "design-packs/ppt-motie-slogan-infographic/pages/20-closing-quote.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-motie-slogan-infographic/template.pptx",
+      "slide_count": 20
     },
     {
       "slug": "ppt-msit-ai-three-powers",
@@ -7966,7 +8153,7 @@
       "family": "korea-gov-cinematic-briefing",
       "category": "premium",
       "display_name": "기획재정부 시네마틱 브리핑",
-      "summary": "한국 기획재정부 업무보고처럼 다크 네이비 표지·구분면과 오프화이트 본문이 교차하는 시네마틱 정부 브리핑 톤. 매 페이지마다 핵심 단어 1~3글자에 노란 형광펜을 그어 강조하고, 가로 화살표 리본·라인 차트·거대 원 다이어그램이 시그니처 — 정부 거시 정책 발표, 경제 전망, 예산 브리핑에 어울립니다.",
+      "summary": "재정·경제 부처 합동 업무보고의 문법을 그대로 옮긴 네이티브 템플릿. 다크 네이비 표지·동심원 간지, 검정 헤더바에 노란 키워드, 흰 패널 위 하늘·teal·퍼플 필 헤더, 드롭핀 리본 타임라인·3패널 단색 라인 차트·기회/도전 쌍원·기울어진 메모 배지, 예산 총괄표와 분야별 배분 막대를 담았다. 가상 기관 '재정미래부' 시나리오로 된 .pptx 19장.",
       "axes": {
         "color": "multi",
         "type": "mixed",
@@ -7974,60 +8161,108 @@
         "space": "medium",
         "motion": "minimal"
       },
-      "preview": "design-packs/ppt-moef-fiscal-blue/preview.png",
+      "preview": "design-packs/ppt-moef-fiscal-blue/preview.webp",
       "pages": [
         {
           "id": "cover",
-          "label": "표지 (p-01 mirror, 大 96pt 노란 형광 + 우상귀 cyan arc)",
-          "img": "design-packs/ppt-moef-fiscal-blue/pages/01-cover.png"
+          "label": "cover",
+          "img": "design-packs/ppt-moef-fiscal-blue/pages/01-cover.webp"
         },
         {
           "id": "agenda",
-          "label": "목차 (p-02 mirror, 좌 큰 '목 차' + 우 4 부처 sky→purple gradient bullets)",
-          "img": "design-packs/ppt-moef-fiscal-blue/pages/02-agenda.png"
+          "label": "agenda",
+          "img": "design-packs/ppt-moef-fiscal-blue/pages/02-agenda.webp"
         },
         {
-          "id": "section",
-          "label": "섹션 표지 (p-03 mirror, Ⅰ. 2줄 센터 정렬 + 라디얼 스포트라이트)",
-          "img": "design-packs/ppt-moef-fiscal-blue/pages/03-section.png"
+          "id": "section-divider",
+          "label": "section divider",
+          "img": "design-packs/ppt-moef-fiscal-blue/pages/03-section-divider.webp"
         },
         {
-          "id": "key-message",
-          "label": "정책 마일스톤 (p-04 mirror, 6 드롭핀 + 가로 그라데이션 화살표 + 3 노란 콜아웃)",
-          "img": "design-packs/ppt-moef-fiscal-blue/pages/04-key-message.png"
+          "id": "milestone-ribbon",
+          "label": "milestone ribbon",
+          "img": "design-packs/ppt-moef-fiscal-blue/pages/04-milestone-ribbon.webp"
         },
         {
-          "id": "chart",
-          "label": "3패널 단일 라인 차트 (p-05 mirror, sky/green/purple + 헤드라인 컬러 수치 + 우 패널 노란 callout)",
-          "img": "design-packs/ppt-moef-fiscal-blue/pages/05-chart.png"
+          "id": "three-panel-line-chart",
+          "label": "three panel line chart",
+          "img": "design-packs/ppt-moef-fiscal-blue/pages/05-three-panel-line-chart.webp"
         },
         {
-          "id": "diagram",
-          "label": "쌍 거대 원 SWOT (p-06 mirror, 좌 sky 기회 + 우 deep-blue 도전 + 좌우 3 위성 박스)",
-          "img": "design-packs/ppt-moef-fiscal-blue/pages/06-diagram.png"
+          "id": "opportunity-challenge-circles",
+          "label": "opportunity challenge circles",
+          "img": "design-packs/ppt-moef-fiscal-blue/pages/06-opportunity-challenge-circles.webp"
         },
         {
-          "id": "cards",
-          "label": "2-column + 하단 horizontal band (p-09 mirror, sky+teal pills + 4 액션 박스, 헤더 노란 2개)",
-          "img": "design-packs/ppt-moef-fiscal-blue/pages/07-cards.png"
+          "id": "policy-memo-badges",
+          "label": "policy memo badges",
+          "img": "design-packs/ppt-moef-fiscal-blue/pages/07-policy-memo-badges.webp"
         },
         {
-          "id": "comparison",
-          "label": "5단 수직 그라데이션 밴드 (p-12 mirror, royal→purple→teal→cyan→lighter-cyan, 헤더 노란 2개)",
-          "img": "design-packs/ppt-moef-fiscal-blue/pages/08-comparison.png"
+          "id": "section-divider-2",
+          "label": "section divider 2",
+          "img": "design-packs/ppt-moef-fiscal-blue/pages/08-section-divider-2.webp"
         },
         {
-          "id": "narrative",
-          "label": "손글씨 메모 오버레이 (p-07 mirror, -8deg 크림 메모 + 6 numbered 배지 부채꼴, subthesis 大 노란 echo)",
-          "img": "design-packs/ppt-moef-fiscal-blue/pages/09-narrative.png"
+          "id": "total-spending-impact",
+          "label": "total spending impact",
+          "img": "design-packs/ppt-moef-fiscal-blue/pages/09-total-spending-impact.webp"
+        },
+        {
+          "id": "sector-allocation-hero-bar",
+          "label": "sector allocation hero bar",
+          "img": "design-packs/ppt-moef-fiscal-blue/pages/10-sector-allocation-hero-bar.webp"
+        },
+        {
+          "id": "budget-summary-table",
+          "label": "budget summary table",
+          "img": "design-packs/ppt-moef-fiscal-blue/pages/11-budget-summary-table.webp"
+        },
+        {
+          "id": "section-divider-3",
+          "label": "section divider 3",
+          "img": "design-packs/ppt-moef-fiscal-blue/pages/12-section-divider-3.webp"
+        },
+        {
+          "id": "pill-panel-workhorse",
+          "label": "pill panel workhorse",
+          "img": "design-packs/ppt-moef-fiscal-blue/pages/13-pill-panel-workhorse.webp"
+        },
+        {
+          "id": "four-tier-bands",
+          "label": "four tier bands",
+          "img": "design-packs/ppt-moef-fiscal-blue/pages/14-four-tier-bands.webp"
+        },
+        {
+          "id": "three-column-reform",
+          "label": "three column reform",
+          "img": "design-packs/ppt-moef-fiscal-blue/pages/15-three-column-reform.webp"
+        },
+        {
+          "id": "agency-divider",
+          "label": "agency divider",
+          "img": "design-packs/ppt-moef-fiscal-blue/pages/16-agency-divider.webp"
+        },
+        {
+          "id": "agency-numbered-bars",
+          "label": "agency numbered bars",
+          "img": "design-packs/ppt-moef-fiscal-blue/pages/17-agency-numbered-bars.webp"
+        },
+        {
+          "id": "agency-hub-quadrants",
+          "label": "agency hub quadrants",
+          "img": "design-packs/ppt-moef-fiscal-blue/pages/18-agency-hub-quadrants.webp"
         },
         {
           "id": "closing",
-          "label": "검정 마무리 (p-19 mirror, 大 60pt 노란 형광 echo + 감사합니다)",
-          "img": "design-packs/ppt-moef-fiscal-blue/pages/10-closing.png"
+          "label": "closing",
+          "img": "design-packs/ppt-moef-fiscal-blue/pages/19-closing.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-moef-fiscal-blue/template.pptx",
+      "slide_count": 19
     },
     {
       "slug": "ppt-mcst-k-culture",
@@ -8152,7 +8387,7 @@
       "family": "korea-gov-peace-coexistence",
       "category": "premium",
       "display_name": "통일부 한반도 평화공존",
-      "summary": "한국 통일부 한반도 평화공존 업무보고 톤. 다크 네이비 풀-블리드 위에 흰 카드가 떠있고, 표지와 종결 페이지에 한반도 발광 지도(북측 레드 글로우 / 남측 시안 글로우)가 거울처럼 박힌 북엔드 모티프 — 외교·통일·평화·국제관계 정책 발표, 정상회담 자료에 어울립니다.",
+      "summary": "외교·통일 부처 업무계획 보고 덱(원본 13쪽)을 그대로 옮긴 미러 템플릿. 다크 네이비 #050829 전면, 손글씨 슬로건과 한반도 발광 지도(북 레드·남 블루) 북엔드, 파랑 #105FD2 머리띠 카드·라벨 블록·리본, 제목 키워드 주황·본문 키워드 노랑. 원본처럼 차트·표 없이 카드·지도·라벨 블록으로만 구성. 가상 기관 '평화교류부'로 바꾼 네이티브 .pptx 18장.",
       "axes": {
         "color": "dark",
         "type": "mixed",
@@ -8160,60 +8395,103 @@
         "space": "balanced",
         "motion": "subtle"
       },
-      "preview": "design-packs/ppt-unikorea-peace-coexistence/preview.png",
+      "preview": "design-packs/ppt-unikorea-peace-coexistence/preview.webp",
       "pages": [
         {
           "id": "cover",
-          "label": "표지 — 한반도 발광 지도 + 캘리그래피",
-          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/01-cover.png"
+          "label": "cover",
+          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/01-cover.webp"
         },
         {
           "id": "agenda",
-          "label": "목차 — 4-column 흰 카드 + Roman numeral 원",
-          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/02-agenda.png"
+          "label": "agenda",
+          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/02-agenda.webp"
         },
         {
-          "id": "section",
-          "label": "섹션 인트로 — breadcrumb + 6 카드 그리드 또는 풀-쿼트",
-          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/03-section.png"
+          "id": "section-divider-1",
+          "label": "section divider 1",
+          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/03-section-divider-1.webp"
         },
         {
-          "id": "key-message",
-          "label": "3카드 그리드 — 반복 양식 (cards)",
-          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/04-key-message.png"
+          "id": "achievements-strip",
+          "label": "achievements strip",
+          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/04-achievements-strip.webp"
         },
         {
-          "id": "chart",
-          "label": "노드 그리드 인포그래픽 — 파스텔 크림/시안 노드",
-          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/05-chart.png"
+          "id": "sector-cards-2x2",
+          "label": "sector cards 2x2",
+          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/05-sector-cards-2x2.webp"
         },
         {
-          "id": "diagram",
-          "label": "3카드 + 블루 리본 — 대응 전략",
-          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/06-diagram.png"
+          "id": "section-divider-2",
+          "label": "section divider 2",
+          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/06-section-divider-2.webp"
         },
         {
-          "id": "cards",
-          "label": "인포그래픽 카드",
-          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/07-cards.png"
+          "id": "key-message-dual",
+          "label": "key message dual",
+          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/07-key-message-dual.webp"
         },
         {
-          "id": "comparison",
-          "label": "듀얼 비교 풀버전 — 블루 vs 레드 태그",
-          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/08-comparison.png"
+          "id": "schedule-rows",
+          "label": "schedule rows",
+          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/08-schedule-rows.webp"
         },
         {
-          "id": "narrative",
-          "label": "인덱스 카드 + 인물 사진 — 01~04 깊은 네이비 원",
-          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/09-narrative.png"
+          "id": "section-divider-3",
+          "label": "section divider 3",
+          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/09-section-divider-3.webp"
+        },
+        {
+          "id": "strategy-ribbon",
+          "label": "strategy ribbon",
+          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/10-strategy-ribbon.webp"
+        },
+        {
+          "id": "comparison-rows",
+          "label": "comparison rows",
+          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/11-comparison-rows.webp"
+        },
+        {
+          "id": "section-divider-4",
+          "label": "section divider 4",
+          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/12-section-divider-4.webp"
+        },
+        {
+          "id": "pledge-index",
+          "label": "pledge index",
+          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/13-pledge-index.webp"
+        },
+        {
+          "id": "task-cards",
+          "label": "task cards",
+          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/14-task-cards.webp"
+        },
+        {
+          "id": "border-map",
+          "label": "border map",
+          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/15-border-map.webp"
+        },
+        {
+          "id": "map-infographic-cards",
+          "label": "map infographic cards",
+          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/16-map-infographic-cards.webp"
+        },
+        {
+          "id": "process-columns",
+          "label": "process columns",
+          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/17-process-columns.webp"
         },
         {
           "id": "closing",
-          "label": "종결 — 표지와 동일 (북엔드, 골드)",
-          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/10-closing.png"
+          "label": "closing",
+          "img": "design-packs/ppt-unikorea-peace-coexistence/pages/18-closing.webp"
         }
       ],
-      "status": "pass"
+      "status": "pass",
+      "spec_version": "v5",
+      "template": "design-packs/ppt-unikorea-peace-coexistence/template.pptx",
+      "slide_count": 18
     }
   ]
 }

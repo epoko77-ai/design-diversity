@@ -1,11 +1,11 @@
 slug: ppt-samsung-ir-restrained
 display_name: 삼성전자 IR 절제
-spec_version: v3.1-2026-08-16
+spec_version: v5
 track: ppt
 family: samsung-global-ir
 category: premium
-version: v3
-summary: "삼성·LG 같은 글로벌 대기업이 분기 실적을 발표할 때 쓰는 영문 IR 자료 스타일. 강조는 진한 파랑 한 가지뿐, 표는 가로 줄 한 줄로 정리, 차트는 깨끗한 흰 배경에 막대 두 가지 색만. 화려하지 않으면서 격조 있게 보이는 보수적 톤 — 분기·연간 실적 보고, 글로벌 투자자 대상 IR에 어울립니다."
+version: v5
+summary: "글로벌 대기업 분기 IR 컨퍼런스 콜 덱을 그대로 옮긴 미러 템플릿. 강조는 파랑 #0028A8 한 가지, 흰 본문 상단의 네이비 헤더 그라데이션, 가로 헤어라인 표와 강조열 상자, 회색·파랑 2색 막대 + 흰 점 영업이익 선, 거대 KPI, 다크 네이비 표지·마무리. 가상 회사 한결전자로 바꾼 네이티브 .pptx 템플릿 18장 포함."
 axes:
   color: vivid-primary
   type: minimal-sans
@@ -45,45 +45,41 @@ v1_to_v2_diff:
   - "v1 부문 트리·프로세스 플로우·매트릭스·워터폴 다이어그램 가정 → 실측 부재. commentary tab hairline 양식이 사실상의 다이어그램."
 pages:
   - id: cover
-    label: 표지 (Cover)
-    kind: cover
-    mirror_of: p-01
-  - id: agenda
-    label: 목차 (Index)
-    kind: agenda
-    mirror_of: p-03
-  - id: section
-    label: 섹션 표지 (Presenters 양식)
-    kind: section
-    mirror_of: p-04
-  - id: key-message
-    label: 핵심 메시지 (Highlights KPI pair)
-    kind: key-message
-    mirror_of: p-05
-  - id: chart
-    label: 데이터 차트 (bar_op_combo_frameless)
-    kind: chart
-    mirror_of: p-05+p-06
-  - id: diagram
-    label: 다이어그램 (Memory commentary 양식)
-    kind: diagram
-    mirror_of: p-08
-  - id: cards
-    label: 인포그래픽 카드 그리드 (Business Segment 표 2개)
-    kind: cards
-    mirror_of: p-07
-  - id: comparison
-    label: 비교 표 (Appendix 1 main + mini-table)
-    kind: comparison
-    mirror_of: p-13
-  - id: narrative
-    label: 인용·서술 (segment commentary)
-    kind: narrative
-    mirror_of: p-10/p-11
+    file: pages/01-cover.png
+  - id: disclaimer
+    file: pages/02-disclaimer.png
+  - id: index
+    file: pages/03-index.png
+  - id: presenters
+    file: pages/04-presenters.png
+  - id: highlights
+    file: pages/05-highlights.png
+  - id: kpi-message
+    file: pages/06-kpi-message.png
+  - id: quarterly-trend-hero-chart
+    file: pages/07-quarterly-trend-hero-chart.png
+  - id: results-financial-data
+    file: pages/08-results-financial-data.png
+  - id: section-index
+    file: pages/09-section-index.png
+  - id: segment-tables
+    file: pages/10-segment-tables.png
+  - id: segment-commentary-stacked
+    file: pages/11-segment-commentary-stacked.png
+  - id: segment-commentary-share
+    file: pages/12-segment-commentary-share.png
+  - id: segment-commentary-single
+    file: pages/13-segment-commentary-single.png
+  - id: segment-commentary-two-charts
+    file: pages/14-segment-commentary-two-charts.png
+  - id: section-index-appendix
+    file: pages/15-section-index-appendix.png
+  - id: appendix-financial-position
+    file: pages/16-appendix-financial-position.png
+  - id: appendix-cash-flow
+    file: pages/17-appendix-cash-flow.png
   - id: closing
-    label: 결론 (Thank you)
-    kind: closing
-    mirror_of: p-15
+    file: pages/18-closing.png
 sources:
   - title: "Samsung Electronics 2025 4Q Conference Call Presentation (English, 15p)"
     url: "https://images.samsung.com/is/content/samsung/assets/global/ir/docs/2025_4Q_conference_eng.pdf"
@@ -109,3 +105,22 @@ measurement_method: "Python PIL pixel quantization (12-color dominant) on 2200x1
 license: "원자산은 삼성전자 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본·이미지 사본이 아님. SamsungSharpSans·SamsungOne·SamsungOneKorean 등 독점 폰트는 라이선스상 제3자 사용 금지 — 오픈 폰트 Manrope(영문) + Pretendard(한글)로 대체. 'SAMSUNG' 워드마크 자체는 등록 상표이므로 실제 배포물에는 반드시 자체 회사명·자체 워드마크로 교체 (재현 fixture에서는 placeholder)."
 source_depth: full
 status: pass
+reference_mode: exact_document
+template: template.pptx
+template_slides: 18
+fonts:
+  - { name: Pretendard, license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+font_substitution: "원본 전용 서체 Samsung Sharp Sans(디스플레이)·SamsungOne(본문) → Pretendard. v3의 오픈 폴백 Manrope도 Pretendard로 통일."
+rights_substitution: "표지·마무리 사명은 한글 한 줄 + 영문 보조 라벨(원본 영문 2줄 락업 구조 미사용). 실존 기업명·워드마크·사옥/칩/인물 사진 미사용 — 가상 회사 '한결전자(HANGYUL)', 사진 자리는 같은 네이비 톤의 네이티브 도형 사진 슬롯, 발표자는 가상 인물."
+v5_mirror_map:
+  v3_slots: { cover: 1, agenda: 3, section: 4, key-message: [5, 6], chart: [5, 7], diagram: 11, cards: 10, comparison: 16, narrative: 13, closing: 18 }
+  extensions: { disclaimer: "2 (p-02)", results-financial-data: "8 (p-06)", section-index: "9, 15 (p-03 문법)", segment-commentary-share: "12 (p-09)", segment-commentary-two-charts: "14 (p-12)", appendix-cash-flow: "17 (p-14)" }
+v5_corrections_from_source_images:
+  - "본문 헤더는 '거의 안 보이는' 그라데이션이 아니라 0~23% 구간의 뚜렷한 검정→네이비→흰색 페이드이며 제목·부제는 흰색 (원본 p-05~p-14 실측)"
+  - "타임프레임 라벨은 알약형 — 실적은 파랑 채움, 전망은 옅은 틴트 + 파랑 테두리, 오른쪽으로 #0D2062 헤어라인 (p-08~p-12)"
+  - "표는 라벨열 잉크 세로선 + 데이터열 점선 + 행간 점선, 핵심 행 #BBD2E8 채움, 강조열 상자는 현재 분기와 현재 연도 2개 (p-06·p-07)"
+  - "KPI 숫자는 Bold가 아니라 Medium 굵기, 섹션 라벨은 파랑 + 밑줄 (p-05)"
+  - "표지·마무리 헤어라인은 y≈75% 전폭 (p-01·p-15)"
+source_sha256: "3d6e2e12d3a28376ad93833b01429d3bb1bd306eadb866c890f463ec116b0325"
+source_pages: 15
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass, fidelity: pass, fidelity_score: 28, verdicts_ref: "_workspace/renewal_v5/_fidelity/verdicts.json"}

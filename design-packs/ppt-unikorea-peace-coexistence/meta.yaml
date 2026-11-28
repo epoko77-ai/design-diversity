@@ -1,10 +1,11 @@
 slug: ppt-unikorea-peace-coexistence
-display_name: 통일부 한반도 평화공존
-spec_version: v3.1-2026-08-16
+display_name: 평화공존 정책 브리핑 (원본 미러)
+spec_version: v5
 track: ppt
 family: korea-gov-peace-coexistence
 category: premium
-summary: "한국 통일부 한반도 평화공존 업무보고 톤. 다크 네이비 풀-블리드 위에 흰 카드가 떠있고, 표지와 종결 페이지에 한반도 발광 지도(북측 레드 글로우 / 남측 시안 글로우)가 거울처럼 박힌 북엔드 모티프 — 외교·통일·평화·국제관계 정책 발표, 정상회담 자료에 어울립니다."
+summary: '외교·통일 부처 업무계획 보고 덱(원본 13쪽)을 그대로 옮긴 미러 템플릿. 다크 네이비 #050829 전면, 손글씨 슬로건과 한반도 발광 지도(북 레드·남 블루) 북엔드, 파랑 #105FD2 머리띠 카드·라벨 블록·리본, 제목 키워드 주황·본문 키워드 노랑. 원본처럼 차트·표 없이 카드·지도·라벨 블록으로만 구성. 가상 기관 ''평화교류부''로
+  바꾼 네이티브 .pptx 18장.'
 axes:
   color: dark
   type: mixed
@@ -12,48 +13,131 @@ axes:
   space: balanced
   motion: subtle
 signature_top5:
-  - 한반도 발광 지도 (북엔드 모티프) — 표지·종결에 동일 형태로 정확히 2회. 북 #A41729/#C91E28/#9D204B + 남 #5794C3/#4AA2C1/#1566A5
-  - 손글씨 캘리그래피 슬로건 — #F59751 오렌지(본문) / #FFFF66 네온 골드(종결). 슬라이드당 정확히 1회
-  - Roman numeral 원형 태그 — Ⅰ~Ⅳ가 #105FD2 또는 #08306C 원 안 흰 숫자. 4분할 agenda + 본문 breadcrumb 일관
-  - 다크 #050829 풀-블리드 위 흰 떠있는 카드 + 좌측 #105FD2 5~10% 컬러 스트립
-  - 듀얼 비교 색 페어 — 좌 #105FD2 블루(미국·우방) / 우 #A41729 레드(북한). 한반도 모티프와 색 인코딩 일치
-diagram_kit: "프로세스 = 3~4 단계 흰 카드 노드 + 좌측 #105FD2 컬러 스트립 + 좌상단 Roman numeral 원 + 1.5pt 직각 화살표 / 3-column 카드 그리드 = 반복 양식(p06/p09/p10 mirror), 각 카드 상단 #105FD2 원형 번호 + 좌측 컬러 스트립 / 4-column agenda = 카드 상단 #105FD2 원 + 흰 Roman numeral + 라인 일러스트 / 듀얼 비교 = 2-column 좌 #105FD2 우 #A41729 페어 + 인용문 + 사진 / 매트릭스 = 흰 카드 + 0.75pt 십자 축 + 0.3in #105FD2 원형 버블 / 내러티브 = 01~04 #08306C 깊은 네이비 원(직경 0.6in) + 그레이 카드 + 우측 인물 사진/Quote / 노드 그리드 인포그래픽 = 흰 카드 안 파스텔 크림 #FFF0B9 + 파스텔 시안 #9EDBF4 노드(체크리스트) / 차트 = 흰 카드 컨테이너 + #105FD2 막대 + 직접 라벨링 + 출처 의무 / 캘리그래피 박스 = #FAE1C6→#F4B673 그라데이션 + 손글씨 #F59751 36pt / 블루 리본 바 = 푸터 #105FD2 풀폭 띠 + 흰 16pt SemiBold 슬로건"
+- 한반도 발광 지도 (북엔드 모티프) — 표지·종결에 동일 형태로 정확히 2회. 북
+- 손글씨 캘리그래피 슬로건 —
+- Roman numeral 원형 태그 — Ⅰ~Ⅳ가
+- 다크
+- 듀얼 비교 색 페어 — 좌
+diagram_kit: '프로세스 = 3~4 단계 흰 카드 노드 + 좌측 #105FD2 컬러 스트립 + 좌상단 Roman numeral 원 + 1.5pt 직각 화살표 / 3-column 카드 그리드 = 반복 양식(p06/p09/p10 mirror), 각 카드 상단 #105FD2 원형 번호 + 좌측 컬러 스트립 / 4-column agenda = 카드 상단 #105FD2
+  원 + 흰 Roman numeral + 라인 일러스트 / 듀얼 비교 = 2-column 좌 #105FD2 우 #A41729 페어 + 인용문 + 사진 / 매트릭스 = 흰 카드 + 0.75pt 십자 축 + 0.3in #105FD2 원형 버블 / 내러티브 = 01~04 #08306C 깊은 네이비 원(직경 0.6in) + 그레이 카드 + 우측 인물 사진/Quote
+  / 노드 그리드 인포그래픽 = 흰 카드 안 파스텔 크림 #FFF0B9 + 파스텔 시안 #9EDBF4 노드(체크리스트) / 차트 = 흰 카드 컨테이너 + #105FD2 막대 + 직접 라벨링 + 출처 의무 / 캘리그래피 박스 = #FAE1C6→#F4B673 그라데이션 + 손글씨 #F59751 36pt / 블루 리본 바 = 푸터 #105FD2 풀폭 띠 + 흰 16pt
+  SemiBold 슬로건'
 pages:
-  - { id: cover, label: "표지 — 한반도 발광 지도 + 캘리그래피", kind: cover }
-  - { id: agenda, label: "목차 — 4-column 흰 카드 + Roman numeral 원", kind: agenda }
-  - { id: section, label: "섹션 인트로 — breadcrumb + 6 카드 그리드 또는 풀-쿼트", kind: section-divider }
-  - { id: key-message, label: "핵심 메시지 — 듀얼 비교 + 캘리그래피 박스", kind: body }
-  - { id: chart, label: "노드 그리드 인포그래픽 — 파스텔 크림/시안 노드", kind: chart }
-  - { id: diagram, label: "3카드 + 블루 리본 — 대응 전략", kind: diagram }
-  - { id: cards, label: "3카드 그리드 — 반복 양식", kind: body }
-  - { id: comparison, label: "듀얼 비교 풀버전 — 블루 vs 레드 태그", kind: comparison }
-  - { id: narrative, label: "인덱스 카드 + 인물 사진 — 01~04 깊은 네이비 원", kind: body }
-  - { id: closing, label: "종결 — 표지와 동일 (북엔드, 골드)", kind: closing }
+- id: cover
+  file: pages/01-cover.png
+- id: agenda
+  file: pages/02-agenda.png
+- id: section-divider-1
+  file: pages/03-section-divider-1.png
+- id: achievements-strip
+  file: pages/04-achievements-strip.png
+- id: sector-cards-2x2
+  file: pages/05-sector-cards-2x2.png
+- id: section-divider-2
+  file: pages/06-section-divider-2.png
+- id: key-message-dual
+  file: pages/07-key-message-dual.png
+- id: schedule-rows
+  file: pages/08-schedule-rows.png
+- id: section-divider-3
+  file: pages/09-section-divider-3.png
+- id: strategy-ribbon
+  file: pages/10-strategy-ribbon.png
+- id: comparison-rows
+  file: pages/11-comparison-rows.png
+- id: section-divider-4
+  file: pages/12-section-divider-4.png
+- id: pledge-index
+  file: pages/13-pledge-index.png
+- id: task-cards
+  file: pages/14-task-cards.png
+- id: border-map
+  file: pages/15-border-map.png
+- id: map-infographic-cards
+  file: pages/16-map-infographic-cards.png
+- id: process-columns
+  file: pages/17-process-columns.png
+- id: closing
+  file: pages/18-closing.png
 mirror_plan:
-  doc: "원본 통일부 2026 업무계획 보고 (외교부 합동) 13페이지 PDF를 10슬롯 프리미엄 덱으로 mirror"
-  source_native_pixels: [1467, 825]
+  doc: 원본 통일부 2026 업무계획 보고 (외교부 합동) 13페이지 PDF를 10슬롯 프리미엄 덱으로 mirror
+  source_native_pixels:
+  - 1467
+  - 825
   mapping:
-    "01_cover": "p01 — 다크 + 좌측 캘리그래피 슬로건 + 우측 한반도 발광 지도 + 좌하단 BI"
-    "02_agenda": "p02 — '순서' 헤더 + 4-column 흰 카드 + #105FD2 원 + Roman numeral Ⅰ~Ⅳ + 트로피/회의/로켓/악수 라인 일러스트"
-    "03_section": "p03 또는 p05 — breadcrumb + 큰 헤드 + 6 카드 그리드(3x2) 또는 큰 따옴표 풀-쿼트('바늘 구멍을 뚫기')"
-    "04_key_message": "p04 — 듀얼 비교(블루 #105FD2 트럼프 vs 레드 #A41729 김정은) + 하단 캘리그래피 박스(#FAE1C6→#F4B673 그라데이션)"
-    "05_chart": "p08 변형 — 3-column 흰 카드 + 파스텔 크림 #FFF0B9 + 파스텔 시안 #9EDBF4 노드 그리드 인포그래픽 / 또는 #105FD2 막대 차트"
-    "06_diagram": "p06 또는 p09 — 3-column 흰 카드 + 카드 상단 #105FD2 원형 번호 + 하단 #105FD2 블루 리본 바('남북관계를 중심에 두고 한반도 문제 해결 추진')"
-    "07_cards": "p06/p08/p09/p10 — 3-column 흰 카드 + 좌측 #105FD2 컬러 스트립 + 카드 상단 #105FD2 태그 + 작은 일러스트 (반복 양식)"
-    "08_comparison": "p04 풀버전 — 2-column 듀얼 비교 (좌 #105FD2 블루 / 우 #A41729 레드), 카드 좌측 동일 색 컬러 스트립"
-    "09_narrative": "p07 또는 p11 — 01·02·03·04 깊은 네이비 원(#08306C, 직경 0.6in, 흰 28pt) + 그레이 카드 + 우측 인물 사진/4분할 그리드 + Quote 박스"
-    "10_closing": "p13 — 표지(p01)와 동일 — 한반도 발광 지도(북엔드) + 좌측 캘리그래피 골드 #FFFF66 슬로건 + 통일부 BI"
+    01_cover: p01 — 다크 + 좌측 캘리그래피 슬로건 + 우측 한반도 발광 지도 + 좌하단 BI
+    02_agenda: 'p02 — ''순서'' 헤더 + 4-column 흰 카드 + #105FD2 원 + Roman numeral Ⅰ~Ⅳ + 트로피/회의/로켓/악수 라인 일러스트'
+    03_section: p03 또는 p05 — breadcrumb + 큰 헤드 + 6 카드 그리드(3x2) 또는 큰 따옴표 풀-쿼트('바늘 구멍을 뚫기')
+    04_key_message: 'p04 — 듀얼 비교(블루 #105FD2 트럼프 vs 레드 #A41729 김정은) + 하단 캘리그래피 박스(#FAE1C6→#F4B673 그라데이션)'
+    05_chart: 'p08 변형 — 3-column 흰 카드 + 파스텔 크림 #FFF0B9 + 파스텔 시안 #9EDBF4 노드 그리드 인포그래픽 / 또는 #105FD2 막대 차트'
+    06_diagram: 'p06 또는 p09 — 3-column 흰 카드 + 카드 상단 #105FD2 원형 번호 + 하단 #105FD2 블루 리본 바(''남북관계를 중심에 두고 한반도 문제 해결 추진'')'
+    07_cards: 'p06/p08/p09/p10 — 3-column 흰 카드 + 좌측 #105FD2 컬러 스트립 + 카드 상단 #105FD2 태그 + 작은 일러스트 (반복 양식)'
+    08_comparison: 'p04 풀버전 — 2-column 듀얼 비교 (좌 #105FD2 블루 / 우 #A41729 레드), 카드 좌측 동일 색 컬러 스트립'
+    09_narrative: p07 또는 p11 — 01·02·03·04 깊은 네이비 원(#08306C, 직경 0.6in, 흰 28pt) + 그레이 카드 + 우측 인물 사진/4분할 그리드 + Quote 박스
+    10_closing: 'p13 — 표지(p01)와 동일 — 한반도 발광 지도(북엔드) + 좌측 캘리그래피 골드 #FFFF66 슬로건 + 통일부 BI'
 sources:
-  - title: 통일부 2026년 업무계획 보고 (외교부 합동) — 한반도 평화공존 원년 만들기
-    url: https://www.korea.kr/common/download.do?fileId=198305192
-    type: official
-  - title: 대한민국 정책브리핑 — 통일부 2026 업무보고
-    url: https://www.korea.kr/news/policyNewsView.do?newsId=156735977
-    type: official
-  - title: 통일부 — 정부 공식 BI 및 시각 정체성
-    url: https://www.unikorea.go.kr/
-    type: official
-license: 원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 통일부 BI 및 한반도 발광 지도
-  모티프는 visual_inspiration로만 참고하며 재배포 시 출처를 따른다.
+- title: 통일부 2026년 업무계획 보고 (외교부 합동) — 한반도 평화공존 원년 만들기
+  url: https://www.korea.kr/common/download.do?fileId=198305192
+  type: official
+- title: 대한민국 정책브리핑 — 통일부 2026 업무보고
+  url: https://www.korea.kr/news/policyNewsView.do?newsId=156735977
+  type: official
+- title: 통일부 — 정부 공식 BI 및 시각 정체성
+  url: https://www.unikorea.go.kr/
+  type: official
+license: 원자산은 각 출처 라이선스를 따름. 본 팩이 배포하는 것은 디자인 명세·토큰이며 원자산 사본이 아님. 통일부 BI 및 한반도 발광 지도 모티프는 visual_inspiration로만 참고하며 재배포 시 출처를 따른다.
 source_depth: full
 status: pass
+version: v5
+reference_mode: exact_document
+template: template.pptx
+template_slides: 18
+fonts:
+- name: Pretendard
+  license: OFL-1.1
+  url: https://github.com/orioncactus/pretendard
+- name: Nanum Pen
+  license: OFL-1.1
+  url: https://fonts.google.com/specimen/Nanum+Pen+Script
+font_substitution: 원본 본문 고딕 → Pretendard(9굵기), 원본 붓 손글씨(표지·p04 알약·p05 리본·p06 「」·p13) → Nanum Pen.
+rights_substitution: 통일부·외교부 → 가상 기관 '평화교류부'(글자만 쓴 워드마크, 상징·락업 미사용). 정상·장관 실명·사진 → 역할명과 가상 인용. 원본 문장(표지 슬로건, p05 인용 띠, p06 정의 01~04, 마무리, p03·p07·p08·p09·p10 문장)은 문형까지 새로 썼다. 실존 사업·법 명칭 → 가상 명칭(녹색 회랑, 누리
+  협력 시범지구, 접경 상생 지원 조례 등). 사진 자리 → 원본 사진 톤 그라디언트 도형 + 캡션 라벨.
+scenario: 가상 '평화교류부' 2027년 업무계획 보고(2026.12) — 교류협력 승인 57건·연락채널 5곳 성과 → 상반기 제안 시점 진단 → 이행 실적 중심 전략 → 4대 중점과제.
+v5_mirror_map:
+  v3_slots:
+    cover: 1
+    agenda: 2
+    section: 4
+    key-message: 7
+    chart: 16
+    diagram: 10
+    cards: 14
+    comparison: 11
+    narrative: 13
+    closing: 18
+  extensions:
+    section-divider: 3·6·9·12 (p02 순서 카드 문법)
+    sector-cards-2x2: 5 (p12)
+    schedule-rows: 8 (p11)
+    border-map: 15 (p10)
+    process-columns: 17 (p09)
+v5_corrections_from_source_images:
+- 'p04 발언자 태그는 좌우 모두 주황 #F59751 채움(v3의 블루/레드 페어 아님) — 레드·블루는 지도에만 쓴다'
+- '다크 위 본문 키워드는 노랑 #FFFF66(p04·p05·p07~p12). 마무리 손글씨는 골드가 아니라 주황 + ''한반도'' 시안'
+- p13 마무리는 표지와 다른 가운데 정렬 구성 — 위 손글씨 한 줄, 흰 다짐 문장, 아래 가운데 지도, 원근 점선 바닥, 하단 워드마크
+- 'p01 ''한반도''는 네온 시안 #66FFFF, p06 번호는 #4E95D9로 실측'
+- p02 순서는 상단 2.48in 다크 띠 + 흰 바탕 + 흰 카드(위 로마 숫자 원·제목, 아래 사진)
+- '본문 카드는 v3의 ''좌측 5~10% 컬러 스트립''이 아니라 #105FD2 머리띠(p08·p09·p12) 또는 폭 1.95in 라벨 블록(p10·p11)'
+- p03 카드는 흰 카드가 아니라 반투명(흰 7%) 카드 + 얇은 밝은 테두리, 아래 '향후 보완사항' 2칸은 한 단 밝은 띠 위
+- 원본에 쪽 번호 없음 — 템플릿 편의로 레이아웃 우하단에 8pt 회색 필드만 두었고 삭제 가능
+source_pdf: _workspace/premium10v3/pdf/unikorea.pdf
+source_sha256: 74b7fb6d7f7d37192b3e02b036ad6a8e700f70059b4783473a73711bd25279f0
+source_pages: 13
+fidelity_repair_v5_1:
+- 원본에 차트·표가 0건이므로 네이티브 차트 3종(막대·도넛·라인)·타임라인·비교 표·체크박스 매트릭스를 모두 제거
+- 5장 막대+도넛 → p12 머리띠 카드 2×2 / 9장 타임라인 → p11 라벨 블록 행 카드 / 12장 비교 표 → p12 머리띠 2단 카드 / 17장 체크박스 매트릭스 → p08 지도·단계 원 인포그래픽 / 8장 라인 차트 삭제(19 → 18장)
+- 표지·인용 띠·정책 약속(01~04)·마무리·과제 문장을 원본 문형이 남지 않게 다시 씀, 실존 사업명 → 가상 명칭
+- 워드마크를 원형 표식 + 기관명 락업에서 글자만 쓴 표기로 변경
+- 브리프 3절 '차트 3종·표 1장' 요건보다 12절 원본 충실도를 우선(코디네이터 지시)
+- '재판정 후속: 11장 비교 2단 카드(표처럼 읽힘) → p10·p11 라벨 블록 행 3개(체크 줄 = 올해 방식, • 줄 = 지난 방식)'
+qa: {check_pack: pass, powerpoint_open: pass, visual_review: pass, fidelity: pass, fidelity_score: 26, verdicts_ref: "_workspace/renewal_v5/_fidelity/verdicts.json"}

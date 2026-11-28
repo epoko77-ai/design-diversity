@@ -78,6 +78,7 @@ Claude.ai 가 `.pptx`/HTML 파일을 직접 생성해 다운로드로 줍니다.
 
 v5로 리뉴얼된 PPT 팩은 `prompt.md`·`tokens.json`에 더해 **`template.pptx`(20장 내외)**를 함께 제공합니다. 텍스트·도형·차트가 모두 PowerPoint 객체라, 열어서 글만 바꾸면 됩니다. 팩 카드에 `v5 · 네이티브 템플릿` 배지가 붙습니다.
 
+- **레퍼런스 미러 팩**은 원본 대조(fidelity) 게이트를 통과했으며, 실제 기업·기관명·로고·문장은 가상으로 대체했습니다.
 - **쓰는 법**: `design-packs/{slug}/template.pptx`(또는 사이트의 `.pptx 템플릿 다운로드`)를 PowerPoint에서 열어 글만 교체 · 차트는 우클릭 → 데이터 편집 · 새 슬라이드는 이 팩의 레이아웃에서 선택.
 - **폰트 설치(필수)**: Pretendard, IBM Plex Mono와 팩별 폰트(`meta.yaml`의 `fonts:` 목록, 모두 OFL)를 먼저 설치하세요. 없으면 대체 글꼴로 바뀌어 레이아웃이 어긋납니다. 폰트 바이너리는 레포에 포함하지 않습니다.
 - **템플릿 재생성**: 각 팩의 `build.py`가 `scripts/pptx_kit/`(`kit.py` 엔진)를 불러와 `template.pptx`를 만듭니다.
