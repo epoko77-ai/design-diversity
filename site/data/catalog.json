@@ -2518,40 +2518,6 @@
       "category": "standard"
     },
     {
-      "slug": "web-glassmorphism",
-      "track": "web",
-      "family": "glassmorphism",
-      "display_name": "Glassmorphism",
-      "summary": "반투명 서리 낀 유리 표면과 backdrop-blur, 그라디언트 배경 위 부유하는 패널의 깊이감.",
-      "axes": {
-        "color": "gradient",
-        "type": "minimal-sans",
-        "layout": "centered",
-        "space": "airy",
-        "motion": "subtle"
-      },
-      "preview": "design-packs/web-glassmorphism/preview.png",
-      "status": "pass",
-      "category": "standard"
-    },
-    {
-      "slug": "web-editorial-longform",
-      "track": "web",
-      "family": "editorial",
-      "display_name": "Editorial Longform",
-      "summary": "단일 좁은 본문 컬럼과 큰 세리프 본문, 오버사이즈 헤드라인·드롭캡의 잡지 기사형 롱폼.",
-      "axes": {
-        "color": "mono",
-        "type": "serif-editorial",
-        "layout": "centered",
-        "space": "airy",
-        "motion": "subtle"
-      },
-      "preview": "design-packs/web-editorial-longform/preview.png",
-      "status": "pass",
-      "category": "standard"
-    },
-    {
       "slug": "web-dark-terminal",
       "track": "web",
       "family": "dark-terminal",
@@ -2569,23 +2535,6 @@
       "category": "standard"
     },
     {
-      "slug": "web-claymorphism",
-      "track": "web",
-      "family": "claymorphism",
-      "display_name": "Claymorphism Soft",
-      "summary": "통통하게 부푼 점토 같은 3D 표면과 더블 섀도, 파스텔 톤의 촉각적 장난감 미감.",
-      "axes": {
-        "color": "pastel",
-        "type": "minimal-sans",
-        "layout": "centered",
-        "space": "airy",
-        "motion": "playful"
-      },
-      "preview": "design-packs/web-claymorphism/preview.png",
-      "status": "pass",
-      "category": "standard"
-    },
-    {
       "slug": "web-big-type-statement",
       "track": "web",
       "family": "big-typography",
@@ -2599,23 +2548,6 @@
         "motion": "subtle"
       },
       "preview": "design-packs/web-big-type-statement/preview.png",
-      "status": "pass",
-      "category": "standard"
-    },
-    {
-      "slug": "web-y2k-chrome",
-      "track": "web",
-      "family": "y2k",
-      "display_name": "Y2K Chrome Revival",
-      "summary": "메탈릭 크롬 그라디언트와 홀로그램 광택, 블롭 형태·베벨 버튼의 레트로 사이버 미감.",
-      "axes": {
-        "color": "gradient",
-        "type": "mixed",
-        "layout": "asymmetric",
-        "space": "dense",
-        "motion": "playful"
-      },
-      "preview": "design-packs/web-y2k-chrome/preview.png",
       "status": "pass",
       "category": "standard"
     },
@@ -2650,23 +2582,6 @@
         "motion": "none"
       },
       "preview": "design-packs/web-monospace-docs/preview.png",
-      "status": "pass",
-      "category": "standard"
-    },
-    {
-      "slug": "web-minimal-luxury",
-      "track": "web",
-      "family": "minimal-luxury",
-      "display_name": "Minimal Luxury Fashion",
-      "summary": "광활한 여백과 넓은 자간의 산세리프, 흑·백·아이보리 무채의 침묵하는 패션 하우스 럭셔리.",
-      "axes": {
-        "color": "mono",
-        "type": "minimal-sans",
-        "layout": "full-bleed",
-        "space": "airy",
-        "motion": "subtle"
-      },
-      "preview": "design-packs/web-minimal-luxury/preview.png",
       "status": "pass",
       "category": "standard"
     },
@@ -2722,40 +2637,6 @@
       "category": "standard"
     },
     {
-      "slug": "web-ai-gradient-mesh",
-      "track": "web",
-      "family": "gradient-mesh",
-      "display_name": "AI Gradient Mesh",
-      "summary": "흐르는 멀티 컬러 메시 그라디언트가 배경 전면을 채우고 그 위 솔리드 흰 카드, 글로우·노이즈 텍스처.",
-      "axes": {
-        "color": "gradient",
-        "type": "minimal-sans",
-        "layout": "full-bleed",
-        "space": "balanced",
-        "motion": "subtle"
-      },
-      "preview": "design-packs/web-ai-gradient-mesh/preview.png",
-      "status": "pass",
-      "category": "standard"
-    },
-    {
-      "slug": "web-dark-luxury",
-      "track": "web",
-      "family": "dark-luxury",
-      "display_name": "Dark Luxury",
-      "summary": "깊은 차콜 배경에 금·샴페인 메탈릭 강조와 얇은 세리프 디스플레이, 어둠과 광택의 프리미엄 연출.",
-      "axes": {
-        "color": "dark",
-        "type": "serif-editorial",
-        "layout": "full-bleed",
-        "space": "airy",
-        "motion": "subtle"
-      },
-      "preview": "design-packs/web-dark-luxury/preview.png",
-      "status": "pass",
-      "category": "standard"
-    },
-    {
       "slug": "web-archive-library",
       "track": "web",
       "family": "archive",
@@ -2769,23 +2650,6 @@
         "motion": "none"
       },
       "preview": "design-packs/web-archive-library/preview.png",
-      "status": "pass",
-      "category": "standard"
-    },
-    {
-      "slug": "web-material-expressive",
-      "track": "web",
-      "family": "material-expressive",
-      "display_name": "Material Expressive",
-      "summary": "Material 3 Expressive의 토널 색 시스템과 모핑 셰이프, 스프링 기반 통통한 모션의 표현적 디자인.",
-      "axes": {
-        "color": "vivid-primary",
-        "type": "minimal-sans",
-        "layout": "block-grid",
-        "space": "balanced",
-        "motion": "playful"
-      },
-      "preview": "design-packs/web-material-expressive/preview.png",
       "status": "pass",
       "category": "standard"
     },
@@ -4064,23 +3928,6 @@
       ]
     },
     {
-      "slug": "web-precision-fintech",
-      "track": "web",
-      "family": "precision-fintech",
-      "display_name": "정밀 핀테크 라이트",
-      "summary": "오프화이트와 잉크 네이비 본문, 상단 1/3을 가르는 이리데센트 파스텔 밴드, 음수 자간 가는 그로테스크와 등폭 숫자 캡션의 정밀 핀테크 레이아웃.",
-      "axes": {
-        "color": "mono",
-        "type": "minimal-sans",
-        "layout": "asymmetric",
-        "space": "balanced",
-        "motion": "subtle"
-      },
-      "preview": "design-packs/web-precision-fintech/preview.png",
-      "status": "pass",
-      "category": "standard"
-    },
-    {
       "slug": "web-blueprint-grid",
       "track": "web",
       "family": "blueprint-grid",
@@ -4094,91 +3941,6 @@
         "motion": "subtle"
       },
       "preview": "design-packs/web-blueprint-grid/preview.png",
-      "status": "pass",
-      "category": "standard"
-    },
-    {
-      "slug": "web-luminous-dark-bento",
-      "track": "web",
-      "family": "luminous-dark-bento",
-      "display_name": "루미너스 다크 벤토",
-      "summary": "딥 차콜 위 비대칭 벤토 타일이 1px 발광 보더로 떠 있고, 라디얼 글로우와 마이크로모션이 인터페이스 속도감을 연출하는 다크 제품 사이트.",
-      "axes": {
-        "color": "dark",
-        "type": "minimal-sans",
-        "layout": "block-grid",
-        "space": "balanced",
-        "motion": "snappy"
-      },
-      "preview": "design-packs/web-luminous-dark-bento/preview.png",
-      "status": "pass",
-      "category": "standard"
-    },
-    {
-      "slug": "web-warm-workspace",
-      "track": "web",
-      "family": "warm-workspace",
-      "display_name": "웜 워크스페이스",
-      "summary": "따뜻한 오프화이트와 잉크 그레이, 단색 라인 일러스트와 둥근 카드, 휴머니스트 세리프+산세리프 혼합의 절제된 따뜻한 워크스페이스 톤.",
-      "axes": {
-        "color": "earth",
-        "type": "mixed",
-        "layout": "centered",
-        "space": "airy",
-        "motion": "subtle"
-      },
-      "preview": "design-packs/web-warm-workspace/preview.png",
-      "status": "pass",
-      "category": "standard"
-    },
-    {
-      "slug": "web-iridescent-marketing-flow",
-      "track": "web",
-      "family": "iridescent-marketing-flow",
-      "display_name": "이리데센트 마케팅 플로우",
-      "summary": "밝은 화이트 배경에 곡면형 컬러 블록이 흐르듯 끼어들고 굵은 산세리프·둥근 버튼·풀폭 일러스트 배너로 즐거운 마케팅 톤을 내는 패럴랙스 사이트.",
-      "axes": {
-        "color": "vivid-primary",
-        "type": "heavy-display",
-        "layout": "full-bleed",
-        "space": "balanced",
-        "motion": "playful"
-      },
-      "preview": "design-packs/web-iridescent-marketing-flow/preview.png",
-      "status": "pass",
-      "category": "standard"
-    },
-    {
-      "slug": "web-spatial-immersive-hero",
-      "track": "web",
-      "family": "spatial-immersive-hero",
-      "display_name": "스페이셜 이머시브 히어로",
-      "summary": "스크롤에 따라 배경색이 전환되고 텍스트가 등장·소멸하는 수직 슬라이더, 부유하는 입체 오브제와 영화적 전환의 공간 연출 사이트.",
-      "axes": {
-        "color": "dark",
-        "type": "minimal-sans",
-        "layout": "full-bleed",
-        "space": "airy",
-        "motion": "playful"
-      },
-      "preview": "design-packs/web-spatial-immersive-hero/preview.png",
-      "status": "pass",
-      "category": "standard"
-    },
-    {
-      "slug": "web-tactile-soft-product",
-      "track": "web",
-      "family": "tactile-soft-product",
-      "display_name": "택타일 소프트 프로덕트",
-      "summary": "그레이지 배경에 부드러운 다중 그림자를 단 둥근 카드가 미세하게 떠 있고, 절제된 민트·코랄 강조와 스냅 마이크로인터랙션으로 촉각적 피드백을 주는 제품 UI 사이트.",
-      "axes": {
-        "color": "pastel",
-        "type": "minimal-sans",
-        "layout": "centered",
-        "space": "balanced",
-        "motion": "snappy"
-      },
-      "preview": "design-packs/web-tactile-soft-product/preview.png",
       "status": "pass",
       "category": "standard"
     },
@@ -4213,23 +3975,6 @@
         "motion": "snappy"
       },
       "preview": "design-packs/web-signal-monochrome/preview.png",
-      "status": "pass",
-      "category": "standard"
-    },
-    {
-      "slug": "web-immersive-media-grid",
-      "track": "web",
-      "family": "immersive-media-grid",
-      "display_name": "이머시브 미디어 그리드",
-      "summary": "잉크 블랙 배경에 풀블리드 미디어 타일이 모듈러 그리드로 빽빽이 깔린 몰입형 콜라주, 큰 산세리프와 단일 강조 그린·호버 미디어 모션의 활기찬 사이트.",
-      "axes": {
-        "color": "dark",
-        "type": "heavy-display",
-        "layout": "block-grid",
-        "space": "dense",
-        "motion": "playful"
-      },
-      "preview": "design-packs/web-immersive-media-grid/preview.png",
       "status": "pass",
       "category": "standard"
     },
@@ -5522,40 +5267,6 @@
       "category": "standard"
     },
     {
-      "slug": "web-iridescent-noir-prestige",
-      "track": "web",
-      "family": "iridescent-noir-prestige",
-      "display_name": "이리데센트 누아르 프레스티지",
-      "summary": "딥 잉크 블랙 배경 위 텍스트 가장자리와 헤어라인 보더에만 절제되어 스미는 홀로그래픽 메탈릭 셰이딩, 그로테스크+모노 혼합 비대칭의 컴퓨테이셔널 AI·테크 프리미엄 사이트.",
-      "axes": {
-        "color": "gradient",
-        "type": "mixed",
-        "layout": "asymmetric",
-        "space": "airy",
-        "motion": "subtle"
-      },
-      "preview": "design-packs/web-iridescent-noir-prestige/preview.png",
-      "status": "pass",
-      "category": "standard"
-    },
-    {
-      "slug": "web-tactile-luxury-editorial",
-      "track": "web",
-      "family": "tactile-luxury-editorial",
-      "display_name": "택타일 럭셔리 에디토리얼",
-      "summary": "따뜻한 크림·샌드 배경에 종이 그레인·패브릭 위브 텍스처와 비대칭 다단 매거진 레이아웃, 세리프+산세리프 혼합과 머스타드·올리브 강조의 만질 듯한 질감의 럭셔리 사이트.",
-      "axes": {
-        "color": "earth",
-        "type": "mixed",
-        "layout": "asymmetric",
-        "space": "balanced",
-        "motion": "subtle"
-      },
-      "preview": "design-packs/web-tactile-luxury-editorial/preview.png",
-      "status": "pass",
-      "category": "standard"
-    },
-    {
       "slug": "web-prestige-saas-restraint",
       "track": "web",
       "family": "prestige-saas-restraint",
@@ -5586,23 +5297,6 @@
         "motion": "subtle"
       },
       "preview": "design-packs/web-grand-serif-statement/preview.png",
-      "status": "pass",
-      "category": "standard"
-    },
-    {
-      "slug": "web-velvet-dark-boutique",
-      "track": "web",
-      "family": "velvet-dark-boutique",
-      "display_name": "벨벳 다크 부티크",
-      "summary": "딥 와인-차콜 배경에 벨벳 매트 질감과 골드-브론즈 헤어라인 보더를 두른 모듈러 벤토 룩북 타일, 세리프+산세리프 혼합의 다크 럭셔리 부티크 e커머스 사이트.",
-      "axes": {
-        "color": "dark",
-        "type": "mixed",
-        "layout": "block-grid",
-        "space": "balanced",
-        "motion": "subtle"
-      },
-      "preview": "design-packs/web-velvet-dark-boutique/preview.png",
       "status": "pass",
       "category": "standard"
     },
@@ -6854,55 +6548,6 @@
       "slide_count": 20
     },
     {
-      "slug": "web-technical-precision-marque",
-      "track": "web",
-      "family": "technical-precision",
-      "category": "premium",
-      "display_name": "테크니컬 프리시전 마퀴",
-      "summary": "딥 차콜 배경에 1px 헤어라인 사양 그리드·등폭 스펙 라벨·스틸 블루 단색·절제된 계측 페이드 모션의 독일 엔지니어링 정밀 다크 프리미엄 웹 스타일.",
-      "axes": {
-        "color": "dark",
-        "type": "minimal-sans",
-        "layout": "strict-grid",
-        "space": "balanced",
-        "motion": "subtle"
-      },
-      "preview": "design-packs/web-technical-precision-marque/preview.png",
-      "pages": [
-        {
-          "id": "hero",
-          "label": "히어로 (제품 + 스펙 컬럼)",
-          "img": "design-packs/web-technical-precision-marque/pages/01-hero.png"
-        },
-        {
-          "id": "nav",
-          "label": "헤더·내비게이션",
-          "img": "design-packs/web-technical-precision-marque/pages/02-nav.png"
-        },
-        {
-          "id": "features",
-          "label": "기능 그리드",
-          "img": "design-packs/web-technical-precision-marque/pages/03-features.png"
-        },
-        {
-          "id": "content",
-          "label": "스펙 비교 테이블",
-          "img": "design-packs/web-technical-precision-marque/pages/04-content.png"
-        },
-        {
-          "id": "gallery",
-          "label": "모델 갤러리",
-          "img": "design-packs/web-technical-precision-marque/pages/05-gallery.png"
-        },
-        {
-          "id": "cta-footer",
-          "label": "CTA·푸터",
-          "img": "design-packs/web-technical-precision-marque/pages/06-cta-footer.png"
-        }
-      ],
-      "status": "pass"
-    },
-    {
       "slug": "web-monumental-hypercar-display",
       "track": "web",
       "family": "monumental-display",
@@ -6991,55 +6636,6 @@
           "id": "cta-footer",
           "label": "CTA·푸터",
           "img": "design-packs/web-chiaroscuro-motorsport-editorial/pages/06-cta-footer.png"
-        }
-      ],
-      "status": "pass"
-    },
-    {
-      "slug": "web-angular-true-black-prestige",
-      "track": "web",
-      "family": "angular-prestige",
-      "category": "premium",
-      "display_name": "앵귤러 트루블랙 프레스티지",
-      "summary": "순흑 캔버스에 헥사곤·예각 사선 clip-path 패널이 비대칭으로 맞물리고 all-caps 콘덴스드 산세리프·각진 골드 1px 보더·절제된 마이크로모션의 공격적 프레스티지 웹 스타일.",
-      "axes": {
-        "color": "dark",
-        "type": "heavy-display",
-        "layout": "asymmetric",
-        "space": "dense",
-        "motion": "subtle"
-      },
-      "preview": "design-packs/web-angular-true-black-prestige/preview.png",
-      "pages": [
-        {
-          "id": "hero",
-          "label": "히어로 (헥사곤 클립)",
-          "img": "design-packs/web-angular-true-black-prestige/pages/01-hero.png"
-        },
-        {
-          "id": "nav",
-          "label": "헤더·내비게이션",
-          "img": "design-packs/web-angular-true-black-prestige/pages/02-nav.png"
-        },
-        {
-          "id": "features",
-          "label": "각진 기능 그리드",
-          "img": "design-packs/web-angular-true-black-prestige/pages/03-features.png"
-        },
-        {
-          "id": "content",
-          "label": "퍼포먼스 콘텐츠",
-          "img": "design-packs/web-angular-true-black-prestige/pages/04-content.png"
-        },
-        {
-          "id": "gallery",
-          "label": "갤러리",
-          "img": "design-packs/web-angular-true-black-prestige/pages/05-gallery.png"
-        },
-        {
-          "id": "cta-footer",
-          "label": "CTA·푸터",
-          "img": "design-packs/web-angular-true-black-prestige/pages/06-cta-footer.png"
         }
       ],
       "status": "pass"
