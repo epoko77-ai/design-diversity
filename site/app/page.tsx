@@ -16,13 +16,18 @@ export default function HomePage() {
         <div className="wrap hero-row">
           <div className="hero-copy">
             <h1>
-              골라서 내려받고, <span className="hero-hl">글만 바꾸세요.</span>
+              AI에게 맡겨도, <span className="hero-hl">뻔하지 않게.</span>
             </h1>
             <p>
-              AI 티 안 나는 디자인 팩 {packs.length}종 — 파워포인트에서 바로 여는
-              편집 가능한 <b>.pptx 템플릿</b>, 웹 템플릿, 브라우저에서 바로 발표하는{" "}
-              <b>HTML 발표 덱</b>.
+              Claude에게 팩 하나를 지정하면 내 내용이 그 디자인 그대로 PPT·웹사이트·HTML
+              발표로 나옵니다. 팩마다 AI가 그대로 따르는 <b>정밀 디자인 명세</b>와{" "}
+              <b>바로 쓰는 템플릿</b>({packs.length}종)이 함께 들어 있습니다.
             </p>
+            <ol className="hero-flow" aria-label="AI로 쓰는 법">
+              <li><span>1</span><b>팩 고르기</b><em>아래 {packs.length}종 중 하나</em></li>
+              <li><span>2</span><b>Claude에게 한 줄</b><em><code>design-pick</code>으로 <i>deck-flap-board</i> 적용해 IR 자료 만들어줘</em></li>
+              <li><span>3</span><b>그 디자인으로 완성</b><em>편집 가능한 .pptx · 웹 페이지 · 발표 덱</em></li>
+            </ol>
           </div>
           <div className="hero-side">
             <div className="stats">
