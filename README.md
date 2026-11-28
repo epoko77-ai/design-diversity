@@ -1,6 +1,6 @@
 # Design Diversity
 
-![Design Diversity — AI도 매번 다른 PPT·웹사이트를 만들 수 있습니다](./assets/social-preview.png)
+![Design Diversity v5 — PPT 60종, 전부 다시 만들었습니다. 파워포인트에서 바로 여는 편집 가능한 네이티브 템플릿 (powered by Opus 5.5)](./assets/v5-renewal.png)
 
 > AI에게 PPT·웹사이트를 맡기면 결과물이 늘 비슷합니다. **design-pick 스킬**을 설치하면,
 > 서로 뚜렷이 구별되는 **100가지 디자인 스타일** 중 하나를 골라 Claude가 그 스타일대로 만들어 줍니다.

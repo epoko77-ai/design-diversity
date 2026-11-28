@@ -77,13 +77,20 @@ export default async function PackPage({
     | undefined;
   const sources = pack.meta?.sources ?? [];
   const v5 = isV5(pack);
-  const fonts = (pack.meta?.fonts ?? []) as {
+  const fontsRaw = (pack.meta?.fonts ?? []) as {
     name: string;
     license?: string;
     url?: string;
     role?: string;
     use?: string;
   }[];
+  // 필요한 폰트 목록 — Pretendard(한글)는 모든 v5 팩 공통이라 항상 맨 앞에 둔다.
+  const SYSTEM_FONTS = ["Arial", "Arial Black", "Georgia", "Courier New", "Times New Roman"];
+  const fonts = [
+    { name: "Pretendard", license: "OFL-1.1", url: "https://github.com/orioncactus/pretendard/releases/latest" },
+    ...fontsRaw.filter((f) => f.name && !/^pretendard/i.test(f.name)),
+  ].filter((f, i, arr) => arr.findIndex((g) => g.name === f.name) === i);
+  const installFonts = fonts.filter((f) => !SYSTEM_FONTS.includes(f.name));
 
   return (
     <>
@@ -250,6 +257,33 @@ export default async function PackPage({
                   PowerPoint에서 바로 열어 쓰는 편집 가능한 네이티브 템플릿입니다
                   (텍스트·도형·차트 모두 객체, 슬라이드 {pack.slide_count ?? pack.pages?.length}장).
                 </p>
+                <div className="font-alert" role="note">
+                  <div className="font-alert-head">
+                    <span className="font-alert-step">STEP 1</span>
+                    <strong>먼저 이 폰트 {installFonts.length}종을 설치하세요</strong>
+                  </div>
+                  <p className="font-alert-why">
+                    모두 무료(OFL)입니다. 설치하지 않으면 PowerPoint가 다른 글꼴로 바꿔
+                    글자 굵기·줄바꿈·레이아웃이 어긋납니다.
+                  </p>
+                  <ul className="font-chips">
+                    {installFonts.map((f) => (
+                      <li key={f.name}>
+                        <span className="font-chip-name">{f.name}</span>
+                        {f.url ? (
+                          <a href={f.url} target="_blank" rel="noreferrer" className="font-chip-dl">
+                            받기 ↗
+                          </a>
+                        ) : (
+                          <span className="font-chip-dl muted">검색해서 설치</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="font-alert-tip">
+                    설치 후 PowerPoint를 완전히 종료했다가 다시 열어야 새 폰트가 인식됩니다.
+                  </p>
+                </div>
                 <a
                   className="tpl-dl"
                   href={`/templates/${pack.slug}.pptx`}
@@ -260,7 +294,7 @@ export default async function PackPage({
                 <span className="tpl-dl-meta">{pack.slug}.pptx</span>
                 <ol className="tpl-steps">
                   <li>
-                    <b>폰트를 먼저 설치</b>한 뒤 PowerPoint에서 파일을 엽니다.
+                    위 <b>폰트를 설치</b>한 뒤 PowerPoint에서 파일을 엽니다.
                   </li>
                   <li>
                     <b>글만 교체</b>하세요. 서식·위치는 이미 맞춰져 있습니다.
@@ -272,28 +306,6 @@ export default async function PackPage({
                     새 슬라이드는 <b>홈 → 새 슬라이드</b>에서 이 팩의 레이아웃을 고릅니다.
                   </li>
                 </ol>
-                <div className="tpl-fonts">
-                  <b>필요한 무료 폰트</b> — Pretendard · IBM Plex Mono 및 아래
-                  팩별 폰트(모두 OFL). 설치하지 않으면 다른 글꼴로 대체돼
-                  레이아웃이 어긋날 수 있습니다.
-                  {fonts.length > 0 && (
-                    <ul>
-                      {fonts.map((f) => (
-                        <li key={f.name}>
-                          {f.url ? (
-                            <a href={f.url} target="_blank" rel="noreferrer">
-                              {f.name}
-                            </a>
-                          ) : (
-                            f.name
-                          )}
-                          {f.license ? ` · ${f.license}` : ""}
-                          {f.role ? ` · ${f.role}` : ""}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
               </div>
             )}
             <div className="section skill-apply">
