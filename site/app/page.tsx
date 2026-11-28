@@ -27,7 +27,7 @@ export default function HomePage() {
               <li><span>1</span><b>팩 고르기</b><em>아래 {packs.length}종 중 하나</em></li>
               <li className="hero-flow-ai"><span>2</span><b>AI에게 전달</b>
                 <em><u>Claude Code</u>한 줄 — <code>design-pick</code>으로 <i>deck-flap-board</i> 적용해 IR 자료 만들어줘</em>
-                <em><u>웹 AI</u>Claude·ChatGPT·Gemini 등 — 팩의 <code>prompt.md</code>를 복사해 내 자료와 함께 붙여넣기</em>
+                <em><u>ChatGPT · Claude · Gemini</u>채팅창에 팩의 <code>prompt.md</code>와 내 자료를 함께 붙여넣기</em>
               </li>
               <li><span>3</span><b>그 디자인으로 완성</b><em>편집 가능한 .pptx · 웹 페이지 · 발표 덱</em></li>
             </ol>
@@ -100,9 +100,9 @@ export default function HomePage() {
             있어, 느낌만 말해도 어울리는 팩을 추천받을 수 있습니다.
           </p>
           <div className="usage-alt">
-            <h3>스킬 없이 — Claude·ChatGPT·Gemini 등 웹 AI에 붙여넣기</h3>
+            <h3>스킬 없이 — ChatGPT·Claude·Gemini에 붙여넣기</h3>
             <p>
-              Claude Code가 없어도 됩니다. claude.ai·ChatGPT·Gemini 같은 웹 AI에서도 그대로 씁니다. 팩 상세 페이지에서{" "}
+              Claude Code가 없어도 됩니다. ChatGPT·Claude·Gemini 채팅(웹·앱)에서도 그대로 씁니다. 팩 상세 페이지에서{" "}
               <code>prompt.md</code> 전문을 복사해, 원본 자료(기획서·강의안·제품
               소개 등)와 함께{" "}
               <a
