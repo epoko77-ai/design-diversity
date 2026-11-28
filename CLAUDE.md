@@ -17,8 +17,10 @@
 **발행:**
 - GitHub: https://github.com/epoko77-ai/design-diversity (공개)
 - 사이트(production): https://design-diversity.vercel.app — Vercel 프로젝트 `site` (team epoko77-9135), Deployment Protection 해제됨
-- 카탈로그: 110팩 (PPT 60 + 웹 50). **PPT 60팩 전부 v5 = 팩마다 편집 가능한 네이티브 `template.pptx`(18~22장)** + v5 prompt.md·tokens·meta + 20장 페이지(WebP). 레퍼런스 미러 10팩은 fidelity 게이트 통과(`_workspace/renewal_v5/_fidelity/verdicts.json`), 실제 기업·기관명·로고·문장은 가상 대체
+- 카탈로그: 90팩 (PPT 60 + 웹 30, 2026-11-28 웹 50→30 큐레이션). **PPT 60팩 전부 v5 = 팩마다 편집 가능한 네이티브 `template.pptx`(18~22장)** + v5 prompt.md·tokens·meta + 20장 페이지(WebP). 레퍼런스 미러 10팩은 fidelity 게이트 통과(`_workspace/renewal_v5/_fidelity/verdicts.json`), 실제 기업·기관명·로고·문장은 가상 대체
 - v5 엔진: `scripts/pptx_kit/`(kit.py·check_pack.py·render_pp.py·KIT_API.md), 승격 `scripts/promote_v5.py`. 작업 원본·지침서(AGENT_BRIEF.md)·큐는 `_workspace/renewal_v5/`(gitignore). 렌더는 PowerPoint(AppleScript), LibreOffice 금지(Pretendard 굵기 오렌더)
+- **웹 30팩 전부 v5 = 단일 파일 HTML 원페이지 템플릿**(`design-packs/{slug}/template/index.html`, 사이트 `/templates/web/{slug}/` 라이브 데모·다운로드). 승격 `scripts/promote_web.py`, 작업 원본·지침서(WEB_BRIEF.md)·렌더러는 `_workspace/renewal_web/`(gitignore)
+- 소비자 스킬 `skills/design-pick/`은 `python3 scripts/build_design_pick.py`로 catalog.json에서 재생성한다(손으로 고치지 않음)
 
 **변경 이력:**
 | 날짜 | 변경 내용 | 대상 | 사유 |
