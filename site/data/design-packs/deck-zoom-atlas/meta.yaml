@@ -1,0 +1,27 @@
+slug: deck-zoom-atlas
+display_name: Zoom Atlas Lecture
+track: deck
+family: zoom-canvas-chart
+summary: 강의·개념 지도(가상 경제학 원론 4강 「가격의 바다」) 18장 브라우저 발표 덱 — 심해 네이비 해도 한 장이 모든 장 뒤에 깔리고 카메라가 섬 사이를 날아가며, 가까이 갈수록 수심 숫자와 관측 카드가 드러나고 전체로 빠지면 섬을 잇는 해안이 수요·공급 곡선이 된다.
+axes: { color: dark-cartographic, type: serif-editorial, layout: spatial-canvas, space: layered-dense, motion: camera-zoom }
+use_case: 강의 · 개념 지도 · 로드맵 설명
+sources:
+  - { title: "impress.js documentation (zoom canvas presentation)", url: "https://cdn.jsdelivr.net/gh/impress/impress.js@2.0.0/DOCUMENTATION.md", type: documentation }
+  - { title: "Nautical chart — Wikipedia", url: "https://en.wikipedia.org/wiki/Nautical_chart", type: article }
+license: "디자인 명세·토큰·템플릿은 이 저장소 라이선스를 따른다. 특정 수로국 해도를 복제하지 않은 일반 해도 양식이며, 해역·좌표·등대·지명·인물·가게·수치는 모두 가상이다."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 18
+preview_slide: 1
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [1, 3, 4, 5, 6, 8, 9, 10, 12, 13, 15, 16, 17]
+fonts:
+  - { name: Noto Serif KR, role: "한글 제목·인용·HUD 제목 (600)", license: OFL-1.1, url: "https://fonts.google.com/noto/specimen/Noto+Serif+KR" }
+  - { name: Fraunces, role: "숫자·로마 숫자 간지·섬 이름·곡선 태그 (500~600, italic)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Fraunces" }
+  - { name: Pretendard Variable, role: "본문 (400~700)", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: IBM Plex Mono, role: "키커·좌표·범례·해도 라벨 (400~600)", license: OFL-1.1, url: "https://fonts.google.com/specimen/IBM+Plex+Mono" }
+  - { name: Source Serif 4, role: "수심 숫자·바다 이름 (italic 400~500)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Source+Serif+4" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

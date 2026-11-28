@@ -1,0 +1,25 @@
+slug: deck-scrolly-brief
+display_name: Scrolly Brief
+track: deck
+family: scrollytelling-data-brief
+summary: 데이터 브리핑(가상 리서치 조직의 생활물가 브리프) 19장 브라우저 발표 덱 — 순백·잉크 위에 형광펜 노랑 한 점, 차트는 제자리에 고정되고 →를 누를 때마다 문단이 한 칸 밀려 올라가며 선 그리기·막대 재정렬·산점도 강조·격자 재배치·영수증 형광펜·주석 레이어가 한 겹씩 얹힌다.
+axes: { color: mono-highlight, type: editorial-grotesk, layout: sticky-split, space: airy, motion: scroll-driven }
+use_case: 데이터 브리핑 · 리서치 보고 · 정책 데이터 발표
+sources:
+  - { title: "How to implement scrollytelling with six different libraries — The Pudding", url: "https://pudding.cool/process/scrollytelling-sticky/", type: article }
+  - { title: "Introducing Scrollama — The Pudding", url: "https://pudding.cool/process/introducing-scrollama/", type: article }
+  - { title: "Scrollytelling and animated transitions — data.europa.eu Data Visualisation Guide", url: "https://data.europa.eu/apps/data-visualisation-guide/scrollytelling-animated-transition", type: guide }
+license: "디자인 명세·토큰·템플릿은 이 저장소 라이선스를 따른다. 특정 언론사·통계기관의 양식을 복제하지 않은 일반 스크롤리텔링 문법이다. 조직·인물·수치는 모두 가상."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 19
+preview_slide: 1
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [4, 6, 9, 13, 15, 17]
+fonts:
+  - { name: Pretendard Variable, role: "한글 제목·본문·주석 (800 제목, 400~700 본문)", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Space Grotesk, role: "숫자·쇼피스·차트 눈금·키커·라틴 (400~700, tabular-nums)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Space+Grotesk" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

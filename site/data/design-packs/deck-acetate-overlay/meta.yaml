@@ -1,0 +1,27 @@
+slug: deck-acetate-overlay
+display_name: Acetate Overlay Briefing
+track: deck
+family: acetate-overlay-briefing
+summary: 정책·공공 브리핑(가상 지자체 돌봄 공백 해소 계획 주민 설명회) 19장 브라우저 발표 덱 — 라이트 테이블 위 흰 밑그림에 '필요(주홍)·지금(청)·계획(남색 빗금)' 투명지를 올리고 빼며 multiply로 겹쳐, 짙게 가라앉지 않고 주홍으로 남는 곳이 곧 빈 시간·사각지대·시 부담이라는 결론을 시간표·지도·24시간 고리·예산 막대·일정표 메모로 보여 준다.
+axes: { color: cool-institutional, type: sans-with-hand-notes, layout: layered-overlay, space: balanced, motion: physical-slide }
+use_case: 정책 · 공공 브리핑 (주민 설명회 · 의회 보고)
+sources:
+  - { title: "Overhead projector — Wikipedia", url: "https://en.wikipedia.org/wiki/Overhead_projector", type: article }
+  - { title: "mix-blend-mode — MDN", url: "https://developer.mozilla.org/en-US/docs/Web/CSS/mix-blend-mode", type: reference }
+license: "디자인 명세·토큰·템플릿은 이 저장소 라이선스를 따른다. 특정 기관의 보고서 양식을 복제하지 않은 일반 양식이다. 기관(한빛시)·지명·인물·수치는 모두 가상."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 19
+preview_slide: 1
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [1, 5, 7, 9, 11, 13, 15, 16, 18]
+multiply_fallback: { trigger: "html.flat (mix-blend-mode 미지원) · @media print · ?flat", method: "겹침 영역 사전 계산 색 .ov 층" }
+fonts:
+  - { name: Pretendard Variable, role: "한글 제목·본문·개조식 (400~800)", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Inter Tight, role: "쇼피스·지표 숫자, 연도 (500~800, tabular-nums)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Inter+Tight" }
+  - { name: IBM Plex Mono, role: "키커·축 눈금·출처·표 머리 (500~600)", license: OFL-1.1, url: "https://fonts.google.com/specimen/IBM+Plex+Mono" }
+  - { name: Nanum Pen Script, role: "필름 탭 라벨·필름 위 손글씨 메모 (400)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Nanum+Pen+Script" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

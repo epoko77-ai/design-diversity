@@ -1,0 +1,26 @@
+slug: deck-proof-compare
+display_name: Proof Compare Review
+track: deck
+family: proof-sheet-compare
+summary: 디자인·카피 리뷰(가상 SaaS 「한장」 리뉴얼 2차 교정 회의) 18장 브라우저 발표 덱 — 교정지 백색 위에서 붉은 펜이 지우고 청연필이 더하며, 세로·가로·사선 와이프와 원형 돋보기·전후 토글로 교정 전과 후를 끌어 비교한다.
+axes: { color: paper-two-ink, type: serif-editorial-handwritten, layout: split-compare, space: airy, motion: wipe-reveal }
+use_case: 디자인·카피 리뷰 · 리뉴얼 개선안 보고 · 크리에이티브 쇼케이스
+sources:
+  - { title: "Explorable Explanations — Bret Victor", url: "https://worrydream.com/ExplorableExplanations/", type: article }
+  - { title: "CSS UI for e-commerce — scroll-driven animations (Chrome for Developers)", url: "https://developer.chrome.com/blog/css-ui-ecommerce-sda", type: article }
+license: "디자인 명세·토큰·템플릿은 이 저장소 라이선스를 따른다. 특정 브랜드·출판사의 교정지를 복제하지 않은 일반 양식이다. 회사·인물·수치는 모두 가상."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 18
+preview_slide: 1
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [1, 3, 7, 9, 11, 12, 15]
+fonts:
+  - { name: Noto Serif KR, role: "제목·인용·쇼피스 숫자 (700·900)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Noto+Serif+KR" }
+  - { name: Pretendard Variable, role: "본문·설명·교정 전 목업 UI (400~600)", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Inter, role: "키커·비교 라벨·차트 숫자 (500~600, tabular-nums)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Inter" }
+  - { name: Nanum Pen Script, role: "붉은 펜·청연필 손글씨 교정 메모", license: OFL-1.1, url: "https://fonts.google.com/specimen/Nanum+Pen+Script" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

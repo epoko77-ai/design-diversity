@@ -1,0 +1,24 @@
+slug: deck-flap-board
+display_name: Flap Board Pitch
+track: deck
+family: split-flap-signage
+summary: 투자 피치(가상 물류사 시리즈 B 로드쇼) 18장 브라우저 발표 덱 — 신호 옐로 바탕 위 무광 블랙 스플릿플랩 보드가 글자 단위로 반쪽씩 접혀 넘어가며 표지·실적·시장·로드맵·투자 요청·카운트다운을 출발 안내판처럼 읽힌다.
+axes: { color: vivid-primary, type: heavy-display, layout: block-grid, space: balanced, motion: mechanical }
+use_case: 투자 피치 (IR · 시리즈 A~B 로드쇼)
+sources:
+  - { title: "Split-flap display — Wikipedia", url: "https://en.wikipedia.org/wiki/Split-flap_display", type: article }
+license: "디자인 명세·토큰·템플릿은 이 저장소 라이선스를 따른다. 특정 제조사·공항·브랜드의 안내판을 복제하지 않은 일반 양식이다. 회사·인물·수치는 모두 가상."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 18
+preview_slide: 1
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [1, 3, 6, 8, 12, 15, 17]
+fonts:
+  - { name: Pretendard Variable, role: "한글 제목·본문 (900 제목, 400~800 본문)", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Inter Tight, role: "플랩 칸 숫자·영문, 지표·쇼피스 숫자 (600~800, tabular-nums)", license: OFL-1.1, url: "https://fonts.google.com/specimen/Inter+Tight" }
+  - { name: IBM Plex Mono, role: "키커·보드 캡션·출처 라벨 (500~600)", license: OFL-1.1, url: "https://fonts.google.com/specimen/IBM+Plex+Mono" }
+qa: {check_deck: pass, render: pass, visual_review: pass}
