@@ -1,0 +1,1750 @@
+<!doctype html>
+<!--
+ 흙숨 연간 리포트 · deck-mycelium-map v5
+ 고치는 법
+ • 색과 서체는 공통 스타일 다음의 :root에서 바꾼다. 캔버스도 같은 토큰을 읽는다.
+ • 장 추가·삭제는 section.slide 전체를 복사하거나 지운다. data-scene은 그림의 종류다.
+   그림을 바꿀 때는 아래 scenes의 같은 이름을 찾는다. 제목은 본문과 data-title을 함께 고친다.
+ • 노트는 각 장의 aside.notes에 쓴다. S로 확인한다. data-step은 1부터, 지도의 단계는 data-steps로 지정한다.
+ • 차트와 지도의 원자료는 맨 아래 DATA뿐이다. sites의 순번을 routes와 records가 공유한다.
+   21·22·23번은 두 숲과 습지다. 번호 체계를 바꾸면 focus와 라벨 위치도 검토한다.
+ • 현장 사진은 figure.photo의 canvas 자리에 4:3 이미지를 넣고 캡션을 고친다.
+ • 엔진 갱신은 python3 check_deck.py deck-mycelium-map --sync
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>흙숨 연간 리포트 2026 · 흙 아래 이어진 23곳</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&amp;display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style id="deck-base">
+/*! deck_base.css v1.0 · design-diversity 'HTML 발표' 공통 엔진 CSS · 2026-11-28
+ * <style id="deck-base">에 그대로 인라인한다(수정 금지). 팩 CSS는 그 뒤 <style>에서 덮어쓴다.
+ * 팩이 :root에서 재정의하는 변수
+ *   --deck-letterbox 레터박스 · --deck-ui-fg 장 번호·진행 막대 색 · --deck-accent 그리드 선택 테두리 · --deck-focus 포커스 링
+ *   --deck-dur / --deck-ease 장 전환 · --deck-step-dur 기본 빌드 페이드 · --deck-ui-font 장 번호 글꼴
+ *   --deck-panel-bg / --deck-panel-fg / --deck-panel-w 발표자 보기 · --deck-grid-bg 그리드 바탕
+ * 단계 요소의 기본 페이드는 :where()라 특이성이 0이다. 팩 규칙이 언제나 이기므로 단계 요소에 opacity를 직접 주지 않는다.
+ */
+:root{--deck-letterbox:#0b0b0c;--deck-ui-fg:currentColor;--deck-accent:#ffd21f;--deck-focus:#ffd21f;--deck-dur:.42s;--deck-ease:cubic-bezier(.2,.7,.2,1);--deck-step-dur:.45s;--deck-ui-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--deck-panel-bg:#141414;--deck-panel-fg:#ececec;--deck-panel-w:400px;--deck-grid-bg:#0b0b0c}
+html,body{margin:0;height:100%}
+body{background:var(--deck-letterbox);overflow:hidden}
+.deck{position:absolute;left:var(--deck-cx,50%);top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--deck-scale,1));transform-origin:50% 50%;overflow:hidden}
+.slide{position:absolute;left:0;top:0;width:1600px;height:900px;box-sizing:border-box;overflow:hidden;opacity:0;visibility:hidden;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s linear var(--deck-dur)}
+.slide.is-active{opacity:1;visibility:visible;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s}
+.slide>.notes{display:none}
+:where(.slide [data-step]:not([data-build=custom])){opacity:0;transition:opacity var(--deck-step-dur) var(--deck-ease)}
+:where(.slide [data-step].on:not([data-build=custom])){opacity:1}
+.deck-num{position:absolute;right:48px;bottom:30px;z-index:5;font:500 14px/1 var(--deck-ui-font);letter-spacing:.08em;color:var(--deck-ui-fg);opacity:.6;pointer-events:none}
+.deck-ui{position:absolute;left:0;right:0;bottom:0;z-index:20;color:var(--deck-ui-fg);pointer-events:none}
+.deck-progress{position:absolute;left:0;right:0;bottom:0;height:4px}
+.deck-progress i{display:block;width:0;height:100%;background:currentColor;opacity:.45;transition:width .5s var(--deck-ease)}
+.deck-goto{position:absolute;left:48px;bottom:22px;padding:6px 12px;font:600 18px/1.2 var(--deck-ui-font);background:var(--deck-panel-bg);color:var(--deck-panel-fg);opacity:0;transition:opacity .15s}
+.deck-goto.on{opacity:1}
+.deck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.deck :focus-visible,.deck-panel :focus-visible{outline:3px solid var(--deck-focus);outline-offset:3px}
+.deck-black .deck{visibility:hidden}
+/* G — 그리드 */
+.deck.is-grid{background:var(--deck-grid-bg)}
+.deck.is-grid .slide{opacity:1;visibility:visible;transform-origin:0 0;cursor:pointer;transition:opacity .25s}
+.deck.is-grid .slide.is-active{transition:transform .4s var(--deck-ease)}
+.deck.is-grid .slide *{pointer-events:none}
+.deck.is-grid .slide.is-sel{outline:calc(4px / var(--deck-gsc,.2)) solid var(--deck-accent)}
+.deck.is-grid .deck-ui{display:none}
+.deck-gl{position:absolute;inset:0;z-index:30;display:none;pointer-events:none;font:500 13px/1.2 var(--deck-ui-font);color:var(--deck-panel-fg)}
+.deck.is-grid .deck-gl{display:block}
+.deck-gl span{position:absolute;white-space:pre;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+/* S — 발표자 보기 */
+.deck-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;box-sizing:border-box;width:var(--deck-panel-w);padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--deck-panel-bg);color:var(--deck-panel-fg);font:16px/1.6 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:auto;word-break:keep-all;overflow-wrap:break-word}
+.deck-panel[hidden]{display:none}
+.deck-panel header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dp-pos{font:600 13px/1.4 var(--deck-ui-font);letter-spacing:.04em}
+.dp-time{font:600 36px/1 var(--deck-ui-font);font-variant-numeric:tabular-nums;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.dp-step,.dp-next{margin:0;font:500 13px/1.4 var(--deck-ui-font);opacity:.7}
+.dp-next{padding-top:12px;border-top:1px solid}
+.dp-notes{flex:1;font-size:20px;line-height:1.65;overflow:auto}
+.dp-notes p{margin:0 0 .7em}
+.deck-panel footer{display:flex;gap:8px}
+.deck-panel footer button{padding:8px 12px;font:500 13px/1 system-ui,sans-serif;color:inherit;background:none;border:1px solid;border-radius:2px;cursor:pointer;opacity:.8}
+body.deck-pw{overflow:auto;background:var(--deck-panel-bg)}
+.deck-pw .deck-panel{position:static;width:auto;min-height:100vh}
+.deck-pw .dp-pop{display:none}
+/* ?export · 인쇄 — 전 장 최종 빌드, 세로 적층, 장마다 쪽 나눔 */
+html.deck-export,html.deck-export body{height:auto;overflow:visible}
+html.deck-export .deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}
+html.deck-export .slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page}
+html.deck-export .slide [data-step]:not([data-build=custom]){opacity:1}
+html.deck-export *,html.deck-export *::before,html.deck-export *::after{transition:none!important;animation:none!important}
+html.deck-export .deck-ui,html.deck-export .deck-gl,html.deck-export .deck-panel{display:none}
+@page{size:1600px 900px;margin:0}
+@media print{html,body{height:auto;overflow:visible}.deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}.slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide [data-step]:not([data-build=custom]){opacity:1}.deck-ui,.deck-gl,.deck-panel,.deck-sr{display:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.deck *,.deck *::before,.deck *::after{transition-duration:0s!important;animation:none!important}.slide{transition:none!important}}
+</style>
+<style>
+:root {
+ --white:#FFFFFF; --ink1:rgba(157,174,122,.36); --ink2:rgba(161,181,127,.54); --ink3:rgba(10,11,9,0); --ink4:rgba(10,11,9,.86);
+ --ink5:rgba(208,224,111,.56); --ink6:rgba(212,239,71,.79); --ink7:#c0d951; --ink8:rgba(184,208,86,.76);
+ --ink9:rgba(206,232,89,.87); --ink10:#c6df5b; --ink11:#cce45d; --ink12:rgba(245,255,156,.68);
+ --ink13:rgba(213,236,103,.72); --ink14:rgba(71,92,22,.65); --ink15:#ffffcf; --ink16:#ffffdf;
+ --ink17:rgba(232,255,116,.86); --ink18:rgba(212,239,71,0); --ink19:#ffffed; --ink20:rgba(213,242,83,.31);
+ --ink21:#f8ffb7; --ink22:#a7b099; --ink23:#e1f888; --ink24:#fbffe7;
+ --ink25:#080b09; --ink26:rgba(10,11,9,.97); --ink27:#ebefe4; --ink28:#e3e9dc;
+ --ink29:#c3ccba; --ink30:rgba(10,11,9,.37); --ink31:#bac58c; --ink32:#757d67;
+ --ink33:#edf1d9;
+ --black:#0A0B09;--moss:#3C4A2A;--milk:#EDF0E6;--ash:#D9DED4;--gray:#ABB3A3;
+ --hypha:#D4EF47;--sample:#2CD3B2;--fern:#889771;--line:#626957;--slash:#818C76;
+ --foam:#F6FFB1;--dusk:#1A1E15;--dust:#A3AD90;--fog:#C4CBB6;--lake:#17423A;
+ --head:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif;--mono:"IBM Plex Mono",monospace;
+ --deck-letterbox:var(--black);--deck-accent:var(--sample);--deck-focus:var(--hypha);--deck-ui-font:var(--mono);
+ --deck-dur:.32s;--deck-step-dur:.46s;--deck-ease:cubic-bezier(.25,.72,.18,1);
+ --deck-panel-bg:var(--dusk);--deck-panel-fg:var(--milk);--deck-grid-bg:var(--black);--deck-ui-fg:var(--ash);
+}
+* {box-sizing:border-box}
+.slide {font:600 27px/1.43 var(--head);letter-spacing:-.029em;word-break:keep-all;font-variant-numeric:tabular-nums;color:var(--ash);background:var(--black)}
+h1,h2,p,figure,blockquote {margin:0}
+h1,h2,blockquote,.big {font-weight:800;line-height:1.13;letter-spacing:-.045em;color:var(--milk)}
+h1 {font-size:72px} h2 {font-size:60px}
+.slide canvas,.diagram {display:block}
+.scenery,.diagram,.overview,.detail,.map {position:absolute;inset:0;width:1600px;height:900px;pointer-events:none}
+.scenery,.map{z-index:0}
+.diagram {z-index:1;fill:var(--ash);font-size:23px}
+.diagram text {paint-order:stroke;stroke:var(--black);stroke-width:5;stroke-linejoin:round}
+.diagram .num {font:600 20px var(--mono);letter-spacing:-.03em}
+.diagram .key {font-size:28px;font-weight:760;fill:var(--milk)}
+.diagram .value {font:600 42px var(--mono);fill:var(--milk)}
+.diagram .muted {fill:var(--gray);font-size:19px}
+.diagram .fine {stroke:var(--line);stroke-width:1;fill:none}
+.diagram .trace {stroke:var(--hypha);stroke-width:3;fill:none}
+.diagram .pin {fill:var(--sample);stroke:var(--black);stroke-width:4}
+.deck-num {font:500 19px/1 var(--mono);opacity:.83;letter-spacing:.02em;bottom:37px}
+.deck-progress i {background:var(--sample)}
+.ink,.overview,.detail {position:absolute;z-index:2}
+.ink p {margin-top:18px}
+.center {text-align:center}
+.right {text-align:right}
+.sub {font-size:22px;line-height:1.4;color:var(--gray);font-weight:650}
+.big {font:600 134px/1 var(--mono);letter-spacing:-.065em}
+.big small {font:750 43px/1 var(--head);letter-spacing:-.04em;margin-left:12px}
+.caption {font:600 19px/1.25 var(--mono);letter-spacing:-.02em;color:var(--gray)}
+.rule {display:inline-block;width:42px;height:2px;background:var(--fern);margin:0 16px 7px 0}
+.folio {position:absolute;z-index:3;left:0;right:0;bottom:0;height:104px;background:linear-gradient(transparent,color-mix(in srgb,var(--black) 93%,transparent) 48%,var(--black));pointer-events:none}
+.legend,.legend span,.source {display:flex;align-items:center;white-space:nowrap}
+.legend {position:absolute;left:66px;bottom:39px;font-size:20px;gap:30px;line-height:1.2}
+.legend span {gap:10px}
+.legend i {width:32px;height:3px;background:var(--hypha)}
+.legend .point,.legend .open {width:14px;height:14px;border-radius:50%;background:var(--sample)}
+.legend .open {background:none;border:2px solid var(--milk)}
+.legend .iso {height:1.7px;background:var(--fern)}
+.source {position:absolute;bottom:41px;left:612px;font-size:17px;gap:14px;color:var(--gray);line-height:1.2}
+.source b {color:var(--ash);font-weight:700}
+.source b::after {content:"";display:inline-block;height:14px;width:1px;background:var(--line);margin:0 0 -1px 14px}
+.ref {position:absolute;right:202px;bottom:39px;font-size:19px;color:var(--gray);line-height:1.2}
+.scale {position:absolute;right:202px;bottom:41px;font:500 16px/1 var(--mono)}
+.scale div {display:flex;justify-content:space-between;margin-bottom:5px}
+.scale i {display:block;height:5.6px;border:1px solid currentColor;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.overview,.detail {line-height:1.2}
+.overview h1 {position:absolute;left:64px;top:88px;white-space:nowrap}
+.summary {position:absolute;left:67px;top:185.6px;font-size:27px;letter-spacing:-.03em}
+.count {position:absolute;right:68px;bottom:149px;text-align:right}
+.count b {font-size:22px;display:block;font-weight:600}
+.ratio {font:600 76px/1.16 var(--mono);letter-spacing:-.045em;color:var(--milk)}
+.ratio i {font-style:normal;font-weight:400;color:var(--slash);margin:0 4px}
+.reading {position:absolute;right:68px;bottom:138px;text-align:right;white-space:nowrap}
+.reading p {margin:18px 0 0;line-height:1.45;font-size:27px}
+.locator {position:absolute;left:66px;top:62px}
+.locator canvas {width:256px;height:144px}
+.locator b {display:block;font-size:20px;margin-top:10px;letter-spacing:-.02em}
+.photo {position:absolute;left:73px;top:118px;width:776px;z-index:2}
+.photo>canvas,.photo>img {width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--dusk);border:1px solid var(--line)}
+.photo figcaption {display:flex;justify-content:space-between;margin-top:15px;font-size:20px;color:var(--gray)}
+.grow {transform-box:fill-box;transform-origin:center bottom;transform:scaleY(0);transition:transform .62s var(--deck-ease)}
+.on .grow,.deck-export .grow {transform:scaleY(1)}
+</style>
+</head>
+<body>
+<template id="survey">
+ <canvas class="map" width="1600" height="900" role="img"></canvas>
+ <div class="overview"><h1></h1><div class="summary"></div><div class="count"><b>연결된 조사 지점</b><div class="ratio"><span></span><i>/</i><span></span></div></div></div>
+ <div class="detail"><div class="locator"><canvas aria-hidden="true"></canvas><b></b></div><div class="reading"><h2></h2><p></p></div></div>
+</template>
+<div class="deck">
+
+<!-- 01 · 표지 -->
+<section class="slide" data-title="흙 아래 이어진 23곳" data-scene="cover">
+ <aside class="notes">흙숨의 가을 조사 결과입니다. 청록색 점은 흙을 채취한 곳입니다. 밝은 선은 균류 DNA를 바탕으로 그린 가설입니다. 빛이 움직이는 순서는 채취 순서나 실제 전파 속도와 무관합니다.</aside>
+</section>
+
+<!-- 02 · 질문 -->
+<section class="slide" data-title="두 숲 사이의 습지" data-scene="forest">
+ <div class="ink center" style="left:120px;right:120px;top:491px"><h1 style="font-size:82px">두 숲 사이의 습지에서도<br>같은 균류가 나올까요?</h1></div>
+ <aside class="notes">서쪽은 소나무숲이고 동쪽은 참나무숲입니다. 두 숲에서 나온 균류가 물이 고이는 습지의 흙에서도 나올지가 이번 조사의 출발점이었습니다.</aside>
+</section>
+
+<!-- 03 · 채취 지점의 해발 고도 -->
+<section class="slide" data-title="산기슭에서 능선까지" data-scene="altitude">
+ <div class="ink" style="left:69px;top:76px"><h2>산기슭에서 능선까지</h2><p>해발 <span data-v="range"></span> 사이에서 흙을 채취했습니다.</p></div>
+ <div class="ink right" style="top:89px;right:72px"><div class="sub">가을 조사 지점</div><div class="big" style="font-size:90px"><span data-v="total"></span><small>곳</small></div></div>
+ <aside class="notes">가로축은 서쪽부터 정렬한 지점 번호입니다. 점 사이의 간격은 거리를 나타내지 않습니다. 가장 낮은 곳은 기준점, 가장 높은 곳은 능선입니다.</aside>
+</section>
+
+<!-- 04 · 채취 설계 -->
+<section class="slide" data-title="한 곳에서 세 번씩" data-scene="soil">
+ <div class="ink right" style="top:166px;right:78px"><h2>한 곳에서 세 번씩</h2><p>같은 지점에서도 조금씩 자리를 옮겨<br>흙을 나눠 담았습니다.</p></div>
+ <div class="ink right" style="top:448px;right:77px" data-step="1"><div class="sub"><span data-v="total"></span>곳 × 지점당 <span data-v="repeat"></span>점</div><div class="big" style="font-size:178px"><span data-v="samples"></span><small>점</small></div></div>
+ <aside class="notes">한 줌의 흙이 주변을 모두 대표하기는 어렵습니다. 같은 지점 안에서 따로 뜬 흙에 A, B, C를 붙이고 마지막까지 기록을 분리했습니다.</aside>
+</section>
+
+<!-- 05 · 판독 예시 -->
+<section class="slide" data-title="습지의 시료 세 점" data-scene="assay">
+ <div class="ink" style="left:72px;top:74px"><h2>습지의 흙도 조금씩 달랐습니다</h2><p>시료마다 어떤 계통의 DNA가 나왔는지 표시했습니다.</p></div>
+ <div class="ink right" style="right:72px;top:90px"><div class="caption" data-v="wetCode"></div><p style="margin-top:5px" data-v="wet"></p></div>
+ <div class="ink" style="left:73px;top:726px" data-step="1">한 번이라도 나오면 그 지점에서 검출된 것으로 기록했습니다.</div>
+ <aside class="notes">세 줄은 습지에서 따로 담은 흙입니다. 열은 조사한 계통을 뜻합니다. 빈 원은 미검출입니다. 다음 단계에서 세 시료를 합쳐 지점별 기록을 만듭니다.</aside>
+</section>
+
+<!-- 06 · 범례와 추정 기준 -->
+<section class="slide" data-title="점을 잇는 기준" data-scene="key">
+ <div class="ink center" style="left:80px;right:80px;top:96px"><h2>두 곳에서 같은 계통이 나오면</h2><p>미리 정한 이웃 지점끼리 선을 그었습니다.</p></div>
+ <div class="ink" style="left:108px;top:646px"><h2 style="font-size:43px">점은 채취한 자리입니다</h2><p>각 지점에 시료 기록이 남아 있습니다.</p></div>
+ <div class="ink right" style="right:108px;top:646px" data-step="1"><h2 style="font-size:43px">선은 연결을 추정한 구간입니다</h2><p>땅속에서 실제 경로를 확인할 수는 없었습니다.</p></div>
+ <aside class="notes">여기서는 기준점과 이웃 한 곳을 예로 들었습니다. 같은 계통을 공유해도 멀리 떨어진 모든 지점에 선을 긋지는 않았습니다. 잔가지는 균사의 형태를 묘사합니다.</aside>
+</section>
+
+<!-- 07 · 승인 카드 전체 시퀀스 -->
+<section class="slide" data-title="두 숲을 잇는 산정 습지" data-scene="survey" data-steps="1">
+ <aside class="notes">기준점에서 뻗은 두 줄기가 산정 습지에서 만납니다. 잠시 전경을 보여준 뒤 한 번 넘겨 합류 지점을 확대하세요. 왼쪽 아래 소나무숲에서 습지를 거쳐 오른쪽 위 참나무숲까지가 오늘 살펴볼 구간입니다.</aside>
+</section>
+
+<!-- 08 · 고도 단면 -->
+<section class="slide" data-title="습지까지의 높이 차" data-scene="profile">
+ <div class="ink" style="left:68px;top:64px"><h2>서쪽 숲에서 습지까지<br><span data-v="rise"></span> 올라갑니다</h2></div>
+ <div class="ink right" style="right:75px;top:100px">세 지점을 직선으로 이은 단면입니다.<br>가로축은 수평 거리입니다.</div>
+ <aside class="notes">평면 지도에서 보이지 않던 높이 차입니다. 흰 단면은 각 지점 사이의 직선 위에서 읽은 지형입니다. 굽은 균사망의 길이나 실제 이동 경로로 해석하지 않습니다.</aside>
+</section>
+
+<!-- 09 · 계통 간지 -->
+<section class="slide" data-title="세 곳의 공통 계통" data-scene="colony">
+ <div class="ink" style="left:75px;top:265px"><h1 style="font-size:81px">세 곳에서 겹친<br>계통은 <span data-v="sharedWord"></span></h1><p style="margin-top:34px"><span class="rule"></span>소나무숲과 습지, 참나무숲에서<br>모두 <span data-v="common"></span> 계통이 나왔습니다.</p></div>
+ <aside class="notes">오른쪽의 균사는 공통 계통을 나타내는 그림입니다. 사진이나 배양 결과가 아닙니다. 이제 어떤 기록이 겹쳤는지 전체 표에서 확인하겠습니다.</aside>
+</section>
+
+<!-- 10 · 지점별 검출 행렬 -->
+<section class="slide" data-title="전체 지점의 계통 기록" data-scene="matrix">
+ <div class="ink" style="left:70px;top:78px"><h2><span data-v="common"></span> 계통은 <span data-v="carriers"></span>곳에서 나왔습니다</h2><p>표의 한 열이 조사 지점 한 곳입니다.</p></div>
+ <div class="ink right" style="top:94px;right:73px"><div class="sub">조사한 계통</div><div class="big" style="font-size:83px"><span data-v="kinds"></span><small>개</small></div></div>
+ <aside class="notes">각 열에서 청록색 점이 하나라도 있으면 해당 계통이 검출된 것입니다. 오른쪽 끝 세 열을 비교해 보세요. 나머지 계통은 세 곳 가운데 적어도 한 곳에서 나오지 않았습니다.</aside>
+</section>
+
+<!-- 11 · 반복 기록 -->
+<section class="slide" data-title="시료별로 다시 본 공통 계통" data-scene="repeats">
+ <div class="ink" style="left:73px;top:90px"><h2>시료별로 다시 보니</h2><p><span data-v="common"></span> 계통이 나온 시료</p></div>
+ <div class="ink" style="left:65px;top:317px"><div class="big" style="font-size:172px"><span data-v="hits"></span><span style="color:var(--slash);font-weight:500;font-size:130px">/</span><span data-v="smallN"></span></div></div>
+ <div class="ink" style="left:74px;top:596px">습지에서 뜬 흙 가운데<br><span data-v="miss"></span>점에서는 나오지 않았습니다.</div>
+ <aside class="notes">앞에서는 지점이 단위였고 여기서는 시료가 단위입니다. 습지의 빈 원은 이 시료에서 해당 계통을 검출하지 못했다는 뜻입니다. 그 자리에 균류가 없다고 단정할 수는 없습니다.</aside>
+</section>
+
+<!-- 12 · 경로 다이어그램 -->
+<section class="slide" data-title="다시 만나는 두 갈래" data-scene="circuit">
+ <div class="ink center" style="left:307px;right:307px;top:361px"><h2>두 갈래가 습지에서 만납니다</h2><p>위쪽은 참나무숲을, 아래쪽은 소나무숲을 거칩니다.</p></div>
+ <aside class="notes">전경에서 고리만 따로 펴 보았습니다. 위와 아래 경로를 차례로 짚습니다. 같은 지점에서 다음 구간으로 넘어갈 때 공유하는 계통이 달라질 수 있습니다.</aside>
+</section>
+
+<!-- 13 · 해석의 경계 -->
+<section class="slide" data-title="아직 확인하지 못한 것" data-scene="gap">
+ <div class="ink center" style="top:533px;left:66px;right:66px"><h1 style="font-size:73px">균사가 어디까지 이어졌는지는<br>아직 모릅니다.</h1></div>
+ <aside class="notes">같은 계통의 DNA가 나온 사실만으로 하나의 균사가 숲과 습지를 잇는다고 볼 수 없습니다. 선의 중간에 해당하는 자리에서는 아직 흙을 뜨지 않았습니다.</aside>
+</section>
+
+<!-- 14 · 현장 기록 -->
+<section class="slide" data-title="채취팀의 제안" data-scene="journal">
+ <figure class="photo"><canvas width="776" height="582" role="img" aria-label="습지 물가의 사초와 이삭을 그린 현장 스케치"></canvas><figcaption><span>산정 습지 물가 · 현장 기록</span><span>이미지 교체 · 4:3</span></figcaption></figure>
+ <div class="ink" style="top:277px;left:912px"><blockquote style="font-size:60px">“다음에는 숲과 습지<br>사이에서도 흙을<br>떠 보면 어떨까요?”</blockquote><p style="margin-top:45px"><span class="rule"></span>흙숨 현장 채취팀</p></div>
+ <aside class="notes">조사가 끝난 날 채취팀이 제안한 질문입니다. 이 질문을 다음 가을 조사 계획에 반영했습니다. 현장에 갈 때는 물가의 상태부터 확인할 예정입니다.</aside>
+</section>
+
+<!-- 15 · 후보 지점 지도 -->
+<section class="slide" data-title="두 중간 지점" data-scene="proposal">
+ <div class="ink" style="left:68px;top:68px"><h2>사이 두 곳을 더 살핍니다</h2><p>숲과 습지의 중간을 후보로 정했습니다.</p></div>
+ <div class="ink right" style="right:70px;top:686px" data-step="1">물가 상태를 살핀 뒤<br>채취할 자리를 확정합니다.</div>
+ <aside class="notes">빈 원은 새로 제안한 두 자리입니다. 두 숲과 습지 사이의 직선 중점을 찍었습니다. 점선은 그 위치를 잡기 위한 보조선이며 검출 결과를 뜻하지 않습니다.</aside>
+</section>
+
+<!-- 16 · 조사 규모 -->
+<section class="slide" data-title="다음 가을의 시료 계획" data-scene="plan">
+ <div class="ink" style="left:68px;top:83px"><h2>다음 조사는 <span data-v="plannedSites"></span>곳에 집중합니다</h2><p>기존 세 곳을 다시 찾고, 두 후보지에서도 흙을 뜹니다.</p></div>
+ <div class="ink right" style="right:80px;top:68px"><div class="sub">채취할 시료</div><div class="big" style="font-size:116px"><span data-v="planned"></span><small>점</small></div></div>
+ <aside class="notes">전 지역을 다시 조사하는 데 필요한 수량과 구분해 주세요. 두 숲과 습지에 한정한 후속 조사입니다. 각 지점에서 올해처럼 세 점씩 채취할 계획입니다.</aside>
+</section>
+
+<!-- 17 · 일정 -->
+<section class="slide" data-title="다음 가을의 일정" data-scene="calendar">
+ <div class="ink" style="left:73px;top:75px"><h2>같은 계절에 다시 찾겠습니다</h2><p>올해와 같은 달에 흙을 떠서 두 해의 기록을 비교합니다.</p></div>
+ <div class="ink right" style="right:79px;top:95px"><span class="caption" data-v="next"></span><p style="margin-top:4px">후속 조사 일정</p></div>
+ <aside class="notes">먼저 후보지에 접근할 수 있는지 살펴봅니다. 채취 뒤에는 기존 세 지점에서 같은 계통이 다시 나왔는지, 두 후보지에서는 무엇이 나왔는지 따로 정리하겠습니다.</aside>
+</section>
+
+<!-- 18 · 클로징 -->
+<section class="slide" data-title="다음 가을을 함께 기록해 주세요" data-scene="closing">
+ <div class="ink center" style="top:106px;left:55px;right:55px"><h1 style="font-size:80px">다음 가을을 함께 기록해 주세요</h1><p>두 숲 사이를 함께 걸을 현장 기록자를 찾습니다.</p></div>
+ <div class="ink center" style="top:717px;left:60px;right:60px"><p>참여 신청은 발표가 끝난 뒤 흙숨 채취팀에 말씀해 주세요.</p></div>
+ <aside class="notes">다음 가을 조사에서 날씨, 물가 상태, 채취 위치를 적을 분을 찾고 있습니다. 참여하실 분은 발표 뒤에 현장 채취팀을 만나 주세요.</aside>
+</section>
+</div>
+<script id="deck-engine">
+/*! deck_engine.js v1.0 · design-diversity 'HTML 발표' 공통 엔진 · 2026-11-28
+ * 팩은 이 파일을 <script id="deck-engine">에, deck_base.css를 <style id="deck-base">에 그대로 인라인한다.
+ * (python3 check_deck.py <slug> --sync 가 넣어 준다.) 수정 금지. 확장은 팩 스크립트에서 이벤트·API로 한다.
+ *
+ * 마크업  <div class="deck"><section class="slide" data-title="시장 규모" [data-theme="dark"] [data-steps="n"] [data-num="off"]>
+ *           … <aside class="notes">발표자 노트</aside></section> …</div>
+ * 캔버스  논리 1600×900px. 뷰포트에 맞춰 scale하고 남는 쪽은 --deck-letterbox로 채운다.
+ * 빌드    [data-step="1..n"]: 현재 단계 ≥ n이면 .on. 슬라이드에는 data-at="현재 단계".
+ *         기본 연출은 페이드(특이성 0). data-build="custom"이면 .on만 붙고 연출은 팩 CSS 몫. JS 전용 단계 수는 slide[data-steps].
+ * 조작    → Space PageDown ↓ 클릭 스와이프: 다음 빌드, 끝나면 다음 장 / ← PageUp ↑: 이전(앞 장은 빌드 완료 상태로)
+ *         Home End · 숫자+Enter 그 장 · F 전체화면 · S 발표자 보기(노트·다음 장·경과 시간·'새 창으로')
+ *         G 전체 장 그리드(화살표·Enter·클릭) · B 또는 . 화면 가림 · Esc 닫기
+ *         글쇠는 e.code 기준이라 한글 입력 상태에서도 동작한다.
+ *         input·select·textarea·contenteditable·[data-keys="own"]에 포커스가 있으면 키·스와이프를 가로채지 않는다.
+ *         a·button·label·input·[data-no-advance] 클릭은 넘기지 않는다.
+ * 주소    #/7(1부터) 동기화, 딥링크로 열 수 있다.
+ * 모드    ?export: 전 장을 최종 빌드로 세로 적층, 전환·애니메이션 없음(렌더·PDF용). 인쇄(@page 1600×900)도 같은 상태로 바꾼다.
+ *         prefers-reduced-motion: 전환 없음, 장에 들어가면 빌드가 끝난 상태.
+ * 이벤트  슬라이드 요소에서 발생하고 버블링된다. e.detail =
+ *         slidechange {index, from, prev, slide, step, steps, total, dir, instant}
+ *         stepchange  {index, from(직전 단계, -1=장 진입), slide, step, steps, total, dir, instant}
+ *         instant=true면 애니메이션·타이머 없이 그 단계의 최종 상태를 그린다(export·인쇄·그리드·뒤로 가기·reduced-motion).
+ *         핸들러는 (slide, step)만으로 상태를 다시 그릴 수 있어야 한다(멱등). 엔진 시작은 DOMContentLoaded라
+ *         팩 스크립트가 엔진 뒤에 있어도 첫 이벤트를 받는다.
+ * API     Deck.go(i[,step]) next() prev() · index step total steps(i) slides exporting reduced
+ *         Deck.on(type, fn(detail, e)) · grid([bool]) presenter([bool]) fullscreen()
+ * CSS 훅  .slide.is-active|is-past|is-future · .deck[data-theme=현재 장 data-theme] · .deck.is-grid
+ *         html.deck-export · html.deck-presenting · html[data-deck-ready]
+ */
+(() => {
+'use strict';
+const D = document, H = D.documentElement, W = window;
+const EXP = new URLSearchParams(location.search).has('export');
+const RMQ = W.matchMedia('(prefers-reduced-motion: reduce)'), RM = () => RMQ.matches;
+const OWN = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-keys="own"]';
+const pad = n => String(n).padStart(2, '0');
+const mk = (tag, cls, html) => { const e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fire = (type, sl, d) => sl.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: d }));
+const PANEL = '<header><b class="dp-pos"></b><button type="button" class="dp-time" title="눌러서 0부터 다시">00:00</button></header>' +
+  '<p class="dp-step"></p><div class="dp-notes"></div><p class="dp-next"></p>' +
+  '<footer><button type="button" class="dp-pop">새 창으로</button><button type="button" class="dp-close">닫기 · S</button></footer>';
+let deck, slides = [], STEPS = [], N = 0, cur = -1, step = 0;
+let isGrid = false, gsel = 0, gcols = 5, pres = false, pw = null, t0 = 0, timer = 0;
+let buf = '', bufT = 0, swiped = 0, tx = 0, ty = 0, panel, live, gotoEl, bar, gl;
+
+const stepsOf = sl => Math.max(+sl.dataset.steps || 0, ...[...sl.querySelectorAll('[data-step]')].map(e => +e.dataset.step || 0));
+function paint(i, s) {
+  const sl = slides[i]; sl.dataset.at = s;
+  sl.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
+}
+function finalize(i) {
+  const sl = slides[i], d = { index: i, slide: sl, step: STEPS[i], steps: STEPS[i], total: N, dir: 0, instant: true };
+  paint(i, STEPS[i]);
+  fire('slidechange', sl, Object.assign({ from: -1, prev: null }, d));
+  fire('stepchange', sl, Object.assign({}, d, { from: -1 }));
+}
+function go(i, s = 0, o = {}) {
+  if (!N || EXP) return;
+  i = Math.max(0, Math.min(N - 1, i | 0));
+  const max = STEPS[i], inst = !!o.instant || EXP || RM();
+  s = RM() ? max : Math.max(0, Math.min(max, s | 0));
+  const base = { index: i, slide: slides[i], step: s, steps: max, total: N, instant: inst };
+  if (i !== cur) {
+    const from = cur, dir = o.dir != null ? o.dir : Math.sign(i - from);
+    slides.forEach((sl, k) => {
+      const a = k === i;
+      sl.classList.toggle('is-active', a); sl.classList.toggle('is-past', k < i); sl.classList.toggle('is-future', k > i);
+      sl.inert = !a && !isGrid; sl.setAttribute('aria-hidden', String(!a));
+    });
+    cur = i; step = s; paint(i, s);
+    deck.dataset.theme = slides[i].dataset.theme || '';
+    fire('slidechange', slides[i], Object.assign({ from, prev: slides[from] || null, dir }, base));
+    fire('stepchange', slides[i], Object.assign({ from: -1, dir }, base));
+    live.textContent = `${i + 1} / ${N} · ${slides[i].dataset.title || ''}`;
+    if (location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+  } else if (s !== step) {
+    const from = step; step = s; paint(i, s);
+    fire('stepchange', slides[i], Object.assign({ from, dir: Math.sign(s - from) }, base));
+  }
+  if (bar) bar.style.width = ((cur + 1) / N * 100) + '%';
+  fillPanel();
+}
+function next() { if (step < STEPS[cur] && !RM()) go(cur, step + 1); else if (cur < N - 1) go(cur + 1, 0, { dir: 1 }); }
+function prev() { if (step > 0 && !RM()) go(cur, step - 1); else if (cur > 0) go(cur - 1, STEPS[cur - 1], { dir: -1, instant: true }); }
+const hashIdx = () => { const m = /^#\/(\d+)/.exec(location.hash); return m ? Math.max(0, Math.min(N - 1, m[1] - 1)) : null; };
+
+function fit() {
+  if (EXP || !deck) return;
+  const aw = innerWidth - (pres ? panel.offsetWidth : 0);
+  deck.style.setProperty('--deck-scale', Math.min(aw / 1600, innerHeight / 900));
+  deck.style.setProperty('--deck-cx', aw / 2 + 'px');
+}
+
+/* G — 슬라이드 자체를 축소 배치한다(복제 없음). 다른 장은 최종 빌드 상태로 보인다. */
+function grid(v = !isGrid) {
+  if (EXP || v === isGrid) return;
+  isGrid = v; deck.classList.toggle('is-grid', v);
+  if (v) {
+    slides.forEach((sl, i) => { sl.inert = false; if (i !== cur) finalize(i); });
+    gsel = cur; layout();
+  } else {
+    slides.forEach((sl, i) => { sl.style.transform = ''; sl.inert = i !== cur; sl.classList.remove('is-sel'); });
+    gl.textContent = '';
+  }
+}
+function layout() {
+  gcols = N <= 12 ? 4 : N <= 20 ? 5 : 6;
+  const gap = 20, lab = 30, mx = 60, tw = (1600 - mx * 2 - gap * (gcols - 1)) / gcols, sc = tw / 1600, th = 900 * sc;
+  const rows = Math.ceil(N / gcols), top = Math.max(20, (900 - rows * (th + lab) - (rows - 1) * gap / 2) / 2);
+  deck.style.setProperty('--deck-gsc', sc); gl.textContent = '';
+  slides.forEach((sl, i) => {
+    const x = mx + (i % gcols) * (tw + gap), y = top + Math.floor(i / gcols) * (th + lab + gap / 2);
+    sl.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
+    const l = gl.appendChild(mk('span', '', `${pad(i + 1)}  ${sl.dataset.title || ''}`));
+    l.style.cssText = `left:${x}px;top:${y + th + 7}px;width:${tw}px`;
+  });
+  select(gsel);
+}
+const select = i => { gsel = Math.max(0, Math.min(N - 1, i)); slides.forEach((sl, k) => sl.classList.toggle('is-sel', k === gsel)); };
+function pick(i) { grid(false); if (i !== cur) go(i, 0); }
+
+/* S — 발표자 보기: 화면 오른쪽 패널, '새 창으로'를 누르면 별도 창(듀얼 모니터용) */
+const panels = () => [pres && panel, pw && !pw.closed && pw.document.querySelector('.deck-panel')].filter(Boolean);
+function fillPanel() {
+  const ps = panels(); if (!ps.length) return;
+  const sl = slides[cur], nx = slides[cur + 1], n = sl.querySelector('.notes');
+  ps.forEach(p => {
+    p.querySelector('.dp-pos').textContent = `${pad(cur + 1)} / ${pad(N)} · ${sl.dataset.title || ''}`;
+    p.querySelector('.dp-step').textContent = STEPS[cur] ? `빌드 ${step} / ${STEPS[cur]}` : '빌드 없음';
+    p.querySelector('.dp-notes').innerHTML = n ? n.innerHTML : '<p>노트 없음</p>';
+    p.querySelector('.dp-next').textContent = nx ? `다음 → ${pad(cur + 2)} · ${nx.dataset.title || ''}` : '마지막 장';
+  });
+  clock();
+}
+function clock() {
+  const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  panels().forEach(p => { p.querySelector('.dp-time').textContent = `${pad(s / 60 | 0)}:${pad(s % 60)}`; });
+}
+function startClock() { if (!t0) t0 = Date.now(); clearInterval(timer); timer = setInterval(clock, 1000); }
+function presenter(v = !pres) {
+  if (EXP) return;
+  pres = v; panel.hidden = !v; H.classList.toggle('deck-presenting', v);
+  if (v) startClock(); else if (!pw || pw.closed) clearInterval(timer);
+  fit(); fillPanel();
+}
+function wire(p, win) {
+  p.querySelector('.dp-time').onclick = () => { t0 = Date.now(); clock(); };
+  p.querySelector('.dp-pop').onclick = popout;
+  p.querySelector('.dp-close').onclick = () => (win === W ? presenter(false) : win.close());
+}
+function popout() {
+  try {
+    const w = W.open('', 'deck-presenter', 'width=960,height=680');
+    if (!w) return;
+    const css = (D.getElementById('deck-base') || {}).textContent || '';
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 보기 · ${D.title}</title><style>${css}</style></head><body class="deck-pw"><aside class="deck-panel" aria-label="발표자 보기">${PANEL}</aside></body></html>`);
+    w.document.close();
+    pw = w; wire(w.document.querySelector('.deck-panel'), w);
+    w.addEventListener('keydown', onKey);
+    w.addEventListener('pagehide', () => { if (pw === w) pw = null; });
+    presenter(false); startClock(); fillPanel();
+  } catch (e) { pw = null; }
+}
+function fullscreen() {
+  if (D.fullscreenElement || D.webkitFullscreenElement) (D.exitFullscreen || D.webkitExitFullscreen).call(D);
+  else { const f = H.requestFullscreen || H.webkitRequestFullscreen, r = f && f.call(H); if (r && r.catch) r.catch(() => {}); }
+}
+function setBuf(v) {
+  buf = v.slice(-3); gotoEl.textContent = buf ? '→ ' + buf : ''; gotoEl.classList.toggle('on', !!buf);
+  clearTimeout(bufT); if (buf) bufT = setTimeout(() => setBuf(''), 2500);
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target && e.target.closest ? e.target : null, c = e.code, k = e.key;
+  if (t && t.closest(OWN)) return;
+  if (t && t.closest('button,a[href],summary') && (k === 'Enter' || c === 'Space')) return;
+  if (isGrid) {
+    const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: gcols, ArrowUp: -gcols }[c];
+    if (mv) select(gsel + mv);
+    else if (k === 'Enter' || c === 'Space') pick(gsel);
+    else if (c === 'Escape' || c === 'KeyG') grid(false);
+    else return;
+    return e.preventDefault();
+  }
+  const dg = /^(?:Digit|Numpad)(\d)$/.exec(c);
+  if (dg) { setBuf(buf + dg[1]); return e.preventDefault(); }
+  if (k === 'Enter' && buf) { go(+buf - 1, 0); setBuf(''); return e.preventDefault(); }
+  if (k === 'Backspace' && buf) { setBuf(buf.slice(0, -1)); return e.preventDefault(); }
+  switch (c) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': case 'Space': next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': prev(); break;
+    case 'Home': go(0); break;
+    case 'End': go(N - 1); break;
+    case 'KeyF': fullscreen(); break;
+    case 'KeyS': if (pw && !pw.closed) { pw.close(); pw = null; } else presenter(); break;
+    case 'KeyG': grid(); break;
+    case 'KeyB': case 'Period': H.classList.toggle('deck-black'); break;
+    case 'Escape': if (buf) setBuf(''); else if (H.classList.contains('deck-black')) H.classList.remove('deck-black'); else if (pres) presenter(false); else return; break;
+    default: return;
+  }
+  e.preventDefault();
+}
+
+function init() {
+  deck = D.querySelector('.deck'); if (!deck) return;
+  slides = [...deck.children].filter(e => e.classList.contains('slide')); N = slides.length; STEPS = slides.map(stepsOf);
+  deck.setAttribute('role', 'region'); deck.setAttribute('aria-roledescription', '프레젠테이션'); deck.setAttribute('aria-label', D.title);
+  slides.forEach((sl, i) => {
+    sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', '슬라이드');
+    sl.setAttribute('aria-label', `${i + 1} / ${N} · ${sl.dataset.title || ''}`);
+    if (sl.dataset.num !== 'off') sl.appendChild(mk('span', 'deck-num', `${pad(i + 1)} / ${pad(N)}`)).setAttribute('aria-hidden', 'true');
+  });
+  live = D.body.appendChild(mk('div', 'deck-sr')); live.setAttribute('aria-live', 'polite');
+  if (EXP) { H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); H.dataset.deckReady = '1'; return; }
+  const ui = deck.appendChild(mk('div', 'deck-ui', '<div class="deck-progress"><i></i></div><div class="deck-goto" aria-hidden="true"></div>'));
+  bar = ui.querySelector('i'); gotoEl = ui.querySelector('.deck-goto');
+  gl = deck.appendChild(mk('div', 'deck-gl')); gl.setAttribute('aria-hidden', 'true');
+  panel = D.body.appendChild(mk('aside', 'deck-panel', PANEL)); panel.hidden = true; panel.setAttribute('aria-label', '발표자 보기'); wire(panel, W);
+  W.addEventListener('resize', fit); D.addEventListener('fullscreenchange', fit);
+  D.addEventListener('keydown', onKey);
+  D.addEventListener('click', e => {
+    const t = e.target; if (!t.closest || Date.now() - swiped < 500) return;
+    if (isGrid) { const sl = t.closest('.slide'); if (sl) pick(slides.indexOf(sl)); return; }
+    if (t.closest('.deck-panel,a,button,input,select,textarea,label,summary,[data-no-advance],[data-keys="own"]')) return;
+    if (String(W.getSelection ? W.getSelection() : '')) return;
+    next();
+  });
+  D.addEventListener('touchstart', e => { const p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  D.addEventListener('touchend', e => {
+    if (isGrid || (e.target.closest && e.target.closest(OWN + ',.deck-panel'))) return;
+    const p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = Date.now(); dx < 0 ? next() : prev(); }
+  }, { passive: true });
+  W.addEventListener('hashchange', () => { const h = hashIdx(); if (h != null && h !== cur) go(h, 0); });
+  W.addEventListener('beforeprint', () => { if (isGrid) grid(false); H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); });
+  W.addEventListener('afterprint', () => { H.classList.remove('deck-export'); const i = cur, s = step; cur = -1; go(i, s, { instant: true, dir: 0 }); });
+  fit();
+  const h = hashIdx(); go(h == null ? 0 : h, 0, { dir: 0 });
+  H.dataset.deckReady = '1';
+}
+
+W.Deck = {
+  go: (i, s) => go(i, s || 0), next, prev,
+  get index() { return cur; }, get step() { return step; }, get total() { return N; },
+  steps: i => STEPS[i == null ? cur : i] || 0, get slides() { return slides; },
+  exporting: EXP, get reduced() { return RM(); },
+  on: (type, fn) => D.addEventListener(type, e => fn(e.detail, e)),
+  grid: v => grid(v), presenter: v => presenter(v), fullscreen
+};
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+})();
+</script>
+<script>
+(() => {
+'use strict';
+const W=1600,H=900,TAU=2*Math.PI;
+const css=getComputedStyle(document.documentElement),inks=new Map(),token=k=>{if(!inks.has(k))inks.set(k,css.getPropertyValue('--'+k).trim());return inks.get(k)};
+const [black,moss,milk,ash,gray,lime,aqua,fern,rule,foam,dusk,dust,fog,lake,head,mono]=
+ 'black moss milk ash gray hypha sample fern line foam dusk dust fog lake head mono'.split(' ').map(token);
+const rgb=c=>c.slice(1).match(/../g).map(x=>parseInt(x,16)),alpha=(c,v)=>'rgba('+rgb(c).join(',')+','+v+')';
+const groundRGB=rgb(black),filamentRGB=rgb(lime),pinRGBA=[...rgb(aqua),255],futureRGBA=[...rgb(fern),255];
+    // 지점 번호 순서. [동쪽, 남쪽, 도달 시각, 서식지]  지도 좌표 한 칸은 2 m.
+    const DATA={
+      year:2026, month:10, source:'가을 토양 DNA 조사 · 가상 자료',
+      sample:aqua, hypha:lime, interval:10, metres:2,
+      pointKey:'토양 채취 지점', lineKey:'추정 균사망', assay:'균류 DNA',
+      // 시료 A·B·C에서 나온 계통 번호. '24'는 F-02와 F-04 두 계통.
+      lots:['A','B','C'], families:6,
+      records:[
+        ['14','1','4'],['13','36','16'],['35','5','3'],['15','5','15'],
+        ['36','6','3'],['16','1','6'],['35','3','5'],['46','4','46'],
+        ['36','6','36'],['14','4','14'],['45','5','4'],['14','16','4'],
+        ['46','6','4'],['36','3','36'],['15','5','1'],['14','4','1'],
+        ['15','35','5'],['36','6','36'],['23','3','26'],['35','5','35'],
+        ['12','25','125'],['23','26','236'],['246','26','46']
+      ],
+      candidates:['서쪽 후보지','동쪽 후보지'],
+      schedule:[[-1,'물가 답사','후보지의 상태 확인'],[0,'토양 채취','지점별로 시료 구분'],[1,'기록 대조','두 해의 공통 계통 확인'],[2,'결과 공개','지점별 검출표 공유']],
+      sites:[
+        [624,504,0,'기준점'],[462,540,675],[300,642,1070],[99,718,1520,'산기슭'],
+        [96,489,1510],[279,386,1140],[382,763,1440],[570,684,760],[727,786,1160],
+        [578,312,795],[754,137,1290,'능선'],[808,431,765],[933,295,1150],[909,90,1580],
+        [1003,533,1230],[843,647,1140],[1166,415,1660],[1124,208,1580],[1281,86,1980],
+        [1435,481,2270],[1240,323,2070,'서쪽 소나무숲'],[1502,195,2450,'동쪽 참나무숲'],[1380,264,2800,'산정 습지']
+      ],
+      // 각 줄의 앞 두 수는 양 끝 지점. 사이 좌표는 뿌리의 진행 방향을 잡는 통과점이다.
+      routes:[
+        [1,2,564,516,503,514],[2,3,422,579,344,599],[3,4,237,694,154,686],
+        [3,5,213,620,167,541],[2,6,402,470,334,455],[3,7,313,707,354,727],
+        [1,8,612,555,556,628],[8,9,643,747,682,754],
+        [1,10,632,439,582,369],[10,11,652,254,678,191],
+        [1,12,697,460,762,455],[12,13,843,374,897,350],[13,14,902,220,926,151],
+        [12,15,874,468,948,480],[12,16,794,519,830,576],
+        [15,17,1068,451,1123,446],[13,18,1004,240,1078,247],
+        [18,19,1160,137,1217,130],[17,20,1266,446,1331,423],
+        [17,21,1179,377,1215,355],[19,22,1349,132,1438,124],
+        [21,23,1281,304,1335,311,1353,279],[22,23,1460,235,1419,228]
+      ],
+      main:[1,2,3,4,12,13,15,17,18,19,21,22,23],
+      overviewLabels:[[1,-38,-79],[4,38,53],[11,26,-67],[23,36,68]],
+      detailLabels:[[21,-42,-96],[22,20,114],[23,42,83]],
+      magnification:3.65, focus:[887,425]
+    };
+    DATA.survey='흙숨 연간 리포트 '+DATA.year;
+    const sites=DATA.sites.map(([x,y,t,name],i)=>({x,y,t,name,id:i+1,code:'S-'+String(i+1).padStart(2,'0')}));
+    const total=sites.length, end=sites[total-1], START=350, MEET=end.t, STILL=MEET+1020+345, TURN=4500, PEAK=TURN+480, HOLD=PEAK+580;
+    const Z=DATA.magnification, wide={x:0,y:0,z:1}, close={x:end.x-DATA.focus[0]/Z,y:end.y-DATA.focus[1]/Z,z:Z};
+    const inDetail=sites.filter(p=>p.x>=close.x&&p.x<=close.x+W/Z&&p.y>=close.y&&p.y<=close.y+H/Z);
+
+    const family=n=>'F-'+String(n).padStart(2,'0'), pad=n=>String(n).padStart(2,'0');
+    const kinds=Array.from({length:DATA.families},(_,i)=>String(i+1));
+    for(const p of sites){
+      p.lots=DATA.records[p.id-1];p.has=n=>p.lots.some(a=>a.includes(n));
+    }
+    const trio=[sites[20],end,sites[21]],repeat=DATA.lots.length;
+    const shared=ps=>kinds.filter(n=>ps.every(p=>p.has(n))), match=shared(trio)[0];
+    const hits=trio.flatMap(p=>p.lots).filter(a=>a.includes(match)).length;
+    const plans=trio.length+DATA.candidates.length;
+    if(sites.some(p=>p.lots.length!==repeat)||DATA.routes.some(([a,b])=>!shared([sites[a-1],sites[b-1]]).length))
+      throw Error('지점별 반복 수와 이웃 간 공통 계통을 확인하세요.');
+    const clamp=x=>Math.max(0,Math.min(1,x)), mix=(a,b,t)=>a+(b-a)*t;
+    function smooth(a,b,x){let t=clamp((x-a)/(b-a));return t*t*(3-2*t)}
+    function random(seed){return ()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296}
+    const rnd=random(2116), grid=Float32Array.from({length:65536},()=>rnd()*2-1);
+    function noise(x,y){
+      let u=Math.floor(x),v=Math.floor(y),a=x-u,b=y-v;
+      a=a*a*(3-2*a);b=b*b*(3-2*b);
+      let i=(v&255)*256,j=((v+1)&255)*256,k=u&255,l=(u+1)&255;
+      return mix(mix(grid[i+k],grid[i+l],a),mix(grid[j+k],grid[j+l],a),b);
+    }
+    // 같은 고도장을 두 축척에서 읽는다. 큰 산줄기를 먼저 놓고 작은 지류가 능선을 깎는다.
+    const ridges=[
+      [-95,290,208,140,175],[240,-118,334,109,137],[432,435,164,114,123],[353,412,85,108,55],
+      [645,8,156,257,222],[869,255,141,200,128],[95,829,277,138,139],[488,884,172,170,188],
+      [891,701,173,128,201],[1039,602,144,135,65],[1185,8,153,100,158],
+      [1331,206,103,106,96],[1433,122,143,165,144],[1587,434,204,112,206],
+      [1312,949,310,122,118],[725,504,248,151,-97],[229,174,244,133,-62],[1342,701,247,98,-76]
+    ];
+    function height(x,y){
+      const u=x+54*noise(x/179,1+y/164)+17*noise(y/73,x/67)+6*noise((x-y)/29,(y+x)/35);
+      const v=y+49*noise(x/164+86,y/201)+21*noise(x/66,49+y/55)+5*noise((x+y)/32,(x-y)/27);
+      let h=209;
+      for(let k=0;k<ridges.length;k++){
+        const [a,b,w,d,amp]=ridges[k],r=((u-a)/w)**2+((v-b)/d)**2;
+        if(r<10)h+=amp*Math.exp(-r);
+      }
+      let a=(u+.4*v)/112,b=(v-.4*u)/112,amp=44,relief=0;
+      for(let n=0;n<6;n++){
+        const r=noise(a,b);
+        relief+=amp*(.4-Math.sqrt(r*r+.002));amp*=.485;
+        const old=a;a=1.76*a+1.13*b+17;b=1.76*b-1.13*old+31;
+      }
+      return h+relief*(.23+.87*smooth(150,405,h));
+    }
+    const cases=[[],[3,2],[2,1],[3,1],[0,1],[3,0,2,1],[0,2],[3,0],[3,0],[0,2],[3,2,0,1],[0,1],[3,1],[2,1],[3,2],[]];
+    function sheet(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+    const scale=1;
+    function* terrain(view){
+      const out=sheet(W,H),g=out.getContext('2d');
+      const cell=view===wide?2.5:2, nx=W/cell+3,ny=H/cell+3, F=new Float32Array(nx*ny);
+      const image=sheet(nx,ny),b=image.getContext('2d'),im=b.createImageData(nx,ny),d=im.data;
+      const major=new Path2D(),minor=new Path2D(),marks=[];
+      const anchors=view===wide?[[77,298],[426,385],[924,707],[1537,416],[558,791],[1054,312]]:
+        [[480,125],[784,245],[1254,447],[1498,539],[121,485],[564,782]];
+      for(let j=0;j<ny;j++){
+        for(let i=0;i<nx;i++)F[j*nx+i]=height(view.x+(i-1)*cell/view.z,view.y+(j-1)*cell/view.z);
+        if(j%10===9)yield;
+      }
+      const step=DATA.interval;
+      for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){
+        const idx=j*nx+i,x=(i-1)*cell,y=(j-1)*cell,h=F[idx],z=idx*4;
+        const dx=(F[idx+1]-F[idx-1])*view.z/(2*cell),dy=(F[idx+nx]-F[idx-nx])*view.z/(2*cell);
+        const sun=(dx*.58+dy*.74+.48)/Math.sqrt(1+dx*dx+dy*dy),alt=smooth(149,441,h);
+        const fine=noise(x/6+y/9,h*.71-y/8)*.53+grid[(idx*3719)&65535]*.47;
+        const tint=(alt*(8+60*Math.max(0,sun)**2.3)+Math.max(0,sun-.32)*14)*(1+.7*fine);
+        d[z]=groundRGB[0]+tint*.92; d[z+1]=groundRGB[1]+tint*1.07; d[z+2]=groundRGB[2]+tint*.8;d[z+3]=255;
+        const a=h,bb=F[idx+1],c=F[idx+nx+1],dd=F[idx+nx],high=Math.max(a,bb,c,dd);
+        for(let L=Math.ceil(Math.min(a,bb,c,dd)/step)*step;L<high;L+=step){
+          let flag=(a>L?8:0)|(bb>L?4:0)|(c>L?2:0)|(dd>L?1:0);
+          if((flag===5||flag===10)&&(a+bb+c+dd)>4*L)flag=15-flag;
+          const edges=cases[flag],xx=[x+cell*(L-a)/(bb-a),x+cell,x+cell*(L-dd)/(c-dd),x],
+            yy=[y,y+cell*(L-bb)/(c-bb),y+cell,y+cell*(L-a)/(dd-a)];
+          const strong=L%(step*5)===0,path=strong?major:minor;
+          for(let k=0;k<edges.length;k+=2){
+            const m=edges[k],n=edges[k+1];
+            path.moveTo(xx[m],yy[m]);path.lineTo(xx[n],yy[n]);
+          }
+          if(strong && Math.abs(dx)<Math.abs(dy)*1.5){
+            for(let k=0;k<anchors.length;k++){
+              const r=(anchors[k][0]-x)**2+(anchors[k][1]-y)**2;
+              if(r<74**2&&(!marks[k]||marks[k].r>r))marks[k]={x,y,r,L,angle:Math.atan(-dx/dy)};
+            }
+          }
+        }
+        if(i===nx-2&&j%16===0)yield;
+      }
+      view.relief={d,nx,cell};
+      b.putImageData(im,0,0);g.scale(scale,scale);
+      g.drawImage(image,-cell*1.5,-cell*1.5,nx*cell,ny*cell);
+      g.lineCap='round';g.lineWidth=view===wide?.68:.91;g.strokeStyle=token('ink1');g.stroke(minor);
+      yield;
+      g.lineWidth=view===wide?1.12:1.48;g.strokeStyle=token('ink2');g.stroke(major);
+      g.textBaseline='middle';g.textAlign='center';g.font='500 15px '+mono;
+      for(const a of marks)if(a){
+        g.save();g.translate(a.x,a.y);g.rotate(a.angle);g.fillStyle=dusk;g.fillRect(-17,-8,34,16);
+        g.fillStyle=dust;g.fillText(a.L,0,0);g.restore();
+      }
+      // 인쇄될 자리는 계곡의 암부를 조금 더 깊게 남긴다.
+      function shade(x,y,w,h,p){
+        g.save();g.translate(x,y);g.scale(w,h);
+        let grad=g.createRadialGradient(0,0,0,0,0,1);
+        grad.addColorStop(0,alpha(black,p));grad.addColorStop(.52,alpha(black,p*.86));grad.addColorStop(1,token('ink3'));
+        g.fillStyle=grad;g.fillRect(-1,-1,2,2);g.restore();
+      }
+      if(view===wide){shade(302,153,460,195,.94);shade(1433,689,363,191,.92)}
+      else {shade(1190,720,650,259,.97);shade(149,140,333,238,.85)}
+      const grad=g.createLinearGradient(0,791,0,900);
+      grad.addColorStop(0,token('ink3'));grad.addColorStop(.55,token('ink4'));grad.addColorStop(1,black);
+      g.fillStyle=grad;g.fillRect(0,791,W,110);
+      return out;
+    }
+    // 한 가닥의 호 길이가 진행률이다. 자식은 부모가 실제 부착점을 통과할 때 출발한다.
+    const R=random(112358),signed=()=>R()*2-1,flip=()=>R()>.5?1:-1, strands=[],links=[];
+    const len=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
+    function strand(P,t0,t1,kind){
+      let s=0;
+      for(let k=0;k<P.length;k++){if(k)s+=len(P[k-1],P[k]);P[k].s=s}
+      for(const p of P)p.t=mix(t0,t1,p.s/s);
+      const f={P,t0,t1,kind,s};strands.push(f);return f;
+    }
+    function tangent(P,i){
+      const a=P[Math.max(i-2,0)],b=P[Math.min(i+2,P.length-1)];
+      return Math.atan2(b.y-a.y,b.x-a.x)
+    }
+    function backbone(nodes){
+      const out=[];
+      for(let i=0;i<nodes.length-1;i++){
+        const a=nodes[Math.max(0,i-1)],b=nodes[i],c=nodes[i+1],d=nodes[Math.min(i+2,nodes.length-1)];
+        const L=len(b,c),n=Math.ceil(L/1.85),phase=R()*201;
+        for(let k=0;k<n;k++){
+          const u=k/n,v=1-u,u2=u*u,v2=v*v;
+          function curve(a,b,c,d){return b+(c-b)*u2*(1+2*v)+.42*u*v2*(c-a)-.42*u2*v*(d-b)}
+          const jitter=4*u*v*(noise(k/12,phase)*5+noise(k/4,phase)*2+signed()*.64);
+          out.push({x:curve(a.x,b.x,c.x,d.x)-(c.y-b.y)*jitter/L,y:curve(a.y,b.y,c.y,d.y)+(c.x-b.x)*jitter/L});
+        }
+      }
+      out.push({...nodes[nodes.length-1]});return out;
+    }
+    function fork(origin,angle,length,depth){
+      const n=Math.max(4,Math.ceil(length/3)), P=[{...origin}],turn=signed()*.76;
+      let a=angle,r=0;
+      for(let i=1;i<=n;i++){
+        r=.69*r+signed()*.235;a+=r*.48+turn/n;
+        let w=length/n*(1+signed()*.32),b=a+signed()*.21;
+        P.push({x:P[i-1].x+w*Math.cos(b),y:P[i-1].y+w*Math.sin(b)});
+      }
+      const f=strand(P,origin.t,Math.min(MEET+105,origin.t+length*(1.3+R())),depth===2?2:depth===1?1:0);
+      if(depth>0){
+        let sign=flip();
+        for(let k=0,m=depth===2?4+Math.floor(R()*3):2+Math.floor(R()*3);k<m;k++){
+          let i=1+Math.floor((k+.38+R()*.48)*(n-1)/m);
+          const l=length*(.22+R()*.4)*(1-.46*i/n);
+          if(l>4)fork(P[i],tangent(P,i)+sign*(.38+R()*.84),l,depth-1);
+          if(R()>.3)sign=-sign;
+        }
+      }
+      return f;
+    }
+    // 균사가 갈라졌다 붙는 얇은 고리. 같은 가닥의 두 지점을 잇고 끝은 원래 좌표에 닫는다.
+    function loop(P,start,stop,width,kind){
+      const arc=[],phase=R()*516;
+      for(let k=start;k<=stop;k++){
+        const u=(k-start)/(stop-start),p=P[k],a=tangent(P,k);
+        const delta=4*u*(1-u)*(width*(.8+.45*noise(u*4,phase))+signed()*.68);
+        arc.push({x:p.x-Math.sin(a)*delta,y:p.y+Math.cos(a)*delta});
+      }
+      return strand(arc,P[start].t,P[stop].t,kind)
+    }
+    for(const [from,to,...way] of DATA.routes){
+      const a=sites[from-1],b=sites[to-1],control=[a];
+      for(let i=0;i<way.length;i+=2)control.push({x:way[i],y:way[i+1]});
+      control.push(b);
+      const P=backbone(control),n=P.length-1,main=DATA.main.includes(to);
+      const f=strand(P,a.t||START,b.t,main?4:3);f.a=a;f.b=b;links.push(f);
+      for(let j=0;j<(main?3:2);j++){
+        for(let i=0;i<n-4;){
+          let stop=Math.min(n,i+Math.floor(10+R()*40));
+          const branch=loop(P,i,stop,(j===0?2+R()*3:5+R()*11)*flip(),j===0?2:1);
+          if(j>0&&R()>.32){
+            const q=branch.P,k=Math.floor(q.length/2);
+            fork(q[k],tangent(q,k)+signed()*1.1,9+R()*22,1);
+          }
+          i=stop+Math.floor(R()*6);
+        }
+      }
+      let side=flip();
+      for(let i=2;i<n-2;i+=Math.floor(4+R()*9)){
+        const a=tangent(P,i)+side*(.39+R()*.98);
+        const full=R()>.49;
+        fork(P[i],a,full?39+R()*61:12+R()*32,full?2:1);
+        if(R()>.23)side=-side;
+      }
+      for(let i=1;i<n;i+=Math.floor(2+R()*4))fork(P[i],tangent(P,i)+flip()*(.45+R()),4+R()*14,0);
+    }
+    // 뻗어 나온 세근은 조사점과 구별한다. 지점의 중심은 항상 굵은 줄기 위에 있다.
+    for(const p of sites){
+      const direction=p.id===1?0:Math.atan2(p.y-sites[0].y,p.x-sites[0].x);
+      for(let i=0;i<7;i++)fork({...p,t:p.t||START},direction+signed()*2.4,15+R()*(p===end?30:65),i%3?1:2)
+    }
+    // 마지막 지점에서 양방향으로 역류. 합류점마다 최초 신호만 통과한다.
+    end.back=0;
+    for(let k=0;k<total;k++)for(const f of links){
+      f.a.back=Math.min(f.a.back??Infinity,(f.b.back??Infinity)+f.s);
+      f.b.back=Math.min(f.b.back??Infinity,f.a.back+f.s);
+    }
+    const dt=1020/Math.max(...sites.map(p=>p.back));
+    function along(f,s){
+      let lo=0,hi=f.P.length-1;
+      while(hi-lo>1){let i=(hi+lo)>>1;if(f.P[i].s<s)lo=i;else hi=i}
+      const a=f.P[lo],b=f.P[hi],u=clamp((s-a.s)/(b.s-a.s));
+      return {x:mix(a.x,b.x,u),y:mix(a.y,b.y,u),lo};
+    }
+    function pathPart(path,f,from,to){
+      if(to<=from)return;
+      const P=f.P,p=from<=0?P[0]:along(f,from),q=to>=f.s?P[P.length-1]:along(f,to);
+      path.moveTo(p.x,p.y);
+      for(let k=(p.lo||0)+1;k<=(q.lo??P.length-2);k++)path.lineTo(P[k].x,P[k].y);
+      path.lineTo(q.x,q.y);
+    }
+    const groups=Array.from({length:5},()=>[]);
+    for(const f of strands){
+      const k=Math.floor(f.t1/100),row=groups[f.kind];
+      const block=row[k]||(row[k]={path:new Path2D(),min:f.t0,lines:[]});
+      block.min=Math.min(block.min,f.t0);block.lines.push(f);pathPart(block.path,f,0,f.s);
+    }
+    function linework(g,t){
+      g.lineCap='round';g.lineJoin='round';
+      const inks=[token('ink5'),token('ink6'),token('ink7'),DATA.hypha,DATA.hypha],
+        widths=[.48,.7,1.5,1.65,3];
+      groups.forEach((row,id)=>{
+        const live=new Path2D();
+        g.lineWidth=widths[id];g.strokeStyle=inks[id];
+        row.forEach((block,k)=>{
+          if(t>=(k+1)*100){g.stroke(block.path);return}
+          if(t<block.min)return;
+          for(const f of block.lines)if(t>f.t0)pathPart(live,f,0,f.s*clamp((t-f.t0)/(f.t1-f.t0)));
+        });
+        g.stroke(live);
+      });
+    }
+    // 확대도는 원도의 중심선을 그대로 따라간다. 측면의 섬유와 가는 끝, 굵은 다발의 절을 구분한다.
+    function fibres(g){
+      const rand=random(413),hair=new Path2D(),veins=new Path2D(),specks=new Path2D();
+      const inks=[token('ink8'),token('ink9'),token('ink10'),token('ink11'),DATA.hypha];
+      g.lineCap='round';g.lineJoin='round';
+      for(const f of strands){
+        const P=f.P,m=P.length-1,id=f.kind;
+        if(!P.some(p=>p.x>close.x-6&&p.x<close.x+W/Z+6&&p.y>close.y-6&&p.y<close.y+H/Z+6))continue;
+        const body=new Path2D(),rib=new Path2D(),side=[];
+        let radial=.7,dir=rand()>.5?1:-1;
+        for(let k=0;k<=m;k++){
+          const p=P[k],a=tangent(P,k),nx=-Math.sin(a),ny=Math.cos(a),u=k/m;
+          const taper=id>=3?1:.11+.89*(1-Math.pow(u,2));
+          radial=radial*.54+(.64+rand()*.5)*.46;
+          const r=[.24,.41,.75,.94,1.66][id]*taper*radial;
+          const x=p.x+r*nx,y=p.y+r*ny;
+          if(k)body.lineTo(x,y);else body.moveTo(x,y);
+          side.push([p.x-r*nx,p.y-r*ny]);
+          if(id>0){
+            const w=dir*(.35+rand()*.35)*r;
+            if(!k)rib.moveTo(p.x+w*nx,p.y+w*ny);else rib.lineTo(p.x+w*nx,p.y+w*ny);
+          }
+          if(id>1&&k>0&&k<m){
+            const j=rand()*.58,rx=p.x+nx*r*dir*j,ry=p.y+ny*r*dir*j;
+            if(rand()<.44){
+              specks.moveTo(rx,ry);specks.arc(rx,ry,.11+rand()*.28,0,TAU);
+            }
+            if(rand()<.12){veins.moveTo(x,y);veins.lineTo(p.x-.8*r*nx,p.y-.8*r*ny)}
+          }
+          if(k>0&&k<m&&rand()<.22){
+            let angle=a+dir*(.41+rand()*.76),x=p.x,y=p.y;hair.moveTo(x,y);
+            const steps=3+Math.floor(rand()*11);
+            for(let i=0;i<steps;i++){
+              angle+=(rand()-.5)*.88;
+              x+=Math.cos(angle)*1.42;y+=Math.sin(angle)*1.42;hair.lineTo(x,y);
+              if(i===Math.floor(steps*.5)){
+                hair.lineTo(x+Math.cos(angle-.8)*3,y+Math.sin(angle-.8)*3);hair.moveTo(x,y);
+              }
+            }
+            dir=-dir;
+          }
+        }
+        for(let k=m;k>=0;k--)body.lineTo(...side[k]);
+        body.closePath();g.fillStyle=inks[id];g.fill(body);
+        if(id>0){g.strokeStyle=id>2?foam:token('ink12');g.lineWidth=id>2?.42:.18;g.stroke(rib)}
+      }
+      g.strokeStyle=token('ink13');g.lineWidth=.16;g.stroke(hair);
+      g.strokeStyle=token('ink14');g.lineWidth=.22;g.stroke(veins);
+      g.fillStyle=token('ink15');g.fill(specks);
+    }
+    function dot(g,x,y,r,color,w=0){
+      g.beginPath();g.arc(x,y,r,0,TAU);
+      if(w){g.lineWidth=w;g.strokeStyle=color;g.stroke()}else{g.fillStyle=color;g.fill()}
+    }
+    function flare(g,x,y,r,power){
+      g.save();g.globalAlpha=clamp(power);
+      const l=g.createRadialGradient(x,y,0,x,y,r);
+      l.addColorStop(0,token('ink16'));l.addColorStop(.22,token('ink17'));
+      l.addColorStop(1,token('ink18'));dot(g,x,y,r,l);dot(g,x,y,r*.22,token('ink19'));g.restore();
+    }
+    function current(g,t){
+      g.lineJoin='round';g.lineCap='round';
+      const dist=(t-MEET)/dt;
+      for(const f of links){
+        if(t>f.t0&&t<f.t1){
+          const u=(t-f.t0)/(f.t1-f.t0),p=along(f,f.s*u);
+          flare(g,p.x,p.y,17,1);
+        }
+        if(t<MEET)continue;
+        for(const rev of [false,true]){
+          const a=(rev?f.b:f.a).back,b=(rev?f.a:f.b).back;
+          const head=dist-a,limit=(f.s+b-a)/2;
+          if(head<=0||head>limit+164||limit<.01)continue;
+          for(const [tail,width,ink] of [[164,8,token('ink20')],[94,4.6,token('ink21')],[28,3,token('white')]]){
+            const start=Math.max(0,head-tail),stop=Math.min(head,limit);
+            if(stop<=start)continue;
+            g.beginPath();pathPart(g,f,rev?f.s-stop:start,rev?f.s-start:stop);
+            g.strokeStyle=ink;g.lineWidth=width;g.stroke();
+          }
+          if(head<limit){const p=along(f,rev?f.s-head:head);flare(g,p.x,p.y,18,1)}
+        }
+      }
+    }
+    function pins(g,t,view){
+      const zoom=view===close;
+      for(const p of sites){
+        const x=(p.x-view.x)*view.z,y=(p.y-view.y)*view.z;
+        if(x<-40||y<-40||x>W+40||y>H+40)continue;
+        if(p.t>t){
+          dot(g,x,y,6,black);dot(g,x,y,5.5,token('ink22'),1.6);continue
+        }
+        const big=zoom?p===end:p.id===1||p===end;
+        const r=zoom?(big?13:10):(big?8:6);
+        const hit=t-(MEET+dt*p.back),pulse=t<START&&p.id===1?(t%175)/175:(t-p.t)/330;
+        const v=hit>=0?hit/345:pulse;
+        if(v>=0&&v<1){
+          g.globalAlpha=1-v;dot(g,x,y,r+5+v*37,token('ink23'),2.2-v);g.globalAlpha=1;
+          flare(g,x,y,18,1-v)
+        }
+        dot(g,x,y,r+3.5,black);
+        dot(g,x,y,r,hit>=0&&hit<126?token('ink24'):DATA.sample);
+        if(big||zoom){
+          dot(g,x,y,r+(zoom?14:9),token('ink25'),3.5);
+          dot(g,x,y,r+(zoom?14:9),DATA.sample,1.7);
+        }
+      }
+    }
+    function labels(g,t,view){
+      const zoom=view===close;
+      g.textBaseline='middle';g.lineJoin='round';
+      for(const [id,dx,dy] of zoom?DATA.detailLabels:DATA.overviewLabels){
+        const p=sites[id-1],x=(p.x-view.x)*view.z,y=(p.y-view.y)*view.z;
+        if(t<p.t)continue;
+        const s=Math.sign(dx),tx=x+dx,ty=y+dy;
+        const line=(ink,w)=>{
+          g.strokeStyle=ink;g.lineWidth=w;g.beginPath();
+          g.moveTo(x+dx*.26,y+dy*.26);g.lineTo(tx,ty);g.lineTo(tx+s*18,ty);g.stroke()
+        };
+        line(black,3.2);line(fog,1.1);
+        function text(str,x,y,font,color){
+          g.textAlign=s===1?'left':'right';g.font=font;
+          g.strokeStyle=token('ink26');g.lineWidth=5;g.strokeText(str,x,y);
+          g.fillStyle=color;g.fillText(str,x,y)
+        }
+        const left=tx+s*27;
+        if(zoom){
+          text(p.name,left,ty-2,'800 30px '+head,token('ink27'));
+          text(p.code+'   '+Math.round(height(p.x,p.y))+' m',left,ty+31,'600 19px '+mono,ash);
+        }else{
+          text(p.name,left,ty,'700 22px '+head,token('ink28'));
+          text(p.code,left,ty+24,'500 16px '+mono,token('ink29'));
+        }
+      }
+    }
+    function locator(el){
+      const c=el('.locator canvas');c.width=Math.round(256*scale);c.height=Math.round(144*scale);
+      const g=c.getContext('2d');g.scale(c.width/W,c.height/H);
+      g.drawImage(bases[0],0,0,W,H);
+      g.fillStyle=token('ink30');g.fillRect(0,0,W,H);
+      g.beginPath();for(const f of links)pathPart(g,f,0,f.s);
+      g.strokeStyle=token('ink31');g.lineWidth=8;g.stroke();
+      for(const p of sites)dot(g,p.x,p.y,13,inDetail.includes(p)?DATA.sample:ash);
+      g.strokeStyle=token('ink32');g.lineWidth=6;g.strokeRect(3,3,W-6,H-6);
+      g.strokeStyle=token('ink33');g.lineWidth=10;g.strokeRect(close.x,close.y,W/Z,H/Z);
+    }
+    let bases=[],posters=[],tiles=[[],[],[]],build=[];
+    function prepare(i){
+      if(bases[i])return;
+      const it=build[i]||(build[i]=terrain(i?close:wide));
+      const step=it.next();
+      if(step.done){bases[i]=step.value;build[i]=null}
+    }
+    function base(i){
+      while(!bases[i])prepare(i);
+      return bases[i]
+    }
+    function drawMap(g,t,i){
+      const view=i?close:wide;
+      g.drawImage(base(i),0,0);
+      g.save();g.scale(scale,scale);g.save();
+      g.scale(view.z,view.z);g.translate(-view.x,-view.y);
+      if(i)fibres(g);
+      else {linework(g,t);current(g,t)}
+      g.restore();
+      if(i){
+        for(const [x,y,w,h] of [[164,143,324,210],[1312,694,562,220]]){
+          g.save();g.translate(x,y);g.scale(w,h);
+          const grad=g.createRadialGradient(0,0,.52,0,0,1);
+          grad.addColorStop(0,token('ink26'));grad.addColorStop(1,token('ink3'));
+          g.fillStyle=grad;g.fillRect(-1,-1,2,2);g.restore()
+        }
+      }
+      pins(g,t,view);g.restore()
+    }
+    function poster(i){
+      if(!posters[i]){
+        const c=sheet(W,H);
+        drawMap(c.getContext('2d'),i===2?0:TURN,i===1?1:0);posters[i]=c;
+      }
+      return posters[i]
+    }
+    // 색을 평균하면 가는 선이 사라진다. 지형은 면적 평균, 균사는 칸 안의 가닥 길이로 농도를 정한다.
+    function raster(i,size){
+      if(tiles[i][size])return tiles[i][size];
+      const w=Math.ceil(W/size),h=Math.ceil(H/size),c=sheet(w,h),g=c.getContext('2d',{willReadFrequently:true});
+      const view=i===1?close:wide;
+      base(i===1?1:0);
+      g.imageSmoothingQuality='high';
+      if(size===2)g.drawImage(poster(i),0,0,W/size,H/size);
+      if(size>=8){
+        const img=g.createImageData(w,h),px=img.data;
+        const {d,nx,cell}=view.relief;
+        const density=new Float32Array(w*h);
+        if(i!==2)for(const f of strands){
+          const strength=[.18,.35,.75,1.2,2.3][f.kind];
+          for(let k=1;k<f.P.length;k++){
+            const p=f.P[k],x=Math.floor((p.x-view.x)*view.z/size),y=Math.floor((p.y-view.y)*view.z/size);
+            if(x>=0&&x<w&&y>=0&&y<h)density[y*w+x]+=(p.s-f.P[k-1].s)*strength*view.z;
+          }
+        }
+        for(let k=0;k<density.length;k++){
+          const a=clamp(Math.sqrt(density[k]/size)*.385),idx=k*4;
+          const x=k%w*size,y=Math.floor(k/w)*size;
+          let total=0,count=0;
+          for(let yy=y;yy<Math.min(H,y+size);yy+=cell)for(let xx=x;xx<Math.min(W,x+size);xx+=cell){
+            total+=d[4*((1+Math.round(yy/cell))*nx+1+Math.round(xx/cell))+1]-groundRGB[1];count++;
+          }
+          const valley=i===1?Math.max(
+            (1-smooth(305,432,x))*(1-smooth(222,300,y)),
+            smooth(850,1020,x)*smooth(485,603,y)
+          ):(1-smooth(480,644,x))*(1-smooth(157,258,y));
+          const tint=total/count*(size===8?1.5:2.24)*(1-.85*valley);
+          px[idx]=mix(groundRGB[0]+tint*.83,filamentRGB[0],a);
+          px[idx+1]=mix(groundRGB[1]+tint,filamentRGB[1],a);
+          px[idx+2]=mix(groundRGB[2]+tint*.53,filamentRGB[2],a);px[idx+3]=255;
+        }
+        for(const p of sites){
+          const x=Math.floor((p.x-view.x)*view.z/size),y=Math.floor((p.y-view.y)*view.z/size);
+          if(x>=0&&x<w&&y>=0&&y<h)px.set(i===2&&p.id!==1?futureRGBA:pinRGBA,4*(x+w*y));
+        }
+        g.putImageData(img,0,0);
+      }
+      tiles[i][size]=c;return c
+    }
+    const tileset=[];
+    for(let y=0;y<H;y+=48)for(let x=0;x<W;x+=48){
+      const d=.65*x/W+.35*(1-y/H)+.17*noise(x/99,y/98)+.09*noise(x/38,y/33);
+      tileset.push({x,y,d:clamp(d)});
+    }
+    function mosaic(ctx,i,amount){
+      const masks=[0,2,8,24,48].map(()=>new Path2D()),used=new Set();
+      for(const {x,y,d} of tileset){
+        const u=amount*1.98-(i===1?1-d:d)*.98;
+        const k=u<.42?0:u<.6?1:u<.76?2:u<.94?3:4;
+        if(k){masks[k].rect(x,y,48,48);used.add(k)}
+      }
+      ctx.drawImage(poster(i),0,0);
+      ctx.save();ctx.scale(scale,scale);ctx.imageSmoothingEnabled=false;
+      for(const k of used){
+        const size=[0,2,8,24,48][k],c=raster(i,size);
+        ctx.save();ctx.clip(masks[k]);ctx.drawImage(c,0,0,c.width*size,c.height*size);ctx.restore();
+      }
+      ctx.restore()
+    }
+
+    // 원 장면의 전경과 확대도는 장마다 독립된 시계와 캔버스를 쓴다.
+    function surveyMap(st){
+      st.prepend(document.querySelector('#survey').content.cloneNode(true));
+      const el=s=>st.querySelector(s), cv=el('.map'), ctx=cv.getContext('2d',{alpha:false});
+      let last=0,painted=-1,returning=false,located=false;
+    const count=el('.ratio span'), wideText=el('.overview'), closeText=el('.detail');
+    st.style.setProperty('--sample',DATA.sample);st.style.setProperty('--hypha',DATA.hypha);
+    el('.overview h1').textContent='흙 아래 이어진 '+total+'곳';
+    el('.summary').textContent='토양 속 '+DATA.assay+'로 연결을 추정했습니다.';
+    el('.ratio span:last-child').textContent=total;
+    el('.locator b').textContent='전체 '+total+'곳 중 '+inDetail.length+'곳 확대';
+    const woods=inDetail.filter(p=>p.name&&p.name.endsWith('숲')).length;
+    el('.reading h2').textContent=(woods===2?'두 숲':woods+'개 숲')+'을 잇는 '+end.name;
+    el('.reading p').append((inDetail.length===3?'세':inDetail.length)+' 지점의 흙에서 같은 계통의',document.createElement('br'),DATA.assay+'를 확인했습니다.');
+
+    function state(ms,force=false,reset=false){
+      const t=ms>=STILL&&ms<=TURN?STILL:Math.min(HOLD,Math.max(0,ms));
+      last=t;
+      if(!force&&painted===t&&reset===returning)return;
+      painted=t;returning=reset;
+      const i=t>=PEAK?1:0,view=i?close:wide;
+      const amount=t<TURN?0:i?(HOLD-t)/580:(t-TURN)/480;
+      const age=reset&&!i?0:t;
+      const n=sites.reduce((s,p)=>s+Number(p.t<=age),0);
+      if(count.textContent!==String(n))count.textContent=String(n);
+      wideText.style.opacity=i?0:1-smooth(.74,1,amount);
+      closeText.style.opacity=i?1-smooth(.58,.95,amount):0;
+      wideText.setAttribute('aria-hidden',String(!!i));closeText.setAttribute('aria-hidden',String(!i));
+      cv.setAttribute('aria-label',i?inDetail.map(p=>p.code+' '+p.name+' '+p.alt+' m').join(', '):'기준점 포함 '+total+'곳 중 '+n+'곳 연결');
+      const metres=i?100:400;
+      el('.scale').style.width=(metres*view.z/DATA.metres)+'px';
+      el('.scale span:last-child').textContent=metres+' m';
+      el('.scale').style.opacity=1-smooth(.2,.7,amount);
+      if(i&&!located){base(0);locator(el);located=true}
+      if(amount>0)mosaic(ctx,reset&&!i?2:i,amount);
+      else if(t>=STILL)ctx.drawImage(poster(i),0,0);
+      else drawMap(ctx,t,0);
+      const opacity=1-smooth(.12,.47,amount);
+      if(opacity>0){
+        ctx.save();ctx.scale(scale,scale);ctx.globalAlpha=opacity;labels(ctx,age,view);ctx.restore();
+      }
+    }
+
+      return ms=>state(ms,true);
+    }
+// 같은 고도장과 기록에서 차트, 지점 이름, 표본 수를 읽는다.
+for(const p of sites)p.alt=Math.round(height(p.x,p.y));
+const elevations=sites.map(p=>p.alt);
+document.title=DATA.survey+' · 흙 아래 이어진 '+total+'곳';
+const values={total,range:Math.min(...elevations)+'~'+Math.max(...elevations)+' m',
+ repeat,samples:total*repeat,wet:end.name,wetCode:end.code,rise:end.alt-trio[0].alt+' m',
+ sharedWord:shared(trio).length===1?'하나':shared(trio).length+'개',common:family(match),
+ carriers:sites.filter(p=>p.has(match)).length,kinds:kinds.length,hits,smallN:trio.length*repeat,
+ miss:repeat-end.lots.filter(a=>a.includes(match)).length,plannedSites:plans,planned:plans*repeat,next:DATA.year+1};
+document.querySelectorAll('[data-v]').forEach(node=>node.textContent=values[node.dataset.v]);
+const scaleLegend=[DATA.pointKey,'='+DATA.lineKey,'~등고선 '+DATA.interval+' m'];
+const legends={
+ cover:scaleLegend,survey:scaleLegend,forest:['~조사 지역 풍경','풍경 모식도'],
+ altitude:['토양 채취 지점','~해발 고도','서쪽에서 동쪽 순'],
+ soil:['~지점별 시료','분리 채취'],assay:['검출','o미검출','~지점 합계','계통별 검출 여부'],
+ key:[DATA.pointKey,'='+DATA.lineKey,'이웃 지점 예시'],profile:[DATA.pointKey,'~지형 단면','수평 거리 · m'],
+ colony:['=공통 계통','균사 모식도'],matrix:['검출','o미검출','=공통 계통','지점별 검출 여부'],
+ repeats:['검출','o미검출','시료별 검출 여부'],circuit:[DATA.pointKey,'='+DATA.lineKey,'연결 관계도'],
+ gap:['=균사 모식도','조사 한계'],journal:['~현장 채취팀','조사 일지'],
+ proposal:[DATA.pointKey,'o추가 후보지','~등고선 '+DATA.interval+' m'],
+ plan:['재조사 시료','o추가 시료','후속 조사안'],calendar:['조사 일정','후속 조사안'],
+ closing:['~현장 기록자 모집','후속 조사안']
+};
+function folio(sl,k){
+ const a=legends[k].slice(),map=['cover','survey','proposal'].includes(k),ref=map?'':a.pop();
+ const el=document.createElement('footer');el.className='folio';
+ el.innerHTML='<div class="legend">'+a.map(s=>{
+  const type=({'=':'','~':'iso','o':'open'})[s[0]];
+  return '<span><i class="'+(type??'point')+'"></i>'+(type===undefined?s:s.slice(1))+'</span>';
+ }).join('')+'</div><div class="source"><b>'+DATA.survey+'</b><span>'+DATA.source+'</span></div>'+
+ (map?'<div class="scale" style="width:'+100*Z/DATA.metres+'px"><div><span>0</span><span>100 m</span></div><i></i></div>':'<div class="ref">'+ref+'</div>');
+ sl.append(el);
+}
+const scenes={};
+const txt=(x,y,v,cls='',anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" class="'+cls+'">'+v+'</text>';
+const ln=(a,b,x,y,cls='fine')=>'<line x1="'+a+'" y1="'+b+'" x2="'+x+'" y2="'+y+'" class="'+cls+'"/>';
+const circle=(x,y,r,on=true)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" '+(on?'class="pin"':'fill="var(--black)" stroke="var(--fog)" stroke-width="2"')+'/>';
+const step=(n,s)=>'<g data-step="'+n+'">'+s+'</g>';
+function diagram(sl,s,label){
+ sl.insertAdjacentHTML('beforeend','<svg class="diagram" viewBox="0 0 1600 900" role="img" aria-label="'+label+'">'+s+'</svg>');
+}
+function stroke(g,path,ink,width){g.lineWidth=width;g.strokeStyle=ink;g.stroke(path)}
+function segment(g,a,b,x,y,c,w){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(a,b);g.lineTo(x,y);g.stroke()}
+function cloud(g,x,y,w,h,c,v){
+ g.save();g.translate(x,y);g.scale(w,h);
+ const grad=g.createRadialGradient(0,0,.06,0,0,1);
+ grad.addColorStop(0,alpha(c,v));grad.addColorStop(.56,alpha(c,.56*v));grad.addColorStop(1,alpha(c,0));
+ g.fillStyle=grad;g.fillRect(-1,-1,2,2);g.restore();
+}
+function land(g,which,x,y,w,h,opacity){
+ g.fillStyle=black;g.fillRect(0,0,W,H);
+ g.save();g.globalAlpha=opacity;g.drawImage(base(which),x,y,w,h,0,0,W,H);g.restore();
+}
+function gravel(g,r,x,y,w,h,n,sz=1){
+ const colors=[dusk,moss,fern,dust,black,gray];
+ for(let j=0;j<n;j++){
+  const v=r()**3,d=sz*(.35+2.4*r()**3);
+  g.fillStyle=colors[Math.floor(v*colors.length)];
+  g.fillRect(x+w*r(),y+h*r(),d*(1+r()),d);
+ }
+}
+function badge(g,x,y,r=11,open=false){
+ dot(g,x,y,r+5,black);dot(g,x,y,r,open?milk:aqua,open?2.6:0);
+ dot(g,x,y,r+11,black,4);dot(g,x,y,r+11,open?milk:aqua,1.8);
+}
+// 식생 단면. 원경 산등성이, 침엽 가지와 활엽 수관, 수면의 반사선을 서로 다른 밀도로 긋는다.
+function woodland(g,level,seed){
+ const r=random(seed);
+ cloud(g,783,level-168,1070,340,fern,.39);
+ for(let j=0;j<6;j++){
+  let y0=level-246+37*j;
+  const p=new Path2D();p.moveTo(0,level);
+  for(let x=0;x<=1600;x+=2){
+   let a=y0+noise(x/370,j+6)*74+noise(x/95,j+11)*18+noise(x/17,j)*6+r()*4;
+   p.lineTo(x,a);
+  }
+  p.lineTo(W,level);p.closePath();g.fillStyle=alpha(black,.32+j*.065);g.fill(p);stroke(g,p,alpha(fern,.32),1);
+ }
+ for(let j=0;j<4;j++){
+  const dist=1-j/4;
+  for(let x=-30;x<W+20;x+=10+22*r()){
+   const u=Math.abs(x-803)/800,baseY=level-5-dist*24-u*u*63;
+   if(u<.23+.055*j)continue;
+   const h=(28+u**1.9*300)*(.4+.6*r())*(.46+j*.24);
+   const p=new Path2D(),bark=new Path2D();
+   p.moveTo(x,baseY);p.lineTo(x,baseY-h);
+   if(x<800){
+    for(let k=0;k<37;k++){
+     const a=(k+.5)/44,y=baseY-h+a*h,dx=(k%2?1:-1)*(.018+a*.25)*h*(.45+.55*r());
+     p.moveTo(x,y);p.lineTo(x+dx,y+Math.abs(dx)*.44);
+     for(let m=0;m<12;m++){
+      const f=r(),xx=x+dx*f,yy=y+Math.abs(dx)*.44*f;
+      bark.moveTo(xx,yy);bark.lineTo(xx+dx*.23,yy+h*(r()-.3)*.095);
+     }
+    }
+   }else{
+    for(let k=0;k<17;k++){
+     const t=TAU*r(),xx=x+.34*h*Math.cos(t)*r(),yy=baseY-h*(.71+.27*Math.sin(t)*r());
+     p.moveTo(x,baseY-h*.35);p.quadraticCurveTo(x,yy+.15*h,xx,yy);
+     for(let m=0;m<34;m++){
+      const a=TAU*r(),d=.13*h*Math.sqrt(r()),u=xx+Math.cos(a)*d,v=yy+Math.sin(a)*d;
+      bark.moveTo(u,v);bark.lineTo(u+h*.038,v-h*.016);
+     }
+    }
+   }
+   stroke(g,p,black,Math.max(1.7,h/49));stroke(g,bark,black,Math.max(1.5,h/36));
+   stroke(g,p,alpha(fern,.56),.86);stroke(g,bark,alpha(dust,.37),.53);
+  }
+ }
+ const yline=x=>level-64*((x-803)/800)**2+noise(x/80,13)*8+noise(x/14,68)*3;
+ const bank=new Path2D();bank.moveTo(0,level+32);
+ for(let x=0;x<=W;x++)bank.lineTo(x,yline(x)-r()*4);
+ bank.lineTo(W,level+32);g.fillStyle=black;g.fill(bank);stroke(g,bank,fern,1.8);
+ cloud(g,805,level+8,410,37,lake,.77);
+ for(let j=0;j<1280;j++){
+  let x=475+r()*660,y=level+35*r()-8,dx=2+79*r()**3;
+  segment(g,x,y,x+dx,y,alpha(j%8?fern:aqua,.19*r()),.85);
+ }
+ for(let j=0;j<3700;j++){
+  const x=W*r(),y=yline(x),d=Math.abs(x-800)/800;
+  if(d<.29)continue;
+  segment(g,x,y,x+(r()-.5)*19,y-r()**2*31,alpha(j%9?fern:milk,r()*.57),.68);
+ }
+}
+// 지름에 따라 갈라지는 섬유. 근접도와 모식도는 실제 지도와 별도 좌표계를 쓴다.
+function tendril(g,r,x,y,a,L,w,depth,c=lime){
+ const n=Math.max(5,Math.ceil(L/4)),p=new Path2D(),b=r()-.5;
+ p.moveTo(x,y);let drift=0;
+ for(let i=0;i<n;i++){
+  drift=drift*.65+(r()-.5)*.38;a+=drift*.48+b/n;
+  const step=L/n*(.76+r()*.48);x+=Math.cos(a)*step;y+=Math.sin(a)*step;p.lineTo(x,y);
+  if(depth>0&&i>0&&i<n-1&&(i%Math.max(2,Math.floor(n/5))===1)){
+   tendril(g,r,x,y,a+(r()>.5?1:-1)*(.35+.94*r()),L*(.21+.38*r())*(1-i/n*.45),Math.max(.38,w*.54),depth-1,c);
+  }
+ }
+ stroke(g,p,alpha(c,Math.min(.94,.4+w*.39)),w);
+}
+function cord(g,points,seed,weight=1){
+ const r=random(seed),p=new Path2D(),parts=[];
+ for(let i=1;i<points.length;i++){
+  const [x,y]=points[i-1],[X,Y]=points[i],d=Math.hypot(X-x,Y-y),n=Math.floor(d/3);
+  for(let j=0;j<n;j++){
+   const t=j/n,s=Math.sin(Math.PI*t),v=(noise(j/25,seed)*22+noise(j/6,3)*5+(r()-.5)*2.4)*s;
+   parts.push([mix(x,X,t)-v*(Y-y)/d,mix(y,Y,t)+v*(X-x)/d]);
+  }
+ }
+ parts.push(points.at(-1));
+ for(let i=0;i<parts.length;i++){
+  const [x,y]=parts[i];if(!i){p.moveTo(x,y);continue}
+  p.lineTo(x,y);
+  const [a,b]=parts[i-1],t=Math.atan2(y-b,x-a);
+  if(i%4===0){
+   const full=r()>.49;
+   tendril(g,r,x,y,t+(r()>.5?1:-1)*(.51+r()*1.09),(full?42+r()*81:16+r()*42)*weight,full?1.42:.8,full?3:2);
+  }
+  if(r()<.8)tendril(g,r,x,y,t+(r()-.5)*3.1,8+r()*30,.58,1);
+ }
+ for(let j=0;j<11;j++){
+  const b=new Path2D();
+  parts.forEach(([x,y],i)=>{
+   const q=noise(i/12,j*47)*Math.sin(i/26)*52*weight;
+   b.lineTo(x+q*.27,y+q*.65);
+  });
+  stroke(g,b,alpha(j%3?lime:foam,.65),j%4?.78:1.65);
+ }
+ stroke(g,p,lime,4*weight);stroke(g,p,foam,1.2*weight);
+}
+function drawReeds(g){
+ const r=random(838);
+ g.fillStyle=black;g.fillRect(0,0,776,582);g.drawImage(base(1),330,125,832,624,0,0,776,582);
+ cloud(g,392,380,780,640,black,.84);
+ for(let j=0;j<740;j++){
+  const x=r()*776,y=r()*582;
+  segment(g,x,y,x+8+75*r()**4,y+1,alpha(j%8?fern:aqua,.27*r()),.8);
+ }
+ for(let j=0;j<85;j++){
+  const x=r()*820-50,y=610,h=140+400*r(),v=r()*348-200;
+  const stem=new Path2D();stem.moveTo(x,y);stem.quadraticCurveTo(x+v*.2,y-.77*h,x+v,y-h);
+  stroke(g,stem,black,5);stroke(g,stem,j%7?fern:foam,1.5);
+  for(let k=0;k<4;k++){
+   const leaf=new Path2D(),d=(r()-.53)*417,t=h*r()*.84;
+   leaf.moveTo(x,y);leaf.quadraticCurveTo(x+d*.55,y-t*1.35,x+d,y-t);
+   leaf.quadraticCurveTo(x+d*.55-16,y-t*1.23,x,y);
+   g.fillStyle=j%4?dusk:moss;g.fill(leaf);stroke(g,leaf,dust,.72);
+  }
+  if(j%3)continue;
+  g.save();g.translate(x+v,y-h);g.rotate(Math.atan2(v,h*.55));
+  for(let m=0;m<42;m++){
+   const y=-m*1.56,t=Math.sin(Math.PI*m/42)*12,dx=(m%2?1:-1)*t*r();
+   segment(g,0,y,dx,y-12,fern,1);dot(g,dx,y-12,1+2*r(),m%5?dust:foam);
+  }
+  g.restore();
+ }
+}
+scenes.forest=(sl,g)=>{
+ land(g,0,99,40,1320,717,.5);woodland(g,382,941);
+ cloud(g,820,650,920,280,black,1);
+ const r=random(323);
+ for(let j=0;j<42;j++){
+  let x=j%2?r()*460:1140+r()*460;
+  tendril(g,r,x,382-62*((x-803)/800)**2,Math.PI*(.31+r()*.4),66+244*r(),1.5,3,j%7?fern:lime);
+ }
+ cloud(g,800,633,669,246,black,.99);
+ diagram(sl,txt(232,94,trio[0].name,'key')+txt(800,325,end.name,'key')+txt(1368,94,trio[2].name,'key')+
+ [[232,105,207],[800,336,381],[1368,105,210]].map(([x,y,v])=>ln(x,y,x,v)+circle(x,v,9)).join(''),'두 숲 사이에 있는 산정 습지의 모식도');
+};
+scenes.altitude=(sl,g)=>{
+ land(g,0,0,320,1390,566,.54);cloud(g,530,144,930,258,black,.96);
+ const sort=sites.slice().sort((a,b)=>a.x-b.x),Y=h=>705-(h-150)*1.69;
+ let s='',bars='';
+ for(let h=150;h<=400;h+=50)s+=ln(144,Y(h),1532,Y(h))+txt(124,Y(h)+7,h,'num','end');
+ s+=txt(126,231,'m','num','end');
+ const r=random(643);
+ sort.forEach((p,i)=>{
+  const x=178+1318*i/(total-1),y=Y(p.alt),hot=trio.includes(p),special=p.alt===Math.min(...elevations)||p.alt===Math.max(...elevations);
+  for(let j=0;j<4;j++)tendril(g,r,x,709,1.57+(r()-.5)*1.85,35+r()*80,1,2,fern);
+  s+=txt(x,758,p.code.slice(2),'num')+circle(x,y,hot?12:9)+txt(x,y-21,p.alt,'num');
+  if(special)s+=txt(x,y-53,p.name,'key');
+  bars+='<rect x="'+(x-1.5)+'" y="'+y+'" width="3" height="'+(705-y)+'" class="grow" fill="var(--fern)"/>';
+ });
+ diagram(sl,step(1,bars)+s,'해발 고도(m) '+sort.map(p=>p.code+' '+p.alt).join(', '));
+};
+scenes.soil=(sl,g)=>{
+ land(g,1,10,72,1476,761,.58);cloud(g,1255,409,684,680,black,1);
+ const r=random(82);
+ for(let i=0;i<68;i++)tendril(g,r,r()*863,0,1.57+(r()-.5)*1.42,80+r()*330,1.24,3,i%6?fern:lime);
+ let s='';
+ DATA.lots.forEach((v,i)=>{
+  const x=193+i*265,y=177+i*36;
+  g.save();g.translate(x,y);
+  const vial=new Path2D('M-81 35 L-81 368 Q-81 403 -59 421 L-12 467 Q0 477 12 467 L59 421 Q81 403 81 368 L81 35 Z');
+  g.fillStyle=black;g.fill(vial);stroke(g,vial,gray,2.6);
+  g.save();g.clip(vial);
+  const fill=152+24*noise(i+16,0);
+  g.fillStyle=moss;g.fillRect(-82,fill,164,335);gravel(g,r,-81,fill,162,338,16400,1.64);
+  for(let j=0;j<44;j++)tendril(g,r,r()*162-81,fill+r()*250,TAU*r(),r()*56,.84,1,j%8?fern:foam);
+  for(let j=0;j<520;j++)dot(g,r()*162-81,fill+7*r()+noise(j/12,4)*9,1+r()*3,j%5?dusk:fern);
+  const gloss=g.createLinearGradient(-82,0,82,0);
+  [0,.15,.045,0,0,.09,.28,0].forEach((a,i)=>gloss.addColorStop([0,.04,.14,.3,.72,.87,.91,1][i],alpha(milk,a)));
+  g.fillStyle=gloss;g.fillRect(-82,40,164,450);g.restore();
+  for(let j=0;j<26;j++)segment(g,-79,93+j*11,-79+(j%5?13:29),93+j*11,ash,1.35);
+  g.fillStyle=dusk;g.fillRect(-95,0,190,58);g.strokeStyle=gray;g.lineWidth=2;g.strokeRect(-95,0,190,58);
+  for(let j=-90;j<=91;j+=6)segment(g,j,7,j,46,fern,2);
+  segment(g,-93,53,93,53,aqua,4);
+  g.fillStyle=black;g.fillRect(-57,189,114,97);
+  g.restore();
+  s+=txt(x,y+229,end.code,'num')+txt(x,y+266,v,'key');
+ });
+ diagram(sl,s,'산정 습지에서 채취한 시료 '+DATA.lots.join(', '));
+};
+scenes.assay=(sl,g)=>{
+ land(g,0,450,86,765,430,.32);
+ const r=random(658);
+ let s='',sum=ln(71,574,1528,574)+txt(76,644,'지점 기록','key','start');
+ DATA.lots.forEach((l,i)=>{
+  const y=335+90*i;
+  s+=txt(76,y+9,'시료 '+l,'key','start')+ln(240,y,1525,y);
+ });
+ kinds.forEach((n,i)=>{
+  const x=358+i*208;
+  s+=txt(x,259,family(n),'num');
+  end.lots.forEach((str,j)=>{
+   const y=335+90*j,on=str.includes(n);
+   if(on){
+    cloud(g,x,y,102,65,lake,.68);
+    for(let q=0;q<38;q++)tendril(g,r,x,y,TAU*r(),15+56*r(),.69,2,q%4?fern:aqua);
+   }
+   s+=circle(x,y,on?14:10,on);
+  });
+  sum+=circle(x,635,13,end.has(n));
+ });
+ diagram(sl,s+step(1,sum),end.name+' '+end.lots.map((l,i)=>DATA.lots[i]+' '+[...l].map(family).join(' ')).join(', '));
+};
+scenes.key=(sl,g)=>{
+ land(g,1,75,245,1024,579,.62);
+ cloud(g,810,123,819,240,black,.99);cloud(g,800,737,1440,250,black,.99);
+ const x1=304,x2=1296,y=429;
+ let s='';
+ for(const [i,x] of [x1,x2].entries()){
+  const r=random(141+i);
+  for(let j=0;j<66;j++)tendril(g,r,x,y,TAU*r(),21+118*r(),1,2,fern);
+  s+=txt(x,302,sites[i].code,'value')+circle(x,y,17);
+ }
+ const mat=sheet(W,H);cord(mat.getContext('2d'),[[304,429],[551,481],[764,390],[902,424],[1102,370],[1296,429]],99,1.24);
+ diagram(sl,s+step(1,txt(800,553,'공통 계통  '+shared(sites.slice(0,2)).map(family).join(' · '),'key')),'두 지점의 공통 계통을 근거로 그은 추정선');
+ return {duration:1240,build:true,draw(c,u){
+   const x=304+992*u;
+   c.save();c.beginPath();c.rect(0,0,u===1?W:x,H);c.clip();if(u)c.drawImage(mat,0,0);c.restore();
+   badge(c,x1,y,15);badge(c,x2,y,15);
+ }};
+};
+scenes.profile=(sl,g)=>{
+ land(g,1,0,0,1600,900,.22);
+ const [a,b,c]=trio,L=len(a,b),M=len(b,c),N=L+M,X=d=>154+1290*d/N,Y=h=>710-(h-210)*3.06;
+ const point=(d,z)=>{
+  let p=d<L?a:b,q=d<L?b:c,t=d<L?d/L:(d-L)/M;
+  return {x:mix(p.x,q.x,t),y:mix(p.y,q.y,t)+z};
+ };
+ 
+ for(let j=64;j>=0;j--){
+  const p=new Path2D(),fill=new Path2D();
+  for(let m=0;m<=648;m++){
+   const d=N*m/648,f=point(d,j*.46),x=X(d)-j*.66,y=Y(height(f.x,f.y))+j*1.86;
+   p.lineTo(x,y);fill.lineTo(x,y);
+  }
+  fill.lineTo(X(N)-j*.66,712);fill.lineTo(X(0)-j*.66,712);fill.closePath();
+  g.fillStyle=alpha(black,.32);g.fill(fill);
+  stroke(g,p,j?alpha(fern,.43):milk,j?1.08:3);
+
+ }
+ let s=ln(130,716,1475,716);
+ for(let h=225;h<=350;h+=25){
+  s+=txt(119,Y(h)+6,h,'num','end')+ln(130,Y(h),148,Y(h));
+ }
+ s+=txt(119,244,'m','num','end');
+ const r=random(82);
+ for(let j=0;j<97;j++){
+  const d=N*j/96,p=point(d,0),y=Y(height(p.x,p.y));
+  tendril(g,r,X(d),y,1.57+(r()-.5)*.61,20+r()*(706-y)*.84,1.1,3,fern);
+ }
+ [0,L,N].forEach((d,i)=>{
+  const x=X(d),y=Y(height(trio[i].x,trio[i].y));
+  const tx=i===0?x+12:i===2?x-12:x,anchor=i===0?'start':i===2?'end':'middle';
+  s+=ln(x,y,x,717,'fine')+circle(x,y,13)+txt(tx,y-76,trio[i].name,'key',anchor)+
+     txt(tx,y-32,trio[i].alt+' m','value',anchor)+txt(x,761,Math.round(d*DATA.metres)+' m','num');
+ });
+ diagram(sl,s,'직선 구간의 누적 수평 거리와 고도 '+trio.map(p=>p.name+' '+p.alt+' m').join(', '));
+};
+// 중앙에서 퍼지는 균사. 생장 분기는 반지름별로 그려 표본의 표면에 남긴다.
+scenes.colony=(sl,g)=>{
+ land(g,1,752,28,846,476,.58);
+ const x=1227,y=454,r=random(4131);
+ cloud(g,298,382,694,670,black,1);dot(g,x,y,539,black);dot(g,x,y,535,fern,2);dot(g,x,y,525,moss,5);
+ cloud(g,x,y,522,522,moss,.68);
+ for(let j=0;j<360;j++){
+  const a=TAU*j/360,v=j%15?514:498;
+  segment(g,x+Math.cos(a)*v,y+Math.sin(a)*v,x+Math.cos(a)*521,y+Math.sin(a)*521,j%15?fern:milk,1);
+ }
+ const mat=sheet(W,H),c=mat.getContext('2d');
+ c.beginPath();c.arc(x,y,493,0,TAU);c.clip();
+ for(let j=0;j<14000;j++){
+  const a=r()*TAU,d=493*Math.sqrt(r());
+  dot(c,x+Math.cos(a)*d,y+Math.sin(a)*d,.3+r()**4*1.5,j%4?moss:fern);
+ }
+ for(let j=0;j<144;j++){
+  const a=j*TAU/144,d=107+292*r()+65*noise(j/7,9);
+  tendril(c,r,x+Math.cos(a)*18,y+Math.sin(a)*18,a,d,j%7?1:2.76,4,j%4?lime:foam);
+ }
+ for(let j=0;j<880;j++){
+  const a=r()*TAU,d=38+422*r();
+  tendril(c,r,x+Math.cos(a)*d,y+Math.sin(a)*d,a,17+49*r(),.69,2,lime);
+ }
+ for(let j=0;j<1100;j++){
+  const a=r()*TAU,d=r()*89;
+  dot(c,x+Math.cos(a)*d,y+Math.sin(a)*d,.4+2*r(),j%3?foam:lime);
+ }
+ return {duration:1750,draw(ctx,u){
+  ctx.save();ctx.beginPath();ctx.arc(x,y,52+447*u,0,TAU);ctx.clip();ctx.drawImage(mat,0,0);ctx.restore();
+  dot(ctx,x,y,18,foam);
+ }};
+};
+scenes.matrix=(sl,g)=>{
+ land(g,1,75,0,1230,692,.28);
+ const X=i=>229+56.2*i,Y=j=>339+70*j;
+ let s=txt(79,277,'지점','muted','start'),sel='';
+ sites.forEach((p,i)=>{
+  const x=X(i);
+  if(trio.includes(p)){
+   g.fillStyle=alpha(lake,.36);g.fillRect(x-26,244,52,486);
+  }
+  s+=txt(x,278,pad(p.id),'num');
+ });
+ kinds.forEach((n,j)=>{
+  const y=Y(j);
+  s+=txt(75,y+7,family(n),'num','start')+ln(205,y,1502,y);
+  if(n===match)sel+=ln(203,y-29,1504,y-29,'trace')+ln(203,y+29,1504,y+29,'trace');
+  sites.forEach((p,i)=>{
+   const x=X(i);s+=circle(x,y,p.has(n)?13:5,p.has(n));
+   if(p.has(n)&&match===n)sel+='<circle cx="'+x+'" cy="'+y+'" r="20" class="trace"/>';
+  });
+ });
+ const last=X(total-1);
+ sel+=ln(X(total-3)-22,738,last+22,738,'trace')+txt(last+19,776,'두 숲과 습지','', 'end');
+ diagram(sl,s+step(1,sel),'지점별 검출 계통 '+sites.map(p=>p.code+' '+kinds.filter(p.has).map(family).join(' ')).join(', '));
+};
+scenes.repeats=(sl,g)=>{
+ land(g,0,285,14,969,545,.54);
+ cloud(g,346,440,647,669,black,1);cloud(g,1190,435,711,637,black,.87);
+ const r=random(7247);
+ let s='';
+ DATA.lots.forEach((v,i)=>s+=txt(936+221*i,128,'시료 '+v,'key'));
+ trio.forEach((p,k)=>{
+  const y=261+k*204;
+  s+=txt(797,y,p.name,'key','end')+txt(797,y+32,p.code,'num','end');
+  p.lots.forEach((v,j)=>{
+   const x=936+221*j,on=v.includes(match);
+   dot(g,x,y,86,black);dot(g,x,y,86,rule,1.7);dot(g,x,y,81,moss,2);
+   g.save();g.beginPath();g.arc(x,y,77,0,TAU);g.clip();
+   gravel(g,r,x-79,y-79,158,158,2170,.95);
+   if(on)for(let n=0;n<36;n++)tendril(g,r,x,y,TAU*r(),33+r()*58,1.41,3,n%3?lime:foam);
+   g.restore();s+=circle(x,y,13,on);
+  });
+ });
+ diagram(sl,s,values.common+' 검출 시료 '+trio.map(p=>p.name+' '+DATA.lots.filter((v,i)=>p.lots[i].includes(match)).join(' ')).join(', '));
+};
+scenes.circuit=(sl,g)=>{
+ land(g,0,607,40,951,621,.68);
+ const rows=[[[12,135,429],[13,346,212],[18,639,148],[19,941,159],[22,1253,225],[23,1467,429]],
+ [[12,135,429],[15,420,660],[17,808,710],[21,1199,654],[23,1467,429]]];
+ let s='';
+ const layers=rows.map((row,j)=>{
+  const c=sheet(W,H);cord(c.getContext('2d'),row.map(([id,x,y])=>[x,y]),372+j,1.03);
+  for(const [id,x,y] of row){
+   if(j&&(id===12||id===23))continue;
+   let p=sites[id-1],ty=y+(id===12||id===23?68:j?68:-44);
+   s+=circle(x,y,13)+txt(x,ty,p.code,'num');
+   if(p.name)s+=txt(x,ty+(j||id===23?33:-32),p.name,'key');
+  }
+  return c;
+ });
+ diagram(sl,s,'상단과 하단 경로 '+rows.map(row=>row.map(([id])=>sites[id-1].code).join(' → ')).join(', '));
+ return {duration:1720,draw(c,u){
+  layers.forEach((v,i)=>{
+   const t=clamp((u-i*.13)/(1-i*.13));
+   c.save();c.beginPath();c.rect(0,0,120+t*1480,H);c.clip();c.drawImage(v,0,0);c.restore();
+  });
+  cloud(c,800,430,692,216,black,1);badge(c,135,429);badge(c,1467,429);
+  if(u>.9&&u<1)flare(c,1467,429,29,(1-u)*10);
+ }};
+};
+scenes.gap=(sl,g)=>{
+ land(g,1,50,65,1240,697,.41);cloud(g,800,412,934,810,black,1);
+ const r=random(36);
+ for(let i=0;i<2;i++){
+  g.save();if(i){g.translate(W,0);g.scale(-1,1)}
+  const p=[[ -70,146+142*i],[224,240+42*i],[434,222+57*i],[614,309-i*36],[735,290+i*24]];
+  const strandLayer=sheet(820,720),ctx=strandLayer.getContext('2d');
+  cord(ctx,p,498+i,1.79);
+  for(let j=0;j<67;j++)tendril(ctx,r,190+r()*195,245+r()*61,(r()-.5)*2.53,144+r()*206,1.28,3,j%4?lime:foam);
+  const taper=ctx.createLinearGradient(626,0,776,0);
+  taper.addColorStop(0,black);taper.addColorStop(.69,alpha(black,.74));taper.addColorStop(1,alpha(black,0));
+  ctx.globalCompositeOperation='destination-in';ctx.fillStyle=taper;ctx.fillRect(0,0,820,720);
+  g.drawImage(strandLayer,0,0);flare(g,735,290+i*24,15,.87);
+  g.restore();
+ }
+ cloud(g,800,670,897,235,black,1);
+};
+scenes.journal=(sl,g)=>{
+ land(g,0,103,18,1120,630,.8);cloud(g,1170,425,603,427,black,.995);
+ drawReeds(sl.querySelector('.photo canvas').getContext('2d'));
+};
+scenes.proposal=(sl,g)=>{
+ g.drawImage(base(1),0,0);cloud(g,274,111,567,244,black,.98);
+ const xy=p=>[(p.x-close.x)*Z,(p.y-close.y)*Z],coords=trio.map(xy),r=random(8197);
+ let s='',more='';
+ coords.forEach(([x,y],i)=>{
+  const p=trio[i];
+  for(let j=0;j<34;j++)tendril(g,r,x,y,TAU*r(),36+r()*85,.87,2,fern);
+  badge(g,x,y,13);
+  const tx=x+(i===2?40:-34),ty=y+(i===2?89:-93),anchor=i===2?'start':'end';
+  s+=ln(x,y,tx,ty)+txt(tx,ty-8,p.name,'key',anchor)+txt(tx,ty+23,p.code,'num',anchor);
+  if(!i)return;
+  const [a,b]=coords[i-1],cx=(x+a)/2,cy=(b+y)/2;
+  more+='<path d="M'+a+' '+b+' L'+x+' '+y+'" stroke="var(--gray)" stroke-width="2" stroke-dasharray="6 9"/>'+
+     circle(cx,cy,19,false)+ln(cx,cy+19,cx,cy+62)+txt(cx,cy+95,DATA.candidates[i-1],'key');
+ });
+ diagram(sl,step(1,more)+s,'두 숲에서 습지까지 각 직선의 중점 두 곳을 다음 채취 후보로 제안합니다.');
+ // 새 채취안에서는 실측되지 않은 선을 제외하고 등고선만 복원한다.
+ const mats=[48,24,8,2].map(d=>{
+  const t=sheet(Math.ceil(W/d),Math.ceil(H/d));t.getContext('2d').drawImage(g.canvas,0,0,W/d,H/d);return t;
+ });
+ return {duration:870,draw(c,u){
+  if(u===1)return;
+  c.save();c.imageSmoothingEnabled=false;
+  const masks=mats.map(()=>new Path2D());
+  for(const {x,y,d} of tileset){
+   const v=u*1.54-(1-d)*.94,k=v<0?0:v<.15?1:v<.3?2:v<.52?3:4;
+   if(k<4)masks[k].rect(x,y,48,48);
+  }
+  mats.forEach((m,i)=>{const s=[48,24,8,2][i];c.save();c.clip(masks[i]);c.drawImage(m,0,0,m.width*s,m.height*s);c.restore()});
+  c.restore();
+ }};
+};
+scenes.plan=(sl,g)=>{
+ land(g,0,0,297,959,543,.47);cloud(g,703,433,1250,668,black,.76);
+ const r=random(422);
+ let s='',added='';
+ const names=[trio[0].name,DATA.candidates[0],end.name,DATA.candidates[1],trio[2].name];
+ names.forEach((name,i)=>{
+  const x=222+289*i,fresh=i%2===1;
+  let dots='';
+  DATA.lots.forEach((lot,j)=>{
+   const y=348+j*122;
+   if(i===0)s+=txt(80,y+7,lot,'num');
+   if(!fresh){
+    dot(g,x,y,47,dusk);dot(g,x,y,47,fern,1.5);g.save();g.beginPath();g.arc(x,y,44,0,TAU);g.clip();
+    gravel(g,r,x-45,y-45,90,90,2000,1.4);g.restore();
+   }else dots+=circle(x,y,47,false);
+   dots+=circle(x,y,11,!fresh);
+  });
+  dots+=txt(x,711,name,'key')+txt(x,751,fresh?'추가 채취':'다시 채취','muted');
+  if(fresh)added+=dots;else s+=dots;
+ });
+ diagram(sl,s+step(1,added),names.join(', ')+'에서 각 '+repeat+'점씩 총 '+values.planned+'점 계획');
+};
+scenes.calendar=(sl,g)=>{
+ land(g,0,27,251,1430,645,.53);cloud(g,534,128,1200,342,black,.95);
+ // 달 간격을 등간격으로 두고 가지는 지점 사이만 잇는다.
+ const pts=DATA.schedule.map(([m],i)=>[217+384*i,[511,382,523,389][i]]),mat=sheet(W,H);
+ cord(mat.getContext('2d'),[[-51,455],...pts,[1668,420]],291,1.2);
+ let s='';
+ DATA.schedule.forEach(([off,a,b],i)=>{
+  const [x,y]=pts[i],ty=i%2?y+159:y+118;
+  s+=txt(x,y-75,(DATA.month+off)+'월','value')+circle(x,y,16)+txt(x,ty,a,'key')+txt(x,ty+39,b);
+ });
+ diagram(sl,s,values.next+'년 '+DATA.schedule.map(([m,a])=>(DATA.month+m)+'월 '+a).join(', '));
+ return {duration:1460,draw(c,u){c.save();c.beginPath();c.rect(0,0,u*W,H);c.clip();c.drawImage(mat,0,0);c.restore();}};
+};
+scenes.closing=(sl,g)=>{
+ land(g,0,134,104,1350,760,.47);woodland(g,535,613);
+ cloud(g,805,154,1195,253,black,.97);
+ const r=random(4381),mat=sheet(W,H),c=mat.getContext('2d');
+ for(let i=0;i<190;i++){
+  const x=i%2?r()*563:1037+r()*563,y=534-64*((x-803)/800)**2+noise(x/80,13)*8;
+  tendril(c,r,x,y,Math.PI*(.19+r()*.61),37+255*r()**1.6,i%6?1:2.1,3,i%5?fern:lime);
+ }
+ cord(c,[[-12,547],[232,577],[574,639],[811,596],[1185,647],[1524,543],[1653,513]],315,.92);
+ return {duration:1870,draw(ctx,u){
+  ctx.save();ctx.beginPath();ctx.rect(0,0,u*800,H);ctx.rect(1600-u*800,0,u*800,H);
+  ctx.clip();ctx.drawImage(mat,0,0);ctx.restore();cloud(ctx,779,784,854,128,black,1);
+ }};
+};
+// 한 장에 시계 하나. 시트와 경로는 처음 쓰는 순간 만들고, 뒤로 갈 때는 목표 단계만 그린다.
+const clocks=new WeakMap(),slides=[...document.querySelectorAll('.deck > .slide')];
+const HERO=3110;
+const builds=new Set(['altitude','assay','key','matrix','proposal','plan']);
+function setup(sl){
+ const k=sl.dataset.scene;
+ if(k==='cover')sl.dataset.title='흙 아래 이어진 '+total+'곳';
+ folio(sl,k);
+ if(builds.has(k))sl.dataset.steps=1;
+ let raf=0,frame,animation,last=0,ready=false;
+ function ensure(){
+  if(ready)return;ready=true;
+  if(k==='cover'||k==='survey'){frame=surveyMap(sl);return}
+  const cv=sheet(W,H),ctx=cv.getContext('2d',{alpha:false});
+  cv.className='scenery';cv.setAttribute('aria-hidden','true');sl.prepend(cv);
+  const background=sheet(W,H);
+  animation=scenes[k](sl,background.getContext('2d'));
+  ctx.drawImage(background,0,0);
+  frame=animation?ms=>{
+   ctx.drawImage(background,0,0);
+   animation.draw(ctx,clamp(ms/animation.duration));
+  }:()=>{};
+ }
+ function paint(t){last=t;frame(t)}
+ function stop(){cancelAnimationFrame(raf);raf=0}
+ function play({step,from,instant,dir}){
+  ensure();stop();
+  sl.querySelectorAll('[data-step]').forEach(node=>{
+   node.classList.toggle('on',+node.dataset.step<=step);
+   node.setAttribute('aria-hidden',String(+node.dataset.step>step));
+  });
+  let a=0,b=0,span=0;
+  if(k==='cover'){a=MEET;b=HERO;span=880}
+  else if(k==='survey'){
+   a=step?TURN:0;b=step?HOLD:STILL;span=b-a;
+  }else if(animation){
+   b=animation.build&&!step?0:animation.duration;span=b;
+   if(!animation.build&&from>=0)span=0;
+  }
+  if(instant||dir<0||!span){paint(b);return}
+  paint(a);
+  let start;
+  function tick(now){
+   if(start===undefined)start=now;
+   const u=clamp((now-start)/span);
+   if(Deck.reduced){paint(k==='survey'?HOLD:b);return}
+   paint(mix(a,b,u));
+   if(u<1)raf=requestAnimationFrame(tick);
+  }
+  raf=requestAnimationFrame(tick);
+ }
+ sl.renderAt=ms=>{ensure();stop();paint(Number.isFinite(ms)?ms:k==='survey'?HOLD:k==='cover'?HERO:animation?.duration||0)};
+ return {play,stop,refresh(){if(ready&&(k==='cover'||k==='survey'))paint(last)}};
+}
+for(const sl of slides)clocks.set(sl,setup(sl));
+Deck.on('slidechange',({prev})=>{if(prev)clocks.get(prev).stop()});
+Deck.on('stepchange',d=>clocks.get(d.slide).play(d));
+if(document.fonts){
+ const refresh=()=>slides.forEach(sl=>clocks.get(sl).refresh());
+ document.fonts.ready.then(refresh);
+ document.fonts.addEventListener('loadingdone',refresh);
+}
+// 첫 입력 전에 전체를 계산하지 않는다. 전경이 떠 있는 동안 확대 지형과 타일을 나누어 준비한다.
+if(!Deck.exporting){
+ const later=window.requestIdleCallback?fn=>window.requestIdleCallback(fn,{timeout:400}):fn=>setTimeout(fn,48);
+ function warm(){
+  if(!bases[0]){prepare(0);prepare(0)}
+  else if(!bases[1]){prepare(1);prepare(1)}
+  else {
+   for(const i of [0,1])for(const size of [48,24,8,2])if(!tiles[i][size]){raster(i,size);later(warm);return}
+   return;
+  }
+  later(warm);
+ }
+ later(warm);
+}
+})();
+</script>
+</body>
+</html>

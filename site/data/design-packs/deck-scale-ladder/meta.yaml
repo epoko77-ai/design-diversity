@@ -1,0 +1,25 @@
+slug: deck-scale-ladder
+display_name: Scale Ladder
+track: deck
+family: scale-ladder
+summary: 도담펫의 투자 제안을 담은 20장짜리 브라우저 발표 덱으로, 동물병원 한 곳부터 아시아 시장까지 넓어질 때마다 직전 풍경이 매출 비율대로 줄고 하단 눈금이 바뀐다.
+axes: { color: monochrome-accent, type: heavy-display, layout: data-driven, space: balanced, motion: scale-zoom }
+use_case: 시장 규모와 단위 경제성을 설명하는 투자 피치 · 규모 비교 강연
+sources:
+  - { title: "The Size of Space — Neal Agarwal — 움직임 문법만 참고", url: "https://neal.fun/size-of-space/", type: motion-reference }
+  - { title: "The Size of Space — Neal Agarwal", url: "https://neal.fun/size-of-space/", type: interactive }
+license: "명세·토큰·템플릿은 저장소 라이선스를 따른다. 회사, 인터뷰, 인물과 사업 수치는 모두 가상이다. 삽화는 팩에 포함된 벡터 도면이다."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 20
+preview_slide: 1
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [4, 5, 6, 8, 14, 17]
+fonts:
+  - { name: Pretendard Variable, role: "한글 제목·본문·단위·도면의 간판, 500~850", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Inter Tight, role: "금액과 핵심 수량, 800", license: OFL-1.1, url: "https://fonts.google.com/specimen/Inter+Tight" }
+  - { name: IBM Plex Mono, role: "눈금·좌표·장 번호, 500~600", license: OFL-1.1, url: "https://fonts.google.com/specimen/IBM+Plex+Mono" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

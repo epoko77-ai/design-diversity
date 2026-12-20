@@ -1,0 +1,26 @@
+slug: deck-algorithm-theater
+display_name: Algorithm Theater
+track: deck
+family: algorithm-visualization
+summary: 가상 배달 플랫폼의 배차 경로 개선을 다룬 19장 기술 발표로, 한 길에 합류하는 두 선에서 출발해 전체 목적지를 검증하고 두 지도를 포개 대표 주문의 탐색량 차이를 밝힌다.
+axes: { color: muted-green, type: technical-sans, layout: data-grid, space: balanced, motion: simulation }
+use_case: 기술 강연 · 운영 최적화 보고 · 배차 알고리즘 검토
+sources:
+  - { title: "Visualizing Algorithms — Mike Bostock (2014) — 움직임 문법만 참고", url: "https://bost.ocks.org/mike/algorithms/", type: motion-reference }
+  - { title: "Introduction to A* — Red Blob Games (2014) — 움직임 문법만 참고", url: "https://www.redblobgames.com/pathfinding/a-star/introduction.html", type: motion-reference }
+  - { title: "Visualizing Algorithms — Mike Bostock (2014)", url: "https://bost.ocks.org/mike/algorithms/", type: article }
+  - { title: "Introduction to A* — Red Blob Games (2014)", url: "https://www.redblobgames.com/pathfinding/a-star/introduction.html", type: article }
+license: "디자인 명세·토큰·템플릿은 이 저장소 라이선스를 따른다. 가상 도시와 가상 배달 플랫폼을 사용했다. 수치는 템플릿에서 계산한다."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 19
+preview_slide: 1
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [1, 2, 4, 6, 7, 9, 10, 13, 14, 15, 18, 19]
+fonts:
+  - { name: "IBM Plex Sans KR", role: "제목·본문·라벨 600", license: OFL-1.1, url: "https://fonts.google.com/specimen/IBM+Plex+Sans+KR" }
+  - { name: "IBM Plex Mono", role: "탐색량·좌표·눈금·쪽 번호 600", license: OFL-1.1, url: "https://fonts.google.com/specimen/IBM+Plex+Mono" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

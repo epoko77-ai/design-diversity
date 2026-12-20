@@ -1,0 +1,25 @@
+slug: deck-playhead-grid
+display_name: Playhead Grid
+track: deck
+family: playhead-grid
+summary: 가상 물류센터 B동의 주간 근무표를 16칸 악보로 재생하며 도크 예약이 겹치는 시각과 출고 한 칸을 옮길 조건을 짚는 16장 브라우저 발표 덱이다.
+axes: { color: dark-vivid, type: sans-mono, layout: block-grid, space: dense, motion: mechanical }
+use_case: 운영 회의 · 교대 근무 설계 · 반복 일정 비교 · 리듬 교육
+sources:
+  - { title: "Learning Music — Ableton(2017) — 움직임 문법만 참고. 장마다 격자 위를 재생 헤드가 지나며 리듬을 읽게 한다.", url: "https://learningmusic.ableton.com/", type: motion-reference }
+  - { title: "Learning Music — Ableton(2017)", url: "https://learningmusic.ableton.com/", type: website }
+license: "디자인 명세·토큰·템플릿은 이 저장소 라이선스를 따른다. 물류센터·근무표·회의 발언은 가상이며 도크 그림은 직접 작성한 인라인 SVG다."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 16
+preview_slide: 5
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [1, 3, 5, 7, 9, 10, 12, 15]
+fonts:
+  - { name: Pretendard Variable, role: "한글 제목·레인 이름·발표 문장과 메타 정보 600~700", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Inter Tight, role: "도크 겹침 합계와 비교 숫자 700", license: OFL-1.1, url: "https://fonts.google.com/specimen/Inter+Tight" }
+  - { name: IBM Plex Mono, role: "시간축·시각·기록 순서·쪽 번호 500", license: OFL-1.1, url: "https://fonts.google.com/specimen/IBM+Plex+Mono" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

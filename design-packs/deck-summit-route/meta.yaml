@@ -1,0 +1,24 @@
+slug: deck-summit-route
+display_name: Summit Route
+track: deck
+family: alpine-route
+summary: 가상 회의록 서비스의 2027년 제품 로드맵을 발표하는 18장 덱으로, 주홍색 마커가 설산의 네 캠프를 오르며 분기별 출시 계획과 연간 반복 매출 목표를 연결한다.
+axes: { color: cool-natural, type: heavy-display, layout: full-bleed, space: expansive, motion: parallax }
+use_case: 제품 로드맵 · 연간 목표 · 프로젝트 킥오프
+sources:
+  - { title: "Un printemps suspendu — L'Équipe × Upian — 움직임 문법만 참고", url: "https://unprintempssuspendu.lequipe.fr/", type: motion-reference }
+  - { title: "Un printemps suspendu — L'Équipe × Upian", url: "https://unprintempssuspendu.lequipe.fr/", type: website }
+license: "디자인 명세·토큰·템플릿은 저장소 라이선스를 따른다. 서비스·인물·인터뷰·수치는 가상이며 일러스트는 팩 내부의 벡터 도형으로 제작했다."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 18
+preview_slide: 2
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [1, 2, 4, 7, 10, 11, 12, 15, 17]
+fonts:
+  - { name: Pretendard Variable, role: "한국어 제목·본문·목표 금액, 500~800", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: IBM Plex Mono, role: "고도·시간·진척률·차트 수치·장 번호, 600", license: OFL-1.1, url: "https://fonts.google.com/specimen/IBM+Plex+Mono" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

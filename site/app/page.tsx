@@ -15,6 +15,9 @@ export default function HomePage() {
       <section className="hero hero-compact">
         <div className="wrap hero-row">
           <div className="hero-copy">
+            <a className="hero-new" href="#decks">
+              <b>NEW</b> 요즘은 발표도 HTML로 — 움직이는 HTML 발표 {deckCount}종 보기 →
+            </a>
             <h1>
               AI에게 맡겨도, <span className="hero-hl">뻔하지 않게.</span>
             </h1>
@@ -34,9 +37,9 @@ export default function HomePage() {
           </div>
           <div className="hero-side">
             <div className="stats">
+              <span><b>{deckCount}</b> HTML 발표</span>
               <span><b>{pptCount}</b> PPT</span>
               <span><b>{webCount}</b> 웹</span>
-              <span><b>{deckCount}</b> HTML 발표</span>
             </div>
             <a className="hero-link" href="#how">사용법 보기 ↓</a>
           </div>

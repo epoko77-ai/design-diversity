@@ -1,0 +1,1344 @@
+<!doctype html>
+<!--
+  고치는 법 · 한빛제약 조직 진단 / deck-dot-census
+  색·폰트는 팩 스타일의 :root에서 바꾼다. 점의 보간에 쓰는 색은 여섯 자리 hex로 쓴다.
+  장 추가·삭제는 section.slide 전체를 복사하거나 지운다. data-view가 같은 그리기 함수를 연결한다.
+  새 그림은 views에 등록한다. 단계는 data-steps와 stops, 일반 빌드는 data-step으로 맞춘다.
+  차트 데이터와 조사명·일정·시범 운영 목표는 아래 DATA에 있다. 인원·구간 변경 시 prompt.md 0절을 확인한다.
+  노트는 각 aside.notes에 쓴다. S로 확인한다. 이미지 자리는 figure.photo다.
+  엔진은 python3 check_deck.py deck-dot-census --sync로 갱신한다. 인쇄·정지 화면은 ?export로 연다.
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>한빛제약 조직 진단 — 지난 1년간 이직을 생각해 봤습니까?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style id="deck-base">
+/*! deck_base.css v1.0 · design-diversity 'HTML 발표' 공통 엔진 CSS · 2026-11-28
+ * <style id="deck-base">에 그대로 인라인한다(수정 금지). 팩 CSS는 그 뒤 <style>에서 덮어쓴다.
+ * 팩이 :root에서 재정의하는 변수
+ *   --deck-letterbox 레터박스 · --deck-ui-fg 장 번호·진행 막대 색 · --deck-accent 그리드 선택 테두리 · --deck-focus 포커스 링
+ *   --deck-dur / --deck-ease 장 전환 · --deck-step-dur 기본 빌드 페이드 · --deck-ui-font 장 번호 글꼴
+ *   --deck-panel-bg / --deck-panel-fg / --deck-panel-w 발표자 보기 · --deck-grid-bg 그리드 바탕
+ * 단계 요소의 기본 페이드는 :where()라 특이성이 0이다. 팩 규칙이 언제나 이기므로 단계 요소에 opacity를 직접 주지 않는다.
+ */
+:root{--deck-letterbox:#0b0b0c;--deck-ui-fg:currentColor;--deck-accent:#ffd21f;--deck-focus:#ffd21f;--deck-dur:.42s;--deck-ease:cubic-bezier(.2,.7,.2,1);--deck-step-dur:.45s;--deck-ui-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--deck-panel-bg:#141414;--deck-panel-fg:#ececec;--deck-panel-w:400px;--deck-grid-bg:#0b0b0c}
+html,body{margin:0;height:100%}
+body{background:var(--deck-letterbox);overflow:hidden}
+.deck{position:absolute;left:var(--deck-cx,50%);top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--deck-scale,1));transform-origin:50% 50%;overflow:hidden}
+.slide{position:absolute;left:0;top:0;width:1600px;height:900px;box-sizing:border-box;overflow:hidden;opacity:0;visibility:hidden;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s linear var(--deck-dur)}
+.slide.is-active{opacity:1;visibility:visible;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s}
+.slide>.notes{display:none}
+:where(.slide [data-step]:not([data-build=custom])){opacity:0;transition:opacity var(--deck-step-dur) var(--deck-ease)}
+:where(.slide [data-step].on:not([data-build=custom])){opacity:1}
+.deck-num{position:absolute;right:48px;bottom:30px;z-index:5;font:500 14px/1 var(--deck-ui-font);letter-spacing:.08em;color:var(--deck-ui-fg);opacity:.6;pointer-events:none}
+.deck-ui{position:absolute;left:0;right:0;bottom:0;z-index:20;color:var(--deck-ui-fg);pointer-events:none}
+.deck-progress{position:absolute;left:0;right:0;bottom:0;height:4px}
+.deck-progress i{display:block;width:0;height:100%;background:currentColor;opacity:.45;transition:width .5s var(--deck-ease)}
+.deck-goto{position:absolute;left:48px;bottom:22px;padding:6px 12px;font:600 18px/1.2 var(--deck-ui-font);background:var(--deck-panel-bg);color:var(--deck-panel-fg);opacity:0;transition:opacity .15s}
+.deck-goto.on{opacity:1}
+.deck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.deck :focus-visible,.deck-panel :focus-visible{outline:3px solid var(--deck-focus);outline-offset:3px}
+.deck-black .deck{visibility:hidden}
+/* G — 그리드 */
+.deck.is-grid{background:var(--deck-grid-bg)}
+.deck.is-grid .slide{opacity:1;visibility:visible;transform-origin:0 0;cursor:pointer;transition:opacity .25s}
+.deck.is-grid .slide.is-active{transition:transform .4s var(--deck-ease)}
+.deck.is-grid .slide *{pointer-events:none}
+.deck.is-grid .slide.is-sel{outline:calc(4px / var(--deck-gsc,.2)) solid var(--deck-accent)}
+.deck.is-grid .deck-ui{display:none}
+.deck-gl{position:absolute;inset:0;z-index:30;display:none;pointer-events:none;font:500 13px/1.2 var(--deck-ui-font);color:var(--deck-panel-fg)}
+.deck.is-grid .deck-gl{display:block}
+.deck-gl span{position:absolute;white-space:pre;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+/* S — 발표자 보기 */
+.deck-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;box-sizing:border-box;width:var(--deck-panel-w);padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--deck-panel-bg);color:var(--deck-panel-fg);font:16px/1.6 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:auto;word-break:keep-all;overflow-wrap:break-word}
+.deck-panel[hidden]{display:none}
+.deck-panel header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dp-pos{font:600 13px/1.4 var(--deck-ui-font);letter-spacing:.04em}
+.dp-time{font:600 36px/1 var(--deck-ui-font);font-variant-numeric:tabular-nums;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.dp-step,.dp-next{margin:0;font:500 13px/1.4 var(--deck-ui-font);opacity:.7}
+.dp-next{padding-top:12px;border-top:1px solid}
+.dp-notes{flex:1;font-size:20px;line-height:1.65;overflow:auto}
+.dp-notes p{margin:0 0 .7em}
+.deck-panel footer{display:flex;gap:8px}
+.deck-panel footer button{padding:8px 12px;font:500 13px/1 system-ui,sans-serif;color:inherit;background:none;border:1px solid;border-radius:2px;cursor:pointer;opacity:.8}
+body.deck-pw{overflow:auto;background:var(--deck-panel-bg)}
+.deck-pw .deck-panel{position:static;width:auto;min-height:100vh}
+.deck-pw .dp-pop{display:none}
+/* ?export · 인쇄 — 전 장 최종 빌드, 세로 적층, 장마다 쪽 나눔 */
+html.deck-export,html.deck-export body{height:auto;overflow:visible}
+html.deck-export .deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}
+html.deck-export .slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page}
+html.deck-export .slide [data-step]:not([data-build=custom]){opacity:1}
+html.deck-export *,html.deck-export *::before,html.deck-export *::after{transition:none!important;animation:none!important}
+html.deck-export .deck-ui,html.deck-export .deck-gl,html.deck-export .deck-panel{display:none}
+@page{size:1600px 900px;margin:0}
+@media print{html,body{height:auto;overflow:visible}.deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}.slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide [data-step]:not([data-build=custom]){opacity:1}.deck-ui,.deck-gl,.deck-panel,.deck-sr{display:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.deck *,.deck *::before,.deck *::after{transition-duration:0s!important;animation:none!important}.slide{transition:none!important}}
+</style>
+<style>
+:root{
+  --paper:#FBFBF8;--ink:#151515;--green:#1E7A4C;--peach:#EF8A5B;--blue:#6B8DA3;
+  --photo:#D6E1E5;--sans:Pretendard,"Apple SD Gothic Neo",sans-serif;--mono:"IBM Plex Mono",monospace;
+  --deck-letterbox:var(--ink);--deck-ui-font:var(--mono);--deck-ui-fg:currentColor;
+  --deck-accent:var(--peach);--deck-focus:var(--green);--deck-dur:120ms;
+  --deck-step-dur:260ms;--deck-ease:cubic-bezier(.25,.6,.3,1);
+}
+.deck,.slide{background:var(--paper);color:var(--ink);font:700 28px/1.35 var(--sans);
+  font-variant-numeric:tabular-nums;letter-spacing:-.025em;word-break:keep-all}
+.deck[data-theme="dark"],.slide[data-theme="dark"]{background:var(--ink);color:var(--paper);--deck-focus:var(--peach)}
+.slide[data-theme="peach"]{background:var(--peach)}
+.slide[data-theme="green"],.deck[data-theme="green"]{background:var(--green);color:var(--paper);--deck-focus:var(--paper)}
+.field{display:block;position:absolute;left:0;top:0;width:1600px;height:900px}
+.source{position:absolute;left:56px;right:56px;top:816px;height:69px;display:flex;align-items:center;gap:18px;
+  border-top:1px solid color-mix(in srgb,currentColor 25%,transparent);white-space:nowrap;
+  font-size:17px;line-height:1;letter-spacing:-.018em;font-weight:600}
+.source strong{font-weight:800}
+.detail{opacity:.72}
+.date{font:500 16px/1 var(--mono);letter-spacing:-.015em}
+.sample{margin-left:auto;margin-right:160px}
+.deck-num{font:500 19.2px/1.25 var(--mono);opacity:.55;letter-spacing:.06em;bottom:35.2px}
+.photo{position:absolute;left:168px;top:244px;width:640px;aspect-ratio:4/3;margin:0;background:var(--photo);overflow:hidden}
+.photo svg,.photo img{display:block;width:100%;height:100%;object-fit:cover}
+.photo figcaption{position:absolute;bottom:19px;left:24px;font:700 20px/1.25 var(--sans)}
+.photo:has(img) :is(svg,figcaption){display:none}
+</style>
+</head>
+<body>
+<div class="deck">
+<!-- 01 · 표지 -->
+<section class="slide" data-view="cover" data-title="지난 1년간 이직을 생각해 봤습니까?">
+  <aside class="notes">한빛제약 조직 진단 결과입니다. 각 부서에서 살구색으로 빠져나오는 사람들은 지난 1년 사이에 이직을 한 번이라도 생각했다고 답했습니다. 부서마다 몇 명씩일까요?</aside>
+</section>
+<!-- 02 · 조사 범위 -->
+<section class="slide" data-view="cloud" data-title="누가 설문에 답했나">
+  <aside class="notes">모든 점은 한 사람의 응답입니다. 부서와 근속 연수, 직무 만족도를 먼저 살피고 이직을 고려한 사람들의 응답을 따로 보겠습니다.</aside>
+</section>
+<!-- 03 · 부서 구성 -->
+<section class="slide" data-view="bars" data-title="연구개발과 생산이 차지하는 비중">
+  <aside class="notes">연구개발과 생산을 합치면 전체의 절반을 넘습니다. 규모가 큰 부서는 같은 비율이라도 이직을 생각한 인원이 더 많을 수 있습니다.</aside>
+</section>
+<!-- 04 · 근속과 만족도 -->
+<section class="slide" data-view="plot" data-title="근속 연수와 직무 만족도" data-steps="1">
+  <aside class="notes">왼쪽부터 근속이 짧은 순서입니다. 같은 연차 안에서도 만족도가 넓게 퍼집니다. 한 번 더 넘기면 두 구간의 평균이 보입니다. 서로 다른 사람을 같은 시점에 비교했으므로 개인의 만족도가 시간이 지나며 떨어졌다고 해석할 수 없습니다.</aside>
+</section>
+<!-- 05 · 만족도 분포 -->
+<section class="slide" data-view="scores" data-title="만족도 점수의 분포">
+  <aside class="notes">만족도는 1점부터 5점까지의 문항 평균입니다. 3점 미만인 두 줄을 합쳐 보겠습니다. 이 기준으로 뒤에서 이직을 생각한 사람들을 다시 나눕니다.</aside>
+</section>
+<!-- 06 · 설문 원문 -->
+<section class="slide" data-view="ask" data-theme="dark" data-title="설문에서 실제로 물은 것">
+  <aside class="notes">질문을 그대로 읽어 보겠습니다. 이 문항은 지난 1년의 생각을 묻습니다. 구직 활동을 했는지, 실제로 퇴사할 계획인지까지는 알 수 없습니다.</aside>
+</section>
+<!-- 07 · 부서에서 전체로 -->
+<section class="slide" data-view="census" data-title="이직을 생각한 응답자의 비율" data-steps="2">
+  <aside class="notes">먼저 부서별 인원을 봅니다. 한 번 넘기면 같은 응답자들이 반원으로 모입니다. 다시 넘겨 두 응답을 나란히 놓고, 전체에서 이직을 생각한 사람이 차지하는 비율을 읽습니다.</aside>
+</section>
+<!-- 08 · 부서별 인원 -->
+<section class="slide" data-view="mirrors" data-title="부서별 이직 고려 인원">
+  <aside class="notes">세로로 읽던 부서를 가로로 돌렸습니다. 가운데에서 오른쪽으로 뻗은 살구색 점만 세면 연구개발이 가장 많습니다. 다음은 부서마다 분모를 바꿔 보겠습니다.</aside>
+</section>
+<!-- 09 · 부서별 비율 -->
+<section class="slide" data-view="rates" data-title="부서별 이직 고려 비율">
+  <aside class="notes">품질은 응답 인원이 적어도 그 안에서 이직을 생각한 비율이 가장 높습니다. 인원과 비율 두 기준으로 시범 부서를 고르되 부서 성과를 평가하는 순위로는 쓰지 않겠습니다.</aside>
+</section>
+<!-- 10 · 근속 구간 -->
+<section class="slide" data-view="tenure" data-title="근속 구간별 이직 고려 비율">
+  <aside class="notes">각 무리에서 위쪽이 이직을 생각한 사람입니다. 근속이 길수록 비율이 꾸준히 커지는 모양은 아닙니다. 연차로 대화 대상을 제한할 근거가 약합니다.</aside>
+</section>
+<!-- 11 · 만족도 교차 집계 -->
+<section class="slide" data-view="split" data-title="만족도에 따른 이직 고려 비율">
+  <aside class="notes">3점 미만에서 이직을 생각한 비율이 더 높습니다. 그런데 오른쪽 인원을 살펴보면 3점 이상에서 이직을 생각한 사람이 오히려 더 많습니다.</aside>
+</section>
+<!-- 12 · 이직을 고려한 사람들 -->
+<section class="slide" data-view="focus" data-title="만족도가 3점 이상인 사람들">
+  <aside class="notes">이번 분모는 이직을 생각한 사람들입니다. 절반 넘게 3점 이상을 줬습니다. 낮은 점수를 준 사람에게만 상담을 제안하면 많은 사람이 기회를 놓칩니다.</aside>
+</section>
+<!-- 13 · 구성원의 목소리 -->
+<section class="slide" data-view="quote" data-theme="peach" data-title="다른 직무를 미리 알아보려면">
+  <aside class="notes">후속 대화에서 나온 한 사람의 이야기입니다. 이직을 생각한 이유를 설문에서 직접 묻지는 않았습니다. 이 제안을 작은 규모로 시험해 보고자 합니다.</aside>
+</section>
+<!-- 14 · 직무 대화 설계 -->
+<section class="slide" data-view="paths" data-title="사내 직무 대화를 여는 방법">
+  <aside class="notes">인원 기준의 연구개발과 비율 기준의 품질에서 시작하겠습니다. 두 부서 모두 상대 부서의 업무를 들어 봅니다. 설문 응답과 연결하지 않고 희망자를 따로 모집합니다.</aside>
+</section>
+<!-- 15 · 진행팀 -->
+<section class="slide" data-view="team" data-title="직무 대화 진행팀">
+  <figure class="photo">
+    <svg viewBox="0 0 640 480" aria-hidden="true">
+      <g fill="var(--blue)">
+        <circle cx="127" cy="180" r="60"/><path d="M24 363a103 103 0 0 1 206 0Z"/>
+        <circle cx="513" cy="180" r="60"/><path d="M410 363a103 103 0 0 1 206 0Z"/>
+      </g>
+      <g fill="var(--paper)" stroke="var(--photo)" stroke-width="9">
+        <circle cx="320" cy="130" r="82"/><path d="M179 368a141 141 0 0 1 282 0Z"/>
+      </g>
+    </svg>
+    <figcaption>이미지 교체 · 4:3</figcaption>
+  </figure>
+  <aside class="notes">운영은 인사팀이 맡고, 두 부서의 실무자가 서로의 질문에 답합니다. 누구의 질문인지 밝히지 않고 공통 질문과 답만 공유합니다.</aside>
+</section>
+<!-- 16 · 세 달 일정 -->
+<section class="slide" data-view="calendar" data-title="모집부터 결과 공유까지">
+  <aside class="notes">모집할 때 미리 질문을 받습니다. 두 부서가 각각 한 번씩 자리를 열고, 두 번째 대화가 끝나면 참석자 전원에게 같은 문항을 보냅니다. 결과는 두 부서를 합쳐 공유합니다.</aside>
+</section>
+<!-- 17 · 판단 기준 -->
+<section class="slide" data-view="targets" data-title="시범 운영을 확대할 기준">
+  <aside class="notes">두 기준을 모두 충족하면 다음 부서를 모집하겠습니다. 문항에 답하지 않은 참석자도 분모에 포함합니다. 기준에 못 미치면 모집 시간과 대화 내용을 먼저 점검합니다.</aside>
+</section>
+<!-- 18 · 결정 요청 -->
+<section class="slide" data-view="close" data-theme="green" data-title="두 부서 시범 운영 승인 요청">
+  <aside class="notes">오늘 결정할 일은 두 부서의 시범 운영과 근무 시간 중 참여 허용입니다. 승인이 나면 인사팀이 모집을 시작하고, 결과를 공유할 때 확대 여부를 다시 논의하겠습니다.</aside>
+</section>
+</div>
+<script id="deck-engine">
+/*! deck_engine.js v1.0 · design-diversity 'HTML 발표' 공통 엔진 · 2026-11-28
+ * 팩은 이 파일을 <script id="deck-engine">에, deck_base.css를 <style id="deck-base">에 그대로 인라인한다.
+ * (python3 check_deck.py <slug> --sync 가 넣어 준다.) 수정 금지. 확장은 팩 스크립트에서 이벤트·API로 한다.
+ *
+ * 마크업  <div class="deck"><section class="slide" data-title="시장 규모" [data-theme="dark"] [data-steps="n"] [data-num="off"]>
+ *           … <aside class="notes">발표자 노트</aside></section> …</div>
+ * 캔버스  논리 1600×900px. 뷰포트에 맞춰 scale하고 남는 쪽은 --deck-letterbox로 채운다.
+ * 빌드    [data-step="1..n"]: 현재 단계 ≥ n이면 .on. 슬라이드에는 data-at="현재 단계".
+ *         기본 연출은 페이드(특이성 0). data-build="custom"이면 .on만 붙고 연출은 팩 CSS 몫. JS 전용 단계 수는 slide[data-steps].
+ * 조작    → Space PageDown ↓ 클릭 스와이프: 다음 빌드, 끝나면 다음 장 / ← PageUp ↑: 이전(앞 장은 빌드 완료 상태로)
+ *         Home End · 숫자+Enter 그 장 · F 전체화면 · S 발표자 보기(노트·다음 장·경과 시간·'새 창으로')
+ *         G 전체 장 그리드(화살표·Enter·클릭) · B 또는 . 화면 가림 · Esc 닫기
+ *         글쇠는 e.code 기준이라 한글 입력 상태에서도 동작한다.
+ *         input·select·textarea·contenteditable·[data-keys="own"]에 포커스가 있으면 키·스와이프를 가로채지 않는다.
+ *         a·button·label·input·[data-no-advance] 클릭은 넘기지 않는다.
+ * 주소    #/7(1부터) 동기화, 딥링크로 열 수 있다.
+ * 모드    ?export: 전 장을 최종 빌드로 세로 적층, 전환·애니메이션 없음(렌더·PDF용). 인쇄(@page 1600×900)도 같은 상태로 바꾼다.
+ *         prefers-reduced-motion: 전환 없음, 장에 들어가면 빌드가 끝난 상태.
+ * 이벤트  슬라이드 요소에서 발생하고 버블링된다. e.detail =
+ *         slidechange {index, from, prev, slide, step, steps, total, dir, instant}
+ *         stepchange  {index, from(직전 단계, -1=장 진입), slide, step, steps, total, dir, instant}
+ *         instant=true면 애니메이션·타이머 없이 그 단계의 최종 상태를 그린다(export·인쇄·그리드·뒤로 가기·reduced-motion).
+ *         핸들러는 (slide, step)만으로 상태를 다시 그릴 수 있어야 한다(멱등). 엔진 시작은 DOMContentLoaded라
+ *         팩 스크립트가 엔진 뒤에 있어도 첫 이벤트를 받는다.
+ * API     Deck.go(i[,step]) next() prev() · index step total steps(i) slides exporting reduced
+ *         Deck.on(type, fn(detail, e)) · grid([bool]) presenter([bool]) fullscreen()
+ * CSS 훅  .slide.is-active|is-past|is-future · .deck[data-theme=현재 장 data-theme] · .deck.is-grid
+ *         html.deck-export · html.deck-presenting · html[data-deck-ready]
+ */
+(() => {
+'use strict';
+const D = document, H = D.documentElement, W = window;
+const EXP = new URLSearchParams(location.search).has('export');
+const RMQ = W.matchMedia('(prefers-reduced-motion: reduce)'), RM = () => RMQ.matches;
+const OWN = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-keys="own"]';
+const pad = n => String(n).padStart(2, '0');
+const mk = (tag, cls, html) => { const e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fire = (type, sl, d) => sl.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: d }));
+const PANEL = '<header><b class="dp-pos"></b><button type="button" class="dp-time" title="눌러서 0부터 다시">00:00</button></header>' +
+  '<p class="dp-step"></p><div class="dp-notes"></div><p class="dp-next"></p>' +
+  '<footer><button type="button" class="dp-pop">새 창으로</button><button type="button" class="dp-close">닫기 · S</button></footer>';
+let deck, slides = [], STEPS = [], N = 0, cur = -1, step = 0;
+let isGrid = false, gsel = 0, gcols = 5, pres = false, pw = null, t0 = 0, timer = 0;
+let buf = '', bufT = 0, swiped = 0, tx = 0, ty = 0, panel, live, gotoEl, bar, gl;
+
+const stepsOf = sl => Math.max(+sl.dataset.steps || 0, ...[...sl.querySelectorAll('[data-step]')].map(e => +e.dataset.step || 0));
+function paint(i, s) {
+  const sl = slides[i]; sl.dataset.at = s;
+  sl.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
+}
+function finalize(i) {
+  const sl = slides[i], d = { index: i, slide: sl, step: STEPS[i], steps: STEPS[i], total: N, dir: 0, instant: true };
+  paint(i, STEPS[i]);
+  fire('slidechange', sl, Object.assign({ from: -1, prev: null }, d));
+  fire('stepchange', sl, Object.assign({}, d, { from: -1 }));
+}
+function go(i, s = 0, o = {}) {
+  if (!N || EXP) return;
+  i = Math.max(0, Math.min(N - 1, i | 0));
+  const max = STEPS[i], inst = !!o.instant || EXP || RM();
+  s = RM() ? max : Math.max(0, Math.min(max, s | 0));
+  const base = { index: i, slide: slides[i], step: s, steps: max, total: N, instant: inst };
+  if (i !== cur) {
+    const from = cur, dir = o.dir != null ? o.dir : Math.sign(i - from);
+    slides.forEach((sl, k) => {
+      const a = k === i;
+      sl.classList.toggle('is-active', a); sl.classList.toggle('is-past', k < i); sl.classList.toggle('is-future', k > i);
+      sl.inert = !a && !isGrid; sl.setAttribute('aria-hidden', String(!a));
+    });
+    cur = i; step = s; paint(i, s);
+    deck.dataset.theme = slides[i].dataset.theme || '';
+    fire('slidechange', slides[i], Object.assign({ from, prev: slides[from] || null, dir }, base));
+    fire('stepchange', slides[i], Object.assign({ from: -1, dir }, base));
+    live.textContent = `${i + 1} / ${N} · ${slides[i].dataset.title || ''}`;
+    if (location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+  } else if (s !== step) {
+    const from = step; step = s; paint(i, s);
+    fire('stepchange', slides[i], Object.assign({ from, dir: Math.sign(s - from) }, base));
+  }
+  if (bar) bar.style.width = ((cur + 1) / N * 100) + '%';
+  fillPanel();
+}
+function next() { if (step < STEPS[cur] && !RM()) go(cur, step + 1); else if (cur < N - 1) go(cur + 1, 0, { dir: 1 }); }
+function prev() { if (step > 0 && !RM()) go(cur, step - 1); else if (cur > 0) go(cur - 1, STEPS[cur - 1], { dir: -1, instant: true }); }
+const hashIdx = () => { const m = /^#\/(\d+)/.exec(location.hash); return m ? Math.max(0, Math.min(N - 1, m[1] - 1)) : null; };
+
+function fit() {
+  if (EXP || !deck) return;
+  const aw = innerWidth - (pres ? panel.offsetWidth : 0);
+  deck.style.setProperty('--deck-scale', Math.min(aw / 1600, innerHeight / 900));
+  deck.style.setProperty('--deck-cx', aw / 2 + 'px');
+}
+
+/* G — 슬라이드 자체를 축소 배치한다(복제 없음). 다른 장은 최종 빌드 상태로 보인다. */
+function grid(v = !isGrid) {
+  if (EXP || v === isGrid) return;
+  isGrid = v; deck.classList.toggle('is-grid', v);
+  if (v) {
+    slides.forEach((sl, i) => { sl.inert = false; if (i !== cur) finalize(i); });
+    gsel = cur; layout();
+  } else {
+    slides.forEach((sl, i) => { sl.style.transform = ''; sl.inert = i !== cur; sl.classList.remove('is-sel'); });
+    gl.textContent = '';
+  }
+}
+function layout() {
+  gcols = N <= 12 ? 4 : N <= 20 ? 5 : 6;
+  const gap = 20, lab = 30, mx = 60, tw = (1600 - mx * 2 - gap * (gcols - 1)) / gcols, sc = tw / 1600, th = 900 * sc;
+  const rows = Math.ceil(N / gcols), top = Math.max(20, (900 - rows * (th + lab) - (rows - 1) * gap / 2) / 2);
+  deck.style.setProperty('--deck-gsc', sc); gl.textContent = '';
+  slides.forEach((sl, i) => {
+    const x = mx + (i % gcols) * (tw + gap), y = top + Math.floor(i / gcols) * (th + lab + gap / 2);
+    sl.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
+    const l = gl.appendChild(mk('span', '', `${pad(i + 1)}  ${sl.dataset.title || ''}`));
+    l.style.cssText = `left:${x}px;top:${y + th + 7}px;width:${tw}px`;
+  });
+  select(gsel);
+}
+const select = i => { gsel = Math.max(0, Math.min(N - 1, i)); slides.forEach((sl, k) => sl.classList.toggle('is-sel', k === gsel)); };
+function pick(i) { grid(false); if (i !== cur) go(i, 0); }
+
+/* S — 발표자 보기: 화면 오른쪽 패널, '새 창으로'를 누르면 별도 창(듀얼 모니터용) */
+const panels = () => [pres && panel, pw && !pw.closed && pw.document.querySelector('.deck-panel')].filter(Boolean);
+function fillPanel() {
+  const ps = panels(); if (!ps.length) return;
+  const sl = slides[cur], nx = slides[cur + 1], n = sl.querySelector('.notes');
+  ps.forEach(p => {
+    p.querySelector('.dp-pos').textContent = `${pad(cur + 1)} / ${pad(N)} · ${sl.dataset.title || ''}`;
+    p.querySelector('.dp-step').textContent = STEPS[cur] ? `빌드 ${step} / ${STEPS[cur]}` : '빌드 없음';
+    p.querySelector('.dp-notes').innerHTML = n ? n.innerHTML : '<p>노트 없음</p>';
+    p.querySelector('.dp-next').textContent = nx ? `다음 → ${pad(cur + 2)} · ${nx.dataset.title || ''}` : '마지막 장';
+  });
+  clock();
+}
+function clock() {
+  const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  panels().forEach(p => { p.querySelector('.dp-time').textContent = `${pad(s / 60 | 0)}:${pad(s % 60)}`; });
+}
+function startClock() { if (!t0) t0 = Date.now(); clearInterval(timer); timer = setInterval(clock, 1000); }
+function presenter(v = !pres) {
+  if (EXP) return;
+  pres = v; panel.hidden = !v; H.classList.toggle('deck-presenting', v);
+  if (v) startClock(); else if (!pw || pw.closed) clearInterval(timer);
+  fit(); fillPanel();
+}
+function wire(p, win) {
+  p.querySelector('.dp-time').onclick = () => { t0 = Date.now(); clock(); };
+  p.querySelector('.dp-pop').onclick = popout;
+  p.querySelector('.dp-close').onclick = () => (win === W ? presenter(false) : win.close());
+}
+function popout() {
+  try {
+    const w = W.open('', 'deck-presenter', 'width=960,height=680');
+    if (!w) return;
+    const css = (D.getElementById('deck-base') || {}).textContent || '';
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 보기 · ${D.title}</title><style>${css}</style></head><body class="deck-pw"><aside class="deck-panel" aria-label="발표자 보기">${PANEL}</aside></body></html>`);
+    w.document.close();
+    pw = w; wire(w.document.querySelector('.deck-panel'), w);
+    w.addEventListener('keydown', onKey);
+    w.addEventListener('pagehide', () => { if (pw === w) pw = null; });
+    presenter(false); startClock(); fillPanel();
+  } catch (e) { pw = null; }
+}
+function fullscreen() {
+  if (D.fullscreenElement || D.webkitFullscreenElement) (D.exitFullscreen || D.webkitExitFullscreen).call(D);
+  else { const f = H.requestFullscreen || H.webkitRequestFullscreen, r = f && f.call(H); if (r && r.catch) r.catch(() => {}); }
+}
+function setBuf(v) {
+  buf = v.slice(-3); gotoEl.textContent = buf ? '→ ' + buf : ''; gotoEl.classList.toggle('on', !!buf);
+  clearTimeout(bufT); if (buf) bufT = setTimeout(() => setBuf(''), 2500);
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target && e.target.closest ? e.target : null, c = e.code, k = e.key;
+  if (t && t.closest(OWN)) return;
+  if (t && t.closest('button,a[href],summary') && (k === 'Enter' || c === 'Space')) return;
+  if (isGrid) {
+    const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: gcols, ArrowUp: -gcols }[c];
+    if (mv) select(gsel + mv);
+    else if (k === 'Enter' || c === 'Space') pick(gsel);
+    else if (c === 'Escape' || c === 'KeyG') grid(false);
+    else return;
+    return e.preventDefault();
+  }
+  const dg = /^(?:Digit|Numpad)(\d)$/.exec(c);
+  if (dg) { setBuf(buf + dg[1]); return e.preventDefault(); }
+  if (k === 'Enter' && buf) { go(+buf - 1, 0); setBuf(''); return e.preventDefault(); }
+  if (k === 'Backspace' && buf) { setBuf(buf.slice(0, -1)); return e.preventDefault(); }
+  switch (c) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': case 'Space': next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': prev(); break;
+    case 'Home': go(0); break;
+    case 'End': go(N - 1); break;
+    case 'KeyF': fullscreen(); break;
+    case 'KeyS': if (pw && !pw.closed) { pw.close(); pw = null; } else presenter(); break;
+    case 'KeyG': grid(); break;
+    case 'KeyB': case 'Period': H.classList.toggle('deck-black'); break;
+    case 'Escape': if (buf) setBuf(''); else if (H.classList.contains('deck-black')) H.classList.remove('deck-black'); else if (pres) presenter(false); else return; break;
+    default: return;
+  }
+  e.preventDefault();
+}
+
+function init() {
+  deck = D.querySelector('.deck'); if (!deck) return;
+  slides = [...deck.children].filter(e => e.classList.contains('slide')); N = slides.length; STEPS = slides.map(stepsOf);
+  deck.setAttribute('role', 'region'); deck.setAttribute('aria-roledescription', '프레젠테이션'); deck.setAttribute('aria-label', D.title);
+  slides.forEach((sl, i) => {
+    sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', '슬라이드');
+    sl.setAttribute('aria-label', `${i + 1} / ${N} · ${sl.dataset.title || ''}`);
+    if (sl.dataset.num !== 'off') sl.appendChild(mk('span', 'deck-num', `${pad(i + 1)} / ${pad(N)}`)).setAttribute('aria-hidden', 'true');
+  });
+  live = D.body.appendChild(mk('div', 'deck-sr')); live.setAttribute('aria-live', 'polite');
+  if (EXP) { H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); H.dataset.deckReady = '1'; return; }
+  const ui = deck.appendChild(mk('div', 'deck-ui', '<div class="deck-progress"><i></i></div><div class="deck-goto" aria-hidden="true"></div>'));
+  bar = ui.querySelector('i'); gotoEl = ui.querySelector('.deck-goto');
+  gl = deck.appendChild(mk('div', 'deck-gl')); gl.setAttribute('aria-hidden', 'true');
+  panel = D.body.appendChild(mk('aside', 'deck-panel', PANEL)); panel.hidden = true; panel.setAttribute('aria-label', '발표자 보기'); wire(panel, W);
+  W.addEventListener('resize', fit); D.addEventListener('fullscreenchange', fit);
+  D.addEventListener('keydown', onKey);
+  D.addEventListener('click', e => {
+    const t = e.target; if (!t.closest || Date.now() - swiped < 500) return;
+    if (isGrid) { const sl = t.closest('.slide'); if (sl) pick(slides.indexOf(sl)); return; }
+    if (t.closest('.deck-panel,a,button,input,select,textarea,label,summary,[data-no-advance],[data-keys="own"]')) return;
+    if (String(W.getSelection ? W.getSelection() : '')) return;
+    next();
+  });
+  D.addEventListener('touchstart', e => { const p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  D.addEventListener('touchend', e => {
+    if (isGrid || (e.target.closest && e.target.closest(OWN + ',.deck-panel'))) return;
+    const p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = Date.now(); dx < 0 ? next() : prev(); }
+  }, { passive: true });
+  W.addEventListener('hashchange', () => { const h = hashIdx(); if (h != null && h !== cur) go(h, 0); });
+  W.addEventListener('beforeprint', () => { if (isGrid) grid(false); H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); });
+  W.addEventListener('afterprint', () => { H.classList.remove('deck-export'); const i = cur, s = step; cur = -1; go(i, s, { instant: true, dir: 0 }); });
+  fit();
+  const h = hashIdx(); go(h == null ? 0 : h, 0, { dir: 0 });
+  H.dataset.deckReady = '1';
+}
+
+W.Deck = {
+  go: (i, s) => go(i, s || 0), next, prev,
+  get index() { return cur; }, get step() { return step; }, get total() { return N; },
+  steps: i => STEPS[i == null ? cur : i] || 0, get slides() { return slides; },
+  exporting: EXP, get reduced() { return RM(); },
+  on: (type, fn) => D.addEventListener(type, e => fn(e.detail, e)),
+  grid: v => grid(v), presenter: v => presenter(v), fullscreen
+};
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+})();
+</script>
+<script>
+(()=>{
+'use strict';
+    const DATA={
+      survey:'한빛제약 조직 진단', date:'2027.03', period:'지난 1년간',
+      responses:['생각하지 않았다','생각했다'], question:'이직을 생각해 봤습니까?',
+      threshold:3,
+      voice:['다른 부서가 무슨 일을 하는지','옮기기 전에 한번','들어보고 싶어요.'],
+      pilot:{
+        seats:20,attendance:75,clarity:80,
+        team:[['윤해원','인사','참가 신청과 익명 질문을 받습니다.'],['김도윤','연구개발','신약 후보를 고르는 과정을 소개합니다.'],['임소진','품질','시험 결과를 검토하는 과정을 보여 줍니다.']],
+        dates:[[4,5,16,'참가 신청과 질문 접수'],[5,12,12,'연구개발 직무 대화'],[5,26,26,'품질 직무 대화'],[6,9,9,'결과 공유와 확대 결정']]
+      },
+      tenure:{max:20,cut:5,tick:5}, satisfaction:{min:1,max:5},
+      // 가상 응답 원장 생성에 쓰는 부서별 응답 수와 이직 고려 응답 수
+      departments:[
+        {name:'연구개발',n:212,yes:56},
+        {name:'생산',n:186,yes:46},
+        {name:'영업',n:148,yes:37},
+        {name:'품질',n:92,yes:29},
+        {name:'경영지원',n:82,yes:19}
+      ],
+      seed:972031, people:[]
+    };
+    const css=getComputedStyle(document.documentElement);
+    const [ink,paper,green,peach,blue]=['ink','paper','green','peach','blue'].map(k=>css.getPropertyValue('--'+k).trim());
+    const deps=DATA.departments, people=DATA.people;
+    const clamp=x=>Math.max(0,Math.min(1,x)), mix=(a,b,u)=>a+(b-a)*u;
+    const smooth=t=>{const q=clamp(t);return q*q*(3-2*q)};
+    const span=(t,a,b)=>smooth((t-a)/(b-a));
+    const pt=(x,y)=>({x,y});
+    const fixed=x=>Math.round(x*100)/100;
+    const rank=(a,b)=>a.y-b.y || a.x-b.x;
+    let seed=DATA.seed;
+    function random(){
+      seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+      return seed/4294967296;
+    }
+    function shuffled(a){
+      for(let i=a.length-1;i>0;i--){
+        const j=Math.floor(random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];
+      }
+      return a;
+    }
+
+    // Five towers. Within each column the people who stay only move vertically.
+    const cols=9, base=691, tower=i=>249+184*i;
+    const height=(n,c)=>Math.ceil((n-c)/cols);
+    const seat=(i,c,r)=>pt(tower(i)+(c-4)*17,base-18*r);
+    deps.forEach((d,i)=>{
+      d.people=[];
+      for(let c=0;c<cols;c++){
+        const m=height(d.n,c), kept=height(d.n-d.yes,c);
+        const order=shuffled(Array.from({length:m},(_,k)=>k));
+        let row=0;
+        for(let r=0;r<m;r++){
+          const yes=order[r]>=kept;
+          const p={id:people.length,dept:i,yes,j:random(),origin:seat(i,c,r),
+            bar:pt(270+265*i+(c-4)*23,base-20*r),
+            rest:yes?null:seat(i,c,row++)};
+          people.push(p);d.people.push(p);
+        }
+      }
+      d.picked=d.people.filter(p=>p.yes).sort((a,b)=>rank(a.origin,b.origin));
+      d.remain=d.people.length-d.picked.length;
+    });
+    const [noLabel,yesLabel]=DATA.responses;
+    const total=people.length, picked=people.filter(p=>p.yes), rest=people.filter(p=>!p.yes);
+    const pct=n=>Math.round(n*100/total);
+    const firstTwo=deps.slice(0,2), pair=firstTwo.reduce((n,d)=>n+d.people.length,0);
+
+    // Arc-length coordinates keep the pitch regular even through the tight bends.
+    function measure(bezier){
+      const [x0,y0,x1,y1,x2,y2,x3,y3]=bezier, nodes=[],len=[0], n=384;
+      for(let i=0;i<=n;i++){
+        const t=i/n,s=1-t;
+        const b=(a,b,c,d)=>a*s*s*s+3*b*t*s*s+3*c*t*t*s+d*t*t*t;
+        const p=pt(b(x0,x1,x2,x3),b(y0,y1,y2,y3));nodes.push(p);
+        if(i)len[i]=len[i-1]+Math.hypot(p.x-nodes[i-1].x,p.y-nodes[i-1].y);
+      }
+      return f=>{
+        const dist=clamp(f)*len[n];
+        let lo=0,hi=n;
+        while(hi-lo>1){const m=(lo+hi)>>1;if(len[m]<dist)lo=m;else hi=m}
+        const t=(dist-len[lo])/(len[hi]-len[lo]);
+        return pt(mix(nodes[lo].x,nodes[hi].x,t),mix(nodes[lo].y,nodes[hi].y,t));
+      };
+    }
+    const turns=[[300,55,760],[474,150,820],[660,226,906],[844,286,1080],[1024,462,1150]];
+    deps.forEach((d,i)=>{
+      const end=216+i*117, start=base-18*(Math.ceil(d.remain/cols)-1)-30;
+      const [ax,ay,bx]=turns[i];
+      d.route=measure([tower(i),start,ax,ay,bx,end,1290,end]);
+      d.picked.forEach((p,j)=>{
+        p.front=1-j/(d.picked.length-1);
+        p.rest=d.route(p.front);
+      });
+    });
+
+    // The scatter coordinates ARE the synthetic records. Reject near-duplicates
+    // at generation time so the chart never has to jitter a recorded value.
+    const T=DATA.tenure,S=DATA.satisfaction;
+    const X=v=>180+v/T.max*1240,Y=v=>708-(v-S.min)/(S.max-S.min)*480;
+    function spacing(step){
+      const bins=new Map();
+      const key=(x,y)=>Math.floor(x/step)+128*Math.floor(y/step);
+      function put(p){
+        const k=key(p.x,p.y);
+        if(!bins.has(k))bins.set(k,[]);
+        bins.get(k).push(p);
+      }
+      function nearest(x,y){
+        const k=key(x,y);
+        let dist=Infinity;
+        for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+          const bin=bins.get(k+j+i*128);
+          if(bin)for(const p of bin){
+            const dx=x-p.x,dy=y-p.y;
+            dist=Math.min(dist,dx*dx+dy*dy);
+          }
+        }
+        return dist;
+      }
+      return {put,nearest};
+    }
+    const plotted=spacing(16);
+    for(const p of shuffled(people.slice())){
+      let best=-1;
+      for(let k=0;k<280;k++){
+        const months=1+Math.floor((T.max*12-1)*Math.pow(random(),1.26));
+        const years=months/12;
+        const z=(random()+random()+random()-1.5)*1.18;
+        const grade=4.13-.109*Math.max(0,years-T.cut)+z-(p.yes?.23:0);
+        if(grade>S.max-.04 || grade<S.min+.04)continue;
+        const score=Math.round(grade*100)/100, loc=pt(X(years),Y(score));
+        const near=plotted.nearest(loc.x,loc.y);
+        if(near>best){p.months=months;p.score=score;p.plot=loc;best=near}
+        if(near>=15*15)break;
+      }
+      plotted.put(p.plot);
+    }
+    const avg=a=>a.reduce((sum,p)=>sum+p.score,0)/a.length;
+    const seniority=[people.filter(p=>p.months<=12*T.cut),people.filter(p=>p.months>12*T.cut)];
+    const means=seniority.map(avg);
+
+    // The initial cloud leaves a single aperture for the statement.
+    const cloud=[], scattered=spacing(32);
+    for(let j=0;j<total;j++){
+      let best=-1,slot;
+      for(let k=0;k<44;k++){
+        const a=random()*Math.PI*2,r=Math.sqrt(random());
+        const x=633*Math.cos(a)*r,y=327*Math.sin(a)*r;
+        if((Math.abs(x)/418)**4+(Math.abs(y)/97)**4<1)continue;
+        const near=scattered.nearest(800+x,414+y);
+        if(near>best){slot=pt(800+x,414+y);best=near}
+        if(near>30*30)break;
+      }
+      cloud.push(slot);scattered.put(slot);
+    }
+
+
+    // One 36 × 20 census, divided in column order. The shared column
+    // contains thirteen blue and seven orange people, never a rounded count.
+    const rows=20,columns=total/rows, pitch=34.125, gap=30;
+    const left=800-((columns-1)*pitch+gap)/2;
+    const cells=Array.from({length:total},(_,j)=>{
+      const c=Math.floor(j/rows),r=rows-1-j%rows;
+      return {x:left+c*pitch+(j>=rest.length?gap:0),y:205+27*r,c,r};
+    });
+    // Each departmental line bends into one shared semicircle before it
+    // straightens into the census. Its open seam is excluded from both angles.
+    const bands=15, growth=3, first=total/bands-growth*(bands-1)/2;
+    const fraction=picked.length/total, aisle=.088, sweep=Math.PI-aisle;
+    const rings=Array.from({length:bands},(_,i)=>{
+      const n=first+i*growth,ideal=n*fraction;
+      return {i,n,yes:Math.floor(ideal),remainder:ideal%1};
+    });
+    const extras=picked.length-rings.reduce((sum,b)=>sum+b.yes,0);
+    rings.slice().sort((a,b)=>b.remainder-a.remainder).slice(0,extras).forEach(b=>b.yes++);
+    const arcYes=[],arcNo=[];
+    rings.forEach(b=>{
+      const r=610*b.n/rings[bands-1].n;
+      for(let k=0;k<b.n;k++){
+        const yes=k<b.yes, count=yes?b.yes:b.n-b.yes;
+        const origin=yes?0:sweep*fraction+aisle, extent=sweep*(yes?fraction:1-fraction);
+        const theta=origin+extent*((yes?k:k-b.yes)+.5)/count;
+        (yes?arcYes:arcNo).push(pt(800+r*Math.cos(theta),769-r*Math.sin(theta)));
+      }
+    });
+
+    // A swap reduces total squared travel precisely when the two displacement
+    // vectors reverse order. Assign empty positions, never reassign responses.
+    function match(group,from,to,slots){
+      const order=group.slice().sort((a,b)=>a[from].x-b[from].x||a[from].y-b[from].y);
+      const b=slots.slice().sort((p,q)=>p.x-q.x||p.y-q.y);
+      const n=order.length;
+      for(let i=0;i<n;i+=20){
+        const k=Math.min(20,n-i);
+        order.splice(i,k,...order.slice(i,i+k).sort((p,q)=>p[from].y-q[from].y));
+        b.splice(i,k,...b.slice(i,i+k).sort((p,q)=>p.y-q.y));
+      }
+      const a=order.map(p=>p[from]);
+      for(let pass=0;pass<12;pass++){
+        let changed=false;
+        for(let i=0;i<n;i++){
+          for(let j=i+1;j<n;j++){
+            const dot=(a[i].x-a[j].x)*(b[i].x-b[j].x)+(a[i].y-a[j].y)*(b[i].y-b[j].y);
+            if(dot<-.001){
+              const tmp=b[i];b[i]=b[j];b[j]=tmp;changed=true;
+            }
+          }
+        }
+        if(!changed)break;
+      }
+      order.forEach((p,i)=>p[to]=b[i]);
+    }
+    // Pick positions within a department without changing any respondent's
+    // group, answer or score. Both bar views then lead to the same plot point.
+    for(const d of deps)for(const yes of [false,true]){
+      const group=d.people.filter(p=>p.yes===yes);
+      const seats=group.map(p=>({...p.origin,bar:p.bar,origin:p.origin,rest:p.rest,front:p.front}));
+      match(group,'plot','seat',seats);
+      for(const p of group){
+        const seat=p.seat;
+        p.bar=seat.bar;p.origin=seat.origin;p.rest=seat.rest;p.front=seat.front;
+      }
+    }
+    match(people,'bar','cloud',cloud);
+    match(rest,'rest','arc',arcNo);
+    match(picked,'rest','arc',arcYes);
+    match(rest,'arc','grid',cells.slice(0,rest.length));
+    match(picked,'arc','grid',cells.slice(rest.length));
+
+    function el(parent,name,attrs){
+      const node=document.createElementNS('http://www.w3.org/2000/svg',name);
+      for(const key in attrs)node.setAttribute(key,attrs[key]);
+      parent.appendChild(node);
+      return node;
+    }
+    function label(g,x,y,size,txt,anchor='start',fill=ink,weight=700){
+      const node=el(g,'text',{x,y,fill,'text-anchor':anchor,'font-size':size,
+        'font-weight':weight,'letter-spacing':-size*(size>=50?.04:.024)});
+      node.textContent=txt;
+      return node;
+    }
+    const line=(g,x1,y1,x2,y2,stroke=ink,w=1,opacity=1)=>
+      el(g,'line',{x1,y1,x2,y2,stroke,'stroke-width':w,opacity});
+    const rule=(g,x1,x2,y,color=ink)=>line(g,x1,y,x2,y,color,2);
+    function key(g,x,y,color,txt){
+      el(g,'circle',{cx:x,cy:y,r:9,fill:color,stroke:color===peach?ink:'none','stroke-width':2});
+      label(g,x+21,y+8,24,txt);
+    }
+    function opacity(node,q){
+      const v=Math.round(1000*clamp(q))/1000;
+      if(node.lastOpacity!==v)node.setAttribute('opacity',node.lastOpacity=v);
+    }
+    const paints=new Map();
+    function tint(a,b,t){
+      if(t<=0||a===b)return a;
+      if(t>=1)return b;
+      const step=Math.round(64*t),id=a+b+step;
+      if(!paints.has(id)){
+        const rgb=[1,3,5].map(i=>Math.round(mix(parseInt(a.slice(i,i+2),16),parseInt(b.slice(i,i+2),16),step/64)));
+        paints.set(id,'rgb('+rgb.join(',')+')');
+      }
+      return paints.get(id);
+    }
+
+    const ratio=(n,base)=>Math.round(n*100/base);
+    const count=a=>a.filter(p=>p.yes).length;
+    const ranked=deps.slice().sort((a,b)=>b.yes/b.n-a.yes/a.n);
+    const byN=deps.slice().sort((a,b)=>b.yes-a.yes)[0],byRate=ranked[0];
+    const threshold=DATA.threshold, cuts=[threshold+'점 미만',threshold+'점 이상'];
+    const halves=[people.filter(p=>p.score<threshold),people.filter(p=>p.score>=threshold)];
+    const yesHalves=halves.map(a=>a.filter(p=>p.yes));
+    const pilot=DATA.pilot, capacity=pilot.seats*2,dates=pilot.dates;
+    const surveyQ=DATA.period+' '+DATA.question;
+    document.title=DATA.survey+' — '+surveyQ;
+    const questionSource=DATA.period+' 이직 고려 여부 · 비율은 정수로 반올림';
+    const unit='점 1개 = 응답자 1명';
+    const circle=(g,x,y,r,fill,stroke='none',width=0)=>el(g,'circle',{cx:x,cy:y,r,fill,stroke,'stroke-width':width});
+    const title=(g,txt,size=58)=>label(g,168,115,size,txt,'start',ink,800);
+    const mid=(g,x,y,size,txt,color=ink,w=800)=>label(g,x,y,size,txt,'middle',color,w);
+    const end=(g,x,y,size,txt,color=ink,w=800)=>label(g,x,y,size,txt,'end',color,w);
+
+    const names=byN.name+'과 '+byRate.name;
+    const depSummary=deps.map(d=>d.name+' '+d.n+'명 중 이직 고려 '+d.yes+'명').join(', ');
+    const f=(a,b)=>a+'명 중 '+b+'명';
+    const periodStr=(m,d,last)=>m+'월 '+d+(last===d?'':'~'+last)+'일';
+    const views={};
+    // 각 장에서 원장 ID에 해당하는 원을 한 번만 만들고 좌표·반경·칠만 갱신한다.
+    function markers(field,group=rest.concat(picked)){
+      const marks=el(field,'g',{'shape-rendering':'geometricPrecision'}), records=[];
+      for(const p of group)records[p.id]={node:el(marks,'circle',{'data-person':p.id})};
+      return function dot(person,x,y,r,fill,stroke='none',weight=0){
+        const p=records[person.id];
+      const n=p.node;
+      const cx=fixed(x),cy=fixed(y),rad=fixed(r),width=fixed(weight);
+      if(p.cx!==cx)n.setAttribute('cx',p.cx=cx);
+      if(p.cy!==cy)n.setAttribute('cy',p.cy=cy);
+      if(p.rad!==rad)n.setAttribute('r',p.rad=rad);
+      if(p.fill!==fill)n.setAttribute('fill',p.fill=fill);
+      if(p.stroke!==stroke)n.setAttribute('stroke',p.stroke=stroke);
+      if(p.width!==width)n.setAttribute('stroke-width',p.width=width);
+    }
+
+    }
+    // 승인 카드의 곡선 길이, 점 매칭, 채색·합류 궤적과 텍스트 기준선을 유지한다.
+    for(const view of ['cover','cloud','bars','plot','census'])views[view]=({field,source,describe})=>{
+      const layer=()=>el(field,'g',{opacity:0});
+      const intro=layer(),departments=layer(),axes=layer();
+      const dot=markers(field);
+      const averages=layer(),question=layer(),bases=layer(),legend=layer(),sums=layer();
+      const denominator=layer(),result=layer(),division=layer(),tallies=[];
+      if(view==='cloud'){
+        const headline='구성원 '+total+'명이 응답했다';
+        label(intro,800,433,64,headline,'middle',ink,800);
+
+        source('응답자 전체 · 부서, 근속 연수, 직무 만족도, 이직 고려 여부');
+        describe(headline);
+      }else if(view==='bars'){
+        // A single bracket spans the two departments named in the statement.
+        const deptTitle='응답자의 절반 이상이 두 부서 소속이다';
+        const pairLabel=firstTwo.map(d=>d.name+' '+d.n+'명').join('  +  ')+'  =  '+pair+'명';
+        label(departments,402,150,116,pct(pair)+'%','middle',green,800);
+        el(departments,'path',{d:'M169 199V179H635V199',fill:'none',stroke:green,'stroke-width':2.5});
+        label(departments,686,115,47,deptTitle,'start',ink,800);
+        label(departments,688,165,27,pairLabel,'start',ink,600);
+        deps.forEach((d,i)=>{
+          const x=270+265*i;
+          rule(departments,x-102,x+102,714,i<2?green:ink);
+          label(departments,x,750,24,d.name,'middle');
+          label(departments,x,785,28,d.people.length+'명','middle',i<2?green:ink,800);
+        });
+
+
+        source('부서별 응답자 수 · 비율은 정수로 반올림');
+        describe(deptTitle+'. '+pairLabel);
+      }else if(view==='plot'){
+        const cut=T.cut+'년', boundary=X(T.cut);
+        const chartTitle='근속 '+cut+'을 넘긴 직원의 만족도가 '+(means[0]>means[1]?'낮았다':'높았다');
+        const before=layer();
+        averages.setAttribute('data-step',1);averages.setAttribute('data-build','custom');
+        label(before,174,103,55,'근속 연수에 따라 만족도는 어떻게 달라질까?','start',ink,800);
+        label(averages,174,103,55,chartTitle,'start',ink,800);
+        axes.prompt=before;
+        line(averages,1270,82,1311,82,green,5);
+        label(averages,1325,90,23,'구간 평균');
+        label(axes,143,182,21,'만족도','end');
+        for(let k=S.min;k<=S.max;k++){
+          line(axes,X(0)-9,Y(k),X(T.max),Y(k),ink,k===S.min?1.7:1,k===S.min?.75:.18);
+          label(axes,150,Y(k)+7,21,k+'점','end',ink,600);
+        }
+        line(axes,X(0),Y(S.max)-8,X(0),Y(S.min),ink,1.7,.75);
+        for(let k=0;k<=T.max;k+=T.tick){
+          line(axes,X(k),Y(S.min),X(k),Y(S.min)+9,ink,1.7);
+          label(axes,X(k),748,21,k+'년','middle',ink,600);
+        }
+        label(axes,X(T.max)+17,789,21,'근속 연수','end');
+        line(axes,boundary,150,boundary,707,ink,1.6,.7).setAttribute('stroke-dasharray','5 6');
+        means.forEach((v,i)=>{
+          const a=i?boundary:X(0), b=i?X(T.max):boundary;
+          const text=cut+(i?' 초과':' 이하');
+          label(averages,a+(i?25:0),186,25,text);
+          label(averages,a+(i?145:118),188,43,v.toFixed(1)+'점','start',green,800);
+          line(averages,a+1,Y(v),b-1,Y(v),paper,9);
+          line(averages,a+1,Y(v),b-1,Y(v),green,4.5);
+        });
+
+
+        source('직무 만족도 · '+S.min+'~'+S.max+'점 척도 · 구간 평균은 소수 첫째 자리로 반올림');
+        describe(chartTitle+'. '+cut+' 이하 '+means[0].toFixed(1)+'점, 초과 '+means[1].toFixed(1)+'점');
+      }else{
+        label(question,174,106,60,surveyQ,'start',ink,800);
+        key(legend,1095,84,blue,noLabel);
+        key(legend,1316,84,peach,yesLabel);
+        deps.forEach((d,i)=>{
+          const x=tower(i),y=d.route(1).y;
+          rule(bases,x-75,x+75,712);
+          label(bases,x,748,24,d.name,'middle',ink,800);
+          label(bases,x,780,21,'전체 '+d.people.length+'명','middle',ink,600);
+          tallies[i]=el(sums,'g',{});
+          label(tallies[i],1384,y+19,54,d.picked.length,'end',ink,800);
+          label(tallies[i],1393,y+18,25,'명');
+        });
+
+        label(denominator,800,646,24,'전체 응답자','middle',ink,600);
+        label(denominator,800,731,76,total+'명','middle',ink,800);
+        const answer=total+'명 중 '+picked.length+'명이 이직을 '+yesLabel;
+        const split=Math.min(...picked.map(p=>p.grid.x))+pitch-11;
+        const lastBlue=Math.max(...rest.map(p=>p.grid.x))-pitch+11;
+        label(result,173,123,60,answer,'start',ink,800);
+        label(result,(split+1424)/2,143,128,pct(picked.length)+'%','middle',ink,800);
+        rule(division,176,lastBlue,745);
+        rule(division,split,1424,745);
+        label(division,176,786,26,'이직을 '+noLabel);
+        label(division,lastBlue,786,30,rest.length+'명','end',ink,800);
+        label(division,split,786,26,'이직을 '+yesLabel);
+        label(division,1424,786,30,picked.length+'명','end',ink,800);
+
+        source(questionSource);
+        describe(surveyQ+' '+depSummary+'. '+answer+'. 전체의 '+pct(picked.length)+'%, 나머지 '+rest.length+'명.');
+      }
+      const seq={
+        bars:800,barHold:1730,plot:2710,plotHold:3640,
+        select:6380,lift:6560,fan:7430,join:8900,arc:9550,open:10200,grid:10850,hold:11010,
+      };
+      function swap(p,from,to,raw,r0,r1,c0,c1,arc,edge0=0,edge1=0){
+        const t=smooth(raw),rise=4*t*(1-t)*arc;
+        const x=mix(from.x,to.x,t),y=mix(from.y,to.y,t)-rise;
+        const width=mix(edge0,edge1,t);
+        const rad=mix(r0,r1,t)*(1-t*(1-t)*(from===p.cloud?.75:1.25));
+        dot(p,x,y,rad,tint(c0,c1,t),width?paper:'none',width);
+      }
+      function lift(p,t){
+        const i=p.dept,d=deps[i];
+        const start=seq.lift+53*i, end=seq.fan-43*(deps.length-1-i);
+        if(!p.yes){
+          const q=span(t,start+315+35*p.j,end);
+          dot(p,p.origin.x,mix(p.origin.y,p.rest.y,q),7.15,blue);
+          return;
+        }
+        const color=span(t,seq.select+35*p.j,seq.lift-35*(1-p.j));
+        const u=span(t,start,end);
+        const tail=1-p.front, distance=u-tail;
+        const launch=span(u,Math.max(0,tail-.23+p.j*.04),Math.min(1,tail+.045));
+        const loc=d.route(Math.max(0,distance));
+        dot(p,mix(p.origin.x,loc.x,launch),mix(p.origin.y,loc.y,launch),
+          7.15+.65*launch,tint(blue,peach,color),ink,1.9*color);
+      }
+      function join(p,t){
+        const opening=t>=seq.open;
+        const start=opening?p.arc:p.rest, end=opening?p.grid:p.arc;
+        const raw=opening?(t-seq.open)/(seq.grid-seq.open):(t-seq.join)/(seq.arc-seq.join);
+        const q=smooth(raw), flow=q*(1-q);
+        const slide=opening?p.grid.c/(columns-1):p.dept/(deps.length-1);
+        const u=q+flow*((slide-.5)*.04+(p.j-.5)*.004);
+        let x,y,r;
+        if(opening){
+          // Keep the two banks clear where the oblique seam becomes vertical.
+          const edge=p.yes?(columns-1-p.grid.c)/Math.floor(picked.length/rows)
+            :-p.grid.c/Math.floor(rest.length/rows);
+          x=mix(start.x,end.x,u)+flow*188*edge;
+          y=mix(start.y,end.y,u);
+          r=mix(10.8,p.yes?10.5:11.4,u)*(1-flow);
+        }else{
+          // The upper stream turns first, leaving room for the towers to rise.
+          const turn=p.yes?1-(1-u)**2:u**1.5;
+          const bx=mix(start.x,end.x,turn),by=mix(start.y,end.y,turn);
+          x=mix(bx,p.yes?1450:150,flow*(p.yes?.4:1));
+          y=mix(by,p.yes?160:772,flow*(p.yes?1:.4));
+          r=mix(p.yes?7.8:7.15,10.8,u)*(1-flow*1.44);
+        }
+        dot(p,x,y,r,p.yes?peach:blue,p.yes?ink:'none',p.yes?mix(1.9,2.2,opening?1:q):0);
+      }
+
+      const s=seq;
+      const sequence={
+        cloud:[[0,0]],bars:[[s.bars,s.barHold]],plot:[[s.plot,s.plotHold],[s.plotHold,s.plotHold+190]],
+        cover:[[s.select,s.fan+105]],census:[[s.select,s.fan+105],[s.join,s.arc],[s.open,s.hold]]
+      };
+      return {stops:sequence[view],draw(t){
+        if(view==='cloud'){
+          opacity(intro,1);
+          for(const p of people)dot(p,p.cloud.x,p.cloud.y,8,ink);
+        }else if(view==='bars'){
+          opacity(departments,span(t,s.bars+440,s.barHold));
+          for(const p of people){
+            const i=p.dept;
+            swap(p,p.cloud,p.bar,(t-s.bars-16*i-3*p.j)/860,8,9.2,ink,i<2?green:blue,(2-i)*6);
+          }
+        }else if(view==='plot'){
+          const u=span(t,s.plot+475,s.plotHold),v=span(t,s.plotHold,s.plotHold+190);
+          opacity(axes,u);opacity(axes.prompt,u*(1-span(v,0,.45)));opacity(averages,span(v,.45,1));
+          for(const p of people){
+            const i=p.dept, delay=48*i+p.j*9;
+            swap(p,p.bar,p.plot,(t-s.plot-delay)/728,9.2,6.95,i<2?green:blue,blue,56-15*i,0,1.2);
+          }
+        }else{
+          const reveal=span(t,s.grid,s.hold);
+          opacity(question,1-span(t,s.grid-145,s.grid));
+          opacity(bases,1-span(t,s.join,s.join+145));
+          opacity(legend,span(t,s.select,s.lift)*(1-span(t,s.grid-145,s.grid)));
+          opacity(sums,1-span(t,s.join,s.join+120));
+          tallies.forEach((g,i)=>{
+            const arrival=s.fan-43*(deps.length-1-i);
+            opacity(g,span(t,arrival,arrival+105));
+          });
+          opacity(denominator,span(t,s.arc-100,s.arc)*(1-span(t,s.open,s.open+110)));
+          opacity(result,reveal);opacity(division,reveal);
+          for(const p of people){
+            if(t<s.fan)lift(p,t);
+            else if(t<s.join)dot(p,p.rest.x,p.rest.y,p.yes?7.8:7.15,p.yes?peach:blue,p.yes?ink:'none',p.yes?1.9:0);
+            else join(p,t);
+          }
+        }
+      }};
+    };
+    // 교차 집계에 쓰는 좌석은 데이터에서 한 번만 정한다. 앞 장의 좌석이 다음 장의 출발점이다.
+    const scores=Array.from({length:S.max-S.min},(_,i)=>people.filter(p=>Math.floor(p.score)===S.min+i));
+    scores.forEach((a,i)=>{
+      const n=Math.ceil(a.length/6);
+      match(a,'plot','scoreRow',a.map((_,j)=>pt(403+17*(j%n),226+147*i+17*(Math.floor(j/n)-2.5))));
+    });
+    deps.forEach((d,i)=>{
+      for(const yes of [false,true]){
+        const group=d.people.filter(p=>p.yes===yes);
+        match(group,'grid','mirror',group.map((_,j)=>pt((yes?990:946)+(yes?1:-1)*18*Math.floor(j/5),253+111*i+18*(j%5-2))));
+      }
+    });
+    const years=Array.from({length:T.max/T.tick},(_,i)=>people.filter(p=>p.months>i*T.tick*12&&p.months<=(i+1)*T.tick*12));
+    const groupX=i=>302+332*i;
+    years.forEach((a,i)=>{
+      const lattice=[];
+      for(let j=-12;j<=12;j++)for(let k=-12;k<=12;k++){
+        const x=(j+.5*(k&1))*19,y=k*19*Math.sqrt(3)/2;
+        lattice.push({x,y,r:x*x+y*y});
+      }
+      const seats=lattice.sort((a,b)=>a.r-b.r).slice(0,a.length).sort(rank).map(b=>pt(groupX(i)+b.x,435+b.y));
+      const n=count(a);
+      a.slice().sort((p,q)=>p.months-q.months||p.id-q.id).forEach((p,j)=>{
+        p.bucket=i;
+        p.stack=pt(groupX(i)+(j%12-5.5)*21,435+(Math.floor(j/12)-7.5)*19);
+      });
+      for(const yes of [true,false])match(a.filter(p=>p.yes===yes),'stack','ball',yes?seats.slice(0,n):seats.slice(n));
+    });
+    halves.forEach((a,i)=>{
+      const n=count(a),no=a.length-n;
+      const pitch=15,rows=8,left=472;
+      for(const yes of [false,true]){
+        const g=a.filter(p=>p.yes===yes);
+        const x=left+(yes?Math.ceil(no/rows)*pitch+23:0);
+        match(g,'ball','cross',g.map((_,j)=>pt(x+Math.floor(j/rows)*pitch,319+i*291+(j%rows-3.5)*pitch)));
+      }
+    });
+
+    // 양쪽 호는 같은 단위다. 네 줄의 합과 두 영역의 합을 모두 보존한다.
+    const polar=(x,y,r,a)=>pt(x+r*Math.cos(a),y+r*Math.sin(a));
+    const radii=[194,237,280,323],bandSlots=[[],[]];
+    const part=r=>Math.round(picked.length*r/radii.reduce((a,b)=>a+b,0));
+    const amounts=radii.map((r,i)=>{
+      const prior=radii.slice(0,i).reduce((a,b)=>a+b,0);
+      return part(prior+r)-part(prior);
+    });
+    const seam=.114, frac=yesHalves[0].length/picked.length;
+    let assigned=0;
+    amounts.forEach((n,i)=>{
+      const b=Math.round((assigned+n)*frac)-Math.round(assigned*frac);
+      const ext=2*(Math.PI-seam),theta=Math.PI-ext*frac/2;
+      for(let k=0;k<n;k++){
+        const side=k<b?0:1;
+        const j=side?k-b:k, size=side?n-b:b;
+        const start=theta+(side?ext*frac+seam:0);
+        bandSlots[side].push(polar(1070,411,radii[i],start+ext*(side?1-frac:frac)*(j+.5)/size));
+      }
+      assigned+=n;
+    });
+    yesHalves.forEach((a,i)=>match(a,'cross','ring',bandSlots[i]));
+
+    function morph(field,from,to,duration,r0,r1,opts={}){
+      const a=opts.group||people,draw=markers(field,a.slice().sort((p,q)=>p.yes-q.yes));
+      const text=el(field,'g',{}),delay=opts.delay||(()=>0);
+      const stops=[[0,duration]];
+      return {text,stops,draw(t){
+        const v=t/duration;
+        opacity(text,span(v,.62,1));
+        for(const p of a){
+          const wait=delay(p)+.018*p.j,u=span(v,wait,.968),bend=4*u*(1-u);
+          const start=p[from],end=p[to],highlight=opts.neutral?false:p.yes;
+          const x=mix(start.x,end.x,u),y=mix(start.y,end.y,u)-(opts.bend||0)*bend;
+          const color=opts.color?opts.color(p,u):highlight?peach:blue;
+          const edge=highlight?mix(opts.edge0??1.8,opts.edge1??1.8,u):0;
+          const r=mix(typeof r0==='function'?r0(p):r0,r1,u)*(1-.31*bend);
+          draw(p,x,y,r,color,highlight?ink:'none',edge);
+        }
+      }};
+    }
+    views.scores=({field,source,describe})=>{
+      const movie=morph(field,'plot','scoreRow',880,6.95,7.1,{
+        neutral:true,color:(p,u)=>tint(blue,p.score<threshold?green:blue,u),delay:p=>(p.score-1)*.035});
+      const g=movie.text;
+      title(g,'직무 만족도가 '+cuts[0]+'인 응답자는 '+halves[0].length+'명',56);
+      end(g,1430,121,88,pct(halves[0].length)+'%',green);
+      scores.forEach((a,i)=>{
+        const y=226+147*i,k=i+S.min,c=k<threshold?green:ink;
+        line(g,168,y-73,1432,y-73,ink,1,.3);
+        label(g,168,y+9,26,k+'점 이상 '+(k+1)+'점 '+(k+1===S.max?'이하':'미만'),'start',c);
+        end(g,1432,y+15,44,a.length+'명',c);
+      });
+      source('직무 만족도 · 문항 평균을 1점 간격으로 집계 · 비율은 정수로 반올림');
+      describe(scores.map((a,i)=>i+S.min+'점대 '+a.length+'명').join(', '));
+      return movie;
+    };
+    views.ask=({field:g,source,describe})=>{
+      // 열마다 같은 수의 응답자를 두고 질문을 지나는 공간을 비운다.
+      const mark=markers(g);
+      people.forEach((p,j)=>{
+        const h=j%2?1:-1,k=Math.floor(j/2),i=k%60,r=Math.floor(k/60);
+        const y=410+h*(179+23*r+46*Math.cos(i/59*Math.PI*2+h*.76));
+        mark(p,121+23*i,y,8.8,paper);
+      });
+      mid(g,800,326,27,DATA.survey+' 설문',peach,700);
+      mid(g,800,446,91,surveyQ,paper);
+      mid(g,800,524,31,DATA.responses.join('    /    '),paper,600);
+      source('설문 원문 · 단일 선택');
+      describe(surveyQ+' '+DATA.responses.join(' 또는 '));
+    };
+    views.mirrors=({field,source,describe})=>{
+      const movie=morph(field,'grid','mirror',920,p=>p.yes?10.5:11.4,7.1,{delay:p=>p.dept*.043,edge0:2.2});
+      const g=movie.text;
+      title(g,'이직을 생각한 사람은 '+byN.name+'에 가장 많았다',54);
+      label(g,168,182,23,'부서');
+      end(g,350,182,23,'응답자',ink,700);
+      key(g,757,174,blue,noLabel);
+      key(g,989,174,peach,yesLabel);
+      end(g,1432,182,23,'이직 고려 인원',ink,700);
+      line(g,968,199,968,754,ink,2);
+      deps.forEach((d,i)=>{
+        const y=253+i*111;
+        line(g,168,y-55,1432,y-55,ink,1,.3);
+        label(g,168,y+10,28,d.name);
+        end(g,350,y+9,25,d.n+'명',ink,600);
+        end(g,1432,y+16,46,d.yes+'명',d===byN?green:ink);
+      });
+      source('부서별 응답자 수 · '+DATA.period+' 이직 고려 여부');
+      describe(depSummary);
+      return movie;
+    };
+    views.rates=({field:g,source,describe})=>{
+      const scale=v=>472+(v-18)*49;
+      const rate=d=>100*d.yes/d.n,mean=100*picked.length/total;
+      const fmt=v=>v.toFixed(1)+'%';
+      title(g,'부서 안에서 비율을 따지면 '+byRate.name+'이 가장 높았다',53);
+      const ref=scale(mean);
+      label(g,168,205,24,'부서');
+      end(g,441,205,22,'이직 고려 / 응답자',ink,600);
+      mid(g,ref,198,28,'전체 '+fmt(mean),green);
+      end(g,1430,205,24,'이직 고려 비율',ink,700);
+      line(g,ref,221,ref,716,green,2.4).setAttribute('stroke-dasharray','7 7');
+      for(let v=18;v<=34;v+=4){
+        const x=scale(v);
+        if(v!==26)line(g,x,222,x,716,ink,1,.18);
+        mid(g,x,759,22,v+'%',ink,600);
+      }
+      ranked.forEach((d,i)=>{
+        const y=272+i*99,x=scale(rate(d));
+        line(g,168,y-50,1430,y-50,ink,1,.3);
+        label(g,168,y+10,29,d.name);
+        end(g,441,y+9,23,d.yes+'명 / '+d.n+'명',ink,600);
+        line(g,ref,y,x,y,ink,3);
+        circle(g,x,y,15,peach,ink,2.5);
+        end(g,1430,y+15,43,fmt(rate(d)),i?ink:green);
+      });
+      line(g,168,717,1430,717,ink,1,.3);
+      source('이직 고려 인원 ÷ 부서 응답자 수 · 소수 첫째 자리로 반올림','점 1개 = 부서 1곳');
+      describe(ranked.map(d=>d.name+' '+fmt(rate(d))).join(', '));
+    };
+    views.tenure=({field,source,describe})=>{
+      const movie=morph(field,'stack','ball',790,7.2,7.7,{delay:p=>p.bucket*.055});
+      const g=movie.text;
+      title(g,'근속이 길수록 이직을 더 생각했을까?',56);
+      key(g,1090,94,blue,noLabel);key(g,1312,94,peach,yesLabel);
+      const desc=[];
+      years.forEach((a,i)=>{
+        const x=groupX(i),n=count(a),v=ratio(n,a.length)+'%';
+        const range=(i?i*T.tick+'년 초과 ':'')+(i+1)*T.tick+'년 이하';
+        mid(g,x,247,70,v);
+        rule(g,x-140,x+140,625);
+        mid(g,x,678,27,range);
+        mid(g,x,726,24,f(a.length,n),ink,600);
+        desc.push(range+' '+f(a.length,n));
+      });
+      source('근속 구간별 이직 고려 비율 · 정수로 반올림');
+      describe(desc.join(', '));
+      return movie;
+    };
+    views.split=({field,source,describe})=>{
+      const movie=morph(field,'ball','cross',940,7.7,5.9,{delay:p=>.046*(3-p.bucket),edge1:1.6});
+      const g=movie.text;
+      title(g,'만족도 '+cuts[0]+'인 집단에서 이직 고려 비율이 높았다',50);
+      const desc=[];
+      halves.forEach((a,i)=>{
+        const y=319+291*i,n=count(a),v=ratio(n,a.length)+'%';
+        line(g,168,y-140,1432,y-140,ink,2);
+        label(g,168,y-50,28,'만족도 '+cuts[i]);
+        label(g,163,y+60,112,v,'start',ink,800);
+        label(g,472,y+117,26,'생각하지 않았다  '+(a.length-n)+'명');
+        const x=472+Math.ceil((a.length-n)/8)*15+23;
+        el(g,'path',{d:'M'+(x-6)+' '+(y-86)+'h'+(Math.ceil(n/8)*15)+'v10',stroke:ink,fill:'none','stroke-width':2});
+        label(g,x-6,y-98,25,'생각했다  '+n+'명','start',ink,800);
+        end(g,1432,y+117,26,'전체 '+a.length+'명');
+        desc.push(cuts[i]+' '+f(a.length,n)+' 이직 고려, '+v);
+      });
+      source('각 만족도 구간의 이직 고려 비율 · 정수로 반올림');
+      describe(desc.join(', '));
+      return movie;
+    };
+    views.focus=({field,source,describe})=>{
+      const movie=morph(field,'cross','ring',930,5.9,14.1,{group:picked,delay:p=>p.score<threshold?0:.105,edge0:1.6,edge1:2.2,bend:32});
+      const g=movie.text,n=yesHalves[1].length;
+      label(g,153,203,38,'이직을 생각한 '+picked.length+'명 중');
+      label(g,140,399,192,n+'명','start',ink,800);
+      label(g,151,488,53,'만족도가 '+cuts[1]+'이었다','start',ink,800);
+      rule(g,155,655,602);
+      label(g,155,655,28,'이직을 생각한 사람의 '+ratio(n,picked.length)+'%다');
+      line(g,1070,345,1070,477,ink,2);
+      yesHalves.forEach((a,i)=>{
+        const x=1070+(i?83:-83);
+        mid(g,x,392,23,cuts[i],ink,700);
+        mid(g,x,450,41,a.length+'명');
+      });
+      source('이직을 생각한 응답자만 집계 · 비율은 정수로 반올림');
+      describe('이직을 생각한 '+picked.length+'명 중 만족도 '+cuts[0]+' '+yesHalves[0].length+'명, '+cuts[1]+' '+n+'명');
+      return movie;
+    };
+    views.quote=({field:g,source,describe})=>{
+      // 확대된 두 점에서 이어지는 여는 인용 부호
+      for(const x of [208,385]){
+        el(g,'path',{d:'M'+(x-76)+' 359 Q'+(x-76)+' 186 '+(x+70)+' 137 L'+(x+85)+' 183 Q'+(x-5)+' 226 '+(x-3)+' 330 Z',fill:ink});
+        circle(g,x,359,76,ink);
+      }
+      DATA.voice.forEach((s,i)=>label(g,536,312+i*106,77,s,'start',ink,800));
+      rule(g,540,1428,645);
+      label(g,540,697,27,'후속 면담에 참여한 구성원');
+      end(g,1428,697,24,'익명',ink,600);
+      source('가상 면담 · 개인 의견','면담 발췌');
+      describe(DATA.voice.join(' '));
+    };
+    views.paths=({field:g,source,describe})=>{
+      title(g,'서로의 일을 듣는 자리를 제안합니다');
+      label(g,169,177,29,'두 부서에서 희망자를 따로 모집합니다. 설문 응답은 모집에 쓰지 않습니다.','start',ink,600);
+      const tracks=[[byN,byRate,'이직 고려 인원이 가장 많음',dates[2]],[byRate,byN,'이직 고려 비율이 가장 높음',dates[1]]];
+      tracks.forEach(([d,other,why,date],i)=>{
+        const y=358+298*i,c=i?blue:green;
+        label(g,168,y-48,24,why,'start',ink,600);
+        label(g,166,y+21,50,d.name,'start',ink,800);
+        label(g,168,y+67,26,'참가자 '+pilot.seats+'명');
+        end(g,1432,y-42,24,periodStr(...date),ink,600);
+        end(g,1432,y+19,37,other.name+' 직무 대화');
+        end(g,1432,y+64,25,'실무자에게 질문하기',ink,600);
+        const route=measure([494,y,648,y,680,494+i*26,800,494+i*26]);
+        for(let j=0;j<pilot.seats;j++){
+          const u=j/(pilot.seats-1),p=route(1-Math.abs(2*u-1));
+          circle(g,u<.5?p.x:1600-p.x,p.y,12,c);
+        }
+      });
+      mid(g,800,398,28,'익명 질문 접수');
+      line(g,800,416,800,464,ink,2);
+      line(g,800,550,800,598,ink,2);
+      mid(g,800,640,28,'답변을 함께 공유');
+      source('시범 운영안 · 희망자 '+capacity+'명 모집','점 1개 = 모집 정원 1명');
+      describe(names+'에서 각 '+pilot.seats+'명을 모집해 상대 부서의 실무자와 대화한다.');
+    };
+    views.team=({field:g,source,describe})=>{
+      title(g,'질문은 인사팀이 받고 실무자가 답합니다',57);
+      rule(g,168,1432,182);
+      pilot.team.forEach(([name,dept,task],i)=>{
+        const y=299+174*i;
+        label(g,876,y,44,name,'start',ink,800);
+        end(g,1432,y-3,27,dept,green);
+        label(g,876,y+56,28,task,'start',ink,600);
+        if(i<2)line(g,876,y+108,1432,y+108,ink,1,.35);
+      });
+      source('시범 운영안 · 진행팀','담당자와 역할');
+      describe(pilot.team.map(a=>a.join(' ')).join('. '));
+    };
+    views.calendar=({field:g,source,describe})=>{
+      const months=[...new Set(dates.map(a=>a[0]))],year=Number(DATA.date.split('.')[0]);
+      title(g,months[0]+'월에 모집하고 '+months.at(-1)+'월에 결과를 공유합니다',56);
+      const dayX=d=>394+(d-1)*34;
+      for(let d=1;d<=31;d++)if(d===1||d%5===0)mid(g,dayX(d),191,21,d+'일',ink,600);
+      months.forEach((m,i)=>{
+        const y=278+193*i,events=dates.filter(a=>a[0]===m);
+        line(g,168,y-60,1432,y-60,ink,1,.35);
+        label(g,166,y+31,76,m+'월','start',ink,800);
+        for(let d=1;d<=new Date(year,m,0).getDate();d++){
+          const event=events.some(a=>d>=a[1]&&d<=a[2]);
+          circle(g,dayX(d),y,event?13:7,event?green:blue);
+        }
+        events.forEach((a,k)=>{
+          const x=dayX(a[1]);
+          line(g,x,y+13,x,y+46,green,2);
+          const str=a[1]+(a[2]===a[1]?'':'~'+a[2])+'일  '+a[3];
+          label(g,x,y+84,26,str,k?'middle':'start',ink,700);
+        });
+      });
+      source(year+'년 시범 운영안 · 숲녹색으로 표시한 날에 진행','점 1개 = 하루');
+      describe(dates.map(a=>periodStr(...a)+' '+a[3]).join(', '));
+    };
+    views.targets=({field:g,source,describe})=>{
+      const minimum=Math.ceil(capacity*pilot.attendance/100);
+      title(g,'두 기준을 모두 충족하면 부서를 늘립니다',56);
+      const items=[
+        [pilot.attendance,'모집 정원 중 실제로 참석한 비율','정원 '+capacity+'명 중 '+minimum+'명 이상이 참석했는가?'],
+        [pilot.clarity,'참석자 중 다음 질문에 ‘예’라고 답한 비율','다음에 직무에 관해 누구에게 물어볼지 아십니까?']
+      ];
+      items.forEach(([v,what,question],i)=>{
+        const y=220+i*295;
+        rule(g,168,1432,y-41);
+        label(g,168,y+14,29,what);
+        label(g,166,y+91,42,question,'start',ink,800);
+        end(g,1432,y+84,92,v+'%',green);
+        const x=p=>180+p*12.4;
+        line(g,x(0),y+165,x(100),y+165,ink,2);
+        line(g,x(v),y+165,x(100),y+165,green,10);
+        for(let k=0;k<=100;k+=5){
+          const major=k%25===0;
+          if(k===v)circle(g,x(k),y+165,13,paper,green,5);
+          else line(g,x(k),y+165-(major?12:6),x(k),y+165+(major?12:6),k>v?green:ink,2);
+        }
+        mid(g,x(0),y+212,21,'0%');
+        mid(g,x(v),y+212,23,v+'% 이상',green);
+        mid(g,x(100),y+212,21,'100%');
+      });
+      source('시범 운영안 · 두 번째 문항의 분모에는 무응답자도 포함','확대 기준');
+      describe(items.map(([v,w,q])=>w+' '+v+'% 이상. '+q).join(' '));
+    };
+    views.close=({field:g,source,describe})=>{
+      const main=el(g,'g',{});
+      mid(main,800,277,33,names+'  ·  각 '+pilot.seats+'명',paper,700);
+      mid(main,800,424,119,'두 부서에서 먼저',paper);
+      mid(main,800,556,119,'시작해도 될까요?',paper);
+      mid(main,800,637,30,'근무 시간 중 직무 대화 참여를 승인해 주십시오.',paper,600);
+      const seats=Array.from({length:capacity},(_,j)=>{
+        const side=j<pilot.seats?-1:1,u=(j%pilot.seats)/(pilot.seats-1);
+        const a=(u-.5)*Math.PI*.83;
+        const x=800+side*674*Math.sin(a),y=435+side*350*Math.cos(a);
+        const mark=circle(g,x,y,23,side>0?paper:green,paper,4);
+        return {mark,x,y,u,side};
+      });
+      source('시범 운영 승인 요청 · '+periodStr(...dates.at(-1))+' 결과 공유','점 1개 = 모집 정원 1명');
+      describe(names+' 각 '+pilot.seats+'명. 근무 시간 중 직무 대화 참여 승인 요청.');
+      return {stops:[[0,870]],draw(t){
+        seats.forEach(({mark,x,y,u,side})=>{
+          const v=span(t,135*u,850);
+          mark.setAttribute('cx',fixed(mix(800+side*(u-.5)*1280,x,v)));
+          mark.setAttribute('cy',fixed(mix(435+side*337,y,v)));
+        });
+      }};
+    };
+
+    // 시계는 한 장에서만 돈다. 내보내기·인쇄·그리드·역방향 진입은 동기적으로 완성한다.
+    const scenes=new WeakMap();
+    let raf=0,active=null;
+    function stop(){
+      cancelAnimationFrame(raf);raf=0;
+      if(active&&document.querySelector('.deck.is-grid'))active.scene.draw(active.end);
+      active=null;
+    }
+    function create(slide){
+      const field=el(slide,'svg',{class:'field',viewBox:'0 0 1600 900',role:'img'});
+      function source(detail,sample=unit){
+        const footer=document.createElement('footer');
+        footer.className='source';
+        for(const [cls,txt] of [['',DATA.survey],['date',DATA.date],['detail',(slide.dataset.view==='quote'||['paths','team','calendar','targets','close'].includes(slide.dataset.view)?'':'가상 설문 · ')+detail],['sample',sample]]){
+          const e=document.createElement(cls?'span':'strong');
+          e.className=cls;e.textContent=txt;footer.appendChild(e);
+        }
+        slide.appendChild(footer);
+      }
+      const describe=text=>field.setAttribute('aria-label',slide.dataset.title+'. '+text);
+      const scene=views[slide.dataset.view]({field,source,describe})||{};
+      scenes.set(slide,scene);
+      if(scene.draw)slide.renderAt=ms=>{
+        stop();scene.draw(Number.isFinite(ms)?ms:scene.stops.at(-1)[1]);
+      };
+      return scene;
+    }
+    function play({slide,step,instant,dir}){
+      stop();
+      const scene=scenes.get(slide)||create(slide);
+      if(!scene.draw)return;
+      const [a,b]=scene.stops[step];
+      if(instant||dir<0||Deck.reduced||Deck.exporting||a===b){
+        scene.draw(b);return;
+      }
+      active={scene,end:b};
+      const start=performance.now();
+      function frame(now){
+        const t=Math.min(b,a+Math.max(0,now-start));
+        scene.draw(t);
+        if(t>=b)active=null;
+        raf=t<b?requestAnimationFrame(frame):0;
+      }
+      frame(start);
+    }
+    Deck.on('slidechange',d=>play(d));
+    Deck.on('stepchange',d=>{if(d.from!==-1)play(d)});
+})();
+</script>
+</body>
+</html>

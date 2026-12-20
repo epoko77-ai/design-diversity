@@ -1,0 +1,25 @@
+slug: deck-maquette-tour
+display_name: Maquette Tour
+track: deck
+family: architectural-maquette
+summary: 옛 정미소를 마을 작업장으로 바꾸는 가상 설계안 18장으로, 카메라가 백색 폼보드 모형의 아치창에서 마당으로 올라가고 동쪽 벽으로 돌아가며 보존 면적과 개방 일정을 보여 준다.
+axes: { color: warm-neutral, type: sans-serif, layout: spatial, space: balanced, motion: camera-3d }
+use_case: 건축·도시재생 설계 제안, 주민 설명회, 공간 운영 계획
+sources:
+  - { title: "impress.js — Bartek Szopka — 움직임 문법만 참고. 한 공간에 놓인 발표 면을 카메라 회전으로 연결한다.", url: "https://impress.js.org/", type: motion-reference }
+  - { title: "impress.js — Bartek Szopka", url: "https://impress.js.org/", type: website }
+license: "명세·토큰·템플릿은 이 저장소 라이선스를 따른다. 설계안, 인물, 발언, 일정과 수치는 가상이며 모형과 도면은 인라인 CSS와 SVG로 제작했다."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 18
+preview_slide: 7
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [1, 3, 7, 8, 9, 10, 12, 14, 18]
+fonts:
+  - { name: Pretendard Variable, role: "한글 제목 700, 설명 500~600, 면적 단위 600", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Inter, role: "보존율·면적·개방일 600, tabular-nums", license: OFL-1.1, url: "https://fonts.google.com/specimen/Inter" }
+  - { name: IBM Plex Mono, role: "측량 치수·시간축·도면 번호 500", license: OFL-1.1, url: "https://fonts.google.com/specimen/IBM+Plex+Mono" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

@@ -1,0 +1,1429 @@
+<!doctype html>
+<!--
+  가람미술관 소장품 기획전 · 빛의 수집가 / deck-tilted-gallery v5
+  고치는 법
+  · 색과 서체는 deck-base 다음의 :root에서 바꾼다. SVG 물감은 paint, 그림은 item 함수에 등록한다.
+  · 장을 추가하거나 뺄 때는 번호 주석부터 section 끝까지 복사하거나 삭제한다. 장 번호는 엔진이 센다.
+  · 공통 수치, 차트, 작품 정보와 날짜는 마지막 스크립트 DATA에 있다. data-bind와 data-credit이 연결된다.
+  · 작품은 data-art에 그림 이름, data-view에 원본 좌표 x y 폭 높이를 쓴다. 16장의 figure는 이미지 교체 · 4:3.
+  · 서명 장면은 data-focus와 HANG의 이름을 맞춘다. 표지의 두 단계는 data-steps, 일반 빌드는 data-step으로 정한다.
+  · 장별 발표자 노트는 aside.notes에서 고친다. S 발표자 보기, G 전체 장, → 다음, ← 이전, ?export 인쇄용.
+  · 공통 엔진은 python3 check_deck.py deck-tilted-gallery --sync 로 갱신한다.
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>빛의 수집가 · 가람미술관 소장품 기획전</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400&amp;family=Noto+Serif+KR:wght@500&amp;display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style id="deck-base">
+/*! deck_base.css v1.0 · design-diversity 'HTML 발표' 공통 엔진 CSS · 2026-11-28
+ * <style id="deck-base">에 그대로 인라인한다(수정 금지). 팩 CSS는 그 뒤 <style>에서 덮어쓴다.
+ * 팩이 :root에서 재정의하는 변수
+ *   --deck-letterbox 레터박스 · --deck-ui-fg 장 번호·진행 막대 색 · --deck-accent 그리드 선택 테두리 · --deck-focus 포커스 링
+ *   --deck-dur / --deck-ease 장 전환 · --deck-step-dur 기본 빌드 페이드 · --deck-ui-font 장 번호 글꼴
+ *   --deck-panel-bg / --deck-panel-fg / --deck-panel-w 발표자 보기 · --deck-grid-bg 그리드 바탕
+ * 단계 요소의 기본 페이드는 :where()라 특이성이 0이다. 팩 규칙이 언제나 이기므로 단계 요소에 opacity를 직접 주지 않는다.
+ */
+:root{--deck-letterbox:#0b0b0c;--deck-ui-fg:currentColor;--deck-accent:#ffd21f;--deck-focus:#ffd21f;--deck-dur:.42s;--deck-ease:cubic-bezier(.2,.7,.2,1);--deck-step-dur:.45s;--deck-ui-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--deck-panel-bg:#141414;--deck-panel-fg:#ececec;--deck-panel-w:400px;--deck-grid-bg:#0b0b0c}
+html,body{margin:0;height:100%}
+body{background:var(--deck-letterbox);overflow:hidden}
+.deck{position:absolute;left:var(--deck-cx,50%);top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--deck-scale,1));transform-origin:50% 50%;overflow:hidden}
+.slide{position:absolute;left:0;top:0;width:1600px;height:900px;box-sizing:border-box;overflow:hidden;opacity:0;visibility:hidden;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s linear var(--deck-dur)}
+.slide.is-active{opacity:1;visibility:visible;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s}
+.slide>.notes{display:none}
+:where(.slide [data-step]:not([data-build=custom])){opacity:0;transition:opacity var(--deck-step-dur) var(--deck-ease)}
+:where(.slide [data-step].on:not([data-build=custom])){opacity:1}
+.deck-num{position:absolute;right:48px;bottom:30px;z-index:5;font:500 14px/1 var(--deck-ui-font);letter-spacing:.08em;color:var(--deck-ui-fg);opacity:.6;pointer-events:none}
+.deck-ui{position:absolute;left:0;right:0;bottom:0;z-index:20;color:var(--deck-ui-fg);pointer-events:none}
+.deck-progress{position:absolute;left:0;right:0;bottom:0;height:4px}
+.deck-progress i{display:block;width:0;height:100%;background:currentColor;opacity:.45;transition:width .5s var(--deck-ease)}
+.deck-goto{position:absolute;left:48px;bottom:22px;padding:6px 12px;font:600 18px/1.2 var(--deck-ui-font);background:var(--deck-panel-bg);color:var(--deck-panel-fg);opacity:0;transition:opacity .15s}
+.deck-goto.on{opacity:1}
+.deck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.deck :focus-visible,.deck-panel :focus-visible{outline:3px solid var(--deck-focus);outline-offset:3px}
+.deck-black .deck{visibility:hidden}
+/* G — 그리드 */
+.deck.is-grid{background:var(--deck-grid-bg)}
+.deck.is-grid .slide{opacity:1;visibility:visible;transform-origin:0 0;cursor:pointer;transition:opacity .25s}
+.deck.is-grid .slide.is-active{transition:transform .4s var(--deck-ease)}
+.deck.is-grid .slide *{pointer-events:none}
+.deck.is-grid .slide.is-sel{outline:calc(4px / var(--deck-gsc,.2)) solid var(--deck-accent)}
+.deck.is-grid .deck-ui{display:none}
+.deck-gl{position:absolute;inset:0;z-index:30;display:none;pointer-events:none;font:500 13px/1.2 var(--deck-ui-font);color:var(--deck-panel-fg)}
+.deck.is-grid .deck-gl{display:block}
+.deck-gl span{position:absolute;white-space:pre;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+/* S — 발표자 보기 */
+.deck-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;box-sizing:border-box;width:var(--deck-panel-w);padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--deck-panel-bg);color:var(--deck-panel-fg);font:16px/1.6 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:auto;word-break:keep-all;overflow-wrap:break-word}
+.deck-panel[hidden]{display:none}
+.deck-panel header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dp-pos{font:600 13px/1.4 var(--deck-ui-font);letter-spacing:.04em}
+.dp-time{font:600 36px/1 var(--deck-ui-font);font-variant-numeric:tabular-nums;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.dp-step,.dp-next{margin:0;font:500 13px/1.4 var(--deck-ui-font);opacity:.7}
+.dp-next{padding-top:12px;border-top:1px solid}
+.dp-notes{flex:1;font-size:20px;line-height:1.65;overflow:auto}
+.dp-notes p{margin:0 0 .7em}
+.deck-panel footer{display:flex;gap:8px}
+.deck-panel footer button{padding:8px 12px;font:500 13px/1 system-ui,sans-serif;color:inherit;background:none;border:1px solid;border-radius:2px;cursor:pointer;opacity:.8}
+body.deck-pw{overflow:auto;background:var(--deck-panel-bg)}
+.deck-pw .deck-panel{position:static;width:auto;min-height:100vh}
+.deck-pw .dp-pop{display:none}
+/* ?export · 인쇄 — 전 장 최종 빌드, 세로 적층, 장마다 쪽 나눔 */
+html.deck-export,html.deck-export body{height:auto;overflow:visible}
+html.deck-export .deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}
+html.deck-export .slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page}
+html.deck-export .slide [data-step]:not([data-build=custom]){opacity:1}
+html.deck-export *,html.deck-export *::before,html.deck-export *::after{transition:none!important;animation:none!important}
+html.deck-export .deck-ui,html.deck-export .deck-gl,html.deck-export .deck-panel{display:none}
+@page{size:1600px 900px;margin:0}
+@media print{html,body{height:auto;overflow:visible}.deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}.slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide [data-step]:not([data-build=custom]){opacity:1}.deck-ui,.deck-gl,.deck-panel,.deck-sr{display:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.deck *,.deck *::before,.deck *::after{transition-duration:0s!important;animation:none!important}.slide{transition:none!important}}
+</style>
+<style>
+:root{
+ --black:#0f0e0c;--ivory:#eee6d6;--white:#fff5df;--bronze:#a8794b;--honey:#e4c69c;--brass:#c49769;
+ --umber:#332419;--brown:#714123;--chalk:#f0e5d0;--line:rgba(168,121,75,.6);--deep:rgba(10,8,6,.93);--veil:rgba(10,8,6,.68);
+ --soft:rgba(168,121,75,.12);--quiet:rgba(15,14,12,.28);--fade:rgba(15,14,12,0);
+ --serif:'Noto Serif KR',AppleMyungjo,serif;--sans:Pretendard,system-ui,sans-serif;--display:'Bodoni Moda',Georgia,serif;
+ --deck-letterbox:var(--black);--deck-ui-fg:var(--ivory);--deck-accent:var(--honey);--deck-focus:var(--brass);
+ --deck-dur:.28s;--deck-step-dur:.48s;--deck-ease:cubic-bezier(.22,.68,.2,1);
+ --deck-panel-bg:var(--black);--deck-panel-fg:var(--ivory);--deck-grid-bg:var(--black);--deck-ui-font:var(--sans)
+}
+body{-webkit-font-smoothing:antialiased}
+.deck *{box-sizing:border-box;margin:0;padding:0}
+.slide{background:var(--black);color:var(--ivory);font:500 28px/1.55 var(--sans);word-break:keep-all;letter-spacing:-.025em;font-variant-numeric:tabular-nums;isolation:isolate;--cue:var(--honey)}
+.slide[data-theme=paper]{--cue:var(--brown);color:var(--umber);background:var(--ivory);--deck-ui-fg:var(--umber)}
+.deck[data-theme=paper] .deck-progress{color:var(--brown)}
+.slide .deck-num{font:500 18px/1.3 var(--sans);opacity:1;letter-spacing:0;right:56px;bottom:21.6px}
+.deck-progress{height:3px}
+.slide :is(h1,h2,h3,p,header,footer,blockquote,figure,section,div){position:absolute}
+.slide :is(h1,h2,h3,blockquote,em){font:500 64px/1.34 var(--serif);letter-spacing:-.042em;color:inherit}
+.slide :is(em,i){font-style:normal}
+.slide .num{font:400 60px/1.2 var(--display);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.025em}
+.slide .label{font:600 22px/1.5 var(--sans);color:var(--cue);letter-spacing:-.018em}
+.slide .label:before,.museum i,.calendar i{content:"";display:inline-block;width:45px;height:1.2px;background:var(--bronze);vertical-align:middle;margin-right:16px}
+.slide .label:before{transform:translateY(-2px)}
+.slide .copy{font:500 32px/1.65 var(--serif);letter-spacing:-.035em}
+.slide .meta{font:500 21px/1.5 var(--sans);letter-spacing:-.018em}
+.full,.prints,.spill,.weave,.vignette{inset:0;pointer-events:none}
+.art,.strip,.negative,.prints,.weave,.spill{pointer-events:none;overflow:hidden}
+.art>svg,.strip>svg,.weave>svg,.negative>svg,.spill>svg,.full>svg{width:100%;height:100%;display:block;overflow:hidden}
+.weave{mix-blend-mode:soft-light;opacity:.51}
+.art,.prints,.wash{z-index:-2}
+.slide>.weave{z-index:-1}
+footer.folio,.slide .folio{left:56px;bottom:21.6px;line-height:1.3;font-size:18.08px;font-weight:500;letter-spacing:-.018em;white-space:nowrap}
+.folio em{font:500 21.12px/1.25 var(--serif);letter-spacing:inherit;margin-right:20.8px;color:var(--white)}
+[data-theme=paper] .folio em{color:inherit}
+.folio .dot,.hours b{font-weight:500;color:var(--brass);margin:0 9.6px}
+.rack{left:800px;top:450px;transform-origin:0 0;transform:rotate(25deg)}
+.strip,.negative{left:0;top:0;transform-origin:0 0}
+.prints.moving :is(.strip,.negative){will-change:transform}
+.vignette{background:linear-gradient(0deg,var(--deep),var(--veil) 6%,transparent 24%)}
+.slide .selection{font-size:22.08px;color:var(--chalk)}
+.selection em{font-size:43.2px;letter-spacing:-.04em}
+.slide .exhibit{left:632px;top:184px;display:flex;overflow:hidden;align-items:center;font:500 164px/1.32 var(--serif);letter-spacing:-.042em;color:var(--white);white-space:nowrap}
+.exhibit span{display:block;flex:none}
+.exhibit .space{width:.2683em}
+.cover .exhibit span:nth-child(2){margin-left:-2.08px}
+.cover .exhibit span:nth-child(5){margin-left:-2.24px}
+.legend{left:820px;top:127.2px;width:724px;height:656px;white-space:nowrap}
+.legend>*{left:0}
+.museum{font:600 21.6px/1.5 var(--sans);letter-spacing:-.018em;color:var(--honey)}
+.museum i{margin:0 16px}
+.thesis{top:291.2px;font:500 32.8px/1.45 var(--serif);letter-spacing:-.04em}
+.calendar{top:427.2px;font:400 60px/1.32 var(--display);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.022em}
+.calendar i{width:72px;height:1.44px;background:var(--brass);margin:0 17.6px}
+.hours{top:532px;font-size:26px;line-height:1.72;letter-spacing:-.025em}
+.chapter .legend{left:110px;top:132px;width:640px;height:630px}
+.chapter .exhibit{left:104px;top:210px;font-size:142px}
+.chapter .copy{top:348px}
+.chapter .tally{top:563px;font:500 25px/1.5 var(--sans);color:var(--honey)}
+.chapter .tally:before{content:"";width:144px;display:inline-block;height:1px;vertical-align:middle;background:var(--bronze);margin-right:20px}
+.vessel .legend{left:926px;width:604px}
+.vessel .exhibit{left:726px;top:203px;font-size:148px}
+.bay .exhibit{top:242px;font-size:146px;left:85px}
+.bay .legend{left:92px;top:166px}
+.bay .tally{top:523px}
+.poem .legend{left:88px;top:539px;width:1410px;height:256px}
+.poem .exhibit{left:80px;top:474px;font-size:106px}
+.poem .copy{top:110px;font-size:36px}
+.poem .byline{top:183px;color:var(--honey);font-size:23px}
+.journey .exhibit{left:94px;top:76px;font-size:108px}
+.journey .legend{left:102px;top:256px;width:1320px;height:555px}
+.journey .copy{top:460px;font-size:30px}
+.plot{left:76px;top:267px;width:1448px;height:490px}
+.plot .reveal{clip-path:inset(0 100% 0 0);transition:clip-path .78s var(--deck-ease)}
+.plot .reveal.on{clip-path:inset(0)}
+.plot .row{left:0;top:314px;height:144px;border-top:1px solid var(--line)}
+.plot .row em{font-size:40px;line-height:100px}
+.plot .row .num{float:right;line-height:100px;font-size:46px}
+.plot .row .num i{font:500 23px var(--sans);margin-left:6px}
+.plot .row p{font-size:26px}
+.chart h2{left:72px;top:67px;font-size:78px}
+.chart .scope{right:78px;top:100px;text-align:right}
+.chart .total{font:400 72px/1 var(--display);margin-left:18px;letter-spacing:-.04em}
+.chart .baseline{left:76px;right:76px;bottom:96px;border-top:1px solid var(--line);padding-top:18px}
+.twin .work em{font-size:30px;margin-right:18px}
+.twin .work{top:687px;font-size:21px}
+.twin .look{top:759px;font-size:28px}
+.twin .left{left:72px}.twin .right{left:818px}
+.slide .trip{font-size:72px;line-height:1.42}
+.study .part{width:420px;height:315px;background:var(--umber)}
+.study .part .art{inset:0;z-index:0}
+.study .cap{top:329px;font-size:22px}
+.study .cap em{font-size:25px;margin-right:18px}
+.study .part .no{left:0;bottom:0;background:var(--black);color:var(--white);font:400 32px/56px var(--display);width:62px;text-align:center}
+.seminar .slot{width:800px;height:600px;left:56px;top:132px;background:var(--umber)}
+.slot .art,.slot img{inset:0;z-index:0;width:100%;height:100%;object-fit:cover}
+.slot figcaption{position:absolute;left:0;top:620px;font-size:21px}
+.slot .swap{display:none}
+.edit .slot .swap{display:inline-block;margin-left:22px;background:var(--black);padding:6px 12px;color:var(--white)}
+.schedule{width:578px;left:922px;top:315px}
+.schedule .event{position:relative;height:169px;border-top:1px solid var(--line);padding-top:22px}
+.event em{font-size:34px}
+.event .num{font-size:40px;float:right}
+.event p{top:87px;font-size:24px}
+.ticket .hour{left:96px;width:545px;border-top:1px solid var(--line);padding-top:18px;font-size:26px;line-height:68px}
+.ticket .hour .num{font-size:51px;float:right}
+.ticket .stub{left:754px;top:287px;width:732px;height:279px;color:var(--umber);transform:rotate(-12deg);background:var(--chalk);box-shadow:0 18px 24px var(--quiet);outline:1px solid var(--bronze);outline-offset:-12px}
+.stub h3{font-size:56px;left:44px;top:72px}
+.stub .art{z-index:0;left:432px;top:24px;width:168px;height:231px}
+.stub .tear{height:100%;top:0;right:0;width:105px;border-left:2px dashed var(--line);writing-mode:vertical-rl;text-align:center;padding-right:34px;font-size:23px}
+.end .vignette{background:linear-gradient(0deg,var(--black),var(--veil) 25%,transparent 58%)}
+.end h2{left:68px;top:598px;font-size:112px;color:var(--white)}
+.end .calendar{left:888px;top:676px;font-size:50px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" id="plates" xmlns="http://www.w3.org/2000/svg"></svg>
+<div class="deck">
+<!-- 01 · 빛의 수집가 -->
+<section class="slide cover" data-title="빛의 수집가" data-focus="studio" data-steps="2">
+  <h1 class="exhibit" data-bind="title"></h1>
+  <div class="legend">
+    <div class="museum"><span data-bind="museum"></span><i></i>소장품 기획전</div>
+    <p class="thesis"><span data-bind="painters"></span> 화가가 그린 오후 네 시</p>
+    <div class="calendar" data-bind="dates"></div>
+    <div class="hours"><span data-bind="hall"></span><b>·</b>회화 <span data-bind="total"></span>점<br><span data-bind="hours"></span><b>·</b><span data-bind="late"></span></div>
+  </div>
+  <div class="folio selection"><em><span data-bind="museum"></span> 소장품전</em><span data-bind="collection"></span>점 중에서 고른 회화 <span data-bind="total"></span>점</div>
+  <footer class="folio credit" data-credit="studio"></footer>
+  <aside class="notes">기울어진 작품들 가운데 등나무 의자가 보이시나요? 한 번 넘겨 방 전체를 보여 주세요. 창밖의 흰 돛을 기억해 두시라고 말씀드린 뒤 한 번 더 넘겨 전시를 소개합니다.</aside>
+</section>
+
+<!-- 02 · 그림 속 시간 -->
+<section class="slide question" data-title="그림 속 시간">
+  <div class="art full" data-art="cello" data-view="0 70 560 315" style="left:195px"></div>
+  <div class="full wash" style="background:linear-gradient(90deg,var(--black) 13%,var(--deep) 31%,transparent 76%),linear-gradient(0deg,var(--deep),transparent 23%)"></div>
+  <p class="label" style="left:86px;top:162px">그림 앞에서</p>
+  <h2 style="left:78px;top:244px;font-size:92px;line-height:1.46">지금이 몇 시인지<br>어디를 보면 알까요?</h2>
+  <p style="left:88px;top:634px">첼로의 네 줄을 가로지르는 빛부터 보세요.</p>
+  <footer class="folio" data-credit="cello" data-part></footer>
+  <aside class="notes">답을 잠시 기다립니다. 오후 네 시라는 시각은 화가들이 작업 기록에 남겼습니다. 우리는 나무 결 위로 비스듬히 들어온 햇빛에서 그 시간을 짐작해 보겠습니다.</aside>
+</section>
+
+<!-- 03 · 관람 순서와 작품 수 -->
+<section class="slide chart" data-theme="paper" data-title="세 곳에서 만나는 오후 네 시">
+  <h2>네 시의 빛을 따라</h2>
+  <p class="scope"><span data-bind="painters"></span> 화가의 그림 <span class="total" data-bind="total"></span>점</p>
+  <div class="plot" role="group" aria-label="주제별 전시 작품 수"></div>
+  <p class="baseline meta">소장품 <span data-bind="collection"></span>점 중 이번 전시에 나온 회화입니다. 그림 띠의 한 칸이 한 점입니다.</p>
+  <footer class="folio"><em data-bind="title"></em><span data-bind="hall"></span></footer>
+  <aside class="notes">각 그림은 한 주제에만 넣었습니다. 처음에는 창문을, 다음에는 빛이 내려앉은 물건을, 마지막에는 창밖의 물결을 봅니다. 각 구간의 폭이 작품 수에 비례합니다.</aside>
+</section>
+
+<!-- 04 · 창가 -->
+<section class="slide chapter" data-focus="drape" data-title="창가의 빛">
+  <h2 class="exhibit">창가의 빛</h2>
+  <div class="legend">
+    <p class="label" data-bind="room0"></p>
+    <p class="copy">천이 두 겹으로 포개진 자리에<br>한 줄씩 그늘이 집니다.</p>
+    <p class="tally" data-bind="count0"></p>
+  </div>
+  <footer class="folio credit" data-credit="drape"></footer>
+  <aside class="notes">커튼 아랫단의 작은 자수부터 보세요. 자수 위로 하얀 선을 하나씩 따라가면 커튼이 몇 겹인지 눈으로 더듬을 수 있습니다.</aside>
+</section>
+
+<!-- 05 · 커튼에서 벽까지 -->
+<section class="slide study" data-title="빛이 지나간 자리">
+  <div class="art" data-art="studio" data-view="229 0 630 720" style="left:56px;top:46px;width:672px;height:768px"></div>
+  <div class="art full" data-art="trace"></div>
+  <p class="label" style="left:802px;top:91px">〈오후 네 시의 창〉을 가까이서</p>
+  <h2 style="left:797px;top:149px">빛이 지나간 자리</h2>
+  <p style="left:802px;top:280px">커튼 끈에 걸린 가느다란 빛이<br>건너편 벽에서는 손바닥만큼 넓어집니다.</p>
+  <div class="part" style="left:800px;top:427px;width:354px;height:265.5px">
+    <div class="art" data-art="studio" data-view="266 340 196 147"></div>
+    <p class="no">1</p><p class="cap"><em>매듭</em> 금실 위의 흰 선</p>
+  </div>
+  <div class="part" style="left:1186px;top:427px;width:354px;height:265.5px" data-step="1">
+    <div class="art" data-art="studio" data-view="855 239 488 366"></div>
+    <p class="no">2</p><p class="cap"><em>벽</em> 창살의 그림자</p>
+  </div>
+  <footer class="folio" data-credit="studio" data-part></footer>
+  <aside class="notes">커튼을 묶은 끈의 윗선을 먼저 짚습니다. 한 번 넘기면 왼쪽 그림에서 잘려 나간 벽이 보입니다. 창살의 그림자를 따라 눈을 오른쪽 아래로 옮겨 주세요.</aside>
+</section>
+
+<!-- 06 · 기둥 사이 -->
+<section class="slide" data-title="기둥 사이로 들어온 바다">
+  <div class="art full" data-art="loggia"></div>
+  <div class="full wash" style="background:linear-gradient(0deg,var(--deep),transparent 23%),linear-gradient(90deg,var(--deep),var(--veil) 22%,transparent 57%)"></div>
+  <p class="label" style="left:84px;top:185px">창가를 지나</p>
+  <h2 style="left:78px;top:260px;font-size:83px;line-height:1.42">기둥 사이로<br>들어온 바다</h2>
+  <p style="left:86px;top:621px">바닥에 드리운 기둥의 그림자가<br>발밑까지 이어집니다.</p>
+  <footer class="folio" data-credit="loggia"></footer>
+  <aside class="notes">아치 너머 바다에서 바닥의 밝은 돌까지 천천히 시선을 내려 보세요. 창이 없는 곳에서도 그림자의 길이가 오후를 알려 줍니다.</aside>
+</section>
+
+<!-- 07 · 식탁 -->
+<section class="slide chapter vessel" data-focus="glass" data-title="식탁 위의 빛">
+  <h2 class="exhibit">식탁 위의 빛</h2>
+  <div class="legend">
+    <p class="label" data-bind="room1"></p>
+    <p class="copy">병 어깨에서 한 번 꺾인 빛이<br>유리잔 아래로 흘러내립니다.</p>
+    <p class="tally" data-bind="count1"></p>
+  </div>
+  <footer class="folio credit" data-credit="glass"></footer>
+  <aside class="notes">이번에는 멀리 있는 창문을 찾을 필요가 없습니다. 병 왼쪽에 있는 작은 사각형 두 개와 잔 아래 생긴 흰 얼룩을 번갈아 봅니다.</aside>
+</section>
+
+<!-- 08 · 두 개의 정물 -->
+<section class="slide twin" data-theme="paper" data-title="위를 볼 때와 옆을 볼 때">
+  <h2 style="left:68px;top:39px;font-size:58px">귤을 보는 두 가지 높이</h2>
+  <p class="label" style="right:78px;top:74px">식탁에서 만난 두 화가</p>
+  <div class="art" data-art="plateful" data-view="0 64 600 450" style="left:72px;top:145px;width:708px;height:531px"></div>
+  <p class="work left" data-short="plateful"></p>
+  <p class="look left">위에서 보면 접시도 귤도 동그랗습니다.</p>
+  <div class="full" data-step="1">
+    <div class="art" data-art="basin" data-view="0 97 600 450" style="left:818px;top:145px;width:708px;height:531px;z-index:0"></div>
+    <p class="work right" data-short="basin"></p>
+    <p class="look right">눈을 낮추면 놋그릇에 노란 빛줄기가 섭니다.</p>
+  </div>
+  <footer class="folio"><em>식탁</em>두 작품 모두 부분</footer>
+  <aside class="notes">왼쪽 그림의 접시 테두리를 손으로 따라 그려 봅니다. 다음 그림을 열고 놋그릇에 비친 노란 세로선을 찾습니다. 같은 과일을 그렸지만 두 사람의 눈높이는 얼마나 달랐을까요?</aside>
+</section>
+
+<!-- 09 · 체리 속 창 -->
+<section class="slide" data-title="체리 한 알에 비친 창">
+  <div class="art full" data-art="stone" data-view="84 231 400 225"></div>
+  <div class="full wash" style="background:linear-gradient(0deg,var(--deep),transparent 28%),linear-gradient(270deg,var(--deep) 1%,var(--veil) 25%,transparent 56%)"></div>
+  <p class="label" style="left:961px;top:197px">정물 속 풍경</p>
+  <h2 style="left:952px;top:271px;font-size:87px">체리 한 알에<br>비친 창</h2>
+  <p style="left:964px;top:582px">붉은 껍질 위에 화가가 남긴<br>흰 붓자국 몇 개를 세어 보세요.</p>
+  <footer class="folio" data-credit="stone" data-part></footer>
+  <aside class="notes">왼쪽 체리에서 서로 조금씩 기울기가 다른 흰 선을 찾아봅니다. 이 선들만 가려도 단단하고 매끈하던 껍질이 꽤 달라 보입니다.</aside>
+</section>
+
+<!-- 10 · 작업 일지 -->
+<section class="slide poem" data-focus="poppies" data-title="양귀비를 그리던 날">
+  <blockquote class="exhibit">“꽃잎을 한 장 더 그렸더니</blockquote>
+  <div class="legend">
+    <p class="copy">방금 전까지 보이던 햇빛이 사라졌다.”</p>
+    <p class="byline" data-bind="diary"></p>
+  </div>
+  <footer class="folio credit" data-credit="poppies"></footer>
+  <aside class="notes">작가의 작업 일지에서 가져온 문장을 읽고 잠시 멈춥니다. 꽃 한가운데의 검은 부분과 빛이 비치는 바깥 가장자리 사이에 몇 가지 빨강이 있는지 살펴보세요.</aside>
+</section>
+
+<!-- 11 · 확대경 -->
+<section class="slide" data-title="창밖에 작은 배가 있었습니다">
+  <div class="art full" data-art="detail"></div>
+  <p class="label" style="left:982px;top:175px">다시 첫 그림으로</p>
+  <h2 style="left:975px;top:255px;font-size:73px;line-height:1.44">저 멀리<br>배가 한 척<br>보이시나요?</h2>
+  <p style="left:983px;top:644px">창살 오른편을 보세요.<br>돛 하나가 물 위에 떠 있습니다.</p>
+  <footer class="folio" data-credit="studio" data-part></footer>
+  <aside class="notes">처음 들어온 방으로 돌아갑니다. 확대경 가장자리에서 창살을 찾고 그 옆의 작은 배를 짚습니다. 이제 저 배를 따라 창밖으로 나가 보겠습니다.</aside>
+</section>
+
+<!-- 12 · 바다 -->
+<section class="slide chapter bay" data-focus="harbour" data-title="바다의 빛">
+  <h2 class="exhibit">바다의 빛</h2>
+  <div class="legend">
+    <p class="label" data-bind="room2"></p>
+    <p class="copy">흰 돛이 셋입니다.<br>가장 먼 배부터 찾아보세요.</p>
+    <p class="tally" data-bind="count2"></p>
+  </div>
+  <footer class="folio credit" data-credit="harbour"></footer>
+  <aside class="notes">수평선 가까이 있는 아주 작은 배부터 왼쪽 아래, 오른쪽으로 시선을 옮깁니다. 배가 가까워질수록 흰 돛 아래에 갈색 선체가 선명하게 드러납니다.</aside>
+</section>
+
+<!-- 13 · 돛 아래에서 -->
+<section class="slide" data-theme="paper" data-title="돛 아래에 서면">
+  <div class="art" data-art="sail" data-view="0 0 600 600" style="left:0;top:0;width:900px;height:900px"></div>
+  <h2 style="left:965px;top:105px;font-size:69px">돛 아래에 서면</h2>
+  <p style="left:970px;top:251px">멀리서 흰 점으로 보이던 돛에도<br>한 땀씩 기운 자리가 있습니다.</p>
+  <div class="art" data-art="sail" data-view="160 62 180 96" style="left:970px;top:407px;width:540px;height:288px"></div>
+  <p class="meta" style="left:970px;top:718px">휘어진 솔기와 팽팽한 밧줄이 만나는 곳</p>
+  <footer class="folio" data-credit="sail" style="color:var(--white)"></footer>
+  <aside class="notes">짙은 밧줄과 옅은 갈색 솔기를 구별해 보세요. 밧줄은 곧고, 바람을 받은 돛의 솔기는 둥글게 휘어 있습니다.</aside>
+</section>
+
+<!-- 14 · 수평선 -->
+<section class="slide journey" data-title="배가 떠난 자리" data-focus="cape">
+  <h2 class="exhibit">배가 떠난 자리</h2>
+  <div class="legend">
+    <p class="copy">물 위에 길게 남은 빛을 따라 눈을 천천히 옮겨 보세요.</p>
+  </div>
+  <footer class="folio credit" data-credit="cape"></footer>
+  <aside class="notes">제목을 읽고 십 초 정도 말을 쉽니다. 고요해 보이는 바다가 가까이에서는 수많은 짧은 붓질로 나뉩니다. 눈앞에 물결만 남을 때까지 바라봅니다.</aside>
+</section>
+
+<!-- 15 · 전시실 원경 -->
+<section class="slide" data-title="세 그림 앞에서">
+  <div class="art full" data-art="salon"></div>
+  <h2 style="left:0;width:1600px;top:55px;text-align:center;font-size:59px">어느 그림 앞에 더 머물고 싶으세요?</h2>
+  <footer class="folio"><em>전시실에서</em>왼쪽부터 <span data-bind="wall"></span></footer>
+  <aside class="notes">처음의 질문으로 돌아갑니다. 이제는 몇 시인지 말해 주지 않아도 오후의 빛이 느껴지는 작품 하나를 골라 보세요. 옆 사람과 다른 그림을 골랐다면 그 이유를 나눠 봅니다.</aside>
+</section>
+
+<!-- 16 · 작가와의 대화 -->
+<section class="slide seminar" data-title="작가와 함께 보는 오후 네 시">
+  <figure class="slot">
+    <div class="art" data-art="atelier"></div>
+    <figcaption><span><span data-bind="host"></span> 작가의 작업실</span><span class="swap">이미지 교체 · 4:3</span></figcaption>
+
+  </figure>
+  <p class="label" style="left:922px;top:122px">작가와의 대화</p>
+  <h2 style="left:916px;top:183px;font-size:60px">화가와 걷는 오후</h2>
+  <div class="schedule"></div>
+  <p style="left:922px;top:689px;font-size:25px;line-height:1.65" data-bind="meeting"></p>
+  <footer class="folio"><em data-bind="museum"></em>전시 연계 프로그램</footer>
+  <aside class="notes">두 작가가 하루씩 전시실을 직접 안내합니다. 각자 그림을 시작했던 시각에 맞춰 만납니다. 별도 예약 없이 입구에서 함께 출발합니다.</aside>
+</section>
+
+<!-- 17 · 관람 안내 -->
+<section class="slide ticket" data-theme="paper" data-title="관람 시간과 장소">
+  <div class="art full" data-art="sundial"></div>
+  <p class="label" style="left:96px;top:112px" data-bind="museum"></p>
+  <h2 style="left:90px;top:183px;font-size:83px">관람 안내</h2>
+  <p class="calendar" style="top:337px;left:96px;font-size:50px" data-bind="dates"></p>
+  <p class="hour" style="top:481px">매일<span class="num" data-bind="every"></span></p>
+  <p class="hour" style="top:600px"><span data-bind="day"></span> 연장<span class="num" data-bind="extended"></span></p>
+  <p style="left:96px;top:762px" data-bind="hall"></p>
+  <div class="stub">
+    <p class="meta" style="left:48px;top:38px" data-bind="museum"></p>
+    <h3 data-bind="title"></h3>
+    <p class="meta" style="left:47px;top:197px" data-bind="hall"></p>
+    <div class="art" data-art="letters" data-view="86 5 425 585"></div>
+    <p class="tear" data-bind="year"></p>
+  </div>
+  <footer class="folio"><em data-bind="title"></em>소장품 기획전</footer>
+  <aside class="notes">오후에 시간이 나지 않으시는 분들을 위해 수요일에는 늦게까지 문을 엽니다. 해가 진 뒤 그림에서 만나는 오후 네 시는 또 다르게 느껴질 겁니다.</aside>
+</section>
+
+<!-- 18 · 다시, 오후 네 시 -->
+<section class="slide end" data-title="다시, 오후 네 시">
+  <div class="prints" aria-hidden="true" data-bleed><div class="rack"></div><div class="negative"></div><div class="weave"></div><div class="vignette"></div></div>
+  <h2>다시, 오후 네 시</h2>
+  <p class="calendar" data-bind="dates"></p>
+  <p style="left:79px;top:785px"><span data-bind="museum"></span> <span data-bind="hall"></span>에서 만나요.</p>
+  <footer class="folio" style="left:80px"><em data-bind="title"></em>소장품 기획전</footer>
+  <aside class="notes">오늘 돌아가는 길에는 가까운 창이나 유리잔에 오후의 빛이 어떻게 걸리는지 살펴보세요. 전시실에서 다시 뵙겠습니다.</aside>
+</section>
+</div>
+<script id="deck-engine">
+/*! deck_engine.js v1.0 · design-diversity 'HTML 발표' 공통 엔진 · 2026-11-28
+ * 팩은 이 파일을 <script id="deck-engine">에, deck_base.css를 <style id="deck-base">에 그대로 인라인한다.
+ * (python3 check_deck.py <slug> --sync 가 넣어 준다.) 수정 금지. 확장은 팩 스크립트에서 이벤트·API로 한다.
+ *
+ * 마크업  <div class="deck"><section class="slide" data-title="시장 규모" [data-theme="dark"] [data-steps="n"] [data-num="off"]>
+ *           … <aside class="notes">발표자 노트</aside></section> …</div>
+ * 캔버스  논리 1600×900px. 뷰포트에 맞춰 scale하고 남는 쪽은 --deck-letterbox로 채운다.
+ * 빌드    [data-step="1..n"]: 현재 단계 ≥ n이면 .on. 슬라이드에는 data-at="현재 단계".
+ *         기본 연출은 페이드(특이성 0). data-build="custom"이면 .on만 붙고 연출은 팩 CSS 몫. JS 전용 단계 수는 slide[data-steps].
+ * 조작    → Space PageDown ↓ 클릭 스와이프: 다음 빌드, 끝나면 다음 장 / ← PageUp ↑: 이전(앞 장은 빌드 완료 상태로)
+ *         Home End · 숫자+Enter 그 장 · F 전체화면 · S 발표자 보기(노트·다음 장·경과 시간·'새 창으로')
+ *         G 전체 장 그리드(화살표·Enter·클릭) · B 또는 . 화면 가림 · Esc 닫기
+ *         글쇠는 e.code 기준이라 한글 입력 상태에서도 동작한다.
+ *         input·select·textarea·contenteditable·[data-keys="own"]에 포커스가 있으면 키·스와이프를 가로채지 않는다.
+ *         a·button·label·input·[data-no-advance] 클릭은 넘기지 않는다.
+ * 주소    #/7(1부터) 동기화, 딥링크로 열 수 있다.
+ * 모드    ?export: 전 장을 최종 빌드로 세로 적층, 전환·애니메이션 없음(렌더·PDF용). 인쇄(@page 1600×900)도 같은 상태로 바꾼다.
+ *         prefers-reduced-motion: 전환 없음, 장에 들어가면 빌드가 끝난 상태.
+ * 이벤트  슬라이드 요소에서 발생하고 버블링된다. e.detail =
+ *         slidechange {index, from, prev, slide, step, steps, total, dir, instant}
+ *         stepchange  {index, from(직전 단계, -1=장 진입), slide, step, steps, total, dir, instant}
+ *         instant=true면 애니메이션·타이머 없이 그 단계의 최종 상태를 그린다(export·인쇄·그리드·뒤로 가기·reduced-motion).
+ *         핸들러는 (slide, step)만으로 상태를 다시 그릴 수 있어야 한다(멱등). 엔진 시작은 DOMContentLoaded라
+ *         팩 스크립트가 엔진 뒤에 있어도 첫 이벤트를 받는다.
+ * API     Deck.go(i[,step]) next() prev() · index step total steps(i) slides exporting reduced
+ *         Deck.on(type, fn(detail, e)) · grid([bool]) presenter([bool]) fullscreen()
+ * CSS 훅  .slide.is-active|is-past|is-future · .deck[data-theme=현재 장 data-theme] · .deck.is-grid
+ *         html.deck-export · html.deck-presenting · html[data-deck-ready]
+ */
+(() => {
+'use strict';
+const D = document, H = D.documentElement, W = window;
+const EXP = new URLSearchParams(location.search).has('export');
+const RMQ = W.matchMedia('(prefers-reduced-motion: reduce)'), RM = () => RMQ.matches;
+const OWN = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-keys="own"]';
+const pad = n => String(n).padStart(2, '0');
+const mk = (tag, cls, html) => { const e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fire = (type, sl, d) => sl.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: d }));
+const PANEL = '<header><b class="dp-pos"></b><button type="button" class="dp-time" title="눌러서 0부터 다시">00:00</button></header>' +
+  '<p class="dp-step"></p><div class="dp-notes"></div><p class="dp-next"></p>' +
+  '<footer><button type="button" class="dp-pop">새 창으로</button><button type="button" class="dp-close">닫기 · S</button></footer>';
+let deck, slides = [], STEPS = [], N = 0, cur = -1, step = 0;
+let isGrid = false, gsel = 0, gcols = 5, pres = false, pw = null, t0 = 0, timer = 0;
+let buf = '', bufT = 0, swiped = 0, tx = 0, ty = 0, panel, live, gotoEl, bar, gl;
+
+const stepsOf = sl => Math.max(+sl.dataset.steps || 0, ...[...sl.querySelectorAll('[data-step]')].map(e => +e.dataset.step || 0));
+function paint(i, s) {
+  const sl = slides[i]; sl.dataset.at = s;
+  sl.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
+}
+function finalize(i) {
+  const sl = slides[i], d = { index: i, slide: sl, step: STEPS[i], steps: STEPS[i], total: N, dir: 0, instant: true };
+  paint(i, STEPS[i]);
+  fire('slidechange', sl, Object.assign({ from: -1, prev: null }, d));
+  fire('stepchange', sl, Object.assign({}, d, { from: -1 }));
+}
+function go(i, s = 0, o = {}) {
+  if (!N || EXP) return;
+  i = Math.max(0, Math.min(N - 1, i | 0));
+  const max = STEPS[i], inst = !!o.instant || EXP || RM();
+  s = RM() ? max : Math.max(0, Math.min(max, s | 0));
+  const base = { index: i, slide: slides[i], step: s, steps: max, total: N, instant: inst };
+  if (i !== cur) {
+    const from = cur, dir = o.dir != null ? o.dir : Math.sign(i - from);
+    slides.forEach((sl, k) => {
+      const a = k === i;
+      sl.classList.toggle('is-active', a); sl.classList.toggle('is-past', k < i); sl.classList.toggle('is-future', k > i);
+      sl.inert = !a && !isGrid; sl.setAttribute('aria-hidden', String(!a));
+    });
+    cur = i; step = s; paint(i, s);
+    deck.dataset.theme = slides[i].dataset.theme || '';
+    fire('slidechange', slides[i], Object.assign({ from, prev: slides[from] || null, dir }, base));
+    fire('stepchange', slides[i], Object.assign({ from: -1, dir }, base));
+    live.textContent = `${i + 1} / ${N} · ${slides[i].dataset.title || ''}`;
+    if (location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+  } else if (s !== step) {
+    const from = step; step = s; paint(i, s);
+    fire('stepchange', slides[i], Object.assign({ from, dir: Math.sign(s - from) }, base));
+  }
+  if (bar) bar.style.width = ((cur + 1) / N * 100) + '%';
+  fillPanel();
+}
+function next() { if (step < STEPS[cur] && !RM()) go(cur, step + 1); else if (cur < N - 1) go(cur + 1, 0, { dir: 1 }); }
+function prev() { if (step > 0 && !RM()) go(cur, step - 1); else if (cur > 0) go(cur - 1, STEPS[cur - 1], { dir: -1, instant: true }); }
+const hashIdx = () => { const m = /^#\/(\d+)/.exec(location.hash); return m ? Math.max(0, Math.min(N - 1, m[1] - 1)) : null; };
+
+function fit() {
+  if (EXP || !deck) return;
+  const aw = innerWidth - (pres ? panel.offsetWidth : 0);
+  deck.style.setProperty('--deck-scale', Math.min(aw / 1600, innerHeight / 900));
+  deck.style.setProperty('--deck-cx', aw / 2 + 'px');
+}
+
+/* G — 슬라이드 자체를 축소 배치한다(복제 없음). 다른 장은 최종 빌드 상태로 보인다. */
+function grid(v = !isGrid) {
+  if (EXP || v === isGrid) return;
+  isGrid = v; deck.classList.toggle('is-grid', v);
+  if (v) {
+    slides.forEach((sl, i) => { sl.inert = false; if (i !== cur) finalize(i); });
+    gsel = cur; layout();
+  } else {
+    slides.forEach((sl, i) => { sl.style.transform = ''; sl.inert = i !== cur; sl.classList.remove('is-sel'); });
+    gl.textContent = '';
+  }
+}
+function layout() {
+  gcols = N <= 12 ? 4 : N <= 20 ? 5 : 6;
+  const gap = 20, lab = 30, mx = 60, tw = (1600 - mx * 2 - gap * (gcols - 1)) / gcols, sc = tw / 1600, th = 900 * sc;
+  const rows = Math.ceil(N / gcols), top = Math.max(20, (900 - rows * (th + lab) - (rows - 1) * gap / 2) / 2);
+  deck.style.setProperty('--deck-gsc', sc); gl.textContent = '';
+  slides.forEach((sl, i) => {
+    const x = mx + (i % gcols) * (tw + gap), y = top + Math.floor(i / gcols) * (th + lab + gap / 2);
+    sl.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
+    const l = gl.appendChild(mk('span', '', `${pad(i + 1)}  ${sl.dataset.title || ''}`));
+    l.style.cssText = `left:${x}px;top:${y + th + 7}px;width:${tw}px`;
+  });
+  select(gsel);
+}
+const select = i => { gsel = Math.max(0, Math.min(N - 1, i)); slides.forEach((sl, k) => sl.classList.toggle('is-sel', k === gsel)); };
+function pick(i) { grid(false); if (i !== cur) go(i, 0); }
+
+/* S — 발표자 보기: 화면 오른쪽 패널, '새 창으로'를 누르면 별도 창(듀얼 모니터용) */
+const panels = () => [pres && panel, pw && !pw.closed && pw.document.querySelector('.deck-panel')].filter(Boolean);
+function fillPanel() {
+  const ps = panels(); if (!ps.length) return;
+  const sl = slides[cur], nx = slides[cur + 1], n = sl.querySelector('.notes');
+  ps.forEach(p => {
+    p.querySelector('.dp-pos').textContent = `${pad(cur + 1)} / ${pad(N)} · ${sl.dataset.title || ''}`;
+    p.querySelector('.dp-step').textContent = STEPS[cur] ? `빌드 ${step} / ${STEPS[cur]}` : '빌드 없음';
+    p.querySelector('.dp-notes').innerHTML = n ? n.innerHTML : '<p>노트 없음</p>';
+    p.querySelector('.dp-next').textContent = nx ? `다음 → ${pad(cur + 2)} · ${nx.dataset.title || ''}` : '마지막 장';
+  });
+  clock();
+}
+function clock() {
+  const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  panels().forEach(p => { p.querySelector('.dp-time').textContent = `${pad(s / 60 | 0)}:${pad(s % 60)}`; });
+}
+function startClock() { if (!t0) t0 = Date.now(); clearInterval(timer); timer = setInterval(clock, 1000); }
+function presenter(v = !pres) {
+  if (EXP) return;
+  pres = v; panel.hidden = !v; H.classList.toggle('deck-presenting', v);
+  if (v) startClock(); else if (!pw || pw.closed) clearInterval(timer);
+  fit(); fillPanel();
+}
+function wire(p, win) {
+  p.querySelector('.dp-time').onclick = () => { t0 = Date.now(); clock(); };
+  p.querySelector('.dp-pop').onclick = popout;
+  p.querySelector('.dp-close').onclick = () => (win === W ? presenter(false) : win.close());
+}
+function popout() {
+  try {
+    const w = W.open('', 'deck-presenter', 'width=960,height=680');
+    if (!w) return;
+    const css = (D.getElementById('deck-base') || {}).textContent || '';
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 보기 · ${D.title}</title><style>${css}</style></head><body class="deck-pw"><aside class="deck-panel" aria-label="발표자 보기">${PANEL}</aside></body></html>`);
+    w.document.close();
+    pw = w; wire(w.document.querySelector('.deck-panel'), w);
+    w.addEventListener('keydown', onKey);
+    w.addEventListener('pagehide', () => { if (pw === w) pw = null; });
+    presenter(false); startClock(); fillPanel();
+  } catch (e) { pw = null; }
+}
+function fullscreen() {
+  if (D.fullscreenElement || D.webkitFullscreenElement) (D.exitFullscreen || D.webkitExitFullscreen).call(D);
+  else { const f = H.requestFullscreen || H.webkitRequestFullscreen, r = f && f.call(H); if (r && r.catch) r.catch(() => {}); }
+}
+function setBuf(v) {
+  buf = v.slice(-3); gotoEl.textContent = buf ? '→ ' + buf : ''; gotoEl.classList.toggle('on', !!buf);
+  clearTimeout(bufT); if (buf) bufT = setTimeout(() => setBuf(''), 2500);
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target && e.target.closest ? e.target : null, c = e.code, k = e.key;
+  if (t && t.closest(OWN)) return;
+  if (t && t.closest('button,a[href],summary') && (k === 'Enter' || c === 'Space')) return;
+  if (isGrid) {
+    const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: gcols, ArrowUp: -gcols }[c];
+    if (mv) select(gsel + mv);
+    else if (k === 'Enter' || c === 'Space') pick(gsel);
+    else if (c === 'Escape' || c === 'KeyG') grid(false);
+    else return;
+    return e.preventDefault();
+  }
+  const dg = /^(?:Digit|Numpad)(\d)$/.exec(c);
+  if (dg) { setBuf(buf + dg[1]); return e.preventDefault(); }
+  if (k === 'Enter' && buf) { go(+buf - 1, 0); setBuf(''); return e.preventDefault(); }
+  if (k === 'Backspace' && buf) { setBuf(buf.slice(0, -1)); return e.preventDefault(); }
+  switch (c) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': case 'Space': next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': prev(); break;
+    case 'Home': go(0); break;
+    case 'End': go(N - 1); break;
+    case 'KeyF': fullscreen(); break;
+    case 'KeyS': if (pw && !pw.closed) { pw.close(); pw = null; } else presenter(); break;
+    case 'KeyG': grid(); break;
+    case 'KeyB': case 'Period': H.classList.toggle('deck-black'); break;
+    case 'Escape': if (buf) setBuf(''); else if (H.classList.contains('deck-black')) H.classList.remove('deck-black'); else if (pres) presenter(false); else return; break;
+    default: return;
+  }
+  e.preventDefault();
+}
+
+function init() {
+  deck = D.querySelector('.deck'); if (!deck) return;
+  slides = [...deck.children].filter(e => e.classList.contains('slide')); N = slides.length; STEPS = slides.map(stepsOf);
+  deck.setAttribute('role', 'region'); deck.setAttribute('aria-roledescription', '프레젠테이션'); deck.setAttribute('aria-label', D.title);
+  slides.forEach((sl, i) => {
+    sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', '슬라이드');
+    sl.setAttribute('aria-label', `${i + 1} / ${N} · ${sl.dataset.title || ''}`);
+    if (sl.dataset.num !== 'off') sl.appendChild(mk('span', 'deck-num', `${pad(i + 1)} / ${pad(N)}`)).setAttribute('aria-hidden', 'true');
+  });
+  live = D.body.appendChild(mk('div', 'deck-sr')); live.setAttribute('aria-live', 'polite');
+  if (EXP) { H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); H.dataset.deckReady = '1'; return; }
+  const ui = deck.appendChild(mk('div', 'deck-ui', '<div class="deck-progress"><i></i></div><div class="deck-goto" aria-hidden="true"></div>'));
+  bar = ui.querySelector('i'); gotoEl = ui.querySelector('.deck-goto');
+  gl = deck.appendChild(mk('div', 'deck-gl')); gl.setAttribute('aria-hidden', 'true');
+  panel = D.body.appendChild(mk('aside', 'deck-panel', PANEL)); panel.hidden = true; panel.setAttribute('aria-label', '발표자 보기'); wire(panel, W);
+  W.addEventListener('resize', fit); D.addEventListener('fullscreenchange', fit);
+  D.addEventListener('keydown', onKey);
+  D.addEventListener('click', e => {
+    const t = e.target; if (!t.closest || Date.now() - swiped < 500) return;
+    if (isGrid) { const sl = t.closest('.slide'); if (sl) pick(slides.indexOf(sl)); return; }
+    if (t.closest('.deck-panel,a,button,input,select,textarea,label,summary,[data-no-advance],[data-keys="own"]')) return;
+    if (String(W.getSelection ? W.getSelection() : '')) return;
+    next();
+  });
+  D.addEventListener('touchstart', e => { const p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  D.addEventListener('touchend', e => {
+    if (isGrid || (e.target.closest && e.target.closest(OWN + ',.deck-panel'))) return;
+    const p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = Date.now(); dx < 0 ? next() : prev(); }
+  }, { passive: true });
+  W.addEventListener('hashchange', () => { const h = hashIdx(); if (h != null && h !== cur) go(h, 0); });
+  W.addEventListener('beforeprint', () => { if (isGrid) grid(false); H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); });
+  W.addEventListener('afterprint', () => { H.classList.remove('deck-export'); const i = cur, s = step; cur = -1; go(i, s, { instant: true, dir: 0 }); });
+  fit();
+  const h = hashIdx(); go(h == null ? 0 : h, 0, { dir: 0 });
+  H.dataset.deckReady = '1';
+}
+
+W.Deck = {
+  go: (i, s) => go(i, s || 0), next, prev,
+  get index() { return cur; }, get step() { return step; }, get total() { return N; },
+  steps: i => STEPS[i == null ? cur : i] || 0, get slides() { return slides; },
+  exporting: EXP, get reduced() { return RM(); },
+  on: (type, fn) => D.addEventListener(type, e => fn(e.detail, e)),
+  grid: v => grid(v), presenter: v => presenter(v), fullscreen
+};
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+})();
+</script>
+<script>
+(()=>{
+'use strict';
+const DATA={
+  title:'빛의 수집가',museum:'가람미술관',hall:'본관 3층 제2전시실',collection:1280,painters:19,
+  open:'2027-04-18',close:'2027-08-30',hours:['10:00','18:00','수요일','21:00'],
+  rooms:[
+    {title:'창가',count:20,art:'drape',line:'얇은 천을 통과한 빛'},
+    {title:'식탁',count:24,art:'basin',line:'그릇과 과일에 비친 방'},
+    {title:'바다',count:20,art:'harbour',line:'물결 위에서 흩어지는 햇살'}
+  ],
+  works:{
+    studio:['오후 네 시의 창','서이담',2019,90,160],
+    cello:['연습이 끝난 뒤','문해윤',2012,95,95],
+    drape:['바람이 든 커튼','채유담',2015,110,110],
+    loggia:['남쪽 회랑','윤해원',2018,90,160],
+    glass:['물 한 잔','고은서',2017,60,60],
+    plateful:['하얀 접시','배온유',2014,70,70],
+    basin:['놋그릇과 귤','오지후',2018,65,65],
+    stone:['세 알의 체리','도재경',2021,50,50],
+    poppies:['식탁에 놓인 양귀비','한이솔',2020,100,100],
+    harbour:['세 척의 돛단배','강우림',2022,120,120],
+    sail:['바람을 꿰매다','차솔민',2016,130,130],
+    cape:['배가 떠난 자리','윤해원',2023,90,160],
+    letters:['읽다 둔 책','송주완',2011,75,75]
+  },
+  medium:'캔버스에 유채',meetings:[['05-15','studio'],['06-19','poppies']],clock:'16:00',minutes:40,
+  wall:['drape','studio','harbour']
+};
+const $=(q,parent=document)=>parent.querySelector(q),all=(q,parent=document)=>[...parent.querySelectorAll(q)];
+const sum=DATA.rooms.reduce((n,r)=>n+r.count,0);
+const format=n=>n.toLocaleString('ko-KR');
+const [begin,finish,day,later]=DATA.hours;
+const [year,m,d]=DATA.open.split('-'),[last,mm,dd]=DATA.close.split('-');
+const titleOf=id=>'〈'+DATA.works[id][0]+'〉';
+const fields={
+  ...DATA,painters:DATA.painters===19?'열아홉':format(DATA.painters)+'명의',collection:format(DATA.collection),total:format(sum),
+  dates:year+'. '+m+'. '+d+'<i aria-hidden="true"></i>'+(last===year?'':last+'. ')+mm+'. '+dd,
+  hours:'매일 '+begin+'–'+finish,late:day+'은 '+later+'까지',year,day,every:begin+'–'+finish,extended:finish+'–'+later,
+  host:DATA.works.studio[1],wall:DATA.wall.map(titleOf).join(' · '),
+  diary:DATA.works.poppies[1]+'의 작업 일지 중에서, '+DATA.works.poppies[2]+'년',
+  meeting:'두 행사 모두 '+DATA.clock+'부터 '+DATA.minutes+'분간 진행합니다.<br>'+DATA.hall+' 입구에서 만나요.'
+};
+DATA.rooms.forEach((r,i)=>{
+  fields['room'+i]=['첫째','둘째','셋째'][i]+' 이야기';
+  fields['count'+i]=r.title+'에서 만나는 회화 '+format(r.count)+'점';
+});
+all('[data-bind]').forEach(el=>{el.innerHTML=fields[el.dataset.bind]});
+all('.calendar').forEach(el=>el.setAttribute('aria-label',DATA.open+'부터 '+DATA.close+'까지'));
+all('[data-credit]').forEach(el=>{
+  const id=el.dataset.credit,[name,who,when,h,w]=DATA.works[id],cover=el.closest('.cover');
+  el.innerHTML='<em>'+titleOf(id)+'</em>'+(cover?'':who+'&emsp; ')+when+'&emsp; '+DATA.medium+'&emsp; '+h+' × '+w+' cm'+
+    (el.closest('[data-focus]')||el.hasAttribute('data-part')?'<span> &nbsp;·&nbsp; 부분</span>':'');
+});
+all('[data-short]').forEach(el=>{
+  const id=el.dataset.short,[name,who,when]=DATA.works[id];
+  el.innerHTML='<em>'+titleOf(id)+'</em>'+who+' &nbsp;·&nbsp; '+when;
+});
+$('.schedule').innerHTML=DATA.meetings.map(([date,id])=>'<div class="event"><span class="num">'+date.replace('-','. ')+'</span><em>'+DATA.works[id][1]+' 작가</em><p>'+titleOf(id)+'</p></div>').join('');
+if(new URLSearchParams(location.search).has('edit'))document.body.classList.add('edit');
+const round=x=>Math.round(x*100)/100,seq=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('');
+let seed=150719;
+function rnd(a=0,b=1){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return round(a+(b-a)*seed/4294967296)}
+const pick=a=>a[Math.floor(rnd(0,a.length-.01))];
+const paintRef=id=>'url(#c15-'+id+')',color=c=>c[0]==='#'||c==='none'?c:paintRef(c);
+const op=a=>a===1?'':' opacity="'+a+'"';
+const P=(d,c,a=1)=>'<path d="'+d+'" fill="'+color(c)+'"'+op(a)+'/>';
+const L=(d,c,w=1,a=1)=>'<path d="'+d+'" stroke="'+color(c)+'" stroke-width="'+w+'" fill="none"'+op(a)+'/>';
+const B=(x,y,w,h,c,a=1)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+color(c)+'"'+op(a)+'/>';
+const E=(x,y,rx,ry,c,a=1)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+color(c)+'"'+op(a)+'/>';
+const G=(t,body,a=1)=>'<g transform="'+t+'"'+op(a)+'>'+body+'</g>';
+const T=(x,y,s=1,r=0)=>'translate('+x+' '+y+') rotate('+r+') scale('+s+')';
+const U=(name,x=0,y=0,s=1,r=0,a=1)=>'<use xlink:href="#c15-'+name+'" transform="'+T(x,y,s,r)+'"'+op(a)+'/>';
+const cut=(id,body)=>'<g clip-path="'+paintRef(id)+'">'+body+'</g>';
+const svg=(v,body)=>'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="'+v+'" aria-hidden="true">'+body+'</svg>';
+let defs='';
+function item(id,body){defs+='<g id="c15-'+id+'">'+body+'</g>'}
+function clip(id,d){defs+='<clipPath id="c15-'+id+'">'+P(d,'#000')+'</clipPath>'}
+function paint(id,palette,axis='1 0'){
+  const [x,y]=axis.split(' '),radial=axis==='r',tag=radial?'radialGradient':'linearGradient';
+  const stops=palette.split(' ');
+  defs+='<'+tag+' id="c15-'+id+'" '+(radial?'':'x2="'+x+'" y2="'+y+'"')+'>'+
+    stops.map((s,i)=>{const [hex,f,a=1]=s.split(':');return '<stop offset="'+(f||i/(stops.length-1))+'" stop-color="#'+hex+'" stop-opacity="'+a+'"/>'}).join('')+'</'+tag+'>';
+}
+const ink='#160f0b',ivory='#fff4cf',gold='#df9c49';
+paint('air','fff9cc:0:1 ffb64a:.39:.43 f59638:1:0','r');
+paint('pool','24170f:0:.95 160e0a:1:0','r');
+paint('plaster','211910 644128 875534 5d3923 372219 151313','1 .29');
+paint('light','ffdfa1:0:.95 f3ae4c:.3:.85 d99342:.62:.53 c36e28:1:0');
+paint('wheat','a44b1a f3b04f fce2a1 fff6ce c58639 692b12');
+paint('wood','301812 9b4d20 5a2913 23150e 150e0a');
+paint('metal','241612 8e4c21 efb258 fff9d6 b17a35 412311 190f0a 4e2f1b d49245 342116');
+paint('horizon','cf9862 ffdc94 fffacf fff9d6 ffe9ad','0 1');
+paint('sea','fff0b3 cba269 958668 484e49','0 1');
+paint('floor','29170d 694125 392015 1b1411','0 1');
+paint('linen','8d5835 fae6ae fffad7 e5b46c af7541 f6c77c ffe9a6 b17d50');
+paint('lace','f7d283:0:.07 fffada:.4:.78 ffeebc:.79:.28 fff7d4:1:.94');
+paint('citrus','ffd367 f5971f e35208 901f05 451505','.32 1');
+paint('slip','fffcda:0:1 f3a839:1:0','r');
+paint('oak','a05827 5c250c 29100a 49200e 190f0c','0 1');
+paint('vessel','27190d 795119 2d250d 0e1b13 060c0b 223227 6a3d08 231408');
+paint('leaf','a28a3d 68622c 484322 282b18 181a11','0 1');
+// Horizontal knife strokes in the sea follow a single reflected sun.
+function waves(x,y,w,h,sun,n){
+  return seq(n,()=>{
+    const v=rnd(),t=rnd(x,x+w),u=rnd(3,14+41*v),glint=Math.abs(t-sun)<rnd(5,w*.18);
+    return P('M'+t+' '+round(y+v*h)+'l'+u+' '+rnd(-1,1)+' -'+round(u*.73)+' '+rnd(.4,1+v*2.8)+'z',glint?'#ffffe8':pick(['#62402a',ivory,'#e6bb78','#383831']),glint?.93:rnd(.1,.6))
+  })
+}
+function sail(x,y,s){
+  return G(T(x,y,s),P('M-15 0L13 -1 8 2H-11Z M0 -33V0H1Z','#493322')+P('M-1 -32Q-12 -18 -14 -4L-1 -3ZM2 -24L3 -4 11 -5Z','#fffde0')+L('M-14 3h34m-26 2h12m-3 3h6','#ffefb9',1.2))
+}
+function cliffs(){
+  return B(0,0,600,420,'horizon')+E(336,232,40,40,'#ffffed')+
+    seq(15,i=>E(rnd(0,600),rnd(110,284),rnd(14,89),rnd(1,4),'#fffbe0',rnd(.15,.55)))+
+    P('M0 283Q67 261 115 288T251 310L345 351 501 280 600 244V388H0Z','#e1bd80')+
+    P('M600 251L542 282 521 289 509 304 474 315 452 326 436 324 406 339 354 354 314 368 600 369Z','#b88c58')+
+    P('M0 287L52 290 134 322 183 330 218 350 251 350 271 359 319 369H0Z','#af895d')+
+    B(0,368,600,232,'sea')+waves(0,368,600,232,332,408)+
+    P('M600 307L548 318 473 345 450 357 403 367 390 382 416 386 460 390 522 405 600 403Z','#7b6447')+
+    P('M600 361L537 354 482 372 492 378 477 391 510 399 467 405 428 407 413 418 600 426Z','#524835')+
+    seq(41,()=>{const x=rnd(411,587),y=round(392-(x-416)*.26+rnd(-13,15)),w=rnd(5,16),h=rnd(4,11);
+      return B(x,y,w,h,pick(['#d9a160','#f8d790',ivory]))+B(x+w*.63,y,w*.37,h,'#815331')+P('M'+x+' '+y+'l5 -3h'+(w-3)+'l3 3z','#a3491b')+B(x+2,y+2,1,2,ink)})+
+    sail(370,431,.8)+sail(276,401,.38)+sail(198,452,1.25)+
+    P('M0 367Q40 352 92 394L133 423 160 426 185 450 252 478 222 488 172 492 84 505 0 510Z','#665435')+
+    P('M0 411L51 435 84 448 102 443 161 471 160 483 221 488 140 509 78 521 0 530Z','#383a25')+
+    L('M212 278q8 -3 15 6q2 -7 10 -9m-57 12q4 -2 10 2q2 -4 6 -4m44 -20q5 -2 9 3q2 -4 6 -5','#754727',1.6);
+}
+item('coast',cliffs());
+function tree(x,y,s){
+  return G(T(x,y,s),P('M-2 0L0 -156 4 0Z','#29170d')+P('M0 -180Q-9 -144 -10 -119Q-29 -22 -4 -14Q22 -13 12 -94Q10 -145 0 -180','#272817')+
+  seq(47,()=>{const t=rnd(.02,.99),xx=(Math.sin(t*2.8)*14+1)*rnd(-1,1);
+    return P('M'+round(xx)+' '+round(-180+t*152)+'l'+rnd(-4,4)+' -9l3 21 -6 4z',xx>7?'#786123':pick(['#3d401c','#111a14','#26220d']),.79)}))
+}
+// Walnut casing, fanlight, glazing bars, sill and two brass catches.
+clip('arch','M454 620V268A192 192 0 0 1 838 268V620Z');
+item('latch',B(-5,-12,10,38,'metal')+E(0,-3,7,8,ink)+E(0,-4,6,7,'metal')+P('M-4 -3C-4 6 0 7 -5 26Q0 37 6 26L3 -4Z','metal')+L('M-2 12l-1 14',ivory,1.4));
+function windowArt(){
+  const profile='M454 620V268A192 192 0 0 1 838 268V620',bar='M453 276H839M454 429H838M646 268V621';
+  let frame=B(434,244,430,391,ink)+E(647,269,219,220,'wood')+
+    L(profile,'#351b0c',39)+L(profile,'#cd8738',28)+L(profile,'#73411d',25)+L(profile,'#220f09',18)+
+    cut('arch',G('translate(274 -5) scale(1.1)',U('coast'))+tree(499,555,1.21)+tree(533,577,1.78)+tree(559,542,.86)+
+      P('M420 564Q591 487 714 568L850 507V652H420Z','#443b1f')+
+      seq(104,()=>{const x=rnd(430,860);return E(x,round(538+30*Math.sin(x*.035)+rnd(-12,42)),rnd(6,28),rnd(3,15),pick(['#a3822c','#585628','#2d321c','#1f2618','#a4611e']),.82)})+
+      B(454,70,384,550,'#ffc55c',.11)+
+      P('M451 86H523L718 614H644ZM578 184L714 606H757Z',ivory,.12))+
+    L(profile,'#4d220e',13)+L(profile,'#ffce73',3)+
+    seq(7,i=>{const d='M646 273V74';return G('rotate('+((i-3)*22.5)+' 646 273)',L(d,'#6e3412',7)+L('M649 273V74','#f9c579',1.4))})+
+    L('M563 273a83 83 0 0 1 166 0 M470 271A176 176 0 0 1 822 271','#623415',6)+
+    L('M566 272a80 80 0 0 1 160 0 M473 271A173 173 0 0 1 819 271',ivory,1.5)+
+    L('M646 254V623M449 275H844','#53240b',21)+L(bar,'#4a230e',12)+L(bar,'#6c3818',7)+
+    L('M456 282H838M456 434H838M654 272V610M459 613V277M832 281V608','#ffcf75',2.8)+
+    L('M456 266H836M457 423H837M636 280V614','#a5682d',2)+
+    seq(2,i=>{const x=464+191*i;return L('M'+x+' 606v-317h171v317Z M'+x+' 422h171 M'+x+' 438h171','#a96726',3)+L('M'+(x+2)+' 605v-314h167','#fff3bc',1.5)})+
+    U('latch',646,465)+U('latch',826,344,.8)+
+    P('M425 610H856L890 628H389Z','wheat')+B(389,628,501,13,'oak')+B(401,641,479,6,ink)+
+    L('M390 629H888M412 646H879','#d7944b',2)+L('M450 619H844',ivory,4)+
+    E(704,243,317,294,'air',.74)+E(711,238,96,93,'slip',.76);
+  return frame
+}
+// Light leaving the right jamb keeps the 25° pitch of the hanging.
+const pitch=Math.tan(25*Math.PI/180);
+function projection(outside=false){
+  return G('matrix(1 '+pitch+' 0 1 838 195)',
+    P('M0 0Q152 -55 325 -11L1000 27V335H0Z',outside ? 'shaft':'light',outside ? 1:.86)+
+    P('M0 18L1080 64V87L0 31ZM0 176L1020 209V222L0 192ZM0 301L1020 316V327L0 317Z',outside ? '#0f0e0c':'#2b170d',outside ? .73 : .65)+
+    P('M58 -12L62 335H81L75 -16ZM320 -14V335H359L354 -11ZM584 -2V335H599V0Z',outside ? '#0f0e0c':'#241710',outside ? .74 : .56)+
+    L('M44 -1Q235 -10 343 55M63 5L98 -18M90 24L217 -22M196 30L302 -11','#482513',8,.51))
+}
+clip('wall','M0 0H1600V719H0Z');
+clip('ground','M0 720H1600V900H0Z');
+function room(){
+  const back=B(0,0,1600,900,'plaster')+E(666,371,729,631,'air',.64)+
+    P('M0 0H244V720H0Z','#17110d',.62)+B(191,0,28,721,'wood')+
+    P('M249 0H1087L1067 19H249ZM257 56H1072V61H257Z','#28190e',.63)+
+    B(1049,0,14,714,'wood',.62)+B(1073,0,6,714,ink,.48)+B(1450,0,22,714,'wood',.62)+
+    seq(6,i=>{const x=245+i*205;return L('M'+x+' 692V499H'+(x+192)+'V692Z','#301908',8,.55)+L('M'+x+' 692V499H'+(x+192)+'V692Z','#d29a58',1.8,.65)})+
+    B(232,478,1368,17,'oak',.6)+B(232,477,1368,3,'#c78949',.76)+
+    B(0,684,1600,35,'oak')+B(0,682,1600,3,'#bf7638')+B(0,711,1600,13,ink)+
+    cut('wall',projection())+
+    seq(144,()=>{const x=rnd(202,1580),y=rnd(0,704);return P('M'+x+' '+y+'l'+rnd(-9,11)+' '+rnd(0,43)+' -5 14 -3 -6z',pick([ink,ivory,'#cc873a']),rnd(.018,.063))})+
+    E(1589,86,534,525,'pool',.71);
+  let ground=B(0,720,1600,180,'floor');
+  for(let i=-9;i<10;i++){
+    const x=648+i*112;
+    ground+=P('M'+x+' 720h112L'+(648+(i+1)*196)+' 900h-196Z',pick(['#150e0a','#7e4b29','#d79545']),rnd(.08,.32))
+  }
+  ground+=P('M473 720H887L1443 900H801Z','light')+
+    P('M507 720H578L934 900H836ZM593 720H657L1068 900H961ZM678 720H767L1246 900H1122ZM781 720H853L1383 900H1282Z','#ffc66b',.88)+
+    P('M512 744H964L985 753H528ZM635 811H1176L1228 827H664ZM746 865H1332L1390 881H767Z','#321808',.81)+
+    seq(20,i=>L('M'+(648+(i-10)*112)+' 720L'+(648+(i-10)*196)+' 900','#160d08',2.5,.88))+
+    seq(290,()=>{const x=rnd(0,1520),y=rnd(721,900);return P('M'+x+' '+y+'l'+rnd(6,144)+' 0 -36 '+rnd(.5,2.4)+'z',pick([ink,ivory,'#9d6339']),rnd(.04,.28))})+
+    L('M0 739H1600M0 772H1600M0 817H1600M0 881H1600',ink,3,.91)+
+    L('M0 741H1600M0 774H1600M0 820H1600M0 884H1600',gold,1,.8);
+  return back+cut('ground',ground)
+}
+// Muslin is made of offset translucent panels. Their seams meet at the tie.
+function curtain(){
+  let drape=P('M268 -5H582C561 191 476 316 401 416C346 534 446 670 496 782Q422 839 308 813L238 753Z','linen',.81)+
+    P('M292 -5H405Q400 272 356 413Q283 529 322 808L219 785Z','#361e12',.63);
+  const folds=[[292,271,288,308,253,217,768],[319,346,326,322,279,277,786],[356,378,330,332,287,308,807],
+    [385,415,351,348,335,355,802],[412,436,354,357,374,391,823],[439,483,366,363,401,434,815],
+    [491,503,396,376,415,493,792],[522,545,413,382,455,505,766],[553,558,463,397,522,568,744],
+    [580,556,498,401,567,617,713]];
+  const seam=([x,u,v,j,k,l,y])=>'M'+x+' -5C'+u+' 123 '+v+' 329 '+j+' 412C'+(j-13)+' 547 '+k+' 677 '+l+' '+y;
+  for(let i=0;i<folds.length-1;i++){
+    const [x,u,v,j,k,l,y]=folds[i+1],d=seam(folds[i])+' Q'+(l-14)+' '+(y+19)+' '+l+' '+y+'C'+k+' 677 '+(j-13)+' 547 '+j+' 412C'+v+' 329 '+u+' 123 '+x+' -5Z';
+    drape+=P(d,i<4?'linen':'lace',.76)+L(seam(folds[i]),i<5?'#6f3715':ivory,i<5?6:3.5,.67)
+  }
+  drape+=L(seam(folds[9]),'#fff9da',5,.91)+
+    L('M397 413C389 554 525 679 606 717M401 418C402 577 555 690 611 718',ivory,2,.87)+
+    P('M298 387Q345 409 407 401L399 429Q344 432 301 400Z','metal')+
+    L('M295 390Q342 412 403 404M302 397Q351 421 401 415','#eab45d',3)+
+    L('M394 416Q425 452 408 506Q414 457 390 416','#a66527',5)+E(407,499,7,11,'metal')+
+    P('M404 506L392 552Q405 559 420 552L410 505Z','wheat');
+  return drape
+}
+// Thin skin, torn leaf, cast shadow and reflected light on the fruit.
+item('orange',P('M-42 0C-45 -26 -24 -43 -3 -38C20 -43 43 -29 44 -4C47 23 28 39 1 39Q-38 39 -42 0','citrus')+
+  E(-14,-20,24,16,'slip',.65)+P('M-9 -35l8 -4 -2 -6 5 1 1 6 7 3 -10 -1 -6 3Z','#413418')+
+  L('M-40 -11Q-33 -32 -13 -34','#ffd769',2.5)+
+  seq(44,()=>{const t=rnd(0,6.28),r=rnd(9,35);return E(round(r*Math.cos(t)),round(r*Math.sin(t)),rnd(.3,1.4),.8,pick([ivory,ink,'#932400']),.32)}));
+item('twigleaf',P('M0 0Q18 -18 49 -10Q30 9 0 0','leaf')+P('M1 0L49 -10Q30 -13 1 0','#b39239',.61)+L('M-7 2L38 -8','#d9ad50',.7));
+function spray(){
+  let s='';
+  for(const [x,y,b,a] of [[-131,-181,-35,1],[114,-165,47,-1],[34,-244,-9,-1],[-82,-261,-12,1],[149,-98,13,-1],[-145,-80,-20,1]]){
+    s+=L('M0 0Q'+b+' '+round(y*.79)+' '+x+' '+y,'#39280e',2);
+    s+=seq(9,i=>{const t=.34+.08*i,u=1-t;
+      return U('twigleaf',round(2*u*t*b+x*t*t),round(y*(1.58*u*t+t*t)),rnd(.44,1.04),round(Math.atan2(y,x)*57+(i%2?52:-37)*a+rnd(-17,15)))})
+  }
+  return s
+}
+item('spray',spray());
+item('bottle',P('M-17 -180H17L18 -118C18 -93 54 -111 57 -63Q62 -5 47 -2Q3 6 -43 0C-61 -2 -56 -52 -56 -69C-56 -112 -18 -95 -18 -119Z','vessel',.94)+
+  E(0,-178,22,6,'metal')+B(-21,-178,42,11,'vessel')+E(0,-179,20,4,'#291a07')+
+  E(0,-12,53,9,'#b5841e',.54)+E(0,-10,49,7,'#15160e')+
+  P('M-14 -162H-10V-115C-10 -94 -35 -100 -40 -80L-46 -82C-38 -103 -14 -97 -14 -119ZM-45 -70H-40V-30L-45 -27Z',ivory,.71)+
+  L('M-51 -77Q-54 -38 -50 -14Q-12 0 41 -9M18 -115Q19 -107 33 -104M49 -79Q55 -51 50 -25','#ffc86a',2.8,.77)+
+  L('M-22 -178Q0 -173 21 -178M-17 -168H-9M-31 -89L-26 -92M-44 -73V-52M-44 -47V-43M30 -8L41 -11','#fffadb',2.6)+
+  P('M-35 -74L-22 -78V-64L-36 -60ZM-35 -57L-23 -60V-46L-35 -44Z','#f0e6af',.46));
+item('spindle',P('M-9 0H9V13Q16 22 7 33Q5 62 10 79Q16 90 7 104L5 162Q14 169 6 181L3 197H-4L-7 181Q-14 171 -5 162L-6 103Q-16 95 -10 81Q-5 55 -7 33Q-16 22 -9 13Z','wood')+
+  seq(6,i=>E(0,[12,32,76,105,162,181][i],i===3?10:9,3,'metal'))+L('M-6 39L-7 68M-5 111L-5 148',gold,1.5));
+function table(){
+  return E(596,819,257,31,'pool')+P('M469 819L744 822 1013 900H762Z',ink,.81)+
+    U('spindle',544,595,.92)+U('spindle',467,607,1.12)+U('spindle',697,607,1.12)+
+    P('M450 605Q590 634 713 605L712 635Q588 666 452 632Z','wood')+
+    E(581,603,159,24,'oak')+E(581,590,161,23,'wheat')+E(581,589,157,20,'#a65722')+
+    P('M443 585L590 574 712 583 679 601 504 604Z','#ffcd70')+
+    L('M426 597Q496 624 671 608M470 635Q602 658 708 634','#db9240',2.4)+
+    P('M466 588L523 591C551 608 541 643 569 717L489 746Q490 630 466 588Z','linen')+
+    L('M479 602Q496 631 497 735L564 710M518 603Q533 678 553 715','#ffecaa',2)+
+    E(555,592,71,8,ink,.6)+U('spray',535,527,.59,-8)+U('bottle',530,591,.7)+
+    E(634,598,72,8,ink,.8)+U('orange',619,569,.68,-14)+U('orange',665,579,.52,18)+
+    U('twigleaf',613,544,.81,199)+U('twigleaf',611,543,.7,1)+U('twigleaf',671,560,.79,-12)+
+    L('M470 787Q579 803 699 781','#1c1109',7)+L('M470 784Q579 800 699 778','#a75723',2)
+}
+function chair(){
+  const bow='M904 829Q927 719 901 599C868 451 1020 430 1028 552C1036 658 994 752 997 825',
+    loop='M933 674C973 628 913 603 924 548C936 486 1023 505 997 571C973 631 950 614 978 676',
+    seat='M806 660Q886 643 998 667Q1024 675 991 693Q924 717 800 696Q748 684 806 660';
+  const bend=(d,w)=>L(d,'#160d09',w+4)+L(d,'#50240f',w)+G('translate(-3 -2)',L(d,'#ae5e25',w*.21))+G('translate(-5 -3)',L(d,'#ffcb65',1.85,.94));
+  clip('cane',seat);
+  return E(922,831,227,31,'pool')+
+    P('M786 839L812 844 1062 900H1018ZM892 829L923 828 1220 900H1189ZM995 824L1272 900H1310L1001 817Z',ink,.93)+
+    bend(bow,17)+bend(loop,11)+bend('M804 688Q801 777 779 844M939 697Q911 798 926 854',16)+
+    bend('M796 759C862 732 1018 743 997 758Q946 789 796 759Z',9)+
+    P(seat,'#7d421d')+cut('cane',seq(37,i=>L('M'+(749+i*8)+' 648l67 76M'+(790+i*8)+' 647l-76 84','#e99038',2.6,.84)))+
+    P('M778 680Q879 710 1005 681L1001 705Q878 732 780 701Z','oak')+
+    bend(seat,9)+L('M785 703Q891 730 992 708','#7a3d16',2)+
+    E(938,709,3,3,gold)+E(803,700,3,3,gold)+E(993,701,3,3,gold)
+}
+paint('shadow','1c0e09:0:1 1c100b:.32:.94 130d09:.86:.54 0e0b0a:1:0','r');
+paint('rim','210e07:0:0 190b06:.45:.14 110c0a:.76:.52 080909:1:.92','r');
+paint('frond','bd863b 57451d 333317 171b11 0d1110','0 1');
+clip('sunwall','M851 198Q988 205 1163 335L1600 575V723H1255L850 534Z');
+function shadeTree(){
+  let branches='';
+  for(const [x,y,h,r] of [[975,475,151,30],[902,445,155,7],[1137,575,243,-42],[1307,595,202,-46],[1000,532,187,-52]]){
+    let body=L('M0 135Q-16 82 24 0','#371904',5);
+    for(let i=0;i<10;i++){
+      const a=round(i*11),b=round(20-i*3);
+      body+=G(T(b,a,rnd(.6,1.35),i%2?-39:-129),P('M-3 3Q19 -21 69 -3Q23 13 -3 3','#3a1b05'))
+    }
+    branches+=G(T(x,y,h/156,r),body)
+  }
+  return cut('sunwall',G('translate(8 1)',branches,.12)+G('translate(0 0)',branches,.33))
+}
+function palm(){
+  let s='';
+  for(const [x,y,a,m] of [[131,421,-121,1],[102,445,-68,1.26],[127,411,-20,1.22],[136,404,19,1.04],[73,432,146,1.12],[112,400,56,1.1],[104,404,0,.69],[122,457,40,.78]]){
+    s+=L('M111 675Q109 511 '+x+' '+y,'#14120a',9)+L('M114 675Q112 511 '+x+' '+y,'#90642d',1.8,.82);
+    s+=G(T(x,y,m,a),P('M0 0Q58 -80 188 14Q155 11 129 36Q38 70 0 0','frond')+
+      P('M0 0Q77 -6 188 14Q158 7 126 35Q39 67 0 0','#0e140d',.82)+
+      seq(14,i=>L('M'+(i*9)+' 1l41 '+(i%2?-25:28),'#ebac56',1,.13))+
+      L('M0 0Q101 -4 188 14M6 -6Q56 -71 184 12','#bd843b',2,.83))
+  }
+  return s+P('M9 657L198 667 171 879H51Z','wood')+E(106,660,100,13,'#0e0e0a')+B(1,669,205,28,'wood')+L('M6 671H203M5 697H202','#ba7532',3)
+}
+function etching(){
+  let gauze=seq(23,i=>L('M'+(438+i*6)+' 0Q'+(440+i*4)+' 236 '+(359+i*1.9)+' 410Q'+(360+i*3)+' 622 '+(431+i*7)+' '+(797-i*3),ivory,1,.33));
+  gauze+=seq(16,i=>{const t=i*.061;return E(round(591-173*t+22*t*t),round(715-133*t-159*t*t),4,2.4,ivory,.82)});
+  return gauze+seq(120,i=>{const x=rnd(357,1186),y=rnd(239,712);return E(x,y,rnd(.4,2),rnd(.5,2),ivory,rnd(.1,.8))})
+}
+const scene=room()+shadeTree()+windowArt()+curtain()+etching()+table()+chair()+palm()+
+  E(712,315,355,359,'air',.17)+B(0,0,1600,900,'rim',.69);
+item('studio',scene);
+// Other paintings in the same collection. Each master plate is 600 × 600.
+paint('bay','56726b c5b283 f5c378 fff4cd','0 1');
+paint('azure','d6b471 477578 1f4a50 112b34','0 1');
+item('harbour',B(0,0,600,600,'bay')+G('translate(-2 -148) scale(1.01)',U('coast'))+
+  B(0,231,600,369,'azure')+waves(0,236,600,365,325,780)+
+  P('M0 224Q81 215 135 257L216 269 189 287 101 289 0 315Z','#554936')+
+  P('M600 208L514 216 482 242 442 253 542 266 600 262Z','#695137')+
+  tree(117,384,1.64)+tree(61,411,2.1)+tree(162,372,1.15)+
+  P('M0 277L82 293 156 369 192 372 226 451 175 452 120 511 160 546 290 600H0Z','#22291e')+
+  seq(104,()=>{const x=rnd(0,142);return E(x,rnd(371,588),rnd(4,37),rnd(6,23),pick(['#49351b','#1e2722','#132120','#565221','#4d4327']),.85)})+
+  sail(409,341,2.7)+sail(348,271,.65)+sail(308,361,1.3)+
+  P('M600 416L567 435 537 487 480 507 420 551 333 599H600Z','#171b15')+
+  U('spray',551,623,1.13,-29)+B(0,0,600,600,'rim',.29));
+// Still life with a cut glass and a green carafe.
+paint('teal','191c1b 3a4940 6b7865 c4a16a e2ba77','1 .6');
+paint('crystal','64492b:0:.9 ffe7ad:.05:.95 ffffea:.13:.16 8c9059:.36:.19 352b14:.79:.5 e0ab65:.94:.85 ffeec3:1:.4');
+item('glass',B(0,0,600,600,'teal')+P('M0 0H196L600 233V403L0 127Z','#fff1bb',.57)+
+  P('M0 72L600 377V419L0 101ZM131 0V355H165V0Z','#322719',.54)+
+  B(0,396,600,204,'floor')+P('M0 399H305L600 579V600H358Z','wheat')+
+  E(341,492,288,45,'pool')+U('bottle',229,469,2.27)+
+  E(432,507,129,36,'pool')+P('M333 286H498L486 473Q413 504 345 473Z','crystal')+
+  P('M335 347Q419 381 495 347L485 463Q415 491 347 461Z','#a96220',.63)+
+  E(416,347,80,17,'#e2b468',.87)+E(416,346,77,15,'#ffdf96',.61)+E(415,285,83,19,'crystal')+
+  L('M333 286C333 260 498 260 498 286S333 313 333 286L345 475Q415 507 486 475L498 286M338 346Q418 318 495 347',ivory,3.4)+
+  L('M343 299L352 469Q433 496 481 464M372 307L376 393M476 318V347M397 486Q443 491 476 480','#fffef3',5,.82)+
+  seq(8,i=>L('M'+(345+i*19)+' 368l12 88 9 -90','#ffdea3',3.8,.6))+
+  P('M390 537Q489 516 518 565Q479 546 390 568Z',ivory,.89)+E(496,544,130,43,'slip',.7)+
+  U('twigleaf',160,514,2.8,169)+U('orange',190,505,1.49)+U('twigleaf',168,454,2.5,206)+B(0,0,600,600,'rim',.55));
+// Vermilion poppies against unprimed linen.
+paint('gesso','fff6ce e7c78d b09c71','.26 1');
+paint('vermilion','ff9639 f44b0d c12907 801603 471607','0 1');
+function bloom(x,y,s,a){
+  let petals=seq(8,i=>G(T(0,0,rnd(.81,1.1),i*45+rnd(-8,7)),P('M0 0Q-70 -32 -59 -81Q-52 -102 -39 -101L-27 -112 -22 -107Q-4 -118 2 -111Q35 -120 41 -96Q68 -92 53 -49L14 9Z','vermilion')+
+    P('M2 0Q-19 -49 -46 -84Q-7 -61 2 0M6 -3L22 -102L19 -24Z','#f76219',.55)+
+    L('M-14 -12L-31 -62M8 -9Q23 -66 40 -86M-19 -105Q-8 -114 11 -108','#ffb756',1.5,.66)));
+  return G(T(x,y,s,a),petals+E(0,0,32,29,'#351812')+seq(38,i=>G('rotate('+i*9.47+')',L('M0 -16V-39','#351709',2)+E(1,rnd(-39,-28),3,4,'#190f09')))+E(0,-3,16,16,'leaf')+
+    seq(10,i=>G('rotate('+i*36+')',L('M0 -4v-12','#d29c42',2))))
+}
+item('poppies',B(0,0,600,600,'gesso')+P('M0 395L600 61V127L0 475ZM443 0H512L319 600H268Z','#6d5938',.24)+
+  L('M311 603Q210 400 138 255M334 603Q312 272 363 159M351 603Q351 460 470 364M262 600Q222 444 164 417Q42 348 59 474','#454220',8)+
+  U('spray',331,635,1.41,21)+U('twigleaf',350,456,3.4,207)+U('twigleaf',237,427,2.8,182)+U('twigleaf',374,446,2.9,-3)+
+  E(61,492,17,36,'leaf')+bloom(370,146,1.06,20)+bloom(155,260,1.33,-13)+bloom(469,351,.8,33)+B(0,0,600,600,'rim',.27));
+// Arcade in sharp shadow.
+paint('brick','eed297 dd8837 953713 572412','0 1');
+paint('vault','1a1410 382518 62432b 301b11');
+item('arcade',B(0,0,600,600,'brick')+P('M0 0H600L0 470Z','#44271d')+
+  B(0,470,600,130,'floor')+B(0,50,600,32,'oak')+
+  seq(3,i=>G(T(i*234-57,0),P('M14 469V237A103 103 0 0 1 220 237V469Z','vault')+
+    P('M57 469V241Q108 120 211 202L220 242V469Z','bay')+
+    P('M57 469V345L104 322 179 376 220 334V469Z','#a45b2c')+B(57,383,163,86,'azure')+
+    L('M5 233A112 112 0 0 1 229 233','#fbd27e',8)+
+    seq(12,j=>G('rotate('+(j*15-82)+' 117 237)',L('M117 114V132','#643318',2)))+
+    P('M0 245H21L16 424H-18L-19 245Z','wheat')+
+    B(-30,226,62,21,'wood')+B(-29,232,60,4,gold)+B(-29,423,60,46,'wood')+
+    P('M57 469H219L-8 600H-184Z','#f6b65a')+L('M58 469H220',ivory,4)))+
+  L('M0 513H600M0 569H600M0 535L600 496',ink,2.6,.79)+B(0,0,600,600,'rim',.46));
+// Rippled highlights on a hammered bowl.
+paint('bronze','250f07 93401a f6a644 703512 f3a945 ffe496 b95a29 683219 482110 1c1611 080b0c 1b130b 864119 eaa552');
+paint('blackwall','100f0e 573722 3d2513 090c0c','1 .8');
+item('basin',B(0,0,600,600,'blackwall')+E(372,189,325,373,'air',.34)+
+  B(0,433,600,167,'oak')+P('M0 435H301L600 592L0 585Z','wheat',.6)+
+  E(320,502,290,43,'pool')+B(215,457,177,35,'bronze')+E(303,494,105,12,'bronze')+
+  E(300,293,232,58,'bronze')+E(300,292,224,53,'#32130c')+
+  U('orange',355,232,2.07)+U('orange',191,219,1.86,-20)+U('orange',282,250,2.16,8)+U('orange',419,264,1.67,32)+
+  U('twigleaf',195,147,3.5,205)+U('twigleaf',286,171,3.9,-42)+U('twigleaf',286,169,2.8,244)+
+  P('M67 289C100 547 493 534 532 287Q325 399 67 289','bronze')+
+  L('M69 291C71 354 539 371 532 287M78 324Q292 428 523 319M206 494Q290 505 398 494','#ffc87a',5)+
+  L('M91 334Q324 429 506 341M122 392Q152 428 213 448','#431803',4,.75)+
+  seq(49,i=>E(rnd(184,318),rnd(364,444),rnd(1,5),rnd(1,2),pick([ink,ivory]),.36))+
+  U('orange',91,492,1.58,-21)+U('twigleaf',61,438,2.3,-3)+B(0,0,600,600,'rim',.59));
+// Soundboard, purfling and bridge in raking light.
+paint('violin','572308 b95b14 ed972e c86414 93300c 532009 150e09');
+paint('ebony','100c0a 3b3029 130e0c 080908');
+item('f',P('M0 0C35 -35 45 4 22 47C7 78 10 111 -15 136Q-34 155 -43 133Q-51 111 -35 116Q-26 119 -33 132Q-22 140 -13 106L-4 68 -12 62 1 62C15 14 39 13 27 -2Q20 -8 15 3Q-1 19 0 0Z','#1a0e08')+L('M-8 71Q-14 124 -34 132M33 -3Q43 14 21 48','#ffb344',2.4));
+const outline='M145 -80Q34 -8 94 171L107 165C142 211 124 265 68 283L75 290Q-41 462 141 632H452Q615 420 501 299L508 283Q437 239 472 163L492 170Q549 0 417 -80Z';
+clip('sound',outline);
+item('cello',B(0,0,600,600,'blackwall')+G('rotate(-14 300 300)',P(outline,'violin')+
+  cut('sound',seq(120,i=>L('M'+i*5+' -60l'+rnd(-8,11)+' 741',pick(['#501707',ivory]),rnd(.5,3),rnd(.02,.14)))+
+    P('M-15 155L591 0V92L20 291ZM-80 360L535 150V170L-75 391Z','#ffcb69',.21))+
+  L(outline,'#ffd377',10)+L(outline,'#431404',5)+
+  U('f',164,212,1.28)+G('translate(576) scale(-1 1)',U('f',164,212,1.28))+
+  P('M238 -180L335 -180 361 221Q287 205 213 221Z','ebony')+L('M238 -80L214 220','#ffbb4b',2)+
+  P('M206 318Q283 296 373 318L359 336Q334 322 346 365H322Q315 339 289 345Q261 341 255 365H232Q243 328 218 340Z','wheat')+
+  E(287,328,13,9,ink)+P('M220 450Q288 416 354 450L327 621H247Z','ebony')+
+  seq(4,i=>L('M'+(252+i*24)+' -100L'+(242+i*31)+' 455','#fff6ca',2.8-i*.44)+E(242+i*31,457,6,7,'metal')))+B(0,0,600,600,'rim',.43));
+// An open book and a ribbon.
+paint('paper','c48340 eac082 fff2bd fff6d8 f9e3ab bd8a4c');
+item('verso',P('M0 0Q-95 -51 -237 -21L-246 299Q-84 280 0 315Z','#4b2411')+
+  P('M0 0Q-73 -62 -222 -36L-239 288Q-97 258 0 310Z','paper')+
+  seq(6,i=>L('M0 '+(302-i*3)+'Q-87 '+(265-i*3)+' -232 '+(282-i*3),'#9a6533',1.6))+
+  P('M0 0Q-89 -68 -214 -48L-224 265Q-82 249 0 299Z','paper')+
+  seq(21,i=>{const y=6+i*11;return L('M-183 '+y+'q73 -5 '+(i%6===5?89:145)+' '+(i%6===5?6:22),'#642e11',2.3,.73)})+
+  L('M0 0Q-108 -73 -213 -49L-222 263','#fffcd9',3));
+item('letters',B(0,0,600,600,'wood')+B(0,0,600,600,'#110e09',.57)+E(309,341,337,251,'pool')+
+  G('translate(312 140) rotate(-18)',U('verso')+G('scale(-1 1)',U('verso'))+
+    L('M-5 0C10 123 -26 240 -16 376','#88230d',18)+L('M-9 1Q-5 94 -21 377','#df7835',2))+
+  P('M0 0H600V93L0 432ZM0 451L600 125V195L0 551Z','#1d130d',.44)+
+  U('spray',498,601,1.26,-29)+B(0,0,600,600,'rim',.51));
+// A sail seen from below, cut across by its own rigging.
+paint('canvas','b47a38 fff4ca ebb760 ffd788 e4a75c a96b2f');
+item('sail',B(0,0,600,600,'azure')+B(0,0,600,600,'#234f54',.6)+
+  E(53,387,160,194,'air',.62)+
+  P('M105 -34Q96 213 0 488L457 341 371 -45Z','canvas')+
+  P('M447 -8Q530 161 595 315L520 349Z','#f5d291')+
+  seq(10,i=>L('M'+(78-i*7)+' '+(i*51)+'Q345 '+(i*50-67)+' 484 '+(i*41-110),'#9a622c',2.2,.78))+
+  L('M375 -8L538 609M0 515L459 365',ink,24)+L('M370 -8L533 609M0 511L454 361',gold,4)+
+  L('M270 -22L475 603M262 -35L459 600M144 0L47 600M96 -10L2 496M389 29L600 251','#201508',4.2)+
+  seq(7,i=>L('M458 '+(333+i*6)+'l33 -9','#ca8842',4))+
+  L('M470 366Q492 504 382 624M510 208L574 600',ink,4)+B(0,0,600,600,'rim',.32));
+// Citrus and an enamel plate, viewed directly from above.
+paint('plate','efe0b3 fff8db d1b184 f4e4b3 fff5ce 867655','r');
+item('slice',E(0,0,86,86,'citrus')+E(-3,-4,79,78,'#fff5bc')+
+  seq(10,i=>G('rotate('+i*36+')',P('M0 -7Q-23 -54 -20 -67Q0 -77 19 -69Q21 -52 0 -7',i%3?'#f88f14':'#ffba21')+
+    seq(5,j=>L('M'+(j-2)+' -17l'+(j-2)*6+' -46','#ffe9a0',rnd(.6,2.7),.63))))+E(0,0,10,10,'#fff4c3'));
+item('plateful',B(0,0,600,600,'teal')+P('M0 153L600 0V281L0 468Z','#f9c46c',.65)+
+  E(322,351,289,274,'pool')+E(257,277,246,247,'plate')+E(257,277,214,211,'#294644')+E(257,277,208,205,'plate')+
+  seq(60,i=>G('rotate('+i*6+' 257 277)',E(257,51,2,5,'#345651')))+
+  U('orange',211,192,2.62)+U('twigleaf',169,103,4,167)+U('twigleaf',176,102,3.3,-22)+
+  E(331,385,126,86,'pool')+U('slice',311,339,1.18)+U('slice',138,364,.87,11)+
+  U('twigleaf',416,156,3.85,102)+U('twigleaf',442,369,4.5,95)+B(0,0,600,600,'rim',.43));
+// Sea wind lifts the scalloped hem of a linen blind.
+item('drape',B(0,0,600,600,'teal')+B(0,0,600,600,'#0f262a',.51)+
+  P('M0 0H600V384Q300 499 0 302Z','linen')+
+  seq(9,i=>{
+    const x=i*79,y=round(451-88*Math.cos(i*.57));
+    return P('M'+x+' -20q-101 223 -52 '+y+'q25 39 80 0Q'+(x-12)+' 165 '+(x+79)+' -20Z','lace')+
+      L('M'+x+' -20q-101 223 -52 '+y+'q25 39 80 0',ivory,4)+
+      L('M'+(x-55)+' '+(y-46)+'q42 31 80 0','#bf8846',3)+
+      seq(6,j=>E(x+j*13-49,round(y-35+16*Math.sin(j*.55)),3,5,'#b7804e',.85))
+  })+P('M0 243L600 18V75L0 310ZM368 0H393L321 592H290Z','#713712',.34)+B(0,0,600,600,'rim',.32));
+// Three dark cherries on the edge of a marble slab.
+paint('wine','dc5324 9b150e 430f0d 150d0c','.42 1');
+item('cherry',P('M0 -74C-133 -126 -135 86 -2 95C116 98 137 -115 0 -74Z','wine')+
+  E(-8,-68,27,8,'#40100b')+E(-43,-39,35,31,'slip',.63)+
+  L('M-67 -31l10 -19 9 2 -9 17M-42 -55l-9 19M-39 -36l4 -10',ivory,4,.78));
+item('stone',B(0,0,600,600,'gesso')+P('M0 0H600V70L0 405Z','#4c2b15',.64)+
+  B(0,388,600,212,'paper')+P('M0 582L600 508V600H0Z','#6d381b')+
+  E(359,436,309,55,'pool')+U('cherry',215,366,1.04)+U('cherry',423,338,1.15,8)+U('cherry',336,434,.82,-22)+
+  L('M215 296Q259 109 367 87Q460 156 437 259M307 380Q390 200 366 85','#4d4e16',9)+
+  U('twigleaf',365,92,5.96,186)+U('twigleaf',365,92,4,39)+B(0,0,600,600,'rim',.35));
+
+// Five real strips. The hole in the centre carries the exact crop of the moving canvas.
+const plates=[
+  [-904,330,.83,[[-310,383,'plateful',1.13],[91,436,'cello',1.12],[545,310,'glass',1.72]]],
+  [-556,325,1.19,[[-815,352,'letters',1.47],[-445,385,'harbour',1],[-42,384,'glass',1],[360,375,'letters',1.04]]],
+  [-213,426,1.02,[[-693,420,'drape',1],[273,395,'basin',1.13]]],
+  [231,325,.75,[[-806,390,'stone',1.12],[-398,397,'poppies',1],[17,395,'arcade',1],[430,368,'plateful',1.44]]],
+  [574,330,1.25,[[-715,515,'harbour',1.56],[-182,365,'sail',1],[201,385,'poppies',1.43]]]
+];
+function plate(w,row){
+  const [y,h,id,z]=row,s=Math.max(w,h)*z/600;
+  return '<svg y="'+y+'" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" overflow="hidden">'+
+    U(id,round((w-600*s)/2),round((h-600*s)/2),s)+B(0,0,w,h,'#211306',.11)+'</svg>'
+}
+
+
+// 전시실 밖까지 이어지는 빛. 1600 × 900 풍경 두 점에 같은 해안과 다른 원근을 쓴다.
+paint('dim','0f0e0c:0:0 0f0e0c:.18:.56 0f0e0c:.36:.74 0f0e0c:1:.85');
+paint('shaft','bb844b:0:.45 82502b:.48:.29 301a0c:1:0');
+paint('twilight','3d5653 9f8860 e5a356 ffd18b ffe6a8','0 1');
+paint('water','edbc74 94845e 53635a 24444a 102c30','0 1');
+paint('halo','ffde90:0:.85 e7932f:.42:.56 c96822:1:0','r');
+paint('sienna','352016 361c13 66351c b56832 644129','1 .7');
+paint('lime','57331f cc9154 ffd891 f6be64 99441f 3d271c');
+paint('night','0e0d0b:0:0 0f0e0c:.72:.24 0f0e0c:1:.95','0 1');
+paint('soot','0f0e0c:0:.91 0f0e0c:.76:.42 0f0e0c:1:0','0 1');
+const black='#0f0e0c';
+const seaSky=B(0,0,1600,445,'twilight')+
+  seq(59,i=>{const x=rnd(-100,1498),y=rnd(28,370),w=rnd(48,250);
+    return G(T(x,y),P('M0 0q23 -7 50 -8t'+w+' 10Q72 11 0 0',pick([ivory,'#67422d',gold]),rnd(.04,.18)))})+
+  E(981,348,481,373,'halo')+E(981,351,60,60,'#fff6c5')+
+  P('M0 280L135 287 264 349 363 364 410 385 460 382 572 410 701 415 826 445H0Z','#a06b44')+
+  P('M0 343L119 331 290 375 396 421 613 445H0Z','#704533')+
+  P('M1600 292L1502 340 1406 358 1332 384 1275 390 1186 426 1099 445H1600Z','#875134')+
+  B(0,444,1600,456,'water')+waves(-4,449,1600,455,983,1550)+
+  seq(165,i=>{const y=rnd(0,452),w=rnd(7,85),x=round(982+rnd(-1,1)*(76+y*.3));return P('M'+x+' '+round(y+445)+'l'+w+' -2 -18 '+rnd(1,7)+'h-'+w+'Z','#ffea9c',rnd(.24,.84))})+
+  P('M0 355L223 388 280 427 345 449 506 457 576 477 391 493 223 515 0 510Z','#413325')+
+  P('M1600 362L1490 407 1420 420 1381 443 1285 453 1212 464 1392 474 1600 488Z','#563d28')+
+  seq(36,i=>{const x=rnd(1330,1600),y=round(464-(x-1330)*.25+rnd(-5,12)),w=rnd(8,21);
+    return B(x,y-9,w,11,ivory)+B(x+w*.7,y-9,w*.3,11,'#a56c37')+P('M'+x+' '+(y-9)+'l4 -5h'+w+'l4 5Z','#8c361b')+B(x+3,y-5,3,5,'#805232')})+
+  L('M697 295q14 -7 26 8q6 -12 17 -13M758 263q9 -3 16 7q3 -9 15 -9M658 309q9 -2 15 6q3 -5 8 -6','#513a27',3);
+item('cape',seaSky+
+  tree(84,584,2.5)+tree(155,587,2.14)+tree(194,588,1.36)+
+  P('M0 401L74 429 108 481 226 521 249 577 334 601 418 681 418 744 585 838 787 900H0Z','#25281b')+
+  P('M1600 571L1482 618 1461 687 1427 690 1365 771 1211 831 1176 900H1600Z','#151f18')+
+  seq(122,()=>{const x=rnd(-60,538),y=round(515+x*.78+rnd(-34,76));
+    return E(x,y,rnd(16,65),rnd(8,32),pick(['#383b1d','#555127','#211f16','#a57128']),.9)})+
+  U('spray',226,795,1.51,24)+U('spray',456,932,1.15,-34)+U('spray',1478,881,1.56,-9)+
+  B(0,0,1600,900,'rim',.38));
+const arcadeOpening='M-148 643V300A148 148 0 0 1 148 300V643Z';
+clip('openings',seq(5,i=>{const x=95+364*i;return 'M'+(x-148)+' 643V300a148 148 0 0 1 296 0V643Z'}));
+item('column',B(-47,279,94,12,'wood')+B(-40,291,80,16,'lime')+B(-30,308,60,309,'lime')+
+  P('M-31 306H31V389L-31 350Z','#49250f',.7)+
+  seq(6,i=>L('M'+(i*10-26)+' 315v276','#683719',2,.57))+
+  E(0,307,42,8,'wood')+B(-34,311,68,6,'metal')+B(-34,596,68,11,'metal')+
+  B(-38,607,76,22,'lime')+B(-49,628,98,14,'wood')+B(-49,628,98,3,gold));
+item('loggia',B(0,0,1600,900,'sienna')+
+  P('M428 0H1600V580Z','#272018',.64)+B(0,39,1600,24,'oak')+B(0,64,1600,5,gold)+
+  B(0,642,1600,258,'floor')+
+  seq(5,i=>P('M'+(i*364-52)+' 642h296l-548 258h-317Z','wheat',.93))+
+  seq(20,i=>L('M'+(i*118-352)+' 642L'+(i*211-1247)+' 900','#261a13',4))+
+  seq(6,i=>{const y=642+Math.pow(i/6,1.7)*270;return L('M0 '+y+'h1600',ivory,2,.5)+L('M0 '+(y+3)+'h1600','#2e1a0e',5,.89)})+
+  seq(5,i=>G(T(95+i*364,0),L(arcadeOpening,'#351d0f',57)+L('M-165 306a165 165 0 0 1 330 0','#df9243',17)+
+    L('M-168 306a168 168 0 0 1 336 0','#ffdf95',3)+
+    seq(18,j=>G('rotate('+(j*10-85)+' 0 300)',L('M0 112v44','#481c08',4)+L('M4 115v35','#b56529',1.8)))+
+    P('M-19 104H19L13 147H-13Z','lime')))+
+  cut('openings',seaSky+tree(573,690,2.13)+tree(526,691,1.72)+B(0,593,1600,49,'oak')+B(0,593,1600,5,'wheat'))+
+  seq(4,i=>U('column',277+364*i,0))+E(957,362,489,410,'air',.27)+B(0,0,1600,900,'rim',.49));
+item('seams',seq(3,i=>{const y=(i+2)*51,x=78-(i+2)*7;
+  return seq(43,j=>{const t=j/45,u=1-t,px=round(u*u*x+2*u*t*345+t*t*484),py=round(u*u*y+2*u*t*(50*(i+2)-67)+t*t*(41*(i+2)-110));
+    return L('M'+px+' '+(py+3)+'l4 -6','#ffd686',1.8)+L('M'+px+' '+(py+4)+'l4 -6','#704222',.82)
+  })
+}));
+item('trace',L('M131 446H245V516H131ZM245 516L332 557H721','#fff0c6',1.8,.92)+E(721,557,5,5,ivory));
+clip('lens','M58 431a406 406 0 1 1 812 0a406 406 0 1 1 -812 0');
+item('detail',B(0,0,1600,900,black)+G('translate(-150 0)',projection(true),.6)+
+  E(464,431,414,414,'metal')+E(464,431,411,411,black)+
+  cut('lens',G('translate(504 463) scale(5.8) translate(-681 -469)',U('studio'))+B(58,25,812,812,'rim',.44))+
+  L('M458 37A394 394 0 0 1 845 339M85 539A394 394 0 0 0 343 807',ivory,2,.64));
+// 세 작품을 벽에 건 모습. 같은 높이의 시선에서 액자 단면과 그림자를 그린다.
+paint('salonWall','161411 503624 875c36 674528 382318 24190f','0 1');
+const frame=(x,y,w,h,id)=>{
+  const s=id==='studio'?w/1600:w/600;
+  return G(T(x,y),B(-12,0,w+57,h+49,'#100c08',.67)+B(-20,-20,w+40,h+40,'metal')+
+    B(-16,-16,w+32,h+32,'oak')+B(-9,-9,w+18,h+18,'wheat')+B(-6,-6,w+12,h+12,ink)+U(id,0,0,s))
+};
+item('salon',B(0,0,1600,900,'salonWall')+B(0,665,1600,235,'floor')+
+  seq(17,i=>L('M'+(i*100)+' 669L'+(i*175-600)+' 900',ink,3))+
+  L('M0 703H1600M0 753H1600M0 828H1600',ink,5)+
+  B(0,627,1600,34,'wood')+B(0,625,1600,3,gold)+B(0,660,1600,8,ink)+
+  seq(3,i=>{const x=[249,800,1351][i];return E(x,377,i===1?467:325,389,'air',.37)+B(x-23,574,46,23,'#d6bf8d')+
+    L('M'+(x-18)+' 580h31m-31 4h22m-22 5h14',ink,1)})+
+  frame(89,219,320,320,DATA.wall[0])+frame(512,217,576,324,DATA.wall[1])+frame(1191,219,320,320,DATA.wall[2])+
+  E(796,821,620,70,'pool')+P('M502 679H1120L1181 725H443Z','wheat')+
+  B(443,725,738,26,'oak')+B(443,725,738,4,gold)+
+  seq(2,i=>G(T(490+i*582,0),B(0,749,54,74,'wood')+B(5,749,3,74,gold)+B(45,745,32,47,ink)))+
+  B(0,0,1600,900,'night')+B(0,0,1600,203,'soot'));
+// 작업실. 나무 이젤, 그림 앞에 놓인 팔레트와 붓통.
+item('brush',B(-4,-193,8,236,'wood')+B(-5,-201,10,44,'metal')+
+  P('M-5 -200Q-16 -220 1 -240Q12 -223 5 -200Z','wheat')+L('M-2 -205L0 -231M2 -202V-219',ink,1));
+item('atelier',B(0,0,800,600,'plaster')+P('M0 36L800 405V567L0 191Z','light')+
+  L('M0 107L800 477M107 14V370M657 289V573','#371e0d',19,.66)+
+  E(252,213,397,324,'air',.47)+B(348,0,48,537,'wood')+
+  P('M291 38H332L201 584H157ZM396 38H433L606 596H556Z','wood')+
+  G('translate(127 86) rotate(-4)',B(-7,-7,502,289,'oak')+U('studio',0,0,.305)+B(-25,275,538,26,'wood')+
+    B(-20,275,530,6,gold)+B(196,-28,94,30,'wood')+E(242,-17,7,7,'metal'))+
+  B(0,481,800,119,'oak')+P('M0 483H435L633 600H0Z','wheat')+
+  E(566,527,247,39,'pool')+E(292,551,258,31,'pool')+
+  G('translate(271 510) rotate(5)',E(0,6,212,53,'oak')+E(0,0,212,52,'wheat')+E(141,3,36,15,'oak')+
+    ['#cb260a','#e3b66b','#fffbd7','#743015','#31534c','#221d18'].map((c,i)=>G(T(-160+i*48,13-42*Math.sin(i*.6)),P('M-18 6Q-11 -12 3 -8L22 -1L10 7Z',c)+L('M-11 1L3 -5',ivory,2,.6))).join(''))+
+  seq(10,i=>U('brush',640,471,rnd(.84,1.26),-26+i*6))+
+  P('M565 349Q631 373 716 349L696 512Q639 536 584 510Z','bronze')+
+  L('M565 350Q632 377 716 350M569 366Q625 390 713 364M581 501Q625 522 697 503',ivory,4)+
+  U('orange',498,534,1.12,-7)+U('twigleaf',489,491,1.9,201)+B(0,0,800,600,'rim',.5));
+item('sundial',P('M518 0H1600V575Z','#be884b',.23)+P('M619 0L1600 473V514ZM801 0L1600 375V409ZM1279 0V900H1342V0Z','#8d5a30',.18)+
+  G('translate(1512 943) scale(1.78) rotate(-27)',U('spray'),.86));
+
+// 그림 원판과 직조 무늬를 문서 전체에서 한 번만 정의한다.
+const view='0 0 1600 900';
+const wide=new Set(['studio','cape','loggia','trace','detail','salon','sundial']);
+const size=id=>wide.has(id)?[1600,900]:id==='atelier'?[800,600]:[600,600];
+$('#plates').innerHTML='<defs>'+defs+'<filter id="c15-fibre" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">'+
+  '<feTurbulence baseFrequency=".49 .63" numOctaves="3" seed="15" stitchTiles="stitch"/>'+
+  '<feColorMatrix type="matrix" values=".75 .75 .75 0 -.625 .75 .75 .75 0 -.625 .75 .75 .75 0 -.625 0 0 0 0 1"/></filter>'+
+  '<pattern id="c15-grain" width="220" height="220" patternUnits="userSpaceOnUse"><rect width="220" height="220" filter="url(#c15-fibre)"/></pattern></defs>';
+const fibre=svg(view,B(0,0,1600,900,'grain'));
+const descriptions={
+  detail:'둥근 확대경으로 본 창살과 흰 돛단배',salon:'갈색 벽에 걸린 커튼, 오후 네 시의 창, 세 척의 돛단배와 긴 나무 의자',
+  atelier:'작업 중인 캔버스 앞에 놓인 붓과 팔레트'
+};
+all('[data-art]').forEach(el=>{
+  const {art,view:crop}=el.dataset,box=crop||'0 0 '+size(art).join(' ');
+  el.setAttribute('data-bleed','');
+  el.innerHTML=svg(box,U(art)+(art==='sail'?U('seams'):'')).replace('<svg ','<svg preserveAspectRatio="xMidYMid slice" ');
+  if(DATA.works[art]||descriptions[art]){
+    el.setAttribute('role','img');el.setAttribute('aria-label',descriptions[art]||titleOf(art));
+  }
+});
+all('.slide:not([data-focus]):not(.end)').forEach(el=>el.insertAdjacentHTML('beforeend','<div class="weave" aria-hidden="true">'+fibre+'</div>'));
+
+// 목차의 한 칸은 한 작품이다. 각 구간은 대표작 한 점을 가로로 잘라 연결한다.
+const plot=$('.plot');
+let used=0;
+DATA.rooms.forEach(({art,title,count,line},i)=>{
+  const unit=1448/sum,x=unit*used,w=count*unit,h=284,s=Math.max(w,h)/600;
+  const picture=U(art,(w-600*s)/2,(h-600*s)/2,s)+
+    seq(count-1,j=>B((j+1)*unit-1,0,2,h,'#eee6d6',.84));
+  plot.insertAdjacentHTML('beforeend','<div class="reveal'+(i===0?' on':'')+'" '+(i?'data-step="'+i+'"':'')+' data-build="custom" style="left:'+x+'px;width:'+w+'px;height:470px">'+
+    '<div data-bleed class="art" style="top:0;left:0;width:'+w+'px;height:'+h+'px;z-index:0">'+svg('0 0 '+w+' '+h,picture)+'</div>'+
+    '<div class="row" style="width:'+(w-32)+'px"><em>'+title+'</em><span class="num">'+format(count)+'<i>점</i></span><p>'+line+'</p></div></div>');
+  used+=count;
+});
+plot.insertAdjacentHTML('afterbegin','<div aria-hidden="true" style="inset:0 0 auto;height:284px;background:var(--soft)">'+
+  svg('0 0 1448 284',seq(sum-1,j=>B((j+1)*1448/sum-1,0,2,284,'#eee6d6')))+'</div>');
+// 창가 그림은 처음부터 보인다. 이어지는 두 구간은 수량을 먼저 제시한다.
+all('.reveal',plot).forEach(el=>{
+  const row=$('.row',el);
+  row.style.left=el.style.left;
+  plot.append(row);
+  el.style.height='284px';
+});
+
+// [중심 x,y, 폭, 높이, 배율, 각도, 원판의 초점 x,y].
+// 작은 정방형 그림도 원비율을 지키며 프레임의 높이·폭과 독립적으로 움직인다.
+const HANG={
+  studio: {tilt:25,way:-1,skip:0, end:[402,428,692,752,752/900,0,700,450]},
+  drape: {tilt:-25,way:1,skip:4,end:[1094,413,900,778,1.5,0,300,316]},
+  glass: {tilt:25,way:0,skip:7,end:[464,413,848,780,1.46,0,300,300]},
+  poppies: {tilt:-25,way:-1,skip:9,end:[800,305,1488,526,2.48,0,300,215]},
+  harbour: {tilt:25,way:1,skip:2,end:[1090,421,908,758,1.52,0,300,300]},
+  cape: {tilt:-25,way:0,skip:6,end:[800,431,1488,642,.93,0,800,449]}
+};
+const mix=(a,b,k)=>a+(b-a)*k,span=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a)));
+const smooth=t=>t*t*(3-2*t),out=t=>1-(1-t)**3;
+const unit=x=>round(x)+'px';
+const atlas=['plateful','cello','glass','letters','harbour','drape','basin','stone','poppies','arcade','sail'];
+function mount(el,config,id){
+  const rack=$('.rack',el),negative=$('.negative',el);
+  rack.style.transform='rotate('+config.tilt+'deg)';
+  const strips=plates.map(([x,w,k,rows],i)=>{
+    const strip=document.createElement('div'),top=rows[0][0],last=rows[rows.length-1],h=last[0]+last[1]-top;
+    strip.className='strip';
+    strip.style.cssText='left:'+unit(x)+';top:'+unit(top)+';width:'+unit(w)+';height:'+unit(h);
+    const order=rows.map(([y,r,name,z])=>{
+      let n=(atlas.indexOf(name)+config.skip)%atlas.length;
+      return [y,r,atlas[n]===id?atlas[(n+2)%atlas.length]:atlas[n],z];
+    });
+    strip.innerHTML=svg([0,top,w,h].join(' '),order.map(row=>plate(w,row)).join(''));
+    rack.appendChild(strip);
+    return {strip,k,dir:config.way||(i%2?-1:1)}
+  });
+  const [W,H]=size(id);
+  negative.style.width=unit(W);negative.style.height=unit(H);
+  const mask={
+    studio:B(841,0,759,900,'dim'),
+    glass:B(412,0,188,600,'dim'),
+    drape:G('translate(164 0) scale(-1 1)',B(0,0,164,600,'dim')),harbour:G('translate(168 0) scale(-1 1)',B(0,0,168,600,'dim')),
+    poppies:B(0,222,600,110,'night'),cape:B(0,98,1600,202,'soot')+B(0,514,1600,304,'night')
+  };
+  negative.innerHTML=svg('0 0 '+W+' '+H,U(id)+'<g class="dim">'+mask[id]+'</g>');
+  const dim=$('.dim',negative);
+  $('.weave',el).innerHTML=fibre;
+  const small=[800,450,426,510,510/H,config.tilt,id==='studio'?700:W/2,H/2];
+  const big=[800,426,1504,816,1504/W,0,W/2,id==='poppies'?240:H/2];
+  function setPose(t){
+    const a=span(t,280,1100),b=span(t,1100,1850);
+    const e=1-(1-a)**3*(1+1.7*a),f=smooth(b);
+    const [x,y,w,h,s,r,cx,cy]=small.map((v,i)=>mix(mix(v,big[i],e),config.end[i],f));
+    const l=Math.max(0,cx-w/(2*s)),right=Math.max(0,W-cx-w/(2*s));
+    const u=Math.max(0,cy-h/(2*s)),bot=Math.max(0,H-cy-h/(2*s));
+    negative.style.clipPath='inset('+[u,right,bot,l].map(unit).join(' ')+')';
+    negative.style.transform='translate('+unit(x)+','+unit(y)+') rotate('+r+'deg) scale('+s+') translate('+unit(-cx)+','+unit(-cy)+')';
+  }
+  setPose(0);dim.style.opacity=0;
+  return {strips,setPose,dim,rack}
+}
+const rimLight=id=>{
+  if(id==='studio'){
+    const [x,y,,,s]=HANG.studio.end;
+    return G(T(x-700*s,y-450*s,s),projection(true));
+  }
+  if(id==='poppies')return G('translate(1320 443) rotate(53) scale(1.48)',U('spray'),.28);
+  if(id==='cape')return '';
+  const light=G('translate(-280 153) rotate(-6)',projection(true),.86);
+  return id==='glass'?light:G('translate(1600 0) scale(-1 1)',light)
+};
+const gallery=new Map();
+function build(el){
+  const id=el.dataset.focus,config=HANG[id];
+  el.insertAdjacentHTML('afterbegin','<div class="prints" aria-hidden="true" data-bleed><div class="spill"></div><div class="rack"></div><div class="negative"></div><div class="weave"></div><div class="vignette"></div></div>');
+  const get=q=>$(q,el),prints=get('.prints'),legend=get('.legend'),members=[...legend.children];
+  const {strips,setPose,dim,rack}=mount(prints,config,id);
+  const spill=get('.spill'),weave=get('.weave'),shade=get('.vignette');
+  spill.innerHTML=svg(view,B(0,0,1600,900,black)+rimLight(id));
+  const selection=get('.selection'),credit=get('.credit'),part=get('.credit span');
+  const title=get('.exhibit'),txt=title.textContent;
+  title.setAttribute('aria-label',txt);
+  title.textContent='';
+  const letters=[...txt].map(c=>{
+    const span=document.createElement('span');
+    span.textContent=c===' '?'\u00a0':c;
+    if(c===' ')span.className='space';
+    title.append(span);return span;
+  }).filter(x=>x.className!=='space');
+  const end=Math.max(2540,1976+(letters.length-1)*55);
+  const revealWidth=parseFloat(getComputedStyle(legend).width);
+  let at=0,frame=0;
+  function show(t){
+    at=t;
+    const p=span(t,0,750),pull=2140*(.06*p+.94*p**2.38);
+    rack.style.visibility=p===1?'hidden':'visible';
+    for(const {strip,k,dir} of strips)strip.style.transform='translateY('+unit(dir*pull*k)+')';
+    setPose(t);
+    prints.classList.toggle('moving',t>0&&t<1850);
+    const focus=smooth(span(t,1150,1590)),cap=smooth(span(t,716,1030));
+    dim.style.opacity=focus;
+    spill.style.opacity=smooth(span(t,1390,1850));
+    weave.style.opacity=.67-.17*focus;
+    if(selection)selection.style.opacity=1-smooth(span(t,0,270));
+    shade.style.opacity=1-smooth(span(t,160,644));
+    credit.style.opacity=cap;
+    part.style.opacity=smooth(span(t,1130,1430));
+    letters.forEach((letter,i)=>{
+      const k=span(t,1320+55*i,1976+55*i);
+      letter.style.transform='translateY('+unit((1-out(k))*236)+')';
+    });
+    const reveal=out(span(t,1610,2460));
+    legend.style.clipPath='inset(0 '+unit(revealWidth*(1-reveal))+' 0 0)';
+    members.forEach((node,i)=>{
+      const u=out(span(t,1610+123*i,2171+123*i));
+      node.style.opacity=u;node.style.transform='translateY('+unit(18*(1-u))+')';
+    });
+  }
+  function cancel(){cancelAnimationFrame(frame);frame=0}
+  function play(step,enter,instant){
+    cancel();
+    const to=id==='studio'?[0,1100,end][step]:end;
+    if(instant){show(to);return}
+    if(enter)show(0);
+    const start=at;
+    if(start===to)return;
+    const now=performance.now(),wait=enter?410:0;
+    function draw(ms){
+      const elapsed=Math.max(0,ms-now-wait);
+      const delta=Math.min(Math.abs(to-start),elapsed);
+      show(start+Math.sign(to-start)*delta);
+      if(delta<Math.abs(to-start))frame=requestAnimationFrame(draw)
+    }
+    frame=requestAnimationFrame(draw);
+  }
+  el.renderAt=ms=>{cancel();show(Math.max(0,Math.min(end,Number(ms)||0)))};
+  show(0);gallery.set(el,{play,cancel});
+}
+all('[data-focus]').forEach(build);
+mount($('.end'),HANG.studio,'studio');
+Deck.on('slidechange',({prev})=>gallery.get(prev)?.cancel());
+Deck.on('stepchange',({slide,step,from,instant})=>gallery.get(slide)?.play(step,from===-1,instant||Deck.reduced));
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+reduced.addEventListener('change',e=>{if(e.matches&&!Deck.exporting&&Deck.index>=0){
+  Deck.go(Deck.index,Deck.steps());gallery.get(Deck.slides[Deck.index])?.play(Deck.steps(),false,true)
+}});
+})();
+</script>
+</body>
+</html>

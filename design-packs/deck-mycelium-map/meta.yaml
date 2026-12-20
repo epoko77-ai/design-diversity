@@ -1,0 +1,24 @@
+slug: deck-mycelium-map
+display_name: Mycelium Map
+track: deck
+family: mycelium-map
+summary: 가상 환경단체 흙숨의 가을 토양 조사 18장으로, 등고선 위의 균사가 23곳을 잇고 픽셀로 나뉜 지도가 두 숲 사이의 습지로 확대된다.
+axes: { color: dark-neon, type: bold-sans, layout: full-bleed, space: dense, motion: organic }
+use_case: 환경 연간 보고 · 연구 성과 발표 · 지역 네트워크
+sources:
+  - { title: "A Hidden Infrastructure — SPUN(2025) — 움직임 문법만 참고", url: "https://a-hidden-infrastructure.spun.earth/", type: motion-reference }
+  - { title: "A Hidden Infrastructure — SPUN(2025)", url: "https://a-hidden-infrastructure.spun.earth/", type: website }
+license: "명세·토큰·템플릿은 이 저장소 라이선스를 따른다. 단체·인용·조사 지점·수치는 가상이며, 지형과 식생 그림은 코드로 생성한다."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 18
+preview_slide: 1
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [1, 6, 7, 9, 12, 15, 17, 18]
+fonts:
+  - { name: Pretendard Variable, role: "한글 제목·본문·지명, 굵기 600~800", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: IBM Plex Mono, role: "지점 번호·계통 코드·수량·눈금, 굵기 500~600", license: OFL-1.1, url: "https://fonts.google.com/specimen/IBM+Plex+Mono" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

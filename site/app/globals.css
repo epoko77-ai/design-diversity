@@ -1276,3 +1276,10 @@ img {
 @media (max-width: 760px) {
   .toolbar .seg-btn { padding: 9px 4px; gap: 4px; white-space: nowrap; font-size: 13px; }
 }
+
+/* 2026-12 HTML 발표 홍보 — NEW 라벨 */
+.hero-new { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; padding: 6px 12px 6px 6px; border-radius: 999px; background: var(--ink, #111); color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; letter-spacing: -0.01em; }
+.hero-new b { background: #ff4d2e; color: #fff; border-radius: 999px; padding: 2px 8px; font-size: 11px; letter-spacing: 0.04em; }
+.hero-new:hover { opacity: .88; }
+.new-tag { display: inline-block; vertical-align: middle; margin-left: 6px; background: #ff4d2e; color: #fff; border-radius: 999px; padding: 2px 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; }
+#decks { scroll-margin-top: 80px; }

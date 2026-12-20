@@ -1,0 +1,24 @@
+slug: deck-stripe-glyph
+display_name: Stripe Glyph
+track: deck
+family: stripe-glyph
+summary: 제4회 띠 디자인 페스티벌의 전시와 토크, 인쇄 워크숍을 소개하는 18장 발표 덱으로, 스물두 줄로 짠 연도와 개막 월이 두 고리를 거쳐 서로 바뀐다.
+axes: { color: vivid-primary, type: heavy-display, layout: modular, space: balanced, motion: kinetic }
+use_case: 디자인·음악 페스티벌 프로그램 공개, 브랜드 리뉴얼 발표
+sources:
+  - { title: "Muir McNeil — Hamish Muir · Paul McNeil — 움직임 문법만 참고", url: "https://muirmcneil.com/", type: motion-reference }
+  - { title: "Muir McNeil — Hamish Muir · Paul McNeil", url: "https://muirmcneil.com/", type: website }
+license: "명세·토큰·템플릿은 이 저장소의 라이선스를 따른다. 글리프와 인물 도안은 직접 구성했으며 축제·행사장·등장인물·일정·수치는 가상이다."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 18
+preview_slide: 1
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [1, 4, 7, 10, 16, 17, 18]
+fonts:
+  - { name: Pretendard, role: "행사명·제목·본문·범례·시간표 700", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: IBM Plex Mono, role: "장 번호·발표 시계 500", license: OFL-1.1, url: "https://fonts.google.com/specimen/IBM+Plex+Mono" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

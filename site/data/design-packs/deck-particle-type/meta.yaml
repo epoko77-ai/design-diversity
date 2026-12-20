@@ -1,0 +1,23 @@
+slug: deck-particle-type
+display_name: Particle Type
+track: deck
+family: particle-type
+summary: 가상 반도체 가온칩 G2의 강의 자막 시험을 소개하는 20장짜리 기술 키노트로, 4,000개의 입자가 처리량 3.2배에서 칩의 회로와 코어를 거쳐 평균 전력 0.8W로 모인다.
+axes: { color: vivid-primary, type: heavy-display, layout: poster, space: spacious, motion: particle-morph }
+use_case: 기술 키노트 · AI 하드웨어 제품 발표
+sources:
+  - { title: "Interactive Particles Slideshow — Francesco Trillini · Codrops(2013) — 움직임 문법만 참고. 글자 픽셀을 표본으로 뽑아 입자의 목표점으로 쓰는 모핑.", url: "http://tympanus.net/Development/InteractiveParticlesSlideshow/", type: motion-reference }
+license: "디자인 명세·토큰·템플릿은 이 저장소 라이선스를 따른다. 회사·제품·인물·인터뷰·시험·일정은 모두 가상이다."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 20
+preview_slide: 1
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [1, 4, 6, 10, 12, 14, 20]
+fonts:
+  - { name: Inter Tight, role: "입자 원판의 숫자·영문과 축 눈금, 장 번호 800", license: OFL-1.1, url: "https://fonts.google.com/specimen/Inter+Tight" }
+  - { name: Pretendard, role: "한글 제목과 발표 문장 700, 설명과 출처 600, 제품명 800", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

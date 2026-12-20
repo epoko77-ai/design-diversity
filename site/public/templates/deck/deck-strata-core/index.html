@@ -1,0 +1,2079 @@
+<!doctype html>
+<!--
+  코어 샘플 · 결제 지연 사후 분석 / deck-strata-core
+  고치는 법
+  · 색과 글꼴은 pack 스타일의 :root, 수치와 일정은 마지막 스크립트 DATA에서 바꾼다.
+  · 장 추가·삭제는 section 전체 단위다. data-scene은 아래 장면 함수명, data-steps는 추가 빌드 수다.
+    새 장면은 scenes에 등록한다. 같은 장면을 복제해도 캔버스와 빌드 상태는 독립이다.
+  · 카피는 heads와 각 장면 함수, 노트는 장 안의 aside.notes에 쓴다. {{키}}는 facts 값으로 채운다.
+  · 14장 figure 안에 사진을 넣을 때는 아래 캔버스 그림 위를 4:3으로 채운다. 캡션은 지워도 된다.
+  · → 진행, ← 복귀, S 발표자 보기, G 전체 보기, ?export 인쇄. 공통 엔진은 --sync로만 갱신한다.
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>결제 지연 사후 분석 · 결제 플랫폼팀</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&amp;family=IBM+Plex+Sans+KR:wght@700&amp;display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet">
+<style id="deck-base">
+/*! deck_base.css v1.0 · design-diversity 'HTML 발표' 공통 엔진 CSS · 2026-11-28
+ * <style id="deck-base">에 그대로 인라인한다(수정 금지). 팩 CSS는 그 뒤 <style>에서 덮어쓴다.
+ * 팩이 :root에서 재정의하는 변수
+ *   --deck-letterbox 레터박스 · --deck-ui-fg 장 번호·진행 막대 색 · --deck-accent 그리드 선택 테두리 · --deck-focus 포커스 링
+ *   --deck-dur / --deck-ease 장 전환 · --deck-step-dur 기본 빌드 페이드 · --deck-ui-font 장 번호 글꼴
+ *   --deck-panel-bg / --deck-panel-fg / --deck-panel-w 발표자 보기 · --deck-grid-bg 그리드 바탕
+ * 단계 요소의 기본 페이드는 :where()라 특이성이 0이다. 팩 규칙이 언제나 이기므로 단계 요소에 opacity를 직접 주지 않는다.
+ */
+:root{--deck-letterbox:#0b0b0c;--deck-ui-fg:currentColor;--deck-accent:#ffd21f;--deck-focus:#ffd21f;--deck-dur:.42s;--deck-ease:cubic-bezier(.2,.7,.2,1);--deck-step-dur:.45s;--deck-ui-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--deck-panel-bg:#141414;--deck-panel-fg:#ececec;--deck-panel-w:400px;--deck-grid-bg:#0b0b0c}
+html,body{margin:0;height:100%}
+body{background:var(--deck-letterbox);overflow:hidden}
+.deck{position:absolute;left:var(--deck-cx,50%);top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--deck-scale,1));transform-origin:50% 50%;overflow:hidden}
+.slide{position:absolute;left:0;top:0;width:1600px;height:900px;box-sizing:border-box;overflow:hidden;opacity:0;visibility:hidden;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s linear var(--deck-dur)}
+.slide.is-active{opacity:1;visibility:visible;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s}
+.slide>.notes{display:none}
+:where(.slide [data-step]:not([data-build=custom])){opacity:0;transition:opacity var(--deck-step-dur) var(--deck-ease)}
+:where(.slide [data-step].on:not([data-build=custom])){opacity:1}
+.deck-num{position:absolute;right:48px;bottom:30px;z-index:5;font:500 14px/1 var(--deck-ui-font);letter-spacing:.08em;color:var(--deck-ui-fg);opacity:.6;pointer-events:none}
+.deck-ui{position:absolute;left:0;right:0;bottom:0;z-index:20;color:var(--deck-ui-fg);pointer-events:none}
+.deck-progress{position:absolute;left:0;right:0;bottom:0;height:4px}
+.deck-progress i{display:block;width:0;height:100%;background:currentColor;opacity:.45;transition:width .5s var(--deck-ease)}
+.deck-goto{position:absolute;left:48px;bottom:22px;padding:6px 12px;font:600 18px/1.2 var(--deck-ui-font);background:var(--deck-panel-bg);color:var(--deck-panel-fg);opacity:0;transition:opacity .15s}
+.deck-goto.on{opacity:1}
+.deck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.deck :focus-visible,.deck-panel :focus-visible{outline:3px solid var(--deck-focus);outline-offset:3px}
+.deck-black .deck{visibility:hidden}
+/* G — 그리드 */
+.deck.is-grid{background:var(--deck-grid-bg)}
+.deck.is-grid .slide{opacity:1;visibility:visible;transform-origin:0 0;cursor:pointer;transition:opacity .25s}
+.deck.is-grid .slide.is-active{transition:transform .4s var(--deck-ease)}
+.deck.is-grid .slide *{pointer-events:none}
+.deck.is-grid .slide.is-sel{outline:calc(4px / var(--deck-gsc,.2)) solid var(--deck-accent)}
+.deck.is-grid .deck-ui{display:none}
+.deck-gl{position:absolute;inset:0;z-index:30;display:none;pointer-events:none;font:500 13px/1.2 var(--deck-ui-font);color:var(--deck-panel-fg)}
+.deck.is-grid .deck-gl{display:block}
+.deck-gl span{position:absolute;white-space:pre;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+/* S — 발표자 보기 */
+.deck-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;box-sizing:border-box;width:var(--deck-panel-w);padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--deck-panel-bg);color:var(--deck-panel-fg);font:16px/1.6 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:auto;word-break:keep-all;overflow-wrap:break-word}
+.deck-panel[hidden]{display:none}
+.deck-panel header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dp-pos{font:600 13px/1.4 var(--deck-ui-font);letter-spacing:.04em}
+.dp-time{font:600 36px/1 var(--deck-ui-font);font-variant-numeric:tabular-nums;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.dp-step,.dp-next{margin:0;font:500 13px/1.4 var(--deck-ui-font);opacity:.7}
+.dp-next{padding-top:12px;border-top:1px solid}
+.dp-notes{flex:1;font-size:20px;line-height:1.65;overflow:auto}
+.dp-notes p{margin:0 0 .7em}
+.deck-panel footer{display:flex;gap:8px}
+.deck-panel footer button{padding:8px 12px;font:500 13px/1 system-ui,sans-serif;color:inherit;background:none;border:1px solid;border-radius:2px;cursor:pointer;opacity:.8}
+body.deck-pw{overflow:auto;background:var(--deck-panel-bg)}
+.deck-pw .deck-panel{position:static;width:auto;min-height:100vh}
+.deck-pw .dp-pop{display:none}
+/* ?export · 인쇄 — 전 장 최종 빌드, 세로 적층, 장마다 쪽 나눔 */
+html.deck-export,html.deck-export body{height:auto;overflow:visible}
+html.deck-export .deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}
+html.deck-export .slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page}
+html.deck-export .slide [data-step]:not([data-build=custom]){opacity:1}
+html.deck-export *,html.deck-export *::before,html.deck-export *::after{transition:none!important;animation:none!important}
+html.deck-export .deck-ui,html.deck-export .deck-gl,html.deck-export .deck-panel{display:none}
+@page{size:1600px 900px;margin:0}
+@media print{html,body{height:auto;overflow:visible}.deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}.slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide [data-step]:not([data-build=custom]){opacity:1}.deck-ui,.deck-gl,.deck-panel,.deck-sr{display:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.deck *,.deck *::before,.deck *::after{transition-duration:0s!important;animation:none!important}.slide{transition:none!important}}
+</style>
+<style id="pack">
+:root{
+  --ink:#1E1B19;--paper:#F7F3EA;--sand:#D8C6A1;--ochre:#BF8746;--rust:#87401F;--slate:#5C6A6C;
+  --rail:#EEE6D4;--gold:#FFDA93;--coal:#141719;--oxide:#782E14;--shale:#304347;
+  --sans:"IBM Plex Sans KR",Pretendard,"Apple SD Gothic Neo",sans-serif;
+  --mono:"IBM Plex Mono","IBM Plex Sans KR",Pretendard,monospace;
+  --deck-letterbox:var(--coal);--deck-ui-font:var(--mono);--deck-ui-fg:var(--paper);
+  --deck-panel-bg:var(--ink);--deck-panel-fg:var(--paper);--deck-grid-bg:var(--coal);
+  --deck-accent:var(--gold);--deck-focus:var(--ochre);--deck-dur:0s;--deck-ease:cubic-bezier(.32,0,.22,1);
+  /* 광물과 금속의 세부 안료 */
+  --p0:#20191645;--p1:#fff1ca4a;--p2:#fff3c970;--p3:#29170f65;--p4:#2c180e42;--p5:#8e6946;
+  --p6:#604128;--p7:#bf9c65;--p8:#ad8056;--p9:#f4dcab;--p10:#49392c;--p11:#613d2b;
+  --p12:#89522a;--p13:#a06636;--p14:#d59856;--p15:#dcaf6e;--p16:#70492e;--p17:#e9c98c;
+  --p18:#642514;--p19:#ac512a;--p20:#d48648;--p21:#4b251b;--p22:#933920;--p23:#c66730;
+  --p24:#263638;--p25:#404947;--p26:#687577;--p27:#b3a788;--p28:#202c31;--p29:#947050;
+  --p30:#242225;--p31:#464038;--p32:#71624a;--p33:#312b28;--p34:#827669;--p35:#181619;
+  --p36:#855830;--p37:#713919;--p38:#47180f;--p39:#1d272a;--p40:#040506;--p41:#fff0be;
+  --p42:#ffe2a1;--p43:#ffb865;--p44:#d1ded5;--p45:#afa187;--p46:#765239;--p47:#916641;
+  --p48:#b0824d;--p49:#ca9f65;--p50:#e5c688;--p51:#6b492f;--p52:#5b3923;--p53:#986036;
+  --p54:#6d3f26;--p55:#d29a5a;--p56:#ab7040;--p57:#e1b274;--p58:#411e12;--p59:#a24c23;
+  --p60:#d88943;--p61:#622413;--p62:#b45123;--p63:#e99a52;--p64:#30312c;--p65:#42372d;
+  --p66:#8d694c;--p67:#343831;--p68:#707165;--p69:#b39267;--p70:#100f10;--p71:#373736;
+  --p72:#1f2222;--p73:#514941;--p74:#282826;--p75:#827664;--p76:#291911dc;--p77:#ffe4a17d;
+  --p78:#141415;--p79:#282625;--p80:#322f2b;--p81:#343130;--p82:#1e2222;--p83:#405151;
+  --p84:#414e50;--p85:#465253;--p86:#5b6460;--p87:#69716a;--p88:#d9d7b012;--p89:#0b0e0e88;
+  --p90:#d9e1c455;--p91:#6947259a;--p92:#5c331788;--p93:#421509c9;--p94:#132120ad;--p95:#0d0b0b;
+  --p96:#fff6be8a;--p97:#ffdfa273;--p98:#ffd88676;--p99:#d8d9ab77;--p100:#b7a38d55;--p101:#907145;
+  --p102:#dcca9f;--p103:#bc9459;--p104:#83491d;--p105:#d89b56;--p106:#a85c27;--p107:#58220e;
+  --p108:#9f411c;--p109:#5f2515;--p110:#303735;--p111:#576665;--p112:#323d3e;--p113:#171717;
+  --p114:#353634;--p115:#151616;--p116:#decba8;--p117:#dd9e55;--p118:#823416;--p119:#384c50;
+  --p120:#1c0e0815;--p121:#fff5c90f;--p122:#25151235;--p123:#fff2b71c;--p124:#34190c45;--p125:#461b0f;
+  --p126:#eb9153;--p127:#421b0f;--p128:#ce703b;--p129:#441b0e;--p130:#ffb857a0;--p131:#310f0a;
+  --p132:#dc7f3f;--p133:#4b1609;--p134:#e77839;--p135:#242b29;--p136:#bec3aa87;--p137:#161e20;
+  --p138:#baceba5a;--p139:#1c2829;--p140:#d8caac6a;--p141:#e5d8bb00;--p142:#b69761ac;--p143:#dbcfb8;
+  --p144:#ccbb99;--p145:#ae9266;--p146:#85714f;--p147:#604b3028;--p148:#916f4538;--p149:#4c3e2c;
+  --p150:#82613c;--p151:#6d4c2d;--p152:#262522;--p153:#594934;--p154:#dfad60;--p155:#fff9cf66;
+  --p156:#efe3c3;--p157:#928473;--p158:#ffe0a3;--p159:#865020;--p160:#261f18ab;--p161:#9a8a66;
+  --p162:#14171a;--p163:#454645;--p164:#171819;--p165:#626059;--p166:#bab6a9;--p167:#e1dbca;
+  --p168:#faf5df;--p169:#b9b5a5;--p170:#928f84;--p171:#6e6f6b;--p172:#3a3f40;--p173:#242729;
+  --p174:#151719;--p175:#343837;--p176:#9d998d;--p177:#242624;--p178:#201d19;--p179:#71421e;
+  --p180:#be7334;--p181:#ecb865;--p182:#ffdc88;--p183:#f5c266;--p184:#cd8434;--p185:#ae6228;
+  --p186:#5e3219;--p187:#311f18;--p188:#aa6c2d;--p189:#241e19;--p190:#080909;--p191:#fff8dcbd;
+  --p192:#0b0b0ade;--p193:#efe2c580;--p194:#15120ecf;--p195:#191a19;--p196:#dbc89980;--p197:#fff4d6;
+  --p198:#bfb7a1;--p199:#6a6962;--p200:#353635;--p201:#c2b593;--p202:#181918;--p203:#fff8da;
+  --p204:#131515;--p205:#c65a2c;--p206:#849595;--p207:#976738;--p208:#73431b;--p209:#742610;
+  --p210:#233536;--p211:#ffe6ad90;--p212:#511c0b;--p213:#f7a251;--p214:#441705;--p215:#ee8f4e;
+  --p216:#161619;--p217:#18130f;--p218:#694834;--p219:#b38458;--p220:#ffd39691;--p221:#100c09ed;
+  --p222:#2b1b11ab;--p223:#5c3f2733;--p224:#fff6bd46;--p225:#ffe3b322;--p226:#291a1511;--p227:#190f0b60;
+  --p228:#110e0cb8;--p229:#130e0bff;--p230:#080908;--p231:#fffbdde8;--p232:#a59e8f;--p233:#5e5a4e;
+  --p234:#fff2c7d0;--p235:#383735;--p236:#191d1f;--p237:#d5b878;--p238:#050607;--p239:#e8e0cc8f;
+  --p240:#ffdea0;--p241:#ffefd647;--p242:#01010155;--p243:#160f0dbd;--p244:#13080400;--p245:#0c0806bb;
+  --p246:#060404ca;--p247:#151617;--p248:#fff8da77;--p249:#fffce8a6;--p250:#161717;--p251:#131311;
+  --p252:#161716;--p253:#7a766a;--p254:#a19b88;--p255:#454542;--p256:#fff1bf;--p257:#d3aa6b;
+  --p258:#ebd5a1;--p259:#211d18;--p260:#fff7d7;--p261:#ffffff33;--p262:#03030255;--p263:#45150895;
+  --p264:#ffb45a80;--p265:#410f0b7f;--p266:#ea976568;--p267:#1e2929ba;--p268:#ddce9b5c;--p269:#32160919;
+  --p270:#fff7d216;--p271:#fbe9bc65;--p272:#241e16aa;--p273:#f9d992;--p274:#291d15;--p275:#fff3c0;
+  --p276:#ffda88;--p277:#ffefc6;--p278:#28130f;--p279:#e08139;--p280:#361610;--p281:#ffb558;
+  --p282:#381508;--p283:#f79042;--p284:#351207;--p285:#e79146;--p286:#30140eea;--p287:#eb832c;
+  --p288:#f3ecdc;--p289:#f6eddcbd;--p290:#3d4543;--p291:#152022bd;--p292:#170f0b9a;--p293:#120b0773;
+  --p294:#120b0700;--p295:#23180ec9;--p296:#ffdc96;--p297:#ffdb92;--p298:#39180d;--p299:#fb9a48;
+}
+.deck{font:700 28px/1.1 var(--sans);font-variant-numeric:tabular-nums;word-break:keep-all;-webkit-font-smoothing:antialiased}
+.slide{isolation:isolate;background:var(--ink);color:var(--paper)}
+.slide[data-theme="light"]{background:var(--rail);color:var(--ink);--deck-ui-fg:var(--ink)}
+.deck[data-theme="light"]>.deck-ui{color:var(--ink)}
+.slide>canvas,.log,.trace{position:absolute;inset:0;width:1600px;height:900px;pointer-events:none}
+.log{overflow:hidden;z-index:2}
+.log span{position:absolute;display:block;white-space:nowrap;line-height:1.1;letter-spacing:-.035em;transform:translateY(-50%);transform-origin:left center}
+.log .instrument{font-family:var(--mono);font-weight:600;letter-spacing:-.045em}
+.log .fine{letter-spacing:-.015em}
+.deck-num{font:600 18px/1 var(--mono);letter-spacing:.025em;opacity:.88;bottom:37px}
+.trace{z-index:1;overflow:visible}
+.plate{position:absolute;left:102px;top:196px;width:544px;height:408px;aspect-ratio:4/3;margin:0;z-index:3;box-shadow:inset 0 0 0 2px var(--ink)}
+.plate img{display:block;width:100%;height:100%;object-fit:cover;background:var(--sand)}
+.plate figcaption{position:absolute;right:0;bottom:0;color:var(--rail);background:var(--ink);padding:9px 16px;font:700 17px/1.1 var(--sans)}
+.plate:has(img) figcaption{display:none}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 01 · 지표 · 결제 지연 -->
+<section class="slide" data-title="지표 · 결제 지연" data-theme="light" data-scene="surface">
+  <canvas width="1600" height="900" aria-hidden="true"></canvas>
+  <div class="log"></div>
+  <aside class="notes">{{day}} {{start}}부터 {{end}}까지 {{minutes}}분 동안 카드 승인이 지연됐습니다. 실패한 승인 요청은 {{failed}}건입니다. 결제 플랫폼팀이 승인 기록에서 확인한 증상부터 짚겠습니다.</aside>
+</section>
+
+<!-- 02 · 표토 · 승인 응답 시간 -->
+<section class="slide" data-title="표토 · 승인 응답 시간" data-theme="light" data-scene="symptom">
+  <canvas width="1600" height="900" aria-hidden="true"></canvas>
+  <div class="log"></div>
+  <aside class="notes">평소 {{before}}초이던 승인 응답 시간의 99백분위가 {{p99}}초까지 올랐습니다. 느린 쪽 끝에서 어떤 일이 벌어졌는지 카드사 연결 기록과 맞춰 봤습니다.</aside>
+</section>
+
+<!-- 03 · 황토 · 연결 포화 -->
+<section class="slide" data-title="황토 · 연결 포화" data-theme="light" data-scene="capacity">
+  <canvas width="1600" height="900" aria-hidden="true"></canvas>
+  <div class="log"></div>
+  <aside class="notes">카드사 연결 {{pool}}개가 모두 사용 중이었습니다. 연결을 기다리던 요청은 최대 {{queue}}건이었습니다. 대기 건수와 전체 장애 구간의 누적 실패 건수는 구분해 주세요.</aside>
+</section>
+
+<!-- 04 · 적갈층에서 점토층까지 · 재시도와 수요 예측 -->
+<section class="slide" data-title="적갈층에서 점토층까지 · 재시도와 수요 예측" data-theme="dark" data-scene="descent" data-steps="2">
+  <canvas width="1600" height="900" aria-hidden="true"></canvas>
+  <div class="log"></div>
+  <aside class="notes">장애 중 표본에서 요청 {{requests}}건이 호출 {{calls}}건으로 늘었습니다. 세 갈래는 허용한 재시도 횟수입니다. 한 번 넘겨 경계에서 멈춘 뒤, 다시 넘겨 평시 대비 예측 {{plan}}배와 실제 {{peak}}배를 비교합니다.</aside>
+</section>
+
+<!-- 05 · 원인에서 증상까지 -->
+<section class="slide" data-title="원인에서 증상까지" data-theme="light" data-scene="column">
+  <canvas width="1600" height="900" aria-hidden="true"></canvas>
+  <div class="log"></div>
+  <aside class="notes">아래에서 위로 읽어 보겠습니다. 행사 수요를 낮게 잡았고, 응답을 기다리다 같은 요청을 다시 보냈습니다. 그만큼 연결이 오래 묶여 승인 대기 시간이 늘었습니다.</aside>
+</section>
+
+<!-- 06 · 장애 대응 시각 -->
+<section class="slide" data-title="장애 대응 시각" data-theme="light" data-scene="chronicle" data-steps="1">
+  <canvas width="1600" height="900" aria-hidden="true"></canvas>
+  <div class="log"></div>
+  <aside class="notes">첫 지연에서 경보까지 {{alertDelay}}분, 경보에서 재시도 중단까지 {{actionDelay}}분이 걸렸습니다. {{expand}}에 연결을 늘렸고 {{end}}에 대기열이 비었습니다.</aside>
+</section>
+
+<!-- 07 · 고객 문의 · 결제 결과 -->
+<section class="slide" data-title="고객 문의 · 결제 결과" data-theme="dark" data-scene="voice">
+  <canvas width="1600" height="900" aria-hidden="true"></canvas>
+  <div class="log"></div>
+  <aside class="notes">고객센터에 들어온 문의입니다. 승인 실패 {{failed}}건은 요청 기준입니다. 한 사람이 여러 번 요청할 수 있어 고객 수로 읽으면 안 됩니다.</aside>
+</section>
+
+<!-- 08 · 승인 지연 추이 -->
+<section class="slide" data-title="승인 지연 추이" data-theme="dark" data-scene="latency" data-steps="1">
+  <canvas width="1600" height="900" aria-hidden="true"></canvas>
+  <svg class="trace" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+  <div class="log"></div>
+  <aside class="notes">표시 시각별 직전 1분의 99백분위입니다. {{pause}}에 재시도를 멈췄지만 {{expand}}에도 평소보다 느렸습니다. 대기 중인 요청이 남아 있었습니다.</aside>
+</section>
+
+<!-- 09 · 재시도별 호출 표본 -->
+<section class="slide" data-title="재시도별 호출 표본" data-theme="dark" data-scene="branches" data-steps="1">
+  <canvas width="1600" height="900" aria-hidden="true"></canvas>
+  <div class="log"></div>
+  <aside class="notes">최초 호출 뒤 응답을 받지 못한 요청만 다시 보냈습니다. 표본에서 재시도 호출은 모두 {{extra}}건입니다. 이 비율을 전체 장애 구간의 실패 건수에 곱하지 않습니다.</aside>
+</section>
+
+<!-- 10 · 첫 조치 · 자동 재시도 중단 -->
+<section class="slide" data-title="첫 조치 · 자동 재시도 중단" data-theme="dark" data-scene="valve" data-steps="1">
+  <canvas width="1600" height="900" aria-hidden="true"></canvas>
+  <div class="log"></div>
+  <aside class="notes">{{pause}}부터 새 요청의 자동 재시도를 껐습니다. 최초 승인은 계속 보냈습니다. 승인 결과가 불분명할 때는 기존 거래 번호로 결과를 먼저 조회하도록 안내했습니다.</aside>
+</section>
+
+<!-- 11 · 두 번째 조치 · 연결 증설 -->
+<section class="slide" data-title="두 번째 조치 · 연결 증설" data-theme="light" data-scene="sockets" data-steps="1">
+  <canvas width="1600" height="900" aria-hidden="true"></canvas>
+  <div class="log"></div>
+  <aside class="notes">{{expand}}에 카드사와 협의한 추가 연결 {{added}}개를 열었습니다. 총 {{total}}개는 동시 연결 한도입니다. 이 숫자만으로 초당 처리량을 알 수는 없습니다.</aside>
+</section>
+
+<!-- 12 · 복구 · 대기열 해소 -->
+<section class="slide" data-title="복구 · 대기열 해소" data-theme="light" data-scene="drain">
+  <canvas width="1600" height="900" aria-hidden="true"></canvas>
+  <div class="log"></div>
+  <aside class="notes">{{pause}}의 대기 {{queue}}건이 {{expand}}에는 {{remaining}}건이 됐습니다. 증설 {{drain}}분 후 대기열이 비고 응답 시간도 평소 수준으로 돌아왔습니다.</aside>
+</section>
+
+<!-- 13 · 다음 행사 전 검증 -->
+<section class="slide" data-title="다음 행사 전 검증" data-theme="dark" data-scene="extract">
+  <canvas width="1600" height="900" aria-hidden="true"></canvas>
+  <div class="log"></div>
+  <aside class="notes">장애 직후의 설정을 그대로 유지할 수는 없습니다. 수요 예측, 재시도 조건, 동시 연결 한도를 함께 바꿔 같은 부하에서 다시 시험합니다.</aside>
+</section>
+
+<!-- 14 · 검증 책임자와 기한 -->
+<section class="slide" data-title="검증 책임자와 기한" data-theme="light" data-scene="crew">
+  <canvas width="1600" height="900" aria-hidden="true"></canvas>
+  <figure class="plate" aria-label="결제 플랫폼팀 현장 그림"><figcaption>이미지 교체 · 4:3</figcaption></figure>
+  <div class="log"></div>
+  <aside class="notes">수요분석 담당이 행사 예측을 갱신합니다. 승인 개발 담당은 결과 조회와 중복 차단을 확인합니다. 운영 담당은 두 변경을 함께 적용해 부하 시험을 진행합니다.</aside>
+</section>
+
+<!-- 15 · 부하 시험 합격 기준 -->
+<section class="slide" data-title="부하 시험 합격 기준" data-theme="dark" data-scene="meter" data-steps="2">
+  <canvas width="1600" height="900" aria-hidden="true"></canvas>
+  <div class="log"></div>
+  <aside class="notes">관측한 최대 결제량 {{peak}}배보다 높은 {{test}}배로 {{hold}}분간 시험할 계획입니다. 응답 시간 99백분위 {{limit}}초 이하와 중복 승인 {{duplicates}}건을 동시에 충족해야 합니다.</aside>
+</section>
+
+<!-- 16 · 행사 개시 결정 -->
+<section class="slide" data-title="행사 개시 결정" data-theme="light" data-scene="returnSite">
+  <canvas width="1600" height="900" aria-hidden="true"></canvas>
+  <div class="log"></div>
+  <aside class="notes">{{decision}}에 결제 플랫폼팀이 시험 기록을 검토합니다. 한 조건이라도 미달하면 행사 시작을 미루고, 원인을 고친 뒤 같은 조건으로 다시 시험하겠습니다.</aside>
+</section>
+</div>
+<script id="deck-engine">
+/*! deck_engine.js v1.0 · design-diversity 'HTML 발표' 공통 엔진 · 2026-11-28
+ * 팩은 이 파일을 <script id="deck-engine">에, deck_base.css를 <style id="deck-base">에 그대로 인라인한다.
+ * (python3 check_deck.py <slug> --sync 가 넣어 준다.) 수정 금지. 확장은 팩 스크립트에서 이벤트·API로 한다.
+ *
+ * 마크업  <div class="deck"><section class="slide" data-title="시장 규모" [data-theme="dark"] [data-steps="n"] [data-num="off"]>
+ *           … <aside class="notes">발표자 노트</aside></section> …</div>
+ * 캔버스  논리 1600×900px. 뷰포트에 맞춰 scale하고 남는 쪽은 --deck-letterbox로 채운다.
+ * 빌드    [data-step="1..n"]: 현재 단계 ≥ n이면 .on. 슬라이드에는 data-at="현재 단계".
+ *         기본 연출은 페이드(특이성 0). data-build="custom"이면 .on만 붙고 연출은 팩 CSS 몫. JS 전용 단계 수는 slide[data-steps].
+ * 조작    → Space PageDown ↓ 클릭 스와이프: 다음 빌드, 끝나면 다음 장 / ← PageUp ↑: 이전(앞 장은 빌드 완료 상태로)
+ *         Home End · 숫자+Enter 그 장 · F 전체화면 · S 발표자 보기(노트·다음 장·경과 시간·'새 창으로')
+ *         G 전체 장 그리드(화살표·Enter·클릭) · B 또는 . 화면 가림 · Esc 닫기
+ *         글쇠는 e.code 기준이라 한글 입력 상태에서도 동작한다.
+ *         input·select·textarea·contenteditable·[data-keys="own"]에 포커스가 있으면 키·스와이프를 가로채지 않는다.
+ *         a·button·label·input·[data-no-advance] 클릭은 넘기지 않는다.
+ * 주소    #/7(1부터) 동기화, 딥링크로 열 수 있다.
+ * 모드    ?export: 전 장을 최종 빌드로 세로 적층, 전환·애니메이션 없음(렌더·PDF용). 인쇄(@page 1600×900)도 같은 상태로 바꾼다.
+ *         prefers-reduced-motion: 전환 없음, 장에 들어가면 빌드가 끝난 상태.
+ * 이벤트  슬라이드 요소에서 발생하고 버블링된다. e.detail =
+ *         slidechange {index, from, prev, slide, step, steps, total, dir, instant}
+ *         stepchange  {index, from(직전 단계, -1=장 진입), slide, step, steps, total, dir, instant}
+ *         instant=true면 애니메이션·타이머 없이 그 단계의 최종 상태를 그린다(export·인쇄·그리드·뒤로 가기·reduced-motion).
+ *         핸들러는 (slide, step)만으로 상태를 다시 그릴 수 있어야 한다(멱등). 엔진 시작은 DOMContentLoaded라
+ *         팩 스크립트가 엔진 뒤에 있어도 첫 이벤트를 받는다.
+ * API     Deck.go(i[,step]) next() prev() · index step total steps(i) slides exporting reduced
+ *         Deck.on(type, fn(detail, e)) · grid([bool]) presenter([bool]) fullscreen()
+ * CSS 훅  .slide.is-active|is-past|is-future · .deck[data-theme=현재 장 data-theme] · .deck.is-grid
+ *         html.deck-export · html.deck-presenting · html[data-deck-ready]
+ */
+(() => {
+'use strict';
+const D = document, H = D.documentElement, W = window;
+const EXP = new URLSearchParams(location.search).has('export');
+const RMQ = W.matchMedia('(prefers-reduced-motion: reduce)'), RM = () => RMQ.matches;
+const OWN = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-keys="own"]';
+const pad = n => String(n).padStart(2, '0');
+const mk = (tag, cls, html) => { const e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fire = (type, sl, d) => sl.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: d }));
+const PANEL = '<header><b class="dp-pos"></b><button type="button" class="dp-time" title="눌러서 0부터 다시">00:00</button></header>' +
+  '<p class="dp-step"></p><div class="dp-notes"></div><p class="dp-next"></p>' +
+  '<footer><button type="button" class="dp-pop">새 창으로</button><button type="button" class="dp-close">닫기 · S</button></footer>';
+let deck, slides = [], STEPS = [], N = 0, cur = -1, step = 0;
+let isGrid = false, gsel = 0, gcols = 5, pres = false, pw = null, t0 = 0, timer = 0;
+let buf = '', bufT = 0, swiped = 0, tx = 0, ty = 0, panel, live, gotoEl, bar, gl;
+
+const stepsOf = sl => Math.max(+sl.dataset.steps || 0, ...[...sl.querySelectorAll('[data-step]')].map(e => +e.dataset.step || 0));
+function paint(i, s) {
+  const sl = slides[i]; sl.dataset.at = s;
+  sl.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
+}
+function finalize(i) {
+  const sl = slides[i], d = { index: i, slide: sl, step: STEPS[i], steps: STEPS[i], total: N, dir: 0, instant: true };
+  paint(i, STEPS[i]);
+  fire('slidechange', sl, Object.assign({ from: -1, prev: null }, d));
+  fire('stepchange', sl, Object.assign({}, d, { from: -1 }));
+}
+function go(i, s = 0, o = {}) {
+  if (!N || EXP) return;
+  i = Math.max(0, Math.min(N - 1, i | 0));
+  const max = STEPS[i], inst = !!o.instant || EXP || RM();
+  s = RM() ? max : Math.max(0, Math.min(max, s | 0));
+  const base = { index: i, slide: slides[i], step: s, steps: max, total: N, instant: inst };
+  if (i !== cur) {
+    const from = cur, dir = o.dir != null ? o.dir : Math.sign(i - from);
+    slides.forEach((sl, k) => {
+      const a = k === i;
+      sl.classList.toggle('is-active', a); sl.classList.toggle('is-past', k < i); sl.classList.toggle('is-future', k > i);
+      sl.inert = !a && !isGrid; sl.setAttribute('aria-hidden', String(!a));
+    });
+    cur = i; step = s; paint(i, s);
+    deck.dataset.theme = slides[i].dataset.theme || '';
+    fire('slidechange', slides[i], Object.assign({ from, prev: slides[from] || null, dir }, base));
+    fire('stepchange', slides[i], Object.assign({ from: -1, dir }, base));
+    live.textContent = `${i + 1} / ${N} · ${slides[i].dataset.title || ''}`;
+    if (location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+  } else if (s !== step) {
+    const from = step; step = s; paint(i, s);
+    fire('stepchange', slides[i], Object.assign({ from, dir: Math.sign(s - from) }, base));
+  }
+  if (bar) bar.style.width = ((cur + 1) / N * 100) + '%';
+  fillPanel();
+}
+function next() { if (step < STEPS[cur] && !RM()) go(cur, step + 1); else if (cur < N - 1) go(cur + 1, 0, { dir: 1 }); }
+function prev() { if (step > 0 && !RM()) go(cur, step - 1); else if (cur > 0) go(cur - 1, STEPS[cur - 1], { dir: -1, instant: true }); }
+const hashIdx = () => { const m = /^#\/(\d+)/.exec(location.hash); return m ? Math.max(0, Math.min(N - 1, m[1] - 1)) : null; };
+
+function fit() {
+  if (EXP || !deck) return;
+  const aw = innerWidth - (pres ? panel.offsetWidth : 0);
+  deck.style.setProperty('--deck-scale', Math.min(aw / 1600, innerHeight / 900));
+  deck.style.setProperty('--deck-cx', aw / 2 + 'px');
+}
+
+/* G — 슬라이드 자체를 축소 배치한다(복제 없음). 다른 장은 최종 빌드 상태로 보인다. */
+function grid(v = !isGrid) {
+  if (EXP || v === isGrid) return;
+  isGrid = v; deck.classList.toggle('is-grid', v);
+  if (v) {
+    slides.forEach((sl, i) => { sl.inert = false; if (i !== cur) finalize(i); });
+    gsel = cur; layout();
+  } else {
+    slides.forEach((sl, i) => { sl.style.transform = ''; sl.inert = i !== cur; sl.classList.remove('is-sel'); });
+    gl.textContent = '';
+  }
+}
+function layout() {
+  gcols = N <= 12 ? 4 : N <= 20 ? 5 : 6;
+  const gap = 20, lab = 30, mx = 60, tw = (1600 - mx * 2 - gap * (gcols - 1)) / gcols, sc = tw / 1600, th = 900 * sc;
+  const rows = Math.ceil(N / gcols), top = Math.max(20, (900 - rows * (th + lab) - (rows - 1) * gap / 2) / 2);
+  deck.style.setProperty('--deck-gsc', sc); gl.textContent = '';
+  slides.forEach((sl, i) => {
+    const x = mx + (i % gcols) * (tw + gap), y = top + Math.floor(i / gcols) * (th + lab + gap / 2);
+    sl.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
+    const l = gl.appendChild(mk('span', '', `${pad(i + 1)}  ${sl.dataset.title || ''}`));
+    l.style.cssText = `left:${x}px;top:${y + th + 7}px;width:${tw}px`;
+  });
+  select(gsel);
+}
+const select = i => { gsel = Math.max(0, Math.min(N - 1, i)); slides.forEach((sl, k) => sl.classList.toggle('is-sel', k === gsel)); };
+function pick(i) { grid(false); if (i !== cur) go(i, 0); }
+
+/* S — 발표자 보기: 화면 오른쪽 패널, '새 창으로'를 누르면 별도 창(듀얼 모니터용) */
+const panels = () => [pres && panel, pw && !pw.closed && pw.document.querySelector('.deck-panel')].filter(Boolean);
+function fillPanel() {
+  const ps = panels(); if (!ps.length) return;
+  const sl = slides[cur], nx = slides[cur + 1], n = sl.querySelector('.notes');
+  ps.forEach(p => {
+    p.querySelector('.dp-pos').textContent = `${pad(cur + 1)} / ${pad(N)} · ${sl.dataset.title || ''}`;
+    p.querySelector('.dp-step').textContent = STEPS[cur] ? `빌드 ${step} / ${STEPS[cur]}` : '빌드 없음';
+    p.querySelector('.dp-notes').innerHTML = n ? n.innerHTML : '<p>노트 없음</p>';
+    p.querySelector('.dp-next').textContent = nx ? `다음 → ${pad(cur + 2)} · ${nx.dataset.title || ''}` : '마지막 장';
+  });
+  clock();
+}
+function clock() {
+  const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  panels().forEach(p => { p.querySelector('.dp-time').textContent = `${pad(s / 60 | 0)}:${pad(s % 60)}`; });
+}
+function startClock() { if (!t0) t0 = Date.now(); clearInterval(timer); timer = setInterval(clock, 1000); }
+function presenter(v = !pres) {
+  if (EXP) return;
+  pres = v; panel.hidden = !v; H.classList.toggle('deck-presenting', v);
+  if (v) startClock(); else if (!pw || pw.closed) clearInterval(timer);
+  fit(); fillPanel();
+}
+function wire(p, win) {
+  p.querySelector('.dp-time').onclick = () => { t0 = Date.now(); clock(); };
+  p.querySelector('.dp-pop').onclick = popout;
+  p.querySelector('.dp-close').onclick = () => (win === W ? presenter(false) : win.close());
+}
+function popout() {
+  try {
+    const w = W.open('', 'deck-presenter', 'width=960,height=680');
+    if (!w) return;
+    const css = (D.getElementById('deck-base') || {}).textContent || '';
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 보기 · ${D.title}</title><style>${css}</style></head><body class="deck-pw"><aside class="deck-panel" aria-label="발표자 보기">${PANEL}</aside></body></html>`);
+    w.document.close();
+    pw = w; wire(w.document.querySelector('.deck-panel'), w);
+    w.addEventListener('keydown', onKey);
+    w.addEventListener('pagehide', () => { if (pw === w) pw = null; });
+    presenter(false); startClock(); fillPanel();
+  } catch (e) { pw = null; }
+}
+function fullscreen() {
+  if (D.fullscreenElement || D.webkitFullscreenElement) (D.exitFullscreen || D.webkitExitFullscreen).call(D);
+  else { const f = H.requestFullscreen || H.webkitRequestFullscreen, r = f && f.call(H); if (r && r.catch) r.catch(() => {}); }
+}
+function setBuf(v) {
+  buf = v.slice(-3); gotoEl.textContent = buf ? '→ ' + buf : ''; gotoEl.classList.toggle('on', !!buf);
+  clearTimeout(bufT); if (buf) bufT = setTimeout(() => setBuf(''), 2500);
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target && e.target.closest ? e.target : null, c = e.code, k = e.key;
+  if (t && t.closest(OWN)) return;
+  if (t && t.closest('button,a[href],summary') && (k === 'Enter' || c === 'Space')) return;
+  if (isGrid) {
+    const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: gcols, ArrowUp: -gcols }[c];
+    if (mv) select(gsel + mv);
+    else if (k === 'Enter' || c === 'Space') pick(gsel);
+    else if (c === 'Escape' || c === 'KeyG') grid(false);
+    else return;
+    return e.preventDefault();
+  }
+  const dg = /^(?:Digit|Numpad)(\d)$/.exec(c);
+  if (dg) { setBuf(buf + dg[1]); return e.preventDefault(); }
+  if (k === 'Enter' && buf) { go(+buf - 1, 0); setBuf(''); return e.preventDefault(); }
+  if (k === 'Backspace' && buf) { setBuf(buf.slice(0, -1)); return e.preventDefault(); }
+  switch (c) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': case 'Space': next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': prev(); break;
+    case 'Home': go(0); break;
+    case 'End': go(N - 1); break;
+    case 'KeyF': fullscreen(); break;
+    case 'KeyS': if (pw && !pw.closed) { pw.close(); pw = null; } else presenter(); break;
+    case 'KeyG': grid(); break;
+    case 'KeyB': case 'Period': H.classList.toggle('deck-black'); break;
+    case 'Escape': if (buf) setBuf(''); else if (H.classList.contains('deck-black')) H.classList.remove('deck-black'); else if (pres) presenter(false); else return; break;
+    default: return;
+  }
+  e.preventDefault();
+}
+
+function init() {
+  deck = D.querySelector('.deck'); if (!deck) return;
+  slides = [...deck.children].filter(e => e.classList.contains('slide')); N = slides.length; STEPS = slides.map(stepsOf);
+  deck.setAttribute('role', 'region'); deck.setAttribute('aria-roledescription', '프레젠테이션'); deck.setAttribute('aria-label', D.title);
+  slides.forEach((sl, i) => {
+    sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', '슬라이드');
+    sl.setAttribute('aria-label', `${i + 1} / ${N} · ${sl.dataset.title || ''}`);
+    if (sl.dataset.num !== 'off') sl.appendChild(mk('span', 'deck-num', `${pad(i + 1)} / ${pad(N)}`)).setAttribute('aria-hidden', 'true');
+  });
+  live = D.body.appendChild(mk('div', 'deck-sr')); live.setAttribute('aria-live', 'polite');
+  if (EXP) { H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); H.dataset.deckReady = '1'; return; }
+  const ui = deck.appendChild(mk('div', 'deck-ui', '<div class="deck-progress"><i></i></div><div class="deck-goto" aria-hidden="true"></div>'));
+  bar = ui.querySelector('i'); gotoEl = ui.querySelector('.deck-goto');
+  gl = deck.appendChild(mk('div', 'deck-gl')); gl.setAttribute('aria-hidden', 'true');
+  panel = D.body.appendChild(mk('aside', 'deck-panel', PANEL)); panel.hidden = true; panel.setAttribute('aria-label', '발표자 보기'); wire(panel, W);
+  W.addEventListener('resize', fit); D.addEventListener('fullscreenchange', fit);
+  D.addEventListener('keydown', onKey);
+  D.addEventListener('click', e => {
+    const t = e.target; if (!t.closest || Date.now() - swiped < 500) return;
+    if (isGrid) { const sl = t.closest('.slide'); if (sl) pick(slides.indexOf(sl)); return; }
+    if (t.closest('.deck-panel,a,button,input,select,textarea,label,summary,[data-no-advance],[data-keys="own"]')) return;
+    if (String(W.getSelection ? W.getSelection() : '')) return;
+    next();
+  });
+  D.addEventListener('touchstart', e => { const p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  D.addEventListener('touchend', e => {
+    if (isGrid || (e.target.closest && e.target.closest(OWN + ',.deck-panel'))) return;
+    const p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = Date.now(); dx < 0 ? next() : prev(); }
+  }, { passive: true });
+  W.addEventListener('hashchange', () => { const h = hashIdx(); if (h != null && h !== cur) go(h, 0); });
+  W.addEventListener('beforeprint', () => { if (isGrid) grid(false); H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); });
+  W.addEventListener('afterprint', () => { H.classList.remove('deck-export'); const i = cur, s = step; cur = -1; go(i, s, { instant: true, dir: 0 }); });
+  fit();
+  const h = hashIdx(); go(h == null ? 0 : h, 0, { dir: 0 });
+  H.dataset.deckReady = '1';
+}
+
+W.Deck = {
+  go: (i, s) => go(i, s || 0), next, prev,
+  get index() { return cur; }, get step() { return step; }, get total() { return N; },
+  steps: i => STEPS[i == null ? cur : i] || 0, get slides() { return slides; },
+  exporting: EXP, get reduced() { return RM(); },
+  on: (type, fn) => D.addEventListener(type, e => fn(e.detail, e)),
+  grid: v => grid(v), presenter: v => presenter(v), fullscreen
+};
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+})();
+</script>
+<script id="core-log">
+(()=>{
+  'use strict';
+  // 시간은 자정부터 경과한 분. 재시도 표본은 최초와 각 회차의 실제 호출 수다.
+  const DATA={
+    day:'2026.11.28',start:14*60+2,end:14*60+49,failed:31208,
+    alert:14*60+8,pause:14*60+19,expand:14*60+31,
+    before:0.8,alertP99:6.2,p99:11.4,expandP99:4.6,
+    pool:200,added:100,queue:19400,remaining:12600,
+    attempts:[10,9,7,5],plan:1.6,peak:4.3,
+    test:5.0,hold:30,limit:1.0,duplicates:0,decision:'12월 7일',
+    owners:[
+      ['12.01','수요분석','문해솔','행사별 결제량 예측 갱신'],
+      ['12.03','승인 개발','윤이담','결과 조회와 중복 차단 검증'],
+      ['12.06','플랫폼 운영','주가람','최대 부하에서 승인 시험']
+    ],
+    quote:['결제는 끝났나요?','다시 눌러도 되나요?'],
+    get retries(){return this.attempts.length-1},
+    get requests(){return this.attempts[0]},
+    get calls(){return this.attempts.reduce((a,b)=>a+b,0)},
+    get used(){return this.pool},get total(){return this.pool+this.added},
+    levels:[
+        ['지표','장애 분석',0,600],
+        ['표토','증상',1.5,565],
+        ['황토','직접 원인',4.5,524],
+        ['적갈층','구조 원인',7.5,555],
+        ['회청색 점토층','근본 원인',12,696]
+      ]
+    };
+    const styles=getComputedStyle(document.documentElement), tone=k=>styles.getPropertyValue('--'+k).trim();
+    const D=DATA,W=1600,H=900,UNIT=200,AX=384,R=111;
+    const [paper,ink,sand,ochre,rust,slate,rail,gold,coal,oxide,shale]=
+      ['paper','ink','sand','ochre','rust','slate','rail','gold','coal','oxide','shale'].map(tone);
+    const pigments=Array.from({length:300},(_,i)=>tone('p'+i));
+    let view,log,page,slide,labels,used;
+    const origin=-650, bottom=2800, starts=[1250,3610,6160,9060], duration=1050;
+    const stops=[0,...starts.map(t=>t+duration)], end=stops[4];
+    const limit=(n,a=0,b=1)=>Math.min(b,Math.max(a,n)), mix=(a,b,t)=>a+(b-a)*t;
+    const smooth=t=>{t=limit(t);return t*t*(3-2*t)};
+    const progress=(t,a,b)=>smooth((t-a)/(b-a));
+    const coord=i=>D.levels[i][2]*UNIT, offset=i=>coord(i)-D.levels[i][3];
+    const fixed=n=>n.toFixed(1), count=n=>n.toLocaleString('ko-KR');
+    const two=n=>String(n).padStart(2,'0'), time=n=>two(n/60|0)+':'+two(n%60);
+    const ratio=fixed(D.calls/D.requests), minutes=D.end-D.start;
+    const barUnit=368/Math.max(D.peak,D.plan),prediction=854+D.plan*barUnit,peak=854+D.peak*barUnit;
+    const title='결제 지연 '+minutes+'분';
+    const depth=d=>(d<.05?'':'−')+fixed(d);
+    const rand=seed=>()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+    let rng=rand(2611);
+    const between=(a,b)=>mix(a,b,rng()), pick=a=>a[Math.floor(rng()*a.length)];
+    const sin=Math.sin, cos=Math.cos, PI=Math.PI, abs=Math.abs;
+    let ctx, atlas, barrel, crown, grain, scale=1;
+    const board=(w,h,s=scale)=>{
+      const c=document.createElement('canvas');
+      c.width=Math.ceil(w*s); c.height=Math.ceil(h*s);
+      return c;
+    };
+    const use=(c,x=0,y=0,s=scale)=>{
+      ctx=c.getContext('2d');
+      ctx.setTransform(s,0,0,s,-x*s,-y*s);
+      ctx.lineCap='butt'; ctx.lineJoin='round';
+    };
+    function gradient(x,y,a,b,stops){
+      const g=ctx.createLinearGradient(x,y,a,b);
+      for(const [f,col] of stops) g.addColorStop(f,col);
+      return g;
+    }
+    const across=(x,w,stops)=>gradient(x,0,x+w,0,stops);
+    const down=(y,h,stops)=>gradient(0,y,0,y+h,stops);
+    function rect(x,y,w,h,fill){
+      ctx.fillStyle=fill; ctx.fillRect(x,y,w,h);
+    }
+    function path(points,closed=false){
+      ctx.beginPath();ctx.moveTo(points[0],points[1]);
+      for(let i=2;i<points.length;i+=2)ctx.lineTo(points[i],points[i+1]);
+      if(closed)ctx.closePath();
+    }
+    function paint(c){ctx.fillStyle=c;ctx.fill()}
+    function stroke(c,w=1){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke()}
+    function poly(points,c,line,w=1){path(points,true);paint(c);if(line)stroke(line,w)}
+    function line(points,c,w=1){path(points);stroke(c,w)}
+    function oval(x,y,a,b,col,edge,w=1,angle=0){
+      ctx.beginPath();ctx.ellipse(x,y,a,b,angle,0,PI*2);
+      if(col)paint(col);
+      if(edge)stroke(edge,w);
+    }
+    function clip(x,y,w,h){
+      ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
+    }
+    function arc(d,fill,col,w=1){
+      const p=new Path2D(d);
+      if(fill){ctx.fillStyle=fill;ctx.fill(p)}
+      if(col){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.stroke(p)}
+    }
+    function shade(k,draw){
+      ctx.save();ctx.globalAlpha*=k;draw();ctx.restore();
+    }
+    function noise(x,seed){
+      const i=Math.floor(x),f=smooth(x-i);
+      const v=n=>{
+        let a=Math.imul(n+seed,0x45d9f3b);
+        a=Math.imul(a^(a>>>16),0x45d9f3b);
+        return ((a^(a>>>16))>>>0)/2147483648-1;
+      };
+      return mix(v(i),v(i+1),f);
+    }
+    function paperGrain(){
+      const c=board(487,373,1),g=c.getContext('2d');
+      const im=g.createImageData(c.width,c.height),a=im.data;
+      for(let j=0;j<a.length;j+=4){
+        const v=(rng()+rng()+rng()-1.5);
+        a[j]=v>0?255:34; a[j+1]=v>0?246:25; a[j+2]=v>0?225:17;
+        a[j+3]=abs(v)*28;
+      }
+      g.putImageData(im,0,0);
+      return c;
+    }
+    function dust(x,y,w,h,opacity){
+      shade(opacity,()=>rect(x,y,w,h,ctx.createPattern(grain,'repeat')));
+    }
+
+    // Profiles in borehole coordinates. The paper ruler, samples and cutter use the same datum.
+    const beds=[
+      [[0,-28],[230,-6],[384,0],[570,-9],[800,-36],[1050,-72],[1320,-53],[1600,-88]],
+      [[0,645],[200,566],[384,600],[540,624],[760,585],[1080,557],[1380,596],[1600,520]],
+      [[0,1266],[208,1282],[384,1200],[580,1166],[775,1102],[1040,1081],[1285,1110],[1600,1024]],
+      [[0,1580],[168,1690],[384,1800],[513,1815],[716,1842],[970,1792],[1170,1772],[1420,1670],[1600,1544]],
+      [[0,2160],[210,2260],[384,2400],[552,2482],[812,2500],[1000,2515],[1298,2457],[1470,2476],[1600,2378]]
+    ];
+    function profile(k,x){
+      const a=beds[k];
+      let j=1;
+      while(j<a.length-1 && x>a[j][0])j++;
+      const [l,y]=a[j-1], [r,z]=a[j];
+      return mix(y,z,limit((x-l)/(r-l)))+Math.min(1,abs(x-AX)/90)*(k?1:.36)*
+        (noise(x/102,83+k)*18+noise(x/28,31+k)*6.5+noise(x/5,11+k)*3.2);
+    }
+    const edge=(fn,l=-16,r=1616,step=4)=>{
+      const pts=[];
+      for(let x=l;x<=r;x+=step)pts.push(x,fn(x));
+      return pts;
+    };
+    function seam(a,b,color,l=-16,r=1616,step=5){
+      const p=edge(a,l,r,step);
+      for(let i=p.length-2;i>=0;i-=2)p.push(p[i],b(p[i]));
+      poly(p,color);
+    }
+    function stone(x,y,rx,ry,colors,detail=0,tilt=0){
+      const n=rx>13?10:7, p=[],s=sin(tilt),c=cos(tilt);
+      for(let j=0;j<n;j++){
+        const a=(j+between(-.21,.21))*PI*2/n;
+        const dx=cos(a)*rx*between(.8,1.12),dy=sin(a)*ry*between(.76,1.13);
+        p.push(x+dx*c-dy*s,y+dy*c+dx*s);
+      }
+      poly(p,pick(colors));
+      if(detail){
+        poly([...p.slice(0,10),x+rx*.17,y+ry*.25],pigments[0]);
+        const h=2*Math.floor(n/2);
+        poly([...p.slice(h-2,h+6),x-rx*.31,y-ry*.18],pigments[1]);
+        if(rx>10){
+          line(p.slice(h,h+8),pigments[2],.9);
+          line(p.slice(0,10),pigments[3],1.25);
+          for(let i=0;i<rx*.33;i++){
+            const u=x+between(-rx*.55,rx*.55),v=y+between(-ry*.35,ry*.35);
+            line([u,v,u+between(1,rx*.23),v+tilt*2-.65],pigments[4],between(.5,1.6));
+          }
+        }
+      }
+    }
+    const rubble=[
+      [pigments[5],pigments[6],pigments[7],pigments[8],pigments[9],pigments[10]],
+      [pigments[11],pigments[12],pigments[13],pigments[14],pigments[15],pigments[16],pigments[17]],
+      [pigments[18],pigments[19],pigments[20],pigments[21],pigments[22],pigments[23]],
+      [pigments[24],pigments[25],pigments[26],pigments[27],pigments[28],pigments[29]],
+      [pigments[30],pigments[31],pigments[32],pigments[33],pigments[34],pigments[35]]
+    ];
+    function fracture(points,color,width,light,rough=1){
+      let a=points[0],b=points[1];
+      for(let i=2;i<points.length;i+=2){
+        const x=points[i],y=points[i+1],d=Math.hypot(x-a,y-b);
+        const n=Math.ceil(d/7),nx=(y-b)/d,ny=(a-x)/d;
+        if(!n)continue;
+        const upper=[a,b], lower=[a,b];
+        for(let j=1;j<=n;j++){
+          const t=j/n,u=j===n?0:between(-2.5,2.5)*rough;
+          const r=mix(a,x,t)+u*nx,s=mix(b,y,t)+u*ny;
+          const w=width*(1-(i-2+t*2)/points.length)*between(.4,1.4);
+          upper.push(r,s);lower.unshift(r+nx*w,s+ny*w);
+        }
+        poly(upper.concat(lower),color);
+        line(upper,color,Math.max(.65,width*.18));
+        if(light)line(lower,light,Math.max(.6,width*.1));
+        a=x;b=y;
+      }
+    }
+    function sediment(k,a,b,core){
+      const l=core?275:100,r=core?492:1610;
+      const dark=[pigments[36],pigments[37],pigments[38],pigments[39],pigments[40]][k];
+      const light=[pigments[41],pigments[42],pigments[43],pigments[44],pigments[45]][k];
+      const strata=t=>x=>mix(a(x),b(x),t);
+      const bands=core?17:[20,16,29,49,8][k];
+      for(let j=0;j<bands;j++){
+        const t=rng(), f=strata(t), id=100*k+j+7, sh=between(-.13,.13);
+        const range=core?45:265;
+        const fn=x=>f(x)+noise(x/range,id)*24+noise(x/68,id+34)*4+noise(x/8,id+201)*1.5+(x-AX)*sh;
+        const start=between(l-160,r-30),stop=start+between(160,1180);
+        const thick=between(4,k===3?17:62),col=rng()>.57?light:dark;
+        const height=x=>thick*Math.pow(Math.max(0,sin((x-start)*PI/(stop-start))),.86);
+        shade(between(.03,core?.32:.133),()=>seam(fn,x=>fn(x)+height(x),col,start,stop,5));
+        for(let m=0;m<(k===3?6:3);m++){
+          const dy=between(-14,20),factor=between(0,1);
+          const u=between(start,stop-70),v=between(u+50,stop+50);
+          shade(between(.055,core?.54:.26),()=>line(edge(x=>fn(x)+height(x)*factor+dy+noise(x/9,id+m)*1.6,u,v,5),col,between(.5,2.4)));
+        }
+      }
+      const N=core?660:k===1?2650:1700;
+      for(let i=0;i<N;i++){
+        const x=between(l,r),y=mix(a(x),b(x),rng());
+        const v=between(.55,2.3), s=k===3?between(2,20):v*between(1,3.5);
+        const t=k===3?-.11:between(-.45,.46);
+        line([x,y,x+s,y+s*t],rng()<.5?light+'50':dark+'6b',v*.76);
+      }
+      if(k===1 || k===0 || core){
+        for(let i=0;i<(core?98:k===1?790:230);i++){
+          const x=between(l,r),t=rng(),y=mix(a(x),b(x),t);
+          const r0=(.8+Math.pow(rng(),3)*(k===1?21:8))*(x<680||t<.14||t>.85?1:.58);
+          shade(between(.28,.9),()=>stone(x,y,r0,r0*between(.24,.88),rubble[k],r0>6,between(-.42,.36)));
+        }
+      }
+    }
+    function contact(k,a,core,margin=110){
+      const l=core?275:margin,r=core?495:1612;
+      const palettes=[
+        [pigments[46],pigments[47],pigments[48],pigments[49],pigments[50],pigments[51]],
+        [pigments[52],pigments[53],pigments[54],pigments[55],pigments[56],pigments[57]],
+        [pigments[58],pigments[59],pigments[60],pigments[61],pigments[62],pigments[63]],
+        [pigments[64],pigments[65],pigments[66],pigments[67],pigments[68],pigments[69]],
+        [pigments[70],pigments[71],pigments[72],pigments[73],pigments[74],pigments[75]]
+      ];
+      const width=[44,62,49,58,71][k]*(core?.68:1);
+      let prev=a;
+      for(let i=0;i<6;i++){
+        const amp=width*(1-i*.156);
+        const f=x=>a(x)+amp*(1+.45*noise(x/127,205+k)+.15*noise(x/32,50-i)+.076*noise(x/7,101+i));
+        seam(prev,f,palettes[k][i],l,r,3);
+        prev=f;
+      }
+      for(let i=0;i<(core?44:430);i++){
+        const x=between(l,r),y=a(x)+width*between(0,1.26);
+        const rx=between(1,5)+Math.pow(rng(),4)*(k===1?26:15);
+        stone(x,y,rx,rx*between(.15,k===1?.92:.48),rubble[k],rx>6,between(-.46,.23));
+      }
+      line(edge(a,l,r,3),pigments[76],2);
+      if(k>=2)line(edge(x=>a(x)+2.7,l,r,3),pigments[77],1.1);
+    }
+    function faultRock(k,a,b){
+      const cols=k===4?[pigments[78],pigments[79],pigments[80],pigments[81],pigments[82]]:[pigments[83],pigments[84],pigments[85],pigments[86],pigments[87]];
+      const lo=k===4?0:.66;
+      for(let i=0;i<(k===4?42:22);i++){
+        const x=between(120,1640), y=mix(a(x),b(x),between(lo,1)),r=between(64,260);
+        const p=[x-r,y+12,x-.56*r,y-r*.42,x+.11*r,y-.65*r,x+r,y-.45*r,x+.54*r,y+r*.55,x-.6*r,y+r*.32];
+        poly(p,pick(cols));
+        poly([...p.slice(0,8),x-r*.24,y-r*.18],pigments[88]);
+        fracture(p.slice(0,10),pigments[89],5,pigments[90]);
+      }
+    }
+    function joints(k,a){
+      const dark=[pigments[91],pigments[92],pigments[93],pigments[94],pigments[95]][k];
+      const light=[pigments[96],pigments[97],pigments[98],pigments[99],pigments[100]][k];
+      for(let j=0;j<(k===4?24:10);j++){
+        let x=between(140,1620),y=a(x)+between(0,50),p=[x,y],dir=between(-.6,.6);
+        for(let i=0;i<7;i++){
+          x+=between(-36,36)+dir*53; y+=between(9,56);
+          if(i===3)fracture([x,y,x+47,y+24,x+66,y+54,x+77,y+102],dark,2,light,.72);
+          p.push(x,y);
+        }
+        fracture(p,dark,between(1,4.5),light);
+      }
+    }
+    function bed(k){
+      const a=x=>profile(k,x),b=k<4?x=>profile(k+1,x):()=>bottom;
+      const high=[-110,490,965,1500,2090][k],low=[710,1320,1910,2570,bottom][k];
+      const col=[sand,ochre,rust,slate,ink][k];
+      const bg=[[pigments[101],pigments[102],pigments[103]],[pigments[104],pigments[105],pigments[106]],
+                [pigments[107],pigments[108],pigments[109]],[pigments[110],pigments[111],pigments[112]],[pigments[113],pigments[114],pigments[115]]][k];
+      ctx.save();
+      path(edge(a).concat([1616,bottom+10,-16,bottom+10]),true);ctx.clip();
+      rect(100,high,1510,low-high,down(high,low-high,[[0,bg[0]],[.42,bg[1]],[.7,col],[1,bg[2]]]));
+      if(k>=3)faultRock(k,a,b);
+      sediment(k,a,b,false);
+      joints(k,a);
+      if(k!==4){
+        // A quiet patch of the actual rock colour to print on, with the veins still visible.
+        const tone=[pigments[116],pigments[117],pigments[118],pigments[119]][k];
+        const face=across(470,1180,[[0,tone+'00'],[.24,tone+'cf'],[.62,tone+'d3'],[.85,tone+'9f'],[1,tone+'18']]);
+        rect(470,high,1140,low-high,face);
+        for(let i=0;i<65;i++){
+          const x=between(350,1410),length=between(75,510),p=between(.12,.94);
+          const f=u=>mix(a(u),b(u),p)+noise(u/200,i)*8;
+          line(edge(f,x,x+length,8),rng()>.5?pigments[120]:pigments[121],between(.5,1.85));
+        }
+      }
+      // Prominent oblique lenses on the exposed left edge.
+      for(let j=0;j<19;j++){
+        const t=between(0,.94),rise=between(-.28,.34),f=x=>mix(a(x),b(x),t)+rise*(x-AX)+noise(x/95,j+7)*17;
+        const len=between(370,739);
+        const g=x=>f(x)+Math.pow(limit(1-x/len),.5)*between(9,17);
+        seam(f,g,rng()<.55?pigments[122]:pigments[123],110,len);
+        line(edge(f,110,len,5),pigments[124],between(.7,3));
+      }
+      contact(k,a,false);
+      if(k===2){
+        fracture([443,1314,495,1277,526,1232,583,1221,625,1159,720,1114],pigments[125],15,pigments[126]);
+        fracture([493,1490,552,1544,578,1637,634,1663,659,1708,762,1744,815,1835],pigments[127],17,pigments[128]);
+        fracture([579,1636,530,1685,519,1759,455,1808],pigments[129],8,pigments[130]);
+        fracture([374,1488,245,1509,186,1551,133,1535],pigments[131],16,pigments[132]);
+        fracture([247,1420,197,1365,182,1290,120,1234],pigments[133],10,pigments[134]);
+      }
+      if(k===3){
+        fracture([365,2293,458,2258,497,2194,553,2177,558,2122,643,2049,662,1969,757,1934],pigments[135],17,pigments[136]);
+        fracture([446,2334,537,2389,547,2429,634,2476,708,2542],pigments[137],12,pigments[138]);
+        fracture([1432,1637,1411,1704,1424,1775,1374,1820,1362,1888,1320,1933],pigments[139],5,pigments[140]);
+      }
+      ctx.restore();
+    }
+    function valley(){
+      rect(0,origin,W,-origin+60,paper);
+      rect(0,-265,W,275,down(-265,275,[[0,pigments[141]],[1,pigments[142]]]));
+      for(let j=0;j<4;j++){
+        const f=x=>-152+j*40+noise(x/176,j+3)*50+noise(x/20,j+17)*6+noise(x/4,j+23)*2-(x-700)*.084;
+        const col=[pigments[143],pigments[144],pigments[145],pigments[146]][j];
+        poly(edge(f).concat([1616,80,-16,80]),col);
+        for(let i=0;i<270;i++){
+          const x=between(70,1610),y=f(x);
+          line([x,y+3,x-21,y+30],pigments[147],between(.4,1.1));
+          if(j>1&&rng()<.17){
+            const h=between(5,32);
+            poly([x-4,y+1,x,y-h,x+5,y+2],col);
+          }
+        }
+      }
+      for(let i=0;i<48;i++){
+        const x=between(1260,1780),y=between(-444,-321);
+        line([x,y,x+between(40,185),y],pigments[148],between(.6,1.3));
+      }
+      for(let i=0;i<330;i++){
+        const x=between(154,1640),y=profile(0,x);
+        line([x,y+4,x+between(-8,10),y-between(0,rng()<.1?28:9)],pick([pigments[149],pigments[150],pigments[151]]),between(.6,2.4));
+      }
+    }
+    function rig(){
+      const steel=pigments[152],mid=pigments[153],light=pigments[154];
+      function beam(x,y,X,Y,w,color=steel){
+        line([x,y,X,Y],color,w);line([x-w*.22,y,X-w*.22,Y],pigments[155],w*.13);
+      }
+      for(let i=0;i<3;i++){
+        line([365+4*i,-547,150+10*i,-29],mid,1.5);
+        line([420+i*4,-545,627+5*i,-40],mid,1.7);
+      }
+      for(let i=0;i<8;i++){
+        const y=-545+i*63,a=43+i*8;
+        beam(384-a,y,392+a,y+63,6);
+        beam(384+a,y,376-a,y+63,5);
+        beam(384-a-5,y,389+a,y,6);
+      }
+      for(let k of [-1,1]){
+        beam(384+41*k,-564,384+108*k,-12,16);
+        beam(384+58*k,-548,384+149*k,-12,11,mid);
+        beam(384+24*k,-547,384+24*k,-181,5);
+      }
+      for(let i=0;i<7;i++)line([368+i*5,-540,364+i*6,-359],steel,1.65);
+      for(let i=-1;i<=1;i++){
+        oval(384+i*21,-547,15,15,steel,mid,3);oval(384+i*21,-547,5,5,light);
+      }
+      rect(318,-570,133,8,steel);rect(315,-577,140,6,ochre);rect(322,-532,123,10,mid);
+      for(let y=-525;y<-236;y+=18){
+        const x=457+(.171*(y+525));
+        beam(x-10,y,x+13,y-1,2.4);
+      }
+      beam(471,-525,525,-227,3);
+      for(const y of [-459,-220]){
+        const w=y===-459?199:309;
+        rect(384-w/2,y,w,10,steel);rect(384-w/2,y,w,2,light);
+        for(let k=0;k<=8;k++)rect(384-w/2+k*(w-3)/8,y-31,2.5,33,steel);
+        rect(384-w/2,y-31,w,2.5,mid);rect(384-w/2,y-17,w,1.4,mid);
+      }
+      arc('M355 -372 C251 -326 243 -160 306 -144 M424 -321 C515 -298 536 -111 467 -58',null,steel,6);
+      arc('M358 -360 C259 -316 252 -154 313 -154 M427 -310 C505 -298 525 -116 467 -66',null,mid,2);
+      rect(359,-372,50,300,across(359,50,[[0,steel],[.28,pigments[156]],[.5,pigments[157]],[1,steel]]));
+      for(const [y,w,h] of [[-384,61,24],[-363,94,42],[-329,73,13],[-294,83,36],[-265,59,8],[-171,132,40],[-136,181,66],[-75,235,54]]){
+        const x=384-w/2;
+        rect(x,y,w,h,across(x,w,[[0,steel],[.06,mid],[.24,light],[.29,pigments[158]],[.41,ochre],[.75,pigments[159]],[.92,steel],[1,mid]]));
+        rect(x-3,y,w+6,6,steel);rect(x,y+h-6,w,6,steel);
+        if(h>15)for(let i=4;i<w-3;i+=13)rect(x+i,y+8,4,h-15,pigments[160]);
+      }
+      rect(198,-38,416,27,steel);
+      for(let x=201;x<608;x+=29)poly([x,-37,x+13,-37,x+1,-14,x-12,-14],ochre);
+      for(let x=169;x<666;x+=98){rect(x,-17,60,14,steel);rect(x-4,-6,68,6,mid)}
+      rect(169,-20,490,7,mid);
+      rect(516,-130,68,93,steel);rect(520,-126,60,79,ochre);
+      rect(525,-120,33,46,steel);rect(528,-117,25,40,pigments[161]);
+      for(let i=0;i<7;i++)rect(563,-105+i*6,14,3,mid);
+      rect(510,-133,80,7,mid);
+      for(let x of [179,198,217,593,613,633]){
+        oval(x,-25,12,12,steel);oval(x,-25,6,6,mid);oval(x,-25,2,2,light);
+      }
+      rect(179,-75,57,38,steel);
+      for(let j=0;j<8;j++)rect(182+j*6,-73,3,28,mid);
+      for(let x of [247,498]){
+        rect(x,-71,11,37,steel);rect(x-2,-74,15,7,ochre);
+      }
+      for(let j=0;j<2;j++){
+        const x=645+j*41,y=profile(0,x),h=j?1.06:.96;
+        ctx.save();ctx.translate(x,y);ctx.scale(h,h);
+        line([-4,-26,-9,0, -7,0],ink,6);
+        line([3,-26,7,-1,10,-1],ink,6);
+        poly([-8,-51,4,-51,9,-41,8,-22,-10,-22],steel);
+        line([-6,-47,-16,-35,-21,-42],steel,4);
+        rect(-9,-36,17,4,ochre);oval(-1,-55,6,7,ink);
+        oval(-2,-60,7,5,ochre);rect(-12,-60,17,3,light);
+        ctx.restore();
+      }
+    }
+    // Turned steel. Each flange has a front arc, machined lips, fasteners and a return underneath.
+    const steelStops=[[0,pigments[162]],[.026,pigments[163]],[.045,pigments[164]],[.086,pigments[165]],[.16,pigments[166]],[.229,pigments[167]],[.26,pigments[168]],[.29,pigments[169]],[.36,pigments[170]],[.52,pigments[171]],[.65,pigments[172]],[.78,pigments[173]],[.9,pigments[174]],[.946,pigments[175]],[.97,pigments[176]],[1,pigments[177]]];
+    const bronzeStops=[[0,pigments[178]],[.05,pigments[179]],[.11,pigments[180]],[.2,pigments[181]],[.26,pigments[182]],[.29,pigments[183]],[.48,pigments[184]],[.59,pigments[185]],[.82,pigments[186]],[.94,pigments[187]],[.97,pigments[188]],[1,pigments[189]]];
+    function drum(y,w,h,bulge,stops,lips=true){
+      const l=AX-w,r=AX+w;
+      const f=x=>y+Math.sqrt(Math.max(0,1-((x-AX)/w)**2))*bulge;
+      seam(f,x=>f(x)+h,across(l,2*w,stops),l,r,2);
+      if(lips){
+        line(edge(f,l,r,2),pigments[190],2.5);
+        line(edge(x=>f(x)+1.7,l,r,2),pigments[191],1.5);
+        line(edge(x=>f(x)+h-2,l,r,2),pigments[192],4);
+        line(edge(x=>f(x)+h-4,l,r,2),pigments[193],1);
+      }
+      return f;
+    }
+    function stud(x,y,r,sx=1){
+      ctx.save();ctx.translate(x,y);ctx.scale(sx,1);
+      oval(1,2,r*1.3,r*1.3,pigments[194]);
+      oval(0,0,r*1.23,r*1.23,pigments[195],pigments[196],1);
+      const p=[];
+      for(let k=0;k<6;k++)p.push(cos(k*PI/3)*r,sin(k*PI/3)*r);
+      poly(p,down(-r,r*2,[[0,pigments[197]],[.2,pigments[198]],[.59,pigments[199]],[.72,pigments[200]],[1,pigments[201]]]));
+      poly(p.map(v=>v*.47),pigments[202]);
+      line(p.slice(6,12),pigments[203],.8);ctx.restore();
+    }
+    function collar(y,wide){
+      const r=wide?126:117;
+      drum(y-7,r-3,11,10,steelStops);
+      const f=drum(y,r,wide?36:25,11,wide?bronzeStops:steelStops);
+      for(let i=-5;i<=5;i++){
+        const x=AX+r*sin(i*.279);
+        stud(x,f(x)+(wide?18:12),wide?7:5,cos(i*.255));
+      }
+      drum(y+(wide?32:22),r+1,9,12,steelStops);
+      drum(y+(wide?39:28),111,6,13,bronzeStops,false);
+    }
+    function sample(){
+      // Strip of unpolished rock exposed between the split sides of the casing.
+      const l=AX-R, r=AX+R;
+      rect(l-7,-20,2*R+14,2530,pigments[204]);
+      rect(l,-20,2*R,2530,across(l,R*2,steelStops));
+      const faces=[0,600,1200,1800,2440];
+      clip(295,-7,178,2470);
+      for(let i=0;i<4;i++){
+        const y=faces[i],z=faces[i+1];
+        const a=x=>y+Math.sqrt(limit(1-((x-AX)/92)**2))*19+noise(x/10,i+74)*3;
+        const b=x=>z-(x-AX)*.17;
+        ctx.save();
+        path(edge(a,276,494,2).concat([500,z+35,270,z+35]),true);ctx.clip();
+        const c=[sand,ochre,pigments[205],pigments[206]][i];
+        rect(275,y-5,220,z-y+42,c);
+        sediment(i,a,b,true);
+        contact(i,a,true);
+        const shadeColors=[pigments[207],pigments[208],pigments[209],pigments[210]];
+        for(let j=0;j<4;j++){
+          const Y=y+120+between(0,361),q=between(-65,45);
+          fracture([280,Y,321,Y+q*.25,359,Y+q*.6-13,411,Y+q,451,Y+q*.99-12,489,Y+q-33],shadeColors[i],between(2,8),pigments[211]);
+        }
+        if(i===2){
+          fracture([405,1362,378,1344,389,1285,351,1236,362,1198],pigments[212],9,pigments[213]);
+          fracture([396,1374,385,1426,410,1488,401,1534],pigments[214],7,pigments[215]);
+        }
+        ctx.restore();
+        if(i){
+          const g=x=>a(x)-5;
+          const upper=x=>y-14-Math.sqrt(limit(1-((x-AX)/89)**2))*21+noise(x/12,i+20)*4;
+          seam(upper,g,pigments[216],289,479,2);
+          seam(x=>upper(x)+8,g,down(y-28,50,[[0,pigments[217]],[.8,pigments[218]],[1,pigments[219]]]),289,479,2);
+          line(edge(g,289,479,2),pigments[220],1.4);
+          for(let m=0;m<110;m++){
+            const x=between(296,472);
+            stone(x,between(upper(x)+12,g(x)),between(1,5.3),between(.6,1.9),rubble[i],false,-.05);
+          }
+        }
+      }
+      rect(295,0,178,2460,across(295,178,[[0,pigments[221]],[.025,pigments[222]],[.09,pigments[223]],[.235,pigments[224]],[.32,pigments[225]],[.57,pigments[226]],[.77,pigments[227]],[.915,pigments[228]],[1,pigments[229]]]));
+      dust(294,0,180,2460,1.5);
+      ctx.restore();
+      for(const sign of [-1,1]){
+        ctx.save();ctx.translate(AX,0);ctx.scale(sign,1);
+        rect(88,-1,2,2460,pigments[230]);
+        rect(90,0,1.6,2460,pigments[231]);
+        rect(92,0,5,2460,sign<0?pigments[232]:pigments[233]);
+        rect(94,0,1,2460,pigments[234]);
+        rect(98,0,11,2460,sign<0?pigments[235]:pigments[236]);
+        rect(107,0,1,2460,pigments[237]);
+        rect(111,0,1.8,2460,pigments[238]);
+        for(let j=0;j<245;j++){
+          const y=j*10;
+          rect(98,y,j%10?j%5?3:6:8,j%5?1:2,j%5?pigments[239]:pigments[240]);
+          if(j%20===1)stud(102,y+5,3.7,.75);
+        }
+        ctx.restore();
+      }
+      // Wall score marks on the returned edges of the steel casing.
+      for(let j=0;j<700;j++){
+        const x=pick([l,r-21]),y=between(0,2420);
+        rect(x+between(0,10),y,between(2,11),between(.4,1.3),pick([pigments[241],pigments[242]]));
+      }
+      collar(-19,true);
+      for(const y of [523,1121,1721])collar(y,false);
+    }
+    function cuttings(){
+      for(const sign of [-1,1]){
+        const p=x=>AX+sign*(116+noise(x/38,71+sign)*14+noise(x/9,228)*6);
+        const q=[];
+        for(let y=0;y<2475;y+=5)q.push(p(y),y);
+        poly([...q,AX,2475,AX,0],pigments[243]);
+        for(let j=0;j<450;j++){
+          const y=between(2,2460),x=p(y)+sign*between(0,20);
+          const r=between(1,8);
+          stone(x,y,r,r*between(.4,1.2),rubble[Math.min(4,y/600|0)],r>5,between(-1.1,.8));
+        }
+      }
+      rect(AX-156,0,326,2460,across(AX-156,326,[[0,pigments[244]],[.13,pigments[245]],[.81,pigments[246]],[1,pigments[244]]]));
+    }
+    function drillHead(){
+      // Coordinates relative to the lowest carbide tooth.
+      rect(AX-114,-144,228,67,across(AX-114,228,steelStops));
+      drum(-147,113,12,8,steelStops);
+      drum(-135,117,10,10,bronzeStops);
+      drum(-127,119,7,11,steelStops);
+      drum(-125,121,47,11,steelStops);
+      for(let i=-6;i<=6;i++){
+        const x=AX+119*sin(i*.228),dx=cos(i*.23),y=-115+10*dx;
+        const h=21,w=5*dx+1.2;
+        poly([x-w+5*dx,y,x+w+5*dx,y,x+w-5*dx,y+h,x-w-5*dx,y+h],pigments[247],pigments[248],.8);
+        line([x-5*dx+w,y+h-1,x+5*dx+w,y],pigments[249],1.4);
+        line([x-5*dx-w,y+h,x+5*dx-w,y],pigments[238],2);
+      }
+      drum(-92,127,14,13,bronzeStops);
+      oval(AX,-42,126,19,pigments[250],pigments[251],3);
+      drum(-82,128,37,14,steelStops);
+      drum(-54,129,12,15,bronzeStops);
+      for(let i=-5;i<=5;i++){
+        const v=i*.267,x=AX+128*sin(v),y=-68+14*cos(v);
+        stud(x,y,8,Math.max(.35,cos(v)));
+      }
+      for(let i=-5;i<=5;i++){
+        const v=i*.274,cc=cos(v),x=AX+129*sin(v),w=16.5*cc+1,y=-48+cc*14,d=-13*cc;
+        ctx.save();ctx.translate(x,y);
+        const h=28+4*cc;
+        poly([-w,1,w,-1,w+d+1,h-12,d+w*.51,h+1,d-w*.77,h-4,d-w,h-9],across(-w,w*2,steelStops),pigments[252],2);
+        poly([-w*.83,0,w*.38,0,d+w*.38,h-11,d-w*.81,h-10],i%2?pigments[253]:pigments[254]);
+        poly([d+w*.38,h-11,w*.38,0,w*.79,0,d+w*.84,h-13],pigments[255]);
+        line([-w*.8,1,d-w*.91,h-8],pigments[256],1.9);
+        poly([d-w*.87,h-10,d+w*.4,h-12,d+w*.53,h, d-w*.71,h-3],i%2?pigments[257]:pigments[258],pigments[259],1.25);
+        line([d-w*.7,h-4,d+w*.52,h-1],pigments[260],1.8);
+        ctx.restore();
+      }
+      for(let i=0;i<210;i++){
+        const x=between(268,501),y=between(-122,-48);
+        line([x,y,x+between(1,18),y+between(-.8,.9)],pick([pigments[261],pigments[262]]),between(.45,1.3));
+      }
+    }
+    function inclusions(){
+      // Lenses of coarse aggregate, scattered grains and traces of cleavage at the edge of the cut.
+      const saved=rng;rng=rand(30922);
+      for(const [x,y,r,k,tilt] of [
+        [1577,169,160,0,-.31],[251,432,107,0,.26],[740,503,214,0,-.13],
+        [267,762,132,1,.19],[1534,730,188,1,-.26],[696,1020,200,1,-.12],
+        [1214,1073,194,1,.08],[591,1122,129,1,-.32],[222,1420,102,2,.23],
+        [1563,1193,157,2,-.41],[662,1751,166,2,.36],[1276,1681,207,2,-.34],
+        [1600,1844,186,3,-.7],[227,2027,121,3,.4],[646,2438,256,3,.32]
+      ]){
+        shade(k===1?.75:.44,()=>{
+          for(let j=0;j<85;j++){
+            const dx=(rng()+rng()-1)*r,dy=dx*tilt+(rng()+rng()-1)*r*.3;
+            let w=Math.pow(rng(),3)*5.6+.6;
+            if(k===1&&j%17===2)w+=between(10,23);
+            if(k>1&&j%13===0)w+=between(14,32);
+            const h=w*between(.18,k===1?.74:k===0?.87:.26);
+            stone(x+dx,y+dy,w,h,rubble[k],w>6,tilt+between(-.2,.2));
+          }
+        });
+      }
+      fracture([1610,1201,1528,1206,1498,1254,1462,1263,1441,1331,1408,1356,1390,1390],pigments[263],6,pigments[264]);
+      fracture([1497,1254,1525,1292,1529,1317,1570,1361,1602,1364],pigments[265],3,pigments[266]);
+      fracture([1603,2030,1555,2022,1530,2050,1503,2059,1471,2120,1427,2147],pigments[267],4,pigments[268]);
+      for(let i=0;i<240;i++){
+        const x=between(148,1596),k=pick([0,1,2,3]),y=profile(k,x)+between(82,250);
+        const l=between(5,117);
+        line([x,y,x+l*.3,y-l*.07,x+l,y-l*.18],i%3?pigments[269]:pigments[270],between(.45,1.55));
+      }
+      rng=saved;
+    }
+    function cacheArt(){
+      rng=rand(261128);grain=paperGrain();
+      atlas=board(W,bottom-origin);
+      use(atlas,0,origin);
+      valley();rig();
+      for(let i=0;i<5;i++)bed(i);
+      inclusions();
+      dust(0,origin,W,-origin,.32);
+      dust(0,0,W,bottom,.95);
+      barrel=board(350,2516);
+      use(barrel,215,-31);
+      cuttings();sample();
+      crown=board(304,180);
+      use(crown,232,-165);
+      drillHead();
+    }
+    // First the bit advances, then the eye catches up. One camera for all annotations.
+    function at(ms){
+      const t=limit(ms,0,end);
+      const i=starts.filter(n=>t>=n).length;
+      if(!i)return {i:0,top:offset(0),bit:0,t};
+      const local=t-starts[i-1], travel=progress(local,120,880);
+      const lead=48*progress(local,0,160);
+      const top=mix(offset(i-1),offset(i),travel);
+      const bit=mix(coord(i-1)+lead,coord(i),travel);
+      return {i,top,bit,t};
+    }
+    const hits=[0,600,1200,1800,2400].map((y,i)=>{
+      const start=starts[Math.min(i,3)];
+      let low=start,high=start+880;
+      const target=y===0?10:y===2400?2391:y;
+      for(let j=0;j<20;j++){
+        const t=(low+high)/2;
+        if(at(t).bit<target)low=t;else high=t;
+      }
+      return high;
+    });
+    function fragments(s){
+      const {bit,t}=s;
+      for(let k=0;k<hits.length;k++){
+        const p=(t-hits[k])/100;
+        if(p<0||p>1)continue;
+        rng=rand(165+k);
+        for(let n=0;n<72;n++){
+          const side=rng()>.5?-1:1,dx=between(-23,94),dy=between(-98,27);
+          const x=AX+side*(between(94,142)+dx*p);
+          const y=bit-40+between(-27,10)+dy*p+79*p*p;
+          const r=between(1,10)*(1-p*.77);
+          stone(x,y,r,r*between(.38,.92),rubble[k],r>4,between(-1,1)+side*p*4);
+        }
+      }
+    }
+    function endpoint(x,y,c,r=7){
+      oval(x,y,r+2,r+2,ink,c,2);
+      oval(x,y,r*.5,r*.5,c);
+    }
+    function stake(x,y,c,h){
+      line([x-14,y-h,x-24,y-h,x-24,y+h,x-14,y+h],c,2);
+      line([x+14,y-h,x+24,y-h,x+24,y+h,x+14,y+h],c,2);
+      oval(x,y,5,5,c);oval(x,y,9,9,null,c,1.5);
+    }
+    function arrow(x,y,c){
+      poly([x-13,y-7,x+1,y,x-13,y+7],c);
+    }
+    function callout(points,c){
+      const n=points.length;
+      line(points,pigments[271],5);
+      line(points,c,2.35);
+      arrow(points[n-2],points[n-1],c);
+    }
+    function rawSample(idx,v){
+      ctx.save();
+      const y=coord(idx);
+      const fx=x=>y-137-30*noise(x/27,idx+7);
+      const m=progress(v,0,.67);
+      if(m<1){
+        const cut=x=>mix(y-314,fx(x)+32,m);
+        path(edge(cut,270,490,3).concat([490,y-340,270,y-340]),true);
+        ctx.clip();
+      }
+      if(idx===1){
+        stake(381,99,ink,34);
+        line([391,99,405,99],ink,2);
+      }else if(idx===2){
+        const cols=20,rows=Math.ceil(D.pool/cols),w=152/cols,h=116/rows;
+        rect(303,625,162,126,pigments[272]);
+        for(let j=0;j<D.pool;j++){
+          const x=308+w*(j%cols),z=630+h*(j/cols|0);
+          rect(x,z,w-2.1,h-3,j<D.used?pigments[273]:pigments[274]);
+        }
+        line([313,619,305,619,305,611],pigments[275],2);
+        line([462,762,462,754,454,754],pigments[275],2);
+      }
+      ctx.restore();
+    }
+    function split(v){
+      if(v<=0)return;
+      const flash=Math.sin(PI*v),warm=pigments[276],white=pigments[277];
+      const n=D.retries, step=114/Math.max(n-1,1);
+      rng=rand(309);
+      ctx.save();
+      // Three fissures, one for each permitted retry. The nodes are events, not a bar scale.
+      const cut=mix(312,862,v);
+      clip(260,1184,cut-260,586);
+      fracture([321,1300,364,1295,391,1304,427,1292,474,1318,512,1297,561,1307,646,1258],pigments[278],9+flash*3,pigments[279]);
+      fracture([465,1306,510,1261,523,1237,568,1198,651,1143],pigments[280],9+flash*5,pigments[281]);
+      fracture([408,1345,450,1398,502,1427,533,1510,586,1543,610,1611,661,1632],pigments[282],18+flash*6,pigments[283]);
+      for(let j=0;j<n;j++){
+        const delta=(j-(n-1)/2)*step;
+        const y=1301+delta,z=1518+delta*.8;
+        const crack=[341,1301,365,1301,413,y,477,y+3,525,y+51,566,z-68,615,z+3,642,z+1,684,z];
+        fracture(crack,pigments[284],19+8*flash,pigments[285],1.65);
+        for(let k=0;k<24;k++){
+          const u=rng(),q=between(-1,1);
+          const x=mix(488,607,u)+q*(17+flash*30),yy=mix(y,z,u)+between(-9,13);
+          const r=between(1,7)*(1+flash*.6);
+          stone(x,yy,r,r*.61,rubble[2],r>3,q+v*2);
+        }
+      }
+      for(let j=0;j<n;j++){
+        const delta=(j-(n-1)/2)*step;
+        const y=1301+delta,z=1518+delta*.8;
+        const p=[341,1301,363,1301,363+abs(delta)*.74,y,488,y,607,z,681,z];
+        line(p,pigments[286],10);
+        line(p,pigments[287],6);
+        line(p,white,3.25);
+        arrow(689,z,white);
+        endpoint(427,y,white,9);
+      }
+      endpoint(335,1301,warm,12);
+      ctx.restore();ctx.restore();
+    }
+    function graph(v){
+      const start=854, y=2226, Y=2352;
+      const color=gold;
+      const p=progress(v,.02,.87);
+      line([start,y-32,start,Y+32],paper,2.4);
+      rect(start,y-9,(prediction-start)*p,18,pigments[288]);
+      rect(start,Y-21,(peak-start)*p,42,color);
+      if(p===1){
+        ctx.setLineDash([5,6]);
+        line([prediction,y-24,prediction,Y+43],pigments[289],1.6);
+        ctx.setLineDash([]);
+        line([prediction,Y-21,prediction,Y+21],pigments[290],2);
+      }
+    }
+    const atEvidence=(i,top)=>coord(i)+[0,64,57,14,0][i]-top>=76;
+    function evidence(s){
+      for(let i=1;i<=4;i++){
+        const y=coord(i);
+        if(!atEvidence(i,s.top)||y-340>s.top+H)continue;
+        const v=progress(s.t-starts[i-1],760,1050);
+        if(v===0)continue;
+        if(i===3){split(v);continue}
+        if(i<3){
+          rawSample(i,v);
+          const pts=i===1?[405,99,504,99,612,364,691,364]:[465,690,495,690,612,957,691,957];
+          clip(385,y-227,v*393,452);
+          callout(pts,ink);
+          ctx.restore();
+        }else{
+          clip(280,1820,496*v,634);
+          line([392,2110,509,2110,605,2352,691,2352],pigments[291],6);
+          line([392,2110,509,2110,605,2352,691,2352],gold,2.75);
+          endpoint(385,2110,gold,9);arrow(692,2352,gold);
+          ctx.restore();
+          graph(v);
+        }
+      }
+    }
+    function draw(s){
+      use(view);
+      const top=s.top,bit=s.bit;
+      ctx.drawImage(atlas,0,(top-origin)*scale,W*scale,H*scale,0,0,W,H);
+      ctx.save();ctx.translate(0,-top);
+      if(bit>0){
+        const h=bit+31-70;
+        if(h>0)ctx.drawImage(barrel,0,0,350*scale,h*scale,215,-31,350,h);
+        oval(AX,bit-10,130,18,pigments[292]);
+      }
+      ctx.drawImage(crown,0,0,304*scale,180*scale,232,bit-165,304,180);
+      fragments(s);evidence(s);
+      ctx.restore();
+      ruler(s);
+      type(s);
+    }
+    const pxValue=x=>x+'px';
+    function word(str,x,y,size,col,kind='',maxWidth=0){
+      if(y+size*.69<0||y-size*.69>900)return;
+      let e=labels[used++];
+      if(!e){
+        e=document.createElement('span');labels.push(e);log.appendChild(e);
+      }
+      if(e.textContent!==str)e.textContent=str;
+      const cls=kind==='mono'?'instrument':kind==='number'?'instrument fine':kind;
+      if(e.className!==cls)e.className=cls;
+      const style=e.style;
+      style.left=pxValue(x);style.top=pxValue(y);
+      style.fontSize=pxValue(size);style.color=col;
+      style.display='block';style.opacity=1;
+      if(maxWidth){
+        const measured=[...String(str)].reduce((a,c)=>a+(c===' '?.235:c.charCodeAt(0)>=44032?.97:.59),0);
+        if(measured*size>maxWidth)style.fontSize=pxValue(maxWidth/measured);
+      }
+    }
+    function ruler(s){
+      used=0;
+      const y=s.bit-s.top;
+
+      rect(0,0,144,H,rail);dust(0,0,144,H,.36);
+      rect(143,0,1,H,ink);rect(144,0,6,H,across(144,6,[[0,pigments[293]],[1,pigments[294]]]));
+      for(let j=0;j<=145;j++){
+        const v=j*UNIT/10-s.top;
+        if(v<-24||v>H+24)continue;
+        const major=j%10===0,half=j%5===0;
+        const len=major?43:half?29:15;
+        rect(144-len,v-(major?1:.5),len,major?2:1.15,ink);
+        if(major&&abs(v-y)>57&&v>90&&v<885)word(j?'−'+j/10:'0',j===0?71:j<100?53:40,v-1,23,ink,'number');
+        if((j%10)<5)rect(135,v,8,20,ink);
+      }
+      rect(14,0,79,81,rail);
+      word('깊이',22,48,21,ink);
+      word('m',73,49,20,ink,'number');
+      rect(22,72,66,1.25,ink);
+      line([144,y,365,y],paper,1.75);
+      line([144,y+1.7,347,y+1.7],pigments[295],1);
+      poly([0,y-32,143,y-32,165,y,143,y+32,0,y+32],ink);
+      poly([140,y-5,148,y,140,y+5],pigments[296]);
+      word(depth(s.bit/UNIT),s.bit<10?41:s.bit<1990?27:13,y-2,35,paper,'mono');
+    }
+    const heads=[
+      [],
+      ['결제 승인 응답이','늦어졌다'],
+      ['카드사 연결 '+D.pool+'개가','모두 사용 중이었다'],
+      ['최대 '+(['','한','두','세'][D.retries]||D.retries)+' 번 재시도해','결제망 부하가 커졌다'],
+      ['연말 결제량을','너무 낮게 잡았다']
+    ];
+    // Each line belongs to a depth in the cut, including the two halves of a crossing.
+    const anchors=[[0,0,0],[43,127,211],[680,758,838],[1204,1296,1382],[1919,2001,2084]];
+    function type(s){
+      const y=s.top, px=719;
+      function put(str,x,Y,size,col=ink,kind='',max=0){word(str,x,Y-y,size,col,kind,max)}
+      if(y<-451){
+        put('결제 장애 사후 분석',px,-473,28);
+        put(D.day,px+296,-473,23,ink,'number');
+        put('결제 플랫폼팀 승인 로그',px+491,-473,21);
+      }
+      if(y<-371)put('결제 지연',px-4,-360,110,ink,'',785);
+      if(y<-300){
+        put(minutes+'분',px-6,-223,145,ink,'mono',329);
+        put(time(D.start)+' – '+time(D.end),px+344,-249,30,ink,'number');
+        put('승인 실패 '+count(D.failed)+'건',px+345,-201,28);
+      }
+      for(let i=1;i<=4;i++){
+        const [tag,h1,h2]=anchors[i];
+        if(i>s.i||tag-y>878||coord(i)+175-y<0)continue;
+        const dark=i<3, col=dark?ink:paper;
+        const k=D.levels[i], local=s.t-starts[i-1];
+        const hit=hits[i-1], pressed=progress(s.t,hit-52,hit+56);
+        const z=tag-y+5*(1-pressed);
+        if(z>=23&&z<=877){
+          const w=45;
+          rect(px,z-19,w,38,col);
+          word(two(i),px+8,z-1,23,dark?paper:ink,'number');
+          word(k[1],px+61,z-1,27,col);
+          const x=px+(i===1?127:181);
+          rect(x,z,58,1.6,col);
+          word(k[0],x+74,z-1,22,col,'fine');
+        }
+        const size=i===2?72:i===3?80:77;
+        if(h1-y>size*.53&&h1-y<H-size*.53)put(heads[i][0],px-3,h1,size,col,'',815);
+        if(h2-y>size*.53&&h2-y<H-size*.53)put(heads[i][1],px-3,h2,size,col,'',815);
+        if(i<4&&(local<(i===3?934:897)||!atEvidence(i,y)))continue;
+        if(i===1){
+          put(fixed(D.p99)+'초',px-4,362,115,col,'mono',376);
+          put('승인 응답 시간 99백분위',1106,338,28,col);
+          put('평소 '+fixed(D.before)+'초',1106,383,29,col);
+        }
+        if(i===2){
+          put(D.used+'/'+D.pool,px-6,955,114,col,'mono',483);
+          put('사용 중인 연결 / 전체',1207,934,26,col);
+          put('최대 '+count(D.queue)+'건 대기',1207,976,26,col);
+        }
+        if(i===3){
+          put('×'+ratio,px-5,1514,130,pigments[297],'mono',309);
+          put('결제 요청 '+D.requests+'건당',1049,1494,31,col);
+          put('카드사 호출 '+D.calls+'건',1049,1541,31,col);
+        }
+        if(i===4){
+          if(local<760)continue;
+          put('평시 대비 최대 결제량',px,2169,26,col);
+          put('예측',px,2226,30,col);
+          put('실제',px,2352,32,col);
+          if(progress(local,760,1050)>=.87){
+            put(fixed(D.plan)+'배',prediction+25,2223,55,col,'mono',200);
+            put(fixed(D.peak)+'배',peak+22,2347,115,gold,'mono',302);
+          }
+        }
+      }
+      for(let j=used;j<labels.length;j++)labels[j].style.display='none';
+      const bottomY=y+855;
+      let bedIdx=-1;
+      for(let i=0;i<5;i++)if(profile(i,1500)<bottomY)bedIdx=i;
+      page.style.color=bedIdx>=2?paper:ink;
+    }
+    const facts={...D,minutes,alertDelay:D.alert-D.start,actionDelay:D.pause-D.alert,drain:D.end-D.expand,
+      extra:D.calls-D.requests};
+    for(const k of ['start','end','alert','pause','expand'])facts[k]=time(D[k]);
+    for(const k of ['queue','remaining','failed'])facts[k]=count(D[k]);
+    for(const k of ['before','p99','plan','peak','test','limit'])facts[k]=fixed(D[k]);
+    document.title=title+' · 결제 플랫폼팀 사후 분석';
+    for(const note of document.querySelectorAll('.notes')){
+      note.textContent=note.textContent.replace(/\{\{(\w+)\}\}/g,(_,k)=>facts[k]);
+    }
+    // Field drawings share the same rock, aggregate and turned fittings as the bore.
+    function local(x,y,angle,zoom,fn){
+      ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(zoom,zoom);fn();ctx.restore();
+    }
+    function cut(x,y,w,h,X,Y,A,B,source=atlas){
+      ctx.drawImage(source,x,y-(source===atlas?origin:0),w,h,X,Y,A,B);
+    }
+    function rock(k,x=0,y=0,w=W,h=H){
+      const [start,span]=[[64,401],[686,297],[1245,340],[1905,451],[2562,236]][k];
+      cut(170,start,1420,span,x,y,w,h);
+      shade(k===1?.43:.54,()=>rect(x,y,w,h,[sand,ochre,oxide,shale,ink][k]));
+      dust(x,y,w,h,.66);
+    }
+    function sheet(grid=0){
+      rect(0,0,W,H,rail);
+      rect(0,0,W,H,across(0,W,[[0,sand+'70'],[.55,paper+'96'],[1,sand+'38']]));
+      if(grid)shade(.116,()=>{
+        for(let x=0;x<=W;x+=grid)rect(x,0,x%(grid*5)?1:1.6,H,ink);
+        for(let y=0;y<=H;y+=grid)rect(0,y,W,y%(grid*5)?1:1.6,ink);
+      });
+      dust(0,0,W,H,.56);
+    }
+    function rag(fn,id=22){
+      return x=>fn(x)+noise(x/132,id)*14+noise(x/26,id+1)*7+noise(x/5,id+2)*3;
+    }
+    function outcrop(fn,k,height=180){
+      const a=rag(fn,203+k);
+      ctx.save();path(edge(a).concat([1610,920,-10,920]),true);ctx.clip();
+      rock(k,0,0,W,H);contact(k,a,false,-16);
+      for(let j=0;j<9;j++){
+        const f=x=>a(x)+j*height/8+noise(x/260,281+j)*26;
+        seam(f,x=>f(x)+4+noise(x/24,j)*4,j%3?ink+'27':sand+'37');
+      }
+      joints(k,a);dust(0,0,W,H,.55);ctx.restore();
+    }
+    function borePiece(y,len,X,Y,w,h){
+      cut(0,y+31,350,len,X-w*169/236,Y,w*350/236,h,barrel);
+    }
+    function horizontalSample(x,y,w,h,from,len){
+      local(x,y,-PI/2,1,()=>borePiece(from,len,0,0,h,w));
+    }
+    function shaft(x,y,w,h){
+      rect(x,y,w,h,down(y,h,steelStops));
+      for(let i=0;i<180;i++){
+        const a=between(x,x+w-8),b=between(y,y+h);
+        line([a,b,Math.min(a+between(8,92),x+w),b+.4],i%2?paper+'32':ink+'46',between(.4,1.5));
+      }
+      for(const z of [x+12,x+w-13]){
+        local(z,y+h/2,-PI/2,1,()=>{
+          ctx.translate(-AX,-14);drum(0,h*.55,22,6,bronzeStops);
+          for(let j=-2;j<=2;j++)stud(AX+j*h*.21,16,5);
+        });
+      }
+    }
+    function dash(points,c,w=1.5,pattern=[6,7]){
+      ctx.setLineDash(pattern);line(points,c,w);ctx.setLineDash([]);
+    }
+    const num=(s,x,y,size,c=ink,max=0)=>word(String(s),x,y,size,c,'mono',max);
+    const note=(s,x,y,c=ink,max=0)=>word(s,x,y,24,c,'fine',max);
+    function datum(x,y,c,text,width=440){
+      stake(x+17,y,c,15);line([x+42,y,x+87,y],c,2);
+      word(text,x+104,y,25,c,'',width);
+    }
+    function dim(x,X,y,c){
+      line([x,y-14,x,y+14,x,y,X,y,X,y-14,X,y+14],c,2);
+      for(const [u,s] of [[x,1],[X,-1]])poly([u,y,u+s*16,y-6,u+s*16,y+6],c);
+    }
+    function ticks(x,y,w,n,c,h=32){
+      line([x,y,x+w,y],c,2);
+      for(let j=0;j<=n;j++){
+        const X=x+w*j/n;rect(X-1,y,2,h*(j%10===0?1:j%5===0?.7:.34),c);
+      }
+    }
+    // 05. 전체 단면. 각 층의 중앙을 실제 채취 깊이에 연결한다.
+    function column({p}){
+      const z=1-p;
+      sheet();
+      const top=126,step=179,axis=321;
+      const bands=[0,1,2,3,4].map(i=>rag(x=>top+i*step-46*z+
+        (x<500?sin((x-80)/146+i)*20:0)-(x-800)*.015,521+i*5));
+      const text=[
+        ['승인 응답이 늦어졌다',fixed(D.p99)+'초'],
+        ['카드사 연결이 다 찼다',D.pool+'/'+D.pool],
+        ['재시도로 호출이 늘었다','×'+ratio],
+        ['행사 수요를 낮게 잡았다',fixed(D.plan)+' → '+fixed(D.peak)+'배']
+      ];
+      for(let k=0;k<5;k++){
+        const y=bands[k];
+        ctx.save();path(edge(y).concat([1610,910,-10,910]),true);ctx.clip();
+        rock(k,0,top+k*step-180,W,470);
+        contact(k,y,false);ctx.restore();
+      }
+      rect(0,0,154,H,rail);dust(0,0,154,H,.45);
+      rect(152,0,2,H,ink);note('깊이  m',31,68);
+      word('수요 예측이 빗나가면서 생긴 일',475,65,48,ink,'',996);
+      const drop=z*298;
+      borePiece(0,2400,axis,104-drop,181,step*4);
+      ctx.drawImage(crown,axis-117,104+step*4-drop-126,234,139);
+      for(let k=0;k<4;k++){
+        const y=top+step*k+111-46*z,c=k<2?ink:paper;
+        num(depth(D.levels[k+1][2]),19,y,31,ink,111);
+        line([132,y,190,y],ink,2);line([190,y,axis,y],paper,2);endpoint(axis,y,paper,7);
+        line([axis+9,y,445,y],c,2);
+        word(D.levels[k+1][1],466,y,27,c);
+        word(text[k][0],648,y,42,c,'',516);
+        num(text[k][1],1180,y,51,k>1?gold:ink,346);
+      }
+      page.style.color=paper;
+    }
+    // 06. 1분 단위로 눈금을 깎은 가로 코어.
+    function chronicle({step,p}){
+      sheet(40);
+      const L=112,B=1487,atMinute=t=>L+(t-D.start)*(B-L)/minutes;
+      datum(108,91,ink,D.day+'   승인 기록');
+      word('첫 지연부터 복구까지',103,196,73,ink);
+      num(minutes+'분',1176,158,120,oxide,310);
+      horizontalSample(L,446,B-L,138,18,2352);
+      for(const x of [L,B]){
+        rect(x-8,351,16,190,across(x-8,16,bronzeStops));stud(x,361,6);stud(x,530,6);
+      }
+      ticks(L,551,B-L,minutes,ink,31);
+      const events=[[D.start,'지연 시작'],[D.alert,'경보 발생'],[D.pause,'재시도 중단'],[D.expand,'연결 증설'],[D.end,'대기열 해소']];
+      for(let j=0;j<events.length;j++){
+        const [t,label]=events[j],x=atMinute(t),downward=!!(j%2);
+        const a=j===4?x-168:j===0?x:x-79,Y=downward?647:275;
+        const c=j===2||j===3?oxide:ink;
+        const bottom=downward?609:335;
+        line([x,446,x,bottom],paper,6);line([x,446,x,bottom],c,2.5);endpoint(x,446,gold,10);
+        num(time(t),a,Y,43,c);word(label,a,Y+43,27,c);
+      }
+      if(step){
+        const x=atMinute(D.pause),u=mix(x,B,p);
+        dim(x,u,778,oxide);
+        if(p>.88)word('재시도를 멈춘 뒤에도 복구까지 '+(D.end-D.pause)+'분이 걸렸다',x+70,819,30,oxide,'',780);
+      }
+    }
+    // 07. 절취선과 천공이 남은 가맹점 전표.
+    function voice(){
+      rock(2);outcrop(x=>815-.22*x,4);
+      const l=946,r=1470;
+      const torn=(t,s)=>x=>t+s*(abs((x-l)%24-12)+noise(x/3,40)*2);
+      const a=torn(86,1),b=torn(787,-1);
+      local(16,17,0,1,()=>seam(a,b,coal+'8d',l,r,2));
+      seam(a,b,rail,l,r,2);dust(l,101,r-l,665,.59);
+      for(let j=0;j<23;j++){
+        const y=127+j*28;
+        for(const x of [l+18,r-18]){oval(x,y,5,5,y<814-.22*x?oxide:coal);line([x-4,y+4,x+4,y+4],paper,1);}
+      }
+      for(const y of [225,536,615])dash([l+46,y,r-46,y],ink,1.6,[9,5]);
+      word('카드 승인 기록',l+54,164,32,ink);
+      num(D.day,l+306,166,24,ink,176);
+      word('승인 실패',l+54,304,29,oxide);
+      num(count(D.failed),l+49,392,110,ink,349);word('건',r-102,410,44,ink);
+      num(time(D.start)+' – '+time(D.end),l+55,479,30,ink);
+      note('집계 단위   /   승인 요청',l+55,577,ink,408);
+      for(let x=l+57;x<r-62;){
+        const w=pick([1,2,3,6,7,9]);rect(x,662,w,67,ink);x+=w+pick([2,3,5,6]);
+      }
+      datum(98,166,paper,'장애 중 고객 문의');
+      for(const x of [114,174]){
+        oval(x,310,25,24,gold);
+        arc('M'+(x-25)+' 309 q0 -50 45 -68 l5 12 q-29 16 -27 56 Z',gold);
+      }
+      D.quote.forEach((s,i)=>word(s,92,415+i*99,82,paper,'',818));
+      line([102,681,183,681],gold,2);
+      word('고객센터 상담 기록',206,680,29,paper);
+    }
+    // 08. 점은 관측값이다. 선형 시간축에서 표본 사이를 추정하지 않는다.
+    function latency({step,p}){
+      rock(3);outcrop(x=>793-24*sin(x/360),4);
+      word('응답은 언제부터 빨라졌나',104,108,62,paper);
+      note('승인 응답 시간 99백분위  ·  직전 1분 기준',107,188,paper);
+      const samples=[[D.alert,D.alertP99],[D.pause,D.p99],[D.expand,D.expandP99],[D.end,D.before]];
+      const max=Math.ceil(Math.max(...samples.map(a=>a[1]))/3)*3;
+      const x=t=>224+(t-D.start)*1210/minutes,y=v=>691-410*v/max;
+      const svg=slide.querySelector('.trace');
+      let paths='';
+      const add=(d,c,w,extra='')=>{paths+='<path d="'+d+'" stroke="'+c+'" fill="none" stroke-width="'+w+'" '+extra+'/>'};
+      for(let i=0;i<=4;i++){
+        const v=max*i/4,Y=y(v);
+        add('M197 '+Y+'H1510',i===0?paper:paper+'67',i?1.25:2);
+        num(v+'초',95,Y,25,paper);
+      }
+      add('M197 '+y(D.before)+'H1510',gold,1.8,'stroke-dasharray="8 7"');
+      num('평소 '+fixed(D.before)+'초',1188,174,32,gold,306);
+      dash([1103,174,1171,174],gold,2,[8,7]);
+      for(const [i,[t,v]] of samples.entries()){
+        const X=x(t),Y=y(v),c=i===1?gold:paper;
+        num(time(t),X-49,730,33,paper);
+        if(i>1&&!step)continue;
+        const a=i<2?1:progress(p,(i-2)*.26,.72+(i-2)*.26);
+        add('M'+X+' 691V'+Y,c,20,'opacity="'+a+'"');
+        if(a>.03){
+          num(fixed(v)+'초',X-67,Y-52,47,c,195);
+          labels[used-1].style.opacity=a;
+          word(['경보','재시도 중단','연결 증설','복구'][i],X-48,808,26,c);
+          labels[used-1].style.opacity=a;
+        }
+        paths+='<circle cx="'+X+'" cy="'+Y+'" r="15" fill="'+ink+'" stroke="'+c+'" stroke-width="6" opacity="'+a+'"/>';
+      }
+      svg.innerHTML=paths;
+    }
+    // 09. 적갈층 확대. 빛나는 점 하나가 카드사 호출 한 건이다.
+    function branches({step,p}){
+      rock(2);
+      const open=step?p:0,shift=105*(1-open);
+      local(-555,-784+shift,0,2.06,()=>{
+        borePiece(1136,578,384,334,236,578);
+        ctx.drawImage(crown,232,748,304,180);
+      });
+      word(D.calls+'건 중 '+(D.calls-D.requests)+'건이 재시도였다',486,122,67,paper,'',1008);
+      note('결제 요청 '+D.requests+'건 표본   /   점 하나는 카드사 호출 한 건',492,205,paper,988);
+      const startY=354,dy=417/Math.max(1,D.retries);
+      for(let i=1;i<=D.retries;i++){
+        const y=startY+i*dy;
+        fracture([243,440,344,440,471,y,596,y],ink+'9d',9,ochre,1.3);
+        dash([834,y,1388,y],paper+'65',1.4,[4,9]);
+      }
+      for(let i=0;i<D.attempts.length;i++){
+        const n=D.attempts[i],y=startY+i*dy;
+        const v=i===0?1:progress(open,(i-1)*.16,.67+(i-1)*.16);
+        const color=i?gold:paper;
+        const pathA=[242,440,357,440,471,y,611,y];
+        if(v>0){
+          clip(181,263,1355*v,573);
+          fracture(pathA,pigments[298],18,pigments[299],2);
+          line(pathA,ink,10);line(pathA,i?ochre:paper,6);line(pathA,color,3);
+          arrow(615,y,color);
+          for(let j=0;j<n;j++){
+            const x=850+j*57;
+            oval(x,y+3,18,18,ink+'a4');oval(x,y,16,16,color,ink,2);
+            line([x-8,y-8,x+3,y-11],paper,2);
+          }
+          ctx.restore();
+        }
+        if(v>.35)word(i?'재시도 '+i+'회차':'최초 호출',640,y,29,color,'',181);
+        if(v===1)num(n+'건',1427,y,38,color,135);
+      }
+      endpoint(243,440,gold,16);
+      if(open===1){
+        line([366,813,473,813,538,844,604,844],gold,2);
+        word('합계',630,843,26,paper);num(D.calls+'건',712,843,39,gold);
+      }
+    }
+    // 10. 차단 밸브. 아래의 최초 승인 관은 항상 열린 채로 둔다.
+    function wheel(x,y,r,turn){
+      local(x,y,turn,1,()=>{
+        const g=across(-r,r*2,bronzeStops);
+        for(let j=0;j<6;j++){
+          local(0,0,j*PI/3,1,()=>{
+            poly([-15,0,-9,-r,9,-r,15,0],across(-15,30,bronzeStops),ink,2);
+            rect(-5,-r,2,r,paper+'95');
+          });
+        }
+        oval(0,3,r,r,null,coal,25);oval(0,0,r,r,null,g,19);
+        oval(0,-3,r-4,r-4,null,gold+'b8',2);
+        oval(0,0,34,34,across(-34,68,steelStops),ink,3);stud(0,0,20);
+        for(let i=0;i<6;i++)stud(r*cos(i*PI/3),r*sin(i*PI/3),7);
+        poly([-9,-r-13,9,-r-13,0,-r+12],paper);
+      });
+    }
+    function valve({step,p}){
+      rock(4);
+      const close=step?p:0;
+      num(time(D.pause),93,127,73,gold);
+      word('자동 재시도를 멈췄다',394,127,69,paper,'',1080);
+      const x=860,y=455;
+      // Low-pressure return, risers and flanges.
+      for(const X of [234,1305]){
+        local(X,y,PI/2,1,()=>shaft(0,-37,238,74));
+        oval(X,y,56,56,across(X-55,110,steelStops),coal,5);
+        oval(X,y,43,43,ink,gold,2);
+      }
+      shaft(235,y-43,539,86);shaft(944,y-43,361,86);
+      shaft(-80,638,1770,109);
+      for(const X of [225,1304]){
+        oval(X,692,71,71,across(X-70,140,steelStops),coal,3);
+        oval(X,692,52,52,ink,paper,1.2);
+        for(let j=0;j<10;j++)stud(X+60*cos(j*PI/5),692+60*sin(j*PI/5),6);
+      }
+      rect(93,681,1419,21,ink);line([93,691,1508,691],gold,5);
+      for(const X of [267,653,1068,1511])arrow(X,691,gold);
+      rect(227,y-8,1086,16,ink);
+      line([1310,y,941,y],gold,4);
+      if(close<1)line([770,y,239,y],gold,4*(1-close));
+      rect(744,392,231,126,across(744,231,steelStops));
+      for(const X of [748,958]){
+        rect(X,383,17,144,across(X,17,bronzeStops));
+        for(let j=0;j<6;j++)stud(X+8,395+j*23,6);
+      }
+      rect(782,407,158,96,coal);rect(795,419,131,72,ink);
+      line([795,455,926,455],gold,4);
+      rect(843,274,34,150,across(843,34,steelStops));
+      rect(813,368,94,26,across(813,94,bronzeStops));
+      rect(834,420,52,71*close,across(834,52,bronzeStops));
+      wheel(860,290,77,close*PI*.83);
+      if(close===1){
+        line([885,454,981,354,1042,354],gold,2);
+        endpoint(886,454,gold,6);word('차단',1060,354,34,gold);
+        word('승인 결과는 기존 거래 번호로 조회한다',470,809,32,paper);
+      }
+      word('자동 재시도',280,339,35,paper);
+      word('최초 승인',97,805,34,gold);
+    }
+    // 11. 나사 구멍 중심이 일치하는 두 결합판. 연결당 한 자리.
+    function sockets({step,p}){
+      sheet(30);
+      const cols=Math.ceil(D.total/10),pitch=Math.min(44,1320/cols);
+      const left=800-pitch*cols/2,bound=left+D.pool/10*pitch;
+      const right=left+cols*pitch,y0=298;
+      num(time(D.expand),89,105,53,oxide);
+      word('카드사 연결을 '+D.added+'개 더 열었다',87,199,61,ink,'',1178);
+      word('한 칸에 연결 한 개',1251,107,25,ink,'',288);
+      const add=step?p:0;
+      const dy=(1-add)*74;
+      const h=pitch*10;
+      rect(left-38,y0-26,right-left+76,h+52,down(y0-26,h+52,steelStops));
+      rect(left-30,y0-19,right-left+60,h+38,coal);rect(left-17,y0-9,right-left+34,h+18,slate);
+      for(let x=left-26;x<right+36;x+=56){stud(x,y0-12,6);stud(x,y0+h+12,6)}
+      for(let i=0;i<D.total;i++){
+        const x=left+(Math.floor(i/10)+.5)*pitch,y=y0+(i%10+.5)*pitch;
+        rect(x-pitch/2+1,y-pitch/2+1,pitch-2,pitch-2,coal);
+        oval(x,y,pitch*.35,pitch*.35,ink,slate,1.5);
+      }
+      for(let i=0;i<D.total;i++){
+        const extra=i>=D.pool;
+        const x=left+(Math.floor(i/10)+.5)*pitch,y=y0+(i%10+.5)*pitch+(extra?dy:0);
+        if(extra&&add===0)continue;
+        const r=pitch*.394;
+        oval(x,y,r,r,across(x-r,r*2,extra?bronzeStops:steelStops),extra?gold:rail,1);
+        oval(x,y,r*.67,r*.67,extra?gold:shale,coal,1.6);
+        if(extra)oval(x,y,r*.27,r*.27,oxide);
+        else stud(x,y,r*.45);
+      }
+      dim(left,bound,789,ink);dim(bound,right,789,oxide);
+      word('기존 연결  '+D.pool+'개',left,831,30,ink);
+      if(add===1){
+        word('추가  '+D.added+'개',bound,831,30,oxide);
+        num(D.total+'개',1170,201,78,oxide,328);
+      }
+    }
+    // 12. 길이와 잔량이 일대일로 대응하는 대기열 단면.
+    function drain(){
+      sheet();
+      const x0=399,unit=912/D.queue;
+      word('증설 '+(D.end-D.expand)+'분 뒤 대기열이 비었다',96,124,65,ink,'',1360);
+      note('카드사 연결을 기다리는 승인 요청',101,211,ink);
+      const rows=[[D.pause,D.queue,'재시도 중단'],[D.expand,D.remaining,'연결 증설'],[D.end,0,'복구']];
+      line([x0,292,x0,750],ink,2);
+      for(let i=1;i<=4;i++){
+        const x=x0+i*912/4;dash([x,296,x,746],ink+'61',1);
+      }
+      rows.forEach(([t,n,label],i)=>{
+        const y=346+i*177,x=x0+n*unit;
+        num(time(t),103,y-16,49,ink);word(label,105,y+36,26,ink);
+        line([x0,y,x,y],ink+'6e',1.25);
+        if(n){
+          clip(x0,y-42,x-x0,84);
+          rock(2-i,x0,y-42,912,84);
+          for(let j=0;j<10;j++){
+            const f=u=>y-45+j*9+noise(u/88,j)*9+noise(u/12,j)*2;
+            seam(f,u=>f(u)+4,j%2?ink+'31':gold+'41',x0,x);
+          }
+          dust(x0,y-42,912,84,1);
+          ctx.restore();line([x,y-55,x,y+55],ink,3);
+        }else endpoint(x0,y,ink,9);
+        const w=i===0?230:305;
+        if(x+32+w<1490)line([x+32+w,y,1490,y],ink+'45',1.2);
+        num(count(n)+'건',x+30,y,i===2?81:50,i===2?oxide:ink,w-22);
+      });
+      ticks(x0,775,912,40,ink);
+      note('0건',x0-17,839);
+      note(count(D.queue)+'건',1211,839);
+    }
+    // 13. 절개한 코어와 분리한 절삭부. 이동을 끝내도 사이 간격이 남는다.
+    function extract({p}){
+      rock(4);
+      outcrop(x=>664+.26*x,3);
+      const gap=20+44*p;
+      local(382,395,.39,1.38,()=>{
+        dash([0,-590,0,626],sand,1.3,[19,9,2,9]);
+        for(const sign of [-1,1])line([sign*152,-545,sign*152,585],sand+'87',1);
+        for(let i=0;i<4;i++){
+          const y=(i-2)*(126+gap)-25;
+          oval(0,y+125,117,16,coal,ochre,2);
+          borePiece(75+i*600,105,0,y,236,123);
+          oval(0,y,117,17,across(-117,234,steelStops),coal,3);
+          oval(0,y,87,14,[sand,ochre,rust,slate][i],ink,1.5);
+          for(let j=0;j<85;j++){
+            const x=between(-81,81),h=Math.sqrt(1-(x/88)**2)*10;
+            stone(x,y+between(-h,h),between(1,6),between(.5,2.7),rubble[i],false);
+          }
+          local(-384,y+94,0,1,()=>collar(0,false));
+          for(const sign of [-1,1])line([sign*138,y+53,sign*165,y+53],paper,1.5);
+        }
+        ctx.drawImage(crown,-152,2*(126+gap)-33,304,180);
+      });
+      datum(771,215,gold,'재발 방지 계획');
+      word('다음 행사 전에',758,366,95,paper,'',776);
+      word('무엇을 검증할까',758,478,95,paper,'',776);
+      line([770,598,1501,598],gold,2);
+      word('수요 예측',771,652,33,gold);
+      word('재시도 조건',1024,652,33,gold);
+      word('연결 한도',1314,652,33,gold);
+    }
+    // 14. 수첩에 끼운 현장 사진. 기본 그림은 지표의 시추 현장을 다시 구도화한다.
+    function crew(){
+      sheet();
+      rect(73,167,602,496,paper);rect(76,663,602,4,ink+'4a');
+      clip(102,196,544,408);
+      cut(148,-618,1000,750,102,196,544,408);
+      shade(.16,()=>rect(102,196,544,408,ochre));
+      // Hard hats, ear protectors, reflective tape and work jackets, viewed from behind.
+      function worker(x,y,s,coat){
+        local(x,y,0,s,()=>{
+          poly([-72,216,-61,101,-30,85,-20,69,21,69,36,88,65,104,88,216],coat,ink,3);
+          poly([-22,67,-26,8,22,8,24,65,3,90],ink);
+          oval(0,12,34,33,ochre,ink,2);
+          arc('M-34 12 Q-28 -26 1 -22 Q28 -21 35 12 L28 17 H-31Z',gold,ink,2);
+          arc('M-10 10 Q-9 -28 -3 -26 H8 Q16 -20 17 11Z',ochre,ink,1.5);
+          arc('M-44 13 Q0 0 44 12 L43 20 Q4 14 -44 22Z',gold,ink,3);
+          rect(-28,23,56,15,ink);
+          for(const j of [-1,1]){
+            oval(j*31,33,9,16,slate,ink,3);
+            line([j*20,88,j*29,138,j*30,198],gold,14);
+            line([j*20,88,j*29,138,j*30,198],paper,4);
+            line([j*47,117,j*44,151,j*50,189],ink,3);
+          }
+          line([-63,153,0,159,67,153],gold,13);
+          line([-63,153,0,159,67,153],paper,4);
+          poly([-33,73,27,69,34,85,0,105,-37,86],shale,ink,3);
+          for(let i=0;i<18;i++){
+            const u=between(-34,34),v=between(105,188);line([u,v,u+9,v-4],ink+'61',1.4);
+          }
+        });
+      }
+      worker(484,436,.93,oxide);worker(595,445,1,shale);worker(182,419,1.17,rust);
+      dust(102,196,544,408,.91);ctx.restore();
+      for(const [x,y,j] of [[93,185,1],[655,615,-1]]){
+        poly([x,y,x+68*j,y,x,y+68*j],ink);
+        line([x+3*j,y+58*j,x+58*j,y+3*j],ochre,2);
+      }
+      word('결제 플랫폼팀',105,712,41,ink);
+      note(D.day+'   /   장애 후속 점검',107,775,ink);
+      word('누가 언제까지 확인할까',736,130,57,ink,'',789);
+      for(let i=0;i<D.owners.length;i++){
+        const [d,team,name,work]=D.owners[i],y=252+i*185;
+        line([738,y,1514,y],ink,1.5);
+        rect(738,y,18,16,[rust,ochre,shale][i]);
+        num(d,740,y+74,44,oxide,161);
+        word(team+'   '+name,935,y+53,26,shale);
+        word(work,934,y+114,35,ink,'',584);
+      }
+      line([738,807,1514,807],ink,3);
+    }
+    // 15. 동심 눈금과 고정 지시침. 예측·관측·시험은 서로 다른 표식으로 새긴다.
+    function meter({step,p}){
+      rock(3);
+      const x=385,y=457,r=325,M=Math.ceil(Math.max(D.test,D.peak,D.plan))+1;
+      const phi=v=>PI*(.76+1.48*v/M),cx=(v,r)=>x+r*cos(phi(v)),cy=(v,r)=>y+r*sin(phi(v));
+      shaft(-54,414,381,86);
+      oval(x+8,y+22,r+34,r+34,coal+'98');
+      for(const [dr,col] of [[32,coal],[29,across(x-r,r*2,steelStops)],[21,ink],[19,across(x-r,r*2,bronzeStops)],[10,ink],[4,across(x-r,r*2,steelStops)],[-19,ink],[-29,rail]]){
+        oval(x,y,r+dr,r+dr,col);
+      }
+      for(let j=0;j<24;j++)stud(x+316*cos(j*PI/12),y+316*sin(j*PI/12),8);
+      ctx.save();ctx.beginPath();ctx.arc(x,y,r-30,0,PI*2);ctx.clip();dust(x-r,y-r,2*r,2*r,.55);ctx.restore();
+      for(let j=0;j<=M*10;j++){
+        const v=j/10,rad=j%10?j%5?260:250:235;
+        line([cx(v,rad),cy(v,rad),cx(v,278),cy(v,278)],ink,j%10?2:5);
+        if(j%10===0)num(String(v),cx(v,206)-13,cy(v,206),40,ink);
+      }
+      const values=[D.plan,D.peak,D.test],n=step;
+      const angle=phi(n?mix(values[n-1],values[n],p):values[0]);
+      values.forEach((v,i)=>{
+        if(i>n)return;
+        const c=[slate,oxide,ink][i];
+        local(x,y,phi(v),1,()=>poly([244,0,286,-12,286,12],c));
+      });
+      word('평시 대비',x-48,y+141,24,ink);
+      word('결제량',x-49,y+185,36,ink);
+      local(x,y,angle,1,()=>{
+        poly([-53,-14,161,-2,172,0,161,3,-53,14,-76,0],oxide,ink,2);
+        line([5,-4,151,-1],ochre,2);
+      });
+      oval(x,y,32,32,across(x-32,64,steelStops),ink,4);stud(x,y,17);
+      datum(845,136,paper,'행사 전 부하 시험 계획');
+      word('평소의 '+fixed(D.test)+'배로',839,256,80,paper,'',701);
+      word(D.hold+'분간 시험한다',839,348,80,paper,'',702);
+      const keys=['당시 예측','당시 관측','시험 목표'];
+      for(let i=0;i<3;i++){
+        const X=844+i*232;
+        if(i>n)continue;
+        note(keys[i],X,480,i===n?gold:paper);
+        num(fixed(values[i])+'배',X-2,544,51,i===n?gold:paper,196);
+      }
+      if(n===2){
+        line([846,618,1505,618],gold,2);
+        word('승인 응답 시간 99백분위 '+fixed(D.limit)+'초 이하',845,678,32,paper,'',676);
+        word('중복 승인 '+D.duplicates+'건',845,742,32,paper);
+      }
+    }
+    // 16. 절단면에서 지표로 올라오며 시추공을 덮는다.
+    function returnSite({p}){
+      const dy=(1-p)*482;
+      const seamY=699-dy;
+      rect(0,0,W,H,paper);
+      local(0,seamY,0,1,()=>{
+        ctx.save();ctx.scale(1.1,1);valley();ctx.restore();
+        for(let i=0;i<2;i++){
+          const fn=x=>profile(0,x/1.1)+i*246;
+          ctx.save();path(edge(fn).concat([1616,821,-16,821]),true);ctx.clip();
+          rock(i,0,-120+i*246,W,654);contact(i,fn,false,-16);ctx.restore();
+        }
+        local(1081,-8,0,.79,()=>{
+          ctx.translate(-384,0);rig();
+        });
+        borePiece(12,581,393,0,196,582);
+        local(10,-42,0,1,()=>{
+          collar(0,true);oval(384,0,126,19,across(258,252,steelStops),coal,3);
+          oval(384,0,93,13,ink,ochre,2);oval(384,1,84,10,shale,coal,1);
+        });
+      });
+      dust(0,0,W,H,.48);
+      const Y=100-dy*.19;
+      if(p>.33)datum(90,Y,ink,D.decision+'   행사 개시 결정');
+      if(p>.56){
+        word('시험을 통과해야',84,Y+125,91,ink,'',803);
+        word('행사를 연다',84,Y+235,91,ink,'',786);
+      }else{
+        word('행사 개시 조건',91,101,65,ink);
+      }
+      if(p>.83){
+        word('한 조건이라도 미달하면 일정을 미룬다',92,Y+348,34,ink,'',778);
+        line([96,764,389,764,456,810,535,810],ink,2.6);
+        endpoint(390,764,gold,10);
+        word('결제 플랫폼팀',560,808,27,ink);
+      }
+    }
+    // 시각을 지정하면 같은 장면으로 되돌아온다. 04의 세 시각은 승인본과 같다.
+    const coreStops={surface:[0],symptom:[2300],capacity:[4660],descent:[7110,9600,10700]};
+    const scenes={column,chronicle,voice,latency,branches,valve,sockets,drain,extract,crew,meter,returnSite};
+    const durations={column:960,chronicle:510,latency:620,branches:790,valve:580,sockets:540,
+      extract:1020,meter:750,returnSite:1320};
+    const cache=new WeakMap();
+    function bind(el){
+      slide=el;
+      let c=cache.get(el);
+      if(!c){
+        c={canvas:el.querySelector('canvas'),log:el.querySelector('.log'),labels:[],
+          page:el.querySelector('.deck-num')||{style:{}}};
+        cache.set(el,c);
+      }
+      view=c.canvas;log=c.log;labels=c.labels;page=c.page;used=0;
+    }
+    function frame(el,step,p,ms){
+      bind(el);
+      const id=el.dataset.scene;
+      rng=rand(21006);use(view);
+      if(coreStops[id]){
+        draw(at(ms));
+      }else{
+        scenes[id]({step,p});
+      }
+      for(let j=used;j<labels.length;j++)labels[j].style.display='none';
+    }
+    let active=null;
+    function cancel(){
+      if(active)cancelAnimationFrame(active.id);
+      active=null;
+    }
+    function run(d){
+      const {slide:el,step,from,instant,dir}=d,id=el.dataset.scene;
+      const prev=active;
+      cancel();
+      let span=from===-1?({column:960,extract:1020,returnSite:1320}[id]||0):durations[id]||0;
+      let stamp=()=>0;
+      if(coreStops[id]){
+        const target=coreStops[id][step],level=Object.keys(coreStops).indexOf(id);
+        let begin=step===0?starts[level-1]||0:step===1?starts[3]:9600;
+        if(from>=0&&prev?.el===el&&prev.ms<begin)begin=prev.ms;
+        // 빠르게 넘겨도 두 정지점 사이의 대기 시간은 재생하지 않는다.
+        const skip=level===3&&step>0&&begin<stops[3]?starts[3]-stops[3]:0;
+        span=Math.min(end,target)-begin-skip;
+        stamp=t=>{
+          const time=begin+t*span;
+          return t===1?target:time+(time>=stops[3]?skip:0);
+        };
+      }
+      if(instant||dir<0||span<=0||Deck.reduced||Deck.exporting){
+        frame(el,step,1,stamp(1));return;
+      }
+      const start=performance.now(),job=active={el,id:0};
+      function tick(now){
+        if(job!==active)return;
+        const t=limit((now-start)/span);
+        job.ms=stamp(t);frame(el,step,smooth(t),job.ms);
+        if(t<1)job.id=requestAnimationFrame(tick);
+        else active=null;
+      }
+      tick(start);
+    }
+    cacheArt();
+    Deck.on('slidechange',d=>{if(!d.instant||d.slide===active?.el)cancel()});
+    Deck.on('stepchange',run);
+    for(const el of document.querySelectorAll('.slide')){
+      el.renderAt=(ms,step=Number(el.dataset.at||0))=>{
+        cancel();
+        const id=el.dataset.scene,ratio=limit(ms/(durations[id]||1));
+        frame(el,step,smooth(ratio),ms);
+      };
+    }
+    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{
+      if(e.matches&&!Deck.exporting&&Deck.index>=0){
+        const i=Deck.index;
+        Deck.go(i,Deck.steps(i));
+        if(active){cancel();frame(Deck.slides[i],Deck.steps(i),1,coreStops[Deck.slides[i].dataset.scene]?.at(-1))}
+      }
+    });
+})();
+</script>
+</body>
+</html>

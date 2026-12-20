@@ -2,7 +2,7 @@
 name: design-pick
 description: >-
   Claude로 PPT·발표자료나 웹사이트를 만들 때, AI 기본 미감(보라 그라디언트·둥근 카드·천편일률)으로
-  수렴하지 않도록 100가지 검증된 디자인 스타일 팩 중 하나를 골라 그 명세대로 생성하게 하는 스킬.
+  수렴하지 않도록 122가지 검증된 디자인 스타일 팩 중 하나를 골라 그 명세대로 생성하게 하는 스킬.
   사용자가 "PPT/슬라이드/덱/발표자료" 또는 "웹사이트/랜딩페이지/UI"를 만들어 달라고 하면서
   "디자인 팩", "특정 스타일로", "다양하게", "뻔하지 않게", "고급스럽게", "○○ 느낌으로", "design-pick"
   을 언급하거나, 팩 슬러그(예: web-swiss-grid, ppt-mckinsey-ghost-deck)를 직접 지정하면
@@ -15,7 +15,7 @@ description: >-
 # Design Pick — 디자인 팩으로 다양한 PPT·웹 만들기
 
 AI에게 발표자료나 웹페이지를 맡기면 결과물이 매번 비슷하다 — 같은 그라디언트, 같은 둥근 카드.
-이 스킬은 서로 뚜렷이 구별되는 **100가지 디자인 팩**(PPT 60 + 웹 30 + HTML 발표 10) 중 하나를 골라, 그 팩의
+이 스킬은 서로 뚜렷이 구별되는 **122가지 디자인 팩**(PPT 60 + 웹 30 + HTML 발표 32) 중 하나를 골라, 그 팩의
 정밀 명세대로 생성하게 한다. 각 팩은 색·타이포·레이아웃·차트·다이어그램·"하지 말 것"까지
 절대값으로 규정돼 있어, AI가 일관되고 또렷한 스타일의 결과물을 낸다.
 
@@ -24,7 +24,7 @@ AI에게 발표자료나 웹페이지를 맡기면 결과물이 매번 비슷하
 1. **무엇을 만들지 파악** — PPT(발표자료/슬라이드/덱)인지 웹(웹사이트/랜딩/UI)인지 확인.
 2. **팩 선택**
    - **느낌만 말했으면**(예: "고급스러운 다크 톤") → 아래 카탈로그에서 트랙이 맞는 팩 중
-     어울리는 **2~3개를 이유와 함께 추천**하고 사용자가 고르게 한다. 절대 100개를 나열하지 않는다.
+     어울리는 **2~3개를 이유와 함께 추천**하고 사용자가 고르게 한다. 절대 122개를 나열하지 않는다.
 3. **명세 로드** — 고른 팩의 명세 파일 `references/{slug}.md` 를 읽는다.
    **템플릿이 있는 팩**(카탈로그의 `.pptx`/`HTML` 표시)은 references 머리말의 템플릿을 내려받아
    출발점으로 삼는다 — PPT는 원형 슬라이드를 골라 텍스트·차트 데이터만 교체, 웹은 HTML의 텍스트·`:root` 토큰·이미지 슬롯만 교체.
@@ -165,10 +165,32 @@ PPT 팩으로 `.pptx` 를 만들 때는 **반드시 편집 가능한 네이티�
 - `web-orbital-warm-editorial` ★ — 오비탈 웜 에디토리얼: 따뜻한 크림 캔버스의 원페이지 템플릿(가상 가계부 앱 「달무리」). 앱 게이지에서 페이지로 뻗어 나가는 동심원 궤도와 코랄·앰버 행성, 세…  · earth/mixed/block-grid/airy/playful · HTML
 - `web-acid-display-tech-zine` ★ — 애시드 디스플레이 테크 진: 가상 격월간 테크 진 「HOTFIX」 18호 원페이지. 짙은 캔버스에 애시드 민트·울트라바이올렛 듀오가 부딪치고, 확장폭 Archivo 9…  · dark/heavy-display/asymmetric/balanced/snappy · HTML
 
-## 카탈로그 — HTML 발표 (발표 10)
+## 카탈로그 — HTML 발표 (발표 32)
 
 `발표덱` = 브라우저에서 바로 발표하는 단일 파일 HTML 덱(16~20장, 단계 빌드·발표자 보기·인쇄)
 
+- `deck-ink-wash-saga` — Ink Wash Saga: 가상 물때조선의 첫 배를 지은 용접공 41명의 이야기를 새벽비와 먹 번짐, 세 겹의 조선소 풍경으로 들려주는 18장짜리 창립 50주년 발표…  · warm-monochrome/vertical-serif/panoramic/asymmetric/ink-parallax · 발표덱
+- `deck-shader-dissolve` — Shader Dissolve: 솔바다 별채의 사구와 바다, 서향 객실을 노을의 변화로 이어 보여 주고 단면과 평면으로 설계 근거를 설명하는 16장짜리 해안 리조트 제안서…  · earth-neutral/editorial-serif/full-bleed/spacious/shader-dissolve · 발표덱
+- `deck-wind-globe` — Wind Globe: 한바다라인의 북태평양 시범 운항안을 18장으로 보고하는 HTML 덱으로, 정사영 지구본에 옥빛 바람과 흰 항로가 흐르고 출항표에서 결항 화…  · deep-green/sans-display/full-bleed/balanced/orbital · 발표덱
+- `deck-tilted-gallery` — Tilted Gallery: 가람미술관 소장품전 「빛의 수집가」를 소개하는 18장짜리 발표 덱으로, 기울어진 작품들이 비켜나면 한 점이 정면을 채우고 그림에서 뻗은 빛…  · dark-warm/editorial-serif/asymmetric/generous/cinematic · 발표덱
+- `deck-title-card-matinee` — Title Card Matinee: 사내 워크숍에서 25분 동안 첫 수업 날짜를 정하고 한 장에 기록하는 16장짜리 발표 덱으로, 자명종 바늘이 보름달을 그리면 연필이 다음…  · warm-retro/heavy-display/illustrated-poster/balanced/iris-wipe · 발표덱
+- `deck-keystroke-burst` — Keystroke Burst: 소리장 2027 첫날 수변무대에서 키를 누를 때마다 한글 이름과 도형이 포스터 한 장을 완성하고 여섯 팀의 공연 순서가 하단 시간표에 쌓이…  · muted-primary/heavy-display/full-bleed/dense/kinetic · 발표덱
+- `deck-summit-route` — Summit Route: 가상 회의록 서비스의 2027년 제품 로드맵을 발표하는 18장 덱으로, 주홍색 마커가 설산의 네 캠프를 오르며 분기별 출시 계획과 연간 반…  · cool-natural/heavy-display/full-bleed/expansive/parallax · 발표덱
+- `deck-maquette-tour` — Maquette Tour: 옛 정미소를 마을 작업장으로 바꾸는 가상 설계안 18장으로, 카메라가 백색 폼보드 모형의 아치창에서 마당으로 올라가고 동쪽 벽으로 돌아가며…  · warm-neutral/sans-serif/spatial/balanced/camera-3d · 발표덱
+- `deck-strata-core` — Strata Core: 가상 결제사의 47분 장애를 다룬 16장 발표 덱으로, 시추 날이 지표에서 12m 아래까지 내려가며 승인 지연의 증상과 원인을 네 지층에서…  · earth/sans-mono/depth-axis/immersive/vertical-descent · 발표덱
+- `deck-mycelium-map` — Mycelium Map: 가상 환경단체 흙숨의 가을 토양 조사 18장으로, 등고선 위의 균사가 23곳을 잇고 픽셀로 나뉜 지도가 두 숲 사이의 습지로 확대된다.  · dark-neon/bold-sans/full-bleed/dense/organic · 발표덱
+- `deck-broadcast-package` — Broadcast Package: 가상 기업 도움물산의 3분기 타운홀을 연단 중계로 열고, 두 색의 이름 자막과 지표 갱신, 사선 와이프로 실적 차트와 평택 현장을 연결하는…  · dark-accent/condensed-display/layered/balanced/broadcast · 발표덱
+- `deck-scale-ladder` — Scale Ladder: 도담펫의 투자 제안을 담은 20장짜리 브라우저 발표 덱으로, 동물병원 한 곳부터 아시아 시장까지 넓어질 때마다 직전 풍경이 매출 비율대로…  · monochrome-accent/heavy-display/data-driven/balanced/scale-zoom · 발표덱
+- `deck-tile-assembly` — Tile Assembly: 가상 경비 정산 서비스 나눔장부의 첫 사용을 안내하는 20장짜리 브라우저 발표로, 숫자 4를 이루던 타일이 뒤집혀 영수증 촬영부터 정산 완…  · pastel/heavy-display/block-grid/balanced/mechanical · 발표덱
+- `deck-stripe-glyph` — Stripe Glyph: 제4회 띠 디자인 페스티벌의 전시와 토크, 인쇄 워크숍을 소개하는 18장 발표 덱으로, 스물두 줄로 짠 연도와 개막 월이 두 고리를 거쳐…  · vivid-primary/heavy-display/modular/balanced/kinetic · 발표덱
+- `deck-card-cascade` — Card Cascade: 모듬 런치 위크의 새 기능 28개를 흑백 카드로 펼치고, 닷새의 대표 기능을 한 장씩 꺼내 배송 메모를 만드는 과정을 보여 주는 18장짜리…  · monochrome-accent/heavy-display/perspective/balanced/mechanical · 발표덱
+- `deck-particle-type` — Particle Type: 가상 반도체 가온칩 G2의 강의 자막 시험을 소개하는 20장짜리 기술 키노트로, 4,000개의 입자가 처리량 3.2배에서 칩의 회로와 코어…  · vivid-primary/heavy-display/poster/spacious/particle-morph · 발표덱
+- `deck-data-documentary` — Data Documentary: 가상 공공 캠페인 「일터 안전 10년」에서 카메라가 연도별 작업자 대열을 따라가며 사망자와 부상자 수를 비교하고 한 작업반의 교대 이야기로…  · monochrome-red/cinematic-serif/data-led/balanced/camera · 발표덱
+- `deck-dot-census` — Dot Census: 한빛제약 구성원 720명의 가상 설문을 부서별 점 막대, 근속과 만족도 산점도, 반원, 이직 고려 비율 격자로 이어 두 부서의 직무 대화를…  · muted/heavy-sans/data-driven/dense/morph · 발표덱
+- `deck-algorithm-theater` — Algorithm Theater: 가상 배달 플랫폼의 배차 경로 개선을 다룬 19장 기술 발표로, 한 길에 합류하는 두 선에서 출발해 전체 목적지를 검증하고 두 지도를 포개…  · muted-green/technical-sans/data-grid/balanced/simulation · 발표덱
+- `deck-surface-lab` — Surface Lab: 가상 지수옵션의 세 국면을 다루는 18장 연구 발표로, 진청색 곡면을 주홍색 선으로 잘라 만기별 변동성 차이와 국면의 순위가 바뀌는 지점을…  · white-cobalt/sans-math/coordinate-system/data-dense/surface-morph · 발표덱
+- `deck-event-rain` — Event Rain: 가상 결제 서비스 바로페이의 2026년 장애 214건을 날짜별로 쌓고, 9월 정산 중단의 복구 과정과 다음 훈련 목표를 짚는 16장 브라우…  · warm-neutral/numeric-display/calendar-grid/dense/data-driven · 발표덱
+- `deck-playhead-grid` — Playhead Grid: 가상 물류센터 B동의 주간 근무표를 16칸 악보로 재생하며 도크 예약이 겹치는 시각과 출고 한 칸을 옮길 조건을 짚는 16장 브라우저 발표…  · dark-vivid/sans-mono/block-grid/dense/mechanical · 발표덱
 - `deck-acetate-overlay` — Acetate Overlay Briefing: 정책·공공 브리핑(가상 지자체 돌봄 공백 해소 계획 주민 설명회) 19장 브라우저 발표 덱 — 라이트 테이블 위 흰 밑그림에 '필요(주홍)…  · cool-institutional/sans-with-hand-notes/layered-overlay/balanced/physical-slide · 발표덱
 - `deck-code-stepper` — Code Stepper Talk: 개발 컨퍼런스 기술 토크(가상 예매 서비스 플랫폼팀의 캐시·동시성 개선기) 19장 브라우저 발표 덱 — 따뜻한 흰 주광 에디터 위에서 함수…  · warm-light-syntax/mono-grotesk-contrast/editor-split/balanced/morph · 발표덱
 - `deck-exploded-launch` — Exploded Launch: 제품 런칭(가상 브랜드 반디공작의 손전등 「반디 L2」 공개) 19장 브라우저 발표 덱 — 토마토 레드 전면에 mm 좌표로 그린 정밀 측면…  · vivid-primary/mixed/strict-grid/balanced/mechanical · 발표덱

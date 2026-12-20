@@ -1,0 +1,1606 @@
+<!doctype html>
+<!--
+  고치는 법 · 도움물산 타운홀 / deck-broadcast-package
+  1. 두 번째 style의 :root가 방송 색과 글꼴이다. 미술 원판은 #art에 모았다.
+  2. 장 추가·삭제는 주석과 section.slide 전체를 복사하거나 삭제한다. data-title은 그리드와 노트 제목이다.
+     data-scene은 아래 연출 함수 이름이다. data-bug는 우측 지표다. 일반 장은 data-scene 없이 써도 된다.
+  3. 맨 아래 DATA에 5분기 매출, 이익, 고객사, 평택 운영·채용 원자료를 넣는다. {{키}}는 V에서 계산한다.
+     04장 마지막 부문은 총 증가분에서 앞 두 항목을 뺀 값이다. 13장의 합은 14장의 직무별 인원으로 계산한다.
+  4. aside.notes는 S로 본다. data-step은 1부터 연속으로 쓴다. 12장 figure의 그림과 캡션을 사진으로 교체한다.
+  5. 공통 엔진은 수정하지 않는다. python3 check_deck.py deck-broadcast-package --sync 로 다시 넣는다.
+     → 다음, ← 이전, F 전체화면, G 그리드. 파일 주소 뒤에 ?export를 붙이면 전 장 완성본이다.
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>도움물산 3분기 타운홀</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500&amp;family=Barlow+Condensed:wght@700&amp;display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style id="deck-base">
+/*! deck_base.css v1.0 · design-diversity 'HTML 발표' 공통 엔진 CSS · 2026-11-28
+ * <style id="deck-base">에 그대로 인라인한다(수정 금지). 팩 CSS는 그 뒤 <style>에서 덮어쓴다.
+ * 팩이 :root에서 재정의하는 변수
+ *   --deck-letterbox 레터박스 · --deck-ui-fg 장 번호·진행 막대 색 · --deck-accent 그리드 선택 테두리 · --deck-focus 포커스 링
+ *   --deck-dur / --deck-ease 장 전환 · --deck-step-dur 기본 빌드 페이드 · --deck-ui-font 장 번호 글꼴
+ *   --deck-panel-bg / --deck-panel-fg / --deck-panel-w 발표자 보기 · --deck-grid-bg 그리드 바탕
+ * 단계 요소의 기본 페이드는 :where()라 특이성이 0이다. 팩 규칙이 언제나 이기므로 단계 요소에 opacity를 직접 주지 않는다.
+ */
+:root{--deck-letterbox:#0b0b0c;--deck-ui-fg:currentColor;--deck-accent:#ffd21f;--deck-focus:#ffd21f;--deck-dur:.42s;--deck-ease:cubic-bezier(.2,.7,.2,1);--deck-step-dur:.45s;--deck-ui-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--deck-panel-bg:#141414;--deck-panel-fg:#ececec;--deck-panel-w:400px;--deck-grid-bg:#0b0b0c}
+html,body{margin:0;height:100%}
+body{background:var(--deck-letterbox);overflow:hidden}
+.deck{position:absolute;left:var(--deck-cx,50%);top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--deck-scale,1));transform-origin:50% 50%;overflow:hidden}
+.slide{position:absolute;left:0;top:0;width:1600px;height:900px;box-sizing:border-box;overflow:hidden;opacity:0;visibility:hidden;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s linear var(--deck-dur)}
+.slide.is-active{opacity:1;visibility:visible;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s}
+.slide>.notes{display:none}
+:where(.slide [data-step]:not([data-build=custom])){opacity:0;transition:opacity var(--deck-step-dur) var(--deck-ease)}
+:where(.slide [data-step].on:not([data-build=custom])){opacity:1}
+.deck-num{position:absolute;right:48px;bottom:30px;z-index:5;font:500 14px/1 var(--deck-ui-font);letter-spacing:.08em;color:var(--deck-ui-fg);opacity:.6;pointer-events:none}
+.deck-ui{position:absolute;left:0;right:0;bottom:0;z-index:20;color:var(--deck-ui-fg);pointer-events:none}
+.deck-progress{position:absolute;left:0;right:0;bottom:0;height:4px}
+.deck-progress i{display:block;width:0;height:100%;background:currentColor;opacity:.45;transition:width .5s var(--deck-ease)}
+.deck-goto{position:absolute;left:48px;bottom:22px;padding:6px 12px;font:600 18px/1.2 var(--deck-ui-font);background:var(--deck-panel-bg);color:var(--deck-panel-fg);opacity:0;transition:opacity .15s}
+.deck-goto.on{opacity:1}
+.deck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.deck :focus-visible,.deck-panel :focus-visible{outline:3px solid var(--deck-focus);outline-offset:3px}
+.deck-black .deck{visibility:hidden}
+/* G — 그리드 */
+.deck.is-grid{background:var(--deck-grid-bg)}
+.deck.is-grid .slide{opacity:1;visibility:visible;transform-origin:0 0;cursor:pointer;transition:opacity .25s}
+.deck.is-grid .slide.is-active{transition:transform .4s var(--deck-ease)}
+.deck.is-grid .slide *{pointer-events:none}
+.deck.is-grid .slide.is-sel{outline:calc(4px / var(--deck-gsc,.2)) solid var(--deck-accent)}
+.deck.is-grid .deck-ui{display:none}
+.deck-gl{position:absolute;inset:0;z-index:30;display:none;pointer-events:none;font:500 13px/1.2 var(--deck-ui-font);color:var(--deck-panel-fg)}
+.deck.is-grid .deck-gl{display:block}
+.deck-gl span{position:absolute;white-space:pre;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+/* S — 발표자 보기 */
+.deck-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;box-sizing:border-box;width:var(--deck-panel-w);padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--deck-panel-bg);color:var(--deck-panel-fg);font:16px/1.6 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:auto;word-break:keep-all;overflow-wrap:break-word}
+.deck-panel[hidden]{display:none}
+.deck-panel header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dp-pos{font:600 13px/1.4 var(--deck-ui-font);letter-spacing:.04em}
+.dp-time{font:600 36px/1 var(--deck-ui-font);font-variant-numeric:tabular-nums;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.dp-step,.dp-next{margin:0;font:500 13px/1.4 var(--deck-ui-font);opacity:.7}
+.dp-next{padding-top:12px;border-top:1px solid}
+.dp-notes{flex:1;font-size:20px;line-height:1.65;overflow:auto}
+.dp-notes p{margin:0 0 .7em}
+.deck-panel footer{display:flex;gap:8px}
+.deck-panel footer button{padding:8px 12px;font:500 13px/1 system-ui,sans-serif;color:inherit;background:none;border:1px solid;border-radius:2px;cursor:pointer;opacity:.8}
+body.deck-pw{overflow:auto;background:var(--deck-panel-bg)}
+.deck-pw .deck-panel{position:static;width:auto;min-height:100vh}
+.deck-pw .dp-pop{display:none}
+/* ?export · 인쇄 — 전 장 최종 빌드, 세로 적층, 장마다 쪽 나눔 */
+html.deck-export,html.deck-export body{height:auto;overflow:visible}
+html.deck-export .deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}
+html.deck-export .slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page}
+html.deck-export .slide [data-step]:not([data-build=custom]){opacity:1}
+html.deck-export *,html.deck-export *::before,html.deck-export *::after{transition:none!important;animation:none!important}
+html.deck-export .deck-ui,html.deck-export .deck-gl,html.deck-export .deck-panel{display:none}
+@page{size:1600px 900px;margin:0}
+@media print{html,body{height:auto;overflow:visible}.deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}.slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide [data-step]:not([data-build=custom]){opacity:1}.deck-ui,.deck-gl,.deck-panel,.deck-sr{display:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.deck *,.deck *::before,.deck *::after{transition-duration:0s!important;animation:none!important}.slide{transition:none!important}}
+</style>
+<style>
+:root{
+ --air:#00B5D8;--ink:#15171B;--paper:#F2F4F5;--steel:#3A3F47;--red:#E5262D;
+ --white:#fff;--ice:#5ee6ff;--teal:#006d82;--pale:#e6f6fc;--silver:#a1becb;--slate:#52606b;
+ --sea:#102739;--blue:#106180;--line:#aab6bf;--black:#090f17;
+ --ko:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif;
+ --num:"Barlow Condensed",var(--ko);--time:Barlow,var(--ko);
+ --deck-letterbox:var(--black);--deck-accent:var(--air);--deck-focus:var(--ice);--deck-panel-bg:var(--ink);
+ --deck-panel-fg:var(--paper);--deck-grid-bg:var(--black);--deck-ui-font:var(--time);--deck-ui-fg:var(--air);
+ --deck-dur:0s;--deck-step-dur:.32s;--deck-ease:cubic-bezier(.22,.72,.2,1);
+ --led-1:#090f17f2;--led-2:#090f17c7;--led-3:#9dc5d5;--led-4:#8cabb7;--led-5:#b0eafa30;--led-6:#d1e7f0;--led-7:#ceedf5;--led-8:#6494ae;--led-9:#f3fbff;--led-10:#00b5d84f;--led-11:#e0f3fa;--led-12:#58e7ff;--led-13:#cce2eb;--led-14:#7899ac;--led-15:#555d67;--led-16:#9aa0a4;--led-17:#444d58;--led-18:#a3aab1;--led-19:#454b53;--led-20:#535c62;--led-21:#86909a;--led-22:#dae5ea;--led-23:#d4e3eb;--led-24:#41d8f3;--led-25:#9da4ab;--led-26:#dce4ea;--led-27:#737a82;
+}
+.slide{background:var(--ink);color:var(--paper);font:600 28px/1.25 var(--ko);letter-spacing:-.03em;font-variant-numeric:tabular-nums;word-break:keep-all;white-space:nowrap;isolation:isolate}
+.slide *{box-sizing:border-box}
+.slide :is(h1,h2,h3,p,figure,blockquote,ul,li,dl,dd,dt){margin:0;padding:0}
+.slide :is(h1,h2,h3){letter-spacing:-.044em;font-weight:800;line-height:1.1}
+.slide :is(em,i){font-style:normal}
+#art{position:absolute;width:0;height:0;pointer-events:none}
+.deck-progress{height:3px}.deck-progress i{opacity:1}
+.deck-goto{bottom:92px;left:80px}
+    .slide .set,.slide .speaker,.slide .shot,.slide .light,.slide .matte,.slide .plate,.slide .paper,.slide .drawing{position:absolute;inset:0;width:1600px;height:900px;display:block}
+    .slide .digits{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.018em}
+    .slide .fit{display:inline-block;transform-origin:left center}
+    .slide .lens{position:absolute;inset:0;background:linear-gradient(var(--led-1),var(--led-2) 95px,transparent 166px)}
+    /* 발광면 위 인쇄. 후면 도트는 LED 월에만 남긴다. */
+    .slide .screenTitle{position:absolute;top:170px;left:80px;display:flex;align-items:center;gap:20px;font:700 38px/48px var(--ko);letter-spacing:-.036em;color:var(--pale)}
+    .slide .screenTitle .year{color:var(--led-3);font:500 31px/1 var(--time);letter-spacing:-.015em;padding-left:18px;border-left:1.5px solid var(--led-4)}
+    .slide .amount{position:absolute;top:216px;left:76px;font-size:144px;line-height:144px;letter-spacing:-.026em;color:var(--white);text-shadow:0 0 22px var(--led-5)}
+    .slide .amount small{font:700 47px/1 var(--ko);letter-spacing:-.045em;margin-left:14px}
+    .slide .increase{position:absolute;left:80px;top:369px;display:flex;align-items:center;gap:16px;color:var(--led-6);font-size:28px;font-weight:600;line-height:44px}
+    .slide .increase b{font-size:46px;color:var(--ice)}
+    .slide .increase b::before,.slide .difference b::before{content:'';display:inline-block;width:18.88px;height:16.8px;background:currentColor;clip-path:polygon(50% 0,100% 100%,0 100%);margin-right:6px;vertical-align:4.48px}
+    .slide .wallplot,.slide .columns{position:absolute;inset:0;pointer-events:none}
+    .slide .wallbar{position:absolute;bottom:436px;width:60px;background:linear-gradient(var(--led-7),var(--led-8));box-shadow:inset 0 2px var(--led-9)}
+    .slide .wallbar.current{background:transparent;box-shadow:0 0 18px var(--led-10)}
+    .slide .wallbar b,.slide .wallbar span{position:absolute;left:-14px;width:88px;text-align:center}
+    .slide .wallbar b{bottom:calc(100% + 11px);font-size:25px;line-height:30px;color:var(--led-11)}
+    .slide .wallbar.current b,.slide .wallbar.current span{color:var(--led-12)}
+    .slide .wallbar span{top:calc(100% + 10px);font:700 23px/28px var(--ko);color:var(--pale)}
+    .slide .spanYear{position:absolute;top:511px;height:28px;display:flex;align-items:center;gap:9px;color:var(--led-13);font:500 21px/1 var(--time);letter-spacing:0}
+    .slide .spanYear::before,.slide .spanYear::after{content:'';flex:1;height:8px;border:solid var(--led-14);border-width:0 0 1px 1px;margin-top:-8px}
+    .slide .spanYear::after{transform:scaleX(-1)}
+    /* 같은 시안 면을 현장의 마지막 막대와 전면 차트의 마지막 막대에 통과시킨다. */
+    .slide .matte{background:var(--air);clip-path:polygon(964px 224px,1024px 224px,1024px 464px,964px 464px)}
+    .slide .plate{color:var(--ink);clip-path:inset(0 100% 0 0)}
+    .slide .paper{fill:var(--paper)}
+    .slide .headband{position:absolute;left:0;top:0;width:1600px;height:136px;background:var(--ink);opacity:0}
+    .slide .headline{position:absolute;top:170px;left:80px;font:800 58px/72px var(--ko);letter-spacing:-.044em}
+    .slide .units{position:absolute;right:80px;top:196px;display:flex;align-items:center;gap:16px;font:700 24px/32px var(--ko);letter-spacing:-.025em}
+    .slide .units span{font-size:20px;color:var(--led-15);border-left:1.5px solid var(--led-16);padding-left:16px}
+    .slide .compare{position:absolute;top:250px;left:800px;translate:-50% 0;transform-origin:center;width:max-content;display:flex;align-items:center;justify-content:center;gap:20px;height:72px;font-size:26px;font-weight:700;color:var(--led-17)}
+    .slide .compare strong{display:flex;gap:6px;align-items:baseline;font-size:30px;color:var(--ink);letter-spacing:-.045em}
+    .slide .compare b{font-size:50px;line-height:1}
+    .slide .compare .rate{color:var(--teal);letter-spacing:-.02em;display:flex;align-items:center;gap:20px}
+    .slide .compare .rate::before{content:"";height:34px;width:1.5px;background:var(--led-18)}
+    .slide .column{position:absolute;width:220px;bottom:212px;background:var(--steel);color:var(--paper);text-align:center}
+    .slide .column:last-child{background:transparent;color:var(--ink)}
+    .slide .column b{position:absolute;top:0;left:50%;translate:-50% 0;transform-origin:center;width:max-content;font-size:62px;line-height:80px;margin-top:12px}
+    .slide .column:last-child b{font-size:70px}
+    .slide .period{position:absolute;top:calc(100% + 16px);left:0;width:100%;font:600 25px/32px var(--ko);letter-spacing:-.03em;color:var(--led-19)}
+    .slide .column:last-child .period{font-weight:800;color:var(--ink)}
+    .slide .source{position:absolute;top:766px;left:80px;font:500 18px/26px var(--ko);letter-spacing:-.02em;color:var(--led-20)}
+    /* 송출 상단 공통선. 마스크 내부의 두 지표는 시간상 서로 겹치지 않는다. */
+    .slide .ident{position:absolute;top:42px;left:80px;height:52px;display:flex;align-items:center;font-weight:700;font-size:27px;line-height:1;letter-spacing:-.028em}
+    .slide .live{display:flex;align-items:center;gap:9px;height:100%;width:123px;padding:0 0 2px 17px;margin-right:19px;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);background:var(--red);color:var(--white);font:700 31px/1 var(--num);letter-spacing:.035em}
+    .slide .live i{display:block;width:12px;height:12px;background:var(--white);border-radius:50%;margin-top:2px}
+    .slide .clock{display:block;font:500 24px/24px var(--time);font-variant-numeric:tabular-nums;letter-spacing:.005em;padding-left:21px;margin-left:22px;border-left:1.5px solid var(--led-21);color:var(--led-22)}
+    .slide .score{position:absolute;right:80px;top:32px;height:72px;width:544px;overflow:hidden}
+    .slide .stat{display:flex;position:absolute;inset:0;align-items:center;justify-content:flex-end;gap:20px}
+    .slide .stat::before{content:'';height:49px;width:7px;transform:skewX(-15deg);background:var(--air);margin-right:6px}
+    .slide .statLabel{font-size:24px;font-weight:700;letter-spacing:-.026em}
+    .slide .roll{display:flex;align-items:baseline;gap:8px;overflow:hidden;height:62px}
+    .slide .roll .digits{display:flex;align-items:baseline;font-size:56px;line-height:62px}
+    .slide .roll i{display:inline-block;font-style:normal}
+    .slide .roll small{font-weight:700;font-size:24px;letter-spacing:-.035em}
+    .slide .difference{display:flex;flex-direction:column;align-items:flex-end;gap:3px;color:var(--led-23);font-size:17px;font-weight:600;line-height:1.2}
+    .slide .difference b{font-size:31px;line-height:1.1;color:var(--led-24)}
+    .slide .difference b::before{width:13px;height:12px;vertical-align:3px}
+    .slide .difference small{font:700 19px/1 var(--ko);margin-left:3px}
+    /* 로어서드와 크롤의 끝을 모두 15도로 재단. */
+    .slide .lower{position:absolute;left:80px;top:604px;height:168px;width:848px}
+    .slide .flag{position:absolute;left:0;top:0;width:544px;height:104px;clip-path:polygon(0 0,100% 0,calc(100% - 28px) 100%,0 100%)}
+    .slide .under,.slide .stock{position:absolute;inset:0;background:var(--air)}
+    .slide .stock{left:16px;right:18px;background:var(--paper);color:var(--ink);clip-path:polygon(0 0,100% 0,calc(100% - 28px) 100%,0 100%)}
+    .slide .byline{position:absolute;inset:0;display:flex;align-items:center;padding-left:26px;gap:26px}
+    .slide .byline b{font:800 64px/1 var(--ko);letter-spacing:-.042em}
+    .slide .byline small{font:600 28px/1 var(--ko);color:var(--steel);letter-spacing:-.028em;padding-left:22px;border-left:1.5px solid var(--led-25)}
+    .slide .quote{position:absolute;top:104px;left:0;height:64px;width:648px;background:var(--air);clip-path:polygon(0 0,100% 0,calc(100% - 17px) 100%,0 100%)}
+    .slide .quote span{position:absolute;inset:0 0 0 16px;background:var(--ink);padding-left:26px;font:600 32px/64px var(--ko);letter-spacing:-.03em}
+    .slide .crawl{position:absolute;left:0;bottom:0;display:flex;align-items:center;height:88px;width:1600px;background:var(--ink);border-top:2px solid var(--air)}
+    .slide .ribbon{height:100%;width:240px;background:var(--air);clip-path:polygon(0 0,100% 0,calc(100% - 23px) 100%,0 100%);display:flex;align-items:center;padding-left:80px;font-size:26px;font-weight:800;color:var(--ink)}
+    .slide .slot{position:relative;overflow:hidden;flex:1;height:100%;margin-left:16px;margin-right:210px}
+    .slide .reel,.slide .copy{position:absolute;left:0;top:0;height:100%;display:flex;width:max-content;align-items:center;white-space:nowrap}
+    .slide .copy{position:relative;flex:none;font:600 26px/1.3 var(--ko);letter-spacing:-.023em}
+    .slide .copy span{display:flex;align-items:center}
+    .slide .copy span::after{content:'';width:7px;height:16px;transform:skewX(-15deg);background:var(--air);margin:0 30px}
+    .slide .deck-num{position:absolute;right:80px;bottom:29px;padding-left:25px;line-height:26px;font:500 22px/26px var(--time);color:var(--led-26);opacity:1;letter-spacing:.025em;border-left:1.5px solid var(--led-27)}
+    .slide:focus-visible{outline:3px solid var(--air);outline-offset:-3px}
+
+/* 방송 화면의 위·아래 경계는 고정한다. */
+.slide .ident,.slide .score,.slide .crawl{z-index:3}
+.slide .deck-num{z-index:4}
+.slot .still{display:flex;align-items:center;gap:30px;height:100%;font-size:26px;letter-spacing:-.023em}
+.still i,.slash{display:inline-block;width:7px;height:20px;transform:skewX(-15deg);background:var(--air)}
+.slide .difference.flat b::before{display:none}
+.slide .quote b{font-weight:800}
+.slide .roll .digits{font-size:56px}
+.slide .byline{overflow:hidden}.slide .byline b{flex:none}
+.slide .byline small{flex:none}
+.slide .wallbar b{font-size:25px}
+.slide .amount b,.slide .column b,.slide .wallbar b{font-weight:700}
+.slide .matte,.slide .shot,.slide .speaker,.slide .headband{pointer-events:none}
+.slide .headline{margin:0}
+.slide .stat[hidden]{display:none}
+.slide .clock{min-width:122px}
+.frame{position:absolute;top:136px;left:0;width:1600px;height:676px;overflow:hidden;isolation:isolate}
+.frame,.layer{background:var(--ink);color:var(--paper)}
+.layer,.art,.plane{position:absolute;inset:0;width:100%;height:100%}
+.lightbox{background:var(--paper);color:var(--ink)}
+.blue{background:var(--air);color:var(--ink)}
+.deep{background:linear-gradient(117deg,var(--black),var(--sea) 66%,var(--blue))}
+.pos{position:absolute;left:var(--x);top:var(--y)}
+.slide .title{position:absolute;left:80px;top:46px;font-size:58px}
+.slide .cap{position:absolute;top:64px;right:80px;font-size:23px;line-height:30px;font-weight:700}
+.slide .credit{position:absolute;bottom:23px;left:80px;font-size:18px;line-height:22px;font-weight:500;color:var(--slate);letter-spacing:-.015em}
+.slide .deep .credit,.slide .dark .credit{color:var(--silver)}
+.slide .num{font:700 var(--size,84px)/1 var(--num);letter-spacing:-.018em}
+.num small{font:700 var(--unit,36px)/1 var(--ko);letter-spacing:-.04em;margin-left:10px}
+.slide .cyan{color:var(--ice)}.slide .teal{color:var(--teal)}
+.slide .strap{position:absolute;display:flex;align-items:center;gap:22px;left:80px;bottom:48px;padding:0 60px 0 28px;height:84px;background:var(--paper);color:var(--ink);font-size:34px;font-weight:750;border-left:15px solid var(--air);clip-path:polygon(0 0,100% 0,calc(100% - 23px) 100%,0 100%)}
+.slide .strap.inverse{background:var(--ink);color:var(--paper)}
+.strap span{font-size:25px;font-weight:600;padding-left:22px;border-left:1px solid var(--slate)}
+.slide .deck-num{font-variant-numeric:tabular-nums}
+.slide .tag{display:inline-flex;align-items:center;gap:18px;font-size:26px;font-weight:700}
+.tag::before{content:"";width:9px;height:28px;transform:skewX(-15deg);background:var(--air)}
+.slide .flash{position:absolute;top:0;right:0;width:100%;height:100%;pointer-events:none;background:var(--air);clip-path:inset(100%)}
+.slide .cut{position:absolute;inset:0}
+.slide .cue{overflow:hidden}
+.slide .fit{white-space:nowrap}
+.slide .frame .fit{width:max-content}
+.slide .quote span{overflow:hidden}
+.slide .deck-num{white-space:nowrap}
+/* 편성표 · 부문별 증액 · 손익 */
+.schedule{position:absolute;top:89px;left:686px;width:834px}
+.schedule li{list-style:none;border-top:2px solid var(--line);display:flex;align-items:center;height:163px;gap:42px}
+.schedule li:last-child{border-bottom:2px solid var(--line)}
+.schedule b{font-size:48px;letter-spacing:-.04em}
+.schedule .num{--size:72px;color:var(--teal);width:96px;text-align:center}
+.schedule p{font-size:26px;color:var(--slate);margin-top:8px}
+.slide .bay{position:absolute;left:80px;top:228px;display:flex;width:1440px;height:290px}
+.bay>div{position:relative;overflow:hidden;background:var(--steel);color:var(--paper);box-shadow:inset 0 0 0 2px var(--paper)}
+.bay>div:first-child{background:var(--air);color:var(--ink)}
+.bay>div:last-child{background:var(--sea)}
+.bay svg{position:absolute;inset:0;width:100%;height:100%}
+.bay .value{position:absolute;left:0;right:0;top:75px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;font-size:31px;font-weight:700}
+.bay .num{--size:72px;--unit:25px}
+.bridge{width:850px;position:absolute;top:104px;left:670px;display:grid;grid-template-columns:290px 280px 280px;align-items:center}
+.bridge>*{line-height:112px;height:112px;border-bottom:1px solid var(--line);font-size:32px;font-weight:650}
+.bridge>span{text-align:right;font:700 58px/112px var(--num)}
+.bridge>em{font-size:26px;height:70px;line-height:56px;text-align:right;color:var(--slate);border-bottom:3px solid var(--ink)}
+.bridge>em:first-child{text-align:left}
+.bridge>.result{color:var(--teal);border-bottom:3px solid var(--teal)}
+.slide .equation{position:absolute;left:670px;top:552px;width:850px;font-size:28px;display:flex;justify-content:space-between}
+.slide .bigquote{font-size:86px;line-height:1.17;font-weight:800;letter-spacing:-.044em}
+.slide .pinlabel{font-size:26px;padding:10px 31px 10px 22px;background:var(--air);color:var(--ink);font-weight:800;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.slide .case{font-size:24px;line-height:1.35}
+.slide .sub{font-size:31px;line-height:1.45;letter-spacing:-.028em}
+.slide .photo{left:80px;top:68px;width:720px;aspect-ratio:4/3;position:absolute;overflow:hidden;background:var(--sea)}
+.photo img,.photo svg{width:100%;height:100%;object-fit:cover;display:block}
+.photo figcaption{position:absolute;right:0;bottom:0;padding:9px 17px;font-size:17px;font-weight:600;background:var(--ink);color:var(--paper)}
+.slide .person{position:absolute;left:872px;top:447px;padding:16px 50px 16px 22px;border-left:14px solid var(--air);background:var(--ink);color:var(--paper);clip-path:polygon(0 0,100% 0,calc(100% - 28px) 100%,0 100%);font-size:43px;font-weight:800}
+.person span{font-weight:600;font-size:25px;margin-left:24px}
+.slide .jobs{position:absolute;left:80px;top:160px;width:1440px;border-collapse:collapse;table-layout:fixed;text-align:right}
+.jobs th,.jobs td{padding:0 18px;height:99px;border-bottom:1px solid var(--line);font-size:32px}
+.jobs th:first-child,.jobs td:first-child{text-align:left;width:300px}
+.jobs th:nth-child(2),.jobs td:nth-child(2){text-align:left;width:510px}
+.jobs td:nth-child(2){font-size:26px;color:var(--slate)}
+.jobs td:nth-child(n+3){font:700 54px/1 var(--num)}
+.jobs tr:first-child th{height:58px;font-size:23px;color:var(--slate);border-bottom:3px solid var(--ink)}
+.jobs tr:last-child td{color:var(--paper);background:var(--ink);height:88px}
+.jobs td:last-child,.jobs th:last-child,.jobs tr:last-child td:last-child{background:var(--air);color:var(--ink);font-weight:800;padding-right:32px}
+.slide .agendaRow{display:grid;grid-template-columns:205px 1fr 280px;align-items:center;height:104px;border-top:1px solid var(--slate)}
+.agendaRow strong{font-size:33px;font-weight:700}
+.agendaRow span:last-child{text-align:right;font-size:26px}
+.slide .agendaRow .num{--size:55px;color:var(--ice)}
+.slide .action{height:153px;padding:28px 0 24px 82px;border-top:2px solid var(--line);position:relative}
+.action::before{content:"";position:absolute;left:10px;top:42px;width:27px;height:19px;border:solid var(--teal);border-width:0 0 7px 7px;transform:rotate(-45deg)}
+.slide .action b{font-size:38px;letter-spacing:-.04em}
+.slide .action p{font-size:26px;margin-top:11px;color:var(--slate)}
+.slide .action:last-child{border-bottom:2px solid var(--line)}
+.slide .answer{position:absolute;left:190px;top:332px;right:0;height:260px;background:var(--paper);color:var(--ink);padding:42px 0 0 195px;clip-path:polygon(70px 0,100% 0,100% 100%,0 100%)}
+.slide .answer h3{font-size:52px;margin-bottom:21px}
+.slide .answer p{font-size:28px;line-height:1.5;color:var(--steel)}
+.slide .answer .num{position:absolute;left:89px;top:38px;--size:98px;color:var(--teal)}
+.slide .sceneDesc{position:absolute;left:80px;top:150px;width:1200px;height:280px;overflow:hidden;clip-path:inset(50%);white-space:normal;font:600 24px/1.5 var(--ko)}
+@media print{.slide .reel{display:none}}
+</style>
+</head>
+<body>
+<svg id="art" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+          <linearGradient id="c07-panel" x2=".24" y2="1">
+            <stop stop-color="#0d151e"/><stop offset=".48" stop-color="#11293b"/><stop offset="1" stop-color="#0a3950"/>
+          </linearGradient>
+          <radialGradient id="c07-glow" cx=".45" cy="1" r=".75">
+            <stop stop-color="#009ed1" stop-opacity=".53"/><stop offset=".5" stop-color="#007299" stop-opacity=".14"/><stop offset="1" stop-color="#00597c" stop-opacity="0"/>
+          </radialGradient>
+          <pattern id="c07-tile" width="220" height="224" patternUnits="userSpaceOnUse" x="6" y="-87">
+            <path d="M220 0H0V224" stroke="#020c16" stroke-width="2" fill="none" opacity=".26"/>
+            <path d="M220 2H2V224" stroke="#99def6" stroke-opacity=".055" fill="none"/>
+          </pattern>
+          <pattern id="c07-led" width="9" height="9" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1.4" fill="#022632" opacity=".68"/>
+            <path d="M0 6.5H9" stroke="#b8eeff" stroke-opacity=".12"/>
+          </pattern>
+          <linearGradient id="c07-fin" x2="1" y2="0">
+            <stop stop-color="#0b0f14"/><stop offset=".16" stop-color="#101619"/><stop offset=".35" stop-color="#465361"/><stop offset=".4" stop-color="#263039"/><stop offset=".88" stop-color="#171f29"/><stop offset="1" stop-color="#11171e"/>
+          </linearGradient>
+          <pattern id="c07-baffle" width="29" height="4" patternUnits="userSpaceOnUse"><rect width="29" height="4" fill="url(#c07-fin)"/></pattern>
+          <radialGradient id="c07-key" cx=".65" cy=".07" r=".98">
+            <stop stop-color="#ecfbff" stop-opacity=".88"/><stop offset=".26" stop-color="#b2eaff" stop-opacity=".4"/><stop offset=".58" stop-color="#90b7de" stop-opacity=".21"/><stop offset="1" stop-color="#8eb2cf" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="c07-side" x2="1" y2="0">
+            <stop stop-color="#45606d"/><stop offset=".08" stop-color="#080d12"/><stop offset=".3" stop-color="#1a2028"/><stop offset=".9" stop-color="#080d12"/><stop offset="1" stop-color="#3b444d"/>
+          </linearGradient>
+          <linearGradient id="c07-ground" x2=".04" y2="1">
+            <stop stop-color="#030c12"/><stop offset=".075" stop-color="#405a6e"/><stop offset=".24" stop-color="#183746"/><stop offset=".68" stop-color="#0d1a25"/><stop offset="1" stop-color="#0c1119"/>
+          </linearGradient>
+          <linearGradient id="c07-refl" x2="0" y2="1">
+            <stop stop-color="#92c7df" stop-opacity=".48"/><stop offset=".24" stop-color="#bdd7ea" stop-opacity=".11"/><stop offset="1" stop-color="#bdd7ea" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="c07-blueRefl" x2="0" y2="1">
+            <stop stop-color="var(--air)" stop-opacity=".5"/><stop offset=".35" stop-color="var(--air)" stop-opacity=".23"/><stop offset="1" stop-color="var(--air)" stop-opacity="0"/>
+          </linearGradient>
+          <filter id="c07-soft" x="-.6" y="-.4" width="2.2" height="1.8" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="9"/></filter>
+          <clipPath id="c07-ledCrop"><rect width="1088" height="576"/></clipPath>
+          <path id="c07-mark" d="M0 32 9 0H23L14 32ZM22 32 31 0H42L55 16 34 32ZM42 32 62 16 49 0H60L73 16 53 32Z" fill-rule="evenodd"/>
+          <!-- 부두의 철골, 갠트리, 트롤리, 선창을 같은 축척으로 조립 -->
+          <pattern id="c07-box" width="42" height="18" patternUnits="userSpaceOnUse">
+            <path d="M1 1H41V17H1Z" fill="none" stroke="#96cfe0" stroke-width="1.35"/>
+            <path d="M5 4V14M9 4V14M13 4V14M17 4V14M21 4V14M25 4V14M29 4V14M33 4V14M37 4V14" stroke="#9dc4d7" opacity=".55"/>
+          </pattern>
+          <g id="c07-rig" stroke-linejoin="round">
+            <path d="M-54 212V206H-31V212ZM36 212V206H58V212ZM-47 206 -43 105 -22 77 -22 20H-16L-13 77 -35 108 -37 206ZM53 206 27 79V30H21L17 79 43 206Z" fill="#12334a" stroke-width="2.2"/>
+            <path d="M-34 125 34 190M30 127 -34 182M-38 123H36V131H-38ZM-42 196H-33M42 196H52M-42 185H-33M39 185H49M-23 73H24M-22 60 22 31M-19 28 25 64" stroke-width="1.45"/>
+            <path d="M-35 112H-26V127M-40 134V203M-31 118V128M-40 139H-34M-40 144H-34M-40 149H-34M-40 154H-34M-40 159H-34M-40 164H-34M-40 169H-34M-40 174H-34"/>
+            <path d="M-143 74 -21 18 102 74M-89 74 -18 23 42 74M-19 18H25L103 74M-137 74 23 30" stroke-width="1.6"/>
+            <path d="M-146 69V85H104V69M-146 74H104M-146 80H104M-9 73V61H31V74M-19 18V2M-25 13H-11M-145 62V74M-18 15H26" stroke-width="1.9"/>
+            <path d="M-143 74  -135 82 -127 74 -119 82 -111 74 -103 82 -95 74 -87 82 -79 74 -71 82 -63 74 -55 82 -47 74 -39 82 -31 74 -23 82 -15 74 -7 82 1 74 9 82 17 74 25 82 33 74 41 82 49 74 57 82 65 74 73 82 81 74 89 82 97 74"/>
+            <path d="M-7 61H32V72H-7ZM-106 85V94H-79V85M-87 95V100H-81V95M28 86H72V97H28Z" fill="#164762"/>
+            <path d="M-102 94V140M-98 94V140M-84 94V140M-90 94V140M-111 141H-75M-108 144H-77V155H-108Z"/>
+            <path d="M-49 211H-37M38 211H55M-22 15H-16" stroke-width="4"/>
+            <path d="M-20 4H-15" stroke-width="3" stroke="#fff"/>
+          </g>
+          <g id="c07-quay" fill="none" stroke="#a3dcee" stroke-width="1.2">
+            <g opacity=".46">
+              <path d="M0 202V161H45V178H67V161L118 146 157 161V172H178V124H186V170H226V142H267V156H285V157L339 140 392 158H417V178H542V158H586V164H722V183H823V154H855V138H873V174H933V169H957V145H979V125H994V145H1041V170H1200V166H1267V143H1312V164H1386V138H1407V161H1469V148L1534 127 1600 148V214H0Z" fill="#244c62"/>
+              <path d="M39 147V185M11 152V176M95 150V135H103V151M182 124V114M231 135V169M252 135V169M855 138V102H862V138M974 124V98H983V124M1020 145V137M1046 174V120H1054V174M1418 184V114M1421 114H1413M1500 139V85H1510V138M1550 130V76H1561V137"/>
+              <path d="M0 205H1600M76 169H152M300 161H363M1206 177H1415M1489 153H1580" stroke-width="6" stroke-dasharray="8 4"/>
+              <use href="#c07-rig" transform="translate(176 96) scale(-.55 .55)"/>
+              <use href="#c07-rig" transform="translate(679 87) scale(.56)"/>
+              <use href="#c07-rig" transform="translate(1202 90) scale(-.56 .56)"/>
+              <use href="#c07-rig" transform="translate(1538 55) scale(.74)"/>
+            </g>
+            <use href="#c07-rig" transform="translate(808 1)"/>
+            <use href="#c07-rig" transform="translate(1027 37) scale(.82)"/>
+            <use href="#c07-rig" transform="translate(1338 11) scale(-.95 .95)"/>
+            <path d="M0 211H1600M0 215H1600M0 222H1600" stroke-width="2"/>
+            <path fill="url(#c07-box)" d="M0 162H84V180H168V198H210V216H0ZM882 180H924V162H1008V198H1092V180H1134V144H1218V162H1260V180H1302V216H882ZM1386 216V180H1470V162H1554V180H1600V216Z"/>
+            <path d="M153 205H196V212H153M198 199V191H213L218 199V205H197ZM1480 183H1500V211H1480Z"/>
+            <g stroke-width="1.6">
+              <path d="M138 187H189V193H256V199H587V193H633L641 184H687L660 211 632 223H176L148 214Z" fill="#0d2c40"/>
+              <path d="M165 216H647M178 207H607L666 200M612 193V175H630V193M671 184V143M664 149H680M641 182 672 158 685 181M151 188V156M143 163H157"/>
+              <path d="M242 197V147H223V138H243L249 130H301V140H312V148H299V197M248 129V112H260V129M272 129V89M261 96H285M255 108H287M264 119H280M253 126 271 104 294 129" fill="#11374c"/>
+              <path d="M228 142H307M250 155H294M250 165H294M250 175H294M250 185H294" stroke-width="4" stroke-dasharray="5 3"/>
+              <path d="M234 151H306M234 160H306M234 170H306M234 180H306M234 191H306M301 152V192"/>
+              <path d="M171 191V157H186L192 191" fill="#214357"/>
+              <path d="M192 162H215V197H192ZM315 198V144H420V126H504V144H588V162H606V198Z" fill="#12374c"/>
+              <path d="M192 162H215V197H192ZM315 198V144H420V126H504V144H588V162H606V198Z" stroke="none" fill="url(#c07-box)"/>
+              <path d="M310 201H601M420 126V198M504 126V198M337 141V201M589 144V199M225 149V197"/>
+              <path d="M505 133H543M338 166H374M461 152H497M548 170H584M376 189H415" stroke-width="3"/>
+              <path d="M617 202H638M182 210H211" stroke="#ebfdff" stroke-width="3" stroke-dasharray="3 3"/>
+            </g>
+            <path d="M0 226H1600M20 230H220M253 231H647M735 230H877M900 230H1510M98 237H243M302 236H593M606 235H801M851 236H1192M1325 235H1600M0 241H1600M100 247H1500" stroke-dasharray="33 6 18 5 77 18 42 3 8 22" opacity=".7"/>
+          </g>
+          <linearGradient id="c07-dim" x2="1" y2="0">
+            <stop stop-color="#0d2735" stop-opacity="0"/><stop offset=".51" stop-color="#0d2735" stop-opacity="0"/><stop offset=".57" stop-color="#102b3c" stop-opacity=".91"/><stop offset="1" stop-color="#122737"/>
+          </linearGradient>
+          <linearGradient id="c07-steel" x2="1" y2=".02">
+            <stop stop-color="#73bbc8"/><stop offset=".014" stop-color="#303f49"/><stop offset=".25" stop-color="#677985"/><stop offset=".27" stop-color="#aab5bf"/><stop offset=".3" stop-color="#3a4951"/><stop offset=".8" stop-color="#18202b"/><stop offset="1" stop-color="#a4b6c5"/>
+          </linearGradient>
+          <linearGradient id="c07-face" x1=".18" y1=".2" x2=".8" y2=".85">
+            <stop stop-color="#ffe2cc"/><stop offset=".53" stop-color="#f4c5a8"/><stop offset="1" stop-color="#ce8a72"/>
+          </linearGradient>
+          <linearGradient id="c07-hair" x1=".45" y1="0" x2=".64" y2="1">
+            <stop stop-color="#18202c"/><stop offset=".34" stop-color="#33303a"/><stop offset=".58" stop-color="#191a25"/><stop offset="1" stop-color="#0c0f19"/>
+          </linearGradient>
+          <linearGradient id="c07-jacket" x1=".2" y1=".14" x2=".77" y2=".95">
+            <stop stop-color="#fffdf4"/><stop offset=".47" stop-color="#dbd9d3"/><stop offset="1" stop-color="#838697"/>
+          </linearGradient>
+          <linearGradient id="c07-sleeve" x1=".22" y1=".34" x2=".9" y2=".18">
+            <stop stop-color="#979ba6"/><stop offset=".4" stop-color="#d5d2cd"/><stop offset=".86" stop-color="#efe9df"/><stop offset="1" stop-color="#fffdf0"/>
+          </linearGradient>
+          <linearGradient id="c07-desk" x1="0" y1="0" x2="1" y2=".36">
+            <stop stop-color="#394e60"/><stop offset=".34" stop-color="#25303f"/><stop offset=".9" stop-color="#131b28"/><stop offset="1" stop-color="#090d14"/>
+          </linearGradient>
+          <g id="c07-mic">
+            <path d="M0 0V-32C0-60 7-74 28-93L64-124Q75-134 76-148" stroke="#060a11" stroke-width="8" fill="none"/>
+            <path d="M-2 0V-32C-2-60 5-74 26-93L62-124Q73-134 74-148" stroke="#9cb5c4" stroke-width="1.5" fill="none"/>
+            <path d="M1-52Q3-75 27-94M55-118Q73-131 76-147" stroke="#61707e" stroke-width="5" stroke-dasharray="1 2" fill="none"/>
+            <path d="M-10 0V-9H-7V-24H7V-9H10V0Z" fill="url(#c07-steel)" stroke="#111723" stroke-width="2"/>
+            <g transform="translate(76 -145) rotate(19)">
+              <rect x="-6" y="-26" width="12" height="26" rx="2" fill="#0e121a"/>
+              <rect x="-5" y="-26" width="3" height="25" fill="#7b8f9d"/>
+              <rect x="-7" y="-16" width="14" height="4" fill="var(--red)"/>
+              <rect x="-11" y="-50" width="22" height="31" rx="10" fill="#0a1019"/>
+              <path d="M-8-30V-40Q-8-47 0-47" stroke="#536471" stroke-width="3" fill="none"/>
+              <path d="M-9-36H8M-9-33H8M-9-30H8" stroke="#435162" stroke-dasharray="1 2"/>
+            </g>
+          </g>
+<g id="studioSet">
+        <!-- 스튜디오 벽과 빛 -->
+        <rect width="1600" height="900" fill="#0b111a"/>
+        <rect x="1080" width="520" height="660" fill="url(#c07-baffle)"/>
+        <path d="M1088 0H1108V604H1088Z" fill="url(#c07-side)"/>
+        <path d="M1132 0V608M1510 0V625M1596 0V630" stroke="#0a1118" stroke-width="15"/>
+        <path d="M1132 116V619M1510 113V641" stroke="#37dbf7" stroke-width="16" filter="url(#c07-soft)" opacity=".66"/>
+        <path d="M1132 116V620M1510 113V642" stroke="#76eaff" stroke-width="5"/>
+        <path d="M1160 0H1290L1424 622H1075Z" fill="url(#c07-key)" opacity=".55"/>
+        <path d="M1432 0H1470L1608 652H1125Z" fill="url(#c07-key)" opacity=".72"/>
+        <path d="M1630-120 1468 570H1440L1604-120Z" fill="#d0faff" opacity=".15" filter="url(#c07-soft)"/>
+        <path d="M1154 632 1367-46H1444L1336 623Z" fill="url(#c07-key)" opacity=".28"/>
+        <path d="M1530 663 1600 368V675Z" fill="#131b25"/>
+        <path d="M1511 649 1603 269M1092 638 1284-85" stroke="#b9e8f4" stroke-opacity=".45" stroke-width="3"/>
+        <g clip-path="url(#c07-ledCrop)">
+          <rect width="1088" height="576" fill="url(#c07-panel)"/>
+          <rect width="1088" height="576" fill="url(#c07-glow)"/>
+          <use href="#c07-quay" transform="translate(-191 354) scale(.878)" opacity=".63"/>
+          <rect width="1088" height="576" fill="url(#c07-dim)"/>
+          <rect width="1088" height="576" fill="url(#c07-tile)"/>
+          <path d="M575 0 422 576M597 0 444 576" stroke="#89c5ef" opacity=".08"/>
+          <path d="M0 0H200L42 576H0" fill="#fff" opacity=".015"/>
+          <path d="M0 349 93 0H106L12 349Z" fill="#2bc8f1" opacity=".12"/>
+          <path d="M600 464.5H1036" stroke="#badae7" stroke-width="1.5"/>
+        </g>
+        <path d="M1088 0V576H0" stroke="#8ce5ff" stroke-width="2" fill="none" opacity=".6"/>
+        <path d="M0 584H1098L1600 647V900H0Z" fill="url(#c07-ground)"/>
+        <path d="M1110 568H1680V729L1094 762Z" fill="#06131a" opacity=".43"/>
+        <g fill="url(#c07-refl)" filter="url(#c07-soft)">
+          <path d="M612 593H670L733 794H618Z"/><path d="M700 593H759L811 803H726Z"/>
+          <path d="M787 593H846L902 810H821Z"/><path d="M878 593H935L1009 807H910Z"/>
+          <path d="M966 594H1025L1082 825H1005Z" fill="url(#c07-blueRefl)"/>
+          <path d="M1037 602H1100L1220 810H1120Z"/>
+        </g>
+        <g fill="none" stroke="#8eb4c5">
+          <path d="M0 588H1097L1624 658" stroke-width="2"/>
+          <path d="M0 600H1098L1624 667" opacity=".52"/>
+          <path d="M0 639H1076M0 737H1600M0 746H1600M801 604 905 812M942 604 1084 811M549 604 602 810" opacity=".24"/>
+          <path d="M0 746H1095L1600 818" stroke="#030b10" stroke-width="15" opacity=".64"/>
+          <path d="M0 739H1095L1600 811" stroke="#6a8a9b" stroke-width="1.5"/>
+          <path d="M0 759H1095L1600 831" stroke="#1eb4d5" stroke-width="3" opacity=".7"/>
+        </g>
+</g>
+<g id="host">
+        <!-- 연단에 선 발표자. 뒤 머리와 목, 재킷, 손, 앞 머리 순으로 겹친다. -->
+        <g transform="translate(1156 116) scale(1.07)">
+          <path d="M70 192Q20 181 40 106C33 63 57 35 90 25Q127 1 171 21C203 27 224 52 222 95C220 133 245 171 213 202Q189 224 152 215Z" fill="#0e141e" stroke="#728a99" stroke-width="2"/>
+          <path d="M196 79C221 85 211 139 225 163Q229 196 198 211L161 220 161 166Z" fill="url(#c07-hair)"/>
+          <path d="M103 169 108 217 83 233 132 315 206 230Q171 221 177 137Z" fill="url(#c07-face)"/>
+          <path d="M103 173 107 222 127 239 160 203 179 166V144Z" fill="#ad665a"/>
+          <path d="M107 218 119 231 143 220 169 183 163 204 132 244 116 240Z" fill="#da957d"/>
+          <path d="M73 237 104 223Q122 249 181 213L214 300 179 456H64Z" fill="#131b28"/>
+          <path d="M104 224Q121 249 181 213M103 231Q119 256 177 222" fill="none" stroke="#384250" stroke-width="2"/>
+          <path d="M102 208 78 224 16 249Q-6 257 -10 286L-38 394Q-46 455 -3 460L19 463H136L131 331 113 255Z" fill="url(#c07-jacket)"/>
+          <path d="M186 205 210 218 278 240Q316 246 321 282L334 379Q361 445 311 460H101L109 361 134 285Z" fill="url(#c07-jacket)"/>
+          <path d="M12 255Q-1 266 -6 288L-37 398Q-41 446 -16 450L10 446 47 348 37 332Z" fill="#acb2bc"/>
+          <path d="M25 252Q9 259 0 289L-15 339 23 331 41 369 44 339Z" fill="#f7f3ea"/>
+          <path d="M19 274 37 314 51 347 50 391 67 421 43 391Z" fill="#b6b5b8"/>
+          <path d="M103 207 79 223 51 268 79 275 63 290 110 399 121 349Z" fill="#a4a5ac"/>
+          <path d="M101 205 76 226 50 263 80 269 64 285 114 383Q122 291 101 205Z" fill="#f9f6ed"/>
+          <path d="M100 209 81 268M68 285 111 368M181 211 212 264" stroke="#d6d1c9" fill="none"/>
+          <path d="M189 211 233 260 202 271 229 286Q177 343 112 416L113 378Z" fill="#969aa6"/>
+          <path d="M184 202Q164 265 133 319L108 399 166 338 221 282 200 268 231 254 207 223Z" fill="#fffaf0"/>
+          <path d="M184 203 196 266 214 281 117 388M196 267 227 253" fill="none" stroke="#d0c9c4" stroke-width="1.3"/>
+          <path d="M208 278 193 276M209 279 194 277" stroke="#9b9a99"/>
+          <path d="M227 333 270 327 270 335 227 340Z" fill="#96969c"/>
+          <path d="M225 330 269 325 269 332 225 338Z" fill="#ebe6dd"/>
+          <path d="M282 245Q315 255 318 285L330 374Q354 436 318 452H247L261 394 268 324Z" fill="url(#c07-sleeve)"/>
+          <path d="M280 260Q268 293 267 339L255 395 267 422 269 372 286 311Z" fill="#9697a0"/>
+          <path d="M283 295 266 366 270 387 284 378 275 382Z" fill="#b0b0b4"/>
+          <path d="M329 378 321 365 317 332 305 266Q301 258 287 251 313 258 317 285Z" fill="#fffdf6"/>
+          <path d="M10 256 73 227 98 209M210 220 272 239Q308 244 317 268" stroke="#fff" opacity=".78" stroke-width="2" fill="none"/>
+          <!-- 오른손과 소매 -->
+          <path d="M-7 390 -34 326Q-42 318 -64 310L-82 302 -97 290Q-100 286 -94 285L-109 268Q-110 263 -104 263L-111 255Q-111 249 -104 251L-78 269 -84 252Q-84 247 -79 249L-63 270Q-53 272 -45 280L-47 263Q-48 251 -41 249L-36 250 -33 269 -21 288 -17 309 14 358Z" fill="url(#c07-face)"/>
+          <path d="M-105 264 -76 283 -58 289M-93 286 -77 296 -57 301M-78 268 -61 284M-43 281 -49 288Q-52 296 -46 307" fill="none" stroke="#c1816a" stroke-width="2" stroke-linecap="round"/>
+          <path d="M-110 256 -102 253 -82 269 -60 280 -70 279 -96 262ZM-45 261Q-43 249 -38 253L-37 267 -40 270Z" fill="#fff0d6"/>
+          <path d="M-54 315 -34 314 -24 305 -28 314 -10 339 -26 349 -39 326Z" fill="#cf8f77"/>
+          <path d="M-30 322 -12 311 7 336 -23 353 -37 327Z" fill="#e6f5fa"/>
+          <path d="M-42 335 0 311Q21 343 38 372L65 420 57 442Q7 478 -25 443C-36 427 -40 389 -42 335Z" fill="url(#c07-jacket)"/>
+          <path d="M-42 336Q-30 413 -15 424L12 448Q-23 445 -29 427Q-40 394 -42 336Z" fill="#87909c"/>
+          <path d="M-8 424 -24 414Q-18 423 14 440M-4 410 -19 404Q-15 413 30 427" fill="#a6a8af"/>
+          <path d="M-37 337 -2 316 22 349 1 315 -25 330Z" fill="#fff"/>
+          <path d="M-27 335 10 399 40 423 -5 402Z" fill="#ece8df"/>
+          <path d="M-36 340 -26 376M8 332 49 398" stroke="#c6c1be" fill="none"/>
+          <g fill="#545561" stroke="#f6eee5" stroke-width="1.2">
+            <circle cx="-29" cy="354" r="4"/><circle cx="-25" cy="367" r="4"/><circle cx="-21" cy="380" r="4"/>
+          </g>
+          <!-- 얼굴과 귀 -->
+          <path d="M62 88Q60 40 120 39L175 53 193 99 185 139Q179 168 149 187L124 202Q109 209 95 200L68 171Q63 164 61 149L56 121Z" fill="url(#c07-face)"/>
+          <path d="M63 108 70 71 103 48 138 45 106 62 82 76Z" fill="#d69781"/>
+          <path d="M145 50Q171 93 188 105L181 140 167 168 136 192 116 201 102 202Q115 210 142 192L167 174Q181 162 187 145L199 102Z" fill="#cf8d75"/>
+          <path d="M60 119 64 137 64 145 67 159 62 149Z" fill="#ffe2ca"/>
+          <path d="M62 127 77 123 85 132 68 137ZM126 128 151 119 166 132 149 143 121 137Z" fill="#dc8976" opacity=".38"/>
+          <path d="M180 106Q198 91 201 111Q202 129 186 144L176 143Z" fill="#e5a489"/>
+          <path d="M185 115Q199 95 196 115L190 127 190 117 183 131 186 136" fill="#b66d62"/>
+          <path d="M190 109Q199 100 198 116" stroke="#ffe5c5" fill="none" stroke-width="2"/>
+          <path d="M180 143V151" stroke="#f9d68f" stroke-width="3"/>
+          <circle cx="180" cy="150" r="5.2" fill="#a87949"/>
+          <circle cx="179" cy="149" r="4.3" fill="#f4ecd3"/>
+          <circle cx="178" cy="148" r="2.3" fill="#fff"/>
+          <path d="M55 130Q61 153 48 170L66 178Q67 155 60 131Z" fill="#171b26"/>
+          <path d="M63 140 63 152" stroke="#c08f61" stroke-width="3"/>
+          <circle cx="63" cy="151" r="4.1" fill="#fff0ce"/>
+          <!-- 3/4 시점의 눈썹, 속눈썹과 홍채 -->
+          <path d="M63 99Q69 91 78 92L90 95 94 100 83 98Q73 96 63 99ZM115 98Q122 92 140 90 151 89 160 97L144 94 122 99Z" fill="#38282c"/>
+          <path d="M66 112Q78 101 91 113L90 116 76 117Z" fill="#fff6eb"/>
+          <path d="M117 113Q131 99 151 109L144 116 128 117Z" fill="#fff5e9"/>
+          <path d="M72 108Q76 106 82 108 85 118 77 117 71 117 72 108ZM125 108Q131 104 137 106 141 116 132 117 124 118 125 108Z" fill="#302329"/>
+          <path d="M64 108 69 109Q79 101 90 112L91 114Q79 106 68 113ZM117 113Q127 100 146 106L154 105 149 110Q136 104 117 113Z" fill="#221a23"/>
+          <path d="M68 104Q79 98 89 107M120 106Q132 97 147 102M121 117Q134 122 146 115M70 116Q76 120 87 117" stroke="#ae6e61" stroke-width="1.25" fill="none"/>
+          <path d="M90 112 94 115 91 119M117 114 114 116" stroke="#c7866b" fill="none"/>
+          <circle cx="76" cy="110.5" r="1.5" fill="white"/><circle cx="130" cy="109.5" r="1.75" fill="white"/>
+          <path d="M93 115Q95 127 88 137L90 141 102 144 110 141 104 138 99 123 97 115Z" fill="#c67e69" opacity=".6"/>
+          <path d="M99 111 103 132 107 137 94 137Z" fill="#ffe2bf"/>
+          <path d="M92 141 96 143 99 142M103 143Q108 139 111 141" stroke="#995a51" fill="none" stroke-width="1.8"/>
+          <path d="M88 159Q97 154 102 155L106 157Q109 154 114 155L129 157 124 164Q112 174 100 170Z" fill="#a04946"/>
+          <path d="M88 159Q104 160 128 157L117 165Q107 170 97 165Z" fill="#582533"/>
+          <path d="M94 159Q113 160 124 158L118 162 101 163Z" fill="#fff5e7"/>
+          <path d="M98 166Q108 170 121 164 111 176 98 166" fill="#ed9986"/>
+          <path d="M102 176 111 177 116 175" fill="none" stroke="#c78774" stroke-width="2"/>
+          <path d="M125 146Q132 149 133 157M82 148 79 154" fill="none" stroke="#c48471" opacity=".67"/>
+          <path d="M96 186Q106 191 116 187" fill="none" stroke="#ffe1bb" opacity=".64" stroke-width="3"/>
+          <!-- 비대칭 가르마와 백라이트 -->
+          <path d="M147 47C117 70 81 64 64 110Q57 171 39 174C52 141 19 102 55 53Q72 31 94 25 124 5 166 23C225 28 218 96 216 108Q205 79 189 103L179 124 172 116Q180 85 147 47Z" fill="url(#c07-hair)"/>
+          <path d="M136 38Q82 50 61 79 73 53 108 40L72 55Q99 29 136 38ZM151 37Q185 40 205 77L185 62 195 80Z" fill="#655861" opacity=".58"/>
+          <path d="M67 78Q99 60 121 59M79 65Q106 49 134 46M152 42Q180 52 183 66M201 71Q185 43 169 39M210 124Q214 169 202 184" stroke="#786570" opacity=".45" stroke-width="2" fill="none"/>
+          <path d="M55 134Q51 91 84 69L121 58Q79 77 70 98L61 144 64 112ZM146 47Q174 92 180 129L173 117 167 85Z" fill="#1c1a24"/>
+          <path d="M46 77Q51 40 95 25 116 13 137 17M170 22Q221 30 221 91M224 131Q237 165 222 187" fill="none" stroke="#cfeaf5" stroke-width="2.3"/>
+          <path d="M43 84Q33 122 44 159M128 60Q78 73 63 103M151 63Q176 90 174 130M47 158Q43 197 74 209M215 113Q245 180 203 208" stroke="#171c27" stroke-width="1.6" fill="none"/>
+        </g>
+        <!-- 양쪽 구즈넥과 상판, 전면 금속 절곡 -->
+        <path d="M1146 570 1178 551H1471L1514 570 1491 622H1170Z" fill="#354658"/>
+        <path d="M1153 568 1181 554H1470L1503 568Z" fill="#19212c"/>
+        <path d="M1194 555H1367L1395 565 1178 564Z" fill="#cad5d6"/>
+        <path d="M1200 557H1319M1194 560H1357" stroke="#778795"/>
+        <use href="#c07-mic" transform="translate(1179 566)"/>
+        <use href="#c07-mic" transform="translate(1453 566) scale(-1 1)"/>
+        <path d="M1156 592H1494L1477 898H1174Z" fill="url(#c07-steel)"/>
+        <path d="M1166 595H1478L1457 898H1190Z" fill="url(#c07-desk)"/>
+        <path d="M1156 595H1494L1491 620 1160 611Z" fill="#050d19" opacity=".62"/>
+        <path d="M1168 600 1192 882M1477 594 1459 898" stroke="#dbe8ec" stroke-width="2" opacity=".6"/>
+        <path d="M1132 570H1516V597H1132Z" fill="url(#c07-desk)"/>
+        <path d="M1132 570H1516V576H1132Z" fill="url(#c07-steel)"/>
+        <path d="M1133 569H1516M1133 593H1516" stroke="#dce6f2" stroke-width="1.5"/>
+        <path d="M1132 596H1516" stroke="var(--air)" stroke-width="3"/>
+        <path d="M1132 597H1516" stroke="var(--air)" stroke-width="6" opacity=".6" filter="url(#c07-soft)"/>
+        <g fill="#9dafc2"><circle cx="1150" cy="584" r="2"/><circle cx="1495" cy="584" r="2"/></g>
+        <use href="#c07-mark" transform="translate(1226 674) scale(.79)" fill="var(--air)"/>
+        <text x="1298" y="698" fill="var(--paper)" font-size="31" letter-spacing="-1" style="font-family:var(--ko)" font-weight="800">도움물산</text>
+        <path d="M1208 762H1437M1208 767H1437M1208 772H1437" stroke="#0f1720" stroke-width="2"/>
+</g>
+<clipPath id="agenda"><path d="M0 0H603L422 676H0Z"/></clipPath>
+<g id="seat"><circle cx="24" cy="13" r="10"/><path d="M4 47V38Q4 29 16 28H32Q44 29 44 38V47Z"/></g>
+<!-- 공용 미술 원판. 투명한 정의만 보관하고 각 카메라의 프레임 안에서 확대한다. -->
+<linearGradient id="night" x2=".65" y2="1"><stop stop-color="var(--ink)"/><stop offset=".67" stop-color="var(--sea)"/><stop offset="1" stop-color="var(--blue)"/></linearGradient>
+<linearGradient id="tin" x2="0" y2="1"><stop stop-color="var(--pale)"/><stop offset=".12" stop-color="var(--silver)"/><stop offset="1" stop-color="var(--slate)"/></linearGradient>
+<linearGradient id="hull" x2=".15" y2="1"><stop stop-color="var(--blue)"/><stop offset="1" stop-color="var(--ink)"/></linearGradient>
+<pattern id="ribs" width="16" height="9" patternUnits="userSpaceOnUse"><path d="M0 0V9M12 0V9" stroke="var(--ink)" opacity=".23" stroke-width="3"/><path d="M3 0V9" stroke="var(--white)" opacity=".34" stroke-width="2"/></pattern>
+<pattern id="grille" width="7" height="8" patternUnits="userSpaceOnUse"><path d="M0 2H7" stroke="var(--ink)" stroke-width="4"/><path d="M0 6H7" stroke="var(--silver)"/></pattern>
+<pattern id="hazard" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M-8 20 6 0M12 20 26 0" stroke="var(--ink)" stroke-width="9"/></pattern>
+<pattern id="grid" width="68" height="68" patternUnits="userSpaceOnUse"><path d="M68 0H0V68" stroke="var(--ice)" fill="none" opacity=".17" stroke-width="2"/></pattern>
+<g id="wheel">
+  <circle r="47" fill="var(--ink)" stroke="var(--slate)" stroke-width="3"/>
+  <circle r="42" fill="none" stroke="var(--steel)" stroke-width="2" stroke-dasharray="2 4"/>
+  <circle r="30" fill="url(#tin)" stroke="var(--ink)" stroke-width="4"/><circle r="21" fill="var(--steel)" stroke="var(--slate)" stroke-width="3"/>
+  <circle r="16" fill="none" stroke="var(--silver)" stroke-dasharray="4 6" stroke-width="4"/><circle r="9" fill="url(#tin)"/>
+</g>
+<g id="lorry">
+  <path d="M0 285H1015L968 304H42Z" opacity=".62" fill="var(--ink)"/>
+  <path d="M25 155H943V248H25Z" fill="var(--ink)"/>
+  <path d="M14 4H692V201H14Z" fill="var(--blue)" stroke="var(--ink)" stroke-width="5"/>
+  <path d="M27 17H681V189H27Z" fill="url(#ribs)"/>
+  <path d="M18 8H689M20 196H690M23 4V203M684 4V203" stroke="var(--ice)" fill="none" stroke-width="5"/>
+  <path d="M30 14H674M30 187H674" stroke="var(--ink)" stroke-width="5"/>
+  <path d="M36 176H667" stroke="var(--pale)" stroke-width="4" stroke-dasharray="34 58"/>
+  <path d="M13 72H348L329 136H13Z" fill="var(--ink)"/>
+  <use href="#c07-mark" transform="translate(224 83) scale(1.27)" fill="var(--air)"/>
+  <path d="M14 99H201M14 110H165" stroke="var(--air)" stroke-width="5"/>
+  <path d="M8 206H686M4 260H54M283 257H534M283 242H534M300 232V262M515 232V262" stroke="var(--slate)" stroke-width="7"/>
+  <path d="M4 214H40V230H4Z" fill="var(--red)"/>
+  <path d="M711 211V45L725 10H839Q883 16 909 74L958 112L987 195V257H713Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="4"/>
+  <path d="M711 45H858L909 74H737V184H711Z" fill="var(--silver)"/>
+  <path d="M784 84H896L938 116L955 162H781Z" fill="url(#night)" stroke="var(--ink)" stroke-width="5"/>
+  <path d="M798 90H850L807 155H792ZM884 92 926 121 943 153H855Z" fill="var(--silver)" opacity=".4"/>
+  <path d="M859 84 873 162M772 70V179H796M779 173H810M925 123V160M913 115H937V149" stroke="var(--ink)" stroke-width="6" fill="none"/>
+  <path d="M720 183H943L967 204H720Z" fill="var(--air)"/>
+  <path d="M942 163H971L984 209H943Z" fill="url(#grille)"/>
+  <path d="M944 213H989V238H928L915 221Z" fill="var(--ice)" stroke="var(--slate)" stroke-width="4"/>
+  <path d="M928 239H994V258H922ZM670 219H780V263H670Z" fill="url(#tin)"/>
+  <path d="M681 221V262M755 221V262M50 251Q76 166 149 209Q236 170 269 249M795 246Q816 165 908 214L929 246" fill="none" stroke="var(--steel)" stroke-width="9"/>
+  <use href="#wheel" x="103" y="248"/><use href="#wheel" x="206" y="248"/><use href="#wheel" x="609" y="248"/><use href="#wheel" x="862" y="248"/>
+</g>
+<g id="door">
+ <path d="M0 0H128V158H0Z" fill="var(--ink)"/><path d="M7 9H121V116H7Z" fill="var(--slate)"/>
+ <path d="M7 9H121V116H7Z" fill="url(#grille)" opacity=".78"/>
+ <path d="M0 10H128M2 120H126" stroke="var(--ice)" stroke-width="3"/>
+ <path d="M9 154V135H119V154Z" fill="var(--steel)"/><path d="M8 152H119" stroke="var(--silver)" stroke-width="3"/>
+ <path d="M-10 112H1V158H-10ZM125 112H136V158H125Z" fill="var(--air)"/>
+ <path d="M6 -30H122V-25H6Z" fill="var(--pale)"/><path d="M6 -25H122L159 154H-34Z" fill="url(#c07-key)" opacity=".35"/>
+</g>
+<g id="depot">
+ <!-- 옥상 벤트, 방수 턱, 단열판 줄눈, 캐노피와 접안구 -->
+ <path d="M75 41V9H169V45M276 54V22H386V62M709 60V17H844V64M951 61V-52" stroke="var(--silver)" stroke-width="5" fill="var(--steel)"/>
+ <path d="M912 -29H987M926 -44H977M948 -54V-65" stroke="var(--ice)" stroke-width="4"/>
+ <path d="M0 57 842 57 1137 157V449H0Z" fill="var(--sea)"/>
+ <path d="M842 57 1137 157V449H842Z" fill="url(#hull)"/>
+ <path d="M0 57H842V441H0Z" fill="url(#tin)"/>
+ <path d="M0 57H842V441H0ZM842 57 1137 157V449H842Z" fill="url(#ribs)" opacity=".46"/>
+ <path d="M-5 61H841L1141 161" fill="none" stroke="var(--ink)" stroke-width="27"/>
+ <path d="M-5 48H842L1141 148" fill="none" stroke="var(--ice)" stroke-width="5"/>
+ <path d="M0 91H842L1137 180V221L842 151H0Z" fill="var(--ink)"/>
+ <path d="M0 96H815" stroke="var(--blue)" stroke-width="14" stroke-dasharray="48 6"/>
+ <path d="M0 118H815" stroke="var(--sea)" stroke-width="19" stroke-dasharray="48 6"/>
+ <path d="M0 155H842L1137 225" fill="none" stroke="var(--air)" stroke-width="11"/>
+ <use href="#c07-mark" transform="translate(872 267) skewY(8) scale(2)" fill="var(--air)"/>
+ <path d="M0 200H837V449H0Z" fill="var(--sea)"/>
+ <path d="M-38 182H835L864 211H-38Z" fill="var(--paper)"/>
+ <path d="M-40 211H865V233H-40Z" fill="var(--ink)"/>
+ <path d="M-40 217H862" stroke="var(--air)" stroke-width="5"/>
+ <use href="#door" x="32" y="284"/><use href="#door" x="194" y="284"/><use href="#door" x="356" y="284"/><use href="#door" x="518" y="284"/><use href="#door" x="680" y="284"/>
+ <path d="M-42 450H1142" stroke="var(--ink)" stroke-width="13"/>
+ <path d="M-96 616 72 459M97 616 231 459M311 616 402 459M530 616 558 459M768 616 727 459M966 616 871 459" stroke="var(--pale)" stroke-width="5" opacity=".56"/>
+</g>
+<g id="carton" stroke-linejoin="round" stroke="var(--ink)" stroke-width="3">
+ <path d="M0 29 81 0 197 31 117 64Z" fill="var(--pale)"/><path d="M0 29 117 64V188L0 148Z" fill="var(--silver)"/><path d="M117 64 197 31V155L117 188Z" fill="var(--slate)"/>
+ <path d="M42 42 122 11 153 19 71 51V92L42 82Z" fill="var(--air)" stroke="none"/>
+ <path d="M21 99 89 121V154L21 132Z" fill="var(--paper)" stroke="none"/><path d="M29 108 82 126" stroke-width="18" stroke-dasharray="2 4 4 3 1 2"/>
+ <path d="M139 99V68M131 82 139 68 146 76M164 90V59M156 73 164 59 171 67M130 109 178 90" fill="none" stroke="var(--pale)" stroke-width="5"/>
+</g>
+<g id="belt">
+ <path d="M0 0H1440V71H0Z" fill="var(--ink)"/><path d="M0 2H1440M0 65H1440" stroke="var(--silver)" stroke-width="4"/>
+ <path d="M18 34H1435" stroke="var(--silver)" stroke-linecap="round" stroke-width="42" stroke-dasharray=".1 54"/>
+ <path d="M18 34H1435" stroke="var(--ink)" stroke-linecap="round" stroke-width="17" stroke-dasharray=".1 54"/>
+ <path d="M18 34H1435" stroke="var(--silver)" stroke-linecap="round" stroke-width="6" stroke-dasharray=".1 54"/>
+</g>
+<g id="chief">
+ <!-- 현장 근무복과 안전모. 640×480 프레임을 기준으로 한다. -->
+ <path d="M61 521 92 392Q100 359 147 347L238 311 272 298 369 292 417 322 524 362Q559 374 566 416L598 521Z" fill="url(#hull)" stroke="var(--ice)" stroke-width="4"/>
+ <path d="M226 314 250 277H396L429 327 332 458Z" fill="var(--ink)"/>
+ <path d="M258 248 256 319 320 385 387 318 381 225Z" fill="url(#c07-face)"/>
+ <path d="M261 244 379 226 382 288 311 348 258 318Z" fill="#ab6153"/>
+ <path d="M204 151Q197 67 278 49C376 18 454 79 428 190L404 229 220 224Z" fill="var(--ink)"/>
+ <path d="M228 154C207 130 193 156 207 192L228 222 243 206ZM400 158Q445 126 423 190L403 219 389 211Z" fill="#d49071"/>
+ <path d="M222 166Q202 145 216 186M405 170Q428 143 414 185" fill="none" stroke="#934b47" stroke-width="5"/>
+ <path d="M224 115 230 202 246 252Q269 286 302 300L342 297Q385 270 397 238L410 161 403 100Z" fill="url(#c07-face)"/>
+ <path d="M228 126 236 169 245 138 375 126 405 145V113ZM240 222 265 258 305 288H340L363 272 345 299 303 302 254 264Z" fill="#ae6254" opacity=".6"/>
+ <path d="M243 162Q259 148 293 162L299 171 266 164ZM333 164Q360 145 387 159L351 163 333 171Z" fill="#35232b"/>
+ <path d="M247 184Q269 165 294 183L281 189 263 188ZM337 182Q356 164 382 179L365 187 347 187Z" fill="#fff8ed"/>
+ <path d="M245 184Q268 161 295 183L285 180Q282 194 269 187L266 177ZM334 184Q357 159 384 179L366 176Q363 193 351 185L349 178Z" fill="#261d27"/>
+ <path d="M305 180 295 215 311 223 328 216 318 209 314 182Z" fill="#bd7261"/>
+ <path d="M312 183 303 211 321 212Z" fill="#ffdbb2"/>
+ <path d="M302 219 309 222M320 220 326 217M243 191 261 199M370 195 384 189" stroke="#9e5a50" stroke-width="2.5"/>
+ <path d="M275 236Q310 244 351 232 315 277 275 236Z" fill="#602f36"/><path d="M282 238Q312 244 345 235 322 253 291 246Z" fill="#fff8eb"/>
+ <path d="M296 254 321 252 330 251Q311 264 296 254Z" fill="#dc8370"/>
+ <path d="M297 270Q316 277 331 268" stroke="#ffe4ca" fill="none" stroke-width="4"/>
+ <path d="M195 116Q202 28 283 15L352 14Q423 25 439 105L459 122Q365 107 178 137Z" fill="url(#c07-jacket)" stroke="var(--ink)" stroke-width="3"/>
+ <path d="M232 102Q250 21 305 18H329L363 94 342 102 314 31 297 33 271 100Z" fill="var(--white)"/>
+ <path d="M193 106 266 92 412 87 453 101V117L223 132 171 128Z" fill="var(--air)"/>
+ <path d="M159 123Q269 100 425 107L468 120 467 130Q347 120 226 144L162 137Z" fill="url(#c07-jacket)" stroke="var(--slate)" stroke-width="3"/>
+ <use href="#c07-mark" transform="translate(287 53) scale(.75)" fill="var(--teal)"/>
+ <path d="M255 459 195 330 229 301 318 389 406 298 457 339 357 461 331 494Z" fill="var(--ink)"/>
+ <path d="M318 390 319 505" stroke="var(--silver)" stroke-width="5" stroke-dasharray="3 3"/>
+ <path d="M149 346 214 319 267 502H181ZM448 330 506 353 484 509H389Z" fill="var(--air)"/>
+ <path d="M168 439 244 421 253 456 174 475ZM410 425 490 445 487 480 398 460Z" fill="var(--paper)"/>
+ <path d="M90 422 151 490 109 468 116 507H80ZM548 398 514 472 559 444 545 504 580 505Z" fill="var(--slate)"/>
+ <path d="M206 330 238 289 314 383 247 356 267 395ZM327 383 398 284 439 332 357 414 369 365Z" fill="var(--steel)" stroke="var(--silver)" stroke-width="2"/>
+</g>
+</defs></svg>
+<template id="air">
+    <div class="ident" aria-hidden="true">
+      <span class="live"><i></i>LIVE</span><span class="event fit" data-fit="630"></span><span class="clock"></span>
+    </div>
+    <div class="score" aria-hidden="true"></div>
+    <div class="crawl" aria-hidden="true">
+      <div class="ribbon">타운홀 소식</div>
+      <div class="slot" data-bleed><div class="reel"></div><div class="still" data-fit="1132" style="width:max-content;transform-origin:left center"></div></div>
+    </div>
+</template>
+<template id="studio">
+    <div class="shot" aria-hidden="true">
+      <svg class="set" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><use href="#studioSet" data-bleed/>
+      </svg>
+      <div class="screenTitle"><span></span><span class="year"></span></div>
+      <div class="amount"><span class="fit" data-fit="488"><b class="digits"></b><small>억 원</small></span></div>
+      <div class="increase">전년 동기 대비<b class="digits"></b></div>
+      <div class="wallplot"></div>
+      <svg class="light" viewBox="0 0 1600 900" aria-hidden="true">
+        <path d="M0 138H1088V575H0Z" fill="url(#c07-led)" opacity=".22"/>
+        <path d="M580 164H1033V470H580Z" fill="url(#c07-led)" opacity=".39"/>
+      </svg>
+      <div class="lens"></div>
+    </div>
+
+    <div class="matte" aria-hidden="true">
+      <div class="plate">
+        <svg class="paper" viewBox="0 0 1600 900" aria-hidden="true"><path fill-rule="evenodd"/></svg>
+        <div class="headline"><span class="fit" data-fit="1040"></span></div>
+        <div class="units"></div>
+        <div class="compare fit" data-fit="428">전년 동기 대비<strong><b class="digits delta"></b>억 원</strong><b class="digits rate"></b></div>
+        <div class="columns"></div>
+        <svg class="drawing" viewBox="0 0 1600 900" aria-hidden="true">
+          <defs>
+            <clipPath id="c07-cargo"></clipPath>
+            <clipPath id="c07-finalCargo"></clipPath>
+          </defs>
+          <g clip-path="url(#c07-cargo)" data-bleed>
+            <use href="#c07-quay" transform="translate(0 459) scale(1 .92)" opacity=".48"/>
+          </g>
+          <g clip-path="url(#c07-finalCargo)" data-bleed>
+            <use href="#c07-quay" transform="translate(0 459) scale(1 .92)" opacity=".72"/>
+          </g>
+          <path class="bracket" fill="none" stroke="#52606b" stroke-width="2"/>
+          <circle class="pin" r="5" fill="#52606b"/>
+          <path class="tip" fill="#52606b"/>
+          <path d="M80 688H1520" fill="none" stroke="var(--ink)" stroke-width="2"/>
+        </svg>
+        <div class="source"></div>
+      </div>
+    </div>
+    <div class="headband" aria-hidden="true"></div>
+    <svg class="speaker" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<use href="#host"/></svg>
+    <div class="lower" aria-hidden="true">
+      <div class="flag">
+        <div class="under"></div>
+        <div class="stock"><div class="byline"><b></b><small></small></div></div>
+      </div>
+      <div class="quote"><span><b class="fit" data-fit="568"></b></span></div>
+    </div>
+</template>
+<div class="deck">
+<!-- 01 · 도움물산 3분기 타운홀 -->
+<section class="slide" data-title="도움물산 3분기 타운홀" data-scene="open" data-bug="profit" data-theme="studio" >
+  <h1 class="sceneDesc">{{event}} · {{speaker}} {{role}} · {{period}} 매출 {{sales}}억 원</h1>
+  <aside class="notes"><p>{{speaker}}입니다. 전국의 영업소와 물류센터에서 함께해 주셔서 감사합니다. 오늘은 매출이 늘면서 현장의 일이 어떻게 달라졌는지 말씀드리겠습니다.</p><p>지난해 같은 기간보다 {{gain}}억 원 늘었습니다. 다음 화면에서 다섯 분기를 함께 보시죠.</p></aside>
+</section>
+
+<!-- 02 · 분기별 매출 -->
+<section class="slide" data-title="분기별 매출" data-scene="take" data-bug="profit" data-theme="studio" >
+  <h2 class="sceneDesc">{{headline}}</h2>
+  <aside class="notes"><p>올해 1분기에 매출이 잠시 줄었습니다. 이후 두 분기 연속 늘어 이번 분기에 {{sales}}억 원을 기록했습니다.</p><p>첫 막대와 마지막 막대를 비교해 주세요. 전년 동기 대비 {{growth}} 증가했습니다.</p></aside>
+</section>
+
+<!-- 03 · 오늘 나눌 이야기 -->
+<section class="slide" data-title="오늘 나눌 이야기" data-scene="rundown" data-bug="sales" data-theme="lightbox" >
+  <div class="frame lightbox">
+    <svg class="art" data-bleed aria-hidden="true" viewBox="0 0 1600 676"><path d="M0 0H634L453 676H0Z" fill="var(--air)" /><path d="M0 0H603L422 676H0Z" fill="var(--sea)" /><g clip-path="url(#agenda)"><rect width="1600" height="676" fill="url(#grid)"/><use href="#c07-quay" transform="translate(-380 157) scale(2.2)" opacity=".72"/></g></svg><div class="pos pinlabel" style="--x:80px;--y:74px;">오늘의 순서</div>
+    <div class="pos bigquote" style="--x:80px;--y:169px;color:var(--paper);font-size:80px">실적에서<br>현장까지</div><ul class="schedule"><li><span class="num">01</span><div><b>{{period}} 결산</b><p>어느 사업에서 매출이 늘었을까요?</p></div></li><li><span class="num">02</span><div><b>평택 현장 연결</b><p>늦게 들어온 짐은 언제 떠날까요?</p></div></li><li><span class="num">03</span><div><b>채용과 가동 일정</b><p>남은 자리는 어떻게 채울까요?</p></div></li></ul>
+  </div>
+  <aside class="notes"><p>먼저 사업별 실적과 신규 계약을 살펴보겠습니다. 이어서 평택 물류센터의 저녁 출고 준비를 듣고, 채용 일정과 여러분의 질문으로 마치겠습니다.</p></aside>
+</section>
+
+<!-- 04 · 사업별 매출 증가액 -->
+<section class="slide" data-title="사업별 매출 증가액" data-scene="cargo" data-bug="sales" data-theme="lightbox" >
+  <div class="frame lightbox">
+    <h2 class="title"><span class="fit" data-fit="1150">운송 매출이 가장 많이 늘었습니다</span></h2><div class="cap">전년 동기 대비　·　억 원</div>
+    <div class="pos sub" style="--x:80px;--y:153px;">전체 매출 증가액　<b>+{{gain}}억 원</b></div>
+    <div class="bay" role="img" aria-label="{{segments}}"></div>
+    <div class="cut " data-step="1" data-build="custom"><div class="strap inverse">운송이 증가액의 {{share}}를 차지했습니다<span>전년 동기 대비</span></div></div>
+    <div class="credit">자료　{{company}} 사업별 매출 집계　·　가상 수치</div>
+  </div>
+  <aside class="notes"><p>전체 매출에서 각 사업이 차지하는 비율과 구분해 주세요. 이번 화면은 전년보다 늘어난 {{gain}}억 원만 나눠 본 겁니다.</p><p>{{segments}}입니다. 운송에서만 증가액의 {{share}}가 나왔습니다.</p></aside>
+</section>
+
+<!-- 05 · 영업이익과 이익률 -->
+<section class="slide" data-title="영업이익과 이익률" data-scene="profit" data-bug="profit" data-theme="lightbox" >
+  <div class="frame lightbox">
+    <svg class="art" data-bleed aria-hidden="true" viewBox="0 0 1600 676"><path d="M0 0H639L458 676H0Z" fill="var(--air)" /><path d="M0 0H612L431 676H0Z" fill="var(--sea)" /><use href="#c07-rig" transform="translate(248 386) scale(1.72)" fill="none" stroke="var(--silver)" opacity=".38"/></svg><div class="pos tag" style="--x:80px;--y:81px;color:var(--paper)">{{period}} 영업이익</div>
+    <div class="pos num cyan" style="--x:75px;--y:151px;--size:165px;--unit:42px">{{profit}}<small>억 원</small></div>
+    <div class="pos sub" style="--x:80px;--y:351px;color:var(--paper)">지난해보다 <b>{{profitGain}}억 원</b><br>늘었습니다.</div>
+    <div class="bridge"><em>단위　억 원</em><em>{{priorLabel}}</em><em>{{label}}</em><b>매출</b><span>{{priorSales}}</span><span>{{sales}}</span><b>영업비용</b><span>{{oldCost}}</span><span>{{cost}}</span><b class="result">영업이익</b><span class="result">{{oldProfit}}</span><span class="result">{{profit}}</span></div>
+    <div class="cut " data-step="1" data-build="custom"><div class="equation"><b>영업이익률</b><span>{{oldMargin}}　→　<b class="teal">{{margin}}</b>　　+{{marginGain}}%p</span></div></div>
+    <div class="pos case" style="--x:670px;--y:626px;font-size:18px;color:var(--slate)">매출에서 영업비용을 뺀 금액입니다.　·　가상 수치</div>
+  </div>
+  <aside class="notes"><p>매출은 {{gain}}억 원 늘었고 영업비용은 {{costGain}}억 원 늘었습니다. 그 차이가 영업이익 증가액입니다.</p><p>영업이익률도 {{oldMargin}}에서 {{margin}}로 올랐습니다. 이익 증가율 {{profitGrowth}}와는 다른 수치입니다.</p></aside>
+</section>
+
+<!-- 06 · 새로 계약한 고객사 -->
+<section class="slide" data-title="새로 계약한 고객사" data-scene="clients" data-bug="clients" data-theme="deep" >
+  <div class="frame deep">
+    <svg class="art" data-bleed aria-hidden="true" viewBox="0 0 1600 676"><rect width="1600" height="676" fill="url(#grid)"/><use href="#c07-quay" transform="translate(-140 363) scale(1.45)" opacity=".38"/><use href="#c07-rig" transform="translate(546 118) scale(2.55)" fill="none" stroke="var(--silver)" opacity=".24"/></svg><div class="pos tag" style="--x:80px;--y:69px;">{{label}} 신규 고객사</div>
+    <div class="pos num " style="--x:68px;--y:95px;--size:326px;--unit:68px">{{clients}}<small>곳</small></div>
+    <div class="pos sub" style="--x:80px;--y:464px;font-size:40px">작년 같은 기간보다<br><b class="cyan">{{clientGain}}곳 더 늘었습니다.</b></div>
+    <div class="clientGrid" role="img" aria-label="신규 계약 {{clients}}곳, 전년 동기 {{oldClients}}곳"></div>
+    <div class="pos case" style="--x:722px;--y:563px;">한 칸이 고객사 한 곳입니다.　<span class="cyan">밝은 칸은 전년 대비 증가분입니다.</span></div>
+    <div class="credit">자료　{{company}} 영업팀　·　분기 중 첫 계약을 맺은 고객사 기준</div>
+  </div>
+  <aside class="notes"><p>첫 계약을 맺은 고객사만 셌습니다. 지난해 같은 기간에는 {{oldClients}}곳이었고 이번 분기엔 {{clients}}곳입니다.</p><p>한 곳에서 계약을 여러 건 맺어도 한 번만 셉니다. 이제 신규 계약 상담 때 나온 질문을 하나 소개하겠습니다.</p></aside>
+</section>
+
+<!-- 07 · 저녁에 들어오는 화물 -->
+<section class="slide" data-title="저녁에 들어오는 화물" data-scene="question" data-bug="clients" data-theme="deep" >
+  <div class="frame deep">
+    <svg class="art" data-bleed aria-hidden="true" viewBox="0 0 1600 676"><use href="#c07-quay" transform="translate(-422 104) scale(1.63)" opacity=".32"/><path d="M0 449H1600V676H0Z" fill="var(--black)" /><path d="M0 491H1600M0 604H1600" stroke="var(--blue)" fill="none" stroke-width="4" /><path d="M0 556H1600" stroke="var(--silver)" fill="none" stroke-width="6" stroke-dasharray="128 84" opacity=".5"/><path d="M519 362H918M450 388H917M572 412H903" stroke="var(--air)" fill="none" stroke-width="5" /><use href="#lorry" transform="translate(724 285) scale(0.83)" /></svg><div class="pos pinlabel" style="--x:80px;--y:58px;">신규 고객사 상담 중</div>
+    <div class="pos bigquote" style="--x:76px;--y:146px;font-size:74px">“저녁에 도착한 짐도<br>오늘 보낼 수 있나요?”</div>
+    <div class="cut "><div class="strap">평택 영업팀<span>고객 문의</span></div></div>
+  </div>
+  <aside class="notes"><p>계약 상담 중 한 고객사가 물었습니다. 오후 작업을 마치고 짐을 보내면 다음 날까지 기다려야 하느냐는 질문입니다.</p><p>이 질문에 답하려고 평택 현장을 연결했습니다.</p></aside>
+</section>
+
+<!-- 08 · 평택 제2물류센터 -->
+<section class="slide" data-title="평택 제2물류센터" data-scene="depot" data-bug="launch" data-theme="blue" >
+  <div class="frame blue">
+    <svg class="art" data-bleed aria-hidden="true" viewBox="0 0 1600 676"><path d="M812 0H1600V676H631Z" fill="var(--sea)" /><use href="#c07-quay" transform="translate(630 83) scale(1.04)" opacity=".44"/><path d="M0 511H1600V676H0Z" fill="var(--slate)" /><path d="M0 0H790L610 676H0Z" fill="var(--air)" /><use href="#depot" transform="translate(695 106) scale(0.91)" /><use href="#lorry" transform="translate(942 396) scale(0.59)" /></svg><div class="pos tag" style="--x:80px;--y:78px;border-left:9px solid var(--ink);padding-left:0">현장 연결　/　평택</div>
+    <div class="pos bigquote" style="--x:77px;--y:161px;font-size:94px">제2물류센터</div>
+    <div class="pos num " style="--x:70px;--y:270px;--size:241px;--unit:76px">{{month}}<small>월</small></div>
+    <div class="cut "><div class="strap inverse">가동 예정<span>{{opening}} 첫 출고</span></div></div>
+  </div>
+  <aside class="notes"><p>지금 보시는 곳이 {{site}}입니다. {{opening}}에 첫 화물을 내보낼 계획입니다. 오늘 말씀드리는 처리량과 출고 시각은 새 센터 기준입니다.</p></aside>
+</section>
+
+<!-- 09 · 입고부터 출발까지 -->
+<section class="slide" data-title="입고부터 출발까지" data-scene="sort" data-bug="cutoff" data-theme="lightbox" >
+  <div class="frame lightbox">
+    <h2 class="title"><span class="fit" data-fit="1150">저녁 화물은 이렇게 보냅니다</span></h2><div class="cap">평택　/　당일 출고 절차</div><svg class="art" data-bleed aria-hidden="true" viewBox="0 0 1600 676"><path d="M0 429H1600V475H0Z" fill="var(--steel)" /><use href="#belt" transform="translate(80 417) scale(1)" /><path d="M92 414V203H365V414H343V226H114V414Z" fill="var(--sea)" /><path d="M115 230H342L368 411H90Z" fill="var(--air)" opacity=".17"/><use href="#carton" transform="translate(153 243) scale(0.92)" /><path d="M120 274H338" stroke="var(--teal)" fill="none" stroke-width="5" /><path d="M547 417 617 346H920L989 417Z" fill="var(--slate)" /><use href="#carton" transform="translate(638 229) scale(0.97)" /><path d="M573 364H965V413H573Z" fill="var(--sea)" /><use href="#c07-mark" transform="translate(726 375) scale(0.84)" fill="var(--air)"/><use href="#door" transform="translate(1227 201) scale(1.36)" /><use href="#carton" transform="translate(1145 278) scale(0.73)" /><use href="#carton" transform="translate(1328 252) scale(0.88)" /><path d="M414 312H524M994 312H1104" stroke="var(--air)" fill="none" stroke-width="8" /><path d="M494 288 531 312 494 336ZM1074 288 1111 312 1074 336Z" fill="var(--air)" /></svg><div class="pos sub" style="--x:92px;--y:526px;"><b>입고 확인</b><br><span class="case">운송장 바코드를 읽습니다.</span></div>
+    <div class="pos sub" style="--x:584px;--y:526px;"><b>노선 분류</b><br><span class="case">목적지별로 짐을 나눕니다.</span></div>
+    <div class="pos sub" style="--x:1102px;--y:526px;"><b>상차 확인</b><br><span class="case">차량 명단과 짐을 맞춰 봅니다.</span></div>
+  </div>
+  <aside class="notes"><p>기사님이 정문을 통과한 시각과 입고 시각은 다를 수 있습니다. 운송장 바코드를 읽어 입고를 마친 시각이 기준입니다.</p><p>목적지에 따라 짐을 나누고, 차량에 올릴 때 한 번 더 확인합니다.</p></aside>
+</section>
+
+<!-- 10 · 당일 출고 마감 시각 -->
+<section class="slide" data-title="당일 출고 마감 시각" data-scene="time" data-bug="cutoff" data-theme="deep" >
+  <div class="frame deep">
+    <h2 class="title"><span class="fit" data-fit="1150">마감을 {{later}}시간 늦춥니다</span></h2><div class="cap">평택 저녁편　·　운영 계획</div>
+    <div class="hours" role="img" aria-label="현재 {{oldCut}} 마감, 변경 {{cutoff}} 마감, {{depart}} 출발"></div>
+    <div class="cut  " data-step="1" data-build="custom"><div class="strap">출발은 그대로 {{depart}}입니다<span>{{opening}}부터 적용</span></div></div>
+  </div>
+  <aside class="notes"><p>기존에는 {{oldCut}}까지 입고를 마쳐야 저녁 차에 실었습니다. 새 센터에서는 {{cutoff}}까지 입고를 마친 화물을 그날 내보냅니다.</p><p>차량은 지금과 같은 {{depart}}에 출발합니다. 남은 한 시간에 분류와 상차를 끝내는 게 관건입니다.</p></aside>
+</section>
+
+<!-- 11 · 하루 출고 능력 -->
+<section class="slide" data-title="하루 출고 능력" data-scene="capacity" data-bug="capacity" data-theme="lightbox" >
+  <div class="frame lightbox">
+    <h2 class="title"><span class="fit" data-fit="1150">하루 최대 {{extra}}상자를 더 보낼 수 있습니다</span></h2><div class="cap">평택　/　하루 최대 출고량</div>
+    <div class="capacity" role="img" aria-label="기존 {{base}}상자에 새 센터 {{extra}}상자를 더해 최대 {{total}}상자"></div>
+    <div class="pos sub" style="--x:80px;--y:581px;"><b>두 센터 합계 {{total}}상자</b>　<span class="teal">기존 대비 {{lift}} 증가</span></div>
+    <div class="credit">자료　{{company}} 운영팀　·　정상 가동 시 설계 용량으로, 실제 출고량과 차이가 날 수 있습니다.</div>
+  </div>
+  <aside class="notes"><p>기존 센터와 새 센터가 모두 정상 가동할 때의 최대치입니다. 실제 주문이 이만큼 들어왔다는 뜻은 아닙니다.</p><p>가동 첫날에는 저녁 한 노선에서 시작합니다.</p></aside>
+</section>
+
+<!-- 12 · 평택 출고팀 인터뷰 -->
+<section class="slide" data-title="평택 출고팀 인터뷰" data-scene="interview" data-bug="launch" data-theme="lightbox" >
+  <div class="frame lightbox">
+    <svg class="art" data-bleed aria-hidden="true" viewBox="0 0 1600 676"><path d="M0 0H837L656 676H0Z" fill="var(--sea)" /><path d="M799 0H847L666 676H618Z" fill="var(--air)" /></svg><figure class="photo"><svg class="art" data-bleed aria-hidden="true" viewBox="0 0 640 480"><use href="#depot" transform="translate(-269 -53) scale(1.22)" /><path d="M0 0H640V480H0Z" fill="var(--sea)" opacity=".52"/><use href="#chief" transform="translate(0 0) scale(1)" /></svg><figcaption>이미지 교체 · 4:3</figcaption></figure><div class="pos tag" style="--x:872px;--y:104px;color:var(--teal)">평택 현장 연결</div>
+    <div class="pos bigquote" style="--x:866px;--y:195px;font-size:64px;line-height:1.16">“마지막 한 상자까지<br>어느 차에 실렸는지<br>확인합니다.”</div>
+    <div class="cut "><div class="person">{{chief}}<span>평택 출고팀장</span></div></div>
+  </div>
+  <aside class="notes"><p>평택 출고팀장 {{chief}}입니다. 저녁에는 여러 노선의 차가 나란히 서 있습니다. 같은 크기의 상자라도 목적지는 다릅니다.</p><p>차를 보내기 전에 운송장 기록과 상차 명단을 대조하는 이유입니다.</p></aside>
+</section>
+
+<!-- 13 · 하반기 채용 현황 -->
+<section class="slide" data-title="하반기 채용 현황" data-scene="staff" data-bug="staff" data-theme="deep" >
+  <div class="frame deep">
+    <svg class="art" data-bleed aria-hidden="true" viewBox="0 0 1600 676"><rect width="1600" height="676" fill="url(#grid)"/><use href="#depot" transform="translate(-142 393) scale(0.82)" opacity=".24"/></svg><div class="pos tag" style="--x:80px;--y:60px;">하반기 채용 확정</div>
+    <div class="pos num " style="--x:70px;--y:100px;--size:264px;--unit:58px">{{hired}}<small>명</small></div>
+    <div class="pos sub" style="--x:80px;--y:400px;font-size:40px">계획한 {{target}}명 가운데<br><b class="cyan">{{left}}명을 더 뽑습니다.</b></div>
+    <div class="staffGrid" role="img" aria-label="채용 계획 {{target}}명, 확정 {{hired}}명, 남은 자리 {{left}}명"></div>
+    <div class="pos case" style="--x:628px;--y:569px;"><b class="cyan">채용 확정　{{hired}}명</b>　　　빈칸　{{left}}명　　　한 칸당 한 명</div>
+    <div class="credit">{{asof}} 기준　·　평택과 기존 영업소를 모두 포함한 인원입니다.</div>
+  </div>
+  <aside class="notes"><p>채용 계획은 하반기 전사 기준입니다. 이미 입사를 확정한 분이 {{hired}}명이고, 남은 자리는 {{left}}명입니다.</p><p>새 센터의 첫 근무조는 입사를 확정한 분들과 기존 직원으로 꾸렸습니다.</p></aside>
+</section>
+
+<!-- 14 · 직무별 채용 계획 -->
+<section class="slide" data-title="직무별 채용 계획" data-scene="jobs" data-bug="staff" data-theme="lightbox" >
+  <div class="frame lightbox">
+    <h2 class="title"><span class="fit" data-fit="1150">어떤 일을 맡게 될까요?</span></h2><div class="cap">하반기 채용　·　단위 명</div><table class="jobs" aria-label="직무별 채용 인원"><tbody></tbody></table><div class="credit">자료　{{company}} 인사팀　·　{{asof}} 기준　·　가상 수치</div>
+  </div>
+  <aside class="notes"><p>표 오른쪽은 아직 채용이 끝나지 않은 인원입니다. 현장에서 일할 분뿐 아니라 노선을 짜고 화물 문의에 응답할 분도 찾습니다.</p><p>관심 있는 분께 사내 추천 게시판의 직무별 공고를 보내 주세요.</p></aside>
+</section>
+
+<!-- 15 · 첫 출고까지의 일정 -->
+<section class="slide" data-title="첫 출고까지의 일정" data-scene="launch" data-bug="launch" data-theme="dark" >
+  <div class="frame dark">
+    <svg class="art" data-bleed aria-hidden="true" viewBox="0 0 1600 676"><use href="#depot" transform="translate(-399 119) scale(1.17)" opacity=".43"/><path d="M616 0H1600V676H435Z" fill="var(--air)" /><path d="M648 0H1600V676H467Z" fill="var(--sea)" /></svg><div class="pos tag" style="--x:80px;--y:67px;">평택 제2물류센터</div>
+    <div class="pos bigquote" style="--x:77px;--y:159px;font-size:85px">첫 출고<br>예정일</div>
+    <div class="pos num cyan" style="--x:76px;--y:413px;--size:133px;--unit:36px">{{openShort}}</div>
+    <div class="milestones pos" style="--x:696px;--y:123px;width:824px"></div>
+    <div class="pos case" style="--x:696px;--y:583px;color:var(--silver)">첫 주에는 저녁 한 노선만 운행합니다.</div>
+  </div>
+  <aside class="notes"><p>{{test}} 빈 상자로 분류 설비부터 확인합니다. {{trial}}에는 실제 운행 순서대로 짐을 싣고 차량을 보내 봅니다.</p><p>{{opening}} 첫 출고를 목표로 합니다. 점검 결과에 따라 확대 일정은 조정할 수 있습니다.</p></aside>
+</section>
+
+<!-- 16 · 직원 질문과 답변 -->
+<section class="slide" data-title="직원 질문과 답변" data-scene="reply" data-bug="cutoff" data-theme="deep" >
+  <div class="frame deep">
+    <svg class="art" data-bleed aria-hidden="true" viewBox="0 0 1600 676"><rect width="1600" height="676" fill="url(#grid)"/><use href="#c07-quay" transform="translate(-160 266) scale(1.68)" opacity=".27"/></svg><div class="pos num cyan" style="--x:75px;--y:64px;--size:131px;--unit:36px">Q</div>
+    <div class="pos sub" style="--x:215px;--y:71px;color:var(--silver);font-size:26px">사내 메신저　/　수도권 영업팀</div>
+    <div class="pos bigquote" style="--x:213px;--y:140px;font-size:61px">“{{cutoff}}에 정문을 통과해도<br>그날 출고할 수 있나요?”</div>
+    <div class="cut " data-step="1" data-build="custom"><div class="answer"><b class="num">A</b><h3>{{cutoff}}까지 입고를 마쳐야 합니다.</h3><p>운송장 바코드를 읽은 시각을 기준으로 삼습니다.<br>마감 뒤에 입고된 짐은 다음 운행편에 싣습니다.</p></div></div>
+  </div>
+  <aside class="notes"><p>영업팀에서 보내주신 질문입니다. 차가 정문을 통과한 뒤에도 짐을 내리고 운송장을 확인하는 시간이 필요합니다.</p><p>고객사에는 하차 시간까지 감안해 도착해 달라고 안내해 주세요.</p></aside>
+</section>
+
+<!-- 17 · 가동 전 최종 점검 -->
+<section class="slide" data-title="가동 전 최종 점검" data-scene="checks" data-bug="launch" data-theme="lightbox" >
+  <div class="frame lightbox">
+    <svg class="art" data-bleed aria-hidden="true" viewBox="0 0 1600 676"><path d="M0 0H657L476 676H0Z" fill="var(--air)" /><path d="M0 0H629L448 676H0Z" fill="var(--sea)" /><use href="#carton" transform="translate(60 320) scale(1.49)" /><use href="#carton" transform="translate(286 422) scale(1.03)" /></svg><div class="pos bigquote" style="--x:80px;--y:76px;color:var(--paper);font-size:75px">첫 차를<br>보내기 전에</div>
+    <div class="pos" style="--x:712px;--y:109px;width:808px"><div class="action"><b>영업팀</b><p>고객사에 {{cutoff}} 입고 마감을 알립니다.</p></div>
+    <div class="action"><b>배차팀</b><p>{{depart}} 출발 차량과 담당 기사를 확정합니다.</p></div>
+    <div class="action"><b>출고팀</b><p>상차 명단과 실제 화물 수를 대조합니다.</p></div></div>
+  </div>
+  <aside class="notes"><p>첫 차를 보내기 전에 영업팀은 새 마감 시각을, 배차팀은 차량과 기사를 확인해 주세요. 출고팀은 마지막 상자를 실을 때 명단을 한 번 더 봐 주세요.</p><p>{{trial}} 모의 운행 때 세 팀이 함께 확인하겠습니다.</p></aside>
+</section>
+
+<!-- 18 · 질문을 받겠습니다 -->
+<section class="slide" data-title="질문을 받겠습니다" data-scene="close" data-bug="sales" data-theme="deep" >
+  <div class="frame deep">
+    <svg class="art" data-bleed aria-hidden="true" viewBox="0 0 1600 676"><rect width="1600" height="676" fill="url(#grid)"/><use href="#c07-quay" transform="translate(-207 319) scale(1.5)" opacity=".48"/><path d="M1094 0H1600V676H913Z" fill="var(--air)" /><path d="M1130 0H1600V676H949Z" fill="var(--ink)" /><path d="M1130 0H1600V676H949Z" fill="url(#c07-baffle)"/><path d="M1210 0H1555L1600 676H1010Z" fill="url(#c07-key)"/><use href="#host" transform="translate(-584 -185) scale(1.42)" /></svg><div class="pos tag" style="--x:80px;--y:83px;">{{event}}</div>
+    <div class="pos bigquote" style="--x:73px;--y:183px;font-size:121px;line-height:1.05">이제 질문을<br>받겠습니다.</div>
+    <div class="cut "><div class="strap">사내 메신저<span>타운홀 채널에 질문을 남겨 주세요.</span></div></div>
+  </div>
+  <aside class="notes"><p>{{speaker}}입니다. 저녁 출고를 준비하는 평택 현장과 전국 영업소에 감사드립니다.</p><p>지금부터 질문을 받겠습니다. 시간이 모자라면 남은 질문에 대한 답을 같은 채널에 올리겠습니다.</p></aside>
+</section>
+
+</div>
+<script id="deck-engine">
+/*! deck_engine.js v1.0 · design-diversity 'HTML 발표' 공통 엔진 · 2026-11-28
+ * 팩은 이 파일을 <script id="deck-engine">에, deck_base.css를 <style id="deck-base">에 그대로 인라인한다.
+ * (python3 check_deck.py <slug> --sync 가 넣어 준다.) 수정 금지. 확장은 팩 스크립트에서 이벤트·API로 한다.
+ *
+ * 마크업  <div class="deck"><section class="slide" data-title="시장 규모" [data-theme="dark"] [data-steps="n"] [data-num="off"]>
+ *           … <aside class="notes">발표자 노트</aside></section> …</div>
+ * 캔버스  논리 1600×900px. 뷰포트에 맞춰 scale하고 남는 쪽은 --deck-letterbox로 채운다.
+ * 빌드    [data-step="1..n"]: 현재 단계 ≥ n이면 .on. 슬라이드에는 data-at="현재 단계".
+ *         기본 연출은 페이드(특이성 0). data-build="custom"이면 .on만 붙고 연출은 팩 CSS 몫. JS 전용 단계 수는 slide[data-steps].
+ * 조작    → Space PageDown ↓ 클릭 스와이프: 다음 빌드, 끝나면 다음 장 / ← PageUp ↑: 이전(앞 장은 빌드 완료 상태로)
+ *         Home End · 숫자+Enter 그 장 · F 전체화면 · S 발표자 보기(노트·다음 장·경과 시간·'새 창으로')
+ *         G 전체 장 그리드(화살표·Enter·클릭) · B 또는 . 화면 가림 · Esc 닫기
+ *         글쇠는 e.code 기준이라 한글 입력 상태에서도 동작한다.
+ *         input·select·textarea·contenteditable·[data-keys="own"]에 포커스가 있으면 키·스와이프를 가로채지 않는다.
+ *         a·button·label·input·[data-no-advance] 클릭은 넘기지 않는다.
+ * 주소    #/7(1부터) 동기화, 딥링크로 열 수 있다.
+ * 모드    ?export: 전 장을 최종 빌드로 세로 적층, 전환·애니메이션 없음(렌더·PDF용). 인쇄(@page 1600×900)도 같은 상태로 바꾼다.
+ *         prefers-reduced-motion: 전환 없음, 장에 들어가면 빌드가 끝난 상태.
+ * 이벤트  슬라이드 요소에서 발생하고 버블링된다. e.detail =
+ *         slidechange {index, from, prev, slide, step, steps, total, dir, instant}
+ *         stepchange  {index, from(직전 단계, -1=장 진입), slide, step, steps, total, dir, instant}
+ *         instant=true면 애니메이션·타이머 없이 그 단계의 최종 상태를 그린다(export·인쇄·그리드·뒤로 가기·reduced-motion).
+ *         핸들러는 (slide, step)만으로 상태를 다시 그릴 수 있어야 한다(멱등). 엔진 시작은 DOMContentLoaded라
+ *         팩 스크립트가 엔진 뒤에 있어도 첫 이벤트를 받는다.
+ * API     Deck.go(i[,step]) next() prev() · index step total steps(i) slides exporting reduced
+ *         Deck.on(type, fn(detail, e)) · grid([bool]) presenter([bool]) fullscreen()
+ * CSS 훅  .slide.is-active|is-past|is-future · .deck[data-theme=현재 장 data-theme] · .deck.is-grid
+ *         html.deck-export · html.deck-presenting · html[data-deck-ready]
+ */
+(() => {
+'use strict';
+const D = document, H = D.documentElement, W = window;
+const EXP = new URLSearchParams(location.search).has('export');
+const RMQ = W.matchMedia('(prefers-reduced-motion: reduce)'), RM = () => RMQ.matches;
+const OWN = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-keys="own"]';
+const pad = n => String(n).padStart(2, '0');
+const mk = (tag, cls, html) => { const e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fire = (type, sl, d) => sl.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: d }));
+const PANEL = '<header><b class="dp-pos"></b><button type="button" class="dp-time" title="눌러서 0부터 다시">00:00</button></header>' +
+  '<p class="dp-step"></p><div class="dp-notes"></div><p class="dp-next"></p>' +
+  '<footer><button type="button" class="dp-pop">새 창으로</button><button type="button" class="dp-close">닫기 · S</button></footer>';
+let deck, slides = [], STEPS = [], N = 0, cur = -1, step = 0;
+let isGrid = false, gsel = 0, gcols = 5, pres = false, pw = null, t0 = 0, timer = 0;
+let buf = '', bufT = 0, swiped = 0, tx = 0, ty = 0, panel, live, gotoEl, bar, gl;
+
+const stepsOf = sl => Math.max(+sl.dataset.steps || 0, ...[...sl.querySelectorAll('[data-step]')].map(e => +e.dataset.step || 0));
+function paint(i, s) {
+  const sl = slides[i]; sl.dataset.at = s;
+  sl.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
+}
+function finalize(i) {
+  const sl = slides[i], d = { index: i, slide: sl, step: STEPS[i], steps: STEPS[i], total: N, dir: 0, instant: true };
+  paint(i, STEPS[i]);
+  fire('slidechange', sl, Object.assign({ from: -1, prev: null }, d));
+  fire('stepchange', sl, Object.assign({}, d, { from: -1 }));
+}
+function go(i, s = 0, o = {}) {
+  if (!N || EXP) return;
+  i = Math.max(0, Math.min(N - 1, i | 0));
+  const max = STEPS[i], inst = !!o.instant || EXP || RM();
+  s = RM() ? max : Math.max(0, Math.min(max, s | 0));
+  const base = { index: i, slide: slides[i], step: s, steps: max, total: N, instant: inst };
+  if (i !== cur) {
+    const from = cur, dir = o.dir != null ? o.dir : Math.sign(i - from);
+    slides.forEach((sl, k) => {
+      const a = k === i;
+      sl.classList.toggle('is-active', a); sl.classList.toggle('is-past', k < i); sl.classList.toggle('is-future', k > i);
+      sl.inert = !a && !isGrid; sl.setAttribute('aria-hidden', String(!a));
+    });
+    cur = i; step = s; paint(i, s);
+    deck.dataset.theme = slides[i].dataset.theme || '';
+    fire('slidechange', slides[i], Object.assign({ from, prev: slides[from] || null, dir }, base));
+    fire('stepchange', slides[i], Object.assign({ from: -1, dir }, base));
+    live.textContent = `${i + 1} / ${N} · ${slides[i].dataset.title || ''}`;
+    if (location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+  } else if (s !== step) {
+    const from = step; step = s; paint(i, s);
+    fire('stepchange', slides[i], Object.assign({ from, dir: Math.sign(s - from) }, base));
+  }
+  if (bar) bar.style.width = ((cur + 1) / N * 100) + '%';
+  fillPanel();
+}
+function next() { if (step < STEPS[cur] && !RM()) go(cur, step + 1); else if (cur < N - 1) go(cur + 1, 0, { dir: 1 }); }
+function prev() { if (step > 0 && !RM()) go(cur, step - 1); else if (cur > 0) go(cur - 1, STEPS[cur - 1], { dir: -1, instant: true }); }
+const hashIdx = () => { const m = /^#\/(\d+)/.exec(location.hash); return m ? Math.max(0, Math.min(N - 1, m[1] - 1)) : null; };
+
+function fit() {
+  if (EXP || !deck) return;
+  const aw = innerWidth - (pres ? panel.offsetWidth : 0);
+  deck.style.setProperty('--deck-scale', Math.min(aw / 1600, innerHeight / 900));
+  deck.style.setProperty('--deck-cx', aw / 2 + 'px');
+}
+
+/* G — 슬라이드 자체를 축소 배치한다(복제 없음). 다른 장은 최종 빌드 상태로 보인다. */
+function grid(v = !isGrid) {
+  if (EXP || v === isGrid) return;
+  isGrid = v; deck.classList.toggle('is-grid', v);
+  if (v) {
+    slides.forEach((sl, i) => { sl.inert = false; if (i !== cur) finalize(i); });
+    gsel = cur; layout();
+  } else {
+    slides.forEach((sl, i) => { sl.style.transform = ''; sl.inert = i !== cur; sl.classList.remove('is-sel'); });
+    gl.textContent = '';
+  }
+}
+function layout() {
+  gcols = N <= 12 ? 4 : N <= 20 ? 5 : 6;
+  const gap = 20, lab = 30, mx = 60, tw = (1600 - mx * 2 - gap * (gcols - 1)) / gcols, sc = tw / 1600, th = 900 * sc;
+  const rows = Math.ceil(N / gcols), top = Math.max(20, (900 - rows * (th + lab) - (rows - 1) * gap / 2) / 2);
+  deck.style.setProperty('--deck-gsc', sc); gl.textContent = '';
+  slides.forEach((sl, i) => {
+    const x = mx + (i % gcols) * (tw + gap), y = top + Math.floor(i / gcols) * (th + lab + gap / 2);
+    sl.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
+    const l = gl.appendChild(mk('span', '', `${pad(i + 1)}  ${sl.dataset.title || ''}`));
+    l.style.cssText = `left:${x}px;top:${y + th + 7}px;width:${tw}px`;
+  });
+  select(gsel);
+}
+const select = i => { gsel = Math.max(0, Math.min(N - 1, i)); slides.forEach((sl, k) => sl.classList.toggle('is-sel', k === gsel)); };
+function pick(i) { grid(false); if (i !== cur) go(i, 0); }
+
+/* S — 발표자 보기: 화면 오른쪽 패널, '새 창으로'를 누르면 별도 창(듀얼 모니터용) */
+const panels = () => [pres && panel, pw && !pw.closed && pw.document.querySelector('.deck-panel')].filter(Boolean);
+function fillPanel() {
+  const ps = panels(); if (!ps.length) return;
+  const sl = slides[cur], nx = slides[cur + 1], n = sl.querySelector('.notes');
+  ps.forEach(p => {
+    p.querySelector('.dp-pos').textContent = `${pad(cur + 1)} / ${pad(N)} · ${sl.dataset.title || ''}`;
+    p.querySelector('.dp-step').textContent = STEPS[cur] ? `빌드 ${step} / ${STEPS[cur]}` : '빌드 없음';
+    p.querySelector('.dp-notes').innerHTML = n ? n.innerHTML : '<p>노트 없음</p>';
+    p.querySelector('.dp-next').textContent = nx ? `다음 → ${pad(cur + 2)} · ${nx.dataset.title || ''}` : '마지막 장';
+  });
+  clock();
+}
+function clock() {
+  const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  panels().forEach(p => { p.querySelector('.dp-time').textContent = `${pad(s / 60 | 0)}:${pad(s % 60)}`; });
+}
+function startClock() { if (!t0) t0 = Date.now(); clearInterval(timer); timer = setInterval(clock, 1000); }
+function presenter(v = !pres) {
+  if (EXP) return;
+  pres = v; panel.hidden = !v; H.classList.toggle('deck-presenting', v);
+  if (v) startClock(); else if (!pw || pw.closed) clearInterval(timer);
+  fit(); fillPanel();
+}
+function wire(p, win) {
+  p.querySelector('.dp-time').onclick = () => { t0 = Date.now(); clock(); };
+  p.querySelector('.dp-pop').onclick = popout;
+  p.querySelector('.dp-close').onclick = () => (win === W ? presenter(false) : win.close());
+}
+function popout() {
+  try {
+    const w = W.open('', 'deck-presenter', 'width=960,height=680');
+    if (!w) return;
+    const css = (D.getElementById('deck-base') || {}).textContent || '';
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 보기 · ${D.title}</title><style>${css}</style></head><body class="deck-pw"><aside class="deck-panel" aria-label="발표자 보기">${PANEL}</aside></body></html>`);
+    w.document.close();
+    pw = w; wire(w.document.querySelector('.deck-panel'), w);
+    w.addEventListener('keydown', onKey);
+    w.addEventListener('pagehide', () => { if (pw === w) pw = null; });
+    presenter(false); startClock(); fillPanel();
+  } catch (e) { pw = null; }
+}
+function fullscreen() {
+  if (D.fullscreenElement || D.webkitFullscreenElement) (D.exitFullscreen || D.webkitExitFullscreen).call(D);
+  else { const f = H.requestFullscreen || H.webkitRequestFullscreen, r = f && f.call(H); if (r && r.catch) r.catch(() => {}); }
+}
+function setBuf(v) {
+  buf = v.slice(-3); gotoEl.textContent = buf ? '→ ' + buf : ''; gotoEl.classList.toggle('on', !!buf);
+  clearTimeout(bufT); if (buf) bufT = setTimeout(() => setBuf(''), 2500);
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target && e.target.closest ? e.target : null, c = e.code, k = e.key;
+  if (t && t.closest(OWN)) return;
+  if (t && t.closest('button,a[href],summary') && (k === 'Enter' || c === 'Space')) return;
+  if (isGrid) {
+    const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: gcols, ArrowUp: -gcols }[c];
+    if (mv) select(gsel + mv);
+    else if (k === 'Enter' || c === 'Space') pick(gsel);
+    else if (c === 'Escape' || c === 'KeyG') grid(false);
+    else return;
+    return e.preventDefault();
+  }
+  const dg = /^(?:Digit|Numpad)(\d)$/.exec(c);
+  if (dg) { setBuf(buf + dg[1]); return e.preventDefault(); }
+  if (k === 'Enter' && buf) { go(+buf - 1, 0); setBuf(''); return e.preventDefault(); }
+  if (k === 'Backspace' && buf) { setBuf(buf.slice(0, -1)); return e.preventDefault(); }
+  switch (c) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': case 'Space': next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': prev(); break;
+    case 'Home': go(0); break;
+    case 'End': go(N - 1); break;
+    case 'KeyF': fullscreen(); break;
+    case 'KeyS': if (pw && !pw.closed) { pw.close(); pw = null; } else presenter(); break;
+    case 'KeyG': grid(); break;
+    case 'KeyB': case 'Period': H.classList.toggle('deck-black'); break;
+    case 'Escape': if (buf) setBuf(''); else if (H.classList.contains('deck-black')) H.classList.remove('deck-black'); else if (pres) presenter(false); else return; break;
+    default: return;
+  }
+  e.preventDefault();
+}
+
+function init() {
+  deck = D.querySelector('.deck'); if (!deck) return;
+  slides = [...deck.children].filter(e => e.classList.contains('slide')); N = slides.length; STEPS = slides.map(stepsOf);
+  deck.setAttribute('role', 'region'); deck.setAttribute('aria-roledescription', '프레젠테이션'); deck.setAttribute('aria-label', D.title);
+  slides.forEach((sl, i) => {
+    sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', '슬라이드');
+    sl.setAttribute('aria-label', `${i + 1} / ${N} · ${sl.dataset.title || ''}`);
+    if (sl.dataset.num !== 'off') sl.appendChild(mk('span', 'deck-num', `${pad(i + 1)} / ${pad(N)}`)).setAttribute('aria-hidden', 'true');
+  });
+  live = D.body.appendChild(mk('div', 'deck-sr')); live.setAttribute('aria-live', 'polite');
+  if (EXP) { H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); H.dataset.deckReady = '1'; return; }
+  const ui = deck.appendChild(mk('div', 'deck-ui', '<div class="deck-progress"><i></i></div><div class="deck-goto" aria-hidden="true"></div>'));
+  bar = ui.querySelector('i'); gotoEl = ui.querySelector('.deck-goto');
+  gl = deck.appendChild(mk('div', 'deck-gl')); gl.setAttribute('aria-hidden', 'true');
+  panel = D.body.appendChild(mk('aside', 'deck-panel', PANEL)); panel.hidden = true; panel.setAttribute('aria-label', '발표자 보기'); wire(panel, W);
+  W.addEventListener('resize', fit); D.addEventListener('fullscreenchange', fit);
+  D.addEventListener('keydown', onKey);
+  D.addEventListener('click', e => {
+    const t = e.target; if (!t.closest || Date.now() - swiped < 500) return;
+    if (isGrid) { const sl = t.closest('.slide'); if (sl) pick(slides.indexOf(sl)); return; }
+    if (t.closest('.deck-panel,a,button,input,select,textarea,label,summary,[data-no-advance],[data-keys="own"]')) return;
+    if (String(W.getSelection ? W.getSelection() : '')) return;
+    next();
+  });
+  D.addEventListener('touchstart', e => { const p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  D.addEventListener('touchend', e => {
+    if (isGrid || (e.target.closest && e.target.closest(OWN + ',.deck-panel'))) return;
+    const p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = Date.now(); dx < 0 ? next() : prev(); }
+  }, { passive: true });
+  W.addEventListener('hashchange', () => { const h = hashIdx(); if (h != null && h !== cur) go(h, 0); });
+  W.addEventListener('beforeprint', () => { if (isGrid) grid(false); H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); });
+  W.addEventListener('afterprint', () => { H.classList.remove('deck-export'); const i = cur, s = step; cur = -1; go(i, s, { instant: true, dir: 0 }); });
+  fit();
+  const h = hashIdx(); go(h == null ? 0 : h, 0, { dir: 0 });
+  H.dataset.deckReady = '1';
+}
+
+W.Deck = {
+  go: (i, s) => go(i, s || 0), next, prev,
+  get index() { return cur; }, get step() { return step; }, get total() { return N; },
+  steps: i => STEPS[i == null ? cur : i] || 0, get slides() { return slides; },
+  exporting: EXP, get reduced() { return RM(); },
+  on: (type, fn) => D.addEventListener(type, e => fn(e.detail, e)),
+  grid: v => grid(v), presenter: v => presenter(v), fullscreen
+};
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+})();
+</script>
+<script>
+(() => {
+'use strict';
+// 원자료 · 억 원, 고객사 수, 명, 상자/일, 24시간제 정시. 날짜는 [월, 일].
+    const DATA={
+      company:'도움물산', speaker:'한서윤', role:'대표이사',
+      sales:[{year:2025,q:3,value:11510},{year:2025,q:4,value:11830},
+             {year:2026,q:1,value:11640},{year:2026,q:2,value:12090},{year:2026,q:3,value:12480}],
+      profit:{now:1032,prior:921}, newClients:{now:214,prior:176},
+      start:14*3600+32*60+5, chief:'윤지호', site:'평택 제2물류센터',
+      additions:[['운송',560],['보관',270]], balance:'유통',
+      jobs:[['현장 운영','입고 확인과 노선별 분류',64,42],['배차 관리','차량 배정과 출발 시각 관리',32,18],['고객 지원','화물 위치와 도착 일정 안내',24,14]],
+      asof:[10,20], dates:[[10,23],[10,28],[11,2],[11,9]],
+      hours:{old:17,cut:19,go:20}, capacity:{base:6000,extra:2400}
+    };
+    const fmt=v=>v.toLocaleString('ko-KR'), pc=(v,prev)=>((v/prev-1)*100).toFixed(1)+'%';
+    const sales=DATA.sales, last=sales.length-1, now=sales[last], prev=sales[0], peak=Math.max(...sales.map(d=>d.value));
+    const gain=fmt(now.value-prev.value), growth=pc(now.value,prev.value), profit=DATA.profit, clients=DATA.newClients;
+    const period=now.q+'분기', event=DATA.company+' '+period+' 타운홀';
+    const profitGrowth=pc(profit.now,profit.prior), clientGrowth=fmt(clients.now-clients.prior);
+    const headline=sales[last-2].value<sales[last-1].value && sales[last-1].value<now.value
+      ? '매출이 두 분기 연속 늘었습니다' : period+' 매출은 '+fmt(now.value)+'억 원입니다';
+    const quote='“지난해 같은 기간보다 '+gain+'억 원 늘었습니다”';
+    const attrib=DATA.company+' '+now.year+'년 '+period+' 실적 발표 자료';
+    const labels=sales.map(d=>d.year+'년 '+d.q+'분기');
+const {company,speaker,role,chief,site,jobs,dates,hours,capacity}=DATA;
+const two=n=>String(n).padStart(2,'0'), clockHour=n=>two(n)+':00';
+const short=([m,d])=>two(m)+'.'+two(d), date=([m,d])=>m+'월 '+d+'일';
+const sum=(rows,col)=>rows.reduce((a,r)=>a+r[col],0);
+const target=sum(jobs,2), hired=sum(jobs,3), left=target-hired;
+const delta=now.value-prev.value;
+const add=[...DATA.additions,[DATA.balance,delta-sum(DATA.additions,1)]];
+const fraction=(a,b)=>(a/b*100).toFixed(1);
+const ratio=(a,b)=>fraction(a,b)+'%', margin=profit.now/now.value, oldMargin=profit.prior/prev.value;
+const {base,extra}=capacity, total=base+extra;
+const V={company,speaker,role,chief,site,period,event,headline,gain,growth,profitGrowth,hired,target,left,
+  sales:fmt(now.value),priorSales:fmt(prev.value),profit:fmt(profit.now),oldProfit:fmt(profit.prior),
+  profitGain:fmt(profit.now-profit.prior),cost:fmt(now.value-profit.now),oldCost:fmt(prev.value-profit.prior),
+  costGain:fmt(delta-profit.now+profit.prior),label:labels[last],priorLabel:labels[0],
+  oldMargin:ratio(oldMargin,1),margin:ratio(margin,1),marginGain:fraction(margin-oldMargin,1),
+  segments:add.map(([k,v])=>k+' '+fmt(v)+'억 원').join(', '),share:ratio(add[0][1],delta),
+  clients:fmt(clients.now),oldClients:fmt(clients.prior),clientGain:clientGrowth,
+  base:fmt(base),extra:fmt(extra),total:fmt(total),lift:ratio(extra,base),
+  asof:date(DATA.asof),test:date(dates[0]),trial:date(dates[1]),opening:date(dates[2]),openShort:short(dates[2]),month:dates[2][0],
+  oldCut:clockHour(hours.old),cutoff:clockHour(hours.cut),depart:clockHour(hours.go),later:hours.cut-hours.old};
+document.title=event;
+const NEWS=[
+  period+' 매출 '+V.sales+'억 원, 전년 동기 대비 '+growth+' 증가',
+  site+' '+V.month+'월 가동 예정',
+  '영업이익 '+V.profit+'억 원, 전년 동기 대비 '+profitGrowth+' 증가',
+  '하반기 채용 예정 인원 '+target+'명 중 '+hired+'명 확정',
+  '신규 고객사 '+V.clients+'곳, 지난해 같은 기간보다 '+clientGrowth+'곳 증가',
+  '사내 메신저에서 타운홀 질문 접수 중'
+];
+const KPI={
+ sales:['매출',now.value,'억 원',growth], profit:['영업이익',profit.now,'억 원',profitGrowth],
+ clients:['신규 고객사',clients.now,'곳',clientGrowth,'곳'],
+ launch:['첫 출고',dates[2][0],'월 '+dates[2][1]+'일','예정','','평택'],
+ cutoff:['입고 마감',hours.cut,'시',V.depart,'','출발 예정'],
+ capacity:['하루 최대',total,'상자',V.lift,'','기존 대비',true],
+ staff:['채용 확정',hired,'명',target,'명','하반기 계획']
+};
+const by=(e,s)=>e.querySelector(s), all=(e,s)=>Array.from(e.querySelectorAll(s));
+const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const markup=s=>s.replace(/{{(\w+)}}/g,(_,key)=>safe(V[key]));
+by(document,'#host text').textContent=company;
+const panel=(x,y,w,h,fill,extra='')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="var(--'+fill+')" '+extra+'/>';
+const rule=(path,c,width=2,more='')=>'<path d="'+path+'" stroke="var(--'+c+')" stroke-width="'+width+'" fill="none" '+more+'/>';
+const art=body=>'<svg class="art" data-bleed aria-hidden="true" viewBox="0 0 1600 676">'+body+'</svg>';
+const label=(x,y,msg,size=26,extra='')=>'<div class="pos" style="--x:'+x+'px;--y:'+y+'px;font-size:'+size+'px;'+extra+'">'+msg+'</div>';
+const center='transform:translateX(-50%);';
+function charts(sl){
+  const $=s=>by(sl,s);
+  if($('.bay')){
+    $('.bay').innerHTML=add.map(([k,v])=>'<div style="width:'+100*v/delta+'%">'+
+      '<svg aria-hidden="true"><rect width="100%" height="100%" fill="url(#ribs)" opacity=".52"/>'+
+      '<g stroke="var(--ink)" stroke-width="9" opacity=".65"><line y1="13" y2="13" x2="100%"/><line y1="277" y2="277" x2="100%"/></g>'+
+      '<rect x="10" y="15" width="5" height="260" fill="var(--pale)" opacity=".6"/></svg>'+
+      '<div class="value"><b>'+safe(k)+'</b><span class="num">+'+fmt(v)+'<small>억 원</small></span></div></div>').join('');
+  }
+  if($('.clientGrid')){
+    const cols=22, rows=Math.ceil(clients.now/cols), pitch=Math.min(39,390/rows);
+    let s='';
+    for(let i=0;i<clients.now;i++){
+      const x=723+i%cols*36, y=525-(Math.floor(i/cols)+1)*pitch;
+      s+=panel(x,y,31,pitch-5,i<clients.prior?'silver':'ice')+rule('M'+(x+5)+' '+(y+4)+'v'+(pitch-13)+'m7 0v-'+(pitch-13)+'m7 0v'+(pitch-13)+'m7 0v-'+(pitch-13),'sea',2,'opacity=".38"');
+    }
+    $('.clientGrid').innerHTML=art(s+rule('M718 527H1520','ice'))+label(722,71,'전년 동기　'+V.oldClients+'곳')+label(1510,71,'올해　'+V.clients+'곳',26,'transform:translateX(-100%);color:var(--ice)');
+  }
+  if($('.hours')){
+    const start=hours.old-2, end=hours.go, x=n=>356+1080*(n-start)/(end-start);
+    let s='',t='';
+    for(let n=start;n<=end;n++){
+      s+=rule('M'+x(n)+' 213V490','silver',1,'opacity=".5" stroke-dasharray="6 6"');
+      t+=label(x(n),158,clockHour(n),30,center+'font-family:var(--time)');
+    }
+    [[hours.old,'기존'],[hours.cut,'변경 예정']].forEach(([n,k],i)=>{
+      const y=244+i*136,w=x(n)-356,barHeight=84;
+      s+=panel(356,y,1080,barHeight,'ink')+panel(356,y,w,barHeight,i?'air':'silver')+
+        rule('M'+x(n)+' '+(y-10)+'v104','paper',3)+rule('M1436 '+(y-8)+'v100','ice',4);
+      t+=label(80,y+20,k,34)+label(x(n)-22,y+21,clockHour(n)+' 마감',31,'transform:translateX(-100%);color:var(--ink);font-weight:800')+
+        label((x(n)+1436)/2,y+26,'분류·상차',23,center+'color:var(--paper)');
+    });
+    $('.hours').innerHTML=art(s)+t+label(1436,505,V.depart+' 출발',25,center+'color:var(--ice)');
+  }
+  if($('.capacity')){
+    const a=1440*base/total,b=1440-a;
+    let s=panel(80,237,a,222,'sea')+panel(80+a,237,b,222,'air')+
+      '<rect x="80" y="237" width="1440" height="222" fill="url(#ribs)" opacity=".27"/>'+
+      '<use href="#depot" transform="translate(100 334) scale(.27)" opacity=".53"/>'+
+      '<use href="#lorry" transform="translate(682 346) scale(.35)" opacity=".65"/>'+
+      rule('M'+(80+a)+' 208V477','paper',4)+rule('M80 468H1520','ink',3);
+    $('.capacity').innerHTML=art(s)+label(80,171,'기존 센터',32)+label(80+a,171,'제2물류센터',32)+
+      label(115,252,'<b class="num">'+V.base+'<small>상자</small></b>',28,'color:var(--paper)')+
+      label(114+a,281,'<b class="num">+'+V.extra+'<small>상자</small></b>',28,'--size:78px;--unit:29px')+
+      label(80,487,'0',24)+label(80+a,487,V.base,24,center)+label(1520,487,V.total+'상자',24,'transform:translateX(-100%)');
+  }
+  if($('.staffGrid')){
+    const cols=15, rows=Math.ceil(target/cols), pitch=Math.min(61,470/rows);
+    let s='';
+    for(let i=0;i<target;i++){
+      const x=626+i%cols*60, y=82+pitch*Math.floor(i/cols);
+      s+='<use href="#seat" transform="translate('+x+' '+y+') scale('+Math.min(1,pitch/58)+')" fill="var(--'+(i<hired?'ice':'sea')+')" stroke="var(--'+(i<hired?'ice':'silver')+')" stroke-width="2"/>';
+    }
+    $('.staffGrid').innerHTML=art(s);
+  }
+  if($('.jobs')){
+    const row=([a,b,c,d])=>'<tr><td>'+safe(a)+'</td><td>'+safe(b)+'</td><td>'+c+'</td><td>'+d+'</td><td>'+(c-d)+'</td></tr>';
+    $('.jobs tbody').innerHTML='<tr><th>직무</th><th>맡을 일</th><th>계획</th><th>확정</th><th>남은 자리</th></tr>'+jobs.map(row).join('')+row(['합계','전사 기준',target,hired]);
+  }
+  if($('.milestones')){
+    const tasks=['분류 설비 점검','모의 운행','첫 출고','첫 주 결과 검토'];
+    const teams=['설비팀','배차팀과 출고팀','평택 제2물류센터','운영팀'];
+    $('.milestones').innerHTML=dates.map((d,i)=>'<div class="agendaRow"><b class="num">'+short(d)+'</b><strong'+(i===2?' class="cyan"':'')+'>'+tasks[i]+'</strong><span>'+teams[i]+'</span></div>').join('');
+  }
+}
+
+    const clamp=x=>Math.max(0,Math.min(1,x));
+    const at=(ms,start,duration)=>clamp((ms-start)/duration);
+    const smooth=x=>x*x*(3-2*x);
+    const easeOut=x=>1-(1-x)**3;
+    const mix=(a,b,f)=>a+(b-a)*f;
+    const raise=(el,progress)=>{el.style.transform='translateY('+((1-progress)*108)+'%)'};
+const unit=v=>v+'px';
+const tag=(name,cls,parent,html)=>{
+  const n=document.createElement(name);n.className=cls;n.innerHTML=html;parent.appendChild(n);return n;
+};
+// 원본 스튜디오. 01의 마지막 필드와 02의 첫 필드는 같은 합성 상태다.
+function studio(st,index){
+    const $=s=>by(st,s);
+    st.insertAdjacentHTML('beforeend',by(document,'#studio').innerHTML.replaceAll('c07-cargo','cargo-'+index).replaceAll('c07-finalCargo','final-'+index));
+    tag('div','sceneDesc',st,labels.map((d,i)=>d+' 매출 '+fmt(sales[i].value)+'억 원').join(', '));
+    $('.screenTitle span').textContent=period+' 매출';
+    $('.year').textContent=now.year;
+    $('.amount b').textContent=fmt(now.value);
+    $('.increase b').textContent=growth;
+    $('.headline .fit').textContent=headline;
+    $('.units').innerHTML='분기별 매출<span>단위　억 원</span>';
+    $('.delta').textContent='+'+gain;
+    $('.rate').textContent='+'+growth;
+    $('.source').textContent='자료　'+attrib+'　·　가상 수치';
+    $('.byline b').textContent=DATA.speaker;
+    $('.byline small').textContent=DATA.company+' '+DATA.role;
+    $('.quote b').textContent=quote;
+    const attr=(n,a)=>Object.keys(a).forEach(k=>n.setAttribute(k,a[k]));
+    const PLOT={
+      led:{x:612, pitch:88, width:60, y:464, height:240},
+      air:{x:110, pitch:290, width:220, y:688, height:342}
+    };
+    function bars(g,el,screen){
+      return sales.map((d,i)=>{
+        const h=g.height*d.value/peak, x=g.x+g.pitch*i, y=g.y-h;
+        const name=screen?d.q+'분기':labels[i];
+        const node=tag('div',screen?'wallbar':'column',el,'<b class="digits">'+fmt(d.value)+'</b><span class="periodLabel">'+name+'</span>');
+        if(screen&&i===last)node.className+=' current';
+        if(!screen){
+          node.lastElementChild.className='period';
+          const num=node.querySelector('b');
+          num.className+=' fit';
+          num.dataset.fit=g.width-30;
+        }
+        Object.assign(node.style,{left:unit(x),height:unit(h),width:unit(g.width),bottom:unit(900-g.y)});
+        return {x,y,h,w:g.width,base:g.y,center:x+g.width/2};
+      });
+    }
+    const led=bars(PLOT.led,$('.wallplot'),true), chart=bars(PLOT.air,$('.columns'),false);
+    const from=led[last], to=chart[last];
+    for(let i=0,j;i<=last;i=j){
+      for(j=i+1;j<=last&&sales[j].year===sales[i].year;j++);
+      const y=tag('div','spanYear',$('.wallplot'),sales[i].year);
+      y.style.left=unit(led[i].x);y.style.width=unit(led[j-1].x+led[j-1].w-led[i].x);
+    }
+    chart.forEach((d,i)=>{
+      const rect=document.createElementNS('http://www.w3.org/2000/svg','rect');
+      attr(rect,{x:d.x,y:Math.max(d.y+96,459),width:d.w,height:Math.max(0,Math.min(d.h-96,229))});
+      $(i===last?'#final-'+index:'#cargo-'+index).appendChild(rect);
+    });
+    const before=chart[0], a=before.center, b=to.center;
+    attr($('.bracket'),{d:'M'+a+' '+(before.y-18)+'V286H552M1048 286H'+b+'V'+(to.y-24)});
+    attr($('.pin'),{cx:a,cy:before.y-18});
+    attr($('.tip'),{d:'M'+b+' '+(to.y-10)+'l-9-17h18Z'});
+    // 전면 백판의 빈 자리로 실제 송출 중인 시안 면이 그대로 보인다.
+    const xy=(x,y)=>unit(x)+' '+unit(y);
+    const poly=pts=>'polygon('+pts.map(p=>xy(...p)).join(',')+')';
+    attr($('.paper path'),{d:'M0 0H1600V900H0ZM'+to.x+' '+to.y+'h'+to.w+'V'+to.base+'H'+to.x+'Z'});
+
+    const view=$('.matte'),result=$('.plate'),shot=$('.shot');
+    const speaker=$('.speaker'), band=$('.headband'), columns=$('.columns'), drawing=$('.drawing');
+    const lower=$('.lower'), name=$('.byline'), flag=$('.under'), paper=$('.stock'), strap=$('.quote'), line=$('.quote b');
+    const time={out:5530,take:6000,hold:6520};
+    function lowerThird(ms){
+      const exit=ms-time.out;
+      const wipe=(el,delay,length,outDelay,outLength)=>{
+        const expose=easeOut(at(ms,delay,length)),close=smooth(at(exit,outDelay,outLength));
+        el.style.clipPath='inset(0 '+(100*(1-expose))+'% 0 '+100*close+'%)';
+      };
+      wipe(flag,0,315,68,212);
+      // 얇은 사선 꼬리는 자막이 완전히 열려도 남는다.
+      const enter=easeOut(at(ms,70,320)),leave=smooth(at(exit,34,200));
+      const right=100*enter,left=100*leave;
+      paper.style.visibility=leave===1?'hidden':'visible';
+      paper.style.clipPath='polygon('+left+'% 0,'+right+'% 0,calc('+right+'% - 28px) 100%,'+left+'% 100%)';
+      raise(name,easeOut(at(ms,145,248))*(1-smooth(at(exit,12,130))));
+      const qi=easeOut(at(ms,106,314)),qo=smooth(at(exit,0,225));
+      strap.style.visibility=qo===1?'hidden':'visible';
+      strap.style.clipPath='polygon('+qo*100+'% 0,'+qi*100+'% 0,calc('+qi*100+'% - 17px) 100%,'+qo*100+'% 100%)';
+      raise(line,easeOut(at(ms,185,235))*(1-smooth(at(exit,0,130))));
+      lower.style.opacity=exit>=280?'0':'1';
+    }
+    /* 한 장의 키 매트. 양쪽 경계 안쪽에서 이미 조판된 차트를 연다.
+       시작점은 LED 막대, 끝점은 백판의 같은 분기에 뚫린 창이다. */
+    function take(ms){
+      const f=at(ms,time.take,time.hold-time.take);
+      const high=smooth(at(f,0,.26)), angle=.267949*high;
+      const top=mix(from.y,0,high), bottom=mix(from.base,900,high);
+      const left=from.x-1040*smooth(at(f,.045,.468));
+      const right=from.x+from.w+206*easeOut(at(f,0,.53))+746*smooth(at(f,.48,.52));
+      const cut=(l,r)=>poly([[l,top],[r,top],[r-angle*(bottom-top),bottom],[l-angle*(bottom-top),bottom]]);
+      const lip=116*smooth(at(f,0,.155));
+      const rim=20*smooth(at(f,0,.13));
+      view.style.clipPath=f===1?'none':cut(left,right);
+      const edge=right-lip, open=smooth(at(f,.085,.12));
+      result.style.visibility=open===0?'hidden':'visible';
+      result.style.clipPath=f===1?'none':cut(mix(edge,left+rim,open),edge);
+      // 사선이 세 번째 막대를 다 열면 다음 막대와 그 위의 선화를 동시에 내보낸다.
+      const reveal=1-smooth(at(f,.5,.18));
+      columns.style.clipPath=drawing.style.clipPath=reveal===0?'none':
+        'inset(0 '+unit((1600-chart[last-1].x+1)*reveal)+' 0 0)';
+      // 상단 식별 자막의 명도는 유지하고, 손끝을 지난 뒤에만 인물 레이어를 걷는다.
+      band.style.opacity=smooth(at(f,0,.12));
+      speaker.style.clipPath=f<=.5?'none':poly([[edge,0],[2020,0],[2020,900],[edge-angle*900,900]]);
+      speaker.style.opacity=shot.style.opacity=f===1?'0':'1';
+    }
+    return t=>{lowerThird(t);take(t)};
+}
+const views=new Map();
+function setup(st,index){
+  const $=s=>by(st,s), kind=st.dataset.scene;
+  st.innerHTML=markup(st.innerHTML);
+  if(kind==='open')st.dataset.title=event;
+  const scene=kind==='open'||kind==='take'?studio(st,index):null;
+  charts(st);
+  st.insertAdjacentHTML('beforeend',by(document,'#air').innerHTML);
+  $('.event').textContent=event;
+  const reel=$('.reel'), clock=$('.clock'), dot=$('.live i'), score=$('.score');
+  const still=$('.still'), off=2*(index%3);
+  still.innerHTML=safe(NEWS[off])+'<i></i>'+safe(NEWS[off+1]);
+  reel.innerHTML=('<div class="copy">'+NEWS.map(n=>'<span>'+safe(n)+'</span>').join('')+'</div>').repeat(2);
+  const key=st.dataset.bug||'sales';
+  const prior=kind==='open'?'clients':kind==='take'?'profit':(st.previousElementSibling?.dataset.bug||key);
+  const bug=[prior,key].map(k=>KPI[k]).map(([key,value,unitName,diff,diffUnit='',caption='전년 동기 대비',up=false])=>{
+    const valueChars=Array.from(fmt(value),s=>'<i>'+s+'</i>').join('');
+    const el=tag('div','stat',score,'<span class="statLabel">'+key+'</span><div class="roll"><b class="digits">'+valueChars+
+      '</b><small>'+unitName+'</small></div><div class="difference'+(caption==='전년 동기 대비'||up?'':' flat')+'">'+caption+'<b class="digits">'+diff+
+      (diffUnit?'<small>'+diffUnit+'</small>':'')+'</b></div>');
+    return {el,digits:Array.from(el.querySelectorAll('.roll i'))};
+  });
+  const time={update:kind==='open'?920:0};
+    function update(ms){
+      const t=ms-time.update, old=bug[0], next=bug[1];
+      old.el.hidden=t>=110;
+      next.el.hidden=t<110;
+      old.el.style.visibility=t<110?'visible':'hidden';
+      old.el.style.transform='translateY('+(-105*at(t,0,110)**2)+'%)';
+      next.el.style.visibility=t<110?'hidden':'visible';
+      const intro=easeOut(at(t,110,177));
+      next.el.style.transform='translateY('+(105*(1-intro))+'%)';
+      let i=0;
+      for(const n of next.digits){
+        const order=/\d/.test(n.textContent)?i++:Math.max(i-1,0);
+        const length=250-25*(iTotal-1);
+        raise(n,easeOut(at(t,110+order*25,length)));
+      }
+    }
+    const iTotal=bug[1].digits.filter(n=>/\d/.test(n.textContent)).length;
+    function broadcast(ms){
+      const s=(DATA.start+Math.floor(ms/1000))%86400;
+      const stamp=two(Math.floor(s/3600))+':'+two(Math.floor(s/60)%60)+':'+two(s%60);
+      if(clock.textContent!==stamp)clock.textContent=stamp;
+      dot.style.opacity=ms%1200<830?'1':'.35';
+      reel.style.transform='translate3d('+(-50*(ms%35600)/35600)+'%,0,0)';
+    }
+  function air(ms,fixed){
+    reel.hidden=fixed;
+    reel.style.display=fixed?'none':'flex';
+    still.style.display=fixed?'flex':'none';
+    broadcast(ms);
+    if(fixed)dot.style.opacity='1';
+  }
+  const cut=$('.cut'),face=cut?.firstElementChild;
+  const flash=face?tag('div','flash',$('.frame'),''):null;
+  // 각 자막의 실제 폭을 재서 마스크를 자막 내부에 한정한다.
+  let box;
+  function measure(){
+    if(!face)return;
+    box={w:face.offsetWidth,h:face.offsetHeight,a:face.offsetLeft,b:face.offsetTop};
+    Object.assign(flash.style,{left:face.offsetLeft+'px',top:face.offsetTop+'px',width:box.w+'px',height:box.h+'px'});
+  }
+  measure();
+  if(face)new ResizeObserver(measure).observe(face);
+  function keyer(t,reverse){
+    const {w,h}=box, skew=h*.267949;
+    const edge=x=>unit(reverse?w-x:x);
+    const span=(l,r)=>'polygon('+edge(l)+' 0,'+edge(r)+' 0,'+edge(r-skew)+' 100%,'+edge(l-skew)+' 100%)';
+    const lead=easeOut(at(t,0,350))*(w+skew), follow=easeOut(at(t,70,350))*(w+skew);
+    flash.style.clipPath=t>=420?'inset(100%)':span(follow,lead);
+
+    face.style.visibility=t<70?'hidden':'visible';
+    // 원래 사선 가장자리는 유지하고 바깥 레이어를 통해서만 연다.
+    const {a,b}=box, k=reverse?a+w-follow:a+follow, j=k+(reverse?skew:-skew);
+    const startX=reverse?1600:0;
+    cut.style.clipPath=t>=420?'none':('polygon('+unit(startX)+' 0,'+unit(k+(reverse?-1:1)*b*.267949)+' 0,'+unit(j+(reverse?1:-1)*(676-b-h)*.267949)+' 100%,'+unit(startX)+' 100%)');
+  }
+  // 08. 바로 앞에 야간 도로가 있을 때만 그 화면을 한 번 더 받아서 연결한다.
+  const road=kind==='depot'&&st.previousElementSibling?.dataset.scene==='question'
+    ?by(st.previousElementSibling,'.frame'):null;
+  let outbound,edgeBand;
+  function switchYard(t){
+    const a=at(t,0,520);
+    if(a===1){
+      if(outbound){outbound.remove();edgeBand.remove();outbound=edgeBand=null}
+      return;
+    }
+    if(!outbound){
+      outbound=road.cloneNode(true);
+      outbound.setAttribute('aria-hidden','true');
+      by(outbound,'.flash')?.remove();
+      const name=by(outbound,'.cut');
+      if(name){name.style.clipPath='none';name.style.visibility='visible';name.firstElementChild.style.visibility='visible'}
+      st.appendChild(outbound);
+      edgeBand=tag('div','frame blue',st,'');
+      edgeBand.setAttribute('aria-hidden','true');
+    }
+    const x=1781-1881*smooth(a), b=unit(x-181), u=unit(x);
+    outbound.style.clipPath='polygon(0 0,'+u+' 0,'+b+' 100%,0 100%)';
+    edgeBand.style.clipPath='polygon('+u+' 0,'+unit(x+80)+' 0,'+unit(x-101)+' 100%,'+b+' 100%)';
+  }
+  const movement=kind==='clients'?$('.clientGrid'):kind==='staff'?$('.staffGrid'):null;
+  function pose(step,t){
+    update(step||prior===key?2000:t);
+    if(scene)scene(kind==='open'?Math.min(440,t):t<280?5530+t:6000+Math.min(520,t-280));
+    if(road)switchYard(t);
+    if(movement){
+      const rest=100*(1-easeOut(at(t,0,360)));
+      movement.style.clipPath=kind==='clients'?'inset('+rest+'% 0 0 0)':'inset(0 '+rest+'% 0 0)';
+    }
+    if(cut){
+      const on=step>=Number(cut.dataset.step||0);
+      cut.style.visibility=on?'visible':'hidden';
+      if(!on)face.style.visibility="hidden";
+      if(on)keyer(road?t-360:t,['interview','reply','profit'].includes(kind));
+      else flash.style.clipPath='inset(100%)';
+    }
+  }
+  const duration=step=>step?420:kind==='open'?1280:kind==='take'?800:road?780:cut?420:360;
+  if(movement)Object.assign(movement.style,{position:'absolute',inset:'0'});
+  const v={st,pose,duration,air,broadcast,kind};
+  views.set(st,v);
+  st.renderAt=ms=>{
+    stop(st);
+    const t=Math.max(0,Number(ms)||0);
+    if(scene){scene(Math.min(6520,t));update(t<3180?0:t-3180+time.update)}
+    else pose(+st.dataset.at||0,t);
+    air(t,false);
+  };
+}
+all(document,'.deck > .slide').forEach(setup);
+function typeset(){
+  const runs=all(document,'.slide [data-fit]');
+  const scales=runs.map(n=>Math.min(1,(+n.dataset.fit)/Math.max(1,n.offsetWidth)));
+  runs.forEach((n,i)=>n.style.scale=scales[i]+' 1');
+}
+typeset();
+if(document.fonts){document.fonts.ready.then(typeset);document.fonts.addEventListener('loadingdone',typeset)}
+let frameId=0,active=null,origin=performance.now();
+function stop(st){
+  if(st!==active)return;
+  cancelAnimationFrame(frameId);frameId=0;active=null;
+}
+Deck.on('slidechange',d=>{if(d.prev)stop(d.prev)});
+function send(d){
+  const {slide,step}=d,v=views.get(slide);
+  stop(slide);
+  const fixed=Deck.exporting||Deck.reduced||document.documentElement.classList.contains('deck-export')||!slide.classList.contains('is-active');
+  const length=v.duration(step),start=performance.now();
+  const snap=fixed||d.instant||d.dir<0;
+  v.air(fixed?(d.index===0?4000:9000+d.index*1000):start-origin,fixed);
+  v.pose(step,snap?length:0);
+  if(fixed)return;
+  active=slide;
+  let done=snap;
+  function tick(ts){
+    if(slide!==active)return;
+    const elapsed=Math.max(0,ts-start);
+    if(!done){v.pose(step,Math.min(length,elapsed));done=elapsed>=length}
+    v.broadcast(Math.max(0,ts-origin));
+    frameId=requestAnimationFrame(tick);
+  }
+  frameId=requestAnimationFrame(tick);
+}
+Deck.on('stepchange',send);
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',()=>{
+  if(Deck.exporting)return;
+  const i=Deck.index;
+  if(Deck.reduced)Deck.go(i,Deck.steps(i));
+  send({slide:Deck.slides[i],index:i,step:Deck.step,instant:true});
+});
+})();
+</script>
+</body>
+</html>

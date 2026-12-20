@@ -1,0 +1,1336 @@
+<!doctype html>
+<!--
+  모듬 런치 위크 · 카드 캐스케이드 v5
+  고치는 법
+  · 색과 글꼴은 style#cascade 맨 위 :root에서 바꾼다.
+  · 장 추가·삭제는 주석부터 section 끝까지 한 묶음으로 한다. 번호와 진행률은 엔진이 계산한다.
+  · 제목은 data-title, 발표자 노트는 aside.notes, 순차 공개는 data-step, 카드의 정지점 수는 data-steps에 쓴다.
+  · 날짜·기능 목록·대표 기능·측정값·차트 데이터는 맨 아래 script#prints의 DATA 한 곳에서 바꾼다.
+  · 그림은 data-art, 카드 대열은 data-wave, 날짜별 머리말은 data-day로 고른다. 16장의 figure가 사진 자리다.
+  · → 다음, ← 이전, S 노트, G 전체, 주소 끝에 ?export를 붙이면 인쇄용 최종 상태.
+  · 공통 엔진은 수정하지 않는다. 갱신은 python3 check_deck.py deck-card-cascade --sync
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모듬 런치 위크 07 · 카드 캐스케이드</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@800&amp;family=JetBrains+Mono:wght@600&amp;display=swap">
+<style id="deck-base">
+/*! deck_base.css v1.0 · design-diversity 'HTML 발표' 공통 엔진 CSS · 2026-11-28
+ * <style id="deck-base">에 그대로 인라인한다(수정 금지). 팩 CSS는 그 뒤 <style>에서 덮어쓴다.
+ * 팩이 :root에서 재정의하는 변수
+ *   --deck-letterbox 레터박스 · --deck-ui-fg 장 번호·진행 막대 색 · --deck-accent 그리드 선택 테두리 · --deck-focus 포커스 링
+ *   --deck-dur / --deck-ease 장 전환 · --deck-step-dur 기본 빌드 페이드 · --deck-ui-font 장 번호 글꼴
+ *   --deck-panel-bg / --deck-panel-fg / --deck-panel-w 발표자 보기 · --deck-grid-bg 그리드 바탕
+ * 단계 요소의 기본 페이드는 :where()라 특이성이 0이다. 팩 규칙이 언제나 이기므로 단계 요소에 opacity를 직접 주지 않는다.
+ */
+:root{--deck-letterbox:#0b0b0c;--deck-ui-fg:currentColor;--deck-accent:#ffd21f;--deck-focus:#ffd21f;--deck-dur:.42s;--deck-ease:cubic-bezier(.2,.7,.2,1);--deck-step-dur:.45s;--deck-ui-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--deck-panel-bg:#141414;--deck-panel-fg:#ececec;--deck-panel-w:400px;--deck-grid-bg:#0b0b0c}
+html,body{margin:0;height:100%}
+body{background:var(--deck-letterbox);overflow:hidden}
+.deck{position:absolute;left:var(--deck-cx,50%);top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--deck-scale,1));transform-origin:50% 50%;overflow:hidden}
+.slide{position:absolute;left:0;top:0;width:1600px;height:900px;box-sizing:border-box;overflow:hidden;opacity:0;visibility:hidden;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s linear var(--deck-dur)}
+.slide.is-active{opacity:1;visibility:visible;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s}
+.slide>.notes{display:none}
+:where(.slide [data-step]:not([data-build=custom])){opacity:0;transition:opacity var(--deck-step-dur) var(--deck-ease)}
+:where(.slide [data-step].on:not([data-build=custom])){opacity:1}
+.deck-num{position:absolute;right:48px;bottom:30px;z-index:5;font:500 14px/1 var(--deck-ui-font);letter-spacing:.08em;color:var(--deck-ui-fg);opacity:.6;pointer-events:none}
+.deck-ui{position:absolute;left:0;right:0;bottom:0;z-index:20;color:var(--deck-ui-fg);pointer-events:none}
+.deck-progress{position:absolute;left:0;right:0;bottom:0;height:4px}
+.deck-progress i{display:block;width:0;height:100%;background:currentColor;opacity:.45;transition:width .5s var(--deck-ease)}
+.deck-goto{position:absolute;left:48px;bottom:22px;padding:6px 12px;font:600 18px/1.2 var(--deck-ui-font);background:var(--deck-panel-bg);color:var(--deck-panel-fg);opacity:0;transition:opacity .15s}
+.deck-goto.on{opacity:1}
+.deck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.deck :focus-visible,.deck-panel :focus-visible{outline:3px solid var(--deck-focus);outline-offset:3px}
+.deck-black .deck{visibility:hidden}
+/* G — 그리드 */
+.deck.is-grid{background:var(--deck-grid-bg)}
+.deck.is-grid .slide{opacity:1;visibility:visible;transform-origin:0 0;cursor:pointer;transition:opacity .25s}
+.deck.is-grid .slide.is-active{transition:transform .4s var(--deck-ease)}
+.deck.is-grid .slide *{pointer-events:none}
+.deck.is-grid .slide.is-sel{outline:calc(4px / var(--deck-gsc,.2)) solid var(--deck-accent)}
+.deck.is-grid .deck-ui{display:none}
+.deck-gl{position:absolute;inset:0;z-index:30;display:none;pointer-events:none;font:500 13px/1.2 var(--deck-ui-font);color:var(--deck-panel-fg)}
+.deck.is-grid .deck-gl{display:block}
+.deck-gl span{position:absolute;white-space:pre;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+/* S — 발표자 보기 */
+.deck-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;box-sizing:border-box;width:var(--deck-panel-w);padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--deck-panel-bg);color:var(--deck-panel-fg);font:16px/1.6 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:auto;word-break:keep-all;overflow-wrap:break-word}
+.deck-panel[hidden]{display:none}
+.deck-panel header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dp-pos{font:600 13px/1.4 var(--deck-ui-font);letter-spacing:.04em}
+.dp-time{font:600 36px/1 var(--deck-ui-font);font-variant-numeric:tabular-nums;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.dp-step,.dp-next{margin:0;font:500 13px/1.4 var(--deck-ui-font);opacity:.7}
+.dp-next{padding-top:12px;border-top:1px solid}
+.dp-notes{flex:1;font-size:20px;line-height:1.65;overflow:auto}
+.dp-notes p{margin:0 0 .7em}
+.deck-panel footer{display:flex;gap:8px}
+.deck-panel footer button{padding:8px 12px;font:500 13px/1 system-ui,sans-serif;color:inherit;background:none;border:1px solid;border-radius:2px;cursor:pointer;opacity:.8}
+body.deck-pw{overflow:auto;background:var(--deck-panel-bg)}
+.deck-pw .deck-panel{position:static;width:auto;min-height:100vh}
+.deck-pw .dp-pop{display:none}
+/* ?export · 인쇄 — 전 장 최종 빌드, 세로 적층, 장마다 쪽 나눔 */
+html.deck-export,html.deck-export body{height:auto;overflow:visible}
+html.deck-export .deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}
+html.deck-export .slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page}
+html.deck-export .slide [data-step]:not([data-build=custom]){opacity:1}
+html.deck-export *,html.deck-export *::before,html.deck-export *::after{transition:none!important;animation:none!important}
+html.deck-export .deck-ui,html.deck-export .deck-gl,html.deck-export .deck-panel{display:none}
+@page{size:1600px 900px;margin:0}
+@media print{html,body{height:auto;overflow:visible}.deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}.slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide [data-step]:not([data-build=custom]){opacity:1}.deck-ui,.deck-gl,.deck-panel,.deck-sr{display:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.deck *,.deck *::before,.deck *::after{transition-duration:0s!important;animation:none!important}.slide{transition:none!important}}
+</style>
+<style id="cascade">
+:root{
+  --ink:#1B1B1B;--sheet:#FCFBF7;--signal:#FF4D1A;--ground:#ECEAE4;
+  --soft:#55554F;--rule:#888780;--ply:#A19F98;--shadow:#171617;--cast:rgba(23,22,23,.8);
+  --text:Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --num:'Inter Tight',var(--text);--code:'JetBrains Mono',var(--text);
+  --deck-letterbox:var(--ink);--deck-ui-fg:currentColor;--deck-ui-font:var(--code);
+  --deck-accent:var(--signal);--deck-focus:var(--signal);--deck-grid-bg:var(--ink);
+  --deck-panel-bg:var(--ink);--deck-panel-fg:var(--sheet);
+  --deck-dur:120ms;--deck-ease:cubic-bezier(.2,.72,.24,1);--deck-step-dur:340ms
+}
+.deck{color:var(--ink)}
+.deck[data-theme=dark],.slide[data-theme=dark]{color:var(--sheet)}
+.slide[data-theme=dark]{background:var(--ink)}
+.slide[data-theme=white]{background:var(--sheet)}
+.slide *{box-sizing:border-box}
+.slide :is(h1,h2,h3,p,figure,blockquote,dl,dd){margin:0}
+.slide h2,.slide blockquote{font-size:66px;line-height:1.09;letter-spacing:-.045em;font-weight:800}
+.slide p{font-size:30px;line-height:1.42;font-weight:600}
+
+.slide{
+  background:var(--ground);color:var(--ink);isolation:isolate;
+  font:700 20px/1.15 var(--text);letter-spacing:-.032em;
+  word-break:keep-all;font-variant-numeric:tabular-nums
+}
+
+.slide svg{display:block;fill:currentColor}
+.mono,.slide .deck-num{font:600 18px/1.2 var(--code);letter-spacing:-.03em}
+.mast,.when,.source,.intro,.dates,.schedule,
+.pack,.place,.leaf,.side,.cover,.shade{position:absolute}
+.mast,.when,.schedule>div,.line,.edition,
+.source{display:flex;align-items:center}
+.mast{left:52px;top:40px;gap:14px;font-weight:800;font-size:48px;letter-spacing:-.045em}
+.mast svg{width:74px;height:48px}
+.mast sup{align-self:flex-start;margin:4px 0 0 -7.2px;font:800 20px/1 var(--num);letter-spacing:-.03em}
+.when{right:52px;top:53px;gap:22px;font-size:21px;letter-spacing:-.025em}
+.when span{display:flex;align-items:center;gap:10px}
+.when i{width:44px;height:2px;background:currentColor}
+.when b{font:700 20px/1 var(--text);letter-spacing:-.03em}
+.intro{margin:0;left:900px;top:536px;font-size:82px;line-height:1.075;
+  letter-spacing:-.044em;font-weight:800;white-space:nowrap}
+.intro strong{font:800 1.072em/.92 var(--num);letter-spacing:-.045em}
+.dates{left:0;top:0;display:block;width:1600px;height:900px}
+.schedule{left:1316px;top:398px;width:232px}
+.schedule>div{height:66px;justify-content:space-between;white-space:nowrap}
+.schedule .sum{font-size:26px;height:54px;border-bottom:3px solid}
+.sum b{font-size:22px;font-weight:800}
+.schedule .line{padding-bottom:6px;font-size:21px;letter-spacing:-.03em}
+.line .mono{font-size:18px;letter-spacing:-.035em}
+.line b{font-weight:700;flex:1;margin-left:13px}
+.line.today b{font-weight:900}
+.line.today:before{content:'';border:6px solid transparent;border-left:9px solid var(--ink);position:absolute;left:-15px}
+.source{left:52px;bottom:37px;gap:16px;font-size:17px;letter-spacing:-.018em;color:var(--soft);font-weight:600}
+.source b{color:var(--ink);font-weight:800}
+.source i{background:var(--rule);width:1px;height:16px}
+.slide .deck-num{position:absolute;right:52px;bottom:36px;opacity:.8}
+.pack{inset:0;pointer-events:none;z-index:2;isolation:isolate}
+.place{width:56px;height:218px;left:521px;top:210px;
+  transform:rotate(-3deg);display:grid;place-items:center}
+.place svg{position:absolute;width:100%;height:100%}
+.place b{font:800 26px/1 var(--num);letter-spacing:-.04em}
+.leaf{left:-260px;top:-342px;width:520px;height:684px;transform-style:preserve-3d}
+.side{top:0;width:4px;height:684px;backface-visibility:hidden;
+  background:linear-gradient(90deg,var(--ink) 20%,var(--ply) 20% 72%,var(--ink) 72%)}
+.side.l{left:-2px;transform:rotateY(-90deg)}
+.side.r{right:-2px;transform:rotateY(90deg)}
+.cover{inset:0;background:var(--sheet);color:var(--ink);overflow:hidden;
+  transform:translateZ(2px);backface-visibility:hidden;border-radius:4px}
+.cover.verso{transform:rotateY(180deg) translateZ(2px)}
+.cover.neg{background:var(--ink);color:var(--sheet)}
+.cover:after{content:'';position:absolute;inset:0;border:2px solid var(--ink);border-radius:inherit;pointer-events:none}
+.art{width:520px;height:540px;color:var(--ink);background:var(--sheet);border-bottom:2px solid var(--ink)}
+.art.inverse{color:var(--sheet);background:var(--ink)}
+.edition{position:absolute;left:24px;right:16px;bottom:0;height:144px;justify-content:space-between}
+.edition b{display:block;font-size:35px;letter-spacing:-.04em;font-weight:800;white-space:nowrap}
+.edition .mono{display:block;margin-top:8px;font-size:20px}
+.serial{font:800 64px/1 var(--num);letter-spacing:-.045em}
+.lead .edition{left:200px}
+.lead .serial{font-size:80px}
+.shade{inset:0;background:linear-gradient(90deg,var(--shadow) 0%,var(--cast) 39%,transparent 100%);opacity:0}
+.feature{color:var(--ink);background:var(--signal);letter-spacing:-.04em}
+.feature:after{border:0}
+.feature .stamp,.metrics{position:absolute;left:32px;right:32px;display:flex;justify-content:space-between}
+.stamp{top:26px;align-items:center;font-size:22px;letter-spacing:-.03em}
+.stamp .mono{font-size:20px}
+.stamp b{margin-right:10px}
+.daynum{position:absolute;left:21px;top:64px;display:flex;align-items:center;
+  height:224px;font:800 276px/1 var(--num);letter-spacing:-.045em;font-variant-numeric:normal}
+.branch{position:absolute;right:32px;top:78px;width:114px;height:200px}
+.feature h3{position:absolute;left:30px;top:310px;margin:0;
+  font-size:54px;font-weight:800;line-height:1.08;letter-spacing:-.044em;white-space:nowrap}
+.feature p{position:absolute;left:32px;top:451px;margin:0;font-size:26px;line-height:1.2;font-weight:600;letter-spacing:-.034em}
+.metrics{top:516px;border-top:3px solid;padding-top:20px}
+.metrics>div{width:50%;font-size:22px;letter-spacing:-.03em}
+.metrics>div+div{padding-left:20px;border-left:2px solid}
+.metrics strong{display:block;margin-top:10px;font-size:54px;line-height:1;font-weight:800;letter-spacing:-.04em}
+.metrics strong span{font:800 56px/1 var(--num);letter-spacing:-.04em}
+.metrics strong .unit{font-size:52px;margin-left:4px}
+
+/* 인쇄 여백과 판권 */
+[data-theme=dark] .source,[data-theme=dark] .source b{color:var(--ground)}
+.topline,.footline,.row,.book .row,.sheet-row{display:flex;align-items:center;justify-content:space-between}
+.topline{position:absolute;top:39px;left:52px;right:52px;height:40px;font-size:24px;font-weight:800}
+.topline>span,.brand{display:flex;gap:15px;align-items:center}
+.topline .mono{font-size:20px}
+.topline svg{width:50px;height:32px}
+.topline sup{font:800 15px/1 var(--num);margin:-12px 0 0 -10px}
+.topline em{font:800 23px/1 var(--num);padding-right:14px;border-right:2px solid}
+.pos{position:absolute;left:var(--x,52px);top:var(--y,124px)}
+.big{font:800 1em/1 var(--num);letter-spacing:-.045em}
+.tag{font-size:24px;font-weight:700}
+.print-cut{overflow:hidden}
+.print-cut .art{height:100%;width:100%;border:none}
+.band{display:flex;gap:7px;align-items:stretch}
+.band i{flex:1;background:currentColor;transform:skewX(-16deg)}
+/* 02 · 다섯 날짜가 각각 한 권의 색인이 된다. */
+.index h2{font-size:70px;top:113px}
+.index .count{right:52px;left:auto;top:151px;font-size:28px}
+.book{top:225px;display:grid;width:1496px;grid-template-columns:repeat(5,1fr);gap:24px}
+.book article{border-top:3px solid}
+.book header{height:65px;font-size:35px;font-weight:800}
+.book .mono{font-size:20px}
+.book .print-cut{height:142px;margin-bottom:15px}
+.book .row.item{height:47px;justify-content:start;gap:16px;font-size:26px;font-weight:600}
+.item .big{font-size:21px;width:30px}
+.item.key{font-weight:800;background:var(--sheet);color:var(--ink);padding:0 10px}
+.item.key:after{content:'';margin-left:auto;border:8px solid transparent;border-left:12px solid}
+/* 03 · 레지스터에 겹친 실제 주문서 */
+.order h2{font-size:90px;top:256px}
+.order p{top:506px}
+.order .band{top:184px;width:151px;height:33px;left:57px}
+.order .ticket{width:565px;height:673px;position:absolute;top:113px;left:900px;
+  transform:rotate(8deg);padding:32px;border:3px solid;background:var(--sheet);color:var(--ink)}
+.order .under{transform:rotate(-9deg);left:855px;top:119px;padding:0}
+.order .ticket header{height:68px;border-bottom:4px solid;font-size:36px;font-weight:800}
+.order .ticket .mono{font-size:23px}
+.sheet-row{height:82px;border-bottom:2px solid;font-size:27px}
+.ticket .memo{padding:23px 0;font-size:25px}
+.ticket .memo b{display:block;font-size:48px;margin-top:14px;letter-spacing:-.044em}
+.barcode{position:absolute;bottom:32px;left:32px;width:495px;height:66px}
+.ticket .sticker{background:var(--ink);color:var(--sheet);font-size:25px;padding:13px 18px;margin:2px 0 38px}
+/* 일별 대열. 앞뒤 지면과 재단선은 표지와 공유한다. */
+.wave .cover:after{border:3px solid}
+.wave .feature:after{border:none}
+.wave .edition{left:22px;right:22px}
+.wave .serial{font-size:78px}
+.wave .edition b{font-size:42px}
+.wave .edition .mono{font-size:26px}
+.wave .feature .stamp{height:48px;top:26px;font-weight:800;font-size:28px;border-bottom:3px solid;padding-bottom:13px}
+.wave .feature .stamp .mono{font-size:23px}
+.wave .feature h3{top:382px;font-size:58px;line-height:1.06}
+.wave .feature p{top:540px;border-top:3px solid;padding-top:18px;line-height:1.36;font-size:28px;font-weight:700}
+.emblem{position:absolute;left:32px;top:98px;width:456px;height:250px}
+.vacancy{position:absolute;display:grid;place-items:center;font:800 42px/1 var(--num)}
+.vacancy svg{position:absolute;inset:0;width:100%;height:100%}
+.wave .cue{z-index:3}
+.wave .cue h2{font-size:80px}
+.wave .cue .mono{display:block;font-size:23px;margin-bottom:15px}
+.wave .cue p{margin-top:16px;font-size:28px}
+.wave[data-wave=stack] .feature h3{top:100px}
+.wave[data-wave=stack] .feature .emblem{top:262px;height:242px}
+.wave[data-wave=trace] .cue h2{font:800 144px/.95 var(--num);letter-spacing:-.045em}
+.wave[data-wave=trace] .cue h2 span{font-size:.6em;margin-left:6px}
+.wave[data-wave=link] .cue h2{font-size:66px}
+.wave[data-wave=link] .feature h3{font-size:56px}
+/* 05 · 열람 경로 */
+.audit h2{top:129px}
+.audit-map{top:260px;width:1496px;height:525px}
+.audit-map svg{position:absolute;inset:0;width:100%;height:100%}
+.audit-map .role,.audit-map .decision{position:absolute;height:120px;display:flex;flex-direction:column;justify-content:center}
+.audit-map .role{left:0;width:303px;border-top:2px solid}
+.audit-map .decision{left:1108px;width:388px;padding-left:30px;background:var(--sheet);color:var(--ink)}
+.audit-map .denied{background:none;color:var(--sheet);border:3px solid}
+.audit-map b{font-size:43px;letter-spacing:-.043em}
+.audit-map span{margin-top:6px;font-size:23px}
+/* 07 · 두 갈래 버전 이력 */
+.versions h2{top:122px;font-size:76px}
+.routes{top:237px;width:1496px;height:550px}
+.routes>svg{position:absolute;inset:0;width:100%;height:100%}
+.rev{position:absolute;width:362px}
+.rev span{font-size:23px}
+.rev b{display:block;font-size:43px;line-height:1.15;margin-top:9px;letter-spacing:-.043em}
+.rev .mono{font-size:22px}
+.rev.start{left:0;top:125px}.rev.fault{left:590px;top:6px}.rev.back{right:0;top:125px;text-align:right}
+.rev.note{width:auto;left:0;top:439px;border-left:14px solid;padding-left:23px;font-size:29px;line-height:1.45}
+.rev.note strong{font-weight:800}
+/* 08 · 분기의 원판 */
+.fork-plate{left:0;top:108px;width:1600px;height:681px;overflow:hidden}
+.fork-plate svg{width:1600px;height:681px}
+.fork-plate .folio{position:absolute;left:19px;top:60px;font:800 600px/.88 var(--num);letter-spacing:-.045em}
+.fork-title{left:978px;top:288px}
+.fork-title h2{font-size:94px}
+.fork-title p{margin-top:32px}
+.fork-title .mono{display:block;margin-bottom:22px;font-size:24px}
+/* 10 · 14 · 정량 인쇄판 */
+.figure-title{top:118px}
+.figure-sub{top:212px;font-size:26px}
+.plot{width:1496px;top:282px}
+.plot svg{width:1496px}
+.plot text{font:700 24px var(--text);letter-spacing:-.03em}
+.plot text.measure{font:600 23px var(--code)}
+.plot text.major{font:800 34px var(--text)}
+.plot .emph{font-weight:800}
+.plot .axis{font-size:21px}
+.plot .draw{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);transition:transform 640ms cubic-bezier(.22,.74,.25,1)}
+.plot .on .draw,.deck-export .draw,.is-grid .draw{transform:scaleX(1)}
+.plot .on .draw+text{transition:opacity 180ms 410ms;opacity:1}
+.plot .draw+text{opacity:0}
+.plot-note{left:auto;right:52px;top:139px;font-size:26px;text-align:right}
+.plot-note b{font:800 56px/.95 var(--num);margin:0 4px 0 8px}
+.plot-note strong{font-size:36px}
+/* 11 · 숫자 0의 안쪽도 인쇄면으로 쓴다 */
+.storage .zero{top:133px;width:736px;height:633px;display:flex;align-items:flex-end;gap:12px}
+.storage .zero svg{height:620px;width:451px}
+.storage .zero span{font:800 165px/1 var(--num);letter-spacing:-.045em}
+.storage .ledger{left:865px;top:158px;width:683px}
+.ledger h2{font-size:72px;margin-bottom:48px}
+.ledger .row{height:82px;border-top:2px solid;font-size:29px}
+.ledger .row b{font:800 38px/1 var(--num)}
+.ledger p{margin-top:43px;font-size:28px}
+/* 12 · 스키마 투명판 */
+.schema{top:253px;width:1496px;border-bottom:3px solid}
+.schema>div{display:grid;grid-template-columns:314px 351px 360px 1fr;align-items:center;height:113px;border-top:2px solid;font-size:31px}
+.schema .labels{height:67px;font:600 22px/1 var(--code);border-top:4px solid}
+.schema .labels b{font:800 23px/1 var(--text)}
+.schema .new-field{align-self:stretch;display:flex;align-items:center;padding-left:24px;border-left:3px solid}
+.schema .added{background:var(--ink);color:var(--sheet)}
+.schema .print-cut{height:111px}
+.schema .print-cut .art{width:100%;height:100%}
+.schema .mono{font-size:26px}
+.logic .footline{top:713px;width:1496px}
+.logic .footline p{font-size:28px}
+.logic .footline span{font:600 22px/1 var(--code)}
+/* 16 · 증언과 인물 도판 */
+.witness .picture{top:152px;width:704px}
+.picture .slot{width:704px;aspect-ratio:4/3;overflow:hidden;background:var(--ply)}
+.picture .slot>*{width:100%;height:100%;object-fit:cover;display:block}
+.picture figcaption{margin-top:15px;font-size:18px;line-height:1.4}
+.picture figcaption b{font-size:24px}
+.witness .quote{top:156px;left:834px;width:714px}
+.quote svg{width:110px;height:78px}
+.witness blockquote{font-size:65px;margin:38px 0 54px;line-height:1.2}
+.quote p{border-top:3px solid;padding-top:22px;font-size:27px}
+/* 17 · 최종 교정지 */
+.checklist{top:242px;width:1496px;border-bottom:3px solid}
+.checklist>div{display:grid;grid-template-columns:164px 152px 247px 328px 1fr;align-items:center;
+  height:109px;border-top:2px solid;font-size:29px}
+.checklist .mono{font-size:24px}
+.checklist .print-cut{height:78px;width:207px}
+.checklist .line-name{font-weight:800;font-size:36px}
+.checklist .big{display:inline-block;width:59px;font-size:25px}
+.checklist .detail{font-size:27px;font-weight:600}
+/* 18 · 마지막 대열 */
+.close h2{font-size:94px;top:240px}
+.close .startdate{top:510px;font:800 81px/1 var(--num);letter-spacing:-.04em}
+.close .startdate span:not(.big){font:600 28px var(--code);letter-spacing:-.02em}
+.close .call{top:707px;line-height:1.4;font-size:29px}
+.close .call b{display:block;margin-bottom:5px}
+.close .band{top:156px;width:272px;height:35px;left:59px}
+.deck:not(.is-grid) .slide:not(.is-active) .cover{pointer-events:none}
+@media print{.plot .draw{transform:scaleX(1)}.plot .draw+text{opacity:1}}
+@media (prefers-reduced-motion:reduce){.plot .draw,.plot .draw+text{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="deck">
+<!-- 01 · 모듬 런치 위크 -->
+<section class="slide" data-title="모듬 런치 위크" data-wave="week" data-steps="2">
+<div class="stage" role="img">
+  <div class="mast">
+    <svg viewBox="0 0 74 48" aria-hidden="true"><path d="M0 13 17 0v35L0 48zM19 13 36 0v35L19 48zM38 13 55 0v35L38 48zM57 13 74 0v35L57 48z"/></svg>
+    <span></span><sup></sup>
+  </div>
+  <div class="when mono"></div>
+  <div class="intro"></div>
+  <div class="schedule"></div>
+  <svg class="dates" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+  <div class="pack" data-bleed aria-hidden="true">
+    <div class="place">
+      <svg viewBox="0 0 56 218" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" d="M1.5 20V1.5H16M40 1.5H54.5V20M1.5 198V216.5H16M40 216.5H54.5V198"/></svg>
+      <b></b>
+    </div>
+  </div>
+  <div class="source"></div>
+</div>
+  <aside class="notes">모듬에서 닷새 동안 공개할 기능을 한 장씩 모았습니다. 한 번 넘겨 데이터베이스 카드를 꺼내고, 한 번 더 넘겨 복제 시간과 초기 용량을 짚어 주세요.</aside>
+</section>
+
+<!-- 02 · 전체 기능 색인 -->
+<section class="slide index" data-theme="dark" data-title="닷새의 공개 일정" data-label="전체 일정">
+  <h2 class="pos">매일 저녁, 한 주제씩 엽니다</h2>
+  <div class="count pos">새 기능 <b data-v="total"></b>개 &nbsp; / &nbsp; <span class="mono" data-v="hour"></span></div>
+  <div class="book pos"></div>
+  <aside class="notes">각 열은 하루치 공개 목록입니다. 흰 띠로 표시한 다섯 기능을 한 주문서에 적용해 보겠습니다.</aside>
+</section>
+
+<!-- 03 · 주문서 -->
+<section class="slide order" data-title="배송 메모 한 줄" data-label="예제 프로젝트">
+  <div class="pos band" data-bars="6" aria-hidden="true"></div>
+  <h2 class="pos">주문서에 배송 메모를<br>추가합니다</h2>
+  <p class="pos">주문한 사람과 담당 기사만<br>메모를 읽을 수 있어야 합니다.</p>
+  <div data-bleed>
+    <div class="ticket under print-cut" data-art="0" aria-hidden="true"></div>
+    <div class="ticket">
+      <header class="row">배송 요청서 <span class="mono" data-v="order"></span></header>
+      <div class="sheet-row">품목<b data-v="product"></b></div>
+      <div class="sheet-row">수령 방법<b>비대면 배송</b></div>
+      <div class="memo">배송 메모<b data-v="memo"></b></div>
+      <div class="sticker">열람 &nbsp; / &nbsp; 주문자 · 담당 기사</div>
+      <svg class="barcode" viewBox="0 0 495 66" aria-hidden="true"></svg>
+    </div>
+  </div>
+  <aside class="notes">고객이 주문서에 짧은 부탁을 남깁니다. 이 문장이 엉뚱한 사람에게 보이지 않는지, 새 버전에 문제가 생기면 어떻게 할지 순서대로 살펴보겠습니다.</aside>
+</section>
+
+<!-- 04 · 권한 감사 -->
+<section class="slide wave" data-wave="rise" data-day="1" data-title="인증 · 권한 감사" data-steps="1">
+  <div class="pack" data-bleed></div>
+  <div class="cue pos" style="--y:636px"><span class="mono" data-v="order"></span><h2>누가 읽을 수 있나요?</h2></div>
+  <aside class="notes">첫날에는 인증 기능을 엽니다. 권한 감사에서 같은 주문을 다른 계정으로 조회한 결과를 확인해 보겠습니다.</aside>
+</section>
+
+<!-- 05 · 접근 기록 -->
+<section class="slide audit" data-theme="dark" data-day="1" data-title="열람 권한 대조">
+  <h2 class="pos">같은 주문을 세 계정으로 열어 봤습니다</h2>
+  <div class="pos audit-map"></div>
+  <aside class="notes">주문자와 담당 기사의 조회는 허용됩니다. 다음 단계에서 다른 기사의 기록도 확인합니다. 배정 정보가 일치하지 않아 메모가 보이지 않습니다.</aside>
+</section>
+
+<!-- 06 · 배포 롤백 -->
+<section class="slide wave" data-theme="white" data-wave="reverse" data-day="2" data-title="배포 · 이전 버전 복구" data-steps="1">
+  <div class="pack" data-bleed></div>
+  <div class="pos cue" style="--x:680px;--y:625px"><h2>메모가 두 번 뜹니다</h2><p>새 화면을 배포한 직후에 발견한 오류입니다.</p></div>
+  <aside class="notes">둘째 날에는 화면 배포를 다룹니다. 메모 한 줄이 두 번 보인다면 어떤 버전으로 돌아가야 할까요?</aside>
+</section>
+
+<!-- 07 · 버전 경로 -->
+<section class="slide versions" data-title="배포 이력과 데이터" data-day="2">
+  <h2 class="pos">화면만 이전 버전으로 돌립니다</h2>
+  <div class="pos routes">
+    <svg viewBox="0 0 1496 550" aria-hidden="true"></svg>
+    <div class="rev start"><span>배포 전 &nbsp; / &nbsp; <span class="mono" data-v="stable"></span></span><b>메모 한 줄</b></div>
+    <div class="rev fault"><span>새 버전 &nbsp; / &nbsp; <span class="mono" data-v="fault"></span></span><b>같은 메모 두 줄</b></div>
+    <div class="rev back" data-step="1"><span>복구 후 &nbsp; / &nbsp; <span class="mono" data-v="stable"></span></span><b>다시 한 줄</b></div>
+    <div class="rev note" data-step="1"><strong>주문 데이터는 그대로입니다.</strong><br>새 버전에서 받은 주문도 남습니다.</div>
+  </div>
+  <aside class="notes">화면에서 같은 메모를 두 번 그렸지만 저장된 값은 하나입니다. 이전 화면을 다시 배포해도 그사이 들어온 주문은 남습니다. 다음에는 저장 구조 자체를 바꿔 보겠습니다.</aside>
+</section>
+
+<!-- 08 · 데이터 간지 -->
+<section class="slide divider" data-theme="dark" data-title="데이터 · 브랜치 소개" data-day="3">
+  <div class="fork-plate pos" data-bleed>
+    <span class="folio" data-v="focusNo"></span>
+    <svg viewBox="0 0 1600 681" aria-hidden="true"></svg>
+  </div>
+  <div class="fork-title pos">
+    <span class="mono">DB &nbsp; / &nbsp; <span data-v="focusNo"></span> — <span data-v="total"></span></span>
+    <h2 data-headline></h2>
+    <p>배송 메모를 넣을 곳을<br>먼저 따로 만들어 봅니다.</p>
+  </div>
+  <aside class="notes">표지에 나온 데이터 기능입니다. 운영 중인 주문 테이블에 바로 열을 추가하기 전에, 별도 브랜치에서 구조부터 시험합니다.</aside>
+</section>
+
+<!-- 09 · 복제 방식 -->
+<section class="slide wave" data-wave="stack" data-day="3" data-title="데이터 · 브랜치 DB" data-steps="1">
+  <div class="pack" data-bleed></div>
+  <aside class="notes">브랜치를 만들면 그 시점의 원본을 함께 읽습니다. 그 뒤 시험 브랜치에 쓴 변경분은 별도로 관리하므로 원본 주문에는 손이 가지 않습니다.</aside>
+</section>
+
+<!-- 10 · 측정값 -->
+<section class="slide" data-theme="white" data-title="데이터베이스 준비 시간" data-day="3">
+  <h2 class="figure-title pos">첫 조회까지 얼마나 걸릴까요?</h2>
+  <div class="figure-sub pos"><span data-v="base"></span> 원본 &nbsp; / &nbsp; 생성 요청부터 첫 조회 성공까지 &nbsp; / &nbsp; 방식별 <span data-v="trials"></span>회</div>
+  <div class="plot-note pos" data-step="1">브랜치 중앙값 <b data-v="seconds"></b><strong>초</strong></div>
+  <div class="plot pos" data-chart="timing"></div>
+  <aside class="notes">같은 원본으로 두 방식을 번갈아 측정했습니다. 가로축은 초 단위입니다. 전체 복사와 브랜치의 중앙값을 비교하고, 오른쪽의 각 회차 기록도 함께 봐 주세요.</aside>
+</section>
+
+<!-- 11 · 초기 추가 용량 -->
+<section class="slide storage" data-theme="dark" data-title="처음 늘어나는 데이터 용량" data-day="3">
+  <div class="pos zero"><svg viewBox="0 0 451 620" role="img" aria-label="0"></svg><span>MB</span></div>
+  <div class="ledger pos">
+    <h2>처음엔 원본을<br>함께 읽습니다</h2>
+    <div class="row">원본 데이터<b data-v="base"></b></div>
+    <div class="row">생성 직후 추가분<b data-v="initial"></b></div>
+    <div class="row" data-step="1">시험 주문을 쓴 뒤 추가분<b data-v="written"></b></div>
+    <p data-step="1">바뀐 데이터만큼 공간을 더 씁니다.<br>관리용 메타데이터는 집계에서 뺐습니다.</p>
+  </div>
+  <aside class="notes">초기 추가 용량은 사용자 데이터만 센 값입니다. 원본을 가리키는 관리 정보에는 공간이 필요합니다. 시험 주문을 기록한 뒤 늘어난 양을 보여 주세요.</aside>
+</section>
+
+<!-- 12 · 스키마 비교 -->
+<section class="slide logic" data-title="배송 메모 열 비교" data-day="3">
+  <h2 class="figure-title pos">시험 브랜치에만 새 열이 생깁니다</h2>
+  <div class="schema pos">
+    <div class="labels"><b>주문 테이블</b><span>order_id</span><span>item</span><span class="new-field">delivery_note</span></div>
+    <div><b>원본</b><span class="mono" data-v="order"></span><span data-v="product"></span><span class="print-cut" data-art="5" aria-label="열 없음"></span></div>
+    <div data-step="1"><b>시험 브랜치</b><span class="mono" data-v="order"></span><span data-v="product"></span><span class="new-field added" data-v="memo"></span></div>
+    <div data-step="2"><b>원본 재확인</b><span class="mono" data-v="order"></span><span data-v="product"></span><span class="print-cut" data-art="5" aria-label="열 없음"></span></div>
+  </div>
+  <div class="footline pos"><p>빗금은 해당 열이 없다는 뜻입니다.</p><span>orders / <span data-v="order"></span></span></div>
+  <aside class="notes">첫 이틀과 같은 주문을 이번에는 메모 기능을 넣기 전의 원본에서 시작합니다. 시험 브랜치에 열을 추가하고 값을 쓴 뒤 원본을 다시 읽어, 열 자체가 생기지 않았는지 확인합니다.</aside>
+</section>
+
+<!-- 13 · 지연 추적 -->
+<section class="slide wave" data-theme="dark" data-wave="trace" data-day="4" data-title="관측 · 지연 추적" data-steps="1">
+  <div class="pack" data-bleed></div>
+  <div class="pos cue" style="--x:700px;--y:119px">
+    <span class="mono">GET /orders/<span data-v="order"></span></span>
+    <h2><b data-v="before"></b><span>ms</span></h2>
+    <p>주문 한 건을 열 때 걸린 시간입니다.</p>
+  </div>
+  <aside class="notes">이번에는 시험 브랜치에서 메모까지 한꺼번에 불러왔습니다. 요청 한 건의 기록을 따라가며 어느 구간에서 기다렸는지 확인하겠습니다.</aside>
+</section>
+
+<!-- 14 · 요청 한 건 -->
+<section class="slide" data-title="조회 전후의 요청 시간" data-day="4">
+  <h2 class="figure-title pos">메모를 주문과 함께 읽었습니다</h2>
+  <div class="figure-sub pos">같은 주문으로 한 번씩 측정 &nbsp; / &nbsp; 구간별 소요 시간의 합 &nbsp; / &nbsp; 단위 ms</div>
+  <div class="plot-note pos" data-step="1">응답 시간 <b data-v="saved"></b><strong>ms 단축</strong></div>
+  <div class="plot pos" data-chart="trace"></div>
+  <aside class="notes">첫 요청은 주문을 읽고 나서 메모를 따로 조회했습니다. 두 번째는 한 번에 읽었습니다. 나머지 세 구간의 시간은 같았고, 두 요청의 차이는 조회 구간에서 나왔습니다.</aside>
+</section>
+
+<!-- 15 · 공유 링크 -->
+<section class="slide wave" data-wave="link" data-day="5" data-title="협업 · 공유 링크" data-steps="1">
+  <div class="pack" data-bleed></div>
+  <div class="pos cue" style="--y:116px"><h2>같은 주문을<br>함께 봅니다</h2></div>
+  <aside class="notes">마지막 날에는 새 화면을 검토할 동료에게 시험 주문의 링크를 보냅니다. 동료도 본인 계정으로 들어가며 링크를 받는 것만으로 열람 권한이 생기지는 않습니다.</aside>
+</section>
+
+<!-- 16 · 팀의 말 -->
+<section class="slide witness" data-theme="white" data-title="동료의 재현 기록" data-day="5">
+  <figure class="pos picture">
+    <div class="slot">
+      <svg viewBox="0 0 704 528" data-bleed role="img" aria-label="모듬 품질팀 동료의 흑백 판화 초상">
+        <path d="M0 0H704V528H0Z" fill="var(--ground)"/>
+        <g class="portrait-field" data-bleed></g>
+        <path d="M-15 528Q14 429 187 397L285 347 424 370Q590 379 685 528Z"/>
+        <path fill="var(--sheet)" stroke="currentColor" stroke-width="7" d="M257 259L236 383 310 462 398 394 396 319Z"/>
+        <path d="M250 306L389 321 387 364 299 405 245 365Z"/>
+        <path fill="var(--sheet)" stroke="currentColor" stroke-width="7" d="M220 169C203 59 370 24 443 100Q477 139 463 198L495 260 465 265 455 316Q444 357 390 351L324 335 247 282Z"/>
+        <path d="M294 246Q314 232 309 187L338 180 367 100Q396 152 470 152C551 90 431 6 329 32 221 8 122 111 157 213 100 273 145 372 231 354L265 309Z"/>
+        <path d="M289 210C240 171 221 245 280 270L299 265" fill="var(--sheet)" stroke="currentColor" stroke-width="8"/>
+        <path d="M287 201L368 184M360 181H481M398 298Q427 311 449 288" fill="none" stroke="currentColor" stroke-width="8"/>
+        <circle cx="406" cy="208" r="44" fill="none" stroke="currentColor" stroke-width="9"/>
+        <ellipse cx="418" cy="204" rx="8" ry="13"/>
+        <path d="M196 386L304 494 437 387M162 403L283 528M476 398L324 528" fill="none" stroke="var(--sheet)" stroke-width="11"/>
+        <circle cx="272" cy="268" r="14" fill="var(--sheet)" stroke="currentColor" stroke-width="6"/>
+      </svg>
+    </div>
+    <figcaption class="row"><b data-v="person"></b><span>이미지 교체 · 4:3</span></figcaption>
+  </figure>
+  <div class="quote pos">
+    <svg viewBox="0 0 110 78" aria-hidden="true"><path d="M0 78V42L27 0H48L28 34H48V78ZM62 78V42L89 0H110L90 34H110V78Z"/></svg>
+    <blockquote>같은 링크를 열어도<br>담당 기사를 바꾸면<br>메모가 사라져요.</blockquote>
+    <p>품질팀은 배정을 바꾼 뒤 이전 기사 계정으로<br>다시 접속해 열람 권한을 확인했습니다.</p>
+  </div>
+  <aside class="notes">권한 변경이 기존 링크에도 적용되는지 확인한 품질팀의 이야기입니다. 메모가 삭제된 것은 아닙니다. 새로 배정된 기사에게는 같은 메모가 보입니다.</aside>
+</section>
+
+<!-- 17 · 배포 점검 -->
+<section class="slide" data-title="배포 전 확인할 다섯 가지" data-label="최종 점검">
+  <h2 class="figure-title pos">배포 전에 다섯 가지를 확인합니다</h2>
+  <div class="checklist pos"></div>
+  <aside class="notes">날짜별로 선택했던 기능을 다시 모았습니다. 여러분의 프로젝트에서도 이 다섯 질문에 답할 수 있는지 확인해 보세요.</aside>
+</section>
+
+<!-- 18 · 클로징 -->
+<section class="slide wave close" data-theme="dark" data-title="첫 공개와 참여 방법" data-label="첫 공개" data-wave="return">
+  <div class="pack" data-bleed></div>
+  <div class="pos band" data-bars="8" aria-hidden="true"></div>
+  <h2 class="pos"><span data-v="weekday"></span> 저녁에<br>인증부터 엽니다</h2>
+  <div class="pos startdate"><span class="big" data-v="firstDate"></span> <span data-v="hour"></span></div>
+  <div class="pos call"><b>모듬 콘솔 &nbsp; / &nbsp; 새 기능 &nbsp; / &nbsp; 인증</b>시험 프로젝트에서 열람 기록을 먼저 확인해 보세요.</div>
+  <aside class="notes">첫 공개 시각에 모듬 콘솔의 새 기능 메뉴에서 시작합니다. 시험 주문을 만들고 담당자와 다른 계정으로 한 번씩 열어 보세요. 질문을 받겠습니다.</aside>
+</section>
+</div>
+<script id="deck-engine">
+/*! deck_engine.js v1.0 · design-diversity 'HTML 발표' 공통 엔진 · 2026-11-28
+ * 팩은 이 파일을 <script id="deck-engine">에, deck_base.css를 <style id="deck-base">에 그대로 인라인한다.
+ * (python3 check_deck.py <slug> --sync 가 넣어 준다.) 수정 금지. 확장은 팩 스크립트에서 이벤트·API로 한다.
+ *
+ * 마크업  <div class="deck"><section class="slide" data-title="시장 규모" [data-theme="dark"] [data-steps="n"] [data-num="off"]>
+ *           … <aside class="notes">발표자 노트</aside></section> …</div>
+ * 캔버스  논리 1600×900px. 뷰포트에 맞춰 scale하고 남는 쪽은 --deck-letterbox로 채운다.
+ * 빌드    [data-step="1..n"]: 현재 단계 ≥ n이면 .on. 슬라이드에는 data-at="현재 단계".
+ *         기본 연출은 페이드(특이성 0). data-build="custom"이면 .on만 붙고 연출은 팩 CSS 몫. JS 전용 단계 수는 slide[data-steps].
+ * 조작    → Space PageDown ↓ 클릭 스와이프: 다음 빌드, 끝나면 다음 장 / ← PageUp ↑: 이전(앞 장은 빌드 완료 상태로)
+ *         Home End · 숫자+Enter 그 장 · F 전체화면 · S 발표자 보기(노트·다음 장·경과 시간·'새 창으로')
+ *         G 전체 장 그리드(화살표·Enter·클릭) · B 또는 . 화면 가림 · Esc 닫기
+ *         글쇠는 e.code 기준이라 한글 입력 상태에서도 동작한다.
+ *         input·select·textarea·contenteditable·[data-keys="own"]에 포커스가 있으면 키·스와이프를 가로채지 않는다.
+ *         a·button·label·input·[data-no-advance] 클릭은 넘기지 않는다.
+ * 주소    #/7(1부터) 동기화, 딥링크로 열 수 있다.
+ * 모드    ?export: 전 장을 최종 빌드로 세로 적층, 전환·애니메이션 없음(렌더·PDF용). 인쇄(@page 1600×900)도 같은 상태로 바꾼다.
+ *         prefers-reduced-motion: 전환 없음, 장에 들어가면 빌드가 끝난 상태.
+ * 이벤트  슬라이드 요소에서 발생하고 버블링된다. e.detail =
+ *         slidechange {index, from, prev, slide, step, steps, total, dir, instant}
+ *         stepchange  {index, from(직전 단계, -1=장 진입), slide, step, steps, total, dir, instant}
+ *         instant=true면 애니메이션·타이머 없이 그 단계의 최종 상태를 그린다(export·인쇄·그리드·뒤로 가기·reduced-motion).
+ *         핸들러는 (slide, step)만으로 상태를 다시 그릴 수 있어야 한다(멱등). 엔진 시작은 DOMContentLoaded라
+ *         팩 스크립트가 엔진 뒤에 있어도 첫 이벤트를 받는다.
+ * API     Deck.go(i[,step]) next() prev() · index step total steps(i) slides exporting reduced
+ *         Deck.on(type, fn(detail, e)) · grid([bool]) presenter([bool]) fullscreen()
+ * CSS 훅  .slide.is-active|is-past|is-future · .deck[data-theme=현재 장 data-theme] · .deck.is-grid
+ *         html.deck-export · html.deck-presenting · html[data-deck-ready]
+ */
+(() => {
+'use strict';
+const D = document, H = D.documentElement, W = window;
+const EXP = new URLSearchParams(location.search).has('export');
+const RMQ = W.matchMedia('(prefers-reduced-motion: reduce)'), RM = () => RMQ.matches;
+const OWN = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-keys="own"]';
+const pad = n => String(n).padStart(2, '0');
+const mk = (tag, cls, html) => { const e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fire = (type, sl, d) => sl.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: d }));
+const PANEL = '<header><b class="dp-pos"></b><button type="button" class="dp-time" title="눌러서 0부터 다시">00:00</button></header>' +
+  '<p class="dp-step"></p><div class="dp-notes"></div><p class="dp-next"></p>' +
+  '<footer><button type="button" class="dp-pop">새 창으로</button><button type="button" class="dp-close">닫기 · S</button></footer>';
+let deck, slides = [], STEPS = [], N = 0, cur = -1, step = 0;
+let isGrid = false, gsel = 0, gcols = 5, pres = false, pw = null, t0 = 0, timer = 0;
+let buf = '', bufT = 0, swiped = 0, tx = 0, ty = 0, panel, live, gotoEl, bar, gl;
+
+const stepsOf = sl => Math.max(+sl.dataset.steps || 0, ...[...sl.querySelectorAll('[data-step]')].map(e => +e.dataset.step || 0));
+function paint(i, s) {
+  const sl = slides[i]; sl.dataset.at = s;
+  sl.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
+}
+function finalize(i) {
+  const sl = slides[i], d = { index: i, slide: sl, step: STEPS[i], steps: STEPS[i], total: N, dir: 0, instant: true };
+  paint(i, STEPS[i]);
+  fire('slidechange', sl, Object.assign({ from: -1, prev: null }, d));
+  fire('stepchange', sl, Object.assign({}, d, { from: -1 }));
+}
+function go(i, s = 0, o = {}) {
+  if (!N || EXP) return;
+  i = Math.max(0, Math.min(N - 1, i | 0));
+  const max = STEPS[i], inst = !!o.instant || EXP || RM();
+  s = RM() ? max : Math.max(0, Math.min(max, s | 0));
+  const base = { index: i, slide: slides[i], step: s, steps: max, total: N, instant: inst };
+  if (i !== cur) {
+    const from = cur, dir = o.dir != null ? o.dir : Math.sign(i - from);
+    slides.forEach((sl, k) => {
+      const a = k === i;
+      sl.classList.toggle('is-active', a); sl.classList.toggle('is-past', k < i); sl.classList.toggle('is-future', k > i);
+      sl.inert = !a && !isGrid; sl.setAttribute('aria-hidden', String(!a));
+    });
+    cur = i; step = s; paint(i, s);
+    deck.dataset.theme = slides[i].dataset.theme || '';
+    fire('slidechange', slides[i], Object.assign({ from, prev: slides[from] || null, dir }, base));
+    fire('stepchange', slides[i], Object.assign({ from: -1, dir }, base));
+    live.textContent = `${i + 1} / ${N} · ${slides[i].dataset.title || ''}`;
+    if (location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+  } else if (s !== step) {
+    const from = step; step = s; paint(i, s);
+    fire('stepchange', slides[i], Object.assign({ from, dir: Math.sign(s - from) }, base));
+  }
+  if (bar) bar.style.width = ((cur + 1) / N * 100) + '%';
+  fillPanel();
+}
+function next() { if (step < STEPS[cur] && !RM()) go(cur, step + 1); else if (cur < N - 1) go(cur + 1, 0, { dir: 1 }); }
+function prev() { if (step > 0 && !RM()) go(cur, step - 1); else if (cur > 0) go(cur - 1, STEPS[cur - 1], { dir: -1, instant: true }); }
+const hashIdx = () => { const m = /^#\/(\d+)/.exec(location.hash); return m ? Math.max(0, Math.min(N - 1, m[1] - 1)) : null; };
+
+function fit() {
+  if (EXP || !deck) return;
+  const aw = innerWidth - (pres ? panel.offsetWidth : 0);
+  deck.style.setProperty('--deck-scale', Math.min(aw / 1600, innerHeight / 900));
+  deck.style.setProperty('--deck-cx', aw / 2 + 'px');
+}
+
+/* G — 슬라이드 자체를 축소 배치한다(복제 없음). 다른 장은 최종 빌드 상태로 보인다. */
+function grid(v = !isGrid) {
+  if (EXP || v === isGrid) return;
+  isGrid = v; deck.classList.toggle('is-grid', v);
+  if (v) {
+    slides.forEach((sl, i) => { sl.inert = false; if (i !== cur) finalize(i); });
+    gsel = cur; layout();
+  } else {
+    slides.forEach((sl, i) => { sl.style.transform = ''; sl.inert = i !== cur; sl.classList.remove('is-sel'); });
+    gl.textContent = '';
+  }
+}
+function layout() {
+  gcols = N <= 12 ? 4 : N <= 20 ? 5 : 6;
+  const gap = 20, lab = 30, mx = 60, tw = (1600 - mx * 2 - gap * (gcols - 1)) / gcols, sc = tw / 1600, th = 900 * sc;
+  const rows = Math.ceil(N / gcols), top = Math.max(20, (900 - rows * (th + lab) - (rows - 1) * gap / 2) / 2);
+  deck.style.setProperty('--deck-gsc', sc); gl.textContent = '';
+  slides.forEach((sl, i) => {
+    const x = mx + (i % gcols) * (tw + gap), y = top + Math.floor(i / gcols) * (th + lab + gap / 2);
+    sl.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
+    const l = gl.appendChild(mk('span', '', `${pad(i + 1)}  ${sl.dataset.title || ''}`));
+    l.style.cssText = `left:${x}px;top:${y + th + 7}px;width:${tw}px`;
+  });
+  select(gsel);
+}
+const select = i => { gsel = Math.max(0, Math.min(N - 1, i)); slides.forEach((sl, k) => sl.classList.toggle('is-sel', k === gsel)); };
+function pick(i) { grid(false); if (i !== cur) go(i, 0); }
+
+/* S — 발표자 보기: 화면 오른쪽 패널, '새 창으로'를 누르면 별도 창(듀얼 모니터용) */
+const panels = () => [pres && panel, pw && !pw.closed && pw.document.querySelector('.deck-panel')].filter(Boolean);
+function fillPanel() {
+  const ps = panels(); if (!ps.length) return;
+  const sl = slides[cur], nx = slides[cur + 1], n = sl.querySelector('.notes');
+  ps.forEach(p => {
+    p.querySelector('.dp-pos').textContent = `${pad(cur + 1)} / ${pad(N)} · ${sl.dataset.title || ''}`;
+    p.querySelector('.dp-step').textContent = STEPS[cur] ? `빌드 ${step} / ${STEPS[cur]}` : '빌드 없음';
+    p.querySelector('.dp-notes').innerHTML = n ? n.innerHTML : '<p>노트 없음</p>';
+    p.querySelector('.dp-next').textContent = nx ? `다음 → ${pad(cur + 2)} · ${nx.dataset.title || ''}` : '마지막 장';
+  });
+  clock();
+}
+function clock() {
+  const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  panels().forEach(p => { p.querySelector('.dp-time').textContent = `${pad(s / 60 | 0)}:${pad(s % 60)}`; });
+}
+function startClock() { if (!t0) t0 = Date.now(); clearInterval(timer); timer = setInterval(clock, 1000); }
+function presenter(v = !pres) {
+  if (EXP) return;
+  pres = v; panel.hidden = !v; H.classList.toggle('deck-presenting', v);
+  if (v) startClock(); else if (!pw || pw.closed) clearInterval(timer);
+  fit(); fillPanel();
+}
+function wire(p, win) {
+  p.querySelector('.dp-time').onclick = () => { t0 = Date.now(); clock(); };
+  p.querySelector('.dp-pop').onclick = popout;
+  p.querySelector('.dp-close').onclick = () => (win === W ? presenter(false) : win.close());
+}
+function popout() {
+  try {
+    const w = W.open('', 'deck-presenter', 'width=960,height=680');
+    if (!w) return;
+    const css = (D.getElementById('deck-base') || {}).textContent || '';
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 보기 · ${D.title}</title><style>${css}</style></head><body class="deck-pw"><aside class="deck-panel" aria-label="발표자 보기">${PANEL}</aside></body></html>`);
+    w.document.close();
+    pw = w; wire(w.document.querySelector('.deck-panel'), w);
+    w.addEventListener('keydown', onKey);
+    w.addEventListener('pagehide', () => { if (pw === w) pw = null; });
+    presenter(false); startClock(); fillPanel();
+  } catch (e) { pw = null; }
+}
+function fullscreen() {
+  if (D.fullscreenElement || D.webkitFullscreenElement) (D.exitFullscreen || D.webkitExitFullscreen).call(D);
+  else { const f = H.requestFullscreen || H.webkitRequestFullscreen, r = f && f.call(H); if (r && r.catch) r.catch(() => {}); }
+}
+function setBuf(v) {
+  buf = v.slice(-3); gotoEl.textContent = buf ? '→ ' + buf : ''; gotoEl.classList.toggle('on', !!buf);
+  clearTimeout(bufT); if (buf) bufT = setTimeout(() => setBuf(''), 2500);
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target && e.target.closest ? e.target : null, c = e.code, k = e.key;
+  if (t && t.closest(OWN)) return;
+  if (t && t.closest('button,a[href],summary') && (k === 'Enter' || c === 'Space')) return;
+  if (isGrid) {
+    const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: gcols, ArrowUp: -gcols }[c];
+    if (mv) select(gsel + mv);
+    else if (k === 'Enter' || c === 'Space') pick(gsel);
+    else if (c === 'Escape' || c === 'KeyG') grid(false);
+    else return;
+    return e.preventDefault();
+  }
+  const dg = /^(?:Digit|Numpad)(\d)$/.exec(c);
+  if (dg) { setBuf(buf + dg[1]); return e.preventDefault(); }
+  if (k === 'Enter' && buf) { go(+buf - 1, 0); setBuf(''); return e.preventDefault(); }
+  if (k === 'Backspace' && buf) { setBuf(buf.slice(0, -1)); return e.preventDefault(); }
+  switch (c) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': case 'Space': next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': prev(); break;
+    case 'Home': go(0); break;
+    case 'End': go(N - 1); break;
+    case 'KeyF': fullscreen(); break;
+    case 'KeyS': if (pw && !pw.closed) { pw.close(); pw = null; } else presenter(); break;
+    case 'KeyG': grid(); break;
+    case 'KeyB': case 'Period': H.classList.toggle('deck-black'); break;
+    case 'Escape': if (buf) setBuf(''); else if (H.classList.contains('deck-black')) H.classList.remove('deck-black'); else if (pres) presenter(false); else return; break;
+    default: return;
+  }
+  e.preventDefault();
+}
+
+function init() {
+  deck = D.querySelector('.deck'); if (!deck) return;
+  slides = [...deck.children].filter(e => e.classList.contains('slide')); N = slides.length; STEPS = slides.map(stepsOf);
+  deck.setAttribute('role', 'region'); deck.setAttribute('aria-roledescription', '프레젠테이션'); deck.setAttribute('aria-label', D.title);
+  slides.forEach((sl, i) => {
+    sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', '슬라이드');
+    sl.setAttribute('aria-label', `${i + 1} / ${N} · ${sl.dataset.title || ''}`);
+    if (sl.dataset.num !== 'off') sl.appendChild(mk('span', 'deck-num', `${pad(i + 1)} / ${pad(N)}`)).setAttribute('aria-hidden', 'true');
+  });
+  live = D.body.appendChild(mk('div', 'deck-sr')); live.setAttribute('aria-live', 'polite');
+  if (EXP) { H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); H.dataset.deckReady = '1'; return; }
+  const ui = deck.appendChild(mk('div', 'deck-ui', '<div class="deck-progress"><i></i></div><div class="deck-goto" aria-hidden="true"></div>'));
+  bar = ui.querySelector('i'); gotoEl = ui.querySelector('.deck-goto');
+  gl = deck.appendChild(mk('div', 'deck-gl')); gl.setAttribute('aria-hidden', 'true');
+  panel = D.body.appendChild(mk('aside', 'deck-panel', PANEL)); panel.hidden = true; panel.setAttribute('aria-label', '발표자 보기'); wire(panel, W);
+  W.addEventListener('resize', fit); D.addEventListener('fullscreenchange', fit);
+  D.addEventListener('keydown', onKey);
+  D.addEventListener('click', e => {
+    const t = e.target; if (!t.closest || Date.now() - swiped < 500) return;
+    if (isGrid) { const sl = t.closest('.slide'); if (sl) pick(slides.indexOf(sl)); return; }
+    if (t.closest('.deck-panel,a,button,input,select,textarea,label,summary,[data-no-advance],[data-keys="own"]')) return;
+    if (String(W.getSelection ? W.getSelection() : '')) return;
+    next();
+  });
+  D.addEventListener('touchstart', e => { const p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  D.addEventListener('touchend', e => {
+    if (isGrid || (e.target.closest && e.target.closest(OWN + ',.deck-panel'))) return;
+    const p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = Date.now(); dx < 0 ? next() : prev(); }
+  }, { passive: true });
+  W.addEventListener('hashchange', () => { const h = hashIdx(); if (h != null && h !== cur) go(h, 0); });
+  W.addEventListener('beforeprint', () => { if (isGrid) grid(false); H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); });
+  W.addEventListener('afterprint', () => { H.classList.remove('deck-export'); const i = cur, s = step; cur = -1; go(i, s, { instant: true, dir: 0 }); });
+  fit();
+  const h = hashIdx(); go(h == null ? 0 : h, 0, { dir: 0 });
+  H.dataset.deckReady = '1';
+}
+
+W.Deck = {
+  go: (i, s) => go(i, s || 0), next, prev,
+  get index() { return cur; }, get step() { return step; }, get total() { return N; },
+  steps: i => STEPS[i == null ? cur : i] || 0, get slides() { return slides; },
+  exporting: EXP, get reduced() { return RM(); },
+  on: (type, fn) => D.addEventListener(type, e => fn(e.detail, e)),
+  grid: v => grid(v), presenter: v => presenter(v), fullscreen
+};
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+})();
+</script>
+<script id="prints">
+(() => {
+'use strict';
+  function median(values){
+    const a=values.slice().sort((a,b)=>a-b), k=Math.floor(a.length/2);
+    return a.length%2?a[k]:(a[k-1]+a[k])/2;
+  }
+  const DATA={
+    event:'모듬 런치 위크',edition:7,start:[2027,4,12],hour:'18:00',zone:'KST',
+    days:[
+      ['인증',['인증 훅','통합 로그인','권한 감사','세션 관리','일회용 링크','웹훅 서명']],
+      ['배포',['엣지 캐시','큐 재시도','예약 작업','지역 복제','배포 롤백']],
+      ['데이터',['읽기 복제','브랜치 DB','벡터 색인','스키마 비교','쿼리 계획','백업 시점','타입 생성']],
+      ['관측',['로그 전송','지연 추적','오류 알림','사용량 분석','상태 점검','요청 기록']],
+      ['협업',['팀 초대','요금 알림','공유 링크','변경 이력']]
+    ],
+    get focus(){return this.picks[2][0]},headline:['브랜치마다','데이터베이스 하나'],
+    detail:'변경한 데이터만 따로 저장합니다.',extraMB:0,
+    sample:{order:'0472',product:'노트 두 권',memo:'문 앞에 놓아 주세요',stable:'v1.6',fault:'v1.7',person:'이해솔 · 모듬 품질팀'},
+    access:[['주문자','주문을 만든 계정','본인 주문',true],['담당 기사','이 주문에 배정된 계정','배정 일치',true],['다른 기사','다른 주문에 배정된 계정','배정 불일치',false]],
+    picks:[
+      ['권한 감사',['열람 기록을','계정별로 봅니다'],['누가 어떤 주문을 열었는지,','거절된 이유까지 남습니다.'],'다른 기사의 조회를 막았나요?'],
+      ['배포 롤백',['직전 화면으로','되돌립니다'],['배포 이력에서 이전 버전을 골라','다시 서비스합니다.'],'이전 화면으로 복구할 수 있나요?'],
+      ['브랜치 DB',['원본은 두고','변경분만 씁니다'],['새 열을 추가해도 원본의','테이블 구조는 그대로입니다.'],'원본의 구조가 그대로인가요?'],
+      ['지연 추적',['느린 구간을','찾습니다'],['주문 요청 한 건을 접수부터','응답까지 구간별로 나눕니다.'],'조회 시간이 줄었나요?'],
+      ['공유 링크',['시험 주문을','공유합니다'],['링크를 연 동료에게도','계정별 열람 규칙이 적용됩니다.'],'동료도 같은 결과를 보나요?']
+    ],
+    invite:[['첫 주문을','열어 보세요'],['주문자와 담당 기사의 기록을','나란히 놓고 비교해 보세요.']],
+    timing:{baseGB:20,full:[42.8,43.2,41.5,42.3,43.9],branch:[4.2,4.1,3.9,4.3,4.0],writeMB:12},
+    trace:[['접수',20,20],['권한 확인',40,40],['데이터 조회',300,100],['응답 전송',40,40]],
+    get seconds(){return median(this.timing.branch)},
+    source:'모듬 개발팀 내부 벤치마크 · 가상 데이터'
+  };
+  const pad=n=>String(n).padStart(2,'0'), [year,month,first]=DATA.start;
+  const days=DATA.days.map(([topic,items],i)=>{
+    const date=new Date(Date.UTC(year,month-1,first+i));
+    return {topic,items,day:i+1,date:pad(date.getUTCMonth()+1)+'.'+pad(date.getUTCDate()),
+      dow:'일월화수목금토'[date.getUTCDay()]};
+  });
+  const list=days.flatMap(d=>d.items.map(name=>({d,name})));
+  const N=list.length,F=list.findIndex(f=>f.name===DATA.focus),today=list[F].d;
+  const duration=['','하루','이틀','사흘','나흘','닷새'][days.length]||days.length+'일';
+  const ordinal=['','첫째','둘째','셋째','넷째','다섯째'][today.day]+' 날';
+  const title=DATA.headline.join(' ');
+
+  // 원경 인쇄판은 칸 수를 줄여 작은 무늬들이 겹치지 않게 한다.
+  const π=Math.PI, rad=π/180, mix=(a,b,t)=>a+(b-a)*t;
+  const clamp=x=>Math.max(0,Math.min(1,x)), ramp=(t,start,len)=>clamp((t-start)/len);
+  const smooth=t=>t*t*(3-2*t);
+  const u=n=>n.toFixed(5)+'px', rep=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+  const r=n=>Math.round(n*10)/10;
+  function print(kind,i,inv){
+    let body='';
+    const n=i<5?8:i<13?6:4;
+    if(kind===0){
+      // A bent checkerboard. Shared edges keep the positive and negative tiles registered.
+      const p=(a,b)=>{
+        const x=a*520/n,y=b*540/n;
+        return r(x+45*Math.sin(y*π/270+x*.004))+','+r(y+39*Math.sin(x*π/260-y*.003));
+      };
+      const edge=(x,y,dx,dy)=>rep(5,k=>'L'+p(x+dx*(k+1)/5,y+dy*(k+1)/5));
+      body='<path d="'+rep(n+2,k=>rep(n+2,j=>{
+        const x=j-1,y=k-1;
+        return (x+y)%2?'':'M'+p(x,y)+edge(x,y,1,0)+edge(x+1,y,0,1)+edge(x+1,y+1,-1,0)+edge(x,y+1,0,-1)+'Z';
+      }))+'"/>';
+    }else if(kind===1){
+      const step=540/n;
+      body='<path fill="none" stroke="currentColor" stroke-width="'+r(step*.5)+'" d="'+rep(n+6,j=>{
+        const y=r((j-3)*step);
+        return 'M-10 '+y+'h80c197 0 161 202 362 202h100';
+      })+'"/>';
+    }else if(kind===2){
+      const w=520/n;
+      body=rep(n,j=>rep(n,k=>{
+        const a=.31+.17*Math.cos((k-j*.7)*2*π/n);
+        return '<circle cx="'+r(w*(k+.5))+'" cy="'+r(540*(j+.5)/n)+'" r="'+r(w*a)+'"/>';
+      }));
+    }else if(kind===3){
+      const stride=520/(n+1);
+      body='<g stroke="currentColor" stroke-width="'+r(stride*.5)+'" fill="none">'+
+        rep(n+4,j=>'<circle cx="100" cy="508" r="'+r((j+.5)*stride)+'"/>')+'</g>';
+    }else if(kind===4){
+      const h=540/n;
+      body='<path fill="none" stroke="currentColor" stroke-width="'+r(h*.56)+'" d="'+
+        rep(n+4,k=>'M-5 '+r((k-2)*h)+'l133 98 133-98 133 98 133-98')+'"/>';
+    }else if(kind===5){
+      const w=520/n;
+      body='<path d="'+rep(n,k=>'M'+r(w*k)+' 0h'+r(w*.49)+'v207l'+r(w)+' 120v220h-'+r(w*.49)+'V327l-'+r(w)+'-120Z')+
+        'M0 207l'+r(w*.49)+' 120v220H0Z"/>';
+    }else{
+      const s=520/n;
+      body='<path d="'+rep(n,j=>rep(n,k=>'M'+r(k*s)+' '+r(j*540/n)+'h'+r(s)+'a'+r(s)+' '+r(540/n)+' 0 0 1 -'+r(s)+' '+r(540/n)+'Z'))+'"/>';
+    }
+    return '<svg class="art'+(inv?' inverse':'')+'" viewBox="0 0 520 540" preserveAspectRatio="none" aria-hidden="true">'+body+'</svg>';
+  }
+  const order=[0,1,2,3,5,6,4,0,2,5,3,1,6,0,4,2,5,3,6,1,0,5,4,2,6,3,1,0];
+
+  // 520 × 684 × 4. 번호 사이의 간격을 맞추기 위해 가까운 쪽 재단선을 기준으로 한다.
+  const lens=1300,H=684,W=520;
+  function rack(edge,top,height,yaw,roll){
+    const sn=Math.sin(yaw*rad),cs=Math.cos(yaw*rad),a=roll*rad;
+    const scale=height/H, arm=W*.5*scale*cs;
+    return {x:edge-arm*Math.cos(a),y:top+height*.5-arm*Math.sin(a),
+      z:lens*(1-1/scale)+W*.5*sn,yaw,roll};
+  }
+
+  function present(c,p,cast,z){
+    const back=Math.cos(rad*p.yaw)<0;
+
+    const tr='translate3d('+u(p.x)+','+u(p.y)+',0) rotateZ('+p.roll.toFixed(4)+'deg) perspective('+u(lens)+') translateZ('+u(p.z)+') rotateY('+p.yaw.toFixed(4)+'deg)';
+    if(tr!==c.tr){
+      c.el.style.transform=tr;
+      c.tr=tr;
+    }
+    if(z!==c.z){c.el.style.zIndex=z;c.z=z}
+    if(back!==c.back){
+      c.recto.style.visibility=back?'hidden':'visible';
+      c.verso.style.visibility=back?'visible':'hidden';
+      c.back=back;
+    }
+    c.shades.forEach((shadow,j)=>{
+      if(!shadow)return;
+      const amount=Number(back)===j?cast:0;
+      const value=(amount*.42).toFixed(3);
+      if(shadow.style.opacity!==value)shadow.style.opacity=value;
+    });
+  }
+
+  function week(root){
+    const st=root.querySelector('.stage');
+    const find=s=>st.querySelector(s), pack=find('.pack'), place=find('.place'),
+      intro=find('.intro'), calendar=find('.schedule'), dates=find('.dates');
+    find('.mast span').textContent=DATA.event;
+    find('.mast sup').textContent=pad(DATA.edition);
+    find('.when').innerHTML='<span>'+year+'.'+days[0].date+'<i></i>'+days[days.length-1].date+'</span><span><b>매일</b>'+DATA.hour+' '+DATA.zone+'</span>';
+    intro.innerHTML=duration+' 동안 새 기능<br><strong>'+N+'</strong>개를 공개합니다';
+    calendar.innerHTML='<div class="sum">공개 일정<b>총 '+N+'개</b></div>'+days.map(d=>
+      '<div class="line'+(d===today?' today':'')+'"><span class="mono">'+d.date+'</span><b>'+d.topic+'</b><span>'+d.items.length+'개</span></div>').join('');
+    find('.source').innerHTML='<b>'+DATA.event+' '+pad(DATA.edition)+'</b><i></i>'+DATA.source;
+    place.querySelector('b').textContent=pad(F+1);
+    st.setAttribute('aria-label',DATA.event+' '+year+'년 '+duration+' 동안 새 기능 '+N+'개 공개. '+
+      days.map(d=>d.date+' '+d.topic+' '+d.items.length+'개').join(', ')+'. '+ordinal+' '+(F+1)+'번째 기능. '+
+      title+'. '+DATA.detail+' 복제 시간 '+DATA.seconds+'초, 초기 추가 용량 '+DATA.extraMB+'MB. '+DATA.source);
+    const feature=`
+      <div class="stamp"><span><b>${ordinal}</b> <span class="mono">${today.date}</span> (${today.dow})</span>
+        <span>기능 <span class="mono">${pad(F+1)} / ${N}</span></span></div>
+      <div class="daynum">${pad(today.day)}</div>
+      <svg class="branch" viewBox="0 0 114 200" aria-hidden="true">
+        <path d="M0 0h12v200H0zM20 0h12v200H20zM40 0h12v200H40z"/>
+        <path fill="none" stroke="currentColor" stroke-width="12" d="M6 123c0-50 62-50 62-100V0M26 145c0-50 62-50 62-100V0M46 167c0-50 62-50 62-100V0"/>
+      </svg>
+      <h3>${DATA.headline.join('<br>')}</h3><p>${DATA.detail}</p>
+      <div class="metrics"><div>복제 시간<strong><span>${DATA.seconds}</span>초</strong></div>
+        <div>초기 추가 용량<strong><span>${DATA.extraMB}</span><span class="unit">MB</span></strong></div></div>`;
+
+    function face(item,i,back){
+      const hot=back&&i===F,neg=(i%2===0)===back,kind=(order[i%order.length]+(back?0:3))%7;
+      const label='<div class="edition"><div><b>'+item.name+'</b><span class="mono">'+item.d.date+' &nbsp; '+DATA.hour+'</span></div><span class="serial">'+pad(i+1)+'</span></div>';
+      return '<div class="cover'+(back?' verso':'')+(hot?' feature':neg?' neg':'')+'">'+
+        (hot?feature:print(kind,i,(i%3===1)===back)+label+'<div class="shade"></div>')+'</div>';
+    }
+    const leaves=list.map((item,i)=>{
+      const el=document.createElement('div');
+      el.className=i?'leaf':'leaf lead';
+      el.innerHTML='<div class="side l"></div><div class="side r"></div>'+face(item,i,false)+face(item,i,true);
+      pack.appendChild(el);
+      const recto=el.querySelector('.cover'),verso=el.querySelector('.verso');
+      return {el,recto,verso,shades:[recto.querySelector('.shade'),verso.querySelector('.shade')]};
+    });
+
+    // One tick per release. The five groups separate into the dated rows.
+    const ticks=[];
+    dates.innerHTML=list.map(()=>'<path/>').join('');
+    const marks=Array.from(dates.children);
+    days.forEach((day,j)=>day.items.forEach((_,k)=>{
+      const i=ticks.length;
+      ticks.push({path:marks[i],from:901+i*20.4+j*18,to:1316+k*33,row:j});
+    }));
+    function indexAt(t){
+      const wipe=smooth(ramp(t,765,295));
+      intro.style.clipPath='inset(0 0 0 '+(wipe*100)+'%)';
+      intro.style.transform='translateX('+u(62*wipe)+')';
+      intro.style.visibility=wipe===1?'hidden':'visible';
+      const open=smooth(ramp(t,1090,220));
+      calendar.style.opacity=open;
+      calendar.style.transform='translateX('+u((1-open)*18)+')';
+      for(const tick of ticks){
+        const p=smooth(ramp(t,790+tick.row*24,428));
+        const x=mix(tick.from,tick.to,p),y=mix(747,505+tick.row*66,p);
+        const w=mix(14.5,28,p),h=mix(31,8,p),s=mix(9,2.5,p);
+        tick.path.setAttribute('d','M'+r(x)+' '+r(y+h)+'l'+r(s)+' -'+r(h)+'h'+r(w)+'l-'+r(s)+' '+r(h)+'Z');
+      }
+    }
+
+    function home(i,spread){
+      const f=i/(N-1),firstCard=i===0;
+      const before=rack(246+1302*f*(1.64-.64*f),222-68*f,
+        94+491*(1-f)**1.68,firstCard?-36:-43+11*f,-9+7*f);
+      if(!spread||i===F) return before;
+      let after;
+      if(i<F){
+        const k=i/(F-1);
+        after=rack(169+330*k*(1.39-.39*k),228-36*k,
+          585-341*k*(1.27-.27*k),firstCard?-45:-64+3*k,-9+6*k);
+      }else{
+        const k=(i-F-1)/(N-F-2);
+        after=rack(726+822*k*(1.46-.46*k),204-50*k,
+          96+130*(1-k)**1.2,-31-5*Math.sin(π*k),-3+2*k);
+      }
+      const p={};
+      for(const key in before)p[key]=mix(before[key],after[key],spread);
+      return p;
+    }
+    const start=260,interval=42,turn=480,hit=start+F*interval,redirect=180,flight=800;
+    const depart=hit+redirect,hold=Math.max(depart+flight,start+(N-1)*interval+turn);
+
+    function pose(i,t,spread){
+      const p=home(i,spread),a=ramp(t,start+i*interval,turn);
+      if(i===F){
+        // On the second half of the turn the *printed verso* faces the audience.
+        // Interpolate inverse camera distance to control apparent speed on approach.
+        const d=smooth(ramp(t,hit,redirect)),v=ramp(t,depart,flight);
+        const fly=smooth(v),sweep=Math.sin(π*fly);
+        p.yaw=mix(p.yaw,-137,d)-43*fly;
+        p.roll=mix(p.roll,-12,d)*(1-fly)-10*sweep;
+        p.x=mix(p.x-34*d,1014,fly)-117*sweep;
+        p.y=mix(p.y-23*d,450,fly)-4*sweep;
+        const mag=mix(lens/(lens-p.z)+.054*d,1,fly);
+        p.z=lens-lens/mag-2*fly;
+        p.lift=d;
+      }else{
+        // Slow through the foreshortened edge without stopping at it.
+        const b=ramp(a,0,.35),c=ramp(a,.35,.65);
+        const q=.27*smooth(b)+.73*smooth(c)+.52*(.35*b*b*(b-1)+.65*c*(1-c)**2);
+        const pulse=Math.sin(π*q);
+        p.yaw-=180*q;
+        p.roll+=18*Math.sin(2*π*q)*pulse;
+        p.y-=pulse*(i===0?84:56)*(1-.48*i/N);
+        p.z+=86*pulse;
+        p.x-=pulse*14;
+        p.lift=pulse;
+      }
+      return p;
+    }
+    function scene(ms){
+      const t=Math.min(hold,Math.max(0,ms));
+      const spread=smooth(ramp(t,hit+24,flight+redirect-24));
+      place.style.opacity=smooth(ramp(t,depart+365,395));
+      indexAt(t);
+      let cast=0;
+      for(let i=0;i<N;i++){
+        const p=pose(i,t,spread);
+        present(leaves[i],p,cast,i===F&&t>=hit+92?N+2:N-i);
+        cast=i===F?p.lift*(1-smooth(ramp(t,depart,275))):p.lift;
+      }
+    }
+
+
+    return {scene,stops:[700,1320,Math.max(2200,hold)],entry:0};
+  }
+
+  // 실제 순번, 날짜, 측정치는 장을 만들기 전에 한 번 확정한다.
+  const all=(scope,sel)=>Array.from(scope.querySelectorAll(sel));
+  const serial=item=>pad(list.indexOf(item)+1);
+  const pick=days.map((d,i)=>list.find(item=>item.d===d&&item.name===DATA.picks[i][0]));
+  const timing=DATA.timing, totalTime=j=>DATA.trace.reduce((s,t)=>s+t[j],0);
+  const values={...DATA.sample,total:N,hour:DATA.hour+' '+DATA.zone,focusNo:pad(F+1),
+    firstDate:days[0].date,weekday:days[0].dow+'요일',seconds:DATA.seconds,
+    base:timing.baseGB+' GB',trials:timing.branch.length,initial:DATA.extraMB+' MB',
+    written:(DATA.extraMB+timing.writeMB)+' MB',before:totalTime(1),saved:totalTime(1)-totalTime(2)};
+  const slides=all(document,'.deck>.slide');
+  const mark=`<svg viewBox="0 0 74 48" aria-hidden="true">${rep(4,i=>`<path d="M${19*i} 13l17 -13v35l-17 13z"/>`)}</svg>`;
+  const ink='var(--ink)';
+  function populate(s){
+    const get=q=>s.querySelector(q), day=days[+s.dataset.day-1];
+    if(!get('.stage')){
+      const heading=day?`<em>${pad(day.day)}</em>${day.topic} <span class="mono">${day.date} (${day.dow}) &nbsp; ${DATA.hour} ${DATA.zone}</span>`:s.dataset.label;
+      s.insertAdjacentHTML('afterbegin',`<header class="topline"><span class="brand">${mark}${DATA.event}<sup>${pad(DATA.edition)}</sup></span><span>${heading}</span></header>`);
+      s.insertAdjacentHTML('beforeend',`<div class="source"><b>${DATA.event} ${pad(DATA.edition)}</b><i></i>${get('.plot,.ledger')||s.dataset.wave==='trace'?DATA.source:'모듬 개발팀 · 가상 프로젝트'}</div>`);
+    }
+    if(get('[data-headline]'))get('[data-headline]').innerHTML=DATA.headline.map(t=>t.replace(/ (\S+)$/,'<br>$1')).join('<br>');
+    all(s,'[data-v]').forEach(el=>el.textContent=values[el.dataset.v]);
+    all(s,'[data-bars]').forEach(el=>el.innerHTML=rep(+el.dataset.bars,()=>'<i></i>'));
+    if(get('.book')) get('.book').innerHTML=days.map((d,i)=>`<article>
+      <header class="row">${d.topic}<span class="mono">${d.date} (${d.dow})</span></header>
+      <div class="print-cut" data-art="${[0,5,2,3,6][i]}"></div>
+      ${list.filter(it=>it.d===d).map(it=>`<div class="row item${it===pick[i]?' key':''}"><span class="big">${serial(it)}</span>${it.name}</div>`).join('')}</article>`).join('');
+    if(get('.checklist'))get('.checklist').innerHTML=pick.map((it,i)=>`<div>
+      <span class="mono">${it.d.date}</span><b>${it.d.topic}</b>
+      <span class="print-cut" data-art="${[2,4,5,1,0][i]}"></span>
+      <span class="line-name"><span class="big">${serial(it)}</span>${it.name}</span>
+      <span class="detail">${DATA.picks[i][3]}</span></div>`).join('');
+    all(s,'[data-art]').forEach(el=>{el.innerHTML=print(+el.dataset.art,8,false);el.firstElementChild.setAttribute('data-bleed','')});
+    if(get('.barcode'))get('.barcode').innerHTML=rep(71,i=>`<path d="M${i*7} 0v66h${[2,4,6,1,3,2,6,5,1][(i*i+3*i+Math.floor(i/8))%9]}v-66Z" />`);
+    if(get('.portrait-field'))get('.portrait-field').innerHTML=rep(20,i=>
+      `<circle fill="none" stroke="currentColor" stroke-width="11" cx="319" cy="267" r="${30+23*i}"/>`);
+    if(get('.audit-map'))audit(get('.audit-map'));
+    if(get('.routes'))routes(get('.routes svg'));
+    if(get('.fork-plate'))get('.fork-plate svg').innerHTML=`<g fill="none" stroke="currentColor" stroke-width="17">
+      ${rep(6,i=>`<path d="M${680+i*32} 690V-10M${680+i*32} ${570-i*48}c0 -190 240 -155 240 -352v-255"/>`)}</g>`;
+    if(get('.zero'))zero(get('.zero'));
+    if(get('[data-chart="timing"]'))bench(get('.plot'));
+    if(get('[data-chart="trace"]'))trace(get('.plot'));
+  }
+
+  function audit(box){
+    const rows=DATA.access;
+    box.innerHTML=`<svg viewBox="0 0 1496 525" aria-hidden="true">
+      ${rows.map((row,i)=>`<g ${i===2?'data-step="1"':''}>
+      ${rep(4,k=>`<path d="M320 ${45+180*i+10*k}h765" fill="none" stroke="currentColor" stroke-width="5" ${row[3]?'':'stroke-dasharray="18 10"'}/>`)}
+      <path d="M1085 ${32+i*180}l22 28-22 28Z"/></g>`).join('')}
+      <g fill="var(--ink)" stroke="currentColor" stroke-width="6">
+        ${rep(3,i=>`<ellipse cx="699" cy="${60+i*180}" rx="167" ry="56"/>`)}</g>
+      <g stroke="currentColor" stroke-width="8" fill="none">
+        ${rep(2,i=>rep(7,k=>`<path d="M${601+24*k} ${60+180*i}l19 18 34 -38"/>`))}
+        <g data-step="1">${rep(7,k=>`<path d="M${607+27*k} 393l25 54m0 -54 -25 54"/>`)}</g>
+      </g></svg>`+rows.map(([who,id,why,yes],i)=>`<div class="role" style="top:${180*i}px">
+      <b>${who}</b><span>${id}</span></div><div class="decision ${yes?'':'denied'}" style="top:${180*i}px" ${i===2?'data-step="1"':''}>
+      <b>${yes?'열람 허용':'열람 거절'}</b><span>${why}</span></div>`).join('');
+  }
+
+  function routes(svg){
+    // 여섯 줄은 같은 버전 경로의 양각과 음각이다.
+    const lines=(fn)=>rep(6,i=>`<path d="${fn(i*16)}" fill="none" stroke="currentColor" stroke-width="9"/>`);
+    svg.innerHTML=lines(i=>`M0 ${257+i}H283C414 ${257+i} 402 ${127+i} 548 ${127+i}H839`)+
+      `<path d="M836 100l90 67-90 67z"/><g data-step="1">${lines(i=>`M283 ${257+i}h111c190 0 206 162 374 162h86c167 0 128 -162 310 -162h268`)}<path d="M1426 235l70 62-70 62z"/></g>`;
+  }
+  function zero(box){
+    const svg=box.querySelector('svg');
+    svg.setAttribute('aria-label',String(DATA.extraMB));
+    if(DATA.extraMB){
+      box.innerHTML=`<span style="font-size:${Math.min(420,680/String(DATA.extraMB).length)}px">${DATA.extraMB}</span><span>MB</span>`;
+      return;
+    }
+    svg.innerHTML=`<g fill="none" stroke="currentColor">${rep(9,i=>{
+      const x=11+17*i,y=12+19*i,w=451-2*x,h=620-2*y;
+      return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w/2}" stroke-width="10"/>`;
+    })}</g>`;
+  }
+
+  // 가로축 눈금, 막대 끝, 읽기용 숫자는 같은 길이 함수에서 얻는다.
+  const txt=(x,y,text,cls='',align='start')=>`<text class="${cls}" x="${x}" y="${y}" text-anchor="${align}">${text}</text>`;
+  const rule=(x,y,w,h=0,weight=2)=>`<path stroke="currentColor" stroke-width="${weight}" d="M${x} ${y}l${w} ${h}"/>`;
+  const rect=(x,y,w,h,fill='currentColor',cls='')=>`<rect class="${cls}" x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}"/>`;
+  const number=v=>v.toFixed(1);
+  let instance=0;
+  function graph(box,alt,content){
+    box.innerHTML=`<svg role="img" aria-label="${alt}" viewBox="0 0 1496 505">${content}</svg>`;
+  }
+  function bench(box){
+    const data=[timing.full,timing.branch],measures=data.map(median);
+    const scale=2*Math.ceil(Math.max(...data.flat())/10), x=v=>189+v*720/(5*scale);
+    const name=['전체 복사','브랜치'],stripe='slash'+instance++;
+    const alt=data.map((row,i)=>name[i]+' 중앙값 '+number(measures[i])+'초. '+row.join(', ')+'초').join('. ');
+    graph(box,alt,`<defs><pattern id="${stripe}" width="18" height="20" patternUnits="userSpaceOnUse" patternTransform="skewX(-18)"><path d="M0 0h12v20H0Z"/></pattern></defs>`+
+      rule(0,2,1496,0,4)+txt(0,51,'중앙값  /  초')+txt(1100,51,'회차')+txt(1294,51,'전체 복사','','end')+txt(1492,51,'브랜치','','end')+rule(0,78,1496)+
+      rep(6,i=>rule(x(i*scale),i?403:108,0,i?20:315,1)+txt(x(i*scale),464,i*scale,'measure axis','middle'))+
+      rep(2,i=>{
+        const y=133+i*169,w=x(measures[i])-x(0);
+        return `<g ${i?'data-step="1"':''}>${txt(0,y+62,name[i],'major')}${rect(x(0),y,w,99,i?ink:'url(#'+stripe+')',i?'draw':'')}${txt(x(0)+w+16,y+61,number(measures[i])+'초','measure')}</g>`;
+      })+rep(data[0].length,i=>{
+        const y=130+i*78;
+        return txt(1102,y,pad(i+1),'measure')+txt(1294,y,number(data[0][i]),'measure','end')+`<g data-step="1">${txt(1492,y,number(data[1][i]),'measure','end')}</g>`+rule(1100,y+24,396,0,1);
+      }));
+  }
+  function trace(box){
+    const prefix='trace'+instance++,set=DATA.trace, width=1150/Math.max(totalTime(1),totalTime(2));
+    const shades=[ink,'url(#'+prefix+'a)','url(#'+prefix+'b)','url(#'+prefix+'c)'];
+    const alt=[1,2].map(j=>(j===1?'따로':'함께')+' 조회 '+totalTime(j)+'ms. '+set.map(d=>d[0]+' '+d[j]+'ms').join(', ')).join('. ');
+    graph(box,alt,`<defs>
+      <pattern id="${prefix}a" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="7.5" cy="7.5" r="6"/></pattern>
+      <pattern id="${prefix}b" width="25" height="25" patternTransform="skewX(-20)" patternUnits="userSpaceOnUse"><path d="M0 0h15v25H0Z"/></pattern>
+      <pattern id="${prefix}c" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M0 0h9v9H0ZM9 9h9v9H9Z"/></pattern>
+      </defs>`+rule(0,2,1496,0,4)+rep(2,i=>{
+        let pos=176;
+        const bars=set.map((row,k)=>{
+          const w=row[i+1]*width;
+          const b=rect(pos,45+i*126,w,88,shades[k]);
+          pos+=w;
+          return b;
+        }).join('');
+        return `<g ${i?'data-step="1"':''}>${txt(0,99+i*126,i?'함께 조회':'따로 조회','major')}<g class="${i?'draw':''}">${bars}</g>${txt(pos+21,99+i*126,totalTime(i+1)+' ms','measure')}</g>`;
+      })+rule(0,307,1496)+txt(0,354,'구간')+txt(0,413,'따로 조회')+`<g data-step="1">${txt(0,470,'함께 조회')}</g>`+
+        set.map((d,k)=>{
+          const x=207+k*330;
+          return rect(x,330,58,28,shades[k])+txt(x+73,354,d[0])+txt(x+73,413,d[1],'measure')+`<g data-step="1">${txt(x+73,470,d[2],'measure')}</g>`;
+        }).join(''));
+  }
+
+  // 각 뒷면의 원판. 모두 456×250 재단선 안에서만 보인다.
+  function emblem(day){
+    const art=[
+      `<path fill-rule="evenodd" d="M0 125Q228 -119 456 125Q228 369 0 125ZM108 125a120 120 0 1 0 240 0a120 120 0 1 0-240 0Z"/>
+       ${rep(6,i=>`<circle cx="228" cy="125" r="${12+18*i}" stroke="currentColor" stroke-width="10" fill="none"/>`)}
+       <circle cx="228" cy="125" r="25"/>`,
+      rep(8,i=>`<path d="M${127+45*i} 1l-125 124 125 124h26l-125 -124 125 -124Z"/>`),
+      rep(6,i=>`<path fill="none" stroke="currentColor" stroke-width="16" d="M0 ${104+i*25}H456M48 ${104+i*25}c130 0 96 -140 243 -140h165"/>`),
+      rep(10,i=>`<path d="M-10 ${22+i*23}h${95+i*3}l40 -51 57 96 48 -141 62 127 36 -31h140" fill="none" stroke="currentColor" stroke-width="11"/>`),
+      rep(4,i=>rep(2,j=>`<rect x="${8+i*20+j*153}" y="${18+i*20}" width="${287-i*40}" height="${214-i*40}" rx="${106-i*20}" stroke="currentColor" stroke-width="12" fill="none"/>`))
+    ];
+    return `<svg viewBox="0 0 456 250" class="emblem" aria-hidden="true">${art[day]}</svg>`;
+  }
+  // 배열은 중심 x·y, 투영 높이, Y축 각도, 종이 기울기 순이다.
+  const layouts={
+    rise:{
+      seats:[[48,344,419,-38,-13],[235,335,366,-48,-9],[414,320,300,-50,-6],[586,300,300,-48,-4],[720,278,248,-49,-1],[851,262,206,-41,1]],
+      slot:[423,315,89,270,-6],finish:[1237,452,680,0,0],arc:[-72,-39],drift:[-12,38],rank:i=>i
+    },
+    reverse:{
+      seats:[[1493,336,390,42,12],[1291,349,396,47,8],[1080,357,399,47,5],[899,370,354,51,2],[710,374,293,60,-2]],
+      slot:[710,374,87,287,-2],finish:[323,450,684,0,0],arc:[69,-43],drift:[35,-25],rank:i=>i
+    },
+    stack:{
+      seats:[[410,169,543,-73,-91],[397,235,551,-70,-91],[378,365,534,-73,-90],[380,488,560,-69,-90],[366,553,577,-68,-90],[350,620,595,-68,-90],[358,689,599,-67,-90]],
+      slot:[379,353,516,72,0],finish:[1115,450,684,0,0],arc:[-24,51],drift:[-116,0],rank:i=>6-i
+    },
+    trace:{
+      seats:[[706,604,318,-53,-10],[877,604,238,-54,-7],[1042,612,308,-54,-5],[1194,611,336,-53,-2],[1366,611,366,-48,3],[1557,589,382,-47,8]],
+      slot:[878,607,91,250,-6],finish:[326,450,684,0,0],arc:[65,17],drift:[10,35],rank:i=>5-i
+    },
+    link:{
+      seats:[[721,526,476,-27,-12],[920,429,506,-32,-3],[1179,386,455,-35,6],[1460,393,495,-36,12]],
+      slot:[1193,399,113,405,4],finish:[326,552,507,0,-4],arc:[48,-92],drift:[94,20],rank:i=>i
+    },
+    return:{
+      seats:[[795,695,174,-37,-20],[839,677,241,-41,-14],[1299,606,298,-48,-4],[1421,582,355,-56,8],[1474,429,422,-47,15],[1525,302,344,-46,20]],
+      slot:[1292,607,67,236,5],finish:[992,432,590,0,-7],arc:[42,-94],drift:[32,21],rank:i=>5-i
+    }
+  };
+  const border=(w,h)=>{
+    const edge=Math.min(w*.23,h*.22,34);
+    return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${rep(4,i=>{
+      const x=i%2?w-2:2,y=i<2?2:h-2;
+      return `<path stroke="currentColor" stroke-width="3.5" fill="none" d="M${x} ${y+(i<2?edge:-edge)}V${y}h${i%2?-edge:edge}"/>`;
+    })}</svg>`;
+  };
+  function sequence(sl){
+    const id=sl.dataset.wave,cfg=layouts[id],day=(+sl.dataset.day||1)-1,
+      pack=sl.querySelector('.pack'),items=list.filter(it=>it.d===days[day]),focus=items.indexOf(pick[day]);
+    const {slot:[sx,sy,sw,sh,angle],finish:[tx,ty,th,,tr],arc,drift}=cfg;
+    const [name,head,copy]=DATA.picks[day],current=items[focus];
+    const [headline,explain]=id==='return'?DATA.invite:[head,copy];
+    const back=`<div class="stamp"><b>${name}</b><span class="mono">${serial(current)} / ${N}</span></div>
+      ${emblem(day)}<h3>${headline.join('<br>')}</h3><p>${explain.join('<br>')}</p>`;
+    pack.setAttribute('role','img');
+    pack.setAttribute('aria-label',days[day].topic+' 기능. '+items.map(x=>x.name).join(', ')+'. '+serial(current)+' '+name+'. '+headline.join(' ')+'. '+explain.join(' '));
+    pack.innerHTML=`<div class="vacancy" style="width:${sw}px;height:${sh}px;left:${sx-sw/2}px;top:${sy-sh/2}px;transform:rotate(${angle}deg)">${border(sw,sh)}${serial(current)}</div>`;
+    const gap=pack.firstElementChild;
+    const cards=items.map((it,i)=>{
+      const el=document.createElement('div'),num=list.indexOf(it);
+      el.className='leaf';
+      const side=flip=>{
+        const chosen=flip&&i===focus,negative=(i%2===0)===flip;
+        const label=`<div class="edition"><div><b>${it.name}</b><span class="mono">${it.d.date} &nbsp; ${DATA.hour}</span></div><span class="serial">${serial(it)}</span></div>`;
+        const pattern=print((order[num%order.length]+(flip?0:3)+day)%7,i,negative);
+        return `<div class="cover${flip?' verso':''}${chosen?' feature':negative?' neg':''}">${chosen?back:pattern+label+'<div class="shade"></div>'}</div>`;
+      };
+      el.innerHTML='<div class="side l"></div><div class="side r"></div>'+side(false)+side(true);
+      pack.appendChild(el);
+      const recto=el.querySelector('.cover'),verso=el.querySelector('.verso');
+      return {el,recto,verso,shades:[recto.querySelector('.shade'),verso.querySelector('.shade')]};
+    });
+    const gapMS=52,turn=480,hit=cfg.rank(focus)*gapMS+54;
+    const release=hit+180, flight=id==='link'?900:800, end=release+flight;
+    function scene(ms){
+      const leave=smooth(ramp(ms,release,flight)),swing=Math.sin(π*leave),contact=smooth(ramp(ms,hit,180));
+      gap.style.opacity=smooth(ramp(ms,release+130,410));
+      cards.forEach((card,i)=>{
+        const [x,y,h,yaw,roll]=cfg.seats[i], index=cfg.rank(i);
+        const direction=yaw>0?1:-1;
+        const pulse=smooth(ramp(ms,54+index*gapMS,turn)),arcTurn=Math.sin(π*pulse);
+        const p={x:x+drift[0]*arcTurn,y:y+drift[1]*arcTurn,z:lens*(1-H/h)+64*arcTurn,
+          yaw:yaw+direction*180*pulse,roll:roll+direction*13*arcTurn};
+        if(i===focus){
+          p.x=mix(x,tx,leave)+arc[0]*swing;
+          p.y=mix(y,ty,leave)+arc[1]*swing-25*contact*(1-leave);
+          p.yaw=mix(yaw,135*direction,contact)+45*direction*leave;
+          p.roll=mix(roll+direction*7*contact,tr,leave)-direction*11*swing;
+          p.z=lens*(1-H/mix(h+contact*28,th,leave))-2*leave;
+        }
+        const cast=Math.sin(π*smooth(ramp(ms,54+(index-1)*gapMS,turn)));
+        present(card,p,index?cast:0,i===focus&&ms>=hit+75?items.length+2:items.length-index);
+      });
+    }
+    return id==='return'?{scene,entry:0,stops:[end]}:{scene,entry:0,stops:[hit,end]};
+  }
+
+  // 장마다 시계를 하나만 둔다. 역방향 입력도 직전에 그린 프레임에서 이어 간다.
+  const controllers=new Map();
+  for(const sl of slides){
+    populate(sl);
+    if(!sl.dataset.wave)continue;
+    const model=sl.dataset.wave==='week'?week(sl):sequence(sl);
+    let request=0,at=model.entry;
+    const draw=t=>{model.scene(t);at=t};
+    const stop=()=>{cancelAnimationFrame(request);request=0};
+    const jump=t=>{stop();draw(t)};
+    const play=({step,from,instant})=>{
+      stop();
+      const target=model.stops[step];
+      if(instant){draw(target);return}
+      const start=from===-1?model.entry:at;
+      const length=Math.abs(target-start),zero=performance.now();
+      if(!length){draw(target);return}
+      draw(start);
+      function animate(now){
+        const time=clamp((now-zero)/length);
+        draw(mix(start,target,time));
+        request=time<1?requestAnimationFrame(animate):0;
+      }
+      request=requestAnimationFrame(animate);
+    };
+    sl.renderAt=ms=>jump(Number.isFinite(ms)?ms:model.stops.at(-1));
+    controllers.set(sl,{play,stop});
+  }
+  Deck.on('slidechange',({prev})=>controllers.get(prev)?.stop());
+  Deck.on('stepchange',d=>controllers.get(d.slide)?.play(d));
+})();
+</script>
+</body>
+</html>

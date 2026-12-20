@@ -1,0 +1,24 @@
+slug: deck-card-cascade
+display_name: Card Cascade
+track: deck
+family: perspective-card-cascade
+summary: 모듬 런치 위크의 새 기능 28개를 흑백 카드로 펼치고, 닷새의 대표 기능을 한 장씩 꺼내 배송 메모를 만드는 과정을 보여 주는 18장짜리 브라우저 발표 덱이다.
+axes: { color: monochrome-accent, type: heavy-display, layout: perspective, space: balanced, motion: mechanical }
+use_case: 런치 위크 · 기능 출시 발표 · 연간 회고
+sources:
+  - { title: "Launch Week — Supabase — 움직임 문법만 참고. 기울어진 카드가 차례로 넘어가는 동작을 쓰고 무늬, 지면, 문구는 새로 설계했다.", url: "https://supabase.com/launch-week", type: motion-reference }
+license: "디자인 명세·토큰·템플릿은 이 저장소 라이선스를 따른다. 모듬과 등장인물, 주문 및 측정 기록은 모두 가상이다."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 18
+preview_slide: 1
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [1, 4, 6, 9, 13, 15, 18]
+fonts:
+  - { name: Pretendard, role: "한글 제목·본문·기능명, 600–900", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Inter Tight, role: "카드 번호·회차·대표 측정값, 800", license: OFL-1.1, url: "https://fonts.google.com/specimen/Inter+Tight" }
+  - { name: JetBrains Mono, role: "날짜·시각·버전·코드·측정 기록, 600", license: OFL-1.1, url: "https://fonts.google.com/specimen/JetBrains+Mono" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

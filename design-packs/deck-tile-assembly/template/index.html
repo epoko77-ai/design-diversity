@@ -1,0 +1,1256 @@
+<!doctype html>
+<!--
+  고치는 법 · 나눔장부 / deck-tile-assembly
+  색과 글꼴은 두 번째 style의 :root, 장별 바탕은 data-theme에서 바꾼다.
+  장 추가·삭제는 주석부터 section 끝까지 한 묶음으로 한다. data-title은 그리드와 발표자 보기의 제목,
+  data-chapter는 머리글이다. 공통 그림은 body 첫 svg에 있다. data-art는 하단 그림 함수와 짝을 이룬다.
+  차트 데이터와 사례는 맨 아래 DATA만 고친다. data-v는 계산 결과를 받을 자리다.
+  발표자 노트는 각 aside.notes, 순차 공개는 data-step, 타일 전용 빌드는 data-steps로 지정한다.
+  발표는 →, 노트는 S, 인쇄는 ?export. 엔진 갱신은 python3 check_deck.py deck-tile-assembly --sync
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>나눔장부 · 영수증 한 장, 정산까지 네 단계</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@800&amp;display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style id="deck-base">
+/*! deck_base.css v1.0 · design-diversity 'HTML 발표' 공통 엔진 CSS · 2026-11-28
+ * <style id="deck-base">에 그대로 인라인한다(수정 금지). 팩 CSS는 그 뒤 <style>에서 덮어쓴다.
+ * 팩이 :root에서 재정의하는 변수
+ *   --deck-letterbox 레터박스 · --deck-ui-fg 장 번호·진행 막대 색 · --deck-accent 그리드 선택 테두리 · --deck-focus 포커스 링
+ *   --deck-dur / --deck-ease 장 전환 · --deck-step-dur 기본 빌드 페이드 · --deck-ui-font 장 번호 글꼴
+ *   --deck-panel-bg / --deck-panel-fg / --deck-panel-w 발표자 보기 · --deck-grid-bg 그리드 바탕
+ * 단계 요소의 기본 페이드는 :where()라 특이성이 0이다. 팩 규칙이 언제나 이기므로 단계 요소에 opacity를 직접 주지 않는다.
+ */
+:root{--deck-letterbox:#0b0b0c;--deck-ui-fg:currentColor;--deck-accent:#ffd21f;--deck-focus:#ffd21f;--deck-dur:.42s;--deck-ease:cubic-bezier(.2,.7,.2,1);--deck-step-dur:.45s;--deck-ui-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--deck-panel-bg:#141414;--deck-panel-fg:#ececec;--deck-panel-w:400px;--deck-grid-bg:#0b0b0c}
+html,body{margin:0;height:100%}
+body{background:var(--deck-letterbox);overflow:hidden}
+.deck{position:absolute;left:var(--deck-cx,50%);top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--deck-scale,1));transform-origin:50% 50%;overflow:hidden}
+.slide{position:absolute;left:0;top:0;width:1600px;height:900px;box-sizing:border-box;overflow:hidden;opacity:0;visibility:hidden;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s linear var(--deck-dur)}
+.slide.is-active{opacity:1;visibility:visible;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s}
+.slide>.notes{display:none}
+:where(.slide [data-step]:not([data-build=custom])){opacity:0;transition:opacity var(--deck-step-dur) var(--deck-ease)}
+:where(.slide [data-step].on:not([data-build=custom])){opacity:1}
+.deck-num{position:absolute;right:48px;bottom:30px;z-index:5;font:500 14px/1 var(--deck-ui-font);letter-spacing:.08em;color:var(--deck-ui-fg);opacity:.6;pointer-events:none}
+.deck-ui{position:absolute;left:0;right:0;bottom:0;z-index:20;color:var(--deck-ui-fg);pointer-events:none}
+.deck-progress{position:absolute;left:0;right:0;bottom:0;height:4px}
+.deck-progress i{display:block;width:0;height:100%;background:currentColor;opacity:.45;transition:width .5s var(--deck-ease)}
+.deck-goto{position:absolute;left:48px;bottom:22px;padding:6px 12px;font:600 18px/1.2 var(--deck-ui-font);background:var(--deck-panel-bg);color:var(--deck-panel-fg);opacity:0;transition:opacity .15s}
+.deck-goto.on{opacity:1}
+.deck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.deck :focus-visible,.deck-panel :focus-visible{outline:3px solid var(--deck-focus);outline-offset:3px}
+.deck-black .deck{visibility:hidden}
+/* G — 그리드 */
+.deck.is-grid{background:var(--deck-grid-bg)}
+.deck.is-grid .slide{opacity:1;visibility:visible;transform-origin:0 0;cursor:pointer;transition:opacity .25s}
+.deck.is-grid .slide.is-active{transition:transform .4s var(--deck-ease)}
+.deck.is-grid .slide *{pointer-events:none}
+.deck.is-grid .slide.is-sel{outline:calc(4px / var(--deck-gsc,.2)) solid var(--deck-accent)}
+.deck.is-grid .deck-ui{display:none}
+.deck-gl{position:absolute;inset:0;z-index:30;display:none;pointer-events:none;font:500 13px/1.2 var(--deck-ui-font);color:var(--deck-panel-fg)}
+.deck.is-grid .deck-gl{display:block}
+.deck-gl span{position:absolute;white-space:pre;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+/* S — 발표자 보기 */
+.deck-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;box-sizing:border-box;width:var(--deck-panel-w);padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--deck-panel-bg);color:var(--deck-panel-fg);font:16px/1.6 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:auto;word-break:keep-all;overflow-wrap:break-word}
+.deck-panel[hidden]{display:none}
+.deck-panel header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dp-pos{font:600 13px/1.4 var(--deck-ui-font);letter-spacing:.04em}
+.dp-time{font:600 36px/1 var(--deck-ui-font);font-variant-numeric:tabular-nums;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.dp-step,.dp-next{margin:0;font:500 13px/1.4 var(--deck-ui-font);opacity:.7}
+.dp-next{padding-top:12px;border-top:1px solid}
+.dp-notes{flex:1;font-size:20px;line-height:1.65;overflow:auto}
+.dp-notes p{margin:0 0 .7em}
+.deck-panel footer{display:flex;gap:8px}
+.deck-panel footer button{padding:8px 12px;font:500 13px/1 system-ui,sans-serif;color:inherit;background:none;border:1px solid;border-radius:2px;cursor:pointer;opacity:.8}
+body.deck-pw{overflow:auto;background:var(--deck-panel-bg)}
+.deck-pw .deck-panel{position:static;width:auto;min-height:100vh}
+.deck-pw .dp-pop{display:none}
+/* ?export · 인쇄 — 전 장 최종 빌드, 세로 적층, 장마다 쪽 나눔 */
+html.deck-export,html.deck-export body{height:auto;overflow:visible}
+html.deck-export .deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}
+html.deck-export .slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page}
+html.deck-export .slide [data-step]:not([data-build=custom]){opacity:1}
+html.deck-export *,html.deck-export *::before,html.deck-export *::after{transition:none!important;animation:none!important}
+html.deck-export .deck-ui,html.deck-export .deck-gl,html.deck-export .deck-panel{display:none}
+@page{size:1600px 900px;margin:0}
+@media print{html,body{height:auto;overflow:visible}.deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}.slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide [data-step]:not([data-build=custom]){opacity:1}.deck-ui,.deck-gl,.deck-panel,.deck-sr{display:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.deck *,.deck *::before,.deck *::after{transition-duration:0s!important;animation:none!important}.slide{transition:none!important}}
+</style>
+<style>
+:root{
+ --paper:#F7F5EF;--ink:#161616;--apricot:#FFB088;--mint:#8FDCBF;--sky:#98C5F2;--red:#FF5533;--muted:#56554F;
+ --ko:Pretendard,"Apple SD Gothic Neo",sans-serif;--num:"Inter Tight",var(--ko);
+ --deck-dur:150ms;--deck-step-dur:260ms;--deck-ease:cubic-bezier(.22,.7,.25,1);
+ --deck-ui-font:var(--num);--deck-ui-fg:var(--red);--deck-letterbox:var(--ink);--deck-panel-bg:var(--ink);--deck-panel-fg:var(--paper);--deck-grid-bg:var(--ink);--deck-accent:var(--red);--deck-focus:var(--red)
+}
+.slide,.slide *{box-sizing:border-box;margin:0;padding:0}
+.slide{--bg:var(--paper);--fg:var(--ink);background:var(--bg);color:var(--fg);font:800 32px/1.22 var(--ko);font-variant-numeric:tabular-nums;letter-spacing:-.035em;word-break:keep-all;isolation:isolate;-webkit-font-smoothing:antialiased}
+.slide[data-theme=dark]{--bg:var(--ink);--fg:var(--paper)}
+.slide[data-theme=peach]{--bg:var(--apricot)}
+.slide[data-theme=sky]{--bg:var(--sky)}
+.slide[data-theme=mint]{--bg:var(--mint)}
+.slide svg{display:block;fill:currentColor}
+.art,.sheet{position:absolute;inset:0;width:1600px;height:900px;pointer-events:none}
+.slide .head,.deck-num{position:absolute;top:52px;height:40px;display:flex;align-items:center;line-height:1;white-space:nowrap}
+.head{left:128px;right:252px;font-size:28px;letter-spacing:-.045em;gap:12px}
+.head span{margin-left:auto;font-size:20px;font-weight:650;letter-spacing:-.025em}
+.slide .deck-num{right:128px;bottom:auto;color:inherit;opacity:1;font:800 20px/1 var(--num);letter-spacing:-.015em;gap:10px;font-variant-numeric:tabular-nums}
+.deck-num i{width:26px;height:2px;background:currentColor}
+.at,.title,.foot,.cap,.poster,.display,.table,.topic,.portrait{position:absolute}
+.title{top:132px;left:128px;width:1344px;white-space:nowrap;font-size:64px;letter-spacing:-.04em;line-height:1.15;font-weight:800}
+.poster{font-size:100px;line-height:1.12;letter-spacing:-.045em;font-weight:800}
+.display,.num{font-family:var(--num);letter-spacing:-.04em;line-height:1;font-weight:800}
+small{font-family:var(--ko);font-size:.5em;font-weight:800;margin-left:.08em}
+.topic{font-size:26px;line-height:1.4;font-weight:700;letter-spacing:-.025em}
+.cap{font-size:20px;font-weight:650;letter-spacing:-.018em;line-height:1.35}
+.foot{top:768px;left:128px;font-size:19px;font-weight:600;letter-spacing:-.018em;color:var(--muted)}
+[data-theme=dark] .foot{color:var(--paper)}
+.table{display:grid;align-items:center;line-height:1.15}
+.table>div{display:flex;justify-content:space-between;align-items:center;height:100%}
+.table span{font-weight:650;font-size:25px;letter-spacing:-.023em}
+.table b{font-weight:800}
+.portrait{left:960px;top:244px;width:512px;aspect-ratio:4/3;background:var(--apricot)}
+.portrait :is(svg,img){width:100%;height:100%;object-fit:cover;display:block}
+.portrait figcaption{margin-top:18px;text-align:right;font-size:17px;font-weight:600;letter-spacing:-.015em}
+.reveal{clip-path:inset(0 100% 0 0);transition:clip-path .48s var(--deck-ease)}
+.reveal.on{clip-path:inset(0)}
+.flow .opening,.flow h3{font:800 68px/1.1 var(--ko);letter-spacing:-.04em;word-spacing:.03em;white-space:nowrap}
+.flow .opening span{position:absolute;left:128px;display:flex;align-items:center;height:95px;top:402.5px}
+.flow .opening span+span{top:497.5px}
+.flow .opening span:last-child{left:1096px}
+.flow h3{position:absolute;left:128px;top:120px;line-height:80px;clip-path:inset(100% 0 0)}
+.flow .sequence{position:absolute;display:flex;left:128px;top:520px;width:1344px;justify-content:space-between;list-style:none;line-height:1}
+.flow .sequence li{display:flex;align-items:center;justify-content:center;gap:15px;width:240px;height:52px;font-size:32px;white-space:nowrap;opacity:0}
+.flow .sequence svg{width:30px;height:42px;flex:none}
+.flow .outcome{opacity:0}
+.flow .claim,.flow .source{position:absolute;left:128px;white-space:nowrap;line-height:1.2}
+.flow .claim{top:692px;font-size:34px}
+.flow .source{top:752px;letter-spacing:-.018em;font-size:18px;font-weight:600;color:var(--muted)}
+.flow .minutes{position:absolute;top:682px;display:flex;align-items:baseline;letter-spacing:-.045em;font:800 92px/100px var(--num);white-space:nowrap;font-variant-numeric:tabular-nums}
+.flow .minutes small{font:800 50px/1 var(--ko);margin-left:4px;letter-spacing:-.04em}
+.flow .before{right:362px}.flow .after{left:1358px}
+@media print{.reveal{clip-path:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<!-- 한 칸에 인쇄할 앞면. 기준 좌표는 칸의 중심이다. -->
+        <path id="c06-s" d="M-45-45H45V45H-45Z"/>
+        <path id="c06-t" d="M-45 45 45-45V45Z"/>
+        <path id="c06-u" d="M-45 45V-45H45Z"/>
+        <path id="c06-q" d="M-45-45A90 90 0 0 1 45 45H-45Z"/>
+        <path id="c06-a" d="M-45 45A90 90 0 0 1 45-45V45Z"/>
+        <path id="c06-d" d="M-45 45A90 90 0 0 0 45-45H-45Z"/>
+        <path id="c06-i" d="M45-45H0A45 45 0 0 0 0 45H45Z"/>
+        <path id="c06-h" d="M-45-45H0A45 45 0 0 1 0 45H-45Z"/>
+        <path id="c06-j" d="M-45-45H45V0A45 45 0 0 1-45 0Z"/>
+        <path id="c06-arrow" d="M-27-5H8L-6-19 1-26 27 0 1 26-6 19 8 5H-27Z"/>
+        <path id="c06-cross" d="M-5 0H5M0-5V5" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+        <clipPath id="c06-cell"><rect x="-58" y="-58" width="116" height="116"/></clipPath>
+        <!-- 뒷면의 네 원화. 각 타일은 자신의 1/4만 인쇄한다. -->
+        <g id="c06-receipt">
+          <path d="M6 64V6H64V19H19V64ZM176 6H234V64H221V19H176ZM6 176H19V221H64V234H6ZM221 176H234V234H176V221H221Z"/>
+          <path fill="var(--apricot)" d="M38 28H202V212L181.5 196 161 212 140.5 196 120 212 99.5 196 79 212 58.5 196 38 212Z"/>
+          <path d="M63 47H140V63H63ZM63 81H177V91H63ZM63 100H158V110H63ZM63 141H177V149H63ZM63 160H98V180H63ZM135 160H177V180H135Z"/>
+        </g>
+        <g id="c06-folder">
+          <path d="M2 33H97L121 57H210V211H2Z"/>
+          <path fill="var(--mint)" d="M24 100V65L176 8 207 99Z"/>
+          <path d="M33 104V80L209 35 225 110Z"/>
+          <path fill="var(--paper)" d="M34 119V92L211 56V117Z"/>
+          <path fill="var(--mint)" d="M2 92H238V205A29 29 0 0 1 209 234H31A29 29 0 0 1 2 205Z"/>
+          <path d="M27 147H96V191H27Z"/>
+          <path fill="var(--mint)" d="M38 158H85V165H38ZM38 173H68V180H38Z"/>
+        </g>
+        <g id="c06-plane">
+          <path d="M81 138 235 5 132 181 81 231Z"/>
+          <path fill="var(--sky)" d="M1 92 235 5 81 138ZM108 160 235 5 183 237Z"/>
+          <path d="M7 163 42 128 51 137 16 172ZM0 219 52 167 61 176 9 228Z"/>
+        </g>
+        <g id="c06-done">
+          <circle cx="120" cy="120" r="119" fill="var(--red)"/>
+          <path d="M41 122 65 98 102 135 173 64 197 88 102 183Z"/>
+        </g>
+        <g id="c06-link" fill="none" stroke="var(--ink)" stroke-width="4.5">
+          <path d="M-34 0H32M13-19 32 0 13 19"/>
+        </g>
+
+<symbol id="brand" viewBox="0 0 34 34"><path d="M0 0H16V16A16 16 0 0 1 0 0ZM0 18H16V34H0ZM18 18A16 16 0 0 1 34 34H18Z"/><path fill="var(--red)" d="M18 16 34 0V16Z"/></symbol>
+<!-- 얼굴·옷깃·앞머리는 서로 다른 격자 칸의 경계에서 만난다. -->
+<symbol id="seo" viewBox="0 0 240 240">
+ <path d="M34 152V91a86 86 0 0 1 172 0v61Z"/>
+ <path fill="var(--apricot)" d="M64 72h112v41a56 56 0 0 1-35 52v36H99v-36a56 56 0 0 1-35-52Z"/>
+ <path d="M62 102V50h116v47l-36-36-41 41V78l-24 24Z"/>
+ <path fill="none" stroke="var(--ink)" stroke-width="6" d="M100 107v12m42-12v12m-34 17q12 11 24 0"/>
+ <path fill="var(--paper)" d="M18 240a64 64 0 0 1 64-64h17l21 24 21-24h17a64 64 0 0 1 64 64Z"/>
+ <path d="M70 176h29l21 24 21-24h29l-50 57Z"/>
+ <circle cx="188" cy="131" r="9" fill="var(--red)"/>
+</symbol>
+<symbol id="min" viewBox="0 0 240 240">
+ <path d="M57 121 37 61h26V25h42l16-16h46l36 36v76Z"/>
+ <path fill="var(--apricot)" d="M61 65h118v48a59 59 0 0 1-38 55v28H99v-28a59 59 0 0 1-38-55Z"/>
+ <path fill="var(--sky)" d="M15 240a64 64 0 0 1 64-64h20a21 21 0 0 0 42 0h20a64 64 0 0 1 64 64Z"/>
+ <path d="M61 65h48L61 99ZM179 65l-32-8 32 33Z"/>
+ <g fill="none" stroke="var(--ink)" stroke-width="7"><circle cx="91" cy="105" r="20"/><circle cx="149" cy="105" r="20"/><path d="M111 105h18m-22 36h26"/></g>
+ <path d="M70 176h13v64H70Zm87 0h13v64h-13Z"/>
+</symbol>
+<symbol id="bill" viewBox="0 0 240 240">
+ <path fill="var(--apricot)" d="M24 0H216V240l-24-18-24 18-24-18-24 18-24-18-24 18-24-18-24 18Z"/>
+ <path d="M46 24h96v21H46zm0 40h148v9H46zm0 20h117v9H46zm0 51h148v6H46zm0 21h38v21H46zm75 0h73v21h-73z"/>
+</symbol>
+</defs></svg>
+<div class="deck">
+<!-- 01 · 표지 -->
+<section class="slide flow" data-title="영수증 한 장, 정산까지 네 단계" data-art="cover">
+ <h1 class="deck-sr">영수증 한 장, 정산까지 네 단계</h1>
+ <svg class="sheet" viewBox="0 0 1600 900" aria-hidden="true"><g class="construction">
+        <path class="ruling" fill="none" stroke="var(--ink)" stroke-opacity=".17" stroke-width="1.3"/>
+        <g class="register"></g>
+      </g>
+      <g class="trace" fill="var(--ink)" fill-opacity=".045" stroke="var(--ink)" stroke-width="2.25"></g>
+      <g class="chart" opacity="0">
+        <path d="M0 252H1600M0 492H1600" stroke="var(--ink)" stroke-width="1.3" stroke-opacity=".26"/>
+        <g class="pins"></g>
+        <use href="#c06-link" x="432" y="372"/>
+        <use href="#c06-link" x="800" y="372"/>
+        <use href="#c06-link" x="1168" y="372"/>
+      </g>
+      <g class="rail" opacity="0">
+        <path d="M128 625H1472" stroke="var(--ink)" stroke-width="1.3" stroke-opacity=".26"/>
+      </g>
+      <g class="pieces"></g>
+    </svg>
+ <div class="opening" aria-hidden="true"><span>영수증 한 장,</span><span>정산까지</span><span>단계</span></div>
+ <aside class="notes">팀 점심을 대신 결제해 본 분이 계신가요? 오늘은 영수증 한 장으로 어떻게 정산을 마치는지 나눔장부에서 보여 드릴게요.</aside>
+</section>
+
+<!-- 02 · 답사팀의 이야기 -->
+<section class="slide" data-theme="sky" data-title="서윤의 월말" data-chapter="답사팀 이야기" data-art="quote">
+ <blockquote class="poster" style="left:128px;top:300px;font-size:82px;line-height:1.23">사진은 찍어 뒀는데<br>누구랑 먹었는지<br>기억이 안 났어요.</blockquote>
+ <p class="topic" style="left:128px;top:704px">한서윤 &nbsp;·&nbsp; 물결기획 답사팀</p>
+ <figure class="portrait">
+  <svg viewBox="0 0 512 384" aria-hidden="true">
+   <path fill="var(--mint)" d="M0 0h512v384H0z"/>
+   <path fill="var(--paper)" d="M0 192V0h192a192 192 0 0 1-192 192M384 0h128v128H384Z"/>
+   <path d="M384 128 512 0v128zM0 384V256h128Z"/>
+   <path fill="var(--sky)" d="M384 384a128 128 0 0 1 128-128v128Z"/>
+   <use href="#seo" x="80" y="32" width="352" height="352"/>
+   <path stroke="var(--sky)" stroke-width="4" d="M128 0v141m256-141v141M0 256h120m272 0h120"/>
+  </svg>
+  <figcaption>이미지 교체 · 4:3</figcaption>
+ </figure>
+ <aside class="notes">물결기획은 가상의 행사 기획사입니다. 서윤 씨는 답사를 마치고 월말마다 사진첩과 대화방을 번갈아 보며 참석자 이름을 찾았습니다.</aside>
+</section>
+
+<!-- 03 · 오늘의 영수증 -->
+<section class="slide" data-theme="peach" data-title="세 사람의 점심값" data-art="meal" data-chapter="답사팀 이야기">
+ <h2 class="at" style="left:128px;top:167px;font-size:48px">답사팀의<br>점심 한 끼</h2>
+ <p class="at" style="right:128px;bottom:119px;text-align:right;font-size:30px">개인 카드로<br>한 번에 결제</p>
+ <div class="at" style="left:600px;top:209px;width:400px;text-align:center">
+  <p style="font-size:50px" data-v="shop"></p><p style="font-size:23px;margin-top:13px;font-weight:650" data-v="date"></p>
+ </div>
+ <div class="table" style="left:606px;top:342px;width:388px;height:142px;grid-template-rows:1fr 1fr;font-size:30px">
+  <div><span data-v="meal"></span><b data-v="unit"></b></div><div><span>수량</span><b data-v="qty"></b></div>
+ </div>
+ <div class="at" style="top:521px;left:606px;font-size:24px">합계</div>
+ <strong class="display" style="right:606px;top:562px;font-size:78px"><span data-v="amount"></span><small>원</small></strong>
+ <aside class="notes">답사를 마친 세 사람이 함께 먹은 점심입니다. 서윤 씨가 개인 카드로 전액을 냈습니다. 나중에 회사가 돌려줄 금액은 영수증의 합계입니다.</aside>
+</section>
+
+<!-- 04 · 수기 정산 시간 -->
+<section class="slide" data-title="수기 정산 시간" data-art="manual" data-chapter="수기 정산">
+ <h2 class="title">정산 한 건에 <span data-v="before"></span>분이 걸렸습니다</h2>
+ <p class="topic" style="top:236px;left:128px">수기 정산에 들인 평균 작업 시간</p>
+ <div class="at" style="left:1214px;top:236px;font-size:24px">한 칸에 1분</div>
+ <div class="chartText"></div>
+ <p class="at" data-step="1" style="left:128px;top:694px;font-size:36px" data-v="longest"></p>
+ <p class="foot" data-v="study"></p>
+ <aside class="notes">영수증을 모으고, 비용 항목을 고르고, 요청서를 작성하고, 지급 결과를 기록한 시간을 더했습니다. 다음 키로 가장 오래 걸린 일을 짚습니다. 결재를 기다린 시간은 뺐습니다.</aside>
+</section>
+
+<!-- 05 · 한 문장 선언 -->
+<section class="slide" data-theme="dark" data-title="다시 쓰지 않는 금액" data-art="sheet" data-chapter="나눔장부의 원칙">
+ <h2 class="poster" style="left:778px;top:326px;font-size:87px">한 번 읽은 금액은<br>다시 쓰지<br>않습니다.</h2>
+ <p class="topic" style="left:780px;top:730px">영수증에서 요청서로, 요청서에서 장부로.</p>
+ <aside class="notes">같은 금액을 요청서와 장부에 옮겨 적는 일을 줄였습니다. 처음 읽은 금액을 확인하고 나면 그 값이 지급 기록까지 이어집니다.</aside>
+</section>
+
+<!-- 06 · 승인 카드의 네 단계 -->
+<section class="slide flow" data-title="정산까지 네 단계" data-art="process" data-steps="1">
+ <svg class="sheet" viewBox="0 0 1600 900" aria-hidden="true"><g class="construction">
+        <path class="ruling" fill="none" stroke="var(--ink)" stroke-opacity=".17" stroke-width="1.3"/>
+        <g class="register"></g>
+      </g>
+      <g class="trace" fill="var(--ink)" fill-opacity=".045" stroke="var(--ink)" stroke-width="2.25"></g>
+      <g class="chart" opacity="0">
+        <path d="M0 252H1600M0 492H1600" stroke="var(--ink)" stroke-width="1.3" stroke-opacity=".26"/>
+        <g class="pins"></g>
+        <use href="#c06-link" x="432" y="372"/>
+        <use href="#c06-link" x="800" y="372"/>
+        <use href="#c06-link" x="1168" y="372"/>
+      </g>
+      <g class="rail" opacity="0">
+        <path d="M128 625H1472" stroke="var(--ink)" stroke-width="1.3" stroke-opacity=".26"/>
+      </g>
+      <g class="pieces"></g>
+    </svg>
+ <div class="opening" aria-hidden="true"><span>영수증 한 장,</span><span>정산까지</span><span>단계</span></div>
+ <h3>영수증 한 장, 정산까지 네 단계</h3>
+ <ol class="sequence">
+      <li><svg viewBox="0 0 475 665" aria-hidden="true"></svg>영수증 촬영</li>
+      <li><svg viewBox="0 0 475 665" aria-hidden="true"></svg>자동 분류</li>
+      <li><svg viewBox="0 0 475 665" aria-hidden="true"></svg>정산 요청</li>
+      <li><svg viewBox="0 0 475 665" aria-hidden="true"></svg>정산 완료</li>
+    </ol>
+
+ <div class="outcome">
+  <p class="claim">한 건당 평균 <span data-v="saved"></span>분을 아꼈습니다.</p>
+  <p class="source" data-v="source"></p>
+  <span class="minutes before"><span data-v="before"></span><small>분</small></span>
+  <span class="minutes after"><span data-v="after"></span><small>분</small></span>
+ </div>
+ <aside class="notes">화살표를 한 번 누르면 숫자 4가 네 단계로 펼쳐집니다. 촬영과 분류, 요청, 완료까지 서윤 씨의 점심 한 건을 직접 따라가 보겠습니다.</aside>
+</section>
+
+<!-- 07 · 영수증에서 읽어 온 값 -->
+<section class="slide" data-title="촬영 후 확인할 세 곳" data-chapter="영수증 촬영" data-art="scan" data-steps="1">
+ <h2 class="title">사진과 나란히 놓고 확인하세요</h2>
+ <div class="table" style="left:842px;top:291px;height:384px;width:630px;grid-template-rows:repeat(3,1fr);font-size:43px">
+  <div><span>결제일</span><b data-v="date"></b></div>
+  <div><span>가게 이름</span><b data-v="shop"></b></div>
+  <div><span>결제 금액</span><b data-v="won"></b></div>
+ </div>
+ <p class="topic" style="left:844px;top:728px">잘못 읽은 곳은 값을 눌러 고칩니다.</p>
+ <aside class="notes">영수증의 네 모서리가 다 나오게 찍습니다. 다음 키로 세 줄을 짚어 보세요. 결제일, 가게 이름, 합계가 원본과 같은지 확인합니다.</aside>
+</section>
+
+<!-- 08 · 자동 분류 -->
+<section class="slide" data-theme="mint" data-title="식비로 자동 분류" data-art="sort" data-chapter="자동 분류">
+ <h2 class="title">어느 항목에 넣을까요?</h2>
+ <p class="cap" style="left:128px;top:326px">가게 이름</p>
+ <p class="at" style="left:128px;top:378px;font-size:67px" data-v="shop"></p>
+ <p class="at" style="left:128px;top:482px;font-size:35px" data-v="won"></p>
+ <p class="cap" style="left:995px;top:461px">추천 항목</p>
+ <strong class="poster" style="left:990px;top:498px;font-size:109px" data-v="category"></strong>
+ <p class="at" style="left:128px;top:747px;font-size:32px">나눔장부가 가게 이름을 보고 항목을 추천합니다.</p>
+ <aside class="notes">나눔장부가 식당 결제 내역을 식비로 분류했습니다. 실제 용도가 추천과 다르면 항목을 눌러 바꿀 수 있습니다.</aside>
+</section>
+
+<!-- 09 · 사용 목적과 참석자 -->
+<section class="slide" data-title="사진에 없는 정보" data-art="memo" data-chapter="자동 분류">
+ <h2 class="title">누구와 왜 먹었는지 적어 둡니다</h2>
+ <p class="cap" style="left:128px;top:289px">사용 목적</p>
+ <p class="poster" style="left:127px;top:342px;font-size:78px" data-v="reason"></p>
+ <p class="cap" style="left:128px;top:541px">참석자</p>
+ <p class="at" style="left:128px;top:596px;font-size:46px" data-v="people"></p>
+ <p class="topic" style="left:128px;top:751px">이 메모가 정산 요청서에 그대로 들어갑니다.</p>
+ <aside class="notes">서윤 씨가 월말마다 찾던 두 가지입니다. 사용 목적을 쓰고 함께 식사한 사람을 선택하면 나중에 대화방을 뒤질 일이 줄어듭니다.</aside>
+</section>
+
+<!-- 10 · 정산 요청 -->
+<section class="slide" data-theme="sky" data-title="요청서 보내기" data-art="send" data-chapter="정산 요청" data-steps="1">
+ <h2 class="title">이제 팀장에게 보냅니다</h2>
+ <div class="table" style="left:128px;top:277px;height:435px;width:622px;grid-template-rows:repeat(5,1fr);font-size:32px">
+  <div><span>요청자</span><b data-v="owner"></b></div>
+  <div><span>받는 사람</span><b data-v="lead"></b></div>
+  <div><span>사용 목적</span><b data-v="reason"></b></div>
+  <div><span>항목</span><b data-v="category"></b></div>
+  <div><span>요청 금액</span><b data-v="won"></b></div>
+ </div>
+ <p data-step="1" class="topic" style="left:949px;top:750px">영수증과 메모를 함께 보냈습니다.</p>
+ <aside class="notes">받는 사람과 요청 금액을 읽어 주세요. 다음 키를 누르면 사진과 메모가 요청서 한 장에 담겨 팀장에게 갑니다.</aside>
+</section>
+
+<!-- 11 · 확인과 보완 -->
+<section class="slide" data-title="누락된 내용 보완" data-art="return" data-chapter="정산 요청">
+ <h2 class="title">참석자 이름이 빠졌다면?</h2>
+ <p class="at" style="top:313px;left:480px;width:640px;text-align:center">“참석자 이름을 적어 주세요.”</p>
+ <p class="at reveal" data-step="1" data-build="custom" style="top:575px;left:480px;width:640px;text-align:center">“세 사람 모두 적어 뒀어요.”</p>
+ <div class="at" style="left:128px;top:638px;width:288px;text-align:center" data-v="owner"></div>
+ <div class="at" style="left:1184px;top:638px;width:288px;text-align:center" data-v="lead"></div>
+ <p class="topic" style="left:128px;top:760px">보완 요청을 받으면 기존 요청서를 고쳐 다시 보냅니다.</p>
+ <aside class="notes">여기서 잠깐, 메모를 빠뜨린 경우도 살펴봅니다. 팀장이 보완할 부분을 남기면 요청자는 그 건을 다시 열어 고칩니다. 새 영수증을 등록할 필요가 없습니다.</aside>
+</section>
+
+<!-- 12 · 중복 확인 -->
+<section class="slide" data-theme="peach" data-title="같은 결제 찾기" data-chapter="정산 요청" data-art="duplicate">
+ <h2 class="title">같은 결제를 두 번 올렸다면?</h2>
+ <div class="at" style="left:128px;top:234px;font-size:26px">먼저 보낸 요청</div>
+ <div class="at" style="right:128px;top:234px;font-size:26px">새로 올린 사진</div>
+ <div class="table" style="left:556px;top:326px;height:270px;width:488px;grid-template-rows:repeat(3,1fr);font-size:34px">
+  <div><span>결제일</span><b data-v="shortDate"></b></div><div><span>가게</span><b data-v="shop"></b></div><div><span>금액</span><b data-v="won"></b></div>
+ </div>
+ <p class="at" style="top:724px;left:128px;font-size:35px">세 값이 같으면 원본을 대조하고, 중복된 요청은 보내지 마세요.</p>
+ <aside class="notes">같은 날 같은 식당에서 같은 금액을 두 번 쓸 수도 있습니다. 그래서 세 값이 일치해도 중복이라고 단정하지 않고, 결제 시각과 원본을 확인합니다.</aside>
+</section>
+
+<!-- 13 · 요청부터 입금까지 -->
+<section class="slide" data-title="승인과 입금의 차이" data-art="timeline" data-chapter="지급 일정">
+ <h2 class="title">승인 다음 날, 입금됐습니다</h2>
+ <div class="chartText"></div>
+ <p class="topic" style="left:128px;top:744px">팀장이 승인하면 경리 담당자가 송금하고 지급일을 기록합니다.</p>
+ <aside class="notes">다시 서윤 씨의 사례입니다. 점심을 먹은 날 오후에 팀장이 승인했고 그다음 날 회사가 송금했습니다. 승인 알림만 보고 정산이 끝났다고 생각하지 않도록 안내해 주세요.</aside>
+</section>
+
+<!-- 14 · 지급 기록 -->
+<section class="slide" data-theme="dark" data-title="입금 확인과 정산 완료" data-art="stamp" data-chapter="정산 완료">
+ <h2 class="at" style="left:807px;top:201px;font-size:46px">서윤 씨가 돌려받은 금액</h2>
+ <p class="display" style="left:800px;top:295px;font-size:158px"><span data-v="amount"></span><small style="font-size:61px">원</small></p>
+ <div class="table" style="left:808px;top:526px;width:664px;height:196px;grid-template-rows:1fr 1fr">
+  <div><span>입금일</span><b data-v="paid"></b></div><div><span>장부 상태</span><b style="color:var(--mint)">정산 완료</b></div>
+ </div>
+ <aside class="notes">회사에서 실제로 보낸 금액과 날짜를 기록하면 장부에 정산 완료로 표시됩니다. 서윤 씨도 계좌 입금 내역을 대조해 확인합니다.</aside>
+</section>
+
+<!-- 15 · 작업별 전후 비교 -->
+<section class="slide" data-title="어디서 시간을 아꼈을까" data-art="compare" data-chapter="베타 결과">
+ <h2 class="title">어디서 시간을 아꼈을까요?</h2>
+ <div class="chartText"></div>
+ <p class="foot" data-v="study"></p>
+ <aside class="notes">같은 참여자가 같은 영수증을 수기로 한 번, 나눔장부로 한 번 처리했습니다. 요청자와 담당자가 직접 일한 시간을 합친 뒤 한 건당 평균을 냈습니다. 다음 키로 두 번째 기록과 차이를 보여 주세요.</aside>
+</section>
+
+<!-- 16 · 절약 시간 -->
+<section class="slide" data-theme="mint" data-title="한 건당 절약 시간" data-art="saving" data-chapter="베타 결과">
+ <h2 class="at" style="left:128px;top:164px;font-size:42px">한 건당 평균</h2>
+ <p class="poster" style="left:1060px;top:527px;font-size:108px"><span class="deck-sr" data-v="saved"></span>분을</p>
+ <p class="at" style="left:1064px;top:661px;font-size:60px">아꼈습니다.</p>
+ <p class="topic" style="left:1066px;top:305px">수기 정산 &nbsp;<span data-v="before"></span>분<br>나눔장부 &nbsp;<span data-v="after"></span>분</p>
+ <p class="foot" data-v="study" style="top:801px;color:var(--ink)"></p>
+ <aside class="notes">두 평균의 차이입니다. 실제 입금을 기다리는 시간은 그대로일 수 있습니다. 줄어든 것은 서류와 장부를 처리하는 데 들인 시간입니다.</aside>
+</section>
+
+<!-- 17 · 월간 환산 -->
+<section class="slide" data-title="우리 팀 한 달로 환산" data-art="month" data-chapter="팀별 예상 시간">
+ <h2 class="title">한 달에 <span data-v="cases"></span>건을 정산한다면?</h2>
+ <div class="at" style="top:270px;left:128px;font-size:25px">영수증 한 장이 정산 한 건입니다.</div>
+ <div class="at" style="top:555px;left:128px;font-size:38px">한 건당 <span data-v="saved"></span>분씩 <span data-v="cases"></span>건이면</div>
+ <div class="display" style="top:612px;left:128px;font-size:80px"><span data-v="sum"></span><small>분</small></div>
+ <div class="display" style="top:558px;right:128px;font-size:142px" data-step="1"><span data-v="hours"></span><small>시간</small> <span data-v="minutes"></span><small>분</small></div>
+ <p class="foot">예상 절약 시간 &nbsp;·&nbsp; 가상 베타 평균을 적용한 예시로, 실제 절약 시간은 팀마다 다릅니다.</p>
+ <aside class="notes">여기서는 우리 팀의 한 달 처리 건수를 가정합니다. 실제로 한 달 동안 관찰한 결과와 구분해 주세요. 다음 키를 누르면 분을 시간으로 환산합니다.</aside>
+</section>
+
+<!-- 18 · 팀 설정 -->
+<section class="slide" data-theme="sky" data-title="처음 팀을 만들 때" data-art="roles" data-chapter="첫 사용 준비">
+ <h2 class="title">먼저 두 담당자를 정하세요</h2>
+ <div class="at" style="left:340px;top:316px">
+  <p style="font-size:25px">승인 담당</p><p style="margin:12px 0 14px;font-size:54px" data-v="lead"></p>
+  <p style="font-size:28px;font-weight:650">영수증과 사용 목적을 확인합니다.</p>
+ </div>
+ <div class="at" style="left:880px;top:552px">
+  <p style="font-size:25px">지급 담당</p><p style="margin:12px 0 14px;font-size:54px" data-v="payer"></p>
+  <p style="font-size:28px;font-weight:650">송금한 뒤 지급일을 기록합니다.</p>
+ </div>
+ <p class="topic" style="top:766px;left:128px">팀 설정에서 담당자를 지정한 뒤 팀원을 초대합니다.</p>
+ <aside class="notes">발표를 듣는 팀에서 실제로 누가 영수증을 승인하고 누가 돈을 보내는지 확인합니다. 각 담당자를 지정한 다음 요청할 팀원에게 초대를 보냅니다.</aside>
+</section>
+
+<!-- 19 · 실습 -->
+<section class="slide" data-title="요청 금액 맞히기" data-art="quiz" data-chapter="첫 정산 연습">
+ <h2 class="title">서윤 씨는 얼마를 요청할까요?</h2>
+ <p class="topic" style="left:128px;top:243px">세 사람의 점심값을 혼자 결제했습니다.</p>
+ <div class="at" style="left:128px;top:530px;font-size:28px">한 사람의 식사비</div>
+ <div class="display" style="left:124px;top:581px;font-size:92px"><span data-v="price"></span><small>원</small></div>
+ <div class="at" style="left:940px;top:530px;font-size:28px">영수증 합계</div>
+ <div class="display" style="left:936px;top:581px;font-size:92px"><span data-v="amount"></span><small>원</small></div>
+ <p class="at" style="left:128px;top:767px;font-size:32px" data-step="1">서윤 씨가 전액을 냈으니 영수증 합계로 요청합니다.</p>
+ <aside class="notes">둘 중 어느 금액으로 요청할지 잠시 기다려 주세요. 다음 키로 답을 확인합니다. 이 사례에서는 회사가 답사팀 식비 전액을 돌려줍니다.</aside>
+</section>
+
+<!-- 20 · 첫 정산 시작 -->
+<section class="slide" data-theme="dark" data-title="첫 영수증 촬영" data-art="close" data-chapter="첫 정산 연습">
+ <h2 class="poster" style="left:128px;top:349px;font-size:83px;line-height:1.18">오늘 쓴 영수증을<br>한 장 찍어 보세요.</h2>
+ <p class="at" style="left:130px;top:705px;font-size:31px">나눔장부에서 ‘새 정산’을 엽니다.</p>
+ <aside class="notes">이제 각자 최근에 쓴 팀 경비 영수증을 준비해 주세요. 새 정산에서 촬영을 선택하고, 읽어 온 날짜와 가게 이름, 금액을 확인하는 데까지 같이 해보겠습니다.</aside>
+</section>
+</div>
+<script id="deck-engine">
+/*! deck_engine.js v1.0 · design-diversity 'HTML 발표' 공통 엔진 · 2026-11-28
+ * 팩은 이 파일을 <script id="deck-engine">에, deck_base.css를 <style id="deck-base">에 그대로 인라인한다.
+ * (python3 check_deck.py <slug> --sync 가 넣어 준다.) 수정 금지. 확장은 팩 스크립트에서 이벤트·API로 한다.
+ *
+ * 마크업  <div class="deck"><section class="slide" data-title="시장 규모" [data-theme="dark"] [data-steps="n"] [data-num="off"]>
+ *           … <aside class="notes">발표자 노트</aside></section> …</div>
+ * 캔버스  논리 1600×900px. 뷰포트에 맞춰 scale하고 남는 쪽은 --deck-letterbox로 채운다.
+ * 빌드    [data-step="1..n"]: 현재 단계 ≥ n이면 .on. 슬라이드에는 data-at="현재 단계".
+ *         기본 연출은 페이드(특이성 0). data-build="custom"이면 .on만 붙고 연출은 팩 CSS 몫. JS 전용 단계 수는 slide[data-steps].
+ * 조작    → Space PageDown ↓ 클릭 스와이프: 다음 빌드, 끝나면 다음 장 / ← PageUp ↑: 이전(앞 장은 빌드 완료 상태로)
+ *         Home End · 숫자+Enter 그 장 · F 전체화면 · S 발표자 보기(노트·다음 장·경과 시간·'새 창으로')
+ *         G 전체 장 그리드(화살표·Enter·클릭) · B 또는 . 화면 가림 · Esc 닫기
+ *         글쇠는 e.code 기준이라 한글 입력 상태에서도 동작한다.
+ *         input·select·textarea·contenteditable·[data-keys="own"]에 포커스가 있으면 키·스와이프를 가로채지 않는다.
+ *         a·button·label·input·[data-no-advance] 클릭은 넘기지 않는다.
+ * 주소    #/7(1부터) 동기화, 딥링크로 열 수 있다.
+ * 모드    ?export: 전 장을 최종 빌드로 세로 적층, 전환·애니메이션 없음(렌더·PDF용). 인쇄(@page 1600×900)도 같은 상태로 바꾼다.
+ *         prefers-reduced-motion: 전환 없음, 장에 들어가면 빌드가 끝난 상태.
+ * 이벤트  슬라이드 요소에서 발생하고 버블링된다. e.detail =
+ *         slidechange {index, from, prev, slide, step, steps, total, dir, instant}
+ *         stepchange  {index, from(직전 단계, -1=장 진입), slide, step, steps, total, dir, instant}
+ *         instant=true면 애니메이션·타이머 없이 그 단계의 최종 상태를 그린다(export·인쇄·그리드·뒤로 가기·reduced-motion).
+ *         핸들러는 (slide, step)만으로 상태를 다시 그릴 수 있어야 한다(멱등). 엔진 시작은 DOMContentLoaded라
+ *         팩 스크립트가 엔진 뒤에 있어도 첫 이벤트를 받는다.
+ * API     Deck.go(i[,step]) next() prev() · index step total steps(i) slides exporting reduced
+ *         Deck.on(type, fn(detail, e)) · grid([bool]) presenter([bool]) fullscreen()
+ * CSS 훅  .slide.is-active|is-past|is-future · .deck[data-theme=현재 장 data-theme] · .deck.is-grid
+ *         html.deck-export · html.deck-presenting · html[data-deck-ready]
+ */
+(() => {
+'use strict';
+const D = document, H = D.documentElement, W = window;
+const EXP = new URLSearchParams(location.search).has('export');
+const RMQ = W.matchMedia('(prefers-reduced-motion: reduce)'), RM = () => RMQ.matches;
+const OWN = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-keys="own"]';
+const pad = n => String(n).padStart(2, '0');
+const mk = (tag, cls, html) => { const e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fire = (type, sl, d) => sl.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: d }));
+const PANEL = '<header><b class="dp-pos"></b><button type="button" class="dp-time" title="눌러서 0부터 다시">00:00</button></header>' +
+  '<p class="dp-step"></p><div class="dp-notes"></div><p class="dp-next"></p>' +
+  '<footer><button type="button" class="dp-pop">새 창으로</button><button type="button" class="dp-close">닫기 · S</button></footer>';
+let deck, slides = [], STEPS = [], N = 0, cur = -1, step = 0;
+let isGrid = false, gsel = 0, gcols = 5, pres = false, pw = null, t0 = 0, timer = 0;
+let buf = '', bufT = 0, swiped = 0, tx = 0, ty = 0, panel, live, gotoEl, bar, gl;
+
+const stepsOf = sl => Math.max(+sl.dataset.steps || 0, ...[...sl.querySelectorAll('[data-step]')].map(e => +e.dataset.step || 0));
+function paint(i, s) {
+  const sl = slides[i]; sl.dataset.at = s;
+  sl.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
+}
+function finalize(i) {
+  const sl = slides[i], d = { index: i, slide: sl, step: STEPS[i], steps: STEPS[i], total: N, dir: 0, instant: true };
+  paint(i, STEPS[i]);
+  fire('slidechange', sl, Object.assign({ from: -1, prev: null }, d));
+  fire('stepchange', sl, Object.assign({}, d, { from: -1 }));
+}
+function go(i, s = 0, o = {}) {
+  if (!N || EXP) return;
+  i = Math.max(0, Math.min(N - 1, i | 0));
+  const max = STEPS[i], inst = !!o.instant || EXP || RM();
+  s = RM() ? max : Math.max(0, Math.min(max, s | 0));
+  const base = { index: i, slide: slides[i], step: s, steps: max, total: N, instant: inst };
+  if (i !== cur) {
+    const from = cur, dir = o.dir != null ? o.dir : Math.sign(i - from);
+    slides.forEach((sl, k) => {
+      const a = k === i;
+      sl.classList.toggle('is-active', a); sl.classList.toggle('is-past', k < i); sl.classList.toggle('is-future', k > i);
+      sl.inert = !a && !isGrid; sl.setAttribute('aria-hidden', String(!a));
+    });
+    cur = i; step = s; paint(i, s);
+    deck.dataset.theme = slides[i].dataset.theme || '';
+    fire('slidechange', slides[i], Object.assign({ from, prev: slides[from] || null, dir }, base));
+    fire('stepchange', slides[i], Object.assign({ from: -1, dir }, base));
+    live.textContent = `${i + 1} / ${N} · ${slides[i].dataset.title || ''}`;
+    if (location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+  } else if (s !== step) {
+    const from = step; step = s; paint(i, s);
+    fire('stepchange', slides[i], Object.assign({ from, dir: Math.sign(s - from) }, base));
+  }
+  if (bar) bar.style.width = ((cur + 1) / N * 100) + '%';
+  fillPanel();
+}
+function next() { if (step < STEPS[cur] && !RM()) go(cur, step + 1); else if (cur < N - 1) go(cur + 1, 0, { dir: 1 }); }
+function prev() { if (step > 0 && !RM()) go(cur, step - 1); else if (cur > 0) go(cur - 1, STEPS[cur - 1], { dir: -1, instant: true }); }
+const hashIdx = () => { const m = /^#\/(\d+)/.exec(location.hash); return m ? Math.max(0, Math.min(N - 1, m[1] - 1)) : null; };
+
+function fit() {
+  if (EXP || !deck) return;
+  const aw = innerWidth - (pres ? panel.offsetWidth : 0);
+  deck.style.setProperty('--deck-scale', Math.min(aw / 1600, innerHeight / 900));
+  deck.style.setProperty('--deck-cx', aw / 2 + 'px');
+}
+
+/* G — 슬라이드 자체를 축소 배치한다(복제 없음). 다른 장은 최종 빌드 상태로 보인다. */
+function grid(v = !isGrid) {
+  if (EXP || v === isGrid) return;
+  isGrid = v; deck.classList.toggle('is-grid', v);
+  if (v) {
+    slides.forEach((sl, i) => { sl.inert = false; if (i !== cur) finalize(i); });
+    gsel = cur; layout();
+  } else {
+    slides.forEach((sl, i) => { sl.style.transform = ''; sl.inert = i !== cur; sl.classList.remove('is-sel'); });
+    gl.textContent = '';
+  }
+}
+function layout() {
+  gcols = N <= 12 ? 4 : N <= 20 ? 5 : 6;
+  const gap = 20, lab = 30, mx = 60, tw = (1600 - mx * 2 - gap * (gcols - 1)) / gcols, sc = tw / 1600, th = 900 * sc;
+  const rows = Math.ceil(N / gcols), top = Math.max(20, (900 - rows * (th + lab) - (rows - 1) * gap / 2) / 2);
+  deck.style.setProperty('--deck-gsc', sc); gl.textContent = '';
+  slides.forEach((sl, i) => {
+    const x = mx + (i % gcols) * (tw + gap), y = top + Math.floor(i / gcols) * (th + lab + gap / 2);
+    sl.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
+    const l = gl.appendChild(mk('span', '', `${pad(i + 1)}  ${sl.dataset.title || ''}`));
+    l.style.cssText = `left:${x}px;top:${y + th + 7}px;width:${tw}px`;
+  });
+  select(gsel);
+}
+const select = i => { gsel = Math.max(0, Math.min(N - 1, i)); slides.forEach((sl, k) => sl.classList.toggle('is-sel', k === gsel)); };
+function pick(i) { grid(false); if (i !== cur) go(i, 0); }
+
+/* S — 발표자 보기: 화면 오른쪽 패널, '새 창으로'를 누르면 별도 창(듀얼 모니터용) */
+const panels = () => [pres && panel, pw && !pw.closed && pw.document.querySelector('.deck-panel')].filter(Boolean);
+function fillPanel() {
+  const ps = panels(); if (!ps.length) return;
+  const sl = slides[cur], nx = slides[cur + 1], n = sl.querySelector('.notes');
+  ps.forEach(p => {
+    p.querySelector('.dp-pos').textContent = `${pad(cur + 1)} / ${pad(N)} · ${sl.dataset.title || ''}`;
+    p.querySelector('.dp-step').textContent = STEPS[cur] ? `빌드 ${step} / ${STEPS[cur]}` : '빌드 없음';
+    p.querySelector('.dp-notes').innerHTML = n ? n.innerHTML : '<p>노트 없음</p>';
+    p.querySelector('.dp-next').textContent = nx ? `다음 → ${pad(cur + 2)} · ${nx.dataset.title || ''}` : '마지막 장';
+  });
+  clock();
+}
+function clock() {
+  const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  panels().forEach(p => { p.querySelector('.dp-time').textContent = `${pad(s / 60 | 0)}:${pad(s % 60)}`; });
+}
+function startClock() { if (!t0) t0 = Date.now(); clearInterval(timer); timer = setInterval(clock, 1000); }
+function presenter(v = !pres) {
+  if (EXP) return;
+  pres = v; panel.hidden = !v; H.classList.toggle('deck-presenting', v);
+  if (v) startClock(); else if (!pw || pw.closed) clearInterval(timer);
+  fit(); fillPanel();
+}
+function wire(p, win) {
+  p.querySelector('.dp-time').onclick = () => { t0 = Date.now(); clock(); };
+  p.querySelector('.dp-pop').onclick = popout;
+  p.querySelector('.dp-close').onclick = () => (win === W ? presenter(false) : win.close());
+}
+function popout() {
+  try {
+    const w = W.open('', 'deck-presenter', 'width=960,height=680');
+    if (!w) return;
+    const css = (D.getElementById('deck-base') || {}).textContent || '';
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 보기 · ${D.title}</title><style>${css}</style></head><body class="deck-pw"><aside class="deck-panel" aria-label="발표자 보기">${PANEL}</aside></body></html>`);
+    w.document.close();
+    pw = w; wire(w.document.querySelector('.deck-panel'), w);
+    w.addEventListener('keydown', onKey);
+    w.addEventListener('pagehide', () => { if (pw === w) pw = null; });
+    presenter(false); startClock(); fillPanel();
+  } catch (e) { pw = null; }
+}
+function fullscreen() {
+  if (D.fullscreenElement || D.webkitFullscreenElement) (D.exitFullscreen || D.webkitExitFullscreen).call(D);
+  else { const f = H.requestFullscreen || H.webkitRequestFullscreen, r = f && f.call(H); if (r && r.catch) r.catch(() => {}); }
+}
+function setBuf(v) {
+  buf = v.slice(-3); gotoEl.textContent = buf ? '→ ' + buf : ''; gotoEl.classList.toggle('on', !!buf);
+  clearTimeout(bufT); if (buf) bufT = setTimeout(() => setBuf(''), 2500);
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target && e.target.closest ? e.target : null, c = e.code, k = e.key;
+  if (t && t.closest(OWN)) return;
+  if (t && t.closest('button,a[href],summary') && (k === 'Enter' || c === 'Space')) return;
+  if (isGrid) {
+    const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: gcols, ArrowUp: -gcols }[c];
+    if (mv) select(gsel + mv);
+    else if (k === 'Enter' || c === 'Space') pick(gsel);
+    else if (c === 'Escape' || c === 'KeyG') grid(false);
+    else return;
+    return e.preventDefault();
+  }
+  const dg = /^(?:Digit|Numpad)(\d)$/.exec(c);
+  if (dg) { setBuf(buf + dg[1]); return e.preventDefault(); }
+  if (k === 'Enter' && buf) { go(+buf - 1, 0); setBuf(''); return e.preventDefault(); }
+  if (k === 'Backspace' && buf) { setBuf(buf.slice(0, -1)); return e.preventDefault(); }
+  switch (c) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': case 'Space': next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': prev(); break;
+    case 'Home': go(0); break;
+    case 'End': go(N - 1); break;
+    case 'KeyF': fullscreen(); break;
+    case 'KeyS': if (pw && !pw.closed) { pw.close(); pw = null; } else presenter(); break;
+    case 'KeyG': grid(); break;
+    case 'KeyB': case 'Period': H.classList.toggle('deck-black'); break;
+    case 'Escape': if (buf) setBuf(''); else if (H.classList.contains('deck-black')) H.classList.remove('deck-black'); else if (pres) presenter(false); else return; break;
+    default: return;
+  }
+  e.preventDefault();
+}
+
+function init() {
+  deck = D.querySelector('.deck'); if (!deck) return;
+  slides = [...deck.children].filter(e => e.classList.contains('slide')); N = slides.length; STEPS = slides.map(stepsOf);
+  deck.setAttribute('role', 'region'); deck.setAttribute('aria-roledescription', '프레젠테이션'); deck.setAttribute('aria-label', D.title);
+  slides.forEach((sl, i) => {
+    sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', '슬라이드');
+    sl.setAttribute('aria-label', `${i + 1} / ${N} · ${sl.dataset.title || ''}`);
+    if (sl.dataset.num !== 'off') sl.appendChild(mk('span', 'deck-num', `${pad(i + 1)} / ${pad(N)}`)).setAttribute('aria-hidden', 'true');
+  });
+  live = D.body.appendChild(mk('div', 'deck-sr')); live.setAttribute('aria-live', 'polite');
+  if (EXP) { H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); H.dataset.deckReady = '1'; return; }
+  const ui = deck.appendChild(mk('div', 'deck-ui', '<div class="deck-progress"><i></i></div><div class="deck-goto" aria-hidden="true"></div>'));
+  bar = ui.querySelector('i'); gotoEl = ui.querySelector('.deck-goto');
+  gl = deck.appendChild(mk('div', 'deck-gl')); gl.setAttribute('aria-hidden', 'true');
+  panel = D.body.appendChild(mk('aside', 'deck-panel', PANEL)); panel.hidden = true; panel.setAttribute('aria-label', '발표자 보기'); wire(panel, W);
+  W.addEventListener('resize', fit); D.addEventListener('fullscreenchange', fit);
+  D.addEventListener('keydown', onKey);
+  D.addEventListener('click', e => {
+    const t = e.target; if (!t.closest || Date.now() - swiped < 500) return;
+    if (isGrid) { const sl = t.closest('.slide'); if (sl) pick(slides.indexOf(sl)); return; }
+    if (t.closest('.deck-panel,a,button,input,select,textarea,label,summary,[data-no-advance],[data-keys="own"]')) return;
+    if (String(W.getSelection ? W.getSelection() : '')) return;
+    next();
+  });
+  D.addEventListener('touchstart', e => { const p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  D.addEventListener('touchend', e => {
+    if (isGrid || (e.target.closest && e.target.closest(OWN + ',.deck-panel'))) return;
+    const p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = Date.now(); dx < 0 ? next() : prev(); }
+  }, { passive: true });
+  W.addEventListener('hashchange', () => { const h = hashIdx(); if (h != null && h !== cur) go(h, 0); });
+  W.addEventListener('beforeprint', () => { if (isGrid) grid(false); H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); });
+  W.addEventListener('afterprint', () => { H.classList.remove('deck-export'); const i = cur, s = step; cur = -1; go(i, s, { instant: true, dir: 0 }); });
+  fit();
+  const h = hashIdx(); go(h == null ? 0 : h, 0, { dir: 0 });
+  H.dataset.deckReady = '1';
+}
+
+W.Deck = {
+  go: (i, s) => go(i, s || 0), next, prev,
+  get index() { return cur; }, get step() { return step; }, get total() { return N; },
+  steps: i => STEPS[i == null ? cur : i] || 0, get slides() { return slides; },
+  exporting: EXP, get reduced() { return RM(); },
+  on: (type, fn) => D.addEventListener(type, e => fn(e.detail, e)),
+  grid: v => grid(v), presenter: v => presenter(v), fullscreen
+};
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+})();
+</script>
+<script>
+(() => {
+'use strict';
+// 모든 사례 값과 두 방식의 평균 분. 순서대로 영수증 정리 · 분류 · 요청서 · 지급 기록.
+const DATA = {
+ period:'2026년 3분기', participants:1204, cases:12,
+ work:[['영수증 정리',8,1],['항목 분류',9,1],['요청서 작성',18,1],['지급 기록',6,1]],
+ receipt:{shop:'여울식당',meal:'점심 정식',price:12000,category:'식비',reason:'현장 답사 후 점심',
+   people:['한서윤','류지오','이하람'],lead:'오민재',payer:'배도은',year:2026,month:9,
+   events:[['결제',17,'12:30'],['정산 요청',17,'13:05'],['팀장 승인',17,'15:20'],['계좌 입금',18,'10:00']]}
+};
+const {work,receipt:r,cases}=DATA, fmt=n=>n.toLocaleString('ko-KR');
+const total=j=>work.reduce((a,w)=>a+w[j],0), before=total(1), after=total(2), saved=before-after;
+const count=r.people.length, amount=fmt(r.price*count), sum=cases*saved, max=work.reduce((a,w)=>w[1]>a[1]?w:a);
+const date=i=>r.month+'월 '+r.events[i][1]+'일', source=DATA.period+' 나눔장부 베타 참여자 '+fmt(DATA.participants)+'명';
+const V={...r,price:fmt(r.price),amount,won:amount+'원',unit:fmt(r.price)+'원',qty:count+'인분',people:r.people.join(' · '),
+ owner:r.people[0],lead:r.lead+' 팀장',payer:r.payer+' 매니저',date:r.year+'년 '+date(0),shortDate:date(0),paid:r.year+'년 '+date(3),
+ source:source+' · 수기 정산 대비 · 가상 자료',study:source+' · 한 건당 평균 작업 시간 · 입금 대기 제외 · 가상 자료',
+ before,after,saved,cases,sum:fmt(sum),hours:Math.floor(sum/60),minutes:sum%60,
+ longest:'가장 오래 걸린 일은 '+max[0]+'으로, 평균 '+max[1]+'분이 들었습니다.'};
+document.querySelectorAll('[data-v]').forEach(el=>el.textContent=V[el.dataset.v]);
+const ink='var(--ink)',apricot='var(--apricot)',mint='var(--mint)',sky='var(--sky)',red='var(--red)',paper='var(--paper)',fg='currentColor',bg='var(--bg)';
+const attrs=(el,props)=>{for(const key in props)el.setAttribute(key,props[key]);return el};
+function svg(parent,name,props={}){const el=document.createElementNS('http://www.w3.org/2000/svg',name);parent.appendChild(el);return attrs(el,props)}
+const use=(el,id,x=0,y=0,fill)=>svg(el,'use',{href:'#c06-'+id,x,y,...(fill?{fill}:{})});
+const transform=(el,value)=>el.setAttribute('transform',value),shift=(x,y)=>'translate('+x+' '+y+')';
+const clamp=x=>Math.min(1,Math.max(0,x)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t),ramp=(t,a,b)=>ease(clamp((t-a)/(b-a)));
+const path=(p,d,fill=fg)=>svg(p,'path',{d,fill}),box=(p,x,y,width,height,fill=fg)=>svg(p,'rect',{x,y,width,height,fill});
+const line=(p,d,stroke=fg,w=1.5,a=.28)=>svg(p,'path',{d,stroke,'stroke-width':w,'stroke-opacity':a,fill:'none'});
+const circle=(p,cx,cy,r,fill=fg)=>svg(p,'circle',{cx,cy,r,fill});
+const group=(p,x=0,y=0,s=1)=>svg(p,'g',{transform:shift(x,y)+' scale('+s+')'});
+const icon=(p,id,x,y,w,h=w)=>svg(p,'use',{href:'#'+id,x,y,width:w,height:h});
+const step=(p,n=1)=>svg(p,'g',{'data-step':n});
+const pin=(p,x,y)=>line(p,'M'+(x-5)+' '+y+'h10m-5-5v10',fg,1.6,1);
+function grid(p,x,y,w,h,n=1,m=1){
+ let d='';for(let i=0;i<=n;i++)d+='M'+(x+i*w/n)+' '+y+'v'+h;
+ for(let j=0;j<=m;j++)d+='M'+x+' '+(y+j*h/m)+'h'+w;
+ line(p,d,fg,1.3,.19);for(const a of [x,x+w])for(const b of [y,y+h])pin(p,a,b);
+}
+function rules(p,ys,x=128,end=1472){ys.forEach(y=>{line(p,'M'+x+' '+y+'H'+end);pin(p,x,y);pin(p,end,y)})}
+function label(s,txt,x,y,size,opt={}){
+ const el=document.createElement('div');el.className='at';el.textContent=txt;
+ Object.assign(el.style,{left:x+'px',top:y+'px',fontSize:size+'px',whiteSpace:'nowrap',...opt});
+ s.querySelector('.chartText').appendChild(el);return el
+}
+function arrow(p,x,y,size=64,colour=red,angle=0){
+ const g=group(p,x,y,size/90);box(g,-45,-45,90,90,colour);transform(use(g,'arrow',0,0,ink),'rotate('+angle+')');return g;
+}
+function imprint(p,id,x,y,size,fill=ink,rot=0){
+ const el=use(p,id,0,0,fill);transform(el,shift(x,y)+' rotate('+rot+') scale('+size/90+')');return el;
+}
+const art={};
+// 승인 카드의 동일 좌표계를 표지와 06장에 공유한다. 재생 시계는 공통 엔진에서 받는다.
+art.cover=art.process=function(st,artboard){
+ const get=selector=>st.querySelector(selector);
+ const field = get('.pieces'), trace = get('.trace'), marks = get('.register'), pins = get('.pins');
+    const opening = get('.opening'), title = get('h3'), grid = get('.construction'), chart = get('.chart'), rail = get('.rail');
+    const labels = Array.from(st.querySelectorAll('.sequence li')), outcome = get('.outcome');
+    const centers = [248,616,984,1352];
+    const backs = ['receipt','folder','plane','done'];
+    let rules = 'M0 497.5H1600M0 592.5H1600';
+    for(let i=0;i<=5;i++) rules+='M'+(562.5+95*i)+' 117.5V782.5';
+    for(let j=0;j<=7;j++) if(j!==4 && j!==5) rules+='M562.5 '+(117.5+95*j)+'h475';
+    get('.ruling').setAttribute('d',rules);
+    for(const x of [562.5,1037.5]) for(const y of [117.5,497.5,592.5,782.5]) use(marks,'cross',x,y);
+    for(const x of centers) {
+      for(const dx of [-120,120]) for(const y of [252,492]) use(pins,'cross',x+dx,y);
+      svg(rail,'path',{d:'M'+(x-3)+' 622h6v6h-6Z'});
+    }
+    // 열, 행, 앞면, 바탕색, 아이콘 번호(0은 진행 표시), 사분면, 회전 방향, 덧인쇄
+    const layout = [
+      [2,0,'t',ink,     2,1,-1],
+      [3,0,'q',ink,     4,0, 1],
+      [1,1,'t',ink,     1,1,-1],
+      [2,1,'u',sky,     2,0, 1],
+      [3,1,'s',mint,    3,0, 1,'west'],
+      [0,2,'t',apricot, 1,0, 1],
+      [1,2,'u',ink,     2,3, 1],
+      [3,2,'s',ink,     4,1,-1],
+      [0,3,'s',ink,     1,3,-1],
+      [3,3,'s',ink,     3,1,-1,'cut'],
+      [0,4,'s',red,     0,0, 0,'arrow'],
+      [1,4,'s',ink,     1,2, 1,'arch'],
+      [2,4,'s',ink,     2,2,-1],
+      [3,4,'s',sky,     3,2,-1],
+      [4,4,'h',ink,     4,2, 1],
+      [3,5,'s',ink,     3,3, 1],
+      [3,6,'j',ink,     4,3,-1]
+    ];
+    const pieces = [];
+    let runner;
+    layout.forEach(([col,row,shape,color,n,q,dir,print],i)=>{
+      const x = 610+95*col, y = 165+95*row;
+      use(trace,shape,x,y);
+      const tile = svg(field,'g',{'data-tile':i+1});
+      const front = svg(tile,'g',{});
+      use(front,shape,0,0,color);
+      if(print==='west') svg(front,'path',{d:'M0-45A45 45 0 0 0 0 45Z'});
+      if(print==='arch') svg(front,'path',{d:'M-45 45A45 45 0 0 1 45 45Z',fill:apricot});
+      if(print==='cut') use(front,'t',0,0,mint);
+      if(!n){ use(front,'arrow'); runner=tile; return; }
+      const back = svg(tile,'g',{'clip-path':'url(#c06-cell)'});
+      const u = q%2, v = q>>1;
+      use(back,backs[n-1],-60-120*u,-60-120*v);
+      const edge = svg(tile,'rect',{fill:ink});
+      pieces.push({tile,front,back,edge,x,y,dir,n,q,tx:centers[n-1]+120*u-60,ty:312+120*v});
+    });
+    field.appendChild(runner);
+    // 작은 순번도 똑같은 5×7 판을 쓴다. 마지막 번호는 출발 도형의 축소 인쇄다.
+    const numbers = [
+      ['.ts..','tus..','..s..','..s..','..s..','..s..','..j..'],
+      ['asssq','s...s','...tu','..tu.','.tu..','tu...','ssssh'],
+      ['isssq','....s','....s','..ish','....s','....s','isssd']
+    ];
+    labels.forEach((li,n)=>{
+      const face=li.querySelector('svg');
+      function stamp(c,r,sh,col=ink){
+        const mark=use(face,sh,0,0,col);
+        transform(mark,shift(47.5+c*95,47.5+r*95)+' scale(.93)');
+      }
+      if(n===3) layout.forEach(([c,r,sh,col,k])=>stamp(c,r,sh,k?ink:col));
+      else numbers[n].forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch!=='.')stamp(c,r,ch)}));
+    });
+
+
+    if(st.dataset.art==='cover'){
+      attrs(trace,{opacity:0});const fronts=Array.from(field.children);
+      pieces.forEach(p=>{attrs(p.back,{display:'none'});attrs(p.edge,{display:'none'})});
+      return {stops:[720],draw(t){
+        fronts.forEach((el,i)=>{
+          const p=pieces[i],x=p?p.x:610,y=p?p.y:545,side=x<800?-1:1;
+          const f=1-ramp(t,(i%5)*39,526+(i%5)*47);
+          transform(el,shift(x+side*f*(95+(i%3)*95),y+f*(y<450?-95:95))+' rotate('+(side*f*90)+') scale('+(1-.5*f)+' '+(1-.12*f)+')');
+        });
+      }};
+    }
+    const tracks = [
+      // 가로 이동, 세로 이동, 첫 뒤집기
+      [160,437,393,625,380],
+      [254,511,586,720,588],
+      [268,518,586,720,648],
+      [189,452,404,648,427]
+    ];
+    function place(p,t){
+      const [a,b,c,d,f] = tracks[p.n-1];
+      const gx = ramp(t,a,b), gy = ramp(t,c,d);
+      // 가운데 두 묶음은 4의 양쪽 두 열에 잠시 정렬한 뒤 안쪽으로 맞물린다.
+      const inner = p.n===2 || p.n===3;
+      const column = (p.n===2?418:1087)+95*(p.q%2);
+      const x = inner?mix(mix(p.x,column,gx),p.tx,ramp(t,608,720)):mix(p.x,p.tx,gx);
+      const y = mix(p.y,p.ty,gy);
+      const start = f+[0,54,81,27][p.q], duration = inner?191:143;
+      const flip = ramp(t,start,start+duration);
+      const reveal = flip>=.5, narrow = Math.abs(Math.cos(Math.PI*flip));
+      const size = 1-ramp(t,0,160)*5/90+ramp(t,c,d)*(1-85/90);
+      // 모서리가 이웃 칸을 벗어난 뒤 116으로 넓혀 최종 이음새 4를 확보한다.
+      const stretch = reveal?size*mix(90/116,1,ramp(t,start+duration*.70,start+duration)):size;
+      const angle = p.dir*90*flip;
+      transform(p.tile,shift(x,y)+' rotate('+angle+')');
+      const scale = 'scale('+(stretch*narrow)+' '+stretch+')';
+      attrs(p.front,{display:reveal?'none':'inline',transform:reveal?'scale(1)':scale});
+      attrs(p.back,{display:reveal?'inline':'none',transform:reveal?scale+' rotate('+(-p.dir*90)+')':'scale(1)'});
+      const span = (reveal?116:90)*stretch, edge = 4*ramp(1-narrow,.78,1);
+      attrs(p.edge,{x:(reveal?-1:1)*p.dir*span*narrow/2-edge/2,y:-span/2,width:edge,height:span,display:edge>.1?'inline':'none'});
+    }
+    function progress(t){
+      const feed=ramp(t,160,395), drop=ramp(t,160,250), finish=ramp(t,1250,1430);
+      let x=mix(610,centers[0],feed), y=mix(545,625,drop);
+      for(let i=0;i<3;i++) x+=368*ramp(t,920+110*i,1020+110*i);
+      x-=54*finish;
+      y+=107*finish;
+      const size=90-5*ramp(t,0,160)-31*drop+26*finish;
+      transform(runner,shift(x,y)+' scale('+size/90+')');
+    }
+    const END=1430;
+    let lastDraw=-1;
+    function scene(time){
+      const t=Math.max(0,Math.min(END,time));
+      if(t===lastDraw) return;
+      lastDraw=t;
+      opening.style.opacity=1-ramp(t,80,235);
+      grid.setAttribute('opacity',1-ramp(t,541,710));
+      trace.setAttribute('opacity',.68*ramp(t,0,230)*(1-ramp(t,625,755)));
+      chart.setAttribute('opacity',ramp(t,639,920));
+      rail.setAttribute('opacity',ramp(t,702,897));
+      const heading = ramp(t,693,920);
+      title.style.clipPath='inset('+100*(1-heading)+'% 0 0)';
+      title.style.transform='translateY('+(-28.8*(1-heading))+'px)';
+      for(const p of pieces) place(p,t);
+      progress(t);
+      labels.forEach((li,i)=>{
+        const s = ramp(t,728+i*44,845+i*44);
+        li.style.opacity=s;
+        li.style.transform='translateY('+((1-s)*10)+'px)';
+      });
+      outcome.style.opacity=ramp(t,1235,1430);
+    }
+    return {stops:[0,END],draw:scene};
+};
+
+// 한 원화를 양면으로 나눈다. 좌표가 같은 칸끼리만 뒤집고, 이동 중에도 밑판의 눈금을 남긴다.
+let serial=0;
+function mosaic(p,x,y,n,m,a,paint,order,offset,opts={}){
+ const id='print'+(++serial),defs=svg(p,'defs'),plate=svg(defs,'g',{id}),half=a/2;
+ paint(plate,n*a,m*a);
+ const mask=svg(defs,'clipPath',{id:id+'cut'});box(mask,-half+2,-half+2,a-4,a-4);
+ if(opts.front){const f=svg(defs,'g',{id:id+'front'});opts.front(f,n*a,m*a)}
+ const tiles=[];
+ for(let j=0;j<m;j++)for(let i=0;i<n;i++){
+  const xx=x+a*i+half,yy=y+a*j+half,[dx,dy]=offset(i,j),g=svg(p,'g'),rot=(i+j)%2?90:-90;
+  const face=svg(g,'g',{'clip-path':'url(#'+id+'cut)'}),back=svg(g,'g',{'clip-path':'url(#'+id+'cut)'});
+  const print=(target,name)=>svg(target,'use',{href:'#'+name,x:-a*i-half,y:-a*j-half});
+  if(opts.front)print(face,id+'front');
+  else imprint(face,['q','t','s','h','u','j'][(i+3*j)%6],0,0,a-5,(opts.colors||[ink,apricot,sky,mint])[(i+2*j)%4],rot);
+  print(back,id);const edge=box(g,-2,-half+2,4,a-4,fg);
+  tiles.push({g,face,back,edge,rot,xx,yy,dx,dy,d:order(i,j)});
+ }
+ const end=opts.end||900;
+ return {stops:opts.build?[0,end]:[end],draw(t){
+  for(const {g,face,back,edge,rot,xx,yy,dx,dy,d} of tiles){
+   const f=ramp(t,d,end*.68+d),u=ramp(t,d+end*.16,d+end*.62),k=Math.abs(Math.cos(Math.PI*u)),front=u<.5;
+   transform(g,shift(xx+dx*(1-f),yy+dy*(1-f))+' rotate('+(rot*(u-(front?0:1)))+') scale('+(k*(.87+.13*f))+' '+(.87+.13*f)+')');
+   attrs(face,{display:front?'inline':'none'});attrs(back,{display:front?'none':'inline'});
+   attrs(edge,{display:k<.1?'inline':'none',width:3/Math.max(.001,k),x:-1.5/Math.max(.001,k)});
+  }
+ }};
+}
+art.quote=(s,p)=>{
+ rules(p,[244,628],128,864);
+ for(const x of [128,214]){imprint(p,'s',x+38,180,76,ink);path(p,'M'+x+' 218v52l52-52Z')}
+ for(const x of [706,792]){box(p,x,653,74,74,ink);path(p,'M'+(x+74)+' 653v-52l-52 52Z',x===792?red:ink)}
+ pin(p,960,244);pin(p,1472,244);pin(p,1472,628);pin(p,960,628);
+};
+art.meal=(s,p)=>{
+ line(p,'M0 450H1600M800 108V834');
+ circle(p,800,450,351,ink);circle(p,800,450,328,paper);circle(p,800,450,278,apricot);
+ line(p,'M442 450H1158M800 92V808',apricot,5,1);
+ const cutlery=group(p,311,317);
+ path(cutlery,'M0 0h18v120h12V0h18v120h12V0h18v144q0 26-26 33v211a13 13 0 0 1-26 0V177Q0 170 0 144Z');
+ path(cutlery,'M0 121h78v5H0zm26 112h26v5H26Z',apricot);
+ const spoon=group(p,1254,189);
+ path(spoon,'M-13 153a62 84 0 1 1 26 0v239a13 13 0 0 1-26 0Z');
+ line(spoon,'M-70 70H70M0-14V70M-13 258h26',apricot,5,1);
+ const g=group(p,560,152);
+ let d='M0 0H480V600';for(let i=0;i<10;i++)d+='l-24-18-24 18';path(g,d+'Z',paper);
+ box(g,0,0,480,14,ink);line(g,'M46 175H434M46 343H434',ink,2,1);
+ for(let i=0;i<59;i++)box(g,48+i*6.5,518,[2,5,3,2,4,1,3][i%7],35);
+ for(const x of [560,1040])for(const y of [152,752])pin(p,x,y);
+};
+art.manual=(s,p)=>{
+ const a=894/max[1];rules(p,[296,386,476,566,656]);
+ box(p,1351,231,33,33);pin(p,1402,248);
+ work.forEach(([name,v],i)=>{
+  const y=341+i*90;label(s,name,128,y-20,32);
+  const blocks=svg(p,'g');for(let j=0;j<v;j++)box(blocks,410+j*a,y-24,a-4,48,ink);
+  label(s,v+'분',1336,y-23,38,{width:'136px',textAlign:'right'});
+  if(name===max[0]){
+   const overlay=step(p);for(let j=0;j<v;j++)box(overlay,410+j*a,y-24,a-4,48,red);
+   imprint(overlay,'t',410+(v-1)*a+(a-4)/2,y,Math.min(a-4,48));
+  }
+ });
+};
+art.sheet=(s,p)=>{
+ grid(p,128,150,576,576,4,4);
+ line(p,'M704 438H1600M704 582H1600',paper,1.3,.22);
+ return mosaic(p,128,150,4,4,144,g=>{
+  path(g,'M0 0H432L576 144V576H0Z',paper);path(g,'M432 0v144h144Z',apricot);
+  path(g,'M42 54h211v36H42ZM42 184h484v19H42zm0 48h330v19H42Z',ink);
+  box(g,0,288,576,144,mint);box(g,46,332,172,54,ink);arrow(g,360,360,140);
+  path(g,'M432 288a144 144 0 0 1 144 144H432Z',ink);
+  for(let i=0;i<24;i++)box(g,42+i*10,480,[4,8,6][i%3],51,ink);
+  circle(g,507,507,50,red);line(g,'M482 505l19 19 32-36',ink,14,1);
+ },(i,j)=>40*(i+j),(i,j)=>[0,(j-1.5)*54],{colors:[sky,paper,mint,apricot]});
+};
+art.scan=(s,p)=>{
+ grid(p,128,252,462,462,2,2);
+ icon(p,'bill',169,293,380);
+ for(let i=0;i<4;i++){
+  const g=svg(p,'g',{transform:'translate(359 483) rotate('+(90*i)+')'});
+  path(g,'M-231-118V-231H-118V-212H-212V-118Z');
+ }
+ rules(p,[291,419,547,675],842,1472);
+ const lit=svg(p,'g'),beam=box(p,147,282,424,7,red),parts=[];
+ for(let i=0;i<3;i++){
+  const y=355+i*128,sy=[351,418,558][i],g=svg(lit,'g');
+  line(g,'M512 '+sy+'H650V'+y+'H750',ink,2,1);box(g,504,sy-8,16,16,red);
+  const flag=arrow(g,774,y,52,[apricot,sky,red][i]);parts.push({flag,g,y});
+ }
+ return {stops:[0,830],draw(t){
+  const b=ramp(t,0,765);attrs(beam,{y:282+398*b,opacity:1-ramp(t,756,830)});
+  parts.forEach(({g,flag,y},i)=>{const f=ramp(t,105+195*i,394+195*i);attrs(g,{opacity:f});transform(flag,shift(774-100*(1-f),y)+' rotate('+(90*(f-1))+') scale('+(52/90)+')')});
+ }};
+};
+art.sort=(s,p)=>{
+ line(p,'M0 304H1600M0 672H1600');grid(p,544,304,368,368,4,4);
+ // 갈림길과 선택된 한 줄
+ path(p,'M544 396h92a92 92 0 0 1 92-92v92h-92v92h-92Z',paper);
+ path(p,'M636 488h92v92a92 92 0 0 0 92 92v-92h-92Z',sky);
+ for(let i=0;i<4;i++)imprint(p,i===3?'h':'s',590+i*92,442,88,i===2?red:ink);
+ use(p,'arrow',774,442,ink);imprint(p,'t',866,350,88,ink);imprint(p,'u',590,534,88,ink);
+ const f=group(p,946,198,2.05);use(f,'folder');box(f,2,92,236,130,ink);box(f,6,96,228,122,paper);
+ box(f,184,118,35,35,ink);line(f,'M190 134l8 8 14-16',mint,5,1);
+ line(f,'M2 92H238M2 222H238',ink,2,1);
+ rules(p,[694]);
+};
+art.memo=(s,p)=>{
+ rules(p,[258,505,708]);
+ // 세 사람이 앉은 원탁을 위에서 내려다본 그림
+ const g=group(p,1167,484);
+ circle(g,0,0,190,mint);circle(g,0,0,141,ink);circle(g,0,0,131,paper);
+ for(const a of [0,120,240]){
+  const seat=svg(g,'g',{transform:'rotate('+a+')'});
+  path(seat,'M-86-147a86 86 0 0 1 172 0Z');circle(seat,0,-181,40,apricot);
+  path(seat,'M-40-181a40 40 0 0 1 80 0Z');
+  circle(seat,0,-80,34,ink);circle(seat,0,-80,28,sky);line(seat,'M42-106v55m8-55v55',ink,4,1);
+ }
+ circle(g,0,0,24,red);line(g,'M-225 0H225M0-235V213',paper,4,1);pin(g,0,0);
+};
+art.send=(s,p)=>{
+ rules(p,Array.from({length:6},(_,i)=>277+i*87),128,750);grid(p,908,210,512,512,4,4);
+ return mosaic(p,908,210,4,4,128,g=>{
+  path(g,'M169 292 510 2 280 397 169 510Z',ink);
+  path(g,'M0 191 510 2 169 292ZM232 344 510 2 397 508Z',paper);
+  path(g,'M169 292 510 2 232 344Z',apricot);
+  path(g,'M17 360 100 277 117 294 34 377ZM0 457 116 341 136 361 20 477Z',ink);
+  path(g,'M169 510v-93h95Z',red);
+ },(i,j)=>34*(i+3-j),(i,j)=>[-76,44],{end:850,build:true,front:g=>{
+  path(g,'M0 0H384L512 128V512H0Z',paper);path(g,'M384 0v128h128Z',ink);
+  box(g,38,39,260,43);box(g,38,169,426,15);box(g,38,208,326,15);
+  box(g,38,303,130,42);box(g,299,303,165,42);box(g,0,384,512,128,mint);arrow(g,448,448,124);
+ }});
+};
+art.return=(s,p)=>{
+ rules(p,[258,706]);box(p,128,307,288,288,mint);box(p,1184,307,288,288,sky);
+ icon(p,'seo',144,339,256);icon(p,'min',1200,339,256);
+ for(const x of [128,1184]){path(p,'M'+x+' 307h72l-72 72Z');pin(p,x+288,595)}
+ line(p,'M1124 396H455l28-28m-28 28 28 28',ink,6,1);arrow(p,1086,396,62,apricot,180);
+ const g=step(p);line(g,'M460 528h684l-28-28m28 28-28 28',ink,6,1);arrow(g,514,528,62,red);
+};
+art.duplicate=(s,p)=>{
+ rules(p,[326,416,506,596],556,1044);line(p,'M0 690H1600');
+ for(let i=0;i<2;i++){
+  const g=group(p,128+i*1056,326);grid(g,0,0,288,288,2,2);
+  path(g,'M0 0h288v320l-24-16-24 16-24-16-24 16-24-16-24 16-24-16-24 16-24-16-24 16-24-16-24 16Z',paper);
+  path(g,'M27 30h94v24H27ZM27 90h228v11H27zm0 24h170v11H27Zm0 54h228v10H27zm0 31h65v24H27zm109 0h117v24H136Z');
+  line(g,'M0 144h288M144 0v300',apricot,5,1);
+  for(let k=0;k<27;k++)box(g,28+k*8.6,255,[2,4,6,3][k%4],29);
+  const b=group(g,144,-5);circle(b,0,0,36,i?red:mint);
+  if(!i)line(b,'M-18-1l13 14 23-27',ink,9,1);
+  else path(b,'M-6-22H6V6H-6ZM-6 12H6V23H-6Z');
+  for(const y of [371,461,551]){const x=i?1114:486;box(p,x-24,y-9,48,6);box(p,x-24,y+4,48,6)}
+ }
+};
+art.timeline=(s,p)=>{
+ rules(p,[282,688]);const xs=[128,464,800,1184];line(p,'M128 496H1472',ink,5,1);
+ const bands=[apricot,sky,mint,red];
+ r.events.forEach(([action,day,time],i)=>{
+  const x=xs[i];label(s,date(i),x,324,25);label(s,time,x,365,68,{fontFamily:'var(--num)'});
+  label(s,action,x,586,36);
+  const g=group(p,x+49,496);
+  box(g,-49,-49,98,98,bands[i]);
+  if(i===0){circle(g,0,0,32);circle(g,0,0,21,apricot);path(g,'M0-21H21V0H0Z')}
+  if(i===1)path(g,'M-38-6 35-35 19 36-4 15-15 30V4L35-35-9 6Z');
+  if(i===2)line(g,'M-30-2l20 21 40-41',ink,13,1);
+  if(i===3)path(g,'M-27-9h54v35h-54Zm0-6v-10h54v10ZM-6-40H6V4H-6Z');
+  line(g,'M-50 0H50M0-50V50',bg,3,1);
+ });
+ for(const x of [403,739,1123,1472])line(p,'M'+(x-18)+' 478l18 18-18 18',ink,5,1);
+ line(p,'M1080 282V688',ink,1.8,.65).setAttribute('stroke-dasharray','6 7');
+};
+art.stamp=(s,p)=>{
+ rules(p,[526,624,722],808,1472);grid(p,128,186,552,552,4,4);
+ return mosaic(p,128,186,4,4,138,g=>{
+  circle(g,276,276,275,red);
+  path(g,'M86 282 143 225 232 314 409 137 466 194 232 428Z',ink);
+ },(i,j)=>[0,41,82,123][(j%2?3-i:i)]+j*47,()=>[0,0],{end:980,front:g=>{
+  circle(g,276,276,274,sky);circle(g,276,276,225,ink);
+  for(let h=0;h<12;h++){const t=svg(g,'g',{transform:'rotate('+30*h+' 276 276)'});box(t,269,74,14,35,paper)}
+  line(g,'M276 126V276l126 65',paper,28,1);circle(g,276,276,30,red);
+ }});
+};
+art.compare=(s,p)=>{
+ const a=560/Math.max(...work.flatMap(row=>row.slice(1)));
+ const columns=[['작업',128],['한 건당 평균 작업 시간',380],['수기',1000],['나눔장부',1150],['절약',1390]];
+ for(const [name,x] of columns)label(s,name,x,248,23,{fontWeight:650});
+ rules(p,[290,380,470,560,650,740]);
+ const built=step(p),labels=[];
+ [...work,['합계',before,after]].forEach(([name,b,c],i)=>{
+  const y=335+i*90,opt={textAlign:'right',width:'116px'};
+  label(s,name,128,y-19,31);label(s,b+'분',960,y-19,32,opt);
+  labels.push(label(s,c+'분',1140,y-19,32,opt),label(s,(b-c)+'분',1356,y-19,32,opt));
+  if(i<4){
+   for(let k=0;k<b;k++)box(p,380+k*a,y-24,a-3,22);
+   for(let k=0;k<c;k++)box(built,380+k*a,y+4,a-3,22,red);
+  }else{
+   box(p,380,y-13,18,18);label(s,'수기 정산',410,y-20,24);
+   box(p,601,y-13,18,18,red);label(s,'나눔장부',631,y-20,24);
+   arrow(built,1100,y,40);line(built,'M1325 650V740',ink,2,1);
+  }
+ });
+ labels.forEach(el=>el.dataset.step='1');
+};
+const digit={
+ 0:['asssq','s...s','s...s','s...s','s...s','s...s','bsssd'],
+ 1:['.ts..','tus..','..s..','..s..','..s..','..s..','..j..'],
+ 2:['asssq','s...s','...tu','..tu.','.tu..','tu...','ssssh'],
+ 3:['isssq','....s','....s','.issh','....s','....s','isssd'],
+ 4:['..tq.','.tus.','tu.s.','s..s.','ssssh','...s.','...j.'],
+ 5:['ssssh','s....','s....','ssssq','....s','....s','isssd'],
+ 6:['asssh','s....','s....','ssssq','s...s','s...s','bsssd'],
+ 7:['issss','....s','...tu','..tu.','.tu..','.s...','.j...'],
+ 8:['asssq','s...s','s...s','sssss','s...s','s...s','bsssd'],
+ 9:['asssq','s...s','s...s','bssss','....s','....s','isssd']
+};
+art.saving=(s,p)=>{
+ const digits=String(saved),cols=digits.length*6-1,a=Math.min(80,884/cols),tiles=[];
+ const y0=506-3.5*a,x0=128;grid(p,x0,y0,cols*a,7*a,cols,7);
+ line(p,'M'+(x0+cols*a)+' '+(y0+4*a)+'H1032M'+(x0+cols*a)+' '+(y0+5*a)+'H1032');
+ [...digits].forEach((n,k)=>digit[n].forEach((row,j)=>[...row].forEach((c,i)=>{
+  if(c==='.')return;
+  const x=x0+(i+k*6+.5)*a,y=y0+(j+.5)*a,g=svg(p,'g');
+  const shape=c==='b'?'q':c;imprint(g,shape,0,0,a-5,ink,c==='b'?180:0);
+  if(c==='s'&&j===0&&i===2)imprint(g,'t',0,0,a-5,k?sky:apricot);
+  if(j===3&&c==='s'&&i===2)imprint(g,'i',0,0,a-5,paper);
+  if(j===0&&i===4&&k===1)arrow(g,0,0,a-5,red,90);
+  if(j===2&&i===3&&c==='t')imprint(g,'u',0,0,a-5,paper);
+  tiles.push({g,x,y,d:(6-j)*32+i*18+k*26});
+ })));
+ return {stops:[960],draw(t){
+  tiles.forEach(({g,x,y,d})=>{const f=1-ramp(t,d,d+625);
+   transform(g,shift(x,y+f*(760-y))+' rotate('+(90*f)+') scale('+(1-.45*f)+' '+(1-.84*f)+')')});
+ }};
+};
+art.month=(s,p)=>{
+ rules(p,[342,480]);const a=1344/cases;
+ for(let i=0;i<cases;i++){
+  const g=group(p,128+(i+.5)*a,411,Math.min(a/112,1));box(g,-54,-66,108,132,[apricot,mint,sky][i%3]);
+  const q=group(g,-43,-43,.36);path(q,'M14 0H226V240L200 218 174 240 147 218 120 240 94 218 67 240 40 218 14 240Z',ink);
+  path(q,'M40 35h108v24H40zm0 51h160v12H40zm0 30h130v12H40zm0 41h70v22H40zm95 0h65v22h-65Z',paper);
+ }
+ arrow(step(p),774,636,94);
+};
+art.roles=(s,p)=>{
+ rules(p,[268,504,740]);line(p,'M816 268V740');
+ box(p,128,300,172,172,mint);icon(p,'min',140,324,148);
+ // 왼쪽 아래는 지급 담당의 묶은 머리와 안경, 장부를 겹쳐 그린다.
+ const g=group(p,128,536);box(g,0,0,172,172,paper);
+ circle(g,114,39,26);path(g,'M35 129V73a51 51 0 0 1 102 0v56Z');
+ path(g,'M53 69h66v28a33 33 0 0 1-66 0Z',apricot);
+ path(g,'M40 84 94 43 129 85 92 67Z');
+ line(g,'M54 89h25v13H54Zm39 0h25v13H93ZM79 93H93',ink,4,1);
+ path(g,'M15 172a43 43 0 0 1 43-43h56a43 43 0 0 1 43 43Z',red);
+ path(g,'M54 129h64l-32 33Z');
+ line(p,'M860 386H1354v236h-70M340 622H800',ink,5,1);
+ arrow(p,1354,504,86,red,90);
+ circle(p,738,622,41,ink);line(p,'M717 618l15 16 26-26',mint,9,1);
+};
+art.quiz=(s,p)=>{
+ rules(p,[329,720]);line(p,'M800 329V720');
+ function plate(x){
+  const g=group(p,x,420);circle(g,0,0,70,ink);circle(g,0,0,60,paper);circle(g,0,0,46,apricot);
+  path(g,'M-46 0a46 46 0 0 1 92 0Z',mint);circle(g,0,0,18,ink);
+  line(g,'M-70 0H70M0-70V70',paper,3,1);
+ }
+ plate(198);for(let i=0;i<count;i++)plate(1010+i*158);
+ const g=step(p);circle(g,1378,625,57,red);line(g,'M1345 624l24 24 43-46',ink,15,1);
+ line(g,'M1321 625h114M1378 568v114',paper,3,1);
+ line(g,'M126 627H505',red,8,1);
+};
+art.close=(s,p)=>{
+ grid(p,912,170,560,560,4,4);line(p,'M0 310H912M0 590H912',paper,1.3,.3);
+ arrow(p,852,520,84);
+ return mosaic(p,912,170,4,4,140,g=>{
+  path(g,'M0 140h100L175 50h210l75 90h100v345H0Z',paper);
+  path(g,'M0 140h140v140H0z',mint);box(g,420,140,140,140,sky);box(g,445,176,88,32,ink);
+  circle(g,280,300,176,ink);circle(g,280,300,132,apricot);circle(g,280,300,74,ink);
+  path(g,'M280 300V168a132 132 0 0 1 132 132Z',red);circle(g,241,261,30,paper);
+  path(g,'M0 0h106v22H22v84H0ZM454 0h106v106h-22V22h-84ZM0 454h22v84h84v22H0ZM538 454h22v106H454v-22h84Z',paper);
+ },(i,j)=>46*(Math.abs(2*i-3)+Math.abs(2*j-3)-2),(i,j)=>[(i-1.5)*44,(j-1.5)*44],
+ {end:850,colors:[sky,mint,red,paper]});
+};
+
+// 한 장에 한 시계만 둔다. 미리보기·인쇄·뒤로 이동은 목표 프레임을 즉시 그린다.
+const screens=[...document.querySelectorAll('.deck>.slide')],players=new Map();
+screens.forEach(sl=>{
+ const head=document.createElement('div');head.className='head';
+ const mark=svg(head,'svg',{width:34,height:34,'aria-hidden':true});icon(mark,'brand',0,0,34);
+ head.append('나눔장부');const chapter=document.createElement('span');chapter.textContent=sl.dataset.chapter||'팀 경비 정산';head.append(chapter);
+ const p=sl.querySelector('.sheet')||svg(sl,'svg',{class:'art',viewBox:'0 0 1600 900','aria-hidden':true});
+ sl.prepend(p);sl.append(head);
+ const player=art[sl.dataset.art]?.(sl,p);
+ if(!player)return;
+ let id=0,t=0;
+ const stop=()=>{cancelAnimationFrame(id);id=0};
+ const draw=v=>{t=v;player.draw(t)};
+ const seek=v=>{stop();draw(Math.min(player.stops.at(-1),Math.max(0,v)))};
+ sl.renderAt=seek;seek(0);
+ players.set(sl,{stop,play({from,step,instant}){
+  stop();const target=player.stops[Math.min(step,player.stops.length-1)];
+  if(instant||Deck.reduced||Deck.exporting){draw(target);return}
+  if(from===-1)draw(0);
+  if(t===target)return;
+  const start=performance.now(),initial=t;
+  function frame(now){
+   const delta=Math.min(Math.abs(target-initial),Math.max(0,now-start));
+   draw(initial+Math.sign(target-initial)*delta);
+   if(delta<Math.abs(target-initial))id=requestAnimationFrame(frame);
+  }
+  id=requestAnimationFrame(frame);
+ }});
+});
+// 제목을 바꿔도 한 줄에 들어가도록 실제 로드된 서체로 폭을 다시 잰다.
+function fitTitles(){
+ for(const title of document.querySelectorAll('.slide .title')){
+  title.style.fontSize='';
+  if(title.scrollWidth>1344)title.style.fontSize=Math.floor(64*1344/title.scrollWidth)+'px';
+ }
+}
+if(document.fonts){fitTitles();document.fonts.ready.then(fitTitles)}
+Deck.on('slidechange',({prev,slide,index,total})=>{
+ players.get(prev)?.stop();
+ const folio=slide.querySelector('.deck-num');
+ if(folio&&!folio.firstElementChild){
+  const pad=n=>String(n).padStart(2,'0');folio.replaceChildren(pad(index+1),document.createElement('i'),pad(total));
+ }
+});
+Deck.on('stepchange',d=>players.get(d.slide)?.play(d));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1277 @@
+<!doctype html>
+<!--
+  고치는 법 · 낙하 집계 / deck-event-rain · v5
+  색과 글꼴은 style#rain의 :root에서, 연도·월별 발생일·치명 장애 분·복구 기록·훈련 목표는 아래 DATA에서 고친다.
+  장 추가·삭제는 주석부터 section 끝까지 한 묶음이다. data-scene에 대응하는 views 함수가 그림과 본문을 만든다.
+  04는 data-steps로 정한 구간을 따라간다. 일반 빌드는 data-step을 붙인다. 원본 장면의 날짜 주석은 3월과 9월에 맞췄다.
+  발표자 노트는 각 aside.notes에 쓴다. S로 읽고 G로 장을 고른다. 인쇄는 ?export, 바로 가기는 #/4.
+  공통 엔진은 python3 check_deck.py deck-event-rain --sync 로 갱신한다.
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>바로페이 연간 장애 리뷰</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=Inter+Tight:wght@600;700&amp;display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style id="deck-base">
+/*! deck_base.css v1.0 · design-diversity 'HTML 발표' 공통 엔진 CSS · 2026-11-28
+ * <style id="deck-base">에 그대로 인라인한다(수정 금지). 팩 CSS는 그 뒤 <style>에서 덮어쓴다.
+ * 팩이 :root에서 재정의하는 변수
+ *   --deck-letterbox 레터박스 · --deck-ui-fg 장 번호·진행 막대 색 · --deck-accent 그리드 선택 테두리 · --deck-focus 포커스 링
+ *   --deck-dur / --deck-ease 장 전환 · --deck-step-dur 기본 빌드 페이드 · --deck-ui-font 장 번호 글꼴
+ *   --deck-panel-bg / --deck-panel-fg / --deck-panel-w 발표자 보기 · --deck-grid-bg 그리드 바탕
+ * 단계 요소의 기본 페이드는 :where()라 특이성이 0이다. 팩 규칙이 언제나 이기므로 단계 요소에 opacity를 직접 주지 않는다.
+ */
+:root{--deck-letterbox:#0b0b0c;--deck-ui-fg:currentColor;--deck-accent:#ffd21f;--deck-focus:#ffd21f;--deck-dur:.42s;--deck-ease:cubic-bezier(.2,.7,.2,1);--deck-step-dur:.45s;--deck-ui-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--deck-panel-bg:#141414;--deck-panel-fg:#ececec;--deck-panel-w:400px;--deck-grid-bg:#0b0b0c}
+html,body{margin:0;height:100%}
+body{background:var(--deck-letterbox);overflow:hidden}
+.deck{position:absolute;left:var(--deck-cx,50%);top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--deck-scale,1));transform-origin:50% 50%;overflow:hidden}
+.slide{position:absolute;left:0;top:0;width:1600px;height:900px;box-sizing:border-box;overflow:hidden;opacity:0;visibility:hidden;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s linear var(--deck-dur)}
+.slide.is-active{opacity:1;visibility:visible;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s}
+.slide>.notes{display:none}
+:where(.slide [data-step]:not([data-build=custom])){opacity:0;transition:opacity var(--deck-step-dur) var(--deck-ease)}
+:where(.slide [data-step].on:not([data-build=custom])){opacity:1}
+.deck-num{position:absolute;right:48px;bottom:30px;z-index:5;font:500 14px/1 var(--deck-ui-font);letter-spacing:.08em;color:var(--deck-ui-fg);opacity:.6;pointer-events:none}
+.deck-ui{position:absolute;left:0;right:0;bottom:0;z-index:20;color:var(--deck-ui-fg);pointer-events:none}
+.deck-progress{position:absolute;left:0;right:0;bottom:0;height:4px}
+.deck-progress i{display:block;width:0;height:100%;background:currentColor;opacity:.45;transition:width .5s var(--deck-ease)}
+.deck-goto{position:absolute;left:48px;bottom:22px;padding:6px 12px;font:600 18px/1.2 var(--deck-ui-font);background:var(--deck-panel-bg);color:var(--deck-panel-fg);opacity:0;transition:opacity .15s}
+.deck-goto.on{opacity:1}
+.deck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.deck :focus-visible,.deck-panel :focus-visible{outline:3px solid var(--deck-focus);outline-offset:3px}
+.deck-black .deck{visibility:hidden}
+/* G — 그리드 */
+.deck.is-grid{background:var(--deck-grid-bg)}
+.deck.is-grid .slide{opacity:1;visibility:visible;transform-origin:0 0;cursor:pointer;transition:opacity .25s}
+.deck.is-grid .slide.is-active{transition:transform .4s var(--deck-ease)}
+.deck.is-grid .slide *{pointer-events:none}
+.deck.is-grid .slide.is-sel{outline:calc(4px / var(--deck-gsc,.2)) solid var(--deck-accent)}
+.deck.is-grid .deck-ui{display:none}
+.deck-gl{position:absolute;inset:0;z-index:30;display:none;pointer-events:none;font:500 13px/1.2 var(--deck-ui-font);color:var(--deck-panel-fg)}
+.deck.is-grid .deck-gl{display:block}
+.deck-gl span{position:absolute;white-space:pre;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+/* S — 발표자 보기 */
+.deck-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;box-sizing:border-box;width:var(--deck-panel-w);padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--deck-panel-bg);color:var(--deck-panel-fg);font:16px/1.6 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:auto;word-break:keep-all;overflow-wrap:break-word}
+.deck-panel[hidden]{display:none}
+.deck-panel header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dp-pos{font:600 13px/1.4 var(--deck-ui-font);letter-spacing:.04em}
+.dp-time{font:600 36px/1 var(--deck-ui-font);font-variant-numeric:tabular-nums;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.dp-step,.dp-next{margin:0;font:500 13px/1.4 var(--deck-ui-font);opacity:.7}
+.dp-next{padding-top:12px;border-top:1px solid}
+.dp-notes{flex:1;font-size:20px;line-height:1.65;overflow:auto}
+.dp-notes p{margin:0 0 .7em}
+.deck-panel footer{display:flex;gap:8px}
+.deck-panel footer button{padding:8px 12px;font:500 13px/1 system-ui,sans-serif;color:inherit;background:none;border:1px solid;border-radius:2px;cursor:pointer;opacity:.8}
+body.deck-pw{overflow:auto;background:var(--deck-panel-bg)}
+.deck-pw .deck-panel{position:static;width:auto;min-height:100vh}
+.deck-pw .dp-pop{display:none}
+/* ?export · 인쇄 — 전 장 최종 빌드, 세로 적층, 장마다 쪽 나눔 */
+html.deck-export,html.deck-export body{height:auto;overflow:visible}
+html.deck-export .deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}
+html.deck-export .slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page}
+html.deck-export .slide [data-step]:not([data-build=custom]){opacity:1}
+html.deck-export *,html.deck-export *::before,html.deck-export *::after{transition:none!important;animation:none!important}
+html.deck-export .deck-ui,html.deck-export .deck-gl,html.deck-export .deck-panel{display:none}
+@page{size:1600px 900px;margin:0}
+@media print{html,body{height:auto;overflow:visible}.deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}.slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide [data-step]:not([data-build=custom]){opacity:1}.deck-ui,.deck-gl,.deck-panel,.deck-sr{display:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.deck *,.deck *::before,.deck *::after{transition-duration:0s!important;animation:none!important}.slide{transition:none!important}}
+</style>
+<style id="rain">
+:root{
+  --paper:#F6F5F1;--ink:#1A1A1A;--alarm:#E0402F;--ash:#A9A69E;--red:#BF3022;--peak:#C53222;
+  --secondary:#514F4B;--mute:#595752;--scale:#65625C;--month:#585650;--tick:#AAA79E;--guide:#C4C2BB;
+  --tint:#E9E7E0;
+  --ko:Pretendard,"Apple SD Gothic Neo",system-ui,sans-serif;
+  --num:"Inter Tight",Pretendard,sans-serif;--code:"IBM Plex Mono",monospace;
+  --deck-letterbox:var(--ink);--deck-ui-fg:var(--ink);--deck-accent:var(--alarm);--deck-focus:var(--alarm);
+  --deck-grid-bg:var(--ink);--deck-panel-bg:var(--ink);--deck-panel-fg:var(--paper);--deck-ui-font:var(--code);
+  --deck-dur:180ms;--deck-ease:cubic-bezier(.2,.72,.18,1);--deck-step-dur:280ms;
+}
+.slide{background:var(--paper);color:var(--ink);font:700 26px/1.2 var(--ko);word-break:keep-all;letter-spacing:-.03em;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.slide[data-theme="tone"]{background:var(--tint)}
+.slide :is(h1,h2,h3,p,figure,blockquote){margin:0}
+.slide .deck-num{font:500 19.2px/1.3 var(--code);bottom:35px;opacity:.55;letter-spacing:.06em}
+.graph,.stage{position:absolute;inset:0;width:1600px;height:900px}
+.txt{position:absolute;line-height:1.12;white-space:nowrap;letter-spacing:-.032em}
+.title{letter-spacing:-.044em}
+.digit{font:700 1em/1 var(--num);letter-spacing:-.04em}
+.code{font:500 20px/1.12 var(--code);letter-spacing:-.025em}
+.sub{color:var(--secondary);font-weight:600;line-height:1.37;letter-spacing:-.023em}
+.red{color:var(--red)}
+.end{text-align:right;transform:translateX(-100%)}
+.center{text-align:center;transform:translateX(-50%)}
+.unit{font:700 .38em/1 var(--ko);margin-left:.12em;letter-spacing:-.04em}
+.foot{position:absolute;left:80px;right:80px;top:805px;height:84px;border-top:1px solid var(--ash);display:flex;align-items:center;font-size:17px;letter-spacing:-.02em;color:var(--mute);font-weight:600}
+.foot strong{font-size:19px;color:var(--ink)}
+.foot>span{border-left:1px solid var(--ash);margin-left:17px;padding-left:17px;line-height:1}
+.foot .key{display:flex;align-items:center;gap:10px;font-size:19px;color:var(--ink);margin-left:auto;margin-right:154px}
+.key svg{margin-left:15px}
+[data-scene="queue"][data-at="0"] .question{visibility:visible}
+.question{visibility:hidden}
+.slide .deck-sr{left:80px;top:80px;width:1100px;height:600px;overflow:hidden;white-space:normal}
+@media print{.question{display:none}}
+.photo{position:absolute;left:80px;top:156px;width:720px}
+.photo .frame{display:block;width:100%;aspect-ratio:4/3;background:var(--tint);object-fit:cover}
+.photo figcaption{display:flex;justify-content:space-between;padding-top:13px;color:var(--mute);font-size:18px}
+.photo figcaption b{color:var(--ink)}
+    [data-scene="year"] .plot,[data-scene="year"] .type {position:absolute;left:0;top:0;width:1600px;height:900px}
+    [data-scene="year"] .type {pointer-events:none;line-height:1;white-space:nowrap}
+    [data-scene="year"] .type > * {position:absolute}
+    [data-scene="year"] .digit {font-family:var(--num);font-weight:700;letter-spacing:-.04em}
+    [data-scene="year"] .mono {font:500 20px/1 var(--code);letter-spacing:-.025em}
+    [data-scene="year"] .ask {right:80px;top:470px;text-align:right;font-size:62px;line-height:1.13;letter-spacing:-.042em}
+    [data-scene="year"] .running {top:94px;left:80px;font-size:27px}
+    [data-scene="year"] .sum {display:flex;align-items:baseline;margin-top:8px;font-size:46px;gap:6px}
+    [data-scene="year"] .sum b,[data-scene="year"] .focus b,[data-scene="year"] .ratio b {font-size:128px;line-height:1}
+    [data-scene="year"] .focus {top:82px;left:80px;font-size:56px;letter-spacing:-.045em}
+    [data-scene="year"] .focus b {margin-right:4px}
+    [data-scene="year"] .focus h3 {font-size:48px;letter-spacing:-.04em;line-height:1.2;margin-top:10px;font-weight:700}
+    [data-scene="year"] .verdict {top:102px;left:80px}
+    [data-scene="year"] .verdict h3 {font-size:58px;line-height:1.15;letter-spacing:-.04em;font-weight:700}
+    [data-scene="year"] .verdict h3 b {font-size:62px}
+    [data-scene="year"] .verdict p {margin-top:17px;font-size:27px;line-height:1.2;font-weight:600;letter-spacing:-.028em}
+    [data-scene="year"] .ratio {top:84px;line-height:1;display:flex;align-items:baseline;gap:5px;font-size:46px}
+    [data-scene="year"] .ratio b {display:inline-block;width:160px;text-align:center}
+    [data-scene="year"] .ratio .den {margin-left:12px;display:flex;align-items:baseline;gap:7px;color:var(--secondary);font-size:24px;letter-spacing:-.025em}
+    [data-scene="year"] .tally {left:700px;top:116px;text-align:right;width:284px;font-size:26px}
+    [data-scene="year"] .tally .digit {display:inline-block;min-width:96px;font-size:52px;margin-right:4px}
+    [data-scene="year"] .den::before {content:"";display:inline-block;width:2px;height:36px;background:var(--ash);transform:translateY(4px) skew(-19deg);margin-right:12px}
+    [data-scene="year"] .den .digit {font-size:32px;letter-spacing:-.025em}
+    [data-scene="year"] .incident {width:320px;letter-spacing:-.025em;font-size:26px;line-height:1.2;font-weight:700}
+    [data-scene="year"] .incident .mono {display:block;margin-bottom:7px;color:var(--red)}
+    [data-scene="year"] .incident .duration {font-weight:600}
+    [data-scene="year"] .incident .duration::before {content:"";display:inline-block;width:5px;height:5px;vertical-align:middle;background:var(--alarm);margin:0 10px 4px}
+    [data-scene="year"] .guide {width:60px;left:0;text-align:right;color:var(--scale)}
+    [data-scene="year"] .month {top:746px;width:104px;display:flex;align-items:baseline;justify-content:space-between;letter-spacing:-.035em;font-size:21px;font-weight:600;color:var(--month)}
+    [data-scene="year"] .month b {font-family:var(--num);color:var(--ink);font-size:26px;font-weight:700;letter-spacing:-.025em}
+    [data-scene="year"] .month small {font:600 20px/1 var(--ko);margin-left:1px}
+    [data-scene="year"] .month.peak,[data-scene="year"] .month.peak b {color:var(--peak);font-weight:700}
+    [data-scene="year"] .source,[data-scene="year"] .legend {top:832px;height:33px;display:flex;align-items:center}
+    [data-scene="year"] .source {left:80px;gap:17px;color:var(--mute);font-size:17px;font-weight:600;letter-spacing:-.02em}
+    [data-scene="year"] .source strong {font-size:19px;color:var(--ink);font-weight:700}
+    [data-scene="year"] .source span {padding-left:17px;border-left:1px solid var(--ash)}
+    [data-scene="year"] .legend {left:680px;gap:24px;font-size:21px}
+    [data-scene="year"] .legend > span {display:flex;align-items:center;gap:9px}
+    [data-scene="year"] .legend > span + span {min-width:138px}
+    [data-scene="year"] .legend > span:first-child {font-size:18px;color:var(--mute)}
+    [data-scene="year"] .legend .digit {font-size:23px;letter-spacing:-.015em}
+    [data-scene="year"] .legend svg {display:block;width:42px;height:8px}
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- 01 · 바로페이 연간 장애 리뷰 -->
+<section class="slide" data-title="바로페이 연간 장애 리뷰" data-scene="cover">
+  <aside class="notes"><p>가맹점 정산을 맡은 팀과 함께 한 해를 돌아봅니다. 아래 날짜 눈금에서 빨간 선이 두 번 내려온 달을 먼저 찾아보세요.</p></aside>
+</section>
+
+<!-- 02 · 장애가 난 날 -->
+<section class="slide" data-title="장애가 난 날" data-scene="agenda" data-theme="tone">
+  <aside class="notes"><p>같은 날 두 번 장애가 나도 달력에는 하루로 표시했습니다. 빈칸이 없는 달이 있습니다. 이달을 중심으로 건수와 시간을 따로 보겠습니다.</p></aside>
+</section>
+
+<!-- 03 · 영향에 따른 세 등급 -->
+<section class="slide" data-title="영향에 따른 세 등급" data-scene="grades">
+  <aside class="notes"><p>한 장애에는 가장 높은 등급 하나만 줬습니다. 가맹점이나 고객이 거래를 끝낼 수 없었던 경우를 치명으로 분류했습니다.</p></aside>
+</section>
+
+<!-- 04 · 월별 장애 대장 -->
+<section class="slide" data-title="월별 장애 대장" data-scene="year" data-steps="2">
+  <div class="stage" role="img">
+    <svg class="plot" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+    <div class="type" aria-hidden="true">
+      <h3 class="ask">한 해 동안 장애가<br>가장 많았던 달은?</h3>
+      <div class="running">누적 장애<div class="sum"><b class="digit"></b>건</div></div>
+      <div class="focus"></div>
+      <div class="tally">누적 장애 <b class="digit"></b>건</div>
+      <div class="verdict"></div>
+      <div class="ratio"></div>
+      <div class="source"></div>
+      <div class="legend"></div>
+    </div>
+  </div>
+  <aside class="notes"><p>첫 멈춤에서는 어느 달에 가장 많이 쌓일지 물어봅니다. 한 번 넘기면 정산과 결제 두 사건이 보입니다. 다시 넘겨 연간 비중과 범례를 확인합니다.</p></aside>
+</section>
+
+<!-- 05 · 하루도 비지 않은 달 -->
+<section class="slide" data-title="하루도 비지 않은 달" data-scene="daily">
+  <aside class="notes"><p>각 날짜에 첫 장애가 한 줄씩 놓입니다. 두 줄인 날을 따로 세어 보세요. 치명 장애 두 건은 서로 다른 날에 일어났습니다.</p></aside>
+</section>
+
+<!-- 06 · 상반기와 하반기 -->
+<section class="slide" data-title="상반기와 하반기" data-scene="halves">
+  <aside class="notes"><p>가운데 축에서 위로는 상반기, 아래로는 하반기를 읽습니다. 하반기에는 전체 건수도 늘었고 치명 장애도 더 많았습니다.</p></aside>
+</section>
+
+<!-- 07 · 치명 장애의 복구 시간 -->
+<section class="slide" data-title="치명 장애의 복구 시간" data-scene="divider" data-theme="tone">
+  <aside class="notes"><p>이제 치명 장애만 남겼습니다. 고객이 다시 일을 마칠 수 있기까지 걸린 시간을 비교합니다.</p></aside>
+</section>
+
+<!-- 08 · 발생부터 복구까지 -->
+<section class="slide" data-title="발생부터 복구까지" data-scene="ranking">
+  <aside class="notes"><p>첫 장애부터 날짜순으로 읽습니다. 각 선의 오른쪽 끝이 복구 시점입니다. 정산 중단이 다른 사건보다 얼마나 길었는지 봐 주세요.</p></aside>
+</section>
+
+<!-- 09 · 정산 한 건과 나머지 다섯 건 -->
+<section class="slide" data-title="정산 한 건과 나머지 다섯 건" data-scene="share">
+  <aside class="notes"><p>이 합계는 여섯 사건 각각의 소요 시간을 더한 값입니다. 서비스 전체가 멈춰 있던 시간이나 고객별 피해 시간으로 해석하지 않습니다.</p></aside>
+</section>
+
+<!-- 10 · 정산 복구 일지 -->
+<section class="slide" data-title="정산 복구 일지" data-scene="clock">
+  <aside class="notes"><p>새 정산을 다시 받기 시작한 시각과 밀린 거래까지 모두 끝낸 시각을 구분합니다. 정산 누락 여부는 원장과 대조했습니다.</p></aside>
+</section>
+
+<!-- 11 · 밀린 정산과 새 요청 -->
+<section class="slide" data-title="밀린 정산과 새 요청" data-scene="queue">
+  <div class="txt title question" style="left:80px;top:548px;font-size:54px">새 정산을 먼저 처리하려면?</div>
+  <div class="txt title" style="left:80px;top:478px;font-size:39px" data-step="1">재시도 건은 별도 대기열로 보낸다</div>
+  <aside class="notes"><p>실패한 거래를 같은 줄의 맨 앞으로 돌려보냈습니다. 새 거래가 지나가지 못했습니다. 다음 빌드에서 개선안으로 재시도를 분리하고 원거래 번호로 중복을 확인하는 방식을 설명합니다.</p></aside>
+</section>
+
+<!-- 12 · 정산과 결제의 복구 구간 -->
+<section class="slide" data-title="정산과 결제의 복구 구간" data-scene="compare">
+  <aside class="notes"><p>두 장애 모두 정상 처리 재개와 잔여 건 확인을 구분합니다. 공통 척도로 보면 가장 큰 차이는 재개 뒤 남은 작업입니다.</p></aside>
+</section>
+
+<!-- 13 · 가맹점의 질문 -->
+<section class="slide" data-title="가맹점의 질문" data-scene="quote" data-theme="tone">
+  <aside class="notes"><p>가맹점 문의를 바탕으로 재구성한 말입니다. 공지에 새 거래가 가능한지, 이전 거래가 언제 끝나는지를 따로 적기로 했습니다.</p></aside>
+</section>
+
+<!-- 14 · 복구를 확인하는 사람들 -->
+<section class="slide" data-title="복구를 확인하는 사람들" data-scene="team">
+  <figure class="photo">
+    <svg class="frame" viewBox="0 0 720 540" role="img" aria-label="거래 내역과 원장을 나란히 대조하는 두 장의 출력지"></svg>
+    <figcaption><b>정산 운영팀 · 원장 대조</b><span>이미지 교체 · 4:3</span></figcaption>
+  </figure>
+  <aside class="notes"><p>훈련에서 당직자는 재시도 건을 격리하고, 정산 담당자는 원장과 대조합니다. 두 확인이 다 끝난 뒤에만 가맹점에 복구 완료를 알립니다.</p></aside>
+</section>
+
+<!-- 15 · 재현 훈련 계획 -->
+<section class="slide" data-title="재현 훈련 계획" data-scene="trial">
+  <aside class="notes"><p>같은 건수와 실패 순서로 정산 중단을 재현합니다. 기존 기록과 훈련 목표를 비교하고 누락이나 중복이 한 건이라도 나오면 다시 훈련합니다.</p></aside>
+</section>
+
+<!-- 16 · 다음 훈련에서 확인할 것 -->
+<section class="slide" data-title="다음 훈련에서 확인할 것" data-scene="close">
+  <aside class="notes"><p>오늘 요청드리는 결정은 정산과 운영 두 팀의 공동 훈련 일정입니다. 마지막 거래가 끝난 시각과 원장 대조 결과를 함께 남깁니다.</p></aside>
+</section>
+</div>
+<script id="deck-engine">
+/*! deck_engine.js v1.0 · design-diversity 'HTML 발표' 공통 엔진 · 2026-11-28
+ * 팩은 이 파일을 <script id="deck-engine">에, deck_base.css를 <style id="deck-base">에 그대로 인라인한다.
+ * (python3 check_deck.py <slug> --sync 가 넣어 준다.) 수정 금지. 확장은 팩 스크립트에서 이벤트·API로 한다.
+ *
+ * 마크업  <div class="deck"><section class="slide" data-title="시장 규모" [data-theme="dark"] [data-steps="n"] [data-num="off"]>
+ *           … <aside class="notes">발표자 노트</aside></section> …</div>
+ * 캔버스  논리 1600×900px. 뷰포트에 맞춰 scale하고 남는 쪽은 --deck-letterbox로 채운다.
+ * 빌드    [data-step="1..n"]: 현재 단계 ≥ n이면 .on. 슬라이드에는 data-at="현재 단계".
+ *         기본 연출은 페이드(특이성 0). data-build="custom"이면 .on만 붙고 연출은 팩 CSS 몫. JS 전용 단계 수는 slide[data-steps].
+ * 조작    → Space PageDown ↓ 클릭 스와이프: 다음 빌드, 끝나면 다음 장 / ← PageUp ↑: 이전(앞 장은 빌드 완료 상태로)
+ *         Home End · 숫자+Enter 그 장 · F 전체화면 · S 발표자 보기(노트·다음 장·경과 시간·'새 창으로')
+ *         G 전체 장 그리드(화살표·Enter·클릭) · B 또는 . 화면 가림 · Esc 닫기
+ *         글쇠는 e.code 기준이라 한글 입력 상태에서도 동작한다.
+ *         input·select·textarea·contenteditable·[data-keys="own"]에 포커스가 있으면 키·스와이프를 가로채지 않는다.
+ *         a·button·label·input·[data-no-advance] 클릭은 넘기지 않는다.
+ * 주소    #/7(1부터) 동기화, 딥링크로 열 수 있다.
+ * 모드    ?export: 전 장을 최종 빌드로 세로 적층, 전환·애니메이션 없음(렌더·PDF용). 인쇄(@page 1600×900)도 같은 상태로 바꾼다.
+ *         prefers-reduced-motion: 전환 없음, 장에 들어가면 빌드가 끝난 상태.
+ * 이벤트  슬라이드 요소에서 발생하고 버블링된다. e.detail =
+ *         slidechange {index, from, prev, slide, step, steps, total, dir, instant}
+ *         stepchange  {index, from(직전 단계, -1=장 진입), slide, step, steps, total, dir, instant}
+ *         instant=true면 애니메이션·타이머 없이 그 단계의 최종 상태를 그린다(export·인쇄·그리드·뒤로 가기·reduced-motion).
+ *         핸들러는 (slide, step)만으로 상태를 다시 그릴 수 있어야 한다(멱등). 엔진 시작은 DOMContentLoaded라
+ *         팩 스크립트가 엔진 뒤에 있어도 첫 이벤트를 받는다.
+ * API     Deck.go(i[,step]) next() prev() · index step total steps(i) slides exporting reduced
+ *         Deck.on(type, fn(detail, e)) · grid([bool]) presenter([bool]) fullscreen()
+ * CSS 훅  .slide.is-active|is-past|is-future · .deck[data-theme=현재 장 data-theme] · .deck.is-grid
+ *         html.deck-export · html.deck-presenting · html[data-deck-ready]
+ */
+(() => {
+'use strict';
+const D = document, H = D.documentElement, W = window;
+const EXP = new URLSearchParams(location.search).has('export');
+const RMQ = W.matchMedia('(prefers-reduced-motion: reduce)'), RM = () => RMQ.matches;
+const OWN = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-keys="own"]';
+const pad = n => String(n).padStart(2, '0');
+const mk = (tag, cls, html) => { const e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fire = (type, sl, d) => sl.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: d }));
+const PANEL = '<header><b class="dp-pos"></b><button type="button" class="dp-time" title="눌러서 0부터 다시">00:00</button></header>' +
+  '<p class="dp-step"></p><div class="dp-notes"></div><p class="dp-next"></p>' +
+  '<footer><button type="button" class="dp-pop">새 창으로</button><button type="button" class="dp-close">닫기 · S</button></footer>';
+let deck, slides = [], STEPS = [], N = 0, cur = -1, step = 0;
+let isGrid = false, gsel = 0, gcols = 5, pres = false, pw = null, t0 = 0, timer = 0;
+let buf = '', bufT = 0, swiped = 0, tx = 0, ty = 0, panel, live, gotoEl, bar, gl;
+
+const stepsOf = sl => Math.max(+sl.dataset.steps || 0, ...[...sl.querySelectorAll('[data-step]')].map(e => +e.dataset.step || 0));
+function paint(i, s) {
+  const sl = slides[i]; sl.dataset.at = s;
+  sl.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
+}
+function finalize(i) {
+  const sl = slides[i], d = { index: i, slide: sl, step: STEPS[i], steps: STEPS[i], total: N, dir: 0, instant: true };
+  paint(i, STEPS[i]);
+  fire('slidechange', sl, Object.assign({ from: -1, prev: null }, d));
+  fire('stepchange', sl, Object.assign({}, d, { from: -1 }));
+}
+function go(i, s = 0, o = {}) {
+  if (!N || EXP) return;
+  i = Math.max(0, Math.min(N - 1, i | 0));
+  const max = STEPS[i], inst = !!o.instant || EXP || RM();
+  s = RM() ? max : Math.max(0, Math.min(max, s | 0));
+  const base = { index: i, slide: slides[i], step: s, steps: max, total: N, instant: inst };
+  if (i !== cur) {
+    const from = cur, dir = o.dir != null ? o.dir : Math.sign(i - from);
+    slides.forEach((sl, k) => {
+      const a = k === i;
+      sl.classList.toggle('is-active', a); sl.classList.toggle('is-past', k < i); sl.classList.toggle('is-future', k > i);
+      sl.inert = !a && !isGrid; sl.setAttribute('aria-hidden', String(!a));
+    });
+    cur = i; step = s; paint(i, s);
+    deck.dataset.theme = slides[i].dataset.theme || '';
+    fire('slidechange', slides[i], Object.assign({ from, prev: slides[from] || null, dir }, base));
+    fire('stepchange', slides[i], Object.assign({ from: -1, dir }, base));
+    live.textContent = `${i + 1} / ${N} · ${slides[i].dataset.title || ''}`;
+    if (location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+  } else if (s !== step) {
+    const from = step; step = s; paint(i, s);
+    fire('stepchange', slides[i], Object.assign({ from, dir: Math.sign(s - from) }, base));
+  }
+  if (bar) bar.style.width = ((cur + 1) / N * 100) + '%';
+  fillPanel();
+}
+function next() { if (step < STEPS[cur] && !RM()) go(cur, step + 1); else if (cur < N - 1) go(cur + 1, 0, { dir: 1 }); }
+function prev() { if (step > 0 && !RM()) go(cur, step - 1); else if (cur > 0) go(cur - 1, STEPS[cur - 1], { dir: -1, instant: true }); }
+const hashIdx = () => { const m = /^#\/(\d+)/.exec(location.hash); return m ? Math.max(0, Math.min(N - 1, m[1] - 1)) : null; };
+
+function fit() {
+  if (EXP || !deck) return;
+  const aw = innerWidth - (pres ? panel.offsetWidth : 0);
+  deck.style.setProperty('--deck-scale', Math.min(aw / 1600, innerHeight / 900));
+  deck.style.setProperty('--deck-cx', aw / 2 + 'px');
+}
+
+/* G — 슬라이드 자체를 축소 배치한다(복제 없음). 다른 장은 최종 빌드 상태로 보인다. */
+function grid(v = !isGrid) {
+  if (EXP || v === isGrid) return;
+  isGrid = v; deck.classList.toggle('is-grid', v);
+  if (v) {
+    slides.forEach((sl, i) => { sl.inert = false; if (i !== cur) finalize(i); });
+    gsel = cur; layout();
+  } else {
+    slides.forEach((sl, i) => { sl.style.transform = ''; sl.inert = i !== cur; sl.classList.remove('is-sel'); });
+    gl.textContent = '';
+  }
+}
+function layout() {
+  gcols = N <= 12 ? 4 : N <= 20 ? 5 : 6;
+  const gap = 20, lab = 30, mx = 60, tw = (1600 - mx * 2 - gap * (gcols - 1)) / gcols, sc = tw / 1600, th = 900 * sc;
+  const rows = Math.ceil(N / gcols), top = Math.max(20, (900 - rows * (th + lab) - (rows - 1) * gap / 2) / 2);
+  deck.style.setProperty('--deck-gsc', sc); gl.textContent = '';
+  slides.forEach((sl, i) => {
+    const x = mx + (i % gcols) * (tw + gap), y = top + Math.floor(i / gcols) * (th + lab + gap / 2);
+    sl.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
+    const l = gl.appendChild(mk('span', '', `${pad(i + 1)}  ${sl.dataset.title || ''}`));
+    l.style.cssText = `left:${x}px;top:${y + th + 7}px;width:${tw}px`;
+  });
+  select(gsel);
+}
+const select = i => { gsel = Math.max(0, Math.min(N - 1, i)); slides.forEach((sl, k) => sl.classList.toggle('is-sel', k === gsel)); };
+function pick(i) { grid(false); if (i !== cur) go(i, 0); }
+
+/* S — 발표자 보기: 화면 오른쪽 패널, '새 창으로'를 누르면 별도 창(듀얼 모니터용) */
+const panels = () => [pres && panel, pw && !pw.closed && pw.document.querySelector('.deck-panel')].filter(Boolean);
+function fillPanel() {
+  const ps = panels(); if (!ps.length) return;
+  const sl = slides[cur], nx = slides[cur + 1], n = sl.querySelector('.notes');
+  ps.forEach(p => {
+    p.querySelector('.dp-pos').textContent = `${pad(cur + 1)} / ${pad(N)} · ${sl.dataset.title || ''}`;
+    p.querySelector('.dp-step').textContent = STEPS[cur] ? `빌드 ${step} / ${STEPS[cur]}` : '빌드 없음';
+    p.querySelector('.dp-notes').innerHTML = n ? n.innerHTML : '<p>노트 없음</p>';
+    p.querySelector('.dp-next').textContent = nx ? `다음 → ${pad(cur + 2)} · ${nx.dataset.title || ''}` : '마지막 장';
+  });
+  clock();
+}
+function clock() {
+  const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  panels().forEach(p => { p.querySelector('.dp-time').textContent = `${pad(s / 60 | 0)}:${pad(s % 60)}`; });
+}
+function startClock() { if (!t0) t0 = Date.now(); clearInterval(timer); timer = setInterval(clock, 1000); }
+function presenter(v = !pres) {
+  if (EXP) return;
+  pres = v; panel.hidden = !v; H.classList.toggle('deck-presenting', v);
+  if (v) startClock(); else if (!pw || pw.closed) clearInterval(timer);
+  fit(); fillPanel();
+}
+function wire(p, win) {
+  p.querySelector('.dp-time').onclick = () => { t0 = Date.now(); clock(); };
+  p.querySelector('.dp-pop').onclick = popout;
+  p.querySelector('.dp-close').onclick = () => (win === W ? presenter(false) : win.close());
+}
+function popout() {
+  try {
+    const w = W.open('', 'deck-presenter', 'width=960,height=680');
+    if (!w) return;
+    const css = (D.getElementById('deck-base') || {}).textContent || '';
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 보기 · ${D.title}</title><style>${css}</style></head><body class="deck-pw"><aside class="deck-panel" aria-label="발표자 보기">${PANEL}</aside></body></html>`);
+    w.document.close();
+    pw = w; wire(w.document.querySelector('.deck-panel'), w);
+    w.addEventListener('keydown', onKey);
+    w.addEventListener('pagehide', () => { if (pw === w) pw = null; });
+    presenter(false); startClock(); fillPanel();
+  } catch (e) { pw = null; }
+}
+function fullscreen() {
+  if (D.fullscreenElement || D.webkitFullscreenElement) (D.exitFullscreen || D.webkitExitFullscreen).call(D);
+  else { const f = H.requestFullscreen || H.webkitRequestFullscreen, r = f && f.call(H); if (r && r.catch) r.catch(() => {}); }
+}
+function setBuf(v) {
+  buf = v.slice(-3); gotoEl.textContent = buf ? '→ ' + buf : ''; gotoEl.classList.toggle('on', !!buf);
+  clearTimeout(bufT); if (buf) bufT = setTimeout(() => setBuf(''), 2500);
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target && e.target.closest ? e.target : null, c = e.code, k = e.key;
+  if (t && t.closest(OWN)) return;
+  if (t && t.closest('button,a[href],summary') && (k === 'Enter' || c === 'Space')) return;
+  if (isGrid) {
+    const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: gcols, ArrowUp: -gcols }[c];
+    if (mv) select(gsel + mv);
+    else if (k === 'Enter' || c === 'Space') pick(gsel);
+    else if (c === 'Escape' || c === 'KeyG') grid(false);
+    else return;
+    return e.preventDefault();
+  }
+  const dg = /^(?:Digit|Numpad)(\d)$/.exec(c);
+  if (dg) { setBuf(buf + dg[1]); return e.preventDefault(); }
+  if (k === 'Enter' && buf) { go(+buf - 1, 0); setBuf(''); return e.preventDefault(); }
+  if (k === 'Backspace' && buf) { setBuf(buf.slice(0, -1)); return e.preventDefault(); }
+  switch (c) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': case 'Space': next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': prev(); break;
+    case 'Home': go(0); break;
+    case 'End': go(N - 1); break;
+    case 'KeyF': fullscreen(); break;
+    case 'KeyS': if (pw && !pw.closed) { pw.close(); pw = null; } else presenter(); break;
+    case 'KeyG': grid(); break;
+    case 'KeyB': case 'Period': H.classList.toggle('deck-black'); break;
+    case 'Escape': if (buf) setBuf(''); else if (H.classList.contains('deck-black')) H.classList.remove('deck-black'); else if (pres) presenter(false); else return; break;
+    default: return;
+  }
+  e.preventDefault();
+}
+
+function init() {
+  deck = D.querySelector('.deck'); if (!deck) return;
+  slides = [...deck.children].filter(e => e.classList.contains('slide')); N = slides.length; STEPS = slides.map(stepsOf);
+  deck.setAttribute('role', 'region'); deck.setAttribute('aria-roledescription', '프레젠테이션'); deck.setAttribute('aria-label', D.title);
+  slides.forEach((sl, i) => {
+    sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', '슬라이드');
+    sl.setAttribute('aria-label', `${i + 1} / ${N} · ${sl.dataset.title || ''}`);
+    if (sl.dataset.num !== 'off') sl.appendChild(mk('span', 'deck-num', `${pad(i + 1)} / ${pad(N)}`)).setAttribute('aria-hidden', 'true');
+  });
+  live = D.body.appendChild(mk('div', 'deck-sr')); live.setAttribute('aria-live', 'polite');
+  if (EXP) { H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); H.dataset.deckReady = '1'; return; }
+  const ui = deck.appendChild(mk('div', 'deck-ui', '<div class="deck-progress"><i></i></div><div class="deck-goto" aria-hidden="true"></div>'));
+  bar = ui.querySelector('i'); gotoEl = ui.querySelector('.deck-goto');
+  gl = deck.appendChild(mk('div', 'deck-gl')); gl.setAttribute('aria-hidden', 'true');
+  panel = D.body.appendChild(mk('aside', 'deck-panel', PANEL)); panel.hidden = true; panel.setAttribute('aria-label', '발표자 보기'); wire(panel, W);
+  W.addEventListener('resize', fit); D.addEventListener('fullscreenchange', fit);
+  D.addEventListener('keydown', onKey);
+  D.addEventListener('click', e => {
+    const t = e.target; if (!t.closest || Date.now() - swiped < 500) return;
+    if (isGrid) { const sl = t.closest('.slide'); if (sl) pick(slides.indexOf(sl)); return; }
+    if (t.closest('.deck-panel,a,button,input,select,textarea,label,summary,[data-no-advance],[data-keys="own"]')) return;
+    if (String(W.getSelection ? W.getSelection() : '')) return;
+    next();
+  });
+  D.addEventListener('touchstart', e => { const p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  D.addEventListener('touchend', e => {
+    if (isGrid || (e.target.closest && e.target.closest(OWN + ',.deck-panel'))) return;
+    const p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = Date.now(); dx < 0 ? next() : prev(); }
+  }, { passive: true });
+  W.addEventListener('hashchange', () => { const h = hashIdx(); if (h != null && h !== cur) go(h, 0); });
+  W.addEventListener('beforeprint', () => { if (isGrid) grid(false); H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); });
+  W.addEventListener('afterprint', () => { H.classList.remove('deck-export'); const i = cur, s = step; cur = -1; go(i, s, { instant: true, dir: 0 }); });
+  fit();
+  const h = hashIdx(); go(h == null ? 0 : h, 0, { dir: 0 });
+  H.dataset.deckReady = '1';
+}
+
+W.Deck = {
+  go: (i, s) => go(i, s || 0), next, prev,
+  get index() { return cur; }, get step() { return step; }, get total() { return N; },
+  steps: i => STEPS[i == null ? cur : i] || 0, get slides() { return slides; },
+  exporting: EXP, get reduced() { return RM(); },
+  on: (type, fn) => D.addEventListener(type, e => fn(e.detail, e)),
+  grid: v => grid(v), presenter: v => presenter(v), fullscreen
+};
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+})();
+</script>
+<script>
+'use strict';
+    // 가상 장애 대장. 등급별 발생일이며 같은 날의 서로 다른 장애는 따로 기록한다.
+    const DATA={
+      service:'바로페이', year:2026,
+      impact:['일부 기능이 느려졌다','일부 고객의 거래가 실패했다','핵심 거래를 끝낼 수 없었다'],
+      // 시작 시각(분), 발견까지, 발견 후 처리 재개까지. 남은 시간은 원장 대조 완료까지다.
+      response:[{start:9*60,detect:12,restart:56},{start:14*60+20,detect:4,restart:13}],
+      drill:{date:'01.14',detect:5,restart:15,clear:40,errors:0},
+
+      levels:[
+        {name:'경미',color:'var(--ash)',width:2.2,tail:70,flight:[340,460]},
+        {name:'중대',color:'var(--ink)',width:4,tail:123,flight:[540,680]},
+        {name:'치명',color:'var(--alarm)',width:10,tail:188,flight:[850,1100]}
+      ],
+      // 경미, 중대, 치명 순. 치명 장애에는 발표에서 인용할 기록을 함께 둔다.
+      months:[
+        [[2,4,5,8,9,11,14,20,21,24,28,30],[7,18],[]],
+        [[1,3,6,9,13,16,17,21,24,28],[11],[]],
+        [[1,3,4,5,9,10,12,16,17,19,20,22,23,27,30],[7,25,28],[[14,'승인 지연',47]]],
+        [[2,4,5,6,7,11,12,16,18,19,23,27,30],[10,15,25],[]],
+        [[1,4,8,10,15,19,20,22,25,26,30],[5,14],[]],
+        [[2,5,6,8,11,12,15,21,24,29],[18,26],[]],
+        [[4,6,8,9,12,16,18,20,21,23,24,29],[5,13,15,27],[[2,'로그인 중단',36]]],
+        [[2,5,6,9,10,13,17,18,19,21,26,28],[7,15,25],[]],
+        [[1,2,4,4,5,6,10,11,12,12,14,16,17,18,18,19,22,23,25,26,27,27,29,30],
+         [3,7,9,13,15,20,24,28],[[8,'정산 중단',192],[21,'결제 중단',52]]],
+        [[1,2,4,7,8,10,11,12,15,16,17,19,21,22,24,25,27,28,30],[3,9,13,18,23,29],[[5,'송금 중단',31]]],
+        [[1,2,4,8,9,10,11,13,15,16,18,19,20,22,25,26,29],[6,14,24,28],[]],
+        [[1,3,5,8,9,11,12,17,18,20,27,31],[7,14,29],[[24,'인증 중단',28]]]
+      ]
+    };
+    const start=80, span=1440, step=span/DATA.months.length, bar=104, floor=716;
+    const height=8, pitch=height+3, turn=130;
+    const left=m=>start+step*m+(step-bar)/2, center=m=>start+(m+.5)*step;
+    const clamp=x=>Math.max(0,Math.min(1,x)), lerp=(a,b,f)=>a+(b-a)*f;
+    const smooth=f=>clamp(f)**2*(3-2*clamp(f));
+    const unit=v=>v+'px', pad=n=>String(n).padStart(2,'0');
+    const duration=n=>(n>=60?Math.floor(n/60)+'시간 ':'')+(n%60?n%60+'분':'');
+    const days=DATA.months.map((_,m)=>new Date(Date.UTC(DATA.year,m+1,0)).getUTCDate());
+    const totalByMonth=DATA.months.map(row=>row.reduce((sum,entries)=>sum+entries.length,0));
+    const peak=totalByMonth.indexOf(Math.max(...totalByMonth)), peakN=totalByMonth[peak];
+    const total=totalByMonth.reduce((a,b)=>a+b,0), pct=Math.round(100*peakN/total);
+    const counts=DATA.levels.map((_,i)=>DATA.months.reduce((n,row)=>n+row[i].length,0));
+    const critical=DATA.levels.length-1, severe=DATA.levels[critical], cluster=DATA.months[peak][critical].length;
+    // 9월은 두 건이 함께 공중에 머물도록 월의 재생 폭을 넓히고 말일로 갈수록 감속한다.
+    const cue=[0,310,605,910,1210,1540,1890,2230,2730,4770,5180,5560,6300];
+    const months=DATA.months.map((row,m)=>{
+      const list=[];
+      row.forEach((entries,k)=>entries.forEach(item=>{
+        const [day,label,mins]=Array.isArray(item)?item:[item];
+        list.push({m,k,day,label,mins,spec:DATA.levels[k]});
+      }));
+      list.sort((a,b)=>a.day-b.day||a.k-b.k);
+      list.forEach((e,i)=>{
+        const same=list.filter(r=>r.day===e.day), slot=(same.indexOf(e)+.5)/same.length;
+        const date=(e.day-1+slot)/days[m], a=(m*37+i*19+e.day*13)%97/96;
+        const b=((i+3)*41+e.day*7+m*23)%83/82;
+        e.x=left(m)+2+date*(bar-4);
+        const [fast,slow]=e.spec.flight;
+        e.launch=m!==peak?lerp(cue[m],cue[m+1],date):
+          date<.25?lerp(cue[m],3140,date*4):date<.8?lerp(3140,3540,(date-.25)/.55):lerp(3540,4070,(date-.8)*5);
+        e.flight=Math.round(lerp(fast,slow,a));
+        if(e.k===critical && (m===peak||m===2)) e.flight=slow;
+        if(e.k===critical && m===DATA.months.length-1)e.flight=fast;
+        e.impact=e.launch+e.flight;
+        // 같은 달 안에서도 길이와 굵기는 등급에 귀속된다. 시작 고도만 다르다.
+        e.rest=22+e.k*19;
+        e.from=[85+163*b,176+142*b,357+35*b][e.k];
+        if(m>peak && e.k===critical)e.from=276+32*b;
+        if(m===peak) e.from=e.k===critical?(e.day===row[critical][0][0]?206:108):62+91*b;
+        e.tail=e.spec.tail*(.87+.25*a);
+      });
+      const stack=list.slice().sort((a,b)=>a.impact-b.impact||a.day-b.day);
+      stack.forEach((e,i)=>{e.y=floor-pitch*(i+1)});
+      return {list,stack,end:stack[stack.length-1].impact};
+    });
+    const records=months.flatMap(m=>m.list);
+    const byImpact=records.slice().sort((a,b)=>a.impact-b.impact);
+    const last=byImpact[byImpact.length-1].impact, lock=last+280;
+    const time={focus:cue[peak],hold:lock};
+    const main=months[peak].list.filter(e=>e.k===critical), march=months[2].list.find(e=>e.k===critical);
+    const verbal=['한','두','세','네','다섯','여섯'][cluster-1]||cluster;
+    const monthName=(peak+1)+'월';
+    const headline=monthName+'에만 한 해 장애의 ';
+    const body=severe.name+' 장애 '+counts[critical]+'건 중 '+cluster+'건이 이달에 발생했다';
+    const detail=e=>(e.m+1)+'월 '+e.day+'일 '+e.label+' '+duration(e.mins);
+    function strip(x,y,w,h,k,cut,notch){
+      const tip=k===critical?Math.min(w/4,h/2):0, r=x+w, base=y+h;
+      const l1=Math.max(x+tip,cut-notch/2),r1=Math.min(r-tip,cut+notch/2);
+      const end=Math.min(base,y+5);
+      return 'M'+x+' '+(y+h/2)+'L'+(x+tip)+' '+y+'H'+l1+'V'+end+'H'+r1+'V'+y+'H'+(r-tip)+'L'+r+' '+(y+h/2)+'L'+(r-tip)+' '+base+'H'+(x+tip)+'Z';
+    }
+
+const views={};
+views.year = sl => {
+    const st=sl.querySelector('.stage'), select=s=>st.querySelector(s);
+    const plot=select('.plot'), type=select('.type');
+    st.setAttribute('aria-label',DATA.service+' '+DATA.year+'년 가상 장애 기록. '+headline+pct+'%. 연간 '+total+'건 중 '+peakN+'건. '+body+'. '+main.map(detail).join(', ')+'. 월별 장애 건수는 '+totalByMonth.map((n,m)=>(m+1)+'월 '+n+'건').join(', ')+'. '+counts.map((n,k)=>DATA.levels[k].name+' '+n+'건').join(', '));
+    const svg=(tag,parent,attrs)=>{
+      const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+      for(const key in attrs)node.setAttribute(key,attrs[key]);
+      parent.appendChild(node);
+      return node;
+    };
+    function box(cls,x,y,html){
+      const node=document.createElement('div');
+      node.className=cls;
+      node.style.left=unit(x); node.style.top=unit(y);
+      node.innerHTML=html;type.appendChild(node);return node;
+    }
+    const opacity=(node,a)=>{node.style.opacity=clamp(a)};
+    const path=(p,d)=>p.setAttribute('d',d);
+    const ask=select('.ask'), running=select('.running'), sum=select('.sum b');
+    const focus=select('.focus'), verdict=select('.verdict'), ratio=select('.ratio');
+    const tally=select('.tally'), tallyN=select('.tally b');
+    focus.innerHTML='<b class="digit">'+(peak+1)+'</b>월<h3>'+severe.name+' 장애가 '+verbal+' 번 발생했다</h3>';
+    verdict.innerHTML='<h3>'+headline+'<b class="digit">'+pct+'%</b></h3><p>'+body+'</p>';
+    ratio.style.left=unit(center(peak)-80);
+    ratio.innerHTML='<b class="digit">'+peakN+'</b>건<span class="den">연간 <span><span class="digit">'+total+'</span>건</span></span>';
+    select('.source').innerHTML='<strong>'+DATA.service+' '+DATA.year+'년 장애 대장</strong><span>가상 자료</span><span>선 하나당 장애 한 건</span>';
+
+    // 모든 수평선의 외접 폭과 높이는 동일하다. 절개부는 낙하한 날짜의 x 좌표다.
+    const legend=select('.legend'), period=document.createElement('span'), keys=[];
+    legend.appendChild(period);
+    for(let k=critical;k>=0;k--){
+      const level=DATA.levels[k], item=document.createElement('span');
+      item.innerHTML='<svg viewBox="0 0 42 8" aria-hidden="true"><path fill="'+level.color+'" d="'+strip(0,0,42,height,k,26,2.5)+'"/></svg><span>'+level.name+' <b class="digit">'+counts[k]+'</b>건</span>';
+      legend.appendChild(item);
+      keys[k]=item.querySelector('b');
+    }
+    const guides=[];
+    for(let i=10;i<=peakN;i+=10){
+      const y=floor-i*pitch;
+      const line=svg('path',plot,{stroke:'var(--guide)','stroke-dasharray':'2 5','stroke-width':1});
+      const label=box('mono guide',0,y-10,i);
+      guides.push({line,label,y});
+    }
+    // 하루 단위의 눈금과 막대의 절개부가 같은 달력을 공유한다.
+    let smallTicks='',edges='';
+    months.forEach((month,m)=>{
+      const x=left(m);
+      for(let i=0;i<=days[m];i++){
+        const dx=x+2+i*(bar-4)/days[m];
+        smallTicks+='M'+dx+' '+(floor+3)+'v'+(i%5===0?10:5);
+      }
+      edges+='M'+(start+m*step)+' '+floor+'v14';
+      month.axis=box('month',x,746,'<span>'+(m+1)+'월</span><b></b>');
+      month.amount=month.axis.querySelector('b');
+      month.axis.classList.toggle('peak',m===peak);
+    });
+    svg('path',plot,{d:smallTicks,stroke:'var(--tick)','stroke-width':1});
+    svg('path',plot,{d:edges+'M'+(start+span)+' '+floor+'v14',stroke:'var(--ink)','stroke-width':1.5});
+    svg('path',plot,{d:'M80 717H1520',stroke:'var(--ink)','stroke-width':2});
+    svg('path',plot,{d:'M80 805.5H1520',stroke:'var(--ash)','stroke-width':1});
+    const stackLayer=svg('g',plot,{}), skyLayer=svg('g',plot,{});
+    // 등급별로 경로를 묶는다. 4분기는 9월의 두 사건 뒤에서 대기한다.
+    const reserve=svg('g',skyLayer,{});
+    const layers=DATA.levels.map(level=>({
+      waiting:svg('path',reserve,{fill:level.color}),
+      wires:svg('path',reserve,{stroke:level.color,'stroke-width':1,opacity:'.55',fill:'none'}),
+      bricks:svg('path',stackLayer,{fill:level.color}),
+      threads:svg('path',skyLayer,{stroke:level.color,'stroke-width':1,opacity:'.55',fill:'none'}),
+      strokes:svg('path',skyLayer,{fill:level.color})
+    }));
+    records.forEach(e=>{
+      e.brick=strip(left(e.m),e.y,bar,height,e.k,e.x,2.5);
+      e.trace='M'+(e.x-e.spec.width*.4)+' 0h'+(e.spec.width*.8)+'v'+e.rest+'h'+(-e.spec.width*.8)+'Z';
+    });
+    function point(e,t){
+      const f=clamp((t-e.launch)/e.flight);
+      return lerp(e.from,e.y+height,f*(.32+.68*f));
+    }
+    function drop(e,t,layer){
+      const x=e.x, w=e.spec.width, q=clamp((t-e.impact)/turn);
+      if(q===1){
+        layer.strokes+=e.trace;layer.bricks+=e.brick;return;
+      }
+      const y=point(e,t), f=clamp((t-e.launch)/e.flight);
+      const top=Math.max(0,y-e.tail*(1-.26*f));
+      const thin=1-smooth(q/.4);
+      const waiting=e.m>peak&&t<cue[peak+1];
+      const foot=e.k===critical?7:0;
+      if(top>0)layer[waiting?'wires':'threads']+='M'+x+' 0V'+(top*thin);
+      if(t<e.impact){
+        layer[waiting?'waiting':'strokes']+='M'+(x-w/2)+' '+top+'h'+w+'V'+(y-foot)+'L'+x+' '+y+'L'+(x-w/2)+' '+(y-foot)+'Z';
+      }else{
+        const squash=smooth(q/.44);
+        const h=lerp(y-top,height,squash);
+        const yy=e.y+height-h;
+        if(q<.44){
+          // 선 끝을 먼저 고정하고 꼬리가 닿은 뒤 좌우로 펼친다.
+          const nw=lerp(w,w+4,squash);
+          layer.strokes+='M'+(x-w/2)+' '+yy+'h'+w+'L'+(x+nw/2)+' '+y+'h'+(-nw)+'Z';
+        }
+        const wide=lerp(w,bar,1-(1-clamp((q-.18)/.82))**3);
+        const l=lerp(x-w/2,left(e.m),(wide-w)/(bar-w));
+        layer.bricks+=strip(l,e.y,wide,height,e.k,x,2.5*squash);
+        layer.strokes+=e.trace;
+      }
+    }
+    function note(e,x,y,right){
+      const label=box('incident',right?x-320:x,y,
+        '<span class="mono">'+pad(e.m+1)+'.'+pad(e.day)+'</span>'+e.label+'<span class="duration">'+duration(e.mins)+'</span>');
+      label.style.textAlign=right?'right':'left';
+      const wire=svg('path',plot,{stroke:severe.color,'stroke-width':1.5,fill:'none'});
+      return (a,d)=>{
+        opacity(label,a);opacity(wire,a);path(wire,d);
+      };
+    }
+    const early=note(march,80,405,false);
+    const liveNotes=[note(main[0],997,267,true),note(main[1],989,122,true)];
+    const finalRight=note(main[1],1203,267,false);
+    const index=svg('path',plot,{stroke:'var(--ink)','stroke-width':1.5,fill:'none',
+      d:'M'+center(peak)+' 222V'+(main[1].y-14)+'m-5 -5l5 5 5 -5'});
+    function annotations(t){
+      const x=left(2), xe=march.x;
+      const turnM=smooth((t-march.impact)/turn);
+      const anchor=lerp(xe-15,x-9,turnM);
+      const end=lerp(xe-5,x,turnM);
+      early(smooth((t-1320)/200),'M277 447H'+anchor+'V'+(point(march,t)-4)+'H'+end);
+      main.forEach((e,i)=>{
+        const y=i?164:309;
+        const at=lerp(e.x-18,left(peak)-(i?22:13),smooth((t-e.impact)/turn));
+        const dest=lerp(e.x-5,left(peak),smooth((t-e.impact)/turn));
+        liveNotes[i](smooth((t-e.launch+20)/170)*(i?1-smooth((t-e.impact)/turn):1),
+          'M'+(i?1006:1014)+' '+y+'H'+at+'V'+(point(e,t)-4)+'H'+dest);
+      });
+      const edge=center(peak)+bar/2;
+      finalRight(smooth((t-last+100)/250),'M'+(center(peak)+86)+' 309H'+(edge+13)+'V'+(main[1].y+4)+'H'+edge);
+      opacity(index,smooth((t-last)/280));
+    }
+    function scene(ms){
+      const t=Math.min(time.hold,Math.max(ms,0));
+      st.dataset.phase=t<time.focus?'enter':t<time.hold?'transition':'hold';
+      const bins=layers.map(()=>({bricks:'',threads:'',strokes:'',waiting:'',wires:'',count:0}));
+      opacity(reserve,1-.67*smooth((t-2550)/650)*(1-smooth((t-4440)/330)));
+      let n=0;
+      for(const month of months){
+        let landed=0;
+        for(const e of month.list){
+          drop(e,t,bins[e.k]);
+          if(t>=e.impact){landed++;bins[e.k].count++}
+        }
+        n+=landed;
+        if(month.displayed!==landed){
+          month.displayed=landed;
+          month.amount.innerHTML=landed?landed+'<small>건</small>':'';
+        }
+      }
+      layers.forEach((group,i)=>{
+        for(const part in group)path(group[part],bins[i][part]);
+        if(keys[i].textContent!==String(bins[i].count))keys[i].textContent=bins[i].count;
+      });
+      const periodName=t<lock?'누적':'연간';
+      if(period.textContent!==periodName)period.textContent=periodName;
+      const length=span*clamp((t-210)/5800);
+      guides.forEach(({line,label,y})=>{
+        path(line,'M80 '+(y+.5)+'h'+length);
+        opacity(label,smooth((t-280)/280));
+      });
+      if(sum.textContent!==String(n)) sum.textContent=tallyN.textContent=n;
+      opacity(ask,1-smooth((t-1930)/220));
+      opacity(running,smooth((t-1130)/160)*(1-smooth((t-time.focus+155)/155)));
+      opacity(focus,smooth((t-time.focus+90)/200)*(1-smooth((t-last+155)/175)));
+      opacity(tally,smooth((t-4800)/220)*(1-smooth((t-last)/125)));
+      opacity(verdict,smooth((t-last)/280));
+      opacity(ratio,smooth((t-last)/280));
+      ratio.style.clipPath='inset(0 0 '+unit(134*(1-smooth((t-last)/280)))+' 0)';
+      annotations(t);
+    }
+
+    return {draw:scene, stops:[1610,4120,lock]};
+};
+
+// 날짜 · 등급 · 시간은 승인된 월별 대장에서 함께 읽는다.
+const ink='var(--ink)', alarm='var(--alarm)', ash='var(--ash)', paper='var(--paper)', guide='var(--guide)';
+const incidents=records.filter(e=>e.k===critical), sep=months[peak].list;
+const sumOf=a=>a.reduce((s,n)=>s+n,0), minutes=sumOf(incidents.map(e=>e.mins));
+const dateOf=e=>pad(e.m+1)+'.'+pad(e.day), stamp=n=>pad(Math.floor(n/60))+':'+pad(n%60);
+const shifts=main.map((e,i)=>{
+  const {start,detect,restart}=DATA.response[i];
+  return {...e,start,parts:[detect,restart,e.mins-detect-restart]};
+});
+const longest=incidents.reduce((a,b)=>a.mins>b.mins?a:b), other=minutes-longest.mins;
+const drill=DATA.drill, target=drill.detect+drill.restart+drill.clear;
+const daysHit=new Set(records.map(dateOf)).size;
+const num=(n,u='')=>'<b class="digit">'+n+'</b>'+(u?'<span class="unit">'+u+'</span>':'');
+const rect=(x,y,w,h,c=ink)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+const line=(d,c=ink,w=1,dash='')=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" ${dash?'stroke-dasharray="'+dash+'"':''}/>`;
+const shape=(d,c)=>`<path d="${d}" fill="${c}"/>`;
+const vertical=(x,y,b,w,k)=>`M${x-w/2} ${y}h${w}V${b-(k===critical?w*.68:0)}L${x} ${b}L${x-w/2} ${b-(k===critical?w*.68:0)}Z`;
+const steps=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const ticks=(x,y,w,n,major=5,a=6,b=15)=>line(steps(n+1,i=>'M'+(x+w*i/n)+' '+y+'v'+(i%major?a:b)),ash);
+const arrow=(x,y,l,c=ink)=>line(`M${x} ${y}h${l}m-9 -8l9 8 -9 8`,c,2);
+const swatch=k=>'<svg width="42" height="8" aria-hidden="true">'+shape(strip(0,0,42,8,k,26,2.6),DATA.levels[k].color)+'</svg>';
+function page(sl,caption,key=false){
+  const g=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  g.setAttribute('viewBox','0 0 1600 900');g.setAttribute('aria-hidden','true');g.setAttribute('class','graph');
+  sl.prepend(g);
+  const add=(markup)=>g.insertAdjacentHTML('beforeend',markup);
+  function text(x,y,size,html,cls='',tag='div'){
+    const el=document.createElement(tag);el.className='txt '+cls;
+    el.style.cssText=`left:${x}px;top:${y}px;font-size:${size}px`;
+    el.innerHTML=html;sl.appendChild(el);return el;
+  }
+  const title=(x,y,n,t,cls='')=>text(x,y,n,t,'title '+cls,'h2');
+  const wire=(x,y,w,c=ash)=>add(line('M'+x+' '+y+'h'+w,c));
+  const footer=document.createElement('footer');
+  footer.className='foot';
+  footer.innerHTML='<strong>'+DATA.service+' '+DATA.year+'년 장애 대장</strong><span>가상 자료</span><span>'+caption+'</span>'+
+    (key?'<div class="key">'+[2,1,0].map(k=>swatch(k)+DATA.levels[k].name).join('')+'</div>':'');
+  sl.appendChild(footer);
+  return {add,text,title,wire,g};
+}
+// 같은 등급은 한 경로에 모은다. 대기선은 시작부터 보이고, 착지 수만 집계한다.
+function stream(g,list,draw,done){
+  const group=document.createElementNS(g.namespaceURI,'g');
+  g.appendChild(group);
+  group.innerHTML=DATA.levels.map(l=>shape('',l.color)).join('');
+  const paths=[...group.children];
+  const end=Math.max(...list.map(v=>v.at+v.ms))+turn;
+  return {stops:[end],draw(t){
+    const bins=['','',''], count=[0,0,0];
+    list.forEach(v=>{
+      const dt=t-v.at, f=clamp(dt/v.ms), q=clamp((dt-v.ms)/turn);
+      bins[v.k]+=draw(v,f*(.32+.68*f),smooth(q));
+      if(f===1)count[v.k]++;
+    });
+    bins.forEach((d,i)=>paths[i].setAttribute('d',d));
+    if(done)done(count,t,end);
+  }};
+}
+function fringe(add,mult=1){
+  add(DATA.levels.map((l,k)=>shape(records.filter(e=>e.k===k).map(e=>vertical(e.x,0,e.rest*mult,l.width*.8,k)).join(''),l.color)).join(''));
+}
+views.cover=sl=>{
+  const {add,text,g}=page(sl,'발생일 순 · 선 하나당 장애 한 건',true);
+  const baseline=691;
+  add(line('M80 691H1520',ink,2));
+  months.forEach((month,i)=>{
+    const x=start+step*i;
+    add(ticks(x,baseline,step,days[i],5,7,14)+line('M'+x+' 691v22',ink,1.6));
+    text(x+6,725,22,(i+1)+'월',i===peak?'red':'sub');
+  });
+  add(line('M1520 691v22',ink,1.6));
+  text(83,288,33,DATA.year+'년','code');
+  text(75,343,136,DATA.service+'<br>장애 리뷰','title','h1');
+  const live=text(1518,596,32,'','end');
+  const drops=records.map((e,i)=>{
+    const depth=e.k===2?(e.m===peak?(e===main[0]?644:530):e.m>peak?370:248):
+      (e.k===1?115:37)+(e.m>=peak?1.55:1)*((e.day*23+i*41)%84);
+    return {...e,at:i*3.1,ms:e.flight,depth};
+  });
+  main.forEach((e,i)=>{
+    const y=i?530:644;
+    add(line(`M${e.x} ${y+9}V691`,alarm));
+    text(e.x+17,y-34,22,dateOf(e),'code red');
+  });
+  return stream(g,drops,(v,f)=>{
+    const b=lerp(v.rest,v.depth,f), w=v.spec.width*(v.k===2?1.35:1);
+    const a=Math.max(0,b-v.tail*1.18);
+    return vertical(v.x,0,a,1,0)+vertical(v.x,a,b,w,v.k);
+  },c=>live.innerHTML='장애 '+num(sumOf(c))+'건');
+};
+views.agenda=sl=>{
+  const {text,title,add,wire}=page(sl,'발생일 기준 · 같은 날의 장애는 한 칸에 표시',true);
+  title(80,86,58,'한 해 동안 장애가 난 날');
+  text(74,169,168,num(daysHit,'일'));
+  const items=[['year','장애가 가장 잦았던 달은?'],['ranking','복구에 얼마나 걸렸나?'],['trial','다음 훈련에서 무엇을 확인할까?']];
+  const names=[...document.querySelectorAll('.slide')].map(v=>v.dataset.scene);
+  items.forEach(([key,s],i)=>{
+    const y=409+i*114;
+    wire(80,y,687,ink);
+    text(80,y+35,28,pad(names.indexOf(key)+1),'code red');
+    text(175,y+32,35,s);
+  });
+  const ox=896,oy=134;
+  const summary=document.createElement('span');
+  summary.className='deck-sr';
+  summary.textContent=months.map(({list},i)=>(i+1)+'월 '+new Set(list.map(e=>e.day)).size+'일').join(', ');
+  sl.appendChild(summary);
+  months.forEach(({list},m)=>{
+    const x=ox+52*m;
+    text(x+21,81,21,(m+1)+'월','center '+(m===peak?'red':''));
+    for(let d=1;d<=days[m];d++){
+      const y=oy+(d-1)*20, es=list.filter(e=>e.day===d);
+      if(!es.length)add(line('M'+x+' '+(y+6)+'h42',ash));
+      es.forEach((e,j)=>add(shape(strip(x,y+7*j,42,es.length===1?12:5,e.k,x+21,2),e.spec.color)));
+    }
+  });
+  for(const d of [1,5,10,15,20,25,30])text(873,oy+(d-1)*20-6,20,d,'code end');
+};
+views.grades=sl=>{
+  const {title,text,add,wire,g}=page(sl,'영향이 가장 큰 등급으로 한 번만 집계');
+  title(80,85,62,'거래에 미친 영향으로 장애를 나눴다');
+  const live=text(1520,88,46,'','end');
+  const cells=[],labels=[];
+  const maxCount=Math.ceil(Math.max(...counts)/10)*10, dx=816/maxCount;
+  DATA.levels.forEach((l,k)=>{
+    const y=216+184*k;
+    wire(80,y,1440,ink);
+    text(80,y+25,36,l.name,k===2?'red':'');
+    text(80,y+86,26,DATA.impact[k],'sub');
+    labels[k]=text(1519,y+36,61,'','end '+(k===2?'red':''));
+    add(ticks(495,y+126,816,maxCount,10,5,11));
+    for(let n=50;n<=maxCount;n+=50)text(495+n*dx,y+144,19,n,'code center sub');
+    const row=records.filter(e=>e.k===k);
+    row.forEach((e,i)=>cells.push({k,x:495+dx*(i+.5),y:y+120,at:i*3+k*80,ms:e.flight}));
+  });
+  return stream(g,cells,(v,f,q)=>{
+    const b=v.y-90*(1-f);
+    return vertical(v.x,b-lerp(18,82,f),b,dx*.73,v.k);
+  },c=>{labels.forEach((el,k)=>el.innerHTML=num(c[k],'건'));live.innerHTML='합계 '+num(sumOf(c),'건')});
+};
+views.daily=sl=>{
+  const {add,text,title,g}=page(sl,monthName+' 발생일 · 같은 날 두 건은 두 줄로 표시',true);
+  const n=days[peak], w=span/n, y=690;
+  const byDay=Array.from({length:n},(_,i)=>sep.filter(e=>e.day===i+1));
+  const twice=byDay.filter(row=>row.length===2).map(row=>row[0].day+'일'), double=twice.length;
+  title(80,83,61,monthName+'에는 매일 장애가 났다');
+  text(81,178,29,'그중 '+(['','하루','이틀','사흘','나흘'][double]||double+'일')+'은 하루에 두 건씩 발생했다.','sub');
+  const live=text(1514,69,110,'','end');
+  const drops=[], markers=[];
+  const dailyAlt=document.createElement('span');
+  dailyAlt.className='deck-sr';
+  dailyAlt.textContent='두 건이 발생한 날은 '+twice.join(', ');
+  sl.appendChild(dailyAlt);
+  add(line('M80 690H1520',ink,2));
+  for(let i=0;i<n;i++){
+    const x=80+i*w, list=byDay[i];
+    add(line('M'+x+' 690v'+(i%5?10:21),ink)+line('M'+(x+w/2)+' 430V'+(list.length>1?'487':'680'),guide,1,'2 5'));
+    text(x+w/2,726,22,i+1,'center code '+(list.some(e=>e.k===2)?'red':''));
+    list.forEach((e,j)=>drops.push({...e,X:x+w/2,Y:y-12-(j+1)*53,at:i*22+j*230,ms:e.flight}));
+    if(list.length>1){
+      const end=Math.max(...drops.slice(-list.length).map(v=>v.at+v.ms));
+      const label=text(x+24,498,22,list.length+'건','center');
+      label.style.cssText+=';padding-bottom:15px;border-bottom:2px solid var(--ink)';
+      markers.push({end,label});
+    }
+  }
+  add(line('M1520 690v21',ink));
+  main.forEach((e,i)=>{
+    const x=80+(e.day-.5)*w, y=i?346:293;
+    add(line(`M${x} 616V${y+15}h25`,alarm,1.5));
+    text(x+40,y,21,dateOf(e),'red code');
+    text(x+40,y+37,30,e.label);
+  });
+  return stream(g,drops,(e,f,q)=>{
+    const b=lerp(455+(e.day*19)%56,e.Y+45,f), h=lerp([34,51,86][e.k],45,q);
+    const width=lerp(e.spec.width,40,q);
+    return q===1?strip(e.X-20,e.Y,40,45,e.k,e.X,3):vertical(e.X,b-h,b,width,e.k);
+  },(c,t)=>{
+    live.innerHTML=num(sumOf(c),'건');
+    markers.forEach(({end,label})=>label.style.opacity=smooth((t-end)/turn));
+  });
+};
+views.halves=sl=>{
+  const {text,title,add,wire}=page(sl,'왼쪽부터 반기별 첫 달 · 선 하나당 장애 한 건',true);
+  const halves=[records.filter(e=>e.m<6),records.filter(e=>e.m>=6)];
+  title(80,77,60,'하반기 장애는 '+num(halves[1].length-halves[0].length)+'건 늘었다');
+  const mid=423;
+  for(let r=0;r<2;r++){
+    const y=r?500:216;
+    text(80,y,28,(r?'하':'상')+'반기');
+    text(78,y+34,92,num(halves[r].length,'건'));
+    text(82,y+151,25,'치명 장애 '+halves[r].filter(e=>e.k===critical).length+'건','red');
+  }
+  wire(80,mid,300,ink);
+  for(let m=0;m<12;m++){
+    const x=435+(m%6)*184, dir=m>=6?1:-1;
+    const stack=months[m].list;
+    const base=mid+dir*39;
+    text(x+4,mid+(dir===1?7:-34),22,(m+1)+'월',m===peak?'red':'sub');
+    text(x+154,mid+(dir===1?7:-34),24,num(stack.length)+'건','end '+(m===peak?'red':''));
+    stack.forEach((e,j)=>{
+      const y=base+dir*(j*8.2+5)-3;
+      add(shape(strip(x,y,158,6,e.k,x+5+(e.day-.5)/days[m]*148,2.5),e.spec.color));
+    });
+    add(ticks(x,base,158,days[m],5,dir*-3,dir*-6));
+  }
+  add(line('M420 423H1520',ink,2)+line(steps(7,i=>'M'+(420+i*183.3)+' 416v14'),ink,1.4));
+};
+
+views.divider=sl=>{
+  const {add,text,title,g}=page(sl,'치명 장애 · 발생일 순');
+  const drops=incidents.map((e,i)=>({...e,X:132+i*240,at:i*87,ms:e.flight}));
+  drops.forEach((e,i)=>{
+    const x=e.X;
+    add(line(`M${x} 0V389`,alarm,1.5)+line(`M${x-52} 389h218`,ash));
+    text(x+54,269,22,dateOf(e),'red code');
+    text(x+54,310,26,e.label);
+  });
+  text(81,477,35,'치명 장애 '+incidents.length+'건','red');
+  title(72,544,123,'복구까지 얼마나 걸렸나');
+  return stream(g,drops,(e,f)=>{
+    const b=lerp(65,370,f);
+    return vertical(e.X,0,b,74,2);
+  });
+};
+views.ranking=sl=>{
+  const {add,text,title,g}=page(sl,'치명 장애 · 길이는 발생부터 복구까지 걸린 시간');
+  title(80,73,59,'정산을 복구하는 데 가장 오래 걸렸다');
+  const x=428, y0=274, max=Math.ceil(longest.mins/30)*30, scale=998/max;
+  for(let i=0;i<=max;i+=30){
+    const xx=x+scale*i;
+    add(line('M'+xx+' 231V767',guide,1,'2 5'));
+    text(xx,194,21,i+(i===max?'분':''),'center code');
+  }
+  add(ticks(x,229,max*scale,max,5,4,10)+line('M428 228h'+(max*scale),ink,1.5));
+  const drops=incidents.map((e,i)=>{
+    const y=y0+i*84;
+    text(80,y,23,dateOf(e),'code red');
+    text(206,y-5,29,e.label);
+    add(line('M80 '+(y+54)+'H1520',guide));
+    return {...e,Y:y+12,at:i*112,ms:Math.round(e.flight*.64),labelNode:text(x+e.mins*scale+18,y-9,34,'',e===longest?'red':'')};
+  });
+  return stream(g,drops,(e,f,q)=>{
+    const w=lerp(10,e.mins*scale,q), y=e.Y;
+    e.labelNode.innerHTML=q===1?num(e.mins)+'분':'';
+    if(q===0)return vertical(x+5,y-61+34*f,y-16+30*f,10,e.k);
+    const cuts=steps(Math.max(0,Math.floor((w-5)/(scale*10))),j=>'M'+(x+(j+1)*scale*10)+' '+(y-14)+'v8h1.6v-8Z');
+    return strip(x,y-14,w,28,e.k,x+w*.5,0)+cuts;
+  });
+};
+views.share=sl=>{
+  const {add,text,title}=page(sl,'치명 장애 '+incidents.length+'건 · 각 사건의 복구 시간을 합산');
+  const x=80+1440*longest.mins/minutes;
+  title(80,78,55,'정산 한 건과 나머지 다섯 건의 차이는 '+num(Math.abs(other-longest.mins))+'분');
+  text(81,234,33,dateOf(longest)+'　'+longest.label,'red');
+  text(70,272,180,num(longest.mins,'분'));
+  text(1520,302,29,'나머지 '+(incidents.length-1)+'건 합계','end sub');
+  text(1520,353,83,num(other,'분'),'end');
+  add(line(`M${x} 217V651`,ink,1.5));
+  const ordered=[longest,...incidents.filter(e=>e!==longest)];
+  let elapsed=0;
+  ordered.forEach((e,i)=>{
+    const dx=1440/minutes, x0=80+elapsed*dx, len=dx*e.mins;
+    add(shape(steps(e.mins,j=>vertical(x0+(j+.5)*dx,500,598,dx-1.05,0)),i?i%2?ink:ash:alarm));
+    add(line('M'+x0+' 604v18',ink,1.3));
+    if(i){
+      text(x0+len/2,634,20,dateOf(e),'center code');
+      text(x0+len/2,671,23,e.mins+'분','center');
+    }
+    elapsed+=e.mins;
+  });
+  add(line('M1520 604v18',ink,1.3));
+  text(80,634,27,'전체 '+minutes+'분 중 '+(longest.mins/minutes*100).toFixed(1)+'%','red');
+  text(80,679,23,'눈금 한 칸은 1분','sub');
+};
+views.clock=sl=>{
+  const {text,title,add,g}=page(sl,dateOf(shifts[0])+' 정산 중단 · 당직 일지');
+  const e=shifts[0], [a,b,c]=e.parts;
+  const phases=[0,a,a+b,e.mins], scale=1440/e.mins;
+  title(80,76,60,'정산을 재개한 뒤에도 '+num(c)+'분이 더 걸렸다');
+  text(81,166,28,'밀린 거래를 모두 처리하고 원장과 대조한 뒤 복구를 알렸다.','sub');
+  const labels=['정산 중단','당직자 확인','새 정산 재개','잔여 거래 확인 완료'];
+  const y=474;
+  add(line('M80 474H1520',ink,2)+ticks(80,y,1440,e.mins,10,7,18));
+  phases.forEach((n,i)=>{
+    const x=80+n*scale, up=i===0||i===2;
+    const top=up?271:582;
+    add(line(`M${x} ${up?top+110:top-22}V${y}`,i<2?alarm:ink,1.5));
+    text(x,top,44,stamp(e.start+n),'code '+(i===3?'end ':'')+(i<2?'red':''));
+    text(x,top+59,27,labels[i],i===3?'end':'');
+  });
+  [a,b,c].forEach((mins,i)=>{
+    const pos=80+(phases[i]+mins/2)*scale;
+    text(pos,514,23,num(mins)+'분','center');
+  });
+  const drops=Array.from({length:e.mins},(_,i)=>({x:80+(i+.5)*scale,at:i*6,k:i<a?2:i<a+b?1:0,ms:420}));
+  return stream(g,drops,(v,f,q)=>{
+    const end=lerp(409,469,f);
+    return vertical(v.x,end-lerp(15,55,f),end,scale-1.8,v.k);
+  });
+};
+views.queue=sl=>{
+  const {text,title,add,wire,g}=page(sl,'정산 처리 순서 · 붉은 표시는 재시도할 거래');
+  title(80,78,59,'실패한 거래가 맨 앞으로 되돌아왔다');
+  const ox=85, pitch=60;
+  function ticket(x,y,fail=false){
+    return shape(strip(x,y,45,32,fail?2:1,x+13,3),fail?alarm:ink);
+  }
+  function row(y,skip=false){
+    return steps(8,i=>ticket(ox+i*pitch,y-16))+line(`M${ox-5} ${y-26}h477m-477 52h477`,ash)
+      +(skip?'':ticket(615,y-16,true));
+  }
+  add(row(300)+line('M639 269V211H946V277',alarm,2.5)+arrow(692,300,232,alarm)+line('M631 223l8 -1 8 1',alarm,1.5));
+  add(line('M631 260l8 9 8 -9',alarm,2.5)+rect(941,276,10,48,alarm));
+  text(83,352,25,'새 정산 요청','sub');
+  text(790,228,22,'같은 거래 재시도','center red');
+  text(1033,252,36,'뒤에 온 거래도 멈췄다');
+  text(1034,317,25,'대기열 하나를 함께 썼다.','sub');
+  wire(80,426,1440,ink);
+  const group=document.createElementNS(g.namespaceURI,'g');
+  group.setAttribute('data-step','1');
+  group.innerHTML=row(619,true)+arrow(590,619,350)+line('M650 620V725H941m-9 -8l9 8 -9 8',alarm,2.5)+ticket(752,709,true)+ticket(816,709,true);
+  g.appendChild(group);
+  text(1033,597,32,'새 거래는 바로 처리한다').dataset.step='1';
+  text(1033,694,27,'원거래 번호로 중복을 확인한 뒤<br>실패한 건만 다시 처리한다.','sub').dataset.step='1';
+};
+views.compare=sl=>{
+  const {add,text,title,wire}=page(sl,monthName+' 치명 장애 · 발생부터 원장 확인까지');
+  const [a,b]=shifts, diff=a.parts[2]-b.parts[2];
+  title(80,78,58,'거래를 재개한 뒤 '+num(diff)+'분 차이가 났다');
+  text(82,172,28,'밀린 거래를 처리하고 원장을 확인하는 데 정산은 '+a.parts[2]+'분, 결제는 '+b.parts[2]+'분이 걸렸다.','sub');
+  const x=410,dx=5.04,w=200*dx;
+  add(ticks(x,312,w,200,5,5,13)+line('M410 311h'+w,ink,1.5));
+  for(let m=0;m<=200;m+=40){
+    add(line('M'+(x+m*dx)+' 326V647',guide,1,'2 5'));
+    text(x+m*dx,269,21,m+(m===200?'분':''),'center code');
+  }
+  [a,b].forEach((e,i)=>{
+    const y=373+i*166;
+    text(80,y-6,22,dateOf(e),'code red');
+    text(80,y+28,33,e.label);
+    let n=0;
+    e.parts.forEach((p,j)=>{
+      const pos=x+n*dx;
+      add(shape(steps(p,k=>vertical(pos+(k+.5)*dx,y,y+66,dx-1.1,0)),[alarm,ink,ash][j]));
+      n+=p;
+    });
+    text(x+n*dx+17,y+10,37,num(e.mins)+'분');
+    text(x,y+82,22,e.parts.map((p,j)=>['발견 ','처리 재개까지 추가 ','잔여 거래 확인 '][j]+p+'분').join('　/　'),'sub');
+  });
+  wire(80,697,1440);
+  ['발견','처리 재개','잔여 거래 확인'].forEach((s,i)=>{
+    const xx=[410,660,978][i];
+    add(rect(xx,744,44,9,[alarm,ink,ash][i]));
+    text(xx+60,733,25,s);
+  });
+};
+
+views.quote=sl=>{
+  const {text,add,wire}=page(sl,'가맹점 문의 · 가상 사례 재구성');
+  const e=shifts[0], start=e.start+e.parts[0]+e.parts[1], count=e.parts[2];
+  // 두 시각 사이의 1분 간격을 상단과 우측 가장자리로 접는다.
+  const top=88, dx=1440/top;
+  add(shape(steps(top,i=>vertical(80+(i+.5)*dx,0,80,dx-4,0)),ash));
+  add(shape(steps(count-top,i=>strip(1440,90+i*dx,80,dx-4,0,1485,3)),ash));
+  add(shape(vertical(80+dx/2,0,123,dx-4,2),alarm));
+  text(80,161,25,stamp(start)+'　새 정산 재개','red');
+  text(76,256,87,'“지금 정산은 된다는데,<br>아침에 보낸 건은<br>언제 들어오나요?”','title','blockquote');
+  text(83,624,28,'가맹점주가 정산팀에 남긴 문의','sub');
+  wire(80,724,1440,ink);
+  text(1518,744,24,stamp(e.start+e.mins)+'　잔여 거래 확인 완료','end');
+  text(80,744,22,'두 시각 사이 '+count+'분 · 눈금 한 칸은 1분','sub');
+};
+views.team=sl=>{
+  const {title,text,add,wire}=page(sl,'정산 복구 절차 · 역할별 확인 사항');
+  const svg=sl.querySelector('svg.frame');
+  if(svg){
+    // 같은 거래 목록을 찍은 두 출력지. 잘린 종이 끝, 급지 구멍과 대조선을 따로 그린다.
+    const sheet=(x,y,w,h,side)=>{
+      const edge=steps(20,()=>`l${-w/40} -7l${-w/40} 7`);
+      let art=shape(`M${x} ${y}h${w}v${h}${edge}Z`,paper);
+      art+=line(`M${x+25} ${y}v${h-8}M${x+w-25} ${y}v${h-8}`,ash,1,'4 4');
+      art+=steps(Math.floor((h-5)/21),i=>[12,w-12].map(a=>`<circle cx="${x+a}" cy="${y+i*21+8}" r="4" fill="var(--tint)"/>`).join(''));
+      art+=rect(x+42,y+31,side?71:97,12)+rect(x+w-97,y+31,54,12);
+      art+=line(`M${x+42} ${y+61}h${w-84}`,ink,2);
+      art+=steps(12,i=>{
+        const v=y+82+20*i, h=i===7?alarm:i%4===1?ink:ash;
+        return rect(x+42,v,14,8,h)+rect(x+65,v,20+(i*23)%65,8,h)+rect(x+w-99,v,56,8,h);
+      });
+      art+=line(`M${x+42} ${y+329}h${w-84}`,ink,2);
+      art+=steps(48,i=>rect(x+42+i*3.9,y+349,1+(i*7)%3,34,ink));
+      return art;
+    };
+    svg.innerHTML=rect(0,0,720,540,'var(--tint)')+rect(44,36,312,15)+rect(367,94,312,15)
+      +sheet(61,45,278,416,false)+sheet(384,103,278,416,true)
+      +line('M296 271H362V329H426',alarm,2)+line('M359 271h6M359 329h6',alarm,2);
+  }
+  title(863,141,52,'누가 복구를 확인하나');
+  const roles=[['당직 엔지니어','실패한 거래를 분리하고\n새 정산이 통과하는지 본다.'],['정산 담당자','밀린 거래를 원장과 대조해\n누락과 중복을 확인한다.'],['가맹점 지원팀','처리 재개와 정산 완료를\n각각 따로 알린다.']];
+  roles.forEach(([role,s],i)=>{
+    const y=256+164*i;
+    wire(866,y,654,ink);add(shape(strip(866,y+26,52,10,1,884,3),ink));
+    text(866,y+58,24,role);
+    text(1101,y+37,29,s.replace('\n','<br>'),'sub');
+  });
+};
+views.trial=sl=>{
+  const {add,text,title,g}=page(sl,'공동 훈련 제안 · '+(DATA.year+1)+'년 '+drill.date+' · 목표 시간은 발생 시점부터 누적');
+  title(80,76,61,'같은 장애를 다시 일으켜 본다면');
+  text(82,169,29,monthName+' 정산 요청을 같은 순서로 재현한다. 누락과 중복이 모두 '+drill.errors+'건이어야 통과다.','sub');
+  const dx=1440/target, limits=[0,drill.detect,drill.detect+drill.restart,target];
+  const labels=['장애 재현','당직자 확인','새 정산 재개','원장 대조 완료'];
+  const baseline=570;
+  add(ticks(80,baseline,1440,target,5,11,24)+line('M80 570H1520',ink,2));
+  limits.forEach((d,i)=>{
+    const x=80+dx*d;
+    const y=i===0?639:i===3?246:319;
+    add(line('M'+x+' '+(i===0?624:448)+'V570',i===3?alarm:ink,1.5));
+    const cls=i===3?'end red':'';
+    text(x,y,i===3?105:61,num(d,'분'),cls);
+    text(x,y+(i===3?132:80),27,labels[i]+(i?' 목표':''),cls);
+  });
+  text(1520,659,30,'기존 기록　'+num(shifts[0].mins)+'분','end sub');
+  const list=Array.from({length:target},(_,i)=>({i,at:i*14,ms:470,k:i<limits[1]?2:i<limits[2]?1:0}));
+  return stream(g,list,({i,k},f,q)=>{
+    const x=80+dx*(i+.5), b=lerp(481,558,f);
+    return vertical(x,b-lerp(20,80,f),b,lerp(4,dx-5,q),k);
+  });
+};
+views.close=sl=>{
+  const {add,text,title}=page(sl,'정산팀·운영팀 공동 훈련 제안');
+  fringe(add,1.6);
+  text(82,178,30,(DATA.year+1)+'년 '+Number(drill.date.slice(0,2))+'월 '+Number(drill.date.slice(3))+'일　공동 훈련 제안','red');
+  title(75,249,99,'마지막 거래까지 끝나야<br>복구입니다.');
+  text(83,541,32,'정산팀과 운영팀이 함께 '+target+'분 안에 원장 대조까지 마치는지 확인합시다.','sub');
+  const x=80,w=1440/target;
+  add(line('M80 711H1520',ink,2)+ticks(x,711,1440,target,5,8,17));
+  add(shape(steps(target,i=>strip(x+w*i+2,676,w-4,24,1,x+w*(i+.5),2)),ink));
+  add(line('M1520 614V729',alarm,2)+shape(vertical(1520,611,663,14,2),alarm));
+  text(80,741,22,'장애 재현');
+  text(1520,741,24,'훈련 목표　'+target+'분','end red');
+};
+
+// 엔진이 넘긴 장과 단계만으로 프레임을 재구성한다. 그리드에서 다른 장을 완성할 때 현재 장은 건드리지 않는다.
+document.title=DATA.service+' '+DATA.year+'년 장애 리뷰';
+const timelines=new WeakMap();
+document.querySelectorAll('.deck > .slide').forEach(sl=>{
+  const view=views[sl.dataset.scene];
+  if(!view)return;
+  const scene=view(sl);
+  if(!scene)return;
+  let raf=0, shown=0;
+  const stop=()=>{cancelAnimationFrame(raf);raf=0};
+  const paint=t=>{shown=t;scene.draw(t)};
+  sl.renderAt=ms=>{stop();paint(Number.isFinite(ms)?Math.max(0,ms):scene.stops.at(-1))};
+  timelines.set(sl,{stop,play(step,from,instant){
+    stop();
+    const end=scene.stops[step]??scene.stops.at(-1);
+    if(instant||Deck.reduced||Deck.exporting||from>step){paint(end);return}
+    const begin=from<0?0:Math.min(end,shown);
+    const origin=performance.now();
+    paint(begin);
+    function tick(now){
+      const t=Math.min(end,begin+Math.max(0,now-origin));
+      paint(t);
+      raf=t<end?requestAnimationFrame(tick):0;
+    }
+    raf=requestAnimationFrame(tick);
+  }});
+});
+Deck.on('slidechange',({prev})=>timelines.get(prev)?.stop());
+Deck.on('stepchange',({slide,step,from,instant})=>timelines.get(slide)?.play(step,from,instant));
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{
+  if(e.matches&&!Deck.exporting){
+    const i=Deck.index;
+    Deck.go(i,Deck.steps(i));
+    Deck.slides[i]?.renderAt?.();
+  }
+});
+</script>
+</body>
+</html>

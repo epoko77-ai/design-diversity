@@ -198,6 +198,12 @@ export default function Gallery({ packs }: { packs: CatalogPack[] }) {
   const SEG: { id: string; label: string; short: string; sub: string }[] = [
     { id: "all", label: "전체", short: "전체", sub: `${packs.length}` },
     {
+      id: "deck",
+      label: "HTML 발표",
+      short: "발표",
+      sub: `${packs.filter((p) => p.track === "deck").length}`,
+    },
+    {
       id: "ppt",
       label: "프레젠테이션 · PPT",
       short: "PPT",
@@ -208,12 +214,6 @@ export default function Gallery({ packs }: { packs: CatalogPack[] }) {
       label: "웹사이트",
       short: "웹",
       sub: `${packs.filter((p) => p.track === "web").length}`,
-    },
-    {
-      id: "deck",
-      label: "HTML 발표",
-      short: "발표",
-      sub: `${packs.filter((p) => p.track === "deck").length}`,
     },
   ];
 
@@ -296,6 +296,24 @@ export default function Gallery({ packs }: { packs: CatalogPack[] }) {
         {/* "전체" → grouped by track; specific track → single grid */}
         {track === "all" ? (
           <>
+            {deckPacks.length > 0 && (
+              <div className="track-group" id="decks">
+                <div className="track-head">
+                  <span className="badge badge-deck">HTML 발표</span>
+                  <h2>HTML 발표 디자인 팩 <span className="new-tag">NEW</span></h2>
+                  <span className="track-count">{deckPacks.length}팩</span>
+                </div>
+                <p className="track-desc">
+                  요즘은 발표도 HTML로 합니다. 파일 하나를 브라우저로 열면 바로 발표가
+                  되고, 장면마다 모션그래픽이 움직이는 단일 파일 덱 스타일.
+                </p>
+                <div className="grid">
+                  {deckPacks.map((p) => (
+                    <PackCard p={p} key={p.slug} />
+                  ))}
+                </div>
+              </div>
+            )}
             {pptPacks.length > 0 && (
               <div className="track-group">
                 <div className="track-head">
@@ -326,24 +344,6 @@ export default function Gallery({ packs }: { packs: CatalogPack[] }) {
                 </p>
                 <div className="grid">
                   {webPacks.map((p) => (
-                    <PackCard p={p} key={p.slug} />
-                  ))}
-                </div>
-              </div>
-            )}
-            {deckPacks.length > 0 && (
-              <div className="track-group">
-                <div className="track-head">
-                  <span className="badge badge-deck">HTML 발표</span>
-                  <h2>HTML 발표 디자인 팩</h2>
-                  <span className="track-count">{deckPacks.length}팩</span>
-                </div>
-                <p className="track-desc">
-                  브라우저에서 바로 발표하는 단일 파일 HTML 덱. 키보드로 넘기고,
-                  장면마다 움직이는 연출까지 명세된 스타일.
-                </p>
-                <div className="grid">
-                  {deckPacks.map((p) => (
                     <PackCard p={p} key={p.slug} />
                   ))}
                 </div>

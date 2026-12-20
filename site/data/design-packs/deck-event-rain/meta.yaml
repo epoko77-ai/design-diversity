@@ -1,0 +1,25 @@
+slug: deck-event-rain
+display_name: Event Rain
+track: deck
+family: event-rain
+summary: 가상 결제 서비스 바로페이의 2026년 장애 214건을 날짜별로 쌓고, 9월 정산 중단의 복구 과정과 다음 훈련 목표를 짚는 16장 브라우저 발표 덱이다.
+axes: { color: warm-neutral, type: numeric-display, layout: calendar-grid, space: dense, motion: data-driven }
+use_case: 연간 서비스 장애 회고 · 사고 분석 · 사건 발생일과 복구 시간 비교
+sources:
+  - { title: "Out of Sight, Out of Mind — Pitch Interactive(2013) — 사건마다 한 선이 떨어져 시간축 위에 쌓이는 움직임 문법만 참고", url: "https://pitchinteractive.com/work/drones/", type: motion-reference }
+  - { title: "Out of Sight, Out of Mind — Pitch Interactive(2013)", url: "https://pitchinteractive.com/work/drones/", type: interaction }
+license: "디자인 명세·토큰·템플릿은 이 저장소 라이선스를 따른다. 회사·사건·발언·훈련 계획은 모두 가상이며 외부 그림과 데이터는 사용하지 않았다."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 16
+preview_slide: 4
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [1, 3, 4, 5, 7, 8, 10, 15]
+fonts:
+  - { name: Pretendard, role: "한글 제목·본문·단위, 600·700", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Inter Tight, role: "장애 건수·비중·소요 시간, 700", license: OFL-1.1, url: "https://fonts.google.com/specimen/Inter+Tight" }
+  - { name: IBM Plex Mono, role: "발생일·시각·축 눈금·쪽 번호, 500", license: OFL-1.1, url: "https://fonts.google.com/specimen/IBM+Plex+Mono" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

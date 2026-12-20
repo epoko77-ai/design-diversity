@@ -1,0 +1,25 @@
+slug: deck-broadcast-package
+display_name: Broadcast Package
+track: deck
+family: broadcast-graphics
+summary: 가상 기업 도움물산의 3분기 타운홀을 연단 중계로 열고, 두 색의 이름 자막과 지표 갱신, 사선 와이프로 실적 차트와 평택 현장을 연결하는 18장 HTML 발표 덱이다.
+axes: { color: dark-accent, type: condensed-display, layout: layered, space: balanced, motion: broadcast }
+use_case: 사내 타운홀 · 실적 발표 생중계 · 행사 진행
+sources:
+  - { title: "OGraf — EBU(2025) — 움직임 문법만 참고 · 재생, 갱신, 종료 순서", url: "https://ograf.ebu.io", type: motion-reference }
+  - { title: "SPX Graphics Controller — Tuomo Kulomaa(2024) — 움직임 문법만 참고 · 두 색의 바가 자막을 여는 방식", url: "https://github.com/TuomoKu/SPX-GC", type: motion-reference }
+license: "명세와 템플릿은 저장소 라이선스를 따른다. 기업·인물·실적·일정은 가상이며 방송사 로고나 원본 방송 화면은 사용하지 않았다."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 18
+preview_slide: 1
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [1, 2, 4, 5, 6, 7, 8, 10, 12, 13, 16, 18]
+fonts:
+  - { name: Pretendard Variable, role: "한글 제목·로어서드·티커·단위 500~800", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Barlow Condensed, role: "실적 숫자와 LIVE 700", license: OFL-1.1, url: "https://fonts.google.com/specimen/Barlow+Condensed" }
+  - { name: Barlow, role: "시계·연도·장 번호 500", license: OFL-1.1, url: "https://fonts.google.com/specimen/Barlow" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

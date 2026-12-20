@@ -1,0 +1,1311 @@
+<!doctype html>
+<!--
+  가온칩 G2 · 입자 활자 · deck-particle-type v5
+  고치는 법
+  · 색과 서체는 두 번째 style의 :root에서 바꾼다. 서체를 바꾸면 link도 갱신한다.
+  · 장 추가·삭제는 번호 주석부터 section 끝까지 한 묶음이다. 번호와 전체 장 수는 엔진이 센다.
+  · 발표자 노트는 각 aside.notes에 쓴다. S로 확인한다. data-source는 하단 시험 조건이다.
+  · 수치와 차트는 맨 아래 DATA에서 고친다. {{키}}는 값으로 바뀐다. data-art는 도해, data-film은 입자 장면이다.
+  · 기본 빌드는 data-step, 입자 빌드는 data-steps를 쓴다. 사진은 figure.photo 안 그림과 캡션을 img로 교체한다.
+  · 엔진 갱신은 python3 check_deck.py deck-particle-type --sync. 인쇄는 ?export, 장 이동은 #/6.
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>가온칩 G2 — 스마트폰에서 바로 띄우는 강의 자막</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style id="deck-base">
+/*! deck_base.css v1.0 · design-diversity 'HTML 발표' 공통 엔진 CSS · 2026-11-28
+ * <style id="deck-base">에 그대로 인라인한다(수정 금지). 팩 CSS는 그 뒤 <style>에서 덮어쓴다.
+ * 팩이 :root에서 재정의하는 변수
+ *   --deck-letterbox 레터박스 · --deck-ui-fg 장 번호·진행 막대 색 · --deck-accent 그리드 선택 테두리 · --deck-focus 포커스 링
+ *   --deck-dur / --deck-ease 장 전환 · --deck-step-dur 기본 빌드 페이드 · --deck-ui-font 장 번호 글꼴
+ *   --deck-panel-bg / --deck-panel-fg / --deck-panel-w 발표자 보기 · --deck-grid-bg 그리드 바탕
+ * 단계 요소의 기본 페이드는 :where()라 특이성이 0이다. 팩 규칙이 언제나 이기므로 단계 요소에 opacity를 직접 주지 않는다.
+ */
+:root{--deck-letterbox:#0b0b0c;--deck-ui-fg:currentColor;--deck-accent:#ffd21f;--deck-focus:#ffd21f;--deck-dur:.42s;--deck-ease:cubic-bezier(.2,.7,.2,1);--deck-step-dur:.45s;--deck-ui-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--deck-panel-bg:#141414;--deck-panel-fg:#ececec;--deck-panel-w:400px;--deck-grid-bg:#0b0b0c}
+html,body{margin:0;height:100%}
+body{background:var(--deck-letterbox);overflow:hidden}
+.deck{position:absolute;left:var(--deck-cx,50%);top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--deck-scale,1));transform-origin:50% 50%;overflow:hidden}
+.slide{position:absolute;left:0;top:0;width:1600px;height:900px;box-sizing:border-box;overflow:hidden;opacity:0;visibility:hidden;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s linear var(--deck-dur)}
+.slide.is-active{opacity:1;visibility:visible;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s}
+.slide>.notes{display:none}
+:where(.slide [data-step]:not([data-build=custom])){opacity:0;transition:opacity var(--deck-step-dur) var(--deck-ease)}
+:where(.slide [data-step].on:not([data-build=custom])){opacity:1}
+.deck-num{position:absolute;right:48px;bottom:30px;z-index:5;font:500 14px/1 var(--deck-ui-font);letter-spacing:.08em;color:var(--deck-ui-fg);opacity:.6;pointer-events:none}
+.deck-ui{position:absolute;left:0;right:0;bottom:0;z-index:20;color:var(--deck-ui-fg);pointer-events:none}
+.deck-progress{position:absolute;left:0;right:0;bottom:0;height:4px}
+.deck-progress i{display:block;width:0;height:100%;background:currentColor;opacity:.45;transition:width .5s var(--deck-ease)}
+.deck-goto{position:absolute;left:48px;bottom:22px;padding:6px 12px;font:600 18px/1.2 var(--deck-ui-font);background:var(--deck-panel-bg);color:var(--deck-panel-fg);opacity:0;transition:opacity .15s}
+.deck-goto.on{opacity:1}
+.deck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.deck :focus-visible,.deck-panel :focus-visible{outline:3px solid var(--deck-focus);outline-offset:3px}
+.deck-black .deck{visibility:hidden}
+/* G — 그리드 */
+.deck.is-grid{background:var(--deck-grid-bg)}
+.deck.is-grid .slide{opacity:1;visibility:visible;transform-origin:0 0;cursor:pointer;transition:opacity .25s}
+.deck.is-grid .slide.is-active{transition:transform .4s var(--deck-ease)}
+.deck.is-grid .slide *{pointer-events:none}
+.deck.is-grid .slide.is-sel{outline:calc(4px / var(--deck-gsc,.2)) solid var(--deck-accent)}
+.deck.is-grid .deck-ui{display:none}
+.deck-gl{position:absolute;inset:0;z-index:30;display:none;pointer-events:none;font:500 13px/1.2 var(--deck-ui-font);color:var(--deck-panel-fg)}
+.deck.is-grid .deck-gl{display:block}
+.deck-gl span{position:absolute;white-space:pre;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+/* S — 발표자 보기 */
+.deck-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;box-sizing:border-box;width:var(--deck-panel-w);padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--deck-panel-bg);color:var(--deck-panel-fg);font:16px/1.6 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:auto;word-break:keep-all;overflow-wrap:break-word}
+.deck-panel[hidden]{display:none}
+.deck-panel header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dp-pos{font:600 13px/1.4 var(--deck-ui-font);letter-spacing:.04em}
+.dp-time{font:600 36px/1 var(--deck-ui-font);font-variant-numeric:tabular-nums;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.dp-step,.dp-next{margin:0;font:500 13px/1.4 var(--deck-ui-font);opacity:.7}
+.dp-next{padding-top:12px;border-top:1px solid}
+.dp-notes{flex:1;font-size:20px;line-height:1.65;overflow:auto}
+.dp-notes p{margin:0 0 .7em}
+.deck-panel footer{display:flex;gap:8px}
+.deck-panel footer button{padding:8px 12px;font:500 13px/1 system-ui,sans-serif;color:inherit;background:none;border:1px solid;border-radius:2px;cursor:pointer;opacity:.8}
+body.deck-pw{overflow:auto;background:var(--deck-panel-bg)}
+.deck-pw .deck-panel{position:static;width:auto;min-height:100vh}
+.deck-pw .dp-pop{display:none}
+/* ?export · 인쇄 — 전 장 최종 빌드, 세로 적층, 장마다 쪽 나눔 */
+html.deck-export,html.deck-export body{height:auto;overflow:visible}
+html.deck-export .deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}
+html.deck-export .slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page}
+html.deck-export .slide [data-step]:not([data-build=custom]){opacity:1}
+html.deck-export *,html.deck-export *::before,html.deck-export *::after{transition:none!important;animation:none!important}
+html.deck-export .deck-ui,html.deck-export .deck-gl,html.deck-export .deck-panel{display:none}
+@page{size:1600px 900px;margin:0}
+@media print{html,body{height:auto;overflow:visible}.deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}.slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide [data-step]:not([data-build=custom]){opacity:1}.deck-ui,.deck-gl,.deck-panel,.deck-sr{display:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.deck *,.deck *::before,.deck *::after{transition-duration:0s!important;animation:none!important}.slide{transition:none!important}}
+</style>
+<style>
+:root{
+  --paper:#F2F0EA;--ink:#141414;--blue:#2340D8;--tint:#E0E2E8;
+  --body:Pretendard,"Apple SD Gothic Neo",sans-serif;--display:"Inter Tight",var(--body);
+  --deck-ui-font:var(--display);--deck-letterbox:var(--ink);--deck-grid-bg:var(--ink);
+  --deck-panel-bg:var(--ink);--deck-panel-fg:var(--paper);--deck-focus:var(--blue);
+  --deck-accent:var(--blue);--deck-dur:80ms;--deck-ease:cubic-bezier(.2,.72,.25,1);--deck-step-dur:410ms;
+}
+.slide{--bg:var(--paper);--fg:var(--ink);--spot:var(--blue);background:var(--bg);color:var(--fg);
+  font:700 30px/1.38 var(--body);word-break:keep-all;letter-spacing:-.03em;font-variant-numeric:tabular-nums;
+  isolation:isolate;-webkit-font-smoothing:antialiased}
+.slide[data-theme="blue"],.slide.invert{--bg:var(--blue);--fg:var(--paper);--spot:var(--paper)}
+.slide[data-theme="ink"]{--bg:var(--ink);--fg:var(--paper);--spot:var(--paper)}
+.deck-ui{color:var(--blue)}
+.deck[data-theme="blue"] .deck-ui,.deck[data-theme="ink"] .deck-ui,.deck:has(.is-active.invert) .deck-ui{color:var(--paper)}
+.slide :is(h1,h2,h3,p,blockquote,figure,figcaption){margin:0}
+.slide h1,.slide h2,.slide blockquote{letter-spacing:-.042em;line-height:1.12;font-weight:700}
+.slide em{color:var(--spot);font-style:normal}
+.latin,.slide .deck-num{font-family:var(--display);font-weight:800}
+.field,.art{position:absolute;inset:0;width:1600px;height:900px;display:block;pointer-events:none}
+.slide .claim{position:absolute;left:64px;right:64px;top:714px;height:64px;text-align:center;white-space:nowrap;font:700 42px/64px var(--body);letter-spacing:-.042em}
+.imprint,.slide .deck-num{position:absolute;bottom:36px;display:flex;align-items:center;height:24px;white-space:nowrap;line-height:1}
+.imprint{left:56px;gap:18px;font-size:20px}
+.mark{width:21px;height:21px;margin-right:-9px;fill:currentColor}
+.product{font-weight:800;letter-spacing:-.035em}
+.source{font-size:17px;letter-spacing:-.02em;font-weight:600;opacity:.82}
+.source::before{content:"";display:inline-block;width:38px;height:1px;background:currentColor;vertical-align:middle;margin-right:18px;opacity:.7}
+.slide .deck-num{right:56px;opacity:.86;color:inherit;font-size:18px;letter-spacing:-.015em}
+.slide .headline{position:absolute;top:82px;left:108px;font-size:60px}
+.slide .minor{font-size:26px;font-weight:600;line-height:1.55;letter-spacing:-.024em}
+.art text{fill:currentColor;font:700 26px var(--body);letter-spacing:-.025em}
+.art .value{font:800 72px var(--display);letter-spacing:-.04em}
+.art .label{font-size:22px;font-weight:600}
+.art .big{font-weight:800;font-size:42px;letter-spacing:-.04em}
+.art .axis{font:800 22px var(--display);letter-spacing:-.015em}
+.accent{color:var(--spot)}
+.art .sweep{clip-path:inset(0 100% 0 0);transition:clip-path .62s var(--deck-ease)}
+.art .sweep.on{clip-path:inset(0)}
+.slide.instant *{transition:none!important}
+.voice blockquote{position:absolute;top:216px;left:480px;font-size:111px;line-height:1.17}
+.voice .who{position:absolute;left:488px;top:542px;font-size:27px;font-weight:600}
+.wafer .spec{position:absolute;top:202px;left:914px}
+.spec h2{font-size:54px}
+.spec .measure{display:block;font:800 156px/1.18 var(--display);letter-spacing:-.045em;color:var(--spot);margin:24px 0 44px}
+.spec .measure small{font-size:76px;letter-spacing:-.03em;margin-left:12px}
+.photo{position:absolute;top:143px;left:106px;width:720px;height:540px;aspect-ratio:4/3;overflow:hidden;background:var(--tint);color:var(--ink)}
+.photo img,.photo svg{display:block;width:100%;height:100%;object-fit:cover}
+.photo figcaption{position:absolute;bottom:18px;left:22px;font-size:17px;font-weight:600;letter-spacing:-.015em}
+.lab blockquote{position:absolute;left:901px;top:274px;font-size:60px;line-height:1.23}
+.lab .by{position:absolute;left:905px;top:572px;font-size:26px}
+.lab .by b{font-size:30px;margin-right:19px}
+.proof .utterance{position:absolute;top:321px;left:60px;right:60px;display:flex;align-items:baseline;justify-content:center;gap:0;font-size:104px;font-weight:700;letter-spacing:-.045em}
+.proof .wrong{position:relative;display:inline-block;margin-left:26px}
+.wrong::after{content:"";position:absolute;left:-6px;right:-6px;top:52%;border-top:8px dotted currentColor}
+.proof .repair{position:absolute;top:-151px;left:50%;white-space:nowrap;transform:translateX(-50%);font-weight:800;font-size:88px}
+.proof .wrong::before{content:"";position:absolute;top:-30px;left:50%;width:32px;height:32px;border-left:6px dotted currentColor;border-top:6px dotted currentColor;transform:translateX(-50%) rotate(45deg)}
+.proof .remark{position:absolute;left:0;right:0;text-align:center;top:588px;font-size:32px}
+.phone .caption{position:absolute;top:436px;left:310px;width:980px;text-align:center;font-size:69px;letter-spacing:-.043em}
+.phone .caption em{display:inline-block;border-bottom:6px dotted currentColor}
+.phone .status{position:absolute;top:172px;left:300px;font-size:22px}
+.recipe h2{position:absolute;left:106px;top:123px;font-size:72px;line-height:1.16}
+.recipe dl{position:absolute;top:99px;left:664px;width:824px;margin:0}
+.recipe dl>div{display:grid;grid-template-columns:180px 1fr;align-items:center;height:116px;border-top:4px dotted currentColor}
+.recipe dt{font-size:23px;letter-spacing:-.02em}
+.recipe dd{font-size:31px;margin:0;letter-spacing:-.03em}
+.recipe dl>div:last-child{border-bottom:4px dotted currentColor}
+.recipe .art{z-index:-1}
+@media print{.art .sweep{clip-path:none}}
+</style>
+</head>
+<body>
+<div class="deck">
+<!-- 01 · 같은 전력에서의 속도 -->
+<section class="slide" data-theme="paper" data-title="가온칩 G2" data-film="cover" data-source="가상 시험 · 같은 전력에서 G1과 초당 토큰 처리량 비교">
+  <canvas class="field" aria-hidden="true"></canvas>
+  <h1 class="claim">같은 작업을 {{speed}}배 빠르게</h1>
+  <aside class="notes"><p>가온칩 G2를 소개합니다. 같은 전력으로 이전 칩보다 초당 {{speed}}배 많은 토큰을 만듭니다.</p><p>오늘은 이 차이가 스마트폰으로 강의를 듣는 사람에게 어떤 의미인지 보여드리겠습니다.</p></aside>
+</section>
+
+<!-- 02 · 수강생의 말 -->
+<section class="slide voice" data-theme="ink" data-title="자막을 기다리는 동안" data-art="voice" data-source="가상 인터뷰 · 스마트폰 강의 자막 시범 수업">
+  <blockquote>자막을 기다리다<br>다음 말을 놓쳐요.</blockquote>
+  <p class="who">윤해솔 &nbsp;·&nbsp; 시범 수업 수강생</p>
+  <aside class="notes">강의에서 처음 듣는 지명이 나왔습니다. 화면에 이름이 뜰 때까지 기다렸더니, 정작 그 장소가 왜 중요한지를 놓쳤다고 합니다.</aside>
+</section>
+
+<!-- 03 · 첫 자막 지연 비교 -->
+<section class="slide" data-theme="paper" data-title="첫 자막 대기 시간" data-art="latency" data-source="가상 시험 · 같은 강의 {{clips}}개 구간에서 발화 시작부터 첫 자막까지 걸린 시간의 평균">
+  <h2 class="headline">첫 자막이 뜨는 시간 <em data-step="1">· G2가 {{sooner}}ms 앞섭니다</em></h2>
+  <aside class="notes"><p>강의 녹음에서 잘라 낸 같은 구간을 두 기기에 들려줬습니다. 첫 소리가 난 뒤 글자가 보이기까지 G1은 평균 {{oldLag}}밀리초가 걸렸습니다.</p><p>한 번 넘기면 G2가 나타납니다. 여기에는 음성을 모으는 시간과 화면에 글자를 그리는 시간도 포함됩니다.</p></aside>
+</section>
+
+<!-- 04 · 짧아진 기다림 -->
+<section class="slide" data-theme="paper" data-title="첫 글자가 뜨는 순간" data-film="lag" data-source="가상 시험 · 발화 시작부터 첫 글자 표시까지, G1 평균 {{oldLag}}ms">
+  <canvas class="field" aria-hidden="true"></canvas>
+  <h2 class="claim">첫 글자가 뜨기까지 평균 {{lag}}밀리초</h2>
+  <aside class="notes">이 수치는 화면에 첫 글자가 보이는 시점입니다. 문장 전체를 확정하는 데 걸리는 시간은 더 깁니다. 이번에는 소리가 글자로 바뀌는 과정을 보겠습니다.</aside>
+</section>
+
+<!-- 05 · 음성 경로 -->
+<section class="slide" data-theme="ink" data-title="스마트폰 안의 음성 처리" data-art="flow" data-source="가상 설계 · 네트워크를 끈 상태에서 실행한 강의 자막">
+  <h2 class="claim">음성은 스마트폰 안에서 자막이 됩니다</h2>
+  <aside class="notes">마이크가 받은 음성을 짧은 구간으로 나눕니다. G2가 구간마다 다음에 올 글자를 예측하면 자막 앱이 문장으로 붙입니다. 이 과정에서 음성을 서버로 보내지 않습니다.</aside>
+</section>
+
+<!-- 06 · 입자 활자 원판 -->
+<section class="slide" data-theme="paper" data-title="속도와 코어, 소비 전력" data-film="trio" data-steps="2" data-source="가상 시험 · 같은 전력에서 G1과 초당 토큰 처리량 비교">
+  <canvas class="field" aria-hidden="true"></canvas>
+  <h2 class="claim" aria-live="polite">같은 작업을 {{speed}}배 빠르게</h2>
+  <aside class="notes"><p>처리량은 같은 전력에서 {{speed}}배입니다. 한 번 넘겨 파란 곱하기 기호가 칩 이름으로 모일 때 중앙의 코어 {{cores}}개를 짚어 주세요.</p><p>다시 넘기면 상시 추론 시험 결과입니다. 두 칩에 같은 양의 음성을 계속 들려줬을 때 G2는 평균 {{watts}}와트를 썼습니다. 속도를 잰 시험과 전력 조건이 다릅니다.</p></aside>
+</section>
+
+<!-- 07 · 코어 확대도 -->
+<section class="slide" data-theme="paper" data-title="코어 배열" data-art="banks" data-source="가상 설계 · 점 아홉 개로 표시한 코어 하나, 한 줄에 {{perBank}}개">
+  <h2 class="claim">코어 {{cores}}개가 {{banks}}개 조로 나눠 일합니다</h2>
+  <aside class="notes">방금 보신 칩의 중앙을 펼쳤습니다. 한 줄에 코어 {{perBank}}개가 있습니다. 같은 줄에 있는 코어들이 입력을 함께 읽고 각자 맡은 부분을 계산합니다.</aside>
+</section>
+
+<!-- 08 · 웨이퍼와 칩 면적 -->
+<section class="slide wafer" data-theme="paper" data-title="칩 하나의 면적" data-art="wafer" data-source="가상 설계 · 웨이퍼 위 칩 배치를 단순화한 그림">
+  <div class="spec"><h2>칩 하나의 면적은</h2><span class="measure">{{area}}<small>mm²</small></span>
+  <p class="minor">{{nm}}나노 공정으로 이 안에<br>연산 코어 {{cores}}개와 메모리를 담았습니다.</p></div>
+  <aside class="notes">파란 부분 하나가 G2 한 개입니다. 여기서 말하는 면적은 바깥 핀과 포장을 제외한 실리콘 면적입니다. 이 칩이 초당 얼마나 많은 일을 하는지 보겠습니다.</aside>
+</section>
+
+<!-- 09 · 초당 토큰 처리량 -->
+<section class="slide" data-theme="paper" data-title="초당 토큰 처리량" data-art="rate" data-source="가상 시험 · 칩 전력 {{limit}}W 고정, 같은 모델과 입력에서 초당 생성한 토큰 수">
+  <h2 class="headline">같은 전력으로 1초에 몇 개를 만들까요?</h2>
+  <aside class="notes"><p>모델이 문장을 생성할 때 쓰는 단위를 토큰이라고 합니다. 한 칸에 토큰 하나.</p><p>G1은 초당 {{r1}}개, G2는 {{r2}}개입니다. 두 칩 모두 전력을 {{limit}}와트로 고정했습니다. 이 비율이 첫 장의 {{speed}}배입니다.</p></aside>
+</section>
+
+<!-- 10 · 고정 길이 생성 시험 -->
+<section class="slide" data-theme="ink" data-title="같은 길이의 문장" data-film="time" data-steps="1" data-source="가상 환산 · {{tokens}}토큰을 일정한 속도로 생성할 때, 입력 처리 시간 제외">
+  <canvas class="field" aria-hidden="true"></canvas><h2 class="claim" aria-live="polite"></h2>
+  <aside class="notes">출력을 {{tokens}}토큰으로 고정해 계산해 보죠. G1은 {{t1}}초, G2는 {{t2}}초가 걸립니다. 첫 자막이 보이기까지의 지연과 구분해 주세요.</aside>
+</section>
+
+<!-- 11 · 시험팀 -->
+<section class="slide lab" data-theme="paper" data-title="시험팀의 질문" data-source="가상 인터뷰 · 가온칩 전력 시험실">
+  <figure class="photo"><svg viewBox="0 0 720 540" data-figure="bench" aria-hidden="true"></svg><figcaption>이미지 교체 · 4:3</figcaption></figure>
+  <blockquote>강의가 끝날 때까지<br>자막을 켜 두면<br>전력은 어떨까요?</blockquote>
+  <p class="by"><b>민서하</b>전력 시험팀장</p>
+  <aside class="notes">짧은 문장을 빨리 끝내는 시험에서 강의 한 편을 듣는 시험으로 넘어갑니다. 이번에는 칩이 쓸 전력을 고정하지 않고, 두 기기에 들어가는 음성을 맞췄습니다.</aside>
+</section>
+
+<!-- 12 · 상시 추론 간지 -->
+<section class="slide" data-theme="blue" data-title="강의 한 편의 길이" data-film="clock" data-source="가상 시험 · 강의 녹음 한 편을 실제 재생 속도로 입력, 분과 초로 표시">
+  <canvas class="field" aria-hidden="true"></canvas><h2 class="claim">{{minutes}}분 동안 자막을 켜 뒀습니다</h2>
+  <aside class="notes">처음부터 끝까지 같은 녹음을 재생했습니다. 화면 밝기나 스피커가 결과를 바꾸지 않도록 칩에 공급한 전력만 따로 기록했습니다.</aside>
+</section>
+
+<!-- 13 · 전력 추이 -->
+<section class="slide" data-theme="paper" data-title="구간별 평균 전력" data-art="power" data-source="가상 시험 · {{interval}}분 구간별 칩 평균 전력, 화면과 스피커 제외">
+  <h2 class="headline">G2는 모든 구간에서 평균 {{ceiling}}와트 미만이었습니다</h2>
+  <aside class="notes">가로선 하나는 {{interval}}분 평균입니다. G1은 전체 평균 {{oldWatts}}와트, G2는 {{watts}}와트입니다. 순간 최대 전력이나 스마트폰 전체 전력으로 해석하면 안 됩니다.</aside>
+</section>
+
+<!-- 14 · 전력 절감 -->
+<section class="slide" data-theme="ink" data-title="평균 전력 절감률" data-film="saving" data-source="가상 시험 · G1 {{oldWatts}}W에서 G2 {{watts}}W로, G1 대비 감소율을 정수로 반올림">
+  <canvas class="field" aria-hidden="true"></canvas><h2 class="claim">평균 전력이 약 {{saving}}% 줄었습니다</h2>
+  <aside class="notes">{{minutes}}분 동안 칩이 쓴 에너지는 {{e1}}와트시에서 {{e2}}와트시로 줄었습니다. 스마트폰의 배터리 사용 시간이 이 비율만큼 늘어난다는 뜻은 아닙니다.</aside>
+</section>
+
+<!-- 15 · 전사 오류 -->
+<section class="slide" data-theme="paper" data-title="강의 자막의 오류" data-art="errors" data-source="가상 검수 · G2 자막과 기준 원고 대조, 한 어절당 점 하나">
+  <h2 class="headline">{{words}}어절 중 <em>{{errors}}어절</em>을 잘못 적었습니다</h2>
+  <aside class="notes">기준 원고와 자막을 어절 단위로 맞췄습니다. 이 강의에서는 빠지거나 더해진 어절 없이 {{errors}}개가 다른 말로 바뀌었습니다. 파란 점은 알아보기 쉽게 한데 모았습니다.</aside>
+</section>
+
+<!-- 16 · 자막 교정 -->
+<section class="slide proof" data-theme="blue" data-title="지명 하나의 차이" data-art="proof" data-source="가상 강의 · 지명 사전을 적용하기 전, G2의 첫 전사 결과">
+  <h2 class="utterance"><span>다음 역은</span><span class="wrong">솔래역<span class="repair">솔내역</span></span><span>입니다.</span></h2>
+  <p class="remark">강의에 나온 지명을 잘못 받아썼습니다.</p>
+  <aside class="notes">강사가 말한 곳은 솔내역입니다. 첫 자막에는 가운데 글자가 ‘래’로 나왔습니다. 강의 자료에 있는 역 이름을 기기의 지명 사전에 넣고 이 구간을 다시 들려줬습니다.</aside>
+</section>
+
+<!-- 17 · 사전 적용 시연 -->
+<section class="slide phone" data-theme="paper" data-title="기기 안에서 고친 자막" data-art="phone" data-source="가상 재시험 · 지명 사전을 추가한 뒤 같은 한 문장만 다시 재생">
+  <p class="status">네트워크 꺼짐</p>
+  <p class="caption">다음 역은 <em>솔내역</em>입니다.</p>
+  <h2 class="claim">이번에는 역 이름을 맞혔습니다</h2>
+  <aside class="notes">기기 안의 지명 사전을 쓴 뒤 이 문장은 정확히 나왔습니다. 강의 전체를 다시 검수하기 전까지 앞에서 본 오류 수는 그대로 두겠습니다.</aside>
+</section>
+
+<!-- 18 · 재현 조건 -->
+<section class="slide recipe" data-theme="paper" data-title="개발 키트 시험 조건" data-art="kit" data-source="가상 개발 키트 · G1과 G2에 같은 자막 모델 사용">
+  <h2>직접 비교할<br>수 있도록<br><em>준비했습니다</em></h2>
+  <dl>
+    <div><dt>시험 기기</dt><dd>G1 보드와 G2 보드 각 한 대</dd></div>
+    <div><dt>첫 자막</dt><dd>강의 {{clips}}개 구간의 평균 지연</dd></div>
+    <div><dt>생성 속도</dt><dd>{{limit}}와트로 고정하고 {{tokens}}토큰 생성</dd></div>
+    <div><dt>소비 전력</dt><dd>{{minutes}}분 연속 재생, {{interval}}분마다 평균 기록</dd></div>
+    <div><dt>자막 검수</dt><dd>기준 원고 {{words}}어절과 대조</dd></div>
+  </dl>
+  <aside class="notes">두 보드와 같은 모델, 강의 음원, 기준 원고를 함께 드립니다. 먼저 기본 사전으로 비교해 보세요. 사전을 수정한 뒤에는 같은 음원 전체로 다시 시험해 주세요.</aside>
+</section>
+
+<!-- 19 · 공동 시험 일정 -->
+<section class="slide" data-theme="ink" data-title="공동 시험 일정" data-art="dates" data-source="가상 일정 · {{year}}년 개발 키트 공동 시험 계획">
+  <h2 class="headline">첫 공동 시험은 {{month}}월에 시작합니다</h2>
+  <aside class="notes">신청할 때 사용 중인 자막 앱과 시험할 언어를 알려 주세요. 키트를 받은 뒤 강의 한 편을 끝까지 돌려 보고, 마지막 날에는 오류가 난 문장을 함께 검토합니다.</aside>
+</section>
+
+<!-- 20 · 개발 키트 신청 -->
+<section class="slide" data-theme="blue" data-title="가온칩 G2 개발 키트 신청" data-film="close" data-source="가상 행사 · 발표 후 시연대에서 공동 시험 신청">
+  <canvas class="field" aria-hidden="true"></canvas>
+  <h2 class="claim">여러분의 강의로 G2를 시험해 보세요</h2>
+  <aside class="notes">발표가 끝나면 시연대에서 개발 키트를 신청해 주세요. 직접 쓰시는 강의에서 자막이 언제 뜨는지, 어떤 말을 놓치는지 함께 확인하겠습니다.</aside>
+</section>
+</div>
+<script id="deck-engine">
+/*! deck_engine.js v1.0 · design-diversity 'HTML 발표' 공통 엔진 · 2026-11-28
+ * 팩은 이 파일을 <script id="deck-engine">에, deck_base.css를 <style id="deck-base">에 그대로 인라인한다.
+ * (python3 check_deck.py <slug> --sync 가 넣어 준다.) 수정 금지. 확장은 팩 스크립트에서 이벤트·API로 한다.
+ *
+ * 마크업  <div class="deck"><section class="slide" data-title="시장 규모" [data-theme="dark"] [data-steps="n"] [data-num="off"]>
+ *           … <aside class="notes">발표자 노트</aside></section> …</div>
+ * 캔버스  논리 1600×900px. 뷰포트에 맞춰 scale하고 남는 쪽은 --deck-letterbox로 채운다.
+ * 빌드    [data-step="1..n"]: 현재 단계 ≥ n이면 .on. 슬라이드에는 data-at="현재 단계".
+ *         기본 연출은 페이드(특이성 0). data-build="custom"이면 .on만 붙고 연출은 팩 CSS 몫. JS 전용 단계 수는 slide[data-steps].
+ * 조작    → Space PageDown ↓ 클릭 스와이프: 다음 빌드, 끝나면 다음 장 / ← PageUp ↑: 이전(앞 장은 빌드 완료 상태로)
+ *         Home End · 숫자+Enter 그 장 · F 전체화면 · S 발표자 보기(노트·다음 장·경과 시간·'새 창으로')
+ *         G 전체 장 그리드(화살표·Enter·클릭) · B 또는 . 화면 가림 · Esc 닫기
+ *         글쇠는 e.code 기준이라 한글 입력 상태에서도 동작한다.
+ *         input·select·textarea·contenteditable·[data-keys="own"]에 포커스가 있으면 키·스와이프를 가로채지 않는다.
+ *         a·button·label·input·[data-no-advance] 클릭은 넘기지 않는다.
+ * 주소    #/7(1부터) 동기화, 딥링크로 열 수 있다.
+ * 모드    ?export: 전 장을 최종 빌드로 세로 적층, 전환·애니메이션 없음(렌더·PDF용). 인쇄(@page 1600×900)도 같은 상태로 바꾼다.
+ *         prefers-reduced-motion: 전환 없음, 장에 들어가면 빌드가 끝난 상태.
+ * 이벤트  슬라이드 요소에서 발생하고 버블링된다. e.detail =
+ *         slidechange {index, from, prev, slide, step, steps, total, dir, instant}
+ *         stepchange  {index, from(직전 단계, -1=장 진입), slide, step, steps, total, dir, instant}
+ *         instant=true면 애니메이션·타이머 없이 그 단계의 최종 상태를 그린다(export·인쇄·그리드·뒤로 가기·reduced-motion).
+ *         핸들러는 (slide, step)만으로 상태를 다시 그릴 수 있어야 한다(멱등). 엔진 시작은 DOMContentLoaded라
+ *         팩 스크립트가 엔진 뒤에 있어도 첫 이벤트를 받는다.
+ * API     Deck.go(i[,step]) next() prev() · index step total steps(i) slides exporting reduced
+ *         Deck.on(type, fn(detail, e)) · grid([bool]) presenter([bool]) fullscreen()
+ * CSS 훅  .slide.is-active|is-past|is-future · .deck[data-theme=현재 장 data-theme] · .deck.is-grid
+ *         html.deck-export · html.deck-presenting · html[data-deck-ready]
+ */
+(() => {
+'use strict';
+const D = document, H = D.documentElement, W = window;
+const EXP = new URLSearchParams(location.search).has('export');
+const RMQ = W.matchMedia('(prefers-reduced-motion: reduce)'), RM = () => RMQ.matches;
+const OWN = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-keys="own"]';
+const pad = n => String(n).padStart(2, '0');
+const mk = (tag, cls, html) => { const e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fire = (type, sl, d) => sl.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: d }));
+const PANEL = '<header><b class="dp-pos"></b><button type="button" class="dp-time" title="눌러서 0부터 다시">00:00</button></header>' +
+  '<p class="dp-step"></p><div class="dp-notes"></div><p class="dp-next"></p>' +
+  '<footer><button type="button" class="dp-pop">새 창으로</button><button type="button" class="dp-close">닫기 · S</button></footer>';
+let deck, slides = [], STEPS = [], N = 0, cur = -1, step = 0;
+let isGrid = false, gsel = 0, gcols = 5, pres = false, pw = null, t0 = 0, timer = 0;
+let buf = '', bufT = 0, swiped = 0, tx = 0, ty = 0, panel, live, gotoEl, bar, gl;
+
+const stepsOf = sl => Math.max(+sl.dataset.steps || 0, ...[...sl.querySelectorAll('[data-step]')].map(e => +e.dataset.step || 0));
+function paint(i, s) {
+  const sl = slides[i]; sl.dataset.at = s;
+  sl.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
+}
+function finalize(i) {
+  const sl = slides[i], d = { index: i, slide: sl, step: STEPS[i], steps: STEPS[i], total: N, dir: 0, instant: true };
+  paint(i, STEPS[i]);
+  fire('slidechange', sl, Object.assign({ from: -1, prev: null }, d));
+  fire('stepchange', sl, Object.assign({}, d, { from: -1 }));
+}
+function go(i, s = 0, o = {}) {
+  if (!N || EXP) return;
+  i = Math.max(0, Math.min(N - 1, i | 0));
+  const max = STEPS[i], inst = !!o.instant || EXP || RM();
+  s = RM() ? max : Math.max(0, Math.min(max, s | 0));
+  const base = { index: i, slide: slides[i], step: s, steps: max, total: N, instant: inst };
+  if (i !== cur) {
+    const from = cur, dir = o.dir != null ? o.dir : Math.sign(i - from);
+    slides.forEach((sl, k) => {
+      const a = k === i;
+      sl.classList.toggle('is-active', a); sl.classList.toggle('is-past', k < i); sl.classList.toggle('is-future', k > i);
+      sl.inert = !a && !isGrid; sl.setAttribute('aria-hidden', String(!a));
+    });
+    cur = i; step = s; paint(i, s);
+    deck.dataset.theme = slides[i].dataset.theme || '';
+    fire('slidechange', slides[i], Object.assign({ from, prev: slides[from] || null, dir }, base));
+    fire('stepchange', slides[i], Object.assign({ from: -1, dir }, base));
+    live.textContent = `${i + 1} / ${N} · ${slides[i].dataset.title || ''}`;
+    if (location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+  } else if (s !== step) {
+    const from = step; step = s; paint(i, s);
+    fire('stepchange', slides[i], Object.assign({ from, dir: Math.sign(s - from) }, base));
+  }
+  if (bar) bar.style.width = ((cur + 1) / N * 100) + '%';
+  fillPanel();
+}
+function next() { if (step < STEPS[cur] && !RM()) go(cur, step + 1); else if (cur < N - 1) go(cur + 1, 0, { dir: 1 }); }
+function prev() { if (step > 0 && !RM()) go(cur, step - 1); else if (cur > 0) go(cur - 1, STEPS[cur - 1], { dir: -1, instant: true }); }
+const hashIdx = () => { const m = /^#\/(\d+)/.exec(location.hash); return m ? Math.max(0, Math.min(N - 1, m[1] - 1)) : null; };
+
+function fit() {
+  if (EXP || !deck) return;
+  const aw = innerWidth - (pres ? panel.offsetWidth : 0);
+  deck.style.setProperty('--deck-scale', Math.min(aw / 1600, innerHeight / 900));
+  deck.style.setProperty('--deck-cx', aw / 2 + 'px');
+}
+
+/* G — 슬라이드 자체를 축소 배치한다(복제 없음). 다른 장은 최종 빌드 상태로 보인다. */
+function grid(v = !isGrid) {
+  if (EXP || v === isGrid) return;
+  isGrid = v; deck.classList.toggle('is-grid', v);
+  if (v) {
+    slides.forEach((sl, i) => { sl.inert = false; if (i !== cur) finalize(i); });
+    gsel = cur; layout();
+  } else {
+    slides.forEach((sl, i) => { sl.style.transform = ''; sl.inert = i !== cur; sl.classList.remove('is-sel'); });
+    gl.textContent = '';
+  }
+}
+function layout() {
+  gcols = N <= 12 ? 4 : N <= 20 ? 5 : 6;
+  const gap = 20, lab = 30, mx = 60, tw = (1600 - mx * 2 - gap * (gcols - 1)) / gcols, sc = tw / 1600, th = 900 * sc;
+  const rows = Math.ceil(N / gcols), top = Math.max(20, (900 - rows * (th + lab) - (rows - 1) * gap / 2) / 2);
+  deck.style.setProperty('--deck-gsc', sc); gl.textContent = '';
+  slides.forEach((sl, i) => {
+    const x = mx + (i % gcols) * (tw + gap), y = top + Math.floor(i / gcols) * (th + lab + gap / 2);
+    sl.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
+    const l = gl.appendChild(mk('span', '', `${pad(i + 1)}  ${sl.dataset.title || ''}`));
+    l.style.cssText = `left:${x}px;top:${y + th + 7}px;width:${tw}px`;
+  });
+  select(gsel);
+}
+const select = i => { gsel = Math.max(0, Math.min(N - 1, i)); slides.forEach((sl, k) => sl.classList.toggle('is-sel', k === gsel)); };
+function pick(i) { grid(false); if (i !== cur) go(i, 0); }
+
+/* S — 발표자 보기: 화면 오른쪽 패널, '새 창으로'를 누르면 별도 창(듀얼 모니터용) */
+const panels = () => [pres && panel, pw && !pw.closed && pw.document.querySelector('.deck-panel')].filter(Boolean);
+function fillPanel() {
+  const ps = panels(); if (!ps.length) return;
+  const sl = slides[cur], nx = slides[cur + 1], n = sl.querySelector('.notes');
+  ps.forEach(p => {
+    p.querySelector('.dp-pos').textContent = `${pad(cur + 1)} / ${pad(N)} · ${sl.dataset.title || ''}`;
+    p.querySelector('.dp-step').textContent = STEPS[cur] ? `빌드 ${step} / ${STEPS[cur]}` : '빌드 없음';
+    p.querySelector('.dp-notes').innerHTML = n ? n.innerHTML : '<p>노트 없음</p>';
+    p.querySelector('.dp-next').textContent = nx ? `다음 → ${pad(cur + 2)} · ${nx.dataset.title || ''}` : '마지막 장';
+  });
+  clock();
+}
+function clock() {
+  const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  panels().forEach(p => { p.querySelector('.dp-time').textContent = `${pad(s / 60 | 0)}:${pad(s % 60)}`; });
+}
+function startClock() { if (!t0) t0 = Date.now(); clearInterval(timer); timer = setInterval(clock, 1000); }
+function presenter(v = !pres) {
+  if (EXP) return;
+  pres = v; panel.hidden = !v; H.classList.toggle('deck-presenting', v);
+  if (v) startClock(); else if (!pw || pw.closed) clearInterval(timer);
+  fit(); fillPanel();
+}
+function wire(p, win) {
+  p.querySelector('.dp-time').onclick = () => { t0 = Date.now(); clock(); };
+  p.querySelector('.dp-pop').onclick = popout;
+  p.querySelector('.dp-close').onclick = () => (win === W ? presenter(false) : win.close());
+}
+function popout() {
+  try {
+    const w = W.open('', 'deck-presenter', 'width=960,height=680');
+    if (!w) return;
+    const css = (D.getElementById('deck-base') || {}).textContent || '';
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 보기 · ${D.title}</title><style>${css}</style></head><body class="deck-pw"><aside class="deck-panel" aria-label="발표자 보기">${PANEL}</aside></body></html>`);
+    w.document.close();
+    pw = w; wire(w.document.querySelector('.deck-panel'), w);
+    w.addEventListener('keydown', onKey);
+    w.addEventListener('pagehide', () => { if (pw === w) pw = null; });
+    presenter(false); startClock(); fillPanel();
+  } catch (e) { pw = null; }
+}
+function fullscreen() {
+  if (D.fullscreenElement || D.webkitFullscreenElement) (D.exitFullscreen || D.webkitExitFullscreen).call(D);
+  else { const f = H.requestFullscreen || H.webkitRequestFullscreen, r = f && f.call(H); if (r && r.catch) r.catch(() => {}); }
+}
+function setBuf(v) {
+  buf = v.slice(-3); gotoEl.textContent = buf ? '→ ' + buf : ''; gotoEl.classList.toggle('on', !!buf);
+  clearTimeout(bufT); if (buf) bufT = setTimeout(() => setBuf(''), 2500);
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target && e.target.closest ? e.target : null, c = e.code, k = e.key;
+  if (t && t.closest(OWN)) return;
+  if (t && t.closest('button,a[href],summary') && (k === 'Enter' || c === 'Space')) return;
+  if (isGrid) {
+    const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: gcols, ArrowUp: -gcols }[c];
+    if (mv) select(gsel + mv);
+    else if (k === 'Enter' || c === 'Space') pick(gsel);
+    else if (c === 'Escape' || c === 'KeyG') grid(false);
+    else return;
+    return e.preventDefault();
+  }
+  const dg = /^(?:Digit|Numpad)(\d)$/.exec(c);
+  if (dg) { setBuf(buf + dg[1]); return e.preventDefault(); }
+  if (k === 'Enter' && buf) { go(+buf - 1, 0); setBuf(''); return e.preventDefault(); }
+  if (k === 'Backspace' && buf) { setBuf(buf.slice(0, -1)); return e.preventDefault(); }
+  switch (c) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': case 'Space': next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': prev(); break;
+    case 'Home': go(0); break;
+    case 'End': go(N - 1); break;
+    case 'KeyF': fullscreen(); break;
+    case 'KeyS': if (pw && !pw.closed) { pw.close(); pw = null; } else presenter(); break;
+    case 'KeyG': grid(); break;
+    case 'KeyB': case 'Period': H.classList.toggle('deck-black'); break;
+    case 'Escape': if (buf) setBuf(''); else if (H.classList.contains('deck-black')) H.classList.remove('deck-black'); else if (pres) presenter(false); else return; break;
+    default: return;
+  }
+  e.preventDefault();
+}
+
+function init() {
+  deck = D.querySelector('.deck'); if (!deck) return;
+  slides = [...deck.children].filter(e => e.classList.contains('slide')); N = slides.length; STEPS = slides.map(stepsOf);
+  deck.setAttribute('role', 'region'); deck.setAttribute('aria-roledescription', '프레젠테이션'); deck.setAttribute('aria-label', D.title);
+  slides.forEach((sl, i) => {
+    sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', '슬라이드');
+    sl.setAttribute('aria-label', `${i + 1} / ${N} · ${sl.dataset.title || ''}`);
+    if (sl.dataset.num !== 'off') sl.appendChild(mk('span', 'deck-num', `${pad(i + 1)} / ${pad(N)}`)).setAttribute('aria-hidden', 'true');
+  });
+  live = D.body.appendChild(mk('div', 'deck-sr')); live.setAttribute('aria-live', 'polite');
+  if (EXP) { H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); H.dataset.deckReady = '1'; return; }
+  const ui = deck.appendChild(mk('div', 'deck-ui', '<div class="deck-progress"><i></i></div><div class="deck-goto" aria-hidden="true"></div>'));
+  bar = ui.querySelector('i'); gotoEl = ui.querySelector('.deck-goto');
+  gl = deck.appendChild(mk('div', 'deck-gl')); gl.setAttribute('aria-hidden', 'true');
+  panel = D.body.appendChild(mk('aside', 'deck-panel', PANEL)); panel.hidden = true; panel.setAttribute('aria-label', '발표자 보기'); wire(panel, W);
+  W.addEventListener('resize', fit); D.addEventListener('fullscreenchange', fit);
+  D.addEventListener('keydown', onKey);
+  D.addEventListener('click', e => {
+    const t = e.target; if (!t.closest || Date.now() - swiped < 500) return;
+    if (isGrid) { const sl = t.closest('.slide'); if (sl) pick(slides.indexOf(sl)); return; }
+    if (t.closest('.deck-panel,a,button,input,select,textarea,label,summary,[data-no-advance],[data-keys="own"]')) return;
+    if (String(W.getSelection ? W.getSelection() : '')) return;
+    next();
+  });
+  D.addEventListener('touchstart', e => { const p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  D.addEventListener('touchend', e => {
+    if (isGrid || (e.target.closest && e.target.closest(OWN + ',.deck-panel'))) return;
+    const p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = Date.now(); dx < 0 ? next() : prev(); }
+  }, { passive: true });
+  W.addEventListener('hashchange', () => { const h = hashIdx(); if (h != null && h !== cur) go(h, 0); });
+  W.addEventListener('beforeprint', () => { if (isGrid) grid(false); H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); });
+  W.addEventListener('afterprint', () => { H.classList.remove('deck-export'); const i = cur, s = step; cur = -1; go(i, s, { instant: true, dir: 0 }); });
+  fit();
+  const h = hashIdx(); go(h == null ? 0 : h, 0, { dir: 0 });
+  H.dataset.deckReady = '1';
+}
+
+W.Deck = {
+  go: (i, s) => go(i, s || 0), next, prev,
+  get index() { return cur; }, get step() { return step; }, get total() { return N; },
+  steps: i => STEPS[i == null ? cur : i] || 0, get slides() { return slides; },
+  exporting: EXP, get reduced() { return RM(); },
+  on: (type, fn) => D.addEventListener(type, e => fn(e.detail, e)),
+  grid: v => grid(v), presenter: v => presenter(v), fullscreen
+};
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+})();
+</script>
+<script>
+'use strict';
+// 가상 시나리오의 원자료. 쌍으로 넣는 값은 G1, G2 순이다.
+const DATA={
+  clips:30, latency:[800,260], limit:2, rate:[10,32], tokens:80,
+  banks:4,perBank:12,nm:3,area:118,
+  interval:10,power:[[2,2.1,2.2,2.1,2,2.2],[.7,.8,.9,.8,.8,.8]],
+  words:1200,errors:36,
+  year:2027,dates:[[3,4,'신청 접수','사용할 앱과 언어를 알려 주세요.'],[3,18,'키트 발송','두 보드에서 같은 강의를 재생하세요.'],[4,8,'결과 검토','자막이 틀린 구간을 함께 살펴봅니다.']]
+};
+(()=>{
+const round=(n,d=1)=>Number(n.toFixed(d)),mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const [oldLag,lag]=DATA.latency,[r1,r2]=DATA.rate,[oldWatts,watts]=DATA.power.map(a=>round(mean(a),2));
+const minutes=DATA.interval*DATA.power[0].length;
+const data={...DATA,oldLag,lag,sooner:oldLag-lag,r1,r2,speed:String(round(r2/r1,2)),
+  t1:round(DATA.tokens/r1,2),t2:round(DATA.tokens/r2,2),cores:DATA.banks*DATA.perBank,
+  minutes,oldWatts,watts:String(watts),saving:Math.round(100*(1-watts/oldWatts)),
+  e1:round(oldWatts*minutes/60,2),e2:round(watts*minutes/60,2),ceiling:Math.floor(Math.max(...DATA.power[1]))+1,
+  words:DATA.words.toLocaleString('ko-KR'),month:DATA.dates[0][0]};
+const fill=s=>s.replace(/\{\{(\w+)\}\}/g,(_,key)=>String(data[key]));
+const slides=[...document.querySelectorAll('.slide')];
+for(const sl of slides){
+  sl.innerHTML=fill(sl.innerHTML);
+  const foot=document.createElement('footer');
+  foot.className='imprint';
+  foot.innerHTML='<svg class="mark" viewBox="0 0 21 21" aria-hidden="true">'+Array.from({length:9},(_,i)=>
+    '<circle cx="'+(3+7.5*(i%3))+'" cy="'+(3+7.5*Math.floor(i/3))+'" r="'+(i?3:1.5)+'"/>').join('')+
+    '</svg><span class="product">가온칩 <span class="latin">G2</span></span><span class="source"></span>';
+  foot.querySelector('.source').textContent=fill(sl.dataset.source||'');
+  sl.append(foot);
+}
+// 모든 도해는 1600×900 절대 좌표. 둥근 점의 지름과 간격을 분리한다.
+const seq=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const group=(s,attrs='')=>'<g '+attrs+'>'+s+'</g>';
+const spot=s=>group(s,'class="accent"');
+const step=(s,k=1,wipe=false)=>group(s,'data-step="'+k+'"'+(wipe?' data-build="custom" class="sweep"':''));
+const circle=(x,y,r)=>`<circle fill="currentColor" cx="${x}" cy="${y}" r="${r}"/>`;
+const dots=(path,d=4,pitch=9,attrs='')=>`<path d="${path}" fill="none" stroke="currentColor" stroke-width="${d}" stroke-linecap="round" stroke-dasharray=".05 ${pitch-.05}" ${attrs}/>`;
+const label=(x,y,s,cls='',anchor='start')=>`<text x="${x}" y="${y}" class="${cls}" text-anchor="${anchor}">${s}</text>`;
+const box=(x,y,w,h,cut=0,d=4,p=9)=>dots(`M${x+cut} ${y}h${w-2*cut}l${cut} ${cut}v${h-2*cut}l-${cut} ${cut}h-${w-2*cut}l-${cut} -${cut}v-${h-2*cut}Z`,d,p);
+const line=(x,y,X,Y,d=4,p=9)=>dots(`M${x} ${y}L${X} ${Y}`,d,p);
+const opacity=(s,n)=>group(s,'opacity="'+n+'"');
+const waveHeight=t=>.04+(.31+.69*Math.abs(Math.cos(t*41)*Math.sin(t*17)))*(.63+.37*Math.cos(t*63))*(.3+.7*Math.sin(t*Math.PI));
+const wave=(x,y,w,h,p=10,d=6)=>seq(Math.floor(w/p)+1,i=>{
+  const a=Math.max(0,Math.round(h*waveHeight(i*p/w)/p));
+  return line(x+i*p,y-a*p,x+i*p,y+a*p+.1,d,p);
+});
+const art={
+ voice(){
+   const quotes=seq(2,i=>seq(11,k=>{
+     const x=112+i*162+11*k;
+     return dots(`M${x} 414V354Q${x} ${268+k*5} ${232+i*162} ${210+k*7}`,7.8,11);
+   }));
+   return wave(0,691,1599,99,11,7)+quotes;
+ },
+ latency(){
+   const max=Math.ceil(Math.max(oldLag,lag)/200)*200,X=v=>260+v*1100/max;
+   const row=(i,y)=>label(111,y+14,'G'+(i+1),'big')+
+     seq(9,j=>line(260,y-48+j*12,X(data.latency[i]),y-48+j*12,8,12))+
+     line(X(data.latency[i]),y-81,X(data.latency[i]),y+81,5,8)+
+     label(X(data.latency[i])+25,y+13,data.latency[i]+'ms','big');
+   return label(260,237,'발화 시작','label','middle')+wave(260,302,1100,59,8,5)+
+     opacity(seq(5,i=>line(X(i*max/4),360,X(i*max/4),735,2.4,8)),.5)+
+     seq(5,i=>label(X(i*max/4),770,(i*max/4)+'ms','axis','middle'))+
+     row(0,452)+step(spot(row(1,645)),1,true);
+ },
+ flow(){
+   const mic=seq(13,j=>dots(`M${184+j*9} 221v176`,6,9))+
+    dots('M184 221a54 54 0 0 1 108 0M184 397a54 54 0 0 0 108 0M142 350v52a96 96 0 0 0 192 0v-52M238 498v58M170 556h136',6,9);
+   const traces=seq(9,i=>{
+     const z=i-4;
+     return dots(`M362 ${365+z*10}h83l${Math.abs(z)*22} ${z*22}H657M943 ${365+z*32}H982l${Math.abs(z)*22} ${-z*22}H1150`,4,8);
+   });
+   return mic+traces+box(671,201,258,328,23,6,9)+box(684,214,232,302,15,2.7,6)+
+    seq(data.perBank,i=>seq(data.banks,j=>core(800+(j-(data.banks-1)/2)*48,365+(i-(data.perBank-1)/2)*Math.min(23,253/Math.max(1,data.perBank-1)),6)))+
+    box(1164,246,312,238,16,5,8)+wave(1192,330,258,74,8,5)+
+    label(1320,435,'다음 역은','big','middle')+
+    [238,800,1320].map((x,i)=>label(x,632,['음성 입력','G2 연산','자막 표시'][i],'','middle')).join('');
+ },
+ banks(){
+   const nx=data.perBank,ny=data.banks,dx=1212/nx,dy=552/ny;
+   return seq(ny,i=>{
+     const y=174+i*dy;
+     const row=label(96,y+10,(i+1)+'조')+
+       seq(nx,j=>{
+         const x=223+(j+.5)*dx;
+         const s=Math.min(dx,dy*.7)*.78;
+         return box(x-s/2,y-s/2,s,s,9,3,6)+core(x,y,s*.224)+line(x,y+s/2+5,x,y+dy*.38,3.6,6);
+       })+line(223+dx/2,y+dy*.38,1492,y+dy*.38,4.5,7)+circle(1492,y+dy*.38,7);
+     return i===0?spot(row):row;
+   });
+ },
+ wafer(){
+   const die=box(2,2,68,60,4,2.65,4.4)+seq(4,i=>seq(3,j=>line(10+i*10,10+j*17,10+i*10,20+j*17,5,5.5)))+
+    seq(5,i=>line(49,10+i*9,63,10+i*9,3,4.6));
+   const ring=(r,d,p)=>dots(`M${300-r} 287a${r} ${r} 0 1 1 ${2*r} 0a${r} ${r} 0 1 1 -${2*r} 0`,d,p);
+   return '<defs><pattern id="dice" width="72" height="64" patternUnits="userSpaceOnUse">'+die+'</pattern></defs>'+
+     group('<circle cx="300" cy="287" r="488" fill="url(#dice)"/>'+ring(500,6,9)+ring(511,3,6)+
+     '<rect x="576" y="320" width="72" height="64" fill="var(--paper)"/>'+
+     spot(group(die,'transform="translate(576 320)"')+dots('M612 352h248l40 40',5,8)),'data-bleed');
+ },
+ rate(){
+   const pitch=1160/Math.max(r1,r2);
+   const row=(i,y)=>{
+     const result=seq(data.rate[i],j=>seq(3,k=>line(210+(j+.26+k*.22)*pitch,y,210+(j+.26+k*.22)*pitch,y+138,Math.min(6,pitch*.16),9))+
+       line(210+(j+.26)*pitch,y-9,210+(j+.72)*pitch,y-9,3,pitch*.22)+
+       line(210+(j+.26)*pitch,y+144,210+(j+.72)*pitch,y+144,3,pitch*.22));
+     return label(107,y+85,'G'+(i+1),'big')+result+label(226+pitch*data.rate[i],y+84,data.rate[i]+'개','big');
+   };
+   return label(211,251,'한 칸에 토큰 하나','label')+
+     seq(Math.max(r1,r2)+1,j=>line(210+j*pitch,716,210+j*pitch,716+(j%4?9:20),3,5))+
+     row(0,308)+step(spot(row(1,535)),1,true);
+ },
+ power(){
+   const n=DATA.power[0].length,dx=1074/n,max=Math.max(2.5,Math.ceil(Math.max(...DATA.power.flat())*2)/2),Y=v=>683-v*474/max;
+   const trace=i=>{
+     const a=DATA.power[i];
+     return seq(n,j=>{
+       const x=212+dx*j,y=Y(a[j]);
+       return line(x,y,x+dx-1,y,9,12)+circle(x,y,7)+
+         (j?line(x,Y(a[j-1]),x,y,3,6):'')+
+         label(x+dx/2,y-22,a[j].toFixed(1),'axis','middle');
+     })+label(1325,Y(a[n-1])+7,'G'+(i+1),'big')+label(1325,Y(a[n-1])+53,'평균 '+mean(a).toFixed(1)+'W');
+   };
+   return seq(max*2+1,i=>label(165,Y(i/2)+8,(i/2).toFixed(1)+'W','axis','end')+opacity(line(212,Y(i/2),1286,Y(i/2),2,7),.4))+
+     seq(n+1,j=>label(212+j*dx,738,j*DATA.interval+'분','axis','middle'))+trace(0)+step(spot(trace(1)),1,true);
+ },
+ errors(){
+   const cols=60,rows=Math.ceil(DATA.words/cols),pitch=Math.min(22,440/rows);
+   return seq(DATA.words,i=>{
+     const isError=i>=DATA.words-DATA.errors;
+     const p=circle(126+(i%cols)*22.8,226+Math.floor(i/cols)*pitch,(isError?.43:.25)*pitch);
+     return isError?spot(p):p;
+   })+circle(127,744,6)+label(151,753,'일치 '+(DATA.words-DATA.errors).toLocaleString('ko-KR')+'어절')+
+    spot(circle(441,744,9)+label(466,753,'오류 '+DATA.errors+'어절'))+
+    label(1473,753,'오류율 '+round(DATA.errors/DATA.words*100,2)+'%','big','end');
+ },
+ proof(){
+   return opacity(wave(0,727,1600,71,10,6),.8);
+ },
+ phone(){
+   const frame=(x,y,w,h,r,d,p)=>dots(`M${x+r} ${y}h${w-2*r}q${r} 0 ${r} ${r}v${h-2*r}q0 ${r} -${r} ${r}h-${w-2*r}q-${r} 0 -${r} -${r}v-${h-2*r}q0 -${r} ${r} -${r}Z`,d,p);
+   return frame(181,81,1238,580,92,6,9)+frame(196,96,1208,550,78,3,6)+
+     frame(221,307,21,146,10,4,6)+circle(232,274,7)+line(698,611,902,611,5,7)+
+     line(1030,71,1150,71,6,8)+line(427,71,535,71,6,8)+line(552,71,660,71,6,8)+
+     box(1230,153,52,20,2,3,5)+line(1287,159,1287,167,4,4)+seq(4,i=>line(1237+6*i,159,1237+6*i,168,4,4))+
+     wave(303,323,994,121,9,6);
+ },
+ kit(){
+   const board=box(0,0,350,196,14,5,8)+box(35,39,118,118,12,4,7)+core(94,98,25)+
+     seq(8,i=>dots(`M168 ${53+i*13}h30l${Math.abs(i-4)*8} ${(i-4)*8}H295`,3,6))+
+     seq(12,i=>line(310,20+i*14,337,20+i*14,5,7))+
+     circle(15,15,5)+circle(15,181,5);
+   return spot(group(board,'transform="translate(114 528) rotate(-7)"'))+
+     group('<path d="M0 0h350v196H0z" fill="var(--paper)"/>'+board,'transform="translate(214 557) rotate(5)"');
+ },
+ dates(){
+   const xs=[122,612,1102];
+   const track=seq(5,j=>dots(`M0 ${480+j*11}H${344-j*11}l100 -100H${790-j*11}l100 100H1600`,j===0||j===4?3:6,10));
+   return track+DATA.dates.map(([m,d,name,note],i)=>{
+     const x=xs[i],y=i===1?402:502;
+     const stop=group(`<circle cx="${x+44}" cy="${y}" r="49" fill="var(--ink)"/>`+
+       seq(24,k=>circle(x+44+44*Math.cos(k*Math.PI/12),y+44*Math.sin(k*Math.PI/12),4))+core(x+44,y,12)+
+       label(x,y-111,String(m).padStart(2,'0')+'.'+String(d).padStart(2,'0'),'value')+
+       label(x,y+130,name,'big')+label(x,y+181,note,'label'));
+     return i?step(stop,i):stop;
+   }).join('');
+ }
+};
+function core(x,y,p){
+  return seq(9,k=>circle(x+(k%3-1)*p,y+(Math.floor(k/3)-1)*p,p*(k===4?.2:.395)));
+}
+for(const sl of slides){
+  if(sl.dataset.art){
+    const draw=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    draw.setAttribute('viewBox','0 0 1600 900');draw.setAttribute('class','art');
+    draw.innerHTML=art[sl.dataset.art]();
+    const words=[...draw.querySelectorAll('text')].map(el=>el.textContent).join(' · ');
+    if(words){draw.setAttribute('role','img');draw.setAttribute('aria-label',words)}
+    else draw.setAttribute('aria-hidden','true');
+    sl.prepend(draw);
+  }
+  const fig=sl.querySelector('[data-figure="bench"]');
+  if(fig){
+    fig.innerHTML=box(83,85,554,304,22,5,8)+box(110,112,344,238,12,3,6)+
+      opacity(seq(7,j=>line(124,141+j*30,440,141+j*30,2,6))+seq(10,j=>line(147+j*30,125,147+j*30,337,2,6)),.52)+
+      spot(dots('M120 296H150V174H196V224H229V160H272V296H316V210H350V164H389V252H440',5,7))+
+      seq(3,i=>seq(5,j=>line(484+i*44,121+j*6,509+i*44,121+j*6,4,6)))+
+      seq(2,i=>seq(24,j=>circle(514+i*72+28*Math.cos(j*Math.PI/12),213+28*Math.sin(j*Math.PI/12),2.6))+
+        line(514+i*72,213,502+i*94,198,4,5)+core(514+i*72,286,7))+
+      seq(2,i=>circle(514+i*72,343,11))+
+      dots('M514 343V429Q514 468 451 468H387Q346 468 346 437V417M586 343V467Q586 498 632 498H720',6,8)+
+      seq(2,i=>line(140+i*398,400,179+i*398,400,7,8));
+  }
+}
+
+// 카드 16의 오프스크린 활자, 등고선 표본과 패키지 도면.
+const style=getComputedStyle(document.documentElement),token=k=>style.getPropertyValue('--'+k).trim();
+const PAPER=token('paper'),INK=token('ink'),BLUE=token('blue'),PI=Math.PI;
+const face=token('display'),shapes={},paths=new Map();
+    const cx=800,cy=380, count=4000, edge=1460;
+    const clamp=t=>Math.min(1,Math.max(0,t)),mix=(a,b,t)=>a+(b-a)*t;
+    const smooth=t=>(t=clamp(t),t*t*(3-2*t));
+    const dot=(x,y,d,l=d,a=0)=>({x,y,d,l,a});
+    // 한 글자씩 실제 잉크 경계를 잰다. 폰트가 바뀌어도 같은 광학 여백을 쓴다.
+    const stamp=document.createElement('canvas');
+    stamp.width=740;stamp.height=690;
+    const pen=stamp.getContext('2d',{willReadFrequently:true});
+    function glyph(char,size,x,y,w,h){
+      pen.clearRect(0,0,740,690);
+      pen.font='800 '+size+'px '+face;
+      pen.fillText(char,42,547);
+      const metrics=pen.measureText(char);
+      const top=Math.max(0,Math.floor(547-metrics.actualBoundingBoxAscent)-4);
+      const rows=Math.min(690-top,Math.ceil(547+metrics.actualBoundingBoxDescent)-top+4);
+      const stride=Math.min(740,Math.ceil(metrics.actualBoundingBoxRight)+50);
+      const alpha=pen.getImageData(0,top,stride,rows).data;
+      let x0=stride,y0=rows,x1=-1,y1=-1;
+      for(let j=0,k=3;j<rows;j++)for(let i=0;i<stride;i++,k+=4)if(alpha[k]>=128){
+        if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j;
+      }
+      const width=w+4,height=h+4,dist=new Float32Array(width*height);
+      for(let j=2;j<h+2;j++){
+        const row=Math.floor(y0+(j-1.5)*(y1-y0+1)/h)*stride;
+        for(let i=2;i<w+2;i++){
+          const col=Math.floor(x0+(i-1.5)*(x1-x0+1)/w);
+          if(alpha[4*(row+col)+3]>=128)dist[j*width+i]=999;
+        }
+      }
+      // 양방향 거리 변환. 대각선과 2:1 이웃을 함께 사용해 굽은 획의 등고선을 살린다.
+      const s=Math.SQRT2,b=Math.sqrt(5),n=dist.length;
+      for(const sign of [1,-1]){
+        const u=sign*width;
+        for(let i=sign===1?0:n-1;i>=0&&i<n;i+=sign){
+          if(!dist[i])continue;
+          dist[i]=Math.min(dist[i],1+dist[i-u],1+dist[i-sign],
+            s+dist[i-u-1],s+dist[i-u+1],b+dist[i-2*u-1],b+dist[i-2*u+1],
+            b+dist[i-u-2],b+dist[i-u+2]);
+        }
+      }
+      return {x:x-1.5,y:y-1.5,width,height,dist};
+    }
+
+    // 각 격자 변에 번호를 붙여 안쪽 구멍까지 독립된 폐곡선으로 잇는다.
+    function contours(g,level){
+      const {dist:m,width:w,height:h}=g,links=new Map(),loops=[];
+      function join(a,b){
+        if(links.has(a))links.get(a).push(b);else links.set(a,[b]);
+        if(links.has(b))links.get(b).push(a);else links.set(b,[a]);
+      }
+      for(let y=1;y<h-2;y++)for(let x=1,i=y*w+1;x<w-2;x++,i++){
+        const a=m[i]>=level,b=m[i+1]>=level,c=m[i+w+1]>=level,d=m[i+w]>=level;
+        if(a===b&&a===c&&a===d)continue;
+        const t=i*2,r=t+3,f=t+2*w,l=t+1;
+        if(a!==b){
+          if(b!==c){join(t,r);if(c!==d)join(f,l)}
+          else join(t,c!==d?f:l);
+        }else if(b!==c)join(r,c!==d?f:l);
+        else join(l,f);
+      }
+      for(const start of links.keys()){
+        let key=start,prev=-1;
+        const pts=[];
+        do{
+          const i=key>>1,v=key&1;
+          const t=(level-m[i])/(m[i+(v?w:1)]-m[i]);
+          pts.push([g.x+i%w+(v?0:t),g.y+Math.floor(i/w)+(v?t:0)]);
+          const pair=links.get(key);
+          links.delete(key);
+          const next=pair[0]===prev?pair[1]:pair[0];prev=key;key=next;
+        }while(key!==start);
+        if(pts.length<12)continue;
+        const p=[],len=pts.length;
+        let length=0;
+        for(let k=0;k<len;k+=2){
+          let x=0,y=0;
+          for(let j=-4;j<=4;j++){
+            const q=pts[(k+j+len)%len],f=(5-Math.abs(j))/25;
+            x+=f*q[0];y+=f*q[1];
+          }
+          if(k)length+=Math.hypot(x-p[p.length-1].x,y-p[p.length-1].y);
+          p.push({x,y,at:length});
+        }
+        const last=p[p.length-1];
+        length+=Math.hypot(last.x-p[0].x,last.y-p[0].y);
+        p.push({...p[0],at:length});
+        if(length>14)loops.push({p,length});
+      }
+      return loops;
+    }
+    // 길이에 비례해 오차를 이월한다. 모든 장면의 입자 수는 같고 복제나 삭제가 없다.
+    function divide(paths,n,fn){
+      const total=paths.reduce((sum,r)=>sum+r.length,0);
+      let seen=0,used=0;
+      for(const r of paths){
+        seen+=r.length;
+        const end=Math.round(n*seen/total);
+        if(end>used)fn(r,end-used);
+        used=end;
+      }
+    }
+    function strand(paths,n,outer){
+      const out=[];
+      divide(paths,n,({p,length},k)=>{
+        const step=length/k;
+        let j=1;
+        for(let i=0;i<k;i++){
+          const at=step*(i+.5);
+          while(j<p.length-1&&p[j].at<at)j++;
+          const a=p[j-1],b=p[j],t=(at-a.at)/(b.at-a.at||1);
+          const p1=p[(j+p.length-3)%(p.length-1)],p2=p[(j+1)%(p.length-1)];
+          const angle=Math.atan2(p2.y-p1.y,p2.x-p1.x);
+          const d=outer?Math.min(3.25,step*.78):Math.min(6,step*.74);
+          const l=outer?d:Math.max(d,Math.min(13,step*.86));
+          out.push(dot(mix(a.x,b.x,t),mix(a.y,b.y,t),d,l,angle));
+        }
+      });
+      return out;
+    }
+    function engraved(glyphs,rim,body){
+      const lines=[],edgeLines=[];
+      for(const g of glyphs){
+        edgeLines.push(...contours(g,.5));
+        for(let level=8.5;level<96;level+=9.5){
+          const row=contours(g,level);
+          if(!row.length)break;
+          lines.push(...row);
+        }
+      }
+      const fill=strand(lines,body,false);
+      // 가는 획의 한가운데서 마주 보는 등고선이 겹치지 않게 간격을 조율한다.
+      for(let pass=0;pass<4;pass++){
+        const grid=[];
+        for(const p of fill){
+          const id=Math.floor(p.y/10)*160+Math.floor(p.x/10);
+          for(let k=id-160;k<=id+160;k+=160)for(let j=k-1;j<=k+1;j++){
+            const near=grid[j];
+            if(!near)continue;
+            for(const q of near){
+              const dx=p.x-q.x,dy=p.y-q.y,r2=dx*dx+dy*dy;
+              if(r2>=51||r2===0)continue;
+              const r=Math.sqrt(r2),push=(7.1-r)*.49/r;
+              p.x+=dx*push;p.y+=dy*push;q.x-=dx*push;q.y-=dy*push;
+              p.l=Math.min(p.l,6.35);q.l=Math.min(q.l,6.35);
+            }
+          }
+          (grid[id]||(grid[id]=[])).push(p);
+        }
+      }
+      return [strand(edgeLines,rim,true),fill];
+    }
+    // 칩에 찍힌 글자와 마지막 전력 값은 핀 방향을 그대로 이어받는 세로 열이다.
+    function columns(glyphs,rim,body,small){
+      const lines=[],edgeLines=[],step=small?5.2:9.6,margin=small?4:7;
+      for(const g of glyphs){
+        edgeLines.push(...contours(g,.5));
+        const {width:w,height:h,dist:m}=g;
+        for(let x=w/2-Math.floor((w/2-margin)/step)*step;x<w-margin;x+=step){
+          let start=-1;
+          for(let y=0;y<h;y++){
+            if(m[y*w+Math.round(x)]>=margin){if(start<0)start=y}
+            else if(start>=0){
+              if(y-start>=2)lines.push({x:g.x+x,y:g.y+start-.5,length:y-start});
+              start=-1;
+            }
+          }
+        }
+      }
+      const out=[];
+      divide(lines,body,({x,y,length},k)=>{
+        const spacing=length/k;
+        for(let i=0;i<k;i++){
+          const yy=y+spacing*(i+.5),d=small?Math.min(4.6,spacing*.86):Math.min(6,spacing*.82);
+          out.push(dot(x,yy,d,small?d:Math.max(d,Math.min(14,.85*spacing)),PI/2));
+        }
+      });
+      return [strand(edgeLines,rim,true),out];
+    }
+
+    // 패키지 한 변당 두 겹의 외곽, 두 겹의 다이 경계, 리드 9개와 배선 9개.
+    function chip(){
+      const frame=[],inside=[];
+      function seal(r,cut,num,d){
+        const cutbacks=[cut,cut*.34,cut*.34,cut*.34];
+        const pts=[];
+        for(let i=0;i<4;i++){
+          const a=i*PI/2,c=Math.round(Math.cos(a)),s=Math.round(Math.sin(a));
+          for(const [x,y] of [[-r,-r+cutbacks[i]],[-r+cutbacks[i],-r]])
+            pts.push([c*x-s*y,s*x+c*y]);
+        }
+        const paths=pts.map(([x,y],i)=>{
+          const [X,Y]=pts[(i+1)%8];
+          return {x,y,X,Y,length:Math.hypot(X-x,Y-y)};
+        });
+        divide(paths,num*4,({x,y,X,Y},n)=>{
+          for(let j=0;j<n;j++)frame.push(dot(cx+mix(x,X,j/n),cy+mix(y,Y,j/n),d));
+        });
+      }
+      seal(266,40,94,5.15);seal(256,34,85,2.65);
+      seal(166,19,54,5.6);seal(155,13,47,2.8);
+      for(let side=0;side<4;side++){
+        const a=side*PI/2,c=Math.round(Math.cos(a)),s=Math.round(Math.sin(a));
+        const pad=(x,y,d,l=d)=>inside.push(dot(cx+x*c-y*s,cy+x*s+y*c,d,l,a+PI/2));
+        for(let pin=-4;pin<=4;pin++){
+          const x=pin*50,end=pin*34,turn=249-(75-Math.abs(x-end))*.5;
+          for(let row=0;row<7;row++)for(let col=0;col<4;col++){
+            const d=[5.6,5.6,3,4.5,5.8,5.8,5.1][row];
+            pad(x+(col-1.5)*6.5,-275-row*6.8,d,d+1.05);
+          }
+          for(let j=0;j<14;j++){
+            const reach=Math.abs(x-end),u=(75+reach*(Math.SQRT2-1))*j/13;
+            const lead=249-turn,travel=Math.max(0,Math.min(reach,(u-lead)/Math.SQRT2));
+            const y=249-u+travel*(Math.SQRT2-1);
+            pad(x+Math.sign(end-x)*travel,-y,j===0||j===13?6:j===1||j===12?2.6:4.2);
+          }
+        }
+      }
+      for(let i=0;i<8;i++)inside.push(dot(cx-224+9*Math.cos(PI*i/4),cy-224+9*Math.sin(PI*i/4),5.6));
+      // 위아래 두 줄씩, 접점 3 × 3 묶음 하나가 코어 한 개다.
+      for(let row=0;row<data.banks;row++)for(let k=0;k<data.perBank;k++){
+        const x=cx+(k-(data.perBank-1)/2)*Math.min(24,264/Math.max(1,data.perBank-1)),y=cy+bankY(row);
+        for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)
+          inside.push(dot(x+a*6.8,y+b*6.8,a||b?5.75:2.8));
+      }
+      return [frame,inside];
+    }
+
+    function bankY(i){
+      const top=Math.ceil(data.banks/2);
+      return i<top?-131+26*i:131-26*(data.banks-1-i);
+    }
+    // 다른 자릿수가 들어오면 소수점은 기준선에, 단위는 소문자 높이에 맞춘다.
+    function typeLine(text,maxW,maxH,rim=edge,body=count-edge,mode='cut',center=cx){
+      const chars=Array.from(text);
+      const weights=chars.map(ch=>({'.':.26,':':.25,'1':.53,'G':.94,'W':1.18,'m':.94,'s':.575,'−':.69,'%':1.07}[ch]||.774));
+      const w=weights.reduce((a,v)=>a+v,0)+.074*(chars.length-1),h=Math.min(maxH,maxW/w);
+      let x=center-w*h/2;
+      const masks=[];
+      chars.forEach((ch,i)=>{
+        const width=Math.round(weights[i]*h),xx=Math.round(x);
+        if(ch===':'){
+          for(const z of [-.22,.22])masks.push(glyph('.',480,xx,Math.round(cy+h*z-width/2),width,width));
+        }else{
+          const height=ch==='.'?width:Math.round(h*('ms'.includes(ch)?.735:ch==='−'?.165:1));
+          const yy=Math.round(ch==='−'?cy-height/2:cy+h/2-height);
+          masks.push(glyph(ch,500,xx,yy,width,height));
+        }
+        x+=h*(weights[i]+.074);
+      });
+      return mode==='cut'?engraved(masks,rim,body):columns(masks,rim,body,false);
+    }
+    function audioPlate(kind){
+      const vertical=kind==='scan',split=kind==='split';
+      const n=vertical?71:165;
+      const strokes=Array.from({length:n},(_,i)=>{
+        const u=i/(n-1),a=waveHeight(u);
+        return {u,length:vertical?230+880*a:split?80+410*Math.abs(Math.cos(u*PI*2)):34+530*a};
+      });
+      const rows=[[],[]];
+      [edge,count-edge].forEach((N,g)=>{
+        divide(strokes,N,({length,u},k)=>{
+          for(let j=0;j<k;j++){
+            const off=length*((j+(g?.75:.25))/k-.5);
+            const x=vertical?cx+off:cx+(u-.5)*1312,y=vertical?cy+(u-.5)*490:cy+off;
+            const p=dot(x,y,g?5.4:3.3);
+            rows[g].push(p);
+          }
+        });
+      });
+      return rows;
+    }
+    function dial(){
+      const ring=[],ticks=[];
+      const polar=(a,r,d)=>dot(cx+Math.sin(a)*r,cy-Math.cos(a)*r,d);
+      for(let j=0;j<5;j++)for(let i=0;i<292;i++)ring.push(polar(2*PI*i/292,300-j*7,j%2?2.6:4.7));
+      for(let k=0;k<60;k++){
+        const major=k%5===0,n=major?20:10;
+        for(let i=0;i<n;i++)for(let j=-1;j<=1;j++)ticks.push(polar(PI*k/30+j*.025,254-6*i,major?4.8:3.4));
+      }
+      for(let i=0;i<38;i++)for(let j=-4;j<=4;j++)ticks.push(dot(cx+j*4,cy-i*5,3.3));
+      for(let i=0;i<38;i++)ticks.push(polar(i*PI/19,26,4));
+      return [ring,ticks];
+    }
+    function plate(scene){
+      if(shapes[scene])return shapes[scene];
+      if(scene===0)shapes[0]=[
+        ...(data.speed.match(/^\d\.\d$/)?engraved([
+          glyph(data.speed[0],520,143,151,355,458),
+          glyph('.',520,530,481,123,123),
+          glyph(data.speed[2],520,691,151,341,451)
+        ],1120,1952):typeLine(data.speed,889,458,1120,1952,'cut',588)),
+        ...engraved([glyph('×',520,1105,204,352,352)],340,588)
+      ];
+      if(scene===1){
+        const logo=columns([glyph('G',500,665,307,138,146),glyph('2',500,814,307,121,144)],340,588,true);
+        const [rim,body]=chip();
+        // 코어 수를 바꿔도 빈 자리는 핀의 안쪽 접점으로 돌린다.
+        if(body.length>1952){
+          const preserve=body.splice(1520);
+          const keep=1952-preserve.length;
+          const pins=body.filter((p,i)=>Math.floor((i+1)*keep/1520)>Math.floor(i*keep/1520));
+          body.splice(0,body.length,...pins,...preserve);
+        }
+        const gap=1952-body.length;
+        for(let i=0;i<gap;i++){
+          const side=i%4,z=(Math.floor(i/4)+.5)/Math.ceil(gap/4)*286-143;
+          body.push(dot(cx+[z,148,-z,-148][side],cy+[-148,z,148,-z][side],3.2));
+        }
+        shapes[1]=[rim,body,...logo];
+        for(const group of shapes[1])for(const p of group){
+          p.x=cx+(p.x-cx)*.918;p.y=cy+(p.y-cy)*.918;
+          p.d*=.935;p.l*=.935;
+        }
+      }
+      if(scene===2)shapes[2]=/^\d\.\d$/.test(data.watts)?columns([
+        glyph(data.watts[0],470,158,181,310,398),
+        glyph('.',470,498,469,105,105),
+        glyph(data.watts[2],470,631,181,303,398),
+        glyph('W',470,965,187,477,387)
+      ],edge,count-edge,false):typeLine(data.watts+'W',1284,398,edge,count-edge,'pins');
+      if(['sound','scan','split'].includes(scene))shapes[scene]=audioPlate(scene);
+      if(scene==='dial')shapes[scene]=dial();
+      if(scene==='lag'){
+        const unit=typeLine('ms',468,264,490,850,'pins',1224);
+        for(const p of unit.flat())p.y+=32;
+        shapes[scene]=[...typeLine(String(lag),810,356,970,1690,'cut',548),...unit];
+      }
+      if(scene==='old')shapes[scene]=typeLine(data.t1+'s',1190,540);
+      if(scene==='new')shapes[scene]=typeLine(data.t2+'s',1300,462,edge,count-edge,'pins');
+      if(scene==='clock')shapes[scene]=typeLine(minutes+':00',1356,396,edge,count-edge,'pins');
+      if(scene==='saving')shapes[scene]=typeLine('−'+data.saving+'%',1376,432);
+      if(scene==='name')shapes[scene]=typeLine('G2',1080,540);
+      shapes[scene].forEach((group,index)=>{
+        for(const p of group){
+          p.blue=index>=2;
+          p.hx=(p.l-p.d)*.5*Math.cos(p.a);p.hy=(p.l-p.d)*.5*Math.sin(p.a);
+        }
+      });
+      return shapes[scene];
+    }
+    // 두 점군을 같은 축으로 이분한 뒤, 가까운 쌍의 경로가 서로 엇갈리면 교환한다.
+    function match(from,to,bind){
+      function split(a,b){
+        if(a.length<=12){
+          for(let pass=0;pass<4;pass++){
+            let moved=false;
+            for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){
+              if((a[j].x-a[i].x)*(b[j].x-b[i].x)+(a[j].y-a[i].y)*(b[j].y-b[i].y)<0){
+                const tmp=b[i];b[i]=b[j];b[j]=tmp;moved=true;
+              }
+            }
+            if(!moved)break;
+          }
+          for(let i=0;i<a.length;i++)bind(a[i],b[i]);
+          return;
+        }
+        let vx=0,vy=0;
+        for(const set of [a,b]){
+          let x=0,y=0;
+          for(const p of set){x+=p.x;y+=p.y}
+          x/=set.length;y/=set.length;
+          for(const p of set){vx+=(p.x-x)**2;vy+=(p.y-y)**2}
+        }
+        const cmp=vx>=vy?(p,q)=>p.x-q.x||p.y-q.y:(p,q)=>p.y-q.y||p.x-q.x;
+        a.sort(cmp);b.sort(cmp);
+        const m=a.length>>1;
+        split(a.slice(0,m),b.slice(0,m));split(a.slice(m),b.slice(m));
+      }
+      split(from.slice(),to.slice());
+    }
+    function route(scene,from,to){
+      const path=[];
+      function pair(a,b,isEdge,blue){
+        match(a,b,(p,q)=>{
+          const dx=q.x-p.x,dy=q.y-p.y,dist=Math.hypot(dx,dy);
+          const ux=dist?dx/dist:0,uy=dist?dy/dist:0;
+          const phase=Math.sin(p.x*.018+p.y*.009)*.5+.5;
+          let band=clamp(Math.abs(p.x-cx)/660);
+          if(scene==='scan')band=clamp((p.y-135)/490);
+          if(scene==='dial')band=(Math.atan2(p.x-cx,cy-p.y)+2*PI)%(2*PI)/(2*PI);
+          if(scene==='split')band=1-band;
+          if(scene==='old')band=clamp((1450-p.x)/1300);
+          // 먼저 윤곽을 누르고, 프레임이 서면 안쪽의 점들을 핀과 회로에 배치한다.
+          const start=isEdge?100+44*phase:320+92*band+38*phase;
+          const delay=scene===0&&blue&&isEdge?144:0;
+          const end=isEdge?450+delay:760;
+          const center=scene===0?(blue?1281:590):cx;
+          const bow=scene==='dial'?88:scene==='split'?(p.y<cy?65:-65):(scene===0&&blue?-104:Math.min(50,dist*.13)*Math.sin(p.y*.015+phase*1.5));
+          path.push({p,q,blue,dx,dy,ux,uy,
+            tx:isEdge?(center-p.x)*.038:0,ty:isEdge?(cy-p.y)*.038:0,
+            bx:-uy*bow,by:ux*bow*(scene===0&&blue?-1:1),
+            run:Math.min(16,dist*.029),start:start+delay,inv:1/(end-start-delay)});
+        });
+      }
+      if(scene===0){
+        for(let i=0;i<4;i++)pair(from[i],to[i],i%2===0,i>=2);
+      }else{
+        const collect=(plate,i)=>plate[i].concat(plate[i+2]||[]);
+        for(let i=0;i<2;i++)pair(collect(from,i),collect(to,i),i===0,false);
+      }
+      return path;
+    }
+
+    // 감쇠비 .8인 계단 응답. 끝의 잔차만 감쇠시켜 경과 시간만으로 왕복 가능하다.
+    function spring(t){
+      const u=t*5;
+      return 1-Math.exp(-u*4/3)*(Math.cos(u)+4/3*Math.sin(u))*(1-smooth((t-.78)/.22));
+    }
+    const lines=Array.from({length:2},()=>Array.from({length:65},()=>[]));
+    function pack(x,y,d,dx,dy,blue){
+      const line=lines[blue?1:0][Math.round(d*10)];
+      if(dx===0&&dy===0)dx=.04;
+      line.push(x-dx,y-dy,x+dx,y+dy);
+    }
+    function flush(cv,ctx,inverse){
+      ctx.setTransform(cv.width/1600,0,0,cv.height/900,0,0);
+      ctx.clearRect(0,0,1600,900);ctx.lineCap='round';
+      for(let j=0;j<2;j++){
+        ctx.strokeStyle=inverse?PAPER:j?BLUE:INK;
+        for(let i=1;i<lines[j].length;i++){
+          const list=lines[j][i];
+          if(!list.length)continue;
+          ctx.lineWidth=i/10;ctx.beginPath();
+          for(let k=0;k<list.length;k+=4){
+            ctx.moveTo(list[k],list[k+1]);ctx.lineTo(list[k+2],list[k+3]);
+          }
+          ctx.stroke();list.length=0;
+        }
+      }
+    }
+    function stationary(scene){
+      for(const group of plate(scene))for(const p of group)pack(p.x,p.y,p.d,p.hx,p.hy,p.blue);
+    }
+    function morph(scene,path,ms){
+      const press=smooth(ms/100);
+      for(const r of path){
+        const {p,q}=r;
+        const t=clamp((ms-r.start)*r.inv);
+        const u=t===0?0:t===1?1:spring(t),s=clamp(u);
+        const sweep=4*s*(1-s),squeeze=press*(1-s);
+        const x=p.x+r.dx*u+r.tx*squeeze+r.bx*sweep;
+        const y=p.y+r.dy*u+r.ty*squeeze+r.by*sweep;
+        const d=mix(p.d,q.d,s)*(1-.19*sweep);
+        const a=(1-s)**2,b=s*s;
+        const dx=a*p.hx+b*q.hx+r.ux*r.run*sweep*.5;
+        const dy=a*p.hy+b*q.hy+r.uy*r.run*sweep*.5;
+        const blue=ms<350?p.blue:q.blue;
+        pack(x,y,d,dx,dy,blue);
+      }
+    }
+
+    // 한 번 움직인 뒤 입력이 올 때까지 멈춘다. 수동 빌드의 위치는 정지 장면 사이의 실수 좌표로 둔다.
+    const film={
+      cover:{frames:['sound',0],enter:true},
+      lag:{frames:['scan','lag'],enter:true},
+      trio:{frames:[0,1,2]},
+      time:{frames:['old','new']},
+      clock:{frames:['dial','clock'],enter:true},
+      saving:{frames:['split','saving'],enter:true},
+      close:{frames:['sound','name'],enter:true}
+    };
+    const copy={
+      trio:[
+        ['같은 작업을 '+data.speed+'배 빠르게','가상 시험 · 같은 전력에서 G1과 초당 토큰 처리량 비교'],
+        ['칩 하나에 연산 코어 '+data.cores+'개를 담았습니다','가상 설계 · '+data.nm+'나노 공정, 칩 면적 '+data.area+'㎟'],
+        ['추론을 계속해도 평균 '+data.watts+'와트','가상 시험 · 스마트폰 상시 추론 시 G1 평균 '+data.oldWatts+'와트']
+      ],
+      time:[
+        ['G1은 '+data.tokens+'토큰을 만드는 데 '+data.t1+'초가 걸립니다'],
+        ['G2는 같은 '+data.tokens+'토큰을 '+data.t2+'초에 만듭니다']
+      ]
+    };
+    function track(a,b){
+      const id=a+'>'+b;
+      if(!paths.has(id))paths.set(id,route(a,plate(a),plate(b)));
+      return paths.get(id);
+    }
+    const states=new Map(),span=760;
+    function state(sl){
+      if(states.has(sl))return states.get(sl);
+      const cv=sl.querySelector('canvas.field'),name=sl.dataset.film;
+      const d=Deck.exporting?1:Math.min(2,window.devicePixelRatio||1);
+      cv.width=Math.round(1600*d);cv.height=Math.round(900*d);
+      const obj={sl,cv,ctx:cv.getContext('2d'),name,...film[name],claim:sl.querySelector('.claim'),
+        source:sl.querySelector('.source'),pos:0,goal:0,frame:0};
+      states.set(sl,obj);
+      sl.renderAt=ms=>{
+        cancelAnimationFrame(obj.frame);obj.frame=0;
+        draw(obj,Math.max(0,Math.min(obj.frames.length-1,ms/span)));
+      };
+      return obj;
+    }
+    function draw(s,pos){
+      const i=Math.floor(pos),a=s.frames[i],b=s.frames[i+1],ms=(pos-i)*span;
+      const j=ms<350?i:i+1,active=s.frames[j];
+      s.pos=pos;
+      const inverse=s.sl.dataset.theme!=='paper'||active===2;
+      s.sl.classList.toggle('invert',active===2);
+      const lines=copy[s.name]?.[j];
+      if(lines){
+        if(s.claim.textContent!==lines[0])s.claim.textContent=lines[0];
+        if(lines[1]&&s.source.textContent!==lines[1])s.source.textContent=lines[1];
+      }
+      if(ms===0)stationary(a);
+      else morph(a,track(a,b),ms);
+      flush(s.cv,s.ctx,inverse);
+    }
+    function finish(s){
+      if(!s)return;
+      cancelAnimationFrame(s.frame);s.frame=0;
+      if(s.pos!==s.goal)draw(s,s.goal);
+    }
+    function start(s,step,enter,instant){
+      cancelAnimationFrame(s.frame);
+      s.goal=s.enter?1:step;
+      if(instant){draw(s,s.goal);return}
+      const origin=enter?0:s.pos;
+      draw(s,origin);
+      if(origin===s.goal)return;
+      const dir=Math.sign(s.goal-origin),startTime=performance.now();
+      function tick(now){
+        const dt=Math.max(0,now-startTime)/span;
+        if(Deck.reduced||dt>=Math.abs(s.goal-origin)){
+          draw(s,s.goal);s.frame=0;return;
+        }
+        draw(s,origin+dt*dir);
+        s.frame=requestAnimationFrame(tick);
+      }
+      s.frame=requestAnimationFrame(tick);
+    }
+    Deck.on('slidechange',({prev,slide,instant})=>{
+      if(prev&&prev!==slide)finish(states.get(prev));
+      slide.classList.toggle('instant',instant);
+    });
+    Deck.on('stepchange',({slide,step,from,instant})=>{
+      slide.classList.toggle('instant',instant);
+      if(slide.dataset.film)start(state(slide),step,from===-1,instant);
+    });
+    // 첫 화면은 대체 서체로도 즉시 그린다. 지정 서체가 도착하면 현재 진행 위치를 보존해 다시 찍는다.
+    if(document.fonts){
+      Promise.allSettled([
+        document.fonts.load('800 520px '+face,'3.2×G08Wms−%'),
+        document.fonts.load('800 520px '+token('body'),'가온칩 G2')
+      ]).then(()=>{
+        for(const key of Object.keys(shapes))delete shapes[key];
+        paths.clear();
+        for(const s of states.values())draw(s,s.pos);
+        if(!Deck.exporting&&!Deck.reduced){
+          const queue=[[0,1],[1,2],['scan','lag'],['old','new'],['dial','clock'],['split','saving'],['sound','name']];
+          const idle=fn=>window.requestIdleCallback?window.requestIdleCallback(fn):setTimeout(fn,120);
+          function warm(){
+            if(!queue.length)return;
+            if([...states.values()].some(s=>s.frame)){setTimeout(()=>idle(warm),150);return}
+            track(...queue.shift());idle(warm);
+          }
+          idle(warm);
+        }
+      });
+    }
+})();
+</script>
+</body>
+</html>

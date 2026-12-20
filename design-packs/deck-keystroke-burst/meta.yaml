@@ -1,0 +1,25 @@
+slug: deck-keystroke-burst
+display_name: Keystroke Burst
+track: deck
+family: keystroke-burst
+summary: 소리장 2027 첫날 수변무대에서 키를 누를 때마다 한글 이름과 도형이 포스터 한 장을 완성하고 여섯 팀의 공연 순서가 하단 시간표에 쌓이는 18장짜리 브라우저 발표 덱이다.
+axes: { color: muted-primary, type: heavy-display, layout: full-bleed, space: dense, motion: kinetic }
+use_case: 페스티벌 라인업 공개 · 공연 전 관객 안내 · 행사 오프닝
+sources:
+  - { title: "Patatap — Jono Brandel × Lullatone (2014) — 움직임 문법만 참고. 키 입력 한 번에 벡터 동작 하나가 시작된다.", url: "https://patatap.com/", type: motion-reference }
+  - { title: "Patatap — Jono Brandel × Lullatone (2014)", url: "https://patatap.com/", type: website }
+license: "명세·토큰·템플릿은 저장소 라이선스를 따른다. 행사·팀·가사·장소·운행 정보는 가상이다. 한글 표시용 윤곽의 원서체는 Pretendard Black이다."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 18
+preview_slide: 1
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [1, 3, 4, 6, 7, 8, 10, 11, 12, 15, 18]
+fonts:
+  - { name: Pretendard, role: "한글 포스터 윤곽과 제목 900, 본문과 시간표 700·800", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Inter Tight, role: "영문 팀명과 대형 숫자 900, 시간 600·700", license: OFL-1.1, url: "https://fonts.google.com/specimen/Inter+Tight" }
+  - { name: IBM Plex Mono, role: "장 번호와 발표 도구 500", license: OFL-1.1, url: "https://fonts.google.com/specimen/IBM+Plex+Mono" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

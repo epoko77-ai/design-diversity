@@ -1,0 +1,1403 @@
+<!doctype html>
+<!--
+  고치는 법 · 알고리즘 극장 / 배차 경로 개선
+  색과 서체는 deck-base 다음 :root에서 바꾼다. 엔진은 직접 고치지 않는다.
+  장 추가·삭제는 번호 주석부터 section 끝까지 한 묶음이다. 번호는 엔진이 붙인다.
+  정지 장은 data-scene과 scenes 함수 한 쌍을 복사하고 이름을 바꾼다. c23은 고유 장면이다.
+  각 장의 aside.notes는 S로 읽는다. 단계는 data-step, 그림 전용 단계는 data-steps로 정한다.
+  지도·좌표·차트·계산 순서는 아래 DATA에서 정한다. 좌표는 왼쪽 위가 (0,0)이다.
+  기준 주문의 두 경로가 일치하고 개선안이 현행의 부분집합이어야 15장에 포갤 수 있다.
+  사람 장의 4:3 그림은 같은 비율의 인라인 SVG로 바꿀 수 있다.
+  → 다음 빌드 / ← 이전 / G 전체 장 / 숫자+Enter 이동 / ?export 최종 상태 인쇄
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>배차 경로 개선 · 알고리즘 극장</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600&amp;family=IBM+Plex+Sans+KR:wght@600&amp;display=swap">
+<style id="deck-base">
+/*! deck_base.css v1.0 · design-diversity 'HTML 발표' 공통 엔진 CSS · 2026-11-28
+ * <style id="deck-base">에 그대로 인라인한다(수정 금지). 팩 CSS는 그 뒤 <style>에서 덮어쓴다.
+ * 팩이 :root에서 재정의하는 변수
+ *   --deck-letterbox 레터박스 · --deck-ui-fg 장 번호·진행 막대 색 · --deck-accent 그리드 선택 테두리 · --deck-focus 포커스 링
+ *   --deck-dur / --deck-ease 장 전환 · --deck-step-dur 기본 빌드 페이드 · --deck-ui-font 장 번호 글꼴
+ *   --deck-panel-bg / --deck-panel-fg / --deck-panel-w 발표자 보기 · --deck-grid-bg 그리드 바탕
+ * 단계 요소의 기본 페이드는 :where()라 특이성이 0이다. 팩 규칙이 언제나 이기므로 단계 요소에 opacity를 직접 주지 않는다.
+ */
+:root{--deck-letterbox:#0b0b0c;--deck-ui-fg:currentColor;--deck-accent:#ffd21f;--deck-focus:#ffd21f;--deck-dur:.42s;--deck-ease:cubic-bezier(.2,.7,.2,1);--deck-step-dur:.45s;--deck-ui-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--deck-panel-bg:#141414;--deck-panel-fg:#ececec;--deck-panel-w:400px;--deck-grid-bg:#0b0b0c}
+html,body{margin:0;height:100%}
+body{background:var(--deck-letterbox);overflow:hidden}
+.deck{position:absolute;left:var(--deck-cx,50%);top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--deck-scale,1));transform-origin:50% 50%;overflow:hidden}
+.slide{position:absolute;left:0;top:0;width:1600px;height:900px;box-sizing:border-box;overflow:hidden;opacity:0;visibility:hidden;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s linear var(--deck-dur)}
+.slide.is-active{opacity:1;visibility:visible;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s}
+.slide>.notes{display:none}
+:where(.slide [data-step]:not([data-build=custom])){opacity:0;transition:opacity var(--deck-step-dur) var(--deck-ease)}
+:where(.slide [data-step].on:not([data-build=custom])){opacity:1}
+.deck-num{position:absolute;right:48px;bottom:30px;z-index:5;font:500 14px/1 var(--deck-ui-font);letter-spacing:.08em;color:var(--deck-ui-fg);opacity:.6;pointer-events:none}
+.deck-ui{position:absolute;left:0;right:0;bottom:0;z-index:20;color:var(--deck-ui-fg);pointer-events:none}
+.deck-progress{position:absolute;left:0;right:0;bottom:0;height:4px}
+.deck-progress i{display:block;width:0;height:100%;background:currentColor;opacity:.45;transition:width .5s var(--deck-ease)}
+.deck-goto{position:absolute;left:48px;bottom:22px;padding:6px 12px;font:600 18px/1.2 var(--deck-ui-font);background:var(--deck-panel-bg);color:var(--deck-panel-fg);opacity:0;transition:opacity .15s}
+.deck-goto.on{opacity:1}
+.deck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.deck :focus-visible,.deck-panel :focus-visible{outline:3px solid var(--deck-focus);outline-offset:3px}
+.deck-black .deck{visibility:hidden}
+/* G — 그리드 */
+.deck.is-grid{background:var(--deck-grid-bg)}
+.deck.is-grid .slide{opacity:1;visibility:visible;transform-origin:0 0;cursor:pointer;transition:opacity .25s}
+.deck.is-grid .slide.is-active{transition:transform .4s var(--deck-ease)}
+.deck.is-grid .slide *{pointer-events:none}
+.deck.is-grid .slide.is-sel{outline:calc(4px / var(--deck-gsc,.2)) solid var(--deck-accent)}
+.deck.is-grid .deck-ui{display:none}
+.deck-gl{position:absolute;inset:0;z-index:30;display:none;pointer-events:none;font:500 13px/1.2 var(--deck-ui-font);color:var(--deck-panel-fg)}
+.deck.is-grid .deck-gl{display:block}
+.deck-gl span{position:absolute;white-space:pre;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+/* S — 발표자 보기 */
+.deck-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;box-sizing:border-box;width:var(--deck-panel-w);padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--deck-panel-bg);color:var(--deck-panel-fg);font:16px/1.6 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:auto;word-break:keep-all;overflow-wrap:break-word}
+.deck-panel[hidden]{display:none}
+.deck-panel header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dp-pos{font:600 13px/1.4 var(--deck-ui-font);letter-spacing:.04em}
+.dp-time{font:600 36px/1 var(--deck-ui-font);font-variant-numeric:tabular-nums;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.dp-step,.dp-next{margin:0;font:500 13px/1.4 var(--deck-ui-font);opacity:.7}
+.dp-next{padding-top:12px;border-top:1px solid}
+.dp-notes{flex:1;font-size:20px;line-height:1.65;overflow:auto}
+.dp-notes p{margin:0 0 .7em}
+.deck-panel footer{display:flex;gap:8px}
+.deck-panel footer button{padding:8px 12px;font:500 13px/1 system-ui,sans-serif;color:inherit;background:none;border:1px solid;border-radius:2px;cursor:pointer;opacity:.8}
+body.deck-pw{overflow:auto;background:var(--deck-panel-bg)}
+.deck-pw .deck-panel{position:static;width:auto;min-height:100vh}
+.deck-pw .dp-pop{display:none}
+/* ?export · 인쇄 — 전 장 최종 빌드, 세로 적층, 장마다 쪽 나눔 */
+html.deck-export,html.deck-export body{height:auto;overflow:visible}
+html.deck-export .deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}
+html.deck-export .slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page}
+html.deck-export .slide [data-step]:not([data-build=custom]){opacity:1}
+html.deck-export *,html.deck-export *::before,html.deck-export *::after{transition:none!important;animation:none!important}
+html.deck-export .deck-ui,html.deck-export .deck-gl,html.deck-export .deck-panel{display:none}
+@page{size:1600px 900px;margin:0}
+@media print{html,body{height:auto;overflow:visible}.deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}.slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide [data-step]:not([data-build=custom]){opacity:1}.deck-ui,.deck-gl,.deck-panel,.deck-sr{display:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.deck *,.deck *::before,.deck *::after{transition-duration:0s!important;animation:none!important}.slide{transition:none!important}}
+</style>
+<style>
+:root{
+ --ink:#1A1A1A;--paper:#EFEEEA;--muted:#555851;--edge:#1F6B4A;--recent:#5FA37E;--past:#BFDCC8;--route:#D9452B;
+ --white:#FFFFFF;--road:#FCFCF9;--land:#E9E8E2;--roof:#DDDDD5;--rail:#93958E;--track:#838780;
+ --frame:#A2A49C;--tick:#878982;--ghost:#BBBDB5;--line:#A7A8A1;--night:#29322D;--grid:#47554C;
+ --sans:'IBM Plex Sans KR',Pretendard,'Apple SD Gothic Neo',sans-serif;--mono:'IBM Plex Mono',monospace;
+ --deck-ui-font:var(--mono);--deck-letterbox:var(--ink);--deck-accent:var(--recent);--deck-focus:var(--route);
+ --deck-dur:.28s;--deck-step-dur:.32s;--deck-grid-bg:var(--ink);--deck-panel-bg:var(--ink);--deck-panel-fg:var(--paper)
+}
+.slide,.slide *{box-sizing:border-box}
+.slide{font:600 28px/1.3 var(--sans);letter-spacing:-.028em;word-break:keep-all;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--paper);--soft:var(--muted);--hair:var(--line);--em:var(--edge)}
+.slide[data-theme=dark]{color:var(--paper);background:var(--ink);--hair:var(--grid);--soft:var(--ghost);--em:var(--past)}
+.slide[data-theme=green]{color:var(--road);background:var(--edge);--hair:var(--recent);--soft:var(--past);--em:var(--past)}
+.deck[data-theme=dark],.deck[data-theme=green]{--deck-ui-fg:var(--paper)}
+.deck-num{font-size:19px;font-weight:600;bottom:38px;letter-spacing:0}
+.slide h2{position:absolute;top:26px;left:61px;height:94px;display:flex;align-items:center;margin:0;font:600 60px/1.2 var(--sans);letter-spacing:-.042em;white-space:nowrap}
+.slide .art{position:absolute;inset:0;width:1600px;height:900px;display:block}
+.art text{font-family:var(--sans);font-weight:600;letter-spacing:-.028em;fill:currentColor}
+.art text.mono{font-family:var(--mono);letter-spacing:-.045em}
+.art text.display{letter-spacing:-.045em}
+.art .guide{stroke:var(--hair);fill:none}
+.art .mono,.slide .digits{font-variant-numeric:tabular-nums}
+.slide .folio{position:absolute;top:815px;left:64px;right:64px;border-top:1px solid var(--hair);display:flex;align-items:baseline;gap:18px;padding-top:24px;color:var(--soft);font-size:17px;letter-spacing:-.015em}
+.folio strong{color:var(--ink);font-weight:600}
+[data-theme=dark] .folio strong,[data-theme=green] .folio strong{color:var(--road)}
+.slide .deck-sr{white-space:normal;left:64px;top:32px;width:1200px;font:600 17px/1.3 var(--sans)}
+.slide .tag{position:absolute;right:64px;top:50px;height:52px;display:flex;align-items:center;gap:14px;font-size:24px;white-space:nowrap}
+.tag svg{width:162px;height:40px}
+.slot{position:absolute;top:166px;left:64px;width:672px;margin:0}
+.slot>svg,.slot>img{display:block;background:var(--past);width:100%;aspect-ratio:4/3;object-fit:cover}
+.slot figcaption{display:flex;justify-content:space-between;color:var(--soft);font-size:19px;padding-top:15px}
+.slide[data-scene=poster] h1{position:absolute;left:57px;top:41px;margin:0;font:600 96px/1.08 var(--sans);letter-spacing:-.045em;white-space:nowrap}
+.slide[data-scene=poster] h1 span{color:var(--edge)}
+.slide[data-scene=poster] .folio{border:0;top:845px;padding:0;font-size:22px;gap:26px}
+.slide[data-scene=poster] .deck-num{bottom:30px}
+    [id="c23"] .plate {position:absolute;left:0;top:0;display:block;width:1600px;height:900px}
+    [id="c23"] h3, [id="c23"] .itinerary, [id="c23"] .counter, [id="c23"] .method, [id="c23"] .state,
+    [id="c23"] .match, [id="c23"] .proof, [id="c23"] .key, [id="c23"] .rule, [id="c23"] .source {
+      position:absolute;white-space:nowrap;line-height:1.2;
+    }
+    [id="c23"] h3 {
+      top:26px;left:61px;height:94px;display:flex;align-items:center;
+      margin:0;font-size:60px;letter-spacing:-.042em;font-weight:600;
+    }
+    [id="c23"] h3.answer {font-size:76px}
+    [id="c23"] .answer .digits {color:var(--edge);margin-right:4px}
+    [id="c23"] .digits {
+      font-family:var(--mono);font-weight:600;line-height:1;
+      font-variant-numeric:tabular-nums;letter-spacing:-.045em;
+    }
+    [id="c23"] .itinerary {
+      right:64px;top:50px;height:52px;display:flex;align-items:center;
+      gap:14px;font-size:24px;letter-spacing:-.025em;
+    }
+    [id="c23"] .itinerary svg {display:block;width:162px;height:40px}
+    [id="c23"] .counter {
+      top:156px;height:100px;display:flex;align-items:baseline;
+      font-size:32px;line-height:1;padding-top:5px;
+    }
+    [id="c23"] .counter .digits {
+      display:inline-block;width:152px;font-size:88px;
+      text-align:right;margin-left:-6px;margin-right:7px;
+    }
+    [id="c23"] .method {top:175px;font-size:27px;letter-spacing:-.035em}
+    [id="c23"] .method small {display:block;color:var(--muted);font-size:19px;margin-bottom:5px}
+    [id="c23"] .state {
+      top:189px;height:40px;font-size:23px;display:flex;
+      align-items:center;justify-content:flex-end;gap:12px;
+    }
+    [id="c23"] .state i, [id="c23"] .key i {
+      display:inline-block;width:19px;height:19px;flex:none;
+    }
+    [id="c23"] .state i {width:14px;height:14px;background:var(--edge)}
+    [id="c23"] .state.searching {color:var(--edge)}
+    [id="c23"] .state.found i, [id="c23"] .key .path {
+      width:37px;height:15px;background:transparent;
+      border-right:6px solid var(--route);border-bottom:6px solid var(--route);
+    }
+    [id="c23"] .match {left:455px;top:189px;font-size:32px;letter-spacing:-.035em}
+    [id="c23"] .proof {top:272px;width:330px}
+    [id="c23"] .proof strong {display:block;font-size:28px;letter-spacing:-.035em;font-weight:600}
+    [id="c23"] .proof span {display:block;margin-top:10px;color:var(--muted);font-size:22px}
+    [id="c23"] .key, [id="c23"] .rule {
+      top:749px;height:42px;display:flex;align-items:center;font-size:22px;
+    }
+    [id="c23"] .key {left:64px;gap:36px}
+    [id="c23"] .key span {display:flex;align-items:center;gap:11px}
+    [id="c23"] .key .seen {display:grid;place-items:center;background:var(--past)}
+    [id="c23"] .key .seen::before {content:"";width:8px;height:8px;background:var(--recent)}
+    [id="c23"] .key .front {background:var(--edge);position:relative;margin-left:21px}
+    [id="c23"] .key .front::before {content:"";position:absolute;left:-21px;width:19px;height:19px;background:var(--recent)}
+    [id="c23"] .key .diff {display:grid;place-items:center;background:var(--recent)}
+    [id="c23"] .key .diff::before {content:"";width:8px;height:8px;background:var(--edge)}
+    [id="c23"] .rule {right:64px;gap:14px}
+    [id="c23"] .rule svg {height:30px;width:30px}
+    [id="c23"] .source {
+      left:64px;right:64px;top:815px;border-top:1px solid var(--line);
+      padding-top:24px;display:flex;align-items:baseline;gap:18px;
+      color:var(--muted);font-size:17px;letter-spacing:-.015em;
+    }
+    [id="c23"] .source strong {font-weight:600;color:var(--ink)}
+    [id="c23"] .deck-num {color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="deck">
+<!-- 01 · 두 경로가 합류하는 표지 -->
+<section class="slide" data-scene="poster" data-title="같은 길, 몇 칸이 필요할까?">
+  <h1>같은 길,<br><span>몇 칸</span>이 필요할까?</h1>
+  <aside class="notes"><p>한 매장에서 같은 고객에게 가는 길을 두 방식으로 찾아봅니다. 두 선이 겹쳐서 구분하기 어려운 구간은 같은 도로 안에 나란히 그렸습니다.</p><p>도착하는 길이 같다면, 길을 찾으며 살펴본 곳도 같을까요?</p></aside>
+</section>
+
+<!-- 02 · 같은 길을 달린다 -->
+<section class="slide" data-scene="distance" data-title="같은 길을 달린다" data-theme="dark">
+  <h2>배차 경로 개선</h2>
+  <aside class="notes"><p>대표 주문에서 경로가 꺾일 때마다 가로와 세로 이동을 따로 셉니다. 두 방식 모두 한 번도 뒤로 가지 않아 이 거리보다 짧게 갈 수 없습니다.</p></aside>
+</section>
+
+<!-- 03 · 매장 앞 사거리 -->
+<section class="slide" data-scene="junction" data-title="매장 앞 사거리" data-steps="1">
+  <h2>매장 앞에서 갈 수 있는 네 방향</h2>
+  <aside class="notes"><p>건물과 철도 부지는 통과할 수 없습니다. 이 사거리에서 어느 쪽부터 살피는지 보겠습니다. 후보를 넣는 순서는 두 방식이 같습니다.</p></aside>
+</section>
+
+<!-- 04 · 너비 우선 탐색 -->
+<section class="slide" data-scene="wave" data-title="너비 우선 탐색">
+  <h2>매장에서 가까운 길부터 살핀다</h2>
+  <aside class="notes"><p>너비 우선 탐색은 먼저 넣은 후보를 먼저 꺼냅니다. 오른쪽 그래프는 매장까지의 이동 횟수가 같은 칸을 묶어 셉니다. 고객을 꺼낸 거리에서는 남은 후보를 더 세지 않습니다.</p></aside>
+</section>
+
+<!-- 05 · A*의 우선순위 -->
+<section class="slide" data-scene="score" data-title="A*의 우선순위" data-steps="1">
+  <h2>고객까지 남은 거리도 더한다</h2>
+  <aside class="notes"><p>건물을 무시한 가로 차이와 세로 차이의 합은 남은 거리의 최솟값을 추정하는 데 씁니다. 점수가 같으면 이미 더 멀리 온 칸을 고르고, 그래도 같으면 먼저 넣은 칸을 고릅니다.</p></aside>
+</section>
+
+<!-- 06 · 막다른 길 -->
+<section class="slide" data-scene="branch" data-title="막다른 길">
+  <h2>먼저 살핀 칸을 꼭 지날까?</h2>
+  <aside class="notes"><p>번호는 후보를 꺼낸 순서입니다. 매장 오른쪽 막다른 길을 확인한 뒤, 대기 중이던 갈림길 위쪽 후보를 꺼냅니다. 빨간 선을 따라가면 막다른 칸은 빠져 있습니다.</p></aside>
+</section>
+
+<!-- 07 · 탐색 순서 비교 -->
+<section class="slide" data-scene="race" data-title="탐색 순서 비교" data-theme="dark" data-steps="1">
+  <h2>A*가 멈춘 뒤에도 탐색은 이어진다</h2>
+  <aside class="notes"><p>두 줄을 같은 속도로 채웁니다. 작은 사각형 하나가 확인한 도로 한 칸입니다. 재생 시간은 실제 서버 응답 시간과 무관합니다.</p></aside>
+</section>
+
+<!-- 08 · 경로 대조 -->
+<section class="slide" data-scene="sequence" data-title="경로 대조">
+  <h2>꺾이는 곳까지 모두 같았다</h2>
+  <aside class="notes"><p>같은 방향으로 이어지는 이동을 한 묶음으로 읽습니다. 두 줄에서 방향과 횟수를 차례로 맞춰 보면 같은 좌표를 지났다는 것을 확인할 수 있습니다.</p></aside>
+</section>
+
+<!-- 09 · 목적지 전수 검사 -->
+<section class="slide" data-scene="sweep" data-title="목적지 전수 검사" data-theme="green">
+  <h2>고객 위치를 바꿔 보면 어떨까?</h2>
+  <aside class="notes"><p>매장은 그대로 둡니다. 매장을 제외한 나머지 도로 칸을 한 번씩 목적지로 놓습니다. 실제 주문 분포를 반영한 통계는 아닙니다.</p></aside>
+</section>
+
+<!-- 10 · 목적지별 탐색량 -->
+<section class="slide" data-scene="scatter" data-title="목적지별 탐색량">
+  <h2>어느 쪽이 더 많이 살폈을까?</h2>
+  <aside class="notes"><p>가로는 현행, 세로는 개선안이 살핀 칸 수입니다. 대각선 아래는 개선안이 더 적게 살핀 경우입니다. 같은 좌표의 점은 겹칩니다. 길이 없는 목적지는 따로 확인합니다.</p></aside>
+</section>
+
+<!-- 11 · 거리별 비교 -->
+<section class="slide" data-scene="bands" data-title="거리별 비교" data-steps="1">
+  <h2>먼 곳에 갈 때도 차이가 날까?</h2>
+  <aside class="notes"><p>최단 이동 횟수별로 목적지를 나눴습니다. 한 주문에서 살핀 칸 수의 평균을 비교합니다. 가장 먼 구간은 표본이 적으니 건수도 함께 봐 주세요.</p></aside>
+</section>
+
+<!-- 12 · 경로가 갈린 주문 -->
+<section class="slide" data-scene="exceptions" data-title="경로가 갈린 주문">
+  <h2>같은 거리라도 길은 달랐다</h2>
+  <aside class="notes"><p>각 칸은 도달 가능한 목적지 하나입니다. 두 방식이 서로 다른 길을 택한 경우만 오른쪽에 옮겼습니다. 이동 횟수는 모든 행에서 일치합니다.</p></aside>
+</section>
+
+<!-- 13 · 두 갈래 최단 경로 -->
+<section class="slide" data-scene="split" data-title="두 갈래 최단 경로" data-steps="1">
+  <h2>갈림길에서 어디로 꺾었을까?</h2>
+  <aside class="notes"><p>두 방식이 갈라진 교차로에서 다시 만나는 곳까지를 확대했습니다. 꺾는 순서만 바뀌어 두 갈래 길이가 같습니다. 이 경우에는 거리만 비교해도 최단 거리 검증이 됩니다.</p></aside>
+</section>
+
+<!-- 14 · 도달 불가 -->
+<section class="slide" data-scene="island" data-title="도달 불가">
+  <h2>사방이 막힌 곳도 있었다</h2>
+  <aside class="notes"><p>고립된 칸을 목적지로 삼으면 두 탐색은 연결된 도로를 모두 소진합니다. 경로 없음과 이동 거리 0은 서로 다른 결과입니다.</p></aside>
+</section>
+
+<!-- 15 · 대표 주문의 결론 -->
+<section class="slide" id="c23" data-title="대표 주문의 탐색량 차이" data-steps="1">
+    <svg class="plate" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+    <h3 class="question"></h3>
+    <h3 class="answer"><span class="digits"></span><span></span></h3>
+    <div class="itinerary">
+      <span></span>
+      <svg viewBox="0 0 162 40" aria-hidden="true">
+        <path d="M14 24H59V10H103V24H148" fill="none" stroke="var(--track)" stroke-width="2"/>
+        <path d="M2 12H26V36H2Z" fill="currentColor"/>
+        <circle cx="148" cy="24" r="11" stroke="currentColor" stroke-width="6" fill="var(--paper)"/>
+      </svg>
+      <span></span>
+    </div>
+    <div class="heads"></div>
+    <div class="match"></div>
+    <div class="state shared found"><i></i><span></span></div>
+    <div class="key"></div>
+    <div class="rule">
+      <svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <path d="M15 2V28M2 15H28M10 7L15 2L20 7M10 23L15 28L20 23M7 10L2 15L7 20M23 10L28 15L23 20"/>
+      </svg>
+      <span></span>
+    </div>
+    <div class="source"><strong></strong><span></span></div>
+  <aside class="notes"><p>첫 주문으로 돌아가 보겠습니다. 두 방식이 같은 길을 찾을 때도 살핀 곳은 달랐습니다. 초록 칸은 길을 찾으며 확인한 위치입니다. 실제로 이동하는 길은 빨간 선입니다.</p><p>두 경로가 그려지면 오른쪽 화살표를 누릅니다. 양쪽 지도가 포개진 뒤 짙은 칸이 어디에 남는지 봐 주세요.</p></aside>
+</section>
+
+<!-- 16 · 전체 탐색량 -->
+<section class="slide" data-scene="ledger" data-title="전체 탐색량" data-theme="dark" data-steps="1">
+  <h2>길이 없는 경우까지 합쳐 보면</h2>
+  <aside class="notes"><p>실패한 요청에도 비용이 듭니다. 목적지마다 한 번씩 실행한 합계에 이 요청까지 포함합니다. 탐색량 감소율을 응답 시간 감소율로 읽지 않습니다.</p></aside>
+</section>
+
+<!-- 17 · 배차 운영팀의 질문 -->
+<section class="slide" data-scene="people" data-title="배차 운영팀의 질문">
+  <h2>실제 배차에서는</h2>
+  <figure class="slot"><svg viewBox="0 0 672 504" role="img" aria-label="배차 운영팀이 검토하는 철길 건널목 확대도"></svg><figcaption><span>현장 자료 · 철길 건널목</span><span>이미지 교체 · 4:3</span></figcaption></figure>
+  <aside class="notes"><p>배차 운영팀이 다음 실험에서 확인하고 싶은 내용입니다. 후보를 다시 정렬하는 비용은 이번 칸 수에 들어 있지 않습니다. 현행과 같은 요청을 두 방식에 넣고 소요 시간을 따로 기록하겠습니다.</p></aside>
+</section>
+
+<!-- 18 · 다음 실험 -->
+<section class="slide" data-scene="trial" data-title="다음 실험" data-steps="1">
+  <h2>실제 주문으로 두 방식을 대조한다</h2>
+  <aside class="notes"><p>고객에게는 현행 경로만 보냅니다. 같은 시점의 도로 정보로 개선안을 별도로 실행합니다. 도달 여부와 최단 거리부터 대조한 뒤 같은 환경에서 응답 시간을 비교합니다.</p></aside>
+</section>
+
+<!-- 19 · 실험 제안 -->
+<section class="slide" data-scene="close" data-title="실험 제안" data-theme="green">
+  <h2>다음 배차 실험</h2>
+  <aside class="notes"><p>오늘 결정할 것은 병행 실험을 시작할지입니다. 두 방식이 같은 길을 택할 필요는 없지만 길이 있는지, 최단 거리가 얼마인지는 같아야 합니다.</p></aside>
+</section>
+</div>
+<script id="deck-engine">
+/*! deck_engine.js v1.0 · design-diversity 'HTML 발표' 공통 엔진 · 2026-11-28
+ * 팩은 이 파일을 <script id="deck-engine">에, deck_base.css를 <style id="deck-base">에 그대로 인라인한다.
+ * (python3 check_deck.py <slug> --sync 가 넣어 준다.) 수정 금지. 확장은 팩 스크립트에서 이벤트·API로 한다.
+ *
+ * 마크업  <div class="deck"><section class="slide" data-title="시장 규모" [data-theme="dark"] [data-steps="n"] [data-num="off"]>
+ *           … <aside class="notes">발표자 노트</aside></section> …</div>
+ * 캔버스  논리 1600×900px. 뷰포트에 맞춰 scale하고 남는 쪽은 --deck-letterbox로 채운다.
+ * 빌드    [data-step="1..n"]: 현재 단계 ≥ n이면 .on. 슬라이드에는 data-at="현재 단계".
+ *         기본 연출은 페이드(특이성 0). data-build="custom"이면 .on만 붙고 연출은 팩 CSS 몫. JS 전용 단계 수는 slide[data-steps].
+ * 조작    → Space PageDown ↓ 클릭 스와이프: 다음 빌드, 끝나면 다음 장 / ← PageUp ↑: 이전(앞 장은 빌드 완료 상태로)
+ *         Home End · 숫자+Enter 그 장 · F 전체화면 · S 발표자 보기(노트·다음 장·경과 시간·'새 창으로')
+ *         G 전체 장 그리드(화살표·Enter·클릭) · B 또는 . 화면 가림 · Esc 닫기
+ *         글쇠는 e.code 기준이라 한글 입력 상태에서도 동작한다.
+ *         input·select·textarea·contenteditable·[data-keys="own"]에 포커스가 있으면 키·스와이프를 가로채지 않는다.
+ *         a·button·label·input·[data-no-advance] 클릭은 넘기지 않는다.
+ * 주소    #/7(1부터) 동기화, 딥링크로 열 수 있다.
+ * 모드    ?export: 전 장을 최종 빌드로 세로 적층, 전환·애니메이션 없음(렌더·PDF용). 인쇄(@page 1600×900)도 같은 상태로 바꾼다.
+ *         prefers-reduced-motion: 전환 없음, 장에 들어가면 빌드가 끝난 상태.
+ * 이벤트  슬라이드 요소에서 발생하고 버블링된다. e.detail =
+ *         slidechange {index, from, prev, slide, step, steps, total, dir, instant}
+ *         stepchange  {index, from(직전 단계, -1=장 진입), slide, step, steps, total, dir, instant}
+ *         instant=true면 애니메이션·타이머 없이 그 단계의 최종 상태를 그린다(export·인쇄·그리드·뒤로 가기·reduced-motion).
+ *         핸들러는 (slide, step)만으로 상태를 다시 그릴 수 있어야 한다(멱등). 엔진 시작은 DOMContentLoaded라
+ *         팩 스크립트가 엔진 뒤에 있어도 첫 이벤트를 받는다.
+ * API     Deck.go(i[,step]) next() prev() · index step total steps(i) slides exporting reduced
+ *         Deck.on(type, fn(detail, e)) · grid([bool]) presenter([bool]) fullscreen()
+ * CSS 훅  .slide.is-active|is-past|is-future · .deck[data-theme=현재 장 data-theme] · .deck.is-grid
+ *         html.deck-export · html.deck-presenting · html[data-deck-ready]
+ */
+(() => {
+'use strict';
+const D = document, H = D.documentElement, W = window;
+const EXP = new URLSearchParams(location.search).has('export');
+const RMQ = W.matchMedia('(prefers-reduced-motion: reduce)'), RM = () => RMQ.matches;
+const OWN = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-keys="own"]';
+const pad = n => String(n).padStart(2, '0');
+const mk = (tag, cls, html) => { const e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fire = (type, sl, d) => sl.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: d }));
+const PANEL = '<header><b class="dp-pos"></b><button type="button" class="dp-time" title="눌러서 0부터 다시">00:00</button></header>' +
+  '<p class="dp-step"></p><div class="dp-notes"></div><p class="dp-next"></p>' +
+  '<footer><button type="button" class="dp-pop">새 창으로</button><button type="button" class="dp-close">닫기 · S</button></footer>';
+let deck, slides = [], STEPS = [], N = 0, cur = -1, step = 0;
+let isGrid = false, gsel = 0, gcols = 5, pres = false, pw = null, t0 = 0, timer = 0;
+let buf = '', bufT = 0, swiped = 0, tx = 0, ty = 0, panel, live, gotoEl, bar, gl;
+
+const stepsOf = sl => Math.max(+sl.dataset.steps || 0, ...[...sl.querySelectorAll('[data-step]')].map(e => +e.dataset.step || 0));
+function paint(i, s) {
+  const sl = slides[i]; sl.dataset.at = s;
+  sl.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
+}
+function finalize(i) {
+  const sl = slides[i], d = { index: i, slide: sl, step: STEPS[i], steps: STEPS[i], total: N, dir: 0, instant: true };
+  paint(i, STEPS[i]);
+  fire('slidechange', sl, Object.assign({ from: -1, prev: null }, d));
+  fire('stepchange', sl, Object.assign({}, d, { from: -1 }));
+}
+function go(i, s = 0, o = {}) {
+  if (!N || EXP) return;
+  i = Math.max(0, Math.min(N - 1, i | 0));
+  const max = STEPS[i], inst = !!o.instant || EXP || RM();
+  s = RM() ? max : Math.max(0, Math.min(max, s | 0));
+  const base = { index: i, slide: slides[i], step: s, steps: max, total: N, instant: inst };
+  if (i !== cur) {
+    const from = cur, dir = o.dir != null ? o.dir : Math.sign(i - from);
+    slides.forEach((sl, k) => {
+      const a = k === i;
+      sl.classList.toggle('is-active', a); sl.classList.toggle('is-past', k < i); sl.classList.toggle('is-future', k > i);
+      sl.inert = !a && !isGrid; sl.setAttribute('aria-hidden', String(!a));
+    });
+    cur = i; step = s; paint(i, s);
+    deck.dataset.theme = slides[i].dataset.theme || '';
+    fire('slidechange', slides[i], Object.assign({ from, prev: slides[from] || null, dir }, base));
+    fire('stepchange', slides[i], Object.assign({ from: -1, dir }, base));
+    live.textContent = `${i + 1} / ${N} · ${slides[i].dataset.title || ''}`;
+    if (location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+  } else if (s !== step) {
+    const from = step; step = s; paint(i, s);
+    fire('stepchange', slides[i], Object.assign({ from, dir: Math.sign(s - from) }, base));
+  }
+  if (bar) bar.style.width = ((cur + 1) / N * 100) + '%';
+  fillPanel();
+}
+function next() { if (step < STEPS[cur] && !RM()) go(cur, step + 1); else if (cur < N - 1) go(cur + 1, 0, { dir: 1 }); }
+function prev() { if (step > 0 && !RM()) go(cur, step - 1); else if (cur > 0) go(cur - 1, STEPS[cur - 1], { dir: -1, instant: true }); }
+const hashIdx = () => { const m = /^#\/(\d+)/.exec(location.hash); return m ? Math.max(0, Math.min(N - 1, m[1] - 1)) : null; };
+
+function fit() {
+  if (EXP || !deck) return;
+  const aw = innerWidth - (pres ? panel.offsetWidth : 0);
+  deck.style.setProperty('--deck-scale', Math.min(aw / 1600, innerHeight / 900));
+  deck.style.setProperty('--deck-cx', aw / 2 + 'px');
+}
+
+/* G — 슬라이드 자체를 축소 배치한다(복제 없음). 다른 장은 최종 빌드 상태로 보인다. */
+function grid(v = !isGrid) {
+  if (EXP || v === isGrid) return;
+  isGrid = v; deck.classList.toggle('is-grid', v);
+  if (v) {
+    slides.forEach((sl, i) => { sl.inert = false; if (i !== cur) finalize(i); });
+    gsel = cur; layout();
+  } else {
+    slides.forEach((sl, i) => { sl.style.transform = ''; sl.inert = i !== cur; sl.classList.remove('is-sel'); });
+    gl.textContent = '';
+  }
+}
+function layout() {
+  gcols = N <= 12 ? 4 : N <= 20 ? 5 : 6;
+  const gap = 20, lab = 30, mx = 60, tw = (1600 - mx * 2 - gap * (gcols - 1)) / gcols, sc = tw / 1600, th = 900 * sc;
+  const rows = Math.ceil(N / gcols), top = Math.max(20, (900 - rows * (th + lab) - (rows - 1) * gap / 2) / 2);
+  deck.style.setProperty('--deck-gsc', sc); gl.textContent = '';
+  slides.forEach((sl, i) => {
+    const x = mx + (i % gcols) * (tw + gap), y = top + Math.floor(i / gcols) * (th + lab + gap / 2);
+    sl.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
+    const l = gl.appendChild(mk('span', '', `${pad(i + 1)}  ${sl.dataset.title || ''}`));
+    l.style.cssText = `left:${x}px;top:${y + th + 7}px;width:${tw}px`;
+  });
+  select(gsel);
+}
+const select = i => { gsel = Math.max(0, Math.min(N - 1, i)); slides.forEach((sl, k) => sl.classList.toggle('is-sel', k === gsel)); };
+function pick(i) { grid(false); if (i !== cur) go(i, 0); }
+
+/* S — 발표자 보기: 화면 오른쪽 패널, '새 창으로'를 누르면 별도 창(듀얼 모니터용) */
+const panels = () => [pres && panel, pw && !pw.closed && pw.document.querySelector('.deck-panel')].filter(Boolean);
+function fillPanel() {
+  const ps = panels(); if (!ps.length) return;
+  const sl = slides[cur], nx = slides[cur + 1], n = sl.querySelector('.notes');
+  ps.forEach(p => {
+    p.querySelector('.dp-pos').textContent = `${pad(cur + 1)} / ${pad(N)} · ${sl.dataset.title || ''}`;
+    p.querySelector('.dp-step').textContent = STEPS[cur] ? `빌드 ${step} / ${STEPS[cur]}` : '빌드 없음';
+    p.querySelector('.dp-notes').innerHTML = n ? n.innerHTML : '<p>노트 없음</p>';
+    p.querySelector('.dp-next').textContent = nx ? `다음 → ${pad(cur + 2)} · ${nx.dataset.title || ''}` : '마지막 장';
+  });
+  clock();
+}
+function clock() {
+  const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  panels().forEach(p => { p.querySelector('.dp-time').textContent = `${pad(s / 60 | 0)}:${pad(s % 60)}`; });
+}
+function startClock() { if (!t0) t0 = Date.now(); clearInterval(timer); timer = setInterval(clock, 1000); }
+function presenter(v = !pres) {
+  if (EXP) return;
+  pres = v; panel.hidden = !v; H.classList.toggle('deck-presenting', v);
+  if (v) startClock(); else if (!pw || pw.closed) clearInterval(timer);
+  fit(); fillPanel();
+}
+function wire(p, win) {
+  p.querySelector('.dp-time').onclick = () => { t0 = Date.now(); clock(); };
+  p.querySelector('.dp-pop').onclick = popout;
+  p.querySelector('.dp-close').onclick = () => (win === W ? presenter(false) : win.close());
+}
+function popout() {
+  try {
+    const w = W.open('', 'deck-presenter', 'width=960,height=680');
+    if (!w) return;
+    const css = (D.getElementById('deck-base') || {}).textContent || '';
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 보기 · ${D.title}</title><style>${css}</style></head><body class="deck-pw"><aside class="deck-panel" aria-label="발표자 보기">${PANEL}</aside></body></html>`);
+    w.document.close();
+    pw = w; wire(w.document.querySelector('.deck-panel'), w);
+    w.addEventListener('keydown', onKey);
+    w.addEventListener('pagehide', () => { if (pw === w) pw = null; });
+    presenter(false); startClock(); fillPanel();
+  } catch (e) { pw = null; }
+}
+function fullscreen() {
+  if (D.fullscreenElement || D.webkitFullscreenElement) (D.exitFullscreen || D.webkitExitFullscreen).call(D);
+  else { const f = H.requestFullscreen || H.webkitRequestFullscreen, r = f && f.call(H); if (r && r.catch) r.catch(() => {}); }
+}
+function setBuf(v) {
+  buf = v.slice(-3); gotoEl.textContent = buf ? '→ ' + buf : ''; gotoEl.classList.toggle('on', !!buf);
+  clearTimeout(bufT); if (buf) bufT = setTimeout(() => setBuf(''), 2500);
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target && e.target.closest ? e.target : null, c = e.code, k = e.key;
+  if (t && t.closest(OWN)) return;
+  if (t && t.closest('button,a[href],summary') && (k === 'Enter' || c === 'Space')) return;
+  if (isGrid) {
+    const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: gcols, ArrowUp: -gcols }[c];
+    if (mv) select(gsel + mv);
+    else if (k === 'Enter' || c === 'Space') pick(gsel);
+    else if (c === 'Escape' || c === 'KeyG') grid(false);
+    else return;
+    return e.preventDefault();
+  }
+  const dg = /^(?:Digit|Numpad)(\d)$/.exec(c);
+  if (dg) { setBuf(buf + dg[1]); return e.preventDefault(); }
+  if (k === 'Enter' && buf) { go(+buf - 1, 0); setBuf(''); return e.preventDefault(); }
+  if (k === 'Backspace' && buf) { setBuf(buf.slice(0, -1)); return e.preventDefault(); }
+  switch (c) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': case 'Space': next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': prev(); break;
+    case 'Home': go(0); break;
+    case 'End': go(N - 1); break;
+    case 'KeyF': fullscreen(); break;
+    case 'KeyS': if (pw && !pw.closed) { pw.close(); pw = null; } else presenter(); break;
+    case 'KeyG': grid(); break;
+    case 'KeyB': case 'Period': H.classList.toggle('deck-black'); break;
+    case 'Escape': if (buf) setBuf(''); else if (H.classList.contains('deck-black')) H.classList.remove('deck-black'); else if (pres) presenter(false); else return; break;
+    default: return;
+  }
+  e.preventDefault();
+}
+
+function init() {
+  deck = D.querySelector('.deck'); if (!deck) return;
+  slides = [...deck.children].filter(e => e.classList.contains('slide')); N = slides.length; STEPS = slides.map(stepsOf);
+  deck.setAttribute('role', 'region'); deck.setAttribute('aria-roledescription', '프레젠테이션'); deck.setAttribute('aria-label', D.title);
+  slides.forEach((sl, i) => {
+    sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', '슬라이드');
+    sl.setAttribute('aria-label', `${i + 1} / ${N} · ${sl.dataset.title || ''}`);
+    if (sl.dataset.num !== 'off') sl.appendChild(mk('span', 'deck-num', `${pad(i + 1)} / ${pad(N)}`)).setAttribute('aria-hidden', 'true');
+  });
+  live = D.body.appendChild(mk('div', 'deck-sr')); live.setAttribute('aria-live', 'polite');
+  if (EXP) { H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); H.dataset.deckReady = '1'; return; }
+  const ui = deck.appendChild(mk('div', 'deck-ui', '<div class="deck-progress"><i></i></div><div class="deck-goto" aria-hidden="true"></div>'));
+  bar = ui.querySelector('i'); gotoEl = ui.querySelector('.deck-goto');
+  gl = deck.appendChild(mk('div', 'deck-gl')); gl.setAttribute('aria-hidden', 'true');
+  panel = D.body.appendChild(mk('aside', 'deck-panel', PANEL)); panel.hidden = true; panel.setAttribute('aria-label', '발표자 보기'); wire(panel, W);
+  W.addEventListener('resize', fit); D.addEventListener('fullscreenchange', fit);
+  D.addEventListener('keydown', onKey);
+  D.addEventListener('click', e => {
+    const t = e.target; if (!t.closest || Date.now() - swiped < 500) return;
+    if (isGrid) { const sl = t.closest('.slide'); if (sl) pick(slides.indexOf(sl)); return; }
+    if (t.closest('.deck-panel,a,button,input,select,textarea,label,summary,[data-no-advance],[data-keys="own"]')) return;
+    if (String(W.getSelection ? W.getSelection() : '')) return;
+    next();
+  });
+  D.addEventListener('touchstart', e => { const p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  D.addEventListener('touchend', e => {
+    if (isGrid || (e.target.closest && e.target.closest(OWN + ',.deck-panel'))) return;
+    const p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = Date.now(); dx < 0 ? next() : prev(); }
+  }, { passive: true });
+  W.addEventListener('hashchange', () => { const h = hashIdx(); if (h != null && h !== cur) go(h, 0); });
+  W.addEventListener('beforeprint', () => { if (isGrid) grid(false); H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); });
+  W.addEventListener('afterprint', () => { H.classList.remove('deck-export'); const i = cur, s = step; cur = -1; go(i, s, { instant: true, dir: 0 }); });
+  fit();
+  const h = hashIdx(); go(h == null ? 0 : h, 0, { dir: 0 });
+  H.dataset.deckReady = '1';
+}
+
+W.Deck = {
+  go: (i, s) => go(i, s || 0), next, prev,
+  get index() { return cur; }, get step() { return step; }, get total() { return N; },
+  steps: i => STEPS[i == null ? cur : i] || 0, get slides() { return slides; },
+  exporting: EXP, get reduced() { return RM(); },
+  on: (type, fn) => D.addEventListener(type, e => fn(e.detail, e)),
+  grid: v => grid(v), presenter: v => presenter(v), fullscreen
+};
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+})();
+</script>
+<script>
+(() => {
+'use strict';
+    const DATA = {
+      title:'배차 경로 개선', question:'같은 길을 찾는 데 몇 칸이 필요할까?',
+      answer:'칸을 덜 살폈다', unit:'칸', common:'두 경로가 일치했다',
+      from:{name:'매장',x:6,y:26}, to:{name:'고객',x:42,y:4},
+      ways:[[1,0],[0,-1],[-1,0],[0,1]], rule:'상하좌우로 한 칸씩 이동',
+      methods:[
+        {kind:'현행', name:'너비 우선 탐색', order:'매장에서 가까운 순', heuristic:false},
+        {kind:'개선', name:'A* 탐색', order:'예상 총 이동 거리가 짧은 순', heuristic:true}
+      ],
+      legend:{seen:'살핀 칸',front:'탐색 경계',path:'최단 경로',both:'두 방식 모두 살핀 칸',diff:'현행만 살핀 칸'},
+      poster:{duration:1860},
+      time:{finish:4800,trace:420,merge:5600,lock:6230,hold:6500,mid:5915},
+      // 한 글자가 한 칸이다. 도로 . / 건물 # / 철도 부지 /
+      city:[
+        '#.####.##.###.##.####.###.###.##.##.###.##.##.',
+        '..#...........................................',
+        '#.####.##.###.##.####.###.###.##.##.###.##.##.',
+        '#.####.##.###.##.####.###.###.##.##.###.##.##.',
+        '#.................#........#..................',
+        '#.####.##.###.##.####.###.###.##.##.###.##.##.',
+        '#.####.##.###.##.####.###.###.##.##.###.##.///',
+        '#.####.##.###.##.####.###.###.##.##.###.///##.',
+        '.....................................///......',
+        '#.####.##.###.##.####.###.###.##..///##.##.##.',
+        '#.####.##.###.##.####.###.###.#//.#.###.##.##.',
+        '#.####.##.###.##.####.###.##///#..#.###.##.##.',
+        '....#.....................//..........#.......',
+        '#.####.##.######.####.#///###.#####.###.##.##.',
+        '#.####.##.###.##.###///##.###.##.##.###.##.##.',
+        '.................///..........................',
+        '#.####.##.###.///####.###.######.##.###.##.##.',
+        '#.####.##.#///##.####.#######.##.##.###.##.##.',
+        '#.####.#///##.##.####.###.######.##.###.##.##.',
+        '....././......................................',
+        '#.///#.##.###.##.####.###.###.#####.###.##.##.',
+        '//####.##.###.#######.###.###.##.##.###.##.##.',
+        '.................#.........................#..',
+        '#.####.##.###.##.####.###.###.##.##.###.##.##.',
+        '#.####.##.###.##.####.###.###.##.##.###.##.##.',
+        '#.####.##.###.##.####.###.###.##.##.###.##.##.',
+        '#..........#..............#...................',
+        '#.####.##.###.##.####.###.###.##.##.###.##.##.',
+        '#.####.##.###.##.####.###.###.##.##.###.##.##.',
+        '#.####.##.######.####.###.###.##.##.###.##.###'
+      ],
+      sample:{x:19,y:4}, bins:10, checkpoint:9,
+      rail:{first:21,slope:-.34,crossings:[6,33]}
+    };
+    const {city,from,to,time,methods,legend} = DATA;
+    const W = city[0].length, H = city.length, graph = city.join('');
+    const idx = (x,y) => x + y*W, col = i => i%W, row = i => Math.floor(i/W);
+    const S = idx(from.x,from.y), G = idx(to.x,to.y);
+    const roads = Array.from({length:graph.length}, (_,i)=>i).filter(i=>graph[i]==='.');
+    const neighbors = roads.reduce((adj,i)=>{
+      adj[i] = DATA.ways.map(([dx,dy])=>[col(i)+dx,row(i)+dy])
+        .filter(([x,y])=>city[y]?.[x]==='.').map(([x,y])=>idx(x,y));
+      return adj;
+    },[]);
+
+    // 동일한 이웃 순서. A*의 f가 같으면 더 멀리 진행한 후보를 먼저 처리한다.
+    function search(method,goal=G){
+      const h = i => method.heuristic ? Math.abs(col(i)-col(goal))+Math.abs(row(i)-row(goal)) : 0;
+      const dist = new Float64Array(graph.length).fill(Infinity);
+      const prev = new Int16Array(graph.length).fill(-1);
+      const opened = new Int16Array(graph.length).fill(-1);
+      const closed = new Int16Array(graph.length);
+      const queue = [{i:S,g:0,f:h(S)}], visits = [], route = [];
+      dist[S] = 0; opened[S] = 0;
+      while(queue.length){
+        if(method.heuristic) queue.sort((a,b)=>a.f-b.f || b.g-a.g);
+        const {i,g} = queue.shift();
+        if(closed[i]) continue;
+        closed[i] = visits.push(i);
+        if(i===goal) break;
+        for(const next of neighbors[i]){
+          if(g+1>=dist[next]) continue;
+          dist[next] = g+1; prev[next] = i;
+          if(opened[next]<0) opened[next] = visits.length;
+          queue.push({i:next,g:g+1,f:g+1+h(next)});
+        }
+      }
+      for(let i=closed[goal]?goal:-1;i!==-1;i=prev[i]) route.unshift(i);
+      return {visits,route,opened,closed,total:visits.length,moves:route.length-1};
+    }
+    const runs = methods.map(m=>search(m)), [bfs,astar] = runs;
+    const extra = bfs.visits.filter(i=>!astar.closed[i]);
+    const same = bfs.moves===astar.moves && bfs.route.every((i,k)=>i===astar.route[k]);
+    const rate = bfs.total/time.finish;
+    const clamp = n => Math.max(0,Math.min(1,n));
+    function smooth(n){const u=clamp(n);return u*u*(3-2*u)}
+    const px = n => n+'px';
+    const text = (node,s) => {if(node.textContent!==s) node.textContent=s};
+    const attr = (node,k,v) => node.setAttribute(k,v);
+    const st=document.getElementById('c23'), el=s=>st.querySelector(s);
+    const x0 = [64,846], center = 455, side = [64,1206];
+    const travel = run => run.moves+'회 이동';
+    let comparisonKeys;
+    function initComparison(){
+    if(!st) return;
+    const head = el('.heads');
+    text(el('.question'),DATA.question);
+    text(el('.answer .digits'),String(extra.length));
+    text(el('.answer span:last-child'),DATA.answer);
+    text(el('.itinerary span:first-child'),from.name);
+    text(el('.itinerary span:last-child'),to.name);
+    text(el('.source strong'),DATA.title);
+    text(el('.source span'),'가상 도시 시뮬레이션　·　'+W+' × '+H+' 격자　·　통행 가능 '+roads.length+DATA.unit);
+    text(el('.rule span'),DATA.rule);
+    text(el('.match'),same ? DATA.common : '경로 비교');
+
+    text(el('.shared span'),travel(bfs));
+    el('.shared').style.right=px(center);
+    head.innerHTML = methods.map((m,k)=>`
+      <div class="counter n${k}"><span class="digits"></span>${DATA.unit}</div>
+      <div class="method m${k}"><small>${m.kind}</small>${m.name}</div>
+      <div class="state s${k}" style="right:${px(1600-x0[k]-690)}"><i></i><span></span></div>
+      <div class="proof p${k}" style="left:${px(side[k])}"><strong>${m.kind} · ${m.name}</strong><span>${m.order}</span></div>
+    `).join('');
+    comparisonKeys = [
+      [['seen',legend.seen],['front',legend.front],['path',legend.path]],
+      [['seen',legend.seen],['diff',legend.diff],['path',legend.path]],
+      [['seen',legend.both],['diff',legend.diff],['path',legend.path]]
+    ].map(entries=>entries.map(([cls,s])=>`<span><i class="${cls}"></i>${s}</span>`).join(''));
+    const summary=document.createElement('span');
+    summary.className='deck-sr';
+    st.appendChild(summary);
+    text(summary,`${DATA.title}. 가상 도시의 ${from.name}에서 ${to.name}까지 ${methods[0].name}은 ${bfs.total}칸, ${methods[1].name}은 ${astar.total}칸을 살폈습니다. ${same?'두 경로는 '+bfs.moves+'번의 이동이 모두 같습니다. ':''}개선안은 ${extra.length}칸을 덜 살폈습니다.`);
+
+    }
+    initComparison();
+    // 지도 좌표계. 46 × 30칸을 항상 690 × 450에 놓고 수평 위치만 바꾼다.
+    const pitch = 15, wide = W*pitch, high = H*pitch, top = 272;
+    const X = i => col(i)*pitch, Y = i => row(i)*pitch;
+    function rect(x,y,w,h=w){return `M${x} ${y}h${w}v${h}h-${w}Z`}
+    const cell = [], dot = [];
+    for(const i of roads){
+      cell[i] = rect(X(i),Y(i),14);
+      dot[i] = rect(X(i)+4,Y(i)+4,6);
+    }
+    const tiles = (ids,pieces) => ids.map(i=>pieces[i]).join('');
+    const points = run => run.route.map((i,k)=>(k?'L':'M')+(X(i)+7)+' '+(Y(i)+7)).join('');
+    function blocks(){
+      // 연속 필지를 묶고, 큰 블록은 도로를 향한 두 동과 안뜰로 나눈다.
+      const used = new Set(), free = (x,y)=>city[y]?.[x]==='#' && !used.has(idx(x,y));
+      let land='', roofs='';
+      for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+        if(!free(x,y)) continue;
+        let a=1,b=1;
+        while(free(x+a,y)) a++;
+        while(b<5 && Array.from({length:a},(_,j)=>free(x+j,y+b)).every(Boolean)) b++;
+        for(let v=0;v<b;v++) for(let u=0;u<a;u++) used.add(idx(x+u,y+v));
+        const l=x*pitch,t=y*pitch,w=a*pitch,h=b*pitch;
+        land+=rect(l,t,w,h);
+        const mode=(x*7+y*11+a)%5;
+        if(w>=45 && h>=30 && mode<3){
+          const split=Math.round((w-8)*(.35+.08*mode));
+          roofs+=rect(l+3,t+3,split,h-6);
+          roofs+=rect(l+split+6,t+3,w-split-9,h-6-(mode===1?8:0));
+        }else if(h>=45 && w>=30){
+          const split=mode%2?13:18;
+          roofs+=rect(l+3,t+3,w-6,split)+rect(l+3,t+split+6,w-6,h-split-9);
+        }else roofs+=rect(l+3,t+3,w-6,h-6);
+      }
+      return `<path d="${land}" fill="var(--land)"/><path d="${roofs}" fill="var(--roof)"/>`;
+    }
+    function railway(){
+      const {first,slope,crossings} = DATA.rail;
+      const track = x => (first+slope*(x-7)/pitch)*pitch+7;
+      const line = `M0 ${track(0)}L${wide} ${track(wide)}`;
+      let d = '',start=0;
+      for(const v of [...crossings,W]){
+        const end=v*pitch;
+        d+=`M${start} ${track(start)}L${end} ${track(end)}`;
+        start=end+pitch;
+      }
+      return `<g fill="none"><path d="${line}" stroke="var(--paper)" stroke-width="11"/>
+        <path d="${d}" transform="translate(0,-2.5)" stroke="var(--rail)" stroke-width="1.5"/>
+        <path d="${d}" transform="translate(0,2.5)" stroke="var(--rail)" stroke-width="1.5"/></g>`;
+    }
+    function mapFrame(){
+      let ticks = '';
+      for(let x=pitch*5;x<wide;x+=pitch*5) ticks+=`M${x} 0v-5M${x} ${high}v5`;
+      for(let y=pitch*5;y<high;y+=pitch*5) ticks+=`M0 ${y}h-5M${wide} ${y}h5`;
+      return `<g fill="none"><path d="${rect(.5,.5,wide-1,high-1)}" stroke="var(--frame)"/>
+        <path d="${ticks}" stroke="var(--tick)"/>
+        <path d="M0 13V0H13M677 0H690V13M690 437V450H677M13 450H0V437" stroke="var(--ink)" stroke-width="2"/></g>`;
+    }
+    const marks = `<rect x="${X(S)-5}" y="${Y(S)-5}" width="24" height="24" fill="var(--ink)" stroke="var(--white)" stroke-width="3"/>
+      <circle cx="${X(G)+7}" cy="${Y(G)+7}" r="16" fill="var(--white)"/>
+      <circle cx="${X(G)+7}" cy="${Y(G)+7}" r="10" fill="var(--white)" stroke="var(--ink)" stroke-width="6"/>`;
+    // 27개씩 가로로 정렬하면 공통 5줄과 차이 17줄이 정확히 분리된다.
+    function matrix(k){
+      let filled='',inside='',difference='',accent='',empty='';
+      for(let j=0;j<bfs.total;j++){
+        const x=(j%27)*12, y=Math.floor(j/27)*12;
+        if(j>=runs[k].total) empty+=rect(x+4,y+4,2);
+        else if(j<astar.total){
+          filled+=rect(x,y,10);inside+=rect(x+3,y+3,4);
+        }else{
+          difference+=rect(x,y,10);accent+=rect(x+3,y+3,4);
+        }
+      }
+      return `<g transform="translate(${side[k]},398)">
+        <path d="${empty}" fill="var(--ghost)"/><path d="${filled}" fill="var(--past)"/>
+        <path d="${inside+difference}" fill="var(--recent)"/><path d="${accent}" fill="var(--edge)"/>
+      </g>`;
+    }
+    function board(_,k){
+      return `<g clip-path="url(#c23-half${k})">
+        <g class="map${k}">
+          <use href="#c23-base"/>
+          <path class="past" fill="var(--past)"/>
+          <path class="pips" fill="var(--recent)"/>
+          <path class="recent" fill="var(--recent)"/>
+          <path class="boundary" fill="var(--edge)"/>
+          <g class="difference" clip-path="url(#c23-scan)">
+            <path d="${tiles(extra,cell)}" fill="var(--recent)"/>
+            <path d="${tiles(extra,dot)}" fill="var(--edge)"/>
+          </g>
+          <g class="trace" fill="none" stroke-linejoin="round" stroke-linecap="round">
+            <use href="#c23-way${k}" stroke="var(--white)" stroke-width="10"/>
+            <use href="#c23-way${k}" stroke="var(--route)" stroke-width="6"/>
+          </g>
+          <use href="#c23-marks"/>
+        </g>
+      </g>`;
+    }
+    function comparison(){
+    if(!st) return;
+    el('.plate').innerHTML = `
+      <defs>
+        <clipPath id="c23-half0"><rect width="800" height="900"/></clipPath>
+        <clipPath id="c23-half1"><rect x="800" width="800" height="900"/></clipPath>
+        <clipPath id="c23-scan"><rect width="0" height="${high}"/></clipPath>
+        <clipPath id="c23-land"><rect width="${wide}" height="${high}"/></clipPath>
+        <g id="c23-base">
+          <rect x="-61" width="${wide+122}" height="${high}" fill="var(--paper)"/>
+          <rect width="${wide}" height="${high}" fill="var(--road)"/>
+          <g clip-path="url(#c23-land)">${blocks()}${railway()}</g>
+        </g>
+        <g id="c23-marks">${marks}${mapFrame()}</g>
+        ${runs.map((run,k)=>`<path id="c23-way${k}" d="${points(run)}"/>`).join('')}
+      </defs>
+      <path class="rules" stroke="var(--ink)" stroke-width="2" fill="none"/>
+      <g class="tables">${matrix(0)}${matrix(1)}</g>
+      ${runs.map(board).join('')}
+      <path class="seam" d="M800 265V729" stroke="var(--paper)"/>
+    `;
+    const views = runs.map((run,k)=>{
+      const map = el('.map'+k);
+      return {
+        map, k, layers:['past','pips','recent','boundary'].map(cls=>map.querySelector('.'+cls)),
+        trace:map.querySelector('.trace'),counter:el('.n'+k),number:el('.n'+k+' .digits'),
+        status:el('.s'+k),label:el('.s'+k+' span'),method:el('.m'+k),proof:el('.p'+k)
+      };
+    });
+    function paintCells(run,view,n){
+      if(view.n===n) return;
+      view.n=n;
+      let past='',pips='',recent='',front='';
+      for(const i of roads){
+        const at=run.closed[i];
+        if(at && at<=n){
+          if(n<run.total && n-at<18) recent+=cell[i];
+          else {past+=cell[i];pips+=dot[i]}
+        }else if(n<run.total && run.opened[i]>=0 && run.opened[i]<=n) front+=cell[i];
+      }
+      [past,pips,recent,front].forEach((d,j)=>attr(view.layers[j],'d',d));
+      text(view.number,String(n));
+      view.status.className='state s'+view.k+(n===run.total?' found':' searching');
+      text(view.label,n===run.total?travel(run):'탐색 중');
+    }
+    const question=el('.question'),answer=el('.answer'),rules=el('.rules'),seam=el('.seam');
+    const scan=el('#c23-scan rect'),tables=el('.tables'),match=el('.match'),shared=el('.shared'),key=el('.key');
+    let keyIndex=-1,lastLayout=-1;
+    function layout(t){
+      const clock=Math.max(time.merge,t);
+      if(clock===lastLayout) return;
+      lastLayout=clock;
+      const p=smooth((clock-time.merge)/(time.lock-time.merge));
+      const reveal=clamp((clock-time.lock)/(time.hold-time.lock));
+      const aligned=clock>=time.lock;
+      const edge=754-360*p;
+      attr(rules,'d',`M64 146H${edge}M${1600-edge} 146H1536M${800-345*p} 146H${800+345*p}`);
+      attr(seam,'stroke-width',Math.min(32,782*(1-p)));
+      attr(scan,'width',wide*reveal);
+      attr(tables,'opacity',smooth((p-.1)/.49));
+      question.style.visibility=aligned?'hidden':'visible';
+      answer.style.visibility=aligned?'visible':'hidden';
+      match.style.opacity=shared.style.opacity=smooth((p-.85)/.15);
+      const k=aligned?2:p>.15?1:0;
+      if(keyIndex!==k){key.innerHTML=comparisonKeys[k];keyIndex=k}
+      for(let j=0;j<2;j++){
+        const view=views[j];
+        const pos=x0[j]+(center-x0[j])*p;
+        attr(view.map,'transform',`translate(${pos} ${top})`);
+        const left=x0[j]+(side[j]-x0[j])*p;
+        view.counter.style.left=px(left);
+        view.method.style.left=px(left+230);
+        view.method.style.opacity=1-smooth((p-.66)/.18);
+        view.status.style.opacity=1-smooth(p/.22);
+        view.proof.style.opacity=smooth((p-.88)/.12);
+      }
+    }
+    // 한 장의 시간은 hold에서 끝난다. 다시 진입하기 전에는 반복하지 않는다.
+    function scene(ms){
+      const t=Math.max(0,Math.min(ms,time.hold));
+      const phase=t<time.merge?'enter':t<time.hold?'transition':'hold';
+      if(st.dataset.phase!==phase) st.dataset.phase=phase;
+      layout(t);
+      for(let j=0;j<runs.length;j++){
+        const run=runs[j],view=views[j];
+        paintCells(run,view,Math.min(run.total,Math.floor(t*rate)));
+        const trace=clamp((t-run.total/rate)/time.trace);
+        if(trace===view.drawn) continue;
+        view.drawn=trace;
+        attr(view.trace,'visibility',trace?'visible':'hidden');
+        attr(view.trace,'stroke-dasharray',`${trace*run.moves*pitch} ${(run.moves+1)*pitch}`);
+      }
+    }
+
+    bind(st,[time.merge,time.hold],scene);
+    }
+
+    // 한 장에는 시계가 하나만 있다. 단계 경계의 절대 시각을 기록해 역방향도 같은 함수로 그린다.
+    const controllers=new Map();
+    function bind(sl,ends,draw) {
+      let frame=0;
+      const stop=()=>{cancelAnimationFrame(frame);frame=0};
+      const at=t=>{stop();draw(t)};
+      sl.renderAt=ms=>at(Number.isFinite(ms)?Math.max(0,Math.min(ms,ends.at(-1))):ends.at(-1));
+      controllers.set(sl,{stop,play(step,instant){
+        stop();
+        const end=ends[step],start=ends[step-1]||0;
+        if(instant || !end || end===start) return draw(end);
+        const origin=performance.now();
+        function tick(now){
+          const t=Math.min(end,start+Math.max(0,now-origin));
+          draw(t);
+          if(t<end)frame=requestAnimationFrame(tick);
+        }
+        tick(origin);
+      }});
+    }
+    comparison();
+    Deck.on('slidechange',d=>controllers.get(d.prev)?.stop());
+    Deck.on('stepchange',d=>controllers.get(d.slide)?.play(d.step,d.instant||d.dir<0&&d.from>=0));
+    // 목적지마다 다시 탐색한다. 경로가 없는 경우 moves=-1이다.
+    const cases=roads.filter(i=>i!==S).map(i=>{
+      const [a,b]=i===G?runs:methods.map(m=>search(m,i));
+      return {i,a:a.total,b:b.total,m:a.moves,ok:a.moves===b.moves,
+        equal:a.route.length===b.route.length&&a.route.every((p,j)=>p===b.route[j])};
+    });
+    const valid=cases.filter(c=>c.m>=0),isolated=cases.filter(c=>c.m<0),different=valid.filter(c=>!c.equal);
+    const sum=(arr,key)=>arr.reduce((s,d)=>s+d[key],0);
+    const total=key=>sum(cases,key);
+    const less=valid.filter(d=>d.a>d.b).length;
+    const good=valid.length-different.length;
+    // 지도나 주문을 교체하면 기하에 의존하는 설명 장도 함께 검토한다.
+    const checks=[same,extra.length===bfs.total-astar.total,valid.every(d=>d.ok),
+      isolated.length===1,different.length===8,neighbors[S].length===4];
+    if(checks.includes(false))console.warn('지도 조건이 달라졌습니다. 표지·사거리·예외·결론 장의 설명과 도형을 함께 맞추세요.');
+    const sample=idx(DATA.sample.x,DATA.sample.y), samplePair=methods.map(m=>search(m,sample));
+    const fmt=n=>n.toLocaleString('en-US');
+    const coord=i=>'('+col(i)+', '+row(i)+')';
+    const manhattan=(i,j)=>Math.abs(col(i)-col(j))+Math.abs(row(i)-row(j));
+    const gapX=Math.abs(from.x-to.x),gapY=Math.abs(from.y-to.y);
+    const scenes={};
+    const paint=c=>c==='inkAuto'?'currentColor':'var(--'+c+')';
+    const T=(x,y,v,size=26,c='inkAuto',anchor='start',cls='')=>
+      `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" class="${cls}" style="fill:${paint(c)}">${v}</text>`;
+    const N=(x,y,v,size=42,c='inkAuto',anchor='start')=>T(x,y,v,size,c,anchor,'mono');
+    const path=(d,c='inkAuto',w=2,dash='')=>`<path d="${d}" stroke="${paint(c)}" stroke-width="${w}" fill="none" ${dash?'stroke-dasharray="'+dash+'"':''}/>`;
+    const fill=(d,c)=>`<path d="${d}" fill="${paint(c)}"/>`;
+    const box=(x,y,w,h,c)=>fill(rect(x,y,w,h),c);
+    const dotAt=(x,y,r,c,stroke=c,w=0)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${paint(c)}" stroke="${paint(stroke)}" stroke-width="${w}"/>`;
+    const storeMark=(x,y,r=14,c='ink',bg='white')=>box(x-r-3,y-r-3,2*r+6,2*r+6,bg)+box(x-r,y-r,2*r,2*r,c);
+    const goalMark=(x,y,r=14,c='ink',bg='white')=>dotAt(x,y,r+5,bg)+dotAt(x,y,r*.78,bg,c,r*.44);
+    const routeLine=(d,w=6)=>path(d,'white',w+4)+path(d,'route',w);
+    const line=(x,y,r=1536,c='hair',w=1)=>path(`M${x} ${y}H${r}`,c,w);
+    const topLine=()=>line(64,146,1536,'inkAuto',2);
+    const wrap=(x,y,k,v)=>`<g transform="translate(${x} ${y}) scale(${k})">${v}</g>`;
+    const twotone=(x,y,s,c='past',inner='recent')=>box(x,y,s,s,c)+box(x+s*.29,y+s*.29,s*.42,s*.42,inner);
+    function field(x,y,w,h,p,c='hair',size=2) {
+      let d='';
+      for(let i=x;i<=x+w;i+=p)for(let j=y;j<=y+h;j+=p)d+=rect(i-size/2,j-size/2,size);
+      return fill(d,c);
+    }
+    function brackets(x,y,w,h,len=15,c='inkAuto'){
+      return path(`M${x} ${y+len}v-${len}h${len}M${x+w-len} ${y}h${len}v${len}M${x+w} ${y+h-len}v${len}h-${len}M${x+len} ${y+h}h-${len}v-${len}`,c,2);
+    }
+    function arrow(x,y,dx,dy,L=34,c='inkAuto',w=3){
+      return `<g transform="translate(${x} ${y}) rotate(${Math.atan2(dy,dx)*180/Math.PI})">`+
+        path(`M${-L/2} 0H${L/2}M${L*.24} ${-L*.26}L${L/2} 0L${L*.24} ${L*.26}`,c,w)+'</g>';
+    }
+    const lot=box(0,0,wide,high,'road')+blocks()+railway();
+    const pin=(i=G)=>storeMark(X(S)+7,Y(S)+7,10)+goalMark(X(i)+7,Y(i)+7,12);
+    function crop(x,y,l,t,n,m,k,content='',base=lot){
+      const w=n*pitch,h=m*pitch;
+      return `<svg data-bleed="" x="${x}" y="${y}" width="${w*k}" height="${h*k}" viewBox="${l*pitch} ${t*pitch} ${w} ${h}" overflow="hidden">${base}${content}</svg>`+brackets(x,y,w*k,h*k);
+    }
+    const shade=(ids,c='past',core='recent')=>fill(tiles(ids,cell),c)+fill(tiles(ids,dot),core);
+    const ruler=(x,y,w,n,c='hair')=>{
+      let d=`M${x} ${y}h${w}`;
+      for(let i=0;i<=n;i++)d+=`M${x+w*i/n} ${y}v${i%5?7:15}`;
+      return path(d,c,1.5);
+    };
+    function stage(sl,markup,tag='',foot='가상 도시 시뮬레이션'){
+      sl.insertAdjacentHTML('afterbegin','<svg class="art" viewBox="0 0 1600 900" aria-hidden="true">'+markup+'</svg>');
+      sl.insertAdjacentHTML('beforeend',(tag?'<div class="tag">'+tag+'</div>':'')+
+        '<div class="folio"><strong>'+DATA.title+'</strong><span>'+foot+'</span></div>');
+      return sl.querySelector('.art');
+    }
+    const desc=(sl,v)=>{const e=document.createElement('span');e.className='deck-sr';e.textContent=v;sl.appendChild(e)};
+    const note=(sl,v)=>{sl.querySelector('.notes').insertAdjacentHTML('beforeend','<p>'+v+'</p>');desc(sl,v)};
+    const progress=(svg,id,v)=>svg.querySelector('#'+id).innerHTML=v;
+    const ident=(id,what='')=>'<g id="'+id+'">'+what+'</g>';
+    const param=()=>W+' × '+H+' 격자　·　통행 가능 '+roads.length+'칸';
+    const neighborNames=['오른쪽','위쪽','왼쪽','아래쪽'];
+    const stepVec=i=>[col(i)-from.x,row(i)-from.y];
+    // 01 · 두 계산의 결과를 같은 도로 폭 안에 나란히 그린 뒤 한 선으로 합친다.
+    scenes.poster=sl=>{
+      const p=34,x=18,y=-109,scale=p/pitch;
+      const cx=i=>x+(col(i)+.5)*p,cy=i=>y+(row(i)+.5)*p;
+      const bend=bfs.route.findIndex((i,j,r)=>j>bfs.moves*.5&&r[j+1]===i-W&&r[j-1]===i-1);
+      const join=bfs.route[bend], tail=bfs.route.slice(bend), head=bfs.route.slice(0,bend+1);
+      const segment=(ids,offset=0)=>ids.map((i,j)=>{
+        const a=ids[j-1],b=ids[j+1];
+        const across=a===i-1||b===i+1,up=a===i+W||b===i-W;
+        return (j?'L':'M')+(cx(i)+(up?offset:0))+' '+(cy(i)+(across?offset:0));
+      }).join('');
+      const roadsLeft=extra.filter(i=>col(i)<=col(join));
+      const map=wrap(x,y,scale,lot+shade(roadsLeft)+shade(astar.visits,'recent','edge'));
+      // 제목 여백도 도로 격자에 맞춰 꺾는다.
+      const cut='M0 0H494V95H868V231H800V265H0Z';
+      let s='<svg data-bleed="" x="18" y="12" width="1564" height="816" viewBox="18 12 1564 816" overflow="hidden">'+map+'</svg>'+
+        fill(cut,'paper')+path('M494 12H1582V828H18V265','frame',1)+
+        path('M494 29V12H511M1565 12H1582V29M1582 811V828H1565M35 828H18V811M18 282V265H35','ink',2);
+      const ink=segment(head,-7),red=segment(head,7),common=segment(tail);
+      const trace=(d,color,w,cls)=>'<path class="'+cls+'" d="'+d+'" fill="none" stroke="'+paint(color)+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round"/>';
+      s+=trace(ink,'white',16,'lead')+trace(red,'white',16,'lead')+trace(ink,'ink',9,'lead')+trace(red,'route',9,'lead')+
+        trace(common,'white',22,'united')+trace(common,'route',13,'united')+
+        dotAt(cx(join),cy(join),18,'white')+dotAt(cx(join),cy(join),13,'ink')+dotAt(cx(join),cy(join),6,'white')+
+        storeMark(cx(S),cy(S),20)+goalMark(cx(G),cy(G),22);
+      s+=path('M728 865H764V854H782','ink',6)+T(798,871,methods[0].name,23)+
+        path('M986 865H1022V854H1040','route',6)+T(1056,871,methods[1].name,23)+
+        storeMark(1215,861,10,'ink','paper')+T(1237,871,from.name,23)+goalMark(1330,861,12,'ink','paper')+T(1353,871,to.name,23);
+      const svg=stage(sl,s,'','가상 도시 시뮬레이션');
+      desc(sl,'두 탐색이 찾은 길을 나란히 표시했다. 검은 선은 너비 우선 탐색, 붉은 선은 A* 탐색이다. 두 선은 철길 앞에서 하나로 합쳐진다.');
+      const before=svg.querySelectorAll('.lead'),after=svg.querySelectorAll('.united');
+      bind(sl,[DATA.poster.duration],ms=>{
+        const length=ms/DATA.poster.duration*bfs.moves*p;
+        for(const e of before)attr(e,'stroke-dasharray',Math.max(0,length)+' 3000');
+        for(const e of after)attr(e,'stroke-dasharray',Math.max(0,length-bend*p)+' 3000');
+      });
+    };
+    // 02 · 경로를 원래 비율로 확대하고 이동 축을 분해한다.
+    scenes.distance=sl=>{
+      const k=27,X0=470,Y0=715,xe=X0+k*gapX,ye=Y0-k*gapY;
+      const lineD=bfs.route.map((i,j)=>(j?'L':'M')+(X0+k*(col(i)-from.x))+' '+(Y0+k*(row(i)-from.y))).join('');
+      let s=field(X0,ye,k*gapX,k*gapY,k,'grid',3)+ruler(X0,758,k*gapX,gapX,'soft');
+      for(let i=0;i<=gapY;i++)s+=path(`M1480 ${ye+i*k}h${i%5?7:15}`,'soft',1.5);
+      s+=path(`M${X0} ${Y0}H${xe}V${ye}`,'grid',2,'6 6');
+      s+=T(64,246,'두 방식 모두',36,'past')+N(50,505,bfs.moves,300)+T(405,494,'회 이동',66);
+      s+=T(64,590,'달라진 건 길을 찾는 과정이다.',33)+T(X0-44,Y0+10,from.name,26,'paper','end')+T(xe-44,ye+8,to.name,26,'paper','end');
+      s+=T(960,743,'오른쪽으로 '+gapX+'칸',23,'past','middle')+T(1430,495,'위로 '+gapY+'칸',23,'past','end');
+      s+=ident('distanceRoute')+storeMark(X0,Y0,16,'paper','ink')+goalMark(xe,ye,18,'paper','ink');
+      const svg=stage(sl,s,'', '대표 주문　·　상하좌우로 한 칸씩 이동');
+      note(sl,`오른쪽으로 ${gapX}칸, 위로 ${gapY}칸을 이동합니다. 합계 ${bfs.moves}회입니다.`);
+      bind(sl,[1350],t=>{
+        const p=clamp(t/1350),d=`${p*k*bfs.moves} ${(bfs.moves+1)*k}`;
+        progress(svg,'distanceRoute',path(lineD,'ink',17)+path(lineD,'past',4)+path(lineD,'route',10,d));
+      });
+    };
+    // 03 · 칸 하나를 78px로 확대한다.
+    scenes.junction=sl=>{
+      const p=78,x=64,y=206,l=from.x-5,t=from.y-3,cx=x+p*5.5,cy=y+p*3.5;
+      let s=topLine()+crop(x,y,l,t,11,7,p/15,'');
+      s+=storeMark(cx,cy,22);
+      neighbors[S].forEach((i,j)=>{
+        const [dx,dy]=stepVec(i),u=cx+p*dx,v=cy+p*dy,b=329+j*91;
+        s+=twotone(u-36,v-36,72)+arrow(u,v,dx,dy,34,'edge',5);
+        s+=line(994,b-45)+arrow(1018,b-5,dx,dy,31)+T(1070,b+5,neighborNames[j],30)+N(1536,b+5,coord(i),28,'soft','end');
+      });
+      s+=T(994,238,'후보를 넣는 순서',36)+N(1536,238,coord(S),28,'edge','end');
+      s+=ident('junctionStep',line(994,648,1536,'ink',2)+T(994,708,'한 칸을 옮기면 이동 횟수는 1회.',28,'edge')+T(994,748,'대각선으로는 갈 수 없다.',28));
+      stage(sl,s,'매장 주변 확대',param()+'　·　좌표는 왼쪽 위에서 시작');
+      sl.querySelector('#junctionStep').setAttribute('data-step',1);
+      desc(sl,'매장 '+coord(S)+'에서 오른쪽, 위쪽, 왼쪽, 아래쪽 순으로 후보를 넣는다.');
+    };
+    // 04 · 실제 탐색 순번과 거리별 도수를 같은 프레임에 그린다.
+    function layers(run){
+      const levels=[];
+      for(let i of run.visits)levels[i]=i===S?0:1+Math.min(...neighbors[i].map(n=>levels[n]??Infinity));
+      return levels;
+    }
+    const depth=layers(bfs);
+    scenes.wave=sl=>{
+      const end=depth[G],count=Array(end+1).fill(0);
+      bfs.visits.forEach(i=>count[depth[i]]++);
+      const tallest=Math.max(...count),x=1060,w=476,bottom=633;
+      const s=topLine()+crop(64,185,0,0,W,H,4/3,ident('waveCells')+pin()+mapFrame())+
+        T(x,215,methods[0].name,31)+ident('waveData')+T(x,399,'이동 횟수별로 살핀 칸',23,'soft')+
+        line(x,bottom+1)+N(x,671,0,23,'soft')+N(x+w,671,end+'',23,'soft','end')+
+        T(x,738,'고객을 꺼내면 탐색을 멈춘다.',28);
+      const svg=stage(sl,s,'현행 방식','가상 도시 시뮬레이션　·　가로축은 매장에서 이동한 횟수');
+      note(sl,`고객이 있는 거리까지 모두 ${bfs.total}칸을 살폈습니다. 가장 많은 칸을 확인한 거리에서는 ${tallest}칸을 꺼냈습니다.`);
+      bind(sl,[2600],t=>{
+        const n=Math.max(1,Math.floor(clamp(t/2600)*bfs.total)),here=bfs.visits.slice(0,n),last=depth[here[n-1]];
+        const f=count.map(()=>0);here.forEach(i=>f[depth[i]]++);
+        progress(svg,'waveCells',shade(here.filter(i=>depth[i]<last))+shade(here.filter(i=>depth[i]===last),'edge','past'));
+        progress(svg,'waveData',N(x-6,334,n,104,'edge')+T(x+186,331,'칸',34)+T(x+w,330,'거리 '+last+'회',25,'edge','end')+
+          f.map((a,j)=>a?box(x+w*j/f.length,bottom-188*a/tallest,w/f.length-2,188*a/tallest,j===last?'edge':'recent'):'').join(''));
+      });
+    };
+    // 05 · 같은 사거리의 후보 점수를 왼쪽에서 오른쪽으로 읽는다.
+    scenes.score=sl=>{
+      let s=topLine()+T(64,228,'후보',27,'soft')+T(492,228,'지나온 거리',27,'soft','middle')+T(903,228,'남은 거리 추정값',27,'soft','middle')+T(1370,228,'예상 합계',27,'soft','middle');
+      let answers='';
+      neighbors[S].forEach((i,j)=>{
+        const h=manhattan(i,G),y=319+j*109,win=i===astar.visits[1],c=win?'edge':'inkAuto';
+        s+=line(64,y-60)+arrow(94,y-6,...stepVec(i),45,c,5)+T(160,y+6,neighborNames[j],34,c)+N(492,y+15,1,66,c,'middle')+T(675,y+8,'+',42,'soft','middle')+
+          N(903,y+15,h,66,c,'middle')+T(1135,y+8,'=',42,'soft','middle');
+        if(win)answers+=box(1222,y-54,314,96,'edge');
+        answers+=N(1370,y+15,h+1,66,win?'white':c,'middle');
+      });
+      s+=line(64,695,1536,'ink',2)+T(64,759,'고객까지 가로와 세로로 몇 칸 남았는지 더한다.',27);
+      answers+=T(1536,759,'동점이면 먼저 넣은 오른쪽부터',26,'edge','end');
+      stage(sl,s+'<g data-step="1">'+answers+'</g>','개선 방식 · A*','매장 바로 옆 후보　·　단위는 이동 횟수');
+      desc(sl,'오른쪽과 위쪽의 예상 합계는 '+manhattan(S,G)+'회로 같습니다. 왼쪽과 아래쪽은 각각 '+(manhattan(S,G)+2)+'회입니다.');
+    };
+    // 06 · 경로에 포함되지 않은 첫 후보
+    scenes.branch=sl=>{
+      const seq=astar.visits.slice(0,DATA.checkpoint),miss=seq.find(i=>!astar.route.includes(i)),rank=seq.indexOf(miss)+1;
+      const k=5.6,p=15*k,x=64,y=195,l=from.x-2,t=from.y-5;
+      const center=i=>[x+p*(col(i)-l+.5),y+p*(row(i)-t+.5)];
+      const overlay=ident('branchCells')+ident('branchPath');
+      const [mx,my]=center(miss);
+      let s=topLine()+crop(x,y,l,t,11,7,k)+overlay+path(`M${mx+39} ${my}H1024V487H1060`,'edge',2)+dotAt(mx+39,my,5,'edge');
+      s+=T(1080,235,'A*가 살핀 순서',29,'soft')+N(1070,387,String(rank).padStart(2,'0'),152,'edge')+T(1278,380,'번째 칸',40);
+      s+=T(1080,497,'오른쪽이 막혔다.',35)+T(1080,556,'다음 후보는 갈림길 위쪽이다.',27);
+      s+=line(1080,640)+path('M1080 713H1120V692','route',6)+T(1143,718,'최단 경로에서는 빠진다.',27);
+      const svg=stage(sl,s,'매장 주변 확대','가상 도시 시뮬레이션　·　숫자는 탐색 순서');
+      note(sl,`${rank}번째 칸 ${coord(miss)}은 막다른 길입니다. ${rank+1}번째로 살핀 칸은 ${coord(seq[rank])}입니다.`);
+      bind(sl,[2300],ms=>{
+        const n=Math.min(seq.length,1+Math.floor(ms/165));
+        const points=astar.route.slice(0,seq.length-1).map(i=>center(i));
+        progress(svg,'branchCells',seq.slice(0,n).map((i,j)=>{
+          const [a,b]=center(i);
+          return box(a-39,b-39,78,78,i===miss?'edge':'past')+N(a,b+9,j+1,31,i===miss?'white':'ink','middle');
+        }).join(''));
+        const d=points.map(([a,b],j)=>(j?'L':'M')+(a-28)+' '+(b+28)).join('');
+        const dash=`${clamp((ms-1500)/800)*(points.length-1)*p} 2000`;
+        progress(svg,'branchPath',path(d,'white',10,dash)+path(d,'route',6,dash));
+      });
+    };
+
+    // 07 · 9칸씩 세로로 채우는 두 개의 시간표
+    scenes.race=sl=>{
+      const x=348,p=18,rows=9,units=Array.from({length:bfs.total},(_,i)=>[x+Math.floor(i/rows)*p,(i%rows)*p]);
+      const cut=x+astar.total/rows*p;
+      let s=topLine()+path(`M${cut-1} 214V697`,'past',1.5,'5 6')+T(cut,195,'A* 종료',22,'past','middle')+T(1536,195,'현행 종료',22,'soft','end');
+      runs.forEach((r,j)=>{
+        const y=245+j*260;
+        s+=T(64,y+39,methods[j].name,31)+fill(units.map(([a,b])=>rect(a+6,y+b+6,3)).join(''),'grid')+ident('lane'+j);
+      });
+      s+=ruler(x,705,p*Math.ceil(units.length/rows),Math.ceil(units.length/rows),'soft')+T(x,767,'세로 한 줄에 '+rows+'칸씩, 왼쪽부터 채운 순서',23,'soft')+ident('lag');
+      const svg=stage(sl,s,'같은 속도로 탐색','가상 도시 시뮬레이션　·　눈금은 탐색 순서이며 실제 소요 시간과 무관');
+      note(sl,`A*는 ${astar.total}칸에서 멈추고 현행은 ${bfs.total}칸까지 계속 탐색합니다.`);
+      const stop=960,end=stop+1850;
+      bind(sl,[stop,end],ms=>{
+        const n=Math.round(ms<=stop?astar.total*ms/stop:astar.total+(bfs.total-astar.total)*clamp((ms-stop)/(end-stop)));
+        runs.forEach((r,j)=>{
+          const y=245+j*260,q=Math.min(n,r.total);
+          const cells=(a,b,c,d)=>fill(units.slice(a,b).map(([u,v])=>rect(u,y+v,15)).join(''),c)+fill(units.slice(a,b).map(([u,v])=>rect(u+5,y+v+5,5)).join(''),d);
+          progress(svg,'lane'+j,N(60,y+133,q,84)+T(222,y+130,'칸',30)+cells(0,Math.min(q,astar.total),'past','edge')+cells(astar.total,q,'recent','night'));
+        });
+        progress(svg,'lag',n>astar.total?T(1536,767,n===bfs.total?'두 탐색 모두 종료':'현행만 탐색 중',27,'past','end'):'');
+      });
+    };
+    // 08 · 방향이 바뀔 때마다 구간을 나누어 원 경로의 부호와 길이를 보존한다.
+    function segments(route){
+      const seq=[];
+      route.slice(1).forEach((i,j)=>{
+        const dx=col(i)-col(route[j]),dy=row(i)-row(route[j]),z=seq.at(-1);
+        if(z&&dx===z.dx&&dy===z.dy)z.n++;
+        else seq.push({dx,dy,n:1});
+      });
+      return seq;
+    }
+    scenes.sequence=sl=>{
+      const parts=runs.map(r=>segments(r.route)),n=parts[0].length,w=1472/n;
+      let s=topLine()+T(64,211,'같은 방향으로 간 횟수',26,'soft')+T(1536,211,n+'개 구간',26,'soft','end');
+      let cum=0;
+      for(let j=0;j<n;j++){
+        const u=64+j*w,a=u+w/2;
+        const z=parts[0][j];
+        s+=box(u+1,255,w-3,345,z.dy?'past':'land')+N(a,297,String(j+1).padStart(2,'0'),23,'soft','middle');
+        for(let q=0;q<2;q++){
+          const v=parts[q][j],b=371+q*152;
+          s+=arrow(a,b-19,v.dx,v.dy,38,'ink',4)+N(a,b+53,v.n,49,'ink','middle');
+        }
+        const unit=1472/bfs.moves;
+        s+=box(64+cum*unit,707,unit*z.n-2,24,z.dy?'edge':'recent');
+        cum+=z.n;
+      }
+      s+=line(64,447,1536,'ink',2)+T(64,677,'가로 '+gapX+'회와 세로 '+gapY+'회',28)+T(1536,677,'모두 '+bfs.moves+'회 이동',28,'edge','end')+ruler(64,745,1472,bfs.moves);
+      stage(sl,s,'위는 현행 · 아래는 A*','대표 주문　·　화살표는 방향, 큰 숫자는 연속 이동 횟수　·　아래 눈금 한 칸은 이동 1회');
+      desc(sl,parts[0].map(v=>(v.dx?'오른쪽 ':'위쪽 ')+v.n+'회').join(', '));
+    };
+    // 09 · 도로 한 칸마다 목적지를 한 번씩 지정한다.
+    scenes.sweep=sl=>{
+      const u=20,x=616,y=176,X=i=>x+col(i)*u,Y=i=>y+row(i)*u;
+      let s=field(x+9,y+9,900,580,20,'recent')+brackets(x-6,y-6,930,610,22);
+      s+=fill(tiles(roads,roads.reduce((a,i)=>{a[i]=rect(X(i)+4,Y(i)+4,10);return a},[])),'recent')+ident('allGoals')+
+        storeMark(X(S)+9,Y(S)+9,10,'ink','road')+T(64,291,'매장 한 곳에서',36,'past')+ident('caseCount')+
+        T(64,639,'나머지 도로 칸을 한 번씩',33)+T(64,689,'목적지로 지정했다.',33);
+      const svg=stage(sl,s,'',param()+'　·　매장 칸 제외');
+      note(sl,`통행 가능한 ${roads.length}칸에서 매장 한 칸을 빼면 목적지는 ${cases.length}곳입니다.`);
+      const order=[...cases].sort((a,b)=>manhattan(S,a.i)-manhattan(S,b.i));
+      bind(sl,[1600],ms=>{
+        const n=Math.min(order.length,1+Math.floor(ms/1600*order.length)),done=order.slice(0,n);
+        const d=done.map(({i})=>rect(X(i)+1,Y(i)+1,16)).join('');
+        progress(svg,'allGoals',fill(d,'past')+fill(done.map(({i})=>rect(X(i)+6,Y(i)+6,6)).join(''),'edge')+
+          (n===cases.length?'':goalMark(X(done.at(-1).i)+9,Y(done.at(-1).i)+9,11)));
+        progress(svg,'caseCount',N(48,531,n,244)+T(476,524,'곳',60));
+      });
+    };
+    // 10 · 두 축의 단위는 같은 칸 수다. 중복 좌표는 겹친다.
+    scenes.scatter=sl=>{
+      const x=134,y=721,w=850,h=510,max=Math.ceil(roads.length/100)*100;
+      const px=a=>x+a/max*w,py=b=>y-b/max*h;
+      let s=topLine()+T(x,191,'A*가 살핀 칸',22,'soft');
+      for(let j=0;j<=max;j+=100)s+=path(`M${px(j)} ${y-h}V${y}M${x} ${py(j)}h${w}`,'hair',1)+N(px(j),y+32,j,20,'soft','middle')+N(x-18,py(j)+6,j,20,'soft','end');
+      s+=path(`M${x} ${y}L${x+w} ${y-h}`,'ink',2,'8 6')+T(x+w,788,'현행이 살핀 칸',22,'soft','end')+T(405,394,'점선 위에서는 두 탐색량이 같다.',23,'soft','middle');
+      s+=ident('dots')+line(1066,209)+T(1066,265,'A*가 덜 살핀 목적지',32)+ident('fewer')+line(1066,479)+T(1066,543,'같은 수의 칸을 살핀 곳',25)+N(1536,543,valid.filter(d=>d.a===d.b).length,40,'ink','end')+
+        line(1066,588)+T(1066,651,'A*가 더 살핀 곳',25)+N(1536,651,valid.filter(d=>d.a<d.b).length,40,'ink','end')+line(1066,699)+T(1066,759,'도달 불가 '+isolated.length+'곳은 제외했다.',23,'soft');
+      const svg=stage(sl,s,'목적지별 비교','가상 도시 시뮬레이션　·　점 하나는 목적지 한 곳　·　같은 좌표는 겹쳐 표시');
+      note(sl,`도달 가능한 ${valid.length}곳 가운데 ${less}곳에서 A*가 더 적은 칸을 살폈습니다.`);
+      const ordered=[...valid].sort((a,b)=>Number(a.a===a.b)-Number(b.a===b.b)||a.a-b.a);
+      const dots=ordered.map(d=>d.a===d.b?dotAt(px(d.a),py(d.b),7,'paper','ink',3):box(px(d.a)-4,py(d.b)-4,8,8,'edge'));
+      bind(sl,[1300],ms=>{
+        const n=Math.ceil(valid.length*clamp(ms/1300));
+        progress(svg,'dots','<g>'+dots.slice(0,n).join('')+'</g>');
+        progress(svg,'fewer',N(1056,423,ordered.slice(0,n).filter(d=>d.a>d.b).length,146,'edge')+T(1325,415,'곳',49)+T(1536,413,'전체 '+valid.length+'곳',22,'soft','end'));
+      });
+    };
+    // 11 · 같은 구간 안에서만 평균을 낸다.
+    scenes.bands=sl=>{
+      const step=DATA.bins,bins=Array.from({length:Math.ceil(Math.max(...valid.map(d=>d.m))/step)},(_,j)=>valid.filter(d=>d.m>j*step&&d.m<=(j+1)*step));
+      const base=665,unit=.59,w=1372/bins.length;
+      let s=topLine()+T(64,200,'목적지별 평균 탐색량',26)+box(1104,178,23,23,'recent')+T(1141,200,'현행',24)+box(1262,178,23,23,'edge')+T(1299,200,'A*',24)+T(1536,200,'단위  칸',23,'soft','end');
+      for(let j=0;j<=600;j+=200)s+=line(164,base-j*unit)+N(140,base-j*unit+7,j,22,'soft','end');
+      let overlay='';
+      bins.forEach((arr,j)=>{
+        const x=164+w*(j+.5);
+        s+=T(x,713,`${j*step+1}~${(j+1)*step}회`,24,'ink','middle')+T(x,756,arr.length+'곳',22,'soft','middle');
+        if(!arr.length)return;
+        ['a','b'].forEach((key,i)=>{
+          const avg=sum(arr,key)/arr.length,h=avg*unit,l=x-64+i*68;
+          const label=`${j*step+1}~${(j+1)*step}회, 목적지 ${arr.length}곳, ${methods[i].name} 평균 ${avg.toFixed(1)}칸`;
+          const bar=`<g role="img" aria-label="${label}">`+box(l,base-h,60,h,i?'edge':'recent')+N(l+30,base-h-13,avg.toFixed(1),22,'ink','middle')+'</g>';
+          if(i)overlay+=bar;else s+=bar;
+        });
+      });
+      const chart=stage(sl,s+'<g data-step="1">'+overlay+'</g>','최단 이동 횟수별 비교','도달 가능한 '+valid.length+'곳　·　가로축은 최단 이동 횟수　·　소수점 둘째 자리에서 반올림');
+      chart.removeAttribute('aria-hidden');
+      chart.setAttribute('role','group');
+      chart.setAttribute('aria-label','최단 이동 횟수 구간별 평균 탐색량 비교');
+      chart.querySelectorAll('text,path').forEach(e=>e.setAttribute('aria-hidden','true'));
+    };
+    // 12 · 일치 여부별로 정렬한 칸과 예외 목록
+    scenes.exceptions=sl=>{
+      let s=topLine()+T(64,224,'경로 일치',28)+N(278,228,good,48,'edge','end')+T(290,224,'곳',26)+T(455,224,'경로 불일치',28)+N(681,228,different.length,48,'edge','end')+T(697,224,'곳',26);
+      valid.forEach((d,j)=>{
+        const x=64+j%31*23,y=277+Math.floor(j/31)*23;
+        s+=j<good?twotone(x,y,20):twotone(x,y,20,'edge','white');
+      });
+      s+=T(64,779,'도달 가능한 '+valid.length+'곳을 경로 일치 여부로 정렬했다.',22,'soft');
+      const x=830;
+      s+=T(x,220,'목적지 좌표',23,'soft')+T(1170,220,'이동 횟수',23,'soft','end')+T(1353,220,'현행 탐색',23,'soft','end')+T(1536,220,'A* 탐색',23,'soft','end');
+      different.forEach(({i,m,a,b},j)=>{
+        const y=294+j*63,c=i===sample?'white':'ink';
+        if(i===sample)s+=box(x-12,y-40,730,58,'edge');
+        else s+=line(x,y-40);
+        s+=N(x,y,coord(i),27,c)+T(1170,y,m+'회',26,c,'end')+T(1353,y,a+'칸',26,c,'end')+T(1536,y,b+'칸',26,c,'end');
+      });
+      s+=line(x,759,1536,'ink',2);
+      stage(sl,s,'최단 거리 대조','가상 도시 시뮬레이션　·　좌표는 왼쪽 위부터 열, 행 순서');
+      note(sl,`${valid.length}곳 모두 이동 횟수가 같았고, ${different.length}곳은 지나간 길이 달랐습니다. 첫 번째 목적지 ${coord(sample)}를 보겠습니다.`);
+    };
+    // 13 · 처음 갈라지는 지점과 다시 만나는 지점 사이만 확대한다.
+    scenes.split=sl=>{
+      const [a,b]=samplePair,first=a.route.findIndex((i,j)=>i!==b.route[j])-1;
+      const last=a.route.findIndex((i,j)=>j>first&&i===b.route[j]);
+      const u=a.route[first],v=a.route[last],p=75,x=64,y=187,l=col(u)-3,t=row(v)-2;
+      const center=i=>[x+(col(i)-l+.5)*p,y+(row(i)-t+.5)*p];
+      const lineD=r=>r.route.slice(first,last+1).map((i,j)=>(j?'L':'M')+center(i).join(' ')).join('');
+      const [ux,uy]=center(u),[vx,vy]=center(v);
+      const s=topLine()+crop(x,y,l,t,12,8,p/15)+ident('routePair')+dotAt(ux,uy,13,'ink','white',4)+dotAt(vx,vy,13,'ink','white',4)+
+        T(1017,234,'갈라진 구간',30,'soft')+N(1007,402,last-first,172,'edge')+T(1134,395,'회 이동',48)+
+        path('M1017 477H1070','ink',9)+T(1091,487,'현행은 오른쪽부터',28)+ident('altLabel')+
+        line(1017,622,1536,'ink',2)+T(1017,687,'매장에서 고객까지',27,'soft')+T(1017,754,'두 경로 모두 '+a.moves+'회 이동',39);
+      const svg=stage(sl,s,'고객 '+coord(sample),'가상 도시 시뮬레이션　·　검은 점은 갈림길과 합류 지점');
+      note(sl,`${coord(u)}에서 ${coord(v)}까지 현행은 오른쪽, A*는 위쪽부터 갑니다. 두 방식 모두 전체 ${a.moves}회, 이 구간은 ${last-first}회입니다.`);
+      bind(sl,[740,1480],ms=>{
+        const dash=j=>`${clamp((ms-j*740)/740)*(last-first)*p} 2000`;
+        progress(svg,'routePair',path(lineD(a),'white',14,dash(0))+path(lineD(a),'ink',9,dash(0))+path(lineD(b),'white',14,dash(1))+path(lineD(b),'route',9,dash(1)));
+        progress(svg,'altLabel',ms>740?path('M1017 556H1070','route',9)+T(1091,566,'A*는 위쪽부터',28):'');
+      });
+    };
+
+    // 14 · 도로 연결이 끊긴 한 칸
+    scenes.island=sl=>{
+      const {i,a,b}=isolated[0],p=78,x=64,y=192,l=col(i)-5,t=row(i)-3;
+      const cx=x+p*5.5,cy=y+p*3.5;
+      let s=topLine()+crop(x,y,l,t,11,7,p/15,ident('surround'))+
+        goalMark(cx,cy,25)+brackets(cx-37,cy-37,74,74,18,'ink');
+      DATA.ways.forEach(([dx,dy])=>{
+        const u=cx+dx*p,v=cy+dy*p;
+        s+=path(`M${u-9} ${v-9}l18 18M${u-9} ${v+9}l18 -18`,'muted',4);
+      });
+      s+=T(984,230,'고객이 있는 칸',27,'soft')+N(974,345,coord(i),98)+T(984,426,'이어지는 도로가 없다.',38);
+      s+=line(984,482,1536,'ink',2)+T(984,541,'현행이 살핀 칸',26)+N(1536,542,a,44,'edge','end')+
+        line(984,582)+T(984,641,'A*가 살핀 칸',26)+N(1536,642,b,44,'edge','end')+line(984,682)+T(984,746,'두 방식 모두 경로를 찾지 못했다.',28);
+      const svg=stage(sl,s,'도달 불가 '+isolated.length+'곳','가상 도시 시뮬레이션　·　× 표시는 통행할 수 없는 이웃 칸');
+      const run=search(methods[0],i);
+      const local=run.visits.filter(z=>col(z)>=l&&col(z)<l+11&&row(z)>=t&&row(z)<t+7);
+      bind(sl,[1250],ms=>progress(svg,'surround',shade(local.slice(0,Math.ceil(local.length*clamp(ms/1250))))));
+      note(sl,`고립된 목적지는 ${coord(i)}입니다. 연결된 ${a}칸을 다 살펴도 경로를 찾지 못했습니다.`);
+    };
+    // 16 · 전체 요청으로 분모 복구
+    scenes.ledger=sl=>{
+      const max=total('a'),wide=1416,delta=max-total('b'),pct=(delta*100/max).toFixed(1);
+      const lanes=['a','b'].map((key,j)=>{
+        const y=261+j*180,pos=64+wide*sum(valid,key)/max,len=wide*sum(isolated,key)/max;
+        return T(64,y,methods[j].kind,35)+N(210,y+1,fmt(sum(valid,key)),47)+
+          T(495,y,'+',38,'soft')+N(565,y+1,fmt(sum(isolated,key)),47,'past')+
+          T(745,y,'=',38,'soft')+N(1536,y+4,fmt(total(key)),72,'inkAuto','end')+
+          box(64,y+32,wide,44,'night')+box(64,y+32,pos-64,44,j?'past':'recent')+box(pos,y+32,len,44,'paper');
+      });
+      let s=topLine()+T(210,193,'도달 가능 '+valid.length+'곳',22,'soft')+T(565,193,'도달 불가 '+isolated.length+'곳',22,'soft')+T(1536,193,'합계  /  칸',22,'soft','end')+
+        lanes.join('')+ruler(64,544,wide,48,'soft')+ident('savings');
+      const svg=stage(sl,s,'전체 '+cases.length+'곳','가상 도시 시뮬레이션　·　목적지별 1회 실행　·　감소율은 현행 대비');
+      bind(sl,[0,800],ms=>{
+        const p=smooth(ms/800);
+        progress(svg,'savings',p?`<g opacity="${p}">`+T(64,664,'전체 탐색량',32,'soft')+T(64,738,fmt(delta)+'칸 감소',49)+N(1526,754,pct+'%',174,'past','end')+'</g>':'');
+      });
+      note(sl,`현행 ${fmt(max)}칸, A* ${fmt(total('b'))}칸입니다. 총 ${fmt(delta)}칸, ${pct}% 줄었습니다.`);
+    };
+    // 17 · 지도에서 추출한 4:3 현장 자료
+    scenes.people=sl=>{
+      const slot=sl.querySelector('.slot svg');
+      if(slot)slot.innerHTML=`<svg viewBox="390 60 210 157.5" width="672" height="504" overflow="hidden" data-bleed="">${lot+shade(astar.visits)+routeLine(points(astar),4)}</svg>`+brackets(1,1,670,502,27);
+      let s=topLine()+T(803,258,'“',119,'edge')+T(804,344,'길을 더 빨리',74,'ink','start','display')+
+        T(804,443,'찾았다는 뜻인가요?”',74,'ink','start','display')+T(808,523,'배차 운영팀',25,'soft')+
+        line(808,599,1536,'ink',2)+T(808,661,'아직 응답 시간은 재지 않았다.',32)+T(808,720,'후보를 정렬하는 데도 시간이 든다.',32);
+      stage(sl,s,'운영 검토','가상 배달 플랫폼　·　배차 운영팀 회의');
+      desc(sl,'운영팀이 길을 더 빨리 찾았는지 물었습니다. 아직 응답 시간은 재지 않았습니다.');
+    };
+    // 18 · 동일한 요청의 분기와 합류
+    scenes.trial=sl=>{
+      const y=430;
+      let s=topLine()+field(84,290,1440,280,20,'ghost')+
+        path('M112 430H392V330H1130V430H1480','paper',20)+path('M392 430V530H1130V430','paper',20)+
+        path('M112 430H392V330H1130V430H1480','ink',5)+
+        storeMark(112,y,20)+goalMark(1480,y,22)+dotAt(392,y,9,'ink')+dotAt(1130,y,9,'ink')+
+        T(64,227,'주문 접수',35)+T(392,227,'도로 정보 고정',35)+T(1130,227,'결과 대조',35)+T(1536,227,'판정',35,'ink','end')+
+        T(565,305,'현행 경로만 고객에게 안내',28)+arrow(974,330,1,0,35,'ink',5)+
+        T(64,474,'같은 주문',25)+T(1456,493,'전환 보류',25,'soft','end');
+      s+=ident('parallel')+line(64,627,1536,'ink',2)+T(64,692,'먼저 확인할 것',25,'soft')+T(64,754,'도달 여부와 최단 거리',38)+
+        T(818,692,'그다음 비교할 것',25,'soft')+T(818,754,'응답 시간의 중앙값과 95백분위수',38);
+      const svg=stage(sl,s,'병행 실험 제안','실험 설계안　·　두 방식의 결과가 다르면 해당 요청을 재검토');
+      bind(sl,[0,940],ms=>{
+        const p=clamp(ms/940);
+        progress(svg,'parallel',p?path('M392 430V530H1130V430','edge',6,`${p*938} 1000`)+
+          T(565,505,'같은 요청을 A*로 한 번 더 계산',28,'edge')+(p>.78?arrow(974,530,1,0,35,'edge',5):''):'');
+      });
+      desc(sl,'현행 결과만 안내하고 A*를 병행한다. 도달 여부와 최단 거리를 대조한 뒤 응답 시간의 중앙값과 95백분위수를 비교한다.');
+    };
+    // 19 · 서로 다른 두 구간을 닫아 하나의 비교 지점으로 보낸다.
+    scenes.close=sl=>{
+      let s=field(78,194,1450,576,24,'recent',3);
+      const a=samplePair[0],b=samplePair[1],j=a.route.findIndex((i,k)=>i!==b.route[k])-1,k=a.route.findIndex((i,q)=>q>j&&i===b.route[q]);
+      const lower=1134,base=690,pitch=68;
+      const d=r=>r.route.slice(j,k+1).map((i,z)=>(z?'L':'M')+(lower+(col(i)-col(a.route[j]))*pitch)+' '+(base+(row(i)-row(a.route[j]))*pitch)).join('');
+      const ex=lower+(col(a.route[k])-col(a.route[j]))*pitch,ey=base+(row(a.route[k])-row(a.route[j]))*pitch;
+      s+=box(64,239,994,393,'edge')+T(58,377,'같은 주문으로',111,'white','start','display')+T(58,525,'두 방식을 돌려 봅시다.',100,'white','start','display');
+      s+=T(66,601,'고객에게는 검증된 현행 경로를 안내합니다.',32,'past');
+      s+=path(d(a),'past',5,'9 8')+path(d(b),'past',5,'9 8')+ident('finish')+storeMark(lower,base,20,'ink','white')+goalMark(ex,ey,22,'ink','white');
+      s+=T(lower,759,'갈림길',24,'past','middle')+T(ex,ey-55,'합류',24,'past','middle');
+      const svg=stage(sl,s,'', '배차 운영팀 · 경로 개발팀　/　병행 실험 제안');
+      bind(sl,[1120],ms=>{
+        const dash=`${clamp(ms/1120)*(k-j)*pitch} 2000`;
+        progress(svg,'finish',path(d(a),'paper',9,dash)+path(d(b),'white',15,dash)+path(d(b),'route',9,dash));
+      });
+      desc(sl,'같은 주문으로 두 방식을 돌려 봅시다. 고객에게는 검증된 현행 경로를 안내합니다.');
+    };
+    document.querySelectorAll('.slide[data-scene]').forEach(sl=>scenes[sl.dataset.scene]?.(sl));
+    // 긴 제목과 폰트 대체에 대응한다. 모든 계산은 스케일 전 논리 px 기준이다.
+    function fitTitles(){
+      document.querySelectorAll('.slide h2, #c23 h3').forEach(h=>{
+        h.style.fontSize='';
+        const width=h.parentElement.querySelector('.tag,.itinerary')?.offsetWidth||0;
+        const avail=1472-(width?width+38:0);
+        if(h.scrollWidth>avail)h.style.fontSize=Math.floor(parseFloat(getComputedStyle(h).fontSize)*avail/h.scrollWidth)+'px';
+      });
+    }
+    fitTitles();
+    document.fonts?.ready.then(fitTitles);
+    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{
+      if(e.matches&&!Deck.exporting){
+        Deck.go(Deck.index,Deck.steps());
+        controllers.get(Deck.slides[Deck.index])?.play(Deck.steps(),true);
+      }
+    });
+
+})();
+</script>
+</body>
+</html>

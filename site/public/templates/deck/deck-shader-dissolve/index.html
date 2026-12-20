@@ -1,0 +1,2059 @@
+<!doctype html>
+<!-- 고치는 법
+  색과 서체는 두 번째 style의 :root에서, 수치와 시각은 DATA에서 고칩니다.
+  장은 번호 주석부터 section 끝까지 복사하거나 삭제합니다. 번호와 진행률은 자동입니다.
+  발표 메모는 각 aside.notes, 차트와 평면은 DATA.wings 및 types를 함께 사용합니다.
+  풍경 사진은 Solbada.setPhoto(0|1|2, 디코딩한 이미지, 가로 중심, 세로 중심)으로 교체합니다.
+  발표는 방향키, 노트는 S, 인쇄는 ?export. 공통 엔진은 check_deck.py로 동기화합니다.
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>솔바다 별채 · 해안 리조트 기본설계안</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&amp;family=Noto+Serif+KR:wght@500&amp;display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style id="deck-base">
+/*! deck_base.css v1.0 · design-diversity 'HTML 발표' 공통 엔진 CSS · 2026-11-28
+ * <style id="deck-base">에 그대로 인라인한다(수정 금지). 팩 CSS는 그 뒤 <style>에서 덮어쓴다.
+ * 팩이 :root에서 재정의하는 변수
+ *   --deck-letterbox 레터박스 · --deck-ui-fg 장 번호·진행 막대 색 · --deck-accent 그리드 선택 테두리 · --deck-focus 포커스 링
+ *   --deck-dur / --deck-ease 장 전환 · --deck-step-dur 기본 빌드 페이드 · --deck-ui-font 장 번호 글꼴
+ *   --deck-panel-bg / --deck-panel-fg / --deck-panel-w 발표자 보기 · --deck-grid-bg 그리드 바탕
+ * 단계 요소의 기본 페이드는 :where()라 특이성이 0이다. 팩 규칙이 언제나 이기므로 단계 요소에 opacity를 직접 주지 않는다.
+ */
+:root{--deck-letterbox:#0b0b0c;--deck-ui-fg:currentColor;--deck-accent:#ffd21f;--deck-focus:#ffd21f;--deck-dur:.42s;--deck-ease:cubic-bezier(.2,.7,.2,1);--deck-step-dur:.45s;--deck-ui-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--deck-panel-bg:#141414;--deck-panel-fg:#ececec;--deck-panel-w:400px;--deck-grid-bg:#0b0b0c}
+html,body{margin:0;height:100%}
+body{background:var(--deck-letterbox);overflow:hidden}
+.deck{position:absolute;left:var(--deck-cx,50%);top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--deck-scale,1));transform-origin:50% 50%;overflow:hidden}
+.slide{position:absolute;left:0;top:0;width:1600px;height:900px;box-sizing:border-box;overflow:hidden;opacity:0;visibility:hidden;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s linear var(--deck-dur)}
+.slide.is-active{opacity:1;visibility:visible;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s}
+.slide>.notes{display:none}
+:where(.slide [data-step]:not([data-build=custom])){opacity:0;transition:opacity var(--deck-step-dur) var(--deck-ease)}
+:where(.slide [data-step].on:not([data-build=custom])){opacity:1}
+.deck-num{position:absolute;right:48px;bottom:30px;z-index:5;font:500 14px/1 var(--deck-ui-font);letter-spacing:.08em;color:var(--deck-ui-fg);opacity:.6;pointer-events:none}
+.deck-ui{position:absolute;left:0;right:0;bottom:0;z-index:20;color:var(--deck-ui-fg);pointer-events:none}
+.deck-progress{position:absolute;left:0;right:0;bottom:0;height:4px}
+.deck-progress i{display:block;width:0;height:100%;background:currentColor;opacity:.45;transition:width .5s var(--deck-ease)}
+.deck-goto{position:absolute;left:48px;bottom:22px;padding:6px 12px;font:600 18px/1.2 var(--deck-ui-font);background:var(--deck-panel-bg);color:var(--deck-panel-fg);opacity:0;transition:opacity .15s}
+.deck-goto.on{opacity:1}
+.deck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.deck :focus-visible,.deck-panel :focus-visible{outline:3px solid var(--deck-focus);outline-offset:3px}
+.deck-black .deck{visibility:hidden}
+/* G — 그리드 */
+.deck.is-grid{background:var(--deck-grid-bg)}
+.deck.is-grid .slide{opacity:1;visibility:visible;transform-origin:0 0;cursor:pointer;transition:opacity .25s}
+.deck.is-grid .slide.is-active{transition:transform .4s var(--deck-ease)}
+.deck.is-grid .slide *{pointer-events:none}
+.deck.is-grid .slide.is-sel{outline:calc(4px / var(--deck-gsc,.2)) solid var(--deck-accent)}
+.deck.is-grid .deck-ui{display:none}
+.deck-gl{position:absolute;inset:0;z-index:30;display:none;pointer-events:none;font:500 13px/1.2 var(--deck-ui-font);color:var(--deck-panel-fg)}
+.deck.is-grid .deck-gl{display:block}
+.deck-gl span{position:absolute;white-space:pre;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+/* S — 발표자 보기 */
+.deck-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;box-sizing:border-box;width:var(--deck-panel-w);padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--deck-panel-bg);color:var(--deck-panel-fg);font:16px/1.6 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:auto;word-break:keep-all;overflow-wrap:break-word}
+.deck-panel[hidden]{display:none}
+.deck-panel header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dp-pos{font:600 13px/1.4 var(--deck-ui-font);letter-spacing:.04em}
+.dp-time{font:600 36px/1 var(--deck-ui-font);font-variant-numeric:tabular-nums;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.dp-step,.dp-next{margin:0;font:500 13px/1.4 var(--deck-ui-font);opacity:.7}
+.dp-next{padding-top:12px;border-top:1px solid}
+.dp-notes{flex:1;font-size:20px;line-height:1.65;overflow:auto}
+.dp-notes p{margin:0 0 .7em}
+.deck-panel footer{display:flex;gap:8px}
+.deck-panel footer button{padding:8px 12px;font:500 13px/1 system-ui,sans-serif;color:inherit;background:none;border:1px solid;border-radius:2px;cursor:pointer;opacity:.8}
+body.deck-pw{overflow:auto;background:var(--deck-panel-bg)}
+.deck-pw .deck-panel{position:static;width:auto;min-height:100vh}
+.deck-pw .dp-pop{display:none}
+/* ?export · 인쇄 — 전 장 최종 빌드, 세로 적층, 장마다 쪽 나눔 */
+html.deck-export,html.deck-export body{height:auto;overflow:visible}
+html.deck-export .deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}
+html.deck-export .slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page}
+html.deck-export .slide [data-step]:not([data-build=custom]){opacity:1}
+html.deck-export *,html.deck-export *::before,html.deck-export *::after{transition:none!important;animation:none!important}
+html.deck-export .deck-ui,html.deck-export .deck-gl,html.deck-export .deck-panel{display:none}
+@page{size:1600px 900px;margin:0}
+@media print{html,body{height:auto;overflow:visible}.deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}.slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide [data-step]:not([data-build=custom]){opacity:1}.deck-ui,.deck-gl,.deck-panel,.deck-sr{display:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.deck *,.deck *::before,.deck *::after{transition-duration:0s!important;animation:none!important}.slide{transition:none!important}}
+</style>
+<style>
+:root{
+ --paper:#F3F0E9;--ink:#1B1A17;--sand:#CDBFA6;--cream:#fff9ee;--body:#49433a;--muted:#675f53;
+ --umber:#605448;--copper:#895832;--sandlight:#e1d7c5;--arch:#695341;--night:#15232b;--gold:#ffd392;
+ --serif:"Noto Serif KR","AppleMyungjo","Batang",serif;--num:"Cormorant Garamond",Georgia,serif;
+ --sans:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif;
+ --deck-letterbox:var(--ink);--deck-ui-font:var(--sans);--deck-ui-fg:var(--copper);--deck-accent:var(--gold);
+ --deck-focus:var(--gold);--deck-panel-bg:var(--night);--deck-panel-fg:var(--cream);--deck-grid-bg:var(--ink);
+ --deck-dur:.32s;--deck-step-dur:.48s;--deck-ease:cubic-bezier(.22,.68,.23,1)
+}
+.slide{font:500 26px/1.58 var(--serif);color:var(--ink);background:var(--paper);word-break:keep-all;letter-spacing:-.03em;font-variant-numeric:tabular-nums;isolation:isolate}
+.slide *{box-sizing:border-box}
+h1,h2,h3,p,figure,blockquote{margin:0;font-weight:500}
+.slide[data-theme="dark"]{color:var(--cream);background:var(--night)}
+.deck[data-theme="dark"] .deck-ui{color:var(--gold)}
+.light,.shade,.light canvas,.art,.full{position:absolute;inset:0;width:1600px;height:900px}
+.light{background:var(--sand);overflow:hidden}
+.light canvas{display:block}
+    .shade{background:linear-gradient(transparent 75%,rgba(24,20,15,.15) 84%,rgba(15,14,12,.64));pointer-events:none}
+    .time{position:absolute;left:54px;bottom:40px;display:flex;align-items:center;gap:20px;color:var(--cream);white-space:nowrap}
+    .time b{font:500 56px/1 var(--num);letter-spacing:-.035em;font-variant-numeric:lining-nums tabular-nums}
+    .time i{width:52px;height:1px;background:currentColor;opacity:.8;margin-top:6px}
+    .time span{font-size:23px;letter-spacing:-.025em;padding-top:5px}
+    .leaf{position:absolute;right:0;top:0;height:900px;width:352px;padding-inline:40px;background:var(--paper);overflow:hidden}
+    .rooms{width:480px;visibility:visible}
+    .rubric{position:absolute;top:53px;display:flex;align-items:center;gap:14px;white-space:nowrap;font-size:20px;letter-spacing:.035em}
+    .rubric svg{width:47px;height:38px;color:var(--copper)}
+    .leaf h2{position:absolute;top:164px;left:36.8px;font:500 84px/1.21 var(--serif);letter-spacing:-.044em;white-space:nowrap;width:max-content;transform-origin:left center}
+    .rooms h2{top:171px;font-size:74px;line-height:1.31;word-spacing:-.055em;transform:scaleX(.84)}
+    .copy{position:absolute;top:390px;left:39.2px;width:max-content;white-space:nowrap;font-size:28px;line-height:1.6;color:var(--body);letter-spacing:-.038em;transform-origin:left center}
+    .datum{position:absolute;top:531px;left:0;width:100%;height:1px;background:var(--sand)}
+    .datum::after{content:"";position:absolute;left:40px;top:-2.1248px;width:5.2496px;height:5.2496px;background:var(--copper);border-radius:50%}
+    .stat{position:absolute;top:604px;display:flex;align-items:baseline;gap:7.68px;font-size:26px;white-space:nowrap}
+    .stat b{font:500 90px/1 var(--num);letter-spacing:-.045em;font-variant-numeric:lining-nums tabular-nums}
+    .stat small{position:absolute;top:104px;font:500 19px/1.4 var(--serif);color:var(--umber);letter-spacing:-.015em}
+    .distance .stat{top:584px}
+    .distance .stat small{left:177.6px;top:41px}
+    .section{position:absolute;left:40px;top:686px;width:272px;height:84px}
+    .plan{position:absolute;right:40px;top:596px;width:256px;height:172px}
+    .source,.slide .deck-num{position:absolute;bottom:40px;font:500 16px/1.4 var(--sans);color:var(--muted);letter-spacing:-.012em;white-space:nowrap}
+    .slide .deck-num{right:40px;font-variant-numeric:tabular-nums;letter-spacing:.04em;opacity:1}
+
+.slide[data-theme="dark"] .deck-num{color:var(--cream)}
+.slide .deck-num{right:40px;bottom:40px}
+.slide .source{left:58px;bottom:40px}
+.slide[data-theme="dark"] .source{color:var(--cream)}
+.slide .leaf .source{left:40px}
+.rubric svg{flex:none}
+.leaf{z-index:3}
+.time{z-index:2}
+.at{position:absolute;left:var(--x);top:var(--y)}
+.num,.big{font:500 1em/1 var(--num);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.035em}
+.big{font-size:108px}
+h2,blockquote{font:500 62px/1.34 var(--serif);letter-spacing:-.044em}
+h2.poster{font-size:86px;line-height:1.3}
+h2.chapter{font-size:102px;line-height:1.26}
+.prose{font-size:28px;line-height:1.62;color:var(--body)}
+.label{font:500 20px/1.5 var(--sans);letter-spacing:.02em;color:var(--umber)}
+.rule{position:absolute;height:1px;background:var(--sand);left:0;right:0;top:531px}
+.rule:before{content:"";width:6px;height:6px;position:absolute;left:var(--pin,58px);top:-2.5px;background:var(--copper);border-radius:50%}
+.plate-label{display:flex;align-items:center;gap:17px;font-size:22px;white-space:nowrap;letter-spacing:.025em}
+.mark{width:48px;height:38px;color:var(--copper);fill:none;stroke:currentColor}
+[data-theme="dark"] .mark{color:var(--gold)}
+[data-theme="dark"] .prose,[data-theme="dark"] .label{color:var(--cream)}
+.plate-label:after{content:"";width:65px;height:1px;background:currentColor;opacity:.65}
+.ruler{color:var(--arch);stroke:currentColor;fill:none;stroke-width:1.5;stroke-linejoin:round}
+.ruler text,.drawing text{fill:var(--ink);stroke:none;font:500 23px var(--serif);letter-spacing:-.028em}
+.ruler .dim,.drawing .dim{fill:var(--umber);font:500 20px var(--sans);letter-spacing:0}
+.ruler .fill{fill:var(--sandlight)}.ruler .paper{fill:var(--paper)}
+.ruler .highlight{fill:var(--copper);stroke:none}
+.ruler .fine{stroke-width:1;stroke:var(--sand)}
+.ruler .dash{stroke-dasharray:6 6}
+.ruler .measure{stroke:var(--copper);stroke-width:1.3}
+[data-build="custom"].trace{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .9s var(--deck-ease)}
+[data-build="custom"].trace.on{stroke-dashoffset:0}
+.caption{font:500 16px/1.4 var(--sans);letter-spacing:0;color:var(--muted)}
+.under{background:linear-gradient(transparent 50%,rgba(14,18,20,.32) 68%,rgba(13,17,20,.89))}
+.eyeline{background:linear-gradient(180deg,rgba(15,22,28,.58),transparent 45%)}
+.pair{width:683px;position:absolute;top:191px}
+.pair h3{font-size:34px;letter-spacing:-.035em}
+.pair .label{position:absolute;right:0;top:12px}
+.pair svg{width:683px;height:375px;display:block}
+.pair p{border-top:1px solid var(--sand);padding-top:22px;font-size:26px}
+.slot{width:840px;height:630px;background:var(--sand);aspect-ratio:4/3}
+.slot canvas,.slot img{width:100%;height:100%;display:block;object-fit:cover}
+.slot figcaption{margin-top:12px;text-align:right}
+.people{width:510px;border-top:1px solid var(--sand);padding-top:17px;font-size:30px}
+.people span{display:inline-block;width:128px;color:var(--copper);font:500 21px var(--sans)}
+.people p{font-size:25px;margin:8px 0 0 128px;color:var(--body)}
+.nightchart text{fill:var(--cream);font:500 23px var(--serif)}
+.nightchart text.hour{font:500 54px var(--num);font-variant-numeric:lining-nums tabular-nums}
+.nightchart .tick{fill:var(--gold)}
+.nightchart .beam{stroke:var(--gold);fill:none;stroke-width:1.25}
+@media (prefers-reduced-motion: reduce){.trace{stroke-dashoffset:0!important}}
+</style>
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+<defs>
+          <g id="c14-tide" stroke-width="1.55">
+              <path d="M9 19a15 15 0 0 1 30 0M0 19.5h48M6 24h36M12 28.5h24M19 33h10"/>
+            </g>
+
+<pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V6" stroke="var(--sand)" stroke-width="1.6"/></pattern>
+<pattern id="planks" width="11" height="9" patternUnits="userSpaceOnUse"><path d="M0 0V9" stroke="var(--arch)" stroke-width="1.15"/></pattern>
+</defs></svg>
+<div class="deck">
+<!-- 01 · 표지 -->
+<section class="slide" data-title="솔바다 별채" data-scene="cover">
+  <div class="light" role="img" aria-label="해가 기운 서쪽 해안의 모래 능선과 억새"></div>
+  <div class="shade"></div><div class="time"></div>
+    <div class="leaf distance">
+      <div class="rubric">
+        <svg viewBox="0 0 48 38" fill="none" stroke="currentColor" aria-hidden="true">
+          <use href="#c14-tide"/>
+        </svg>
+        해안 리조트 제안서
+      </div>
+      <h2>솔바다<br>별채</h2>
+      <p class="copy">모래 언덕을 넘으면<br>바다가 펼쳐집니다.</p>
+      <div class="datum"></div>
+      <p class="stat"><b data-v="walk"></b>m<small>해변까지</small></p>
+      <svg class="section" viewBox="0 0 272 84" fill="none" stroke="var(--arch)" stroke-width="1.25" aria-hidden="true">
+        <path d="M0 55H39C63 55 80 39 99 36S136 39 158 38 197 27 214 27H272M0 60H32M0 65H20M217 27V8H260V27M208 8V5H268V8ZM223 9V26M245 9V26M250 9V26M257 9V26"/>
+        <path d="M31 61Q74 53 93 43T153 42Q181 42 219 32H272M60 61Q88 47 121 47T190 42L222 36H272" opacity=".5"/>
+        <path d="M33 70V81M33 75.5H238M238 70V81M33 62V70M238 40V70M37 72l-8 7M242 72l-8 7" stroke-width=".9"/>
+      </svg>
+      <p class="source">솔바다 별채 기본설계안</p>
+    </div>
+  <aside class="notes">해변과 별채 사이에 모래 언덕이 있습니다. 오늘은 손님이 이 길을 걷고 방으로 돌아와 해가 지는 모습을 보는 순서로 설계안을 설명하겠습니다.</aside>
+</section>
+
+<!-- 02 · 해안 배치도 -->
+<section class="slide" data-title="별채에서 해변까지">
+  <canvas class="art" data-art="site" role="img" aria-label="왼쪽은 서쪽 바다, 가운데는 사구, 오른쪽은 소나무 숲과 세 동의 별채"></canvas>
+  <div class="at plate-label" style="--x:574px;--y:62px">해안 배치도</div>
+  <h2 class="at" style="--x:570px;--y:134px">별채에서 해변까지 <span class="num" style="font-size:86px" data-v="walk"></span>m</h2>
+  <p class="at prose" style="--x:574px;--y:272px">솔숲을 나서면 모래 언덕이 바다를 가립니다.<br>능선에 올라서야 수평선이 보입니다.</p>
+  <svg class="full ruler" viewBox="0 0 1600 900" role="img" aria-label="별채에서 솔숲과 사구를 지나 서쪽 해변에 닿는 산책로">
+    <g fill="var(--cream)" stroke="var(--cream)"><path d="M182 523H78l18-8m-18 8 18 8" fill="none"/><text x="80" y="500" style="fill:var(--cream)">서쪽 바다</text></g>
+    <path d="M1260 630L1020 570 760 616 546 531 356 554" stroke="var(--paper)" stroke-width="9"/>
+    <path d="M1260 630L1020 570 760 616 546 531 356 554" stroke-dasharray="4 6"/>
+    <g data-step="1">
+      <path class="trace" data-step="1" data-build="custom" pathLength="1" d="M1260 630L1020 570 760 616 546 531 356 554" stroke="var(--copper)" stroke-width="4"/>
+      <g stroke-width="3" class="paper"><circle cx="1260" cy="630" r="8"/><circle cx="1020" cy="570" r="8"/><circle cx="760" cy="616" r="8"/><circle cx="356" cy="554" r="8"/></g>
+      <path d="M356 562v93m404-31v74m260-136v-85m240 161v75"/>
+      <g text-anchor="middle"><text x="356" y="692" style="paint-order:stroke;stroke:var(--paper);stroke-width:7px">해변</text><text x="760" y="737">사구 능선</text><text x="1020" y="459">솔숲</text><text x="1260" y="750">별채 입구</text></g>
+    </g>
+  </svg>
+  <p class="source" style="left:574px">솔바다 별채 기본설계안　·　산책로 기준 거리</p>
+  <aside class="notes">오른쪽 별채 입구에서 출발합니다. 선을 따라 왼쪽 해변까지 짚어 주세요. 지도는 길이 꺾이는 지점을 보여 주는 개념도입니다.</aside>
+</section>
+
+<!-- 03 · 사구 산책로 -->
+<section class="slide" data-title="모래 위의 나무 길" data-theme="dark" data-scene="walk">
+  <div class="light" role="img" aria-label="두 줄의 밧줄 난간을 따라 사구 능선 너머로 이어지는 나무 길"></div>
+  <div class="shade"></div>
+  <h2 class="at poster" style="--x:87px;--y:94px;color:var(--ink)">모래 위에<br>길을 띄웁니다</h2>
+  <div class="time"></div>
+  <aside class="notes">손님이 모래밭을 가로지르며 여러 갈래의 길을 내지 않도록 동선을 하나로 모았습니다. 발밑으로 모래가 움직일 공간을 남깁니다.</aside>
+</section>
+
+<!-- 04 · 산책로 횡단면 -->
+<section class="slide" data-title="사구를 지나는 방식">
+  <canvas class="art" data-art="section" role="img" aria-label="모래 비탈에 독립 기둥을 박고 장선과 나무판을 얹은 횡단면"></canvas>
+  <h2 class="at" style="--x:84px;--y:69px">길 아래로 모래가 흐릅니다</h2>
+  <p class="at prose" style="--x:88px;--y:205px">기둥 사이를 비워 두고<br>그 위에 나무판을 얹습니다.</p>
+  <svg class="full ruler" viewBox="0 0 1600 900" aria-label="산책로 폭과 지면 이격 높이를 표시한 개념 단면" role="img">
+    <g class="measure"><path d="M666 352V227m712 125V227M666 245H1378m-720 8 16-16m696 16 16-16"/>
+    <path d="M1328 443h165m-165 149h165m-19-149v149m-7-142 14-14m-14 163 14-14"/></g>
+    <text text-anchor="middle" x="1022" y="222" data-v="widthLabel"></text>
+    <text text-anchor="end" x="1453" y="526" data-v="gapLabel"></text>
+    <path d="M860 415H490L416 470H222m580 101H412l-61 61H178"/><circle class="highlight" cx="860" cy="415" r="5"/><circle class="highlight" cx="802" cy="571" r="5"/>
+    <text x="223" y="450">목재 장선</text><text x="179" y="613">독립 기둥</text>
+  </svg>
+  <p class="source">사구 산책로　·　개념 단면　　모래 높이는 계절에 따라 달라집니다.</p>
+  <aside class="notes">이격 높이는 설계 지면에서 가장 낮은 보 하단까지 잰 값입니다. 실제 기둥 길이와 기초 형식은 현장 조사 뒤 정합니다.</aside>
+</section>
+
+<!-- 05 · 수평선 -->
+<section class="slide" data-title="능선에서 만나는 바다" data-scene="coast" data-theme="dark">
+  <div class="light" role="img" aria-label="바위가 드문드문 드러난 만과 긴 금빛 물결"></div><div class="full under"></div>
+  <blockquote class="at" style="--x:285px;--y:657px;width:1030px;text-align:center;font-size:55px">“이 바다를 방에서도 볼 수 있을까요?”</blockquote>
+  <div class="time"></div><p class="source" style="left:auto;right:154px">설계 워크숍에서 나온 질문</p>
+  <aside class="notes">산책로 끝에서 다시 객실로 시선을 돌립니다. 이 질문에 답하기 위해 침대에 누운 사람의 눈높이부터 정했습니다.</aside>
+</section>
+
+<!-- 06 · 승인 장면 — 사구, 바다, 별채 -->
+<section class="slide" data-title="열두 객실 모두 서쪽을 향한다" data-scene="original" data-steps="1">
+  <div class="light" role="img" aria-label="해안 사구에서 서쪽 바다를 거쳐 유리창에 노을이 비치는 별채 테라스에 이르는 풍경"></div>
+  <div class="shade"></div><div class="time"></div>
+    <div class="leaf rooms" data-step="1" data-build="custom">
+      <div class="rubric">
+        <svg viewBox="0 0 48 38" fill="none" stroke="currentColor" aria-hidden="true"><use href="#c14-tide"/></svg>
+        솔바다 별채
+      </div>
+      <h2><span data-v="spoken"></span> 객실 모두<br>서쪽을 향한다</h2>
+      <p class="copy">침대에 누워도 사구 너머로<br>해가 지는 모습이 보입니다.</p>
+      <div class="datum"></div>
+      <p class="stat"><b data-v="rooms"></b>실<small>전체 객실</small></p>
+      <svg class="plan" viewBox="0 0 256 172" fill="none" stroke="var(--arch)" aria-label="서쪽으로 테라스를 낸 세 동에 객실이 네 실씩 있습니다" role="img">
+        <defs>
+          <g id="c14-room">
+            <path fill="var(--sandlight)" stroke="none" d="M0 0H13V30H0z"/>
+            <path d="M0 0V30H45V0H0ZM13 0V30M15 4V26M44 22H34V30M34 22V17" stroke-width="1.1"/>
+            <path d="M3 1V29M6 1V29M9 1V29M32 0V12H21V0M21 3H32M26.5 0V3M34 17Q39 17 39 22" stroke-width=".75"/>
+          </g>
+          </defs>
+        <g data-wings></g>
+        <path d="M116 107H124V86H132M187 86H195V65H203" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <path d="M56 107H10l11-5M10 107l11 5" stroke-width="1.6"/>
+        <text x="7" y="94" stroke="none" fill="var(--arch)" font-size="17">서</text>
+      </svg>
+      <p class="source">자료 　솔바다 별채 기본설계안</p>
+    </div>
+  <aside class="notes">앞서 걸은 길을 사구부터 다시 봅니다. 해가 수평선에 닿으면 한 번 넘겨 테라스를 여세요. 세 동의 모든 방에서 같은 방향으로 창을 냈습니다.</aside>
+</section>
+
+<!-- 07 · 시선 단면 -->
+<section class="slide" data-title="세 동의 높이 차">
+  <canvas class="art" data-art="sight" role="img" aria-label="바다에서 멀어질수록 바닥을 높여 앞 동의 지붕 위로 바다가 보이는 별채 단면도"></canvas>
+  <h2 class="at" style="--x:74px;--y:70px">뒤쪽 객실은 한 층씩 높입니다</h2>
+  <p class="at prose" style="--x:78px;--y:190px">침대에서 창밖을 볼 때 앞 동의 지붕이<br>수평선 아래에 오도록 바닥을 올립니다.</p>
+  <svg class="full ruler" viewBox="0 0 1600 900" data-sight role="img" aria-label="세 동의 바닥 높이와 침대에서 바라본 수평 시선"></svg>
+  <p class="source">서쪽 바다에서 동쪽 솔숲까지　·　객실 시선 검토용 단면</p>
+  <aside class="notes">왼쪽이 바다입니다. 첫 동의 바닥을 기준으로 뒤쪽 두 동의 높이를 읽습니다. 다음 단계에서 눈높이 선을 켜고 바로 앞 지붕을 지나는 위치를 짚습니다.</aside>
+</section>
+
+<!-- 08 · 두 평면 비교 -->
+<section class="slide" data-title="두 가지 객실 평면">
+  <h2 class="at" style="--x:74px;--y:54px;font-size:54px">인원에 따라 방의 폭을 달리합니다</h2>
+  <div class="pair" style="left:78px" data-plan="0"></div>
+  <div class="pair" style="right:78px" data-plan="1"></div>
+  <p class="source">객실 평면　·　같은 축척　　면적은 테라스를 제외한 실내 기준입니다.</p>
+  <aside class="notes">두 평면의 왼쪽이 서쪽입니다. 같은 깊이의 방을 옆으로 넓혀 세 번째 잠자리를 넣었습니다. 두 타입 모두 침대 발치에 창이 있습니다.</aside>
+</section>
+
+<!-- 09 · 침대에서 본 풍경 -->
+<section class="slide" data-title="침대에서 본 수평선" data-theme="dark" data-scene="room">
+  <div class="light" aria-label="리넨 이불 너머 통창과 서쪽 만, 창가의 독서등" role="img"></div>
+  <div class="full under"></div>
+  <h2 class="at" style="--x:74px;--y:687px;font-size:53px">누운 자리에서도 바다가 보입니다</h2>
+  <div class="time"></div>
+  <aside class="notes">낮은 침대 끝에서 본 예상 풍경입니다. 침대와 유리 사이에 키가 큰 가구를 두지 않고 커튼은 양쪽 벽 안으로 모읍니다.</aside>
+</section>
+
+<!-- 10 · 숙박 정원 -->
+<section class="slide" data-title="동별 숙박 정원">
+  <h2 class="at" style="--x:78px;--y:68px">하룻밤에 <span class="num" data-v="guests" style="font-size:94px"></span>명이 묵을 수 있습니다</h2>
+  <p class="at prose" style="--x:82px;--y:222px" data-v="capacityLine"></p>
+  <svg class="full ruler" data-capacity viewBox="0 0 1600 900" role="img" aria-label="동별 정원 막대그래프. 침구 한 벌은 한 사람을 나타냅니다."></svg>
+  <p class="source">객실 배정안　·　침구 한 벌당 1명　　전 객실을 정원까지 채웠을 때의 인원입니다.</p>
+  <aside class="notes">동마다 방 수는 같습니다. 마지막 동에만 넓은 방을 배치했습니다. 한 명당 침구 한 벌로 세면 입실 준비에 필요한 수량도 알 수 있습니다.</aside>
+</section>
+
+<!-- 11 · 해가 진 뒤 -->
+<section class="slide" data-title="해가 진 뒤의 테라스" data-theme="dark" data-scene="tea">
+  <div class="light" role="img" aria-label="해가 진 뒤 테라스 나무 탁자에 놓인 찻잔 두 개와 바닷가의 불빛"></div>
+  <div class="shade"></div>
+  <h2 class="at chapter" style="--x:94px;--y:83px">해가 진 뒤의<br>테라스</h2>
+  <div class="time"></div>
+  <aside class="notes">노을이 끝나도 손님은 바깥에 머뭅니다. 찻잔과 발밑은 알아볼 수 있고 건너편 불빛은 그대로 보이는 저녁을 생각했습니다.</aside>
+</section>
+
+<!-- 12 · 간접조명 -->
+<section class="slide" data-title="빛이 닿는 자리" data-theme="dark">
+  <canvas class="art" data-art="lamps" role="img" aria-label="처마 매입등과 데크 하부 조명이 각각 탁자와 발밑을 비추는 야간 단면"></canvas>
+  <h2 class="at" style="--x:84px;--y:79px">불빛은 아래로<br>향하게 합니다</h2>
+  <p class="at prose" style="--x:88px;--y:310px">광원을 처마 안에 숨기고<br>계단 아래에 등 하나를 더 둡니다.</p>
+  <p class="at" style="--x:88px;--y:527px;color:var(--gold)"><span class="big" data-v="kelvin"></span> K</p>
+  <p class="at label" style="--x:90px;--y:650px">테라스 조명의 설계 색온도</p>
+  <svg class="full nightchart" viewBox="0 0 1600 900" aria-hidden="true">
+    <path class="beam" d="M1065 208l85 71h222m-127 379 88 76h156"/>
+    <circle cx="1065" cy="208" r="4" class="tick"/><circle cx="1245" cy="658" r="4" class="tick"/>
+    <text x="1202" y="263">처마 매입등</text><text x="1340" y="718">계단 하부등</text>
+  </svg>
+  <p class="source">테라스 조명 단면　·　기본설계안</p>
+  <aside class="notes">숫자는 빛의 색을 지정하는 값입니다. 밝기와 눈부심은 실제 테라스를 만들어 앉은 자리에서 따로 확인하겠습니다.</aside>
+</section>
+
+<!-- 13 · 저녁 운영 시각 -->
+<section class="slide" data-title="저녁 조명 운영안" data-theme="dark" data-scene="hours">
+  <div class="light" role="img" aria-label="소나무 사이로 별이 뜬 해안 하늘"></div><div class="full under"></div>
+  <h2 class="at" style="--x:80px;--y:68px">밤이 깊어지면 발밑만 밝힙니다</h2>
+  <svg class="full nightchart" data-hours viewBox="0 0 1600 900" role="img" aria-label="일몰부터 소등까지의 조명 운영 시각"></svg>
+  <p class="source">가을철 운영 예시　·　계절에 따라 일몰 시각에 맞춰 조정합니다.</p>
+  <aside class="notes">일몰 때는 두 조명을 함께 켭니다. 저녁 중간에 처마등을 낮추고 밤에는 끕니다. 계단을 비추는 등은 계속 켜 둡니다.</aside>
+</section>
+
+<!-- 14 · 설계팀 -->
+<section class="slide" data-title="현장 검토 담당자">
+  <figure class="slot at" style="--x:0px;--y:112px"><canvas data-art="survey" role="img" aria-label="사구에서 삼각대에 올린 측량기로 수평선을 보는 설계자"></canvas><figcaption class="caption">이미지 교체 · 4:3</figcaption></figure>
+  <div class="at plate-label" style="--x:915px;--y:106px">현장 검토팀</div>
+  <h2 class="at" style="--x:912px;--y:199px;font-size:55px">첫 방에서 확인할<br>세 가지가 있습니다</h2>
+  <div class="at people" style="--x:917px;--y:430px"><span>건축</span>한이현<p>누웠을 때의 시야</p></div>
+  <div class="at people" style="--x:917px;--y:555px"><span>조경</span>윤해진<p>산책로 아래 모래 높이</p></div>
+  <div class="at people" style="--x:917px;--y:680px"><span>조명</span>서지오<p>의자에서 보이는 광원</p></div>
+  <p class="source">솔바다 별채　·　시범 객실 현장 검토</p>
+  <aside class="notes">건축 담당은 침대에서 사진을 남기고 조경 담당은 산책로 시작점과 능선을 측량합니다. 조명 담당은 일몰 뒤에 의자에 앉아 광원이 직접 보이는지 확인합니다.</aside>
+</section>
+
+<!-- 15 · 시범 제작 제안 -->
+<section class="slide" data-title="시범 객실 제작 제안">
+  <canvas class="art" data-art="model" role="img" aria-label="침대와 테라스를 갖춘 한 객실의 지붕과 벽, 바닥을 분리한 축측도"></canvas>
+  <h2 class="at poster" style="--x:82px;--y:114px;font-size:77px">한 방을 먼저<br>짓겠습니다</h2>
+  <p class="at prose" style="--x:86px;--y:374px">바다와 가장 가까운 동에<br>시범 객실을 짓고, 해 질 무렵부터<br>밤까지 직접 묵어 봅니다.</p>
+  <div class="at" style="--x:88px;--y:624px;width:530px;border-top:1px solid var(--sand);padding-top:24px" data-step="1">
+    <p class="label">현장 검토를 마치면</p>
+    <p style="margin-top:13px;font-size:30px">나머지 <span class="num" style="font-size:48px" data-v="rest"></span>실의 실시설계를 확정합니다.</p>
+  </div>
+  <p class="source">시범 객실　·　테라스와 처마를 포함한 실물 크기</p>
+  <aside class="notes">첫 방은 전체 계획에 포함된 객실입니다. 시범 제작 범위에 테라스와 처마, 등기구를 포함하고 시험 숙박 뒤 나머지 객실에 반영합니다.</aside>
+</section>
+
+<!-- 16 · 클로징 -->
+<section class="slide" data-title="첫 객실의 자리" data-theme="dark" data-scene="final">
+  <div class="light" role="img" aria-label="별빛 아래 나무 별채의 창과 수면에 번지는 따스한 조명"></div>
+  <div class="shade"></div>
+  <div class="at plate-label" style="--x:851px;--y:103px">솔바다 별채</div>
+  <h2 class="at" style="--x:846px;--y:185px;font-size:63px">첫 객실의 자리를<br>함께 정해 주십시오</h2>
+  <div class="time"></div>
+  <aside class="notes">시범 객실 한 실의 위치와 제작 범위를 오늘 결정해 주시기 바랍니다. 현장에서 같은 시각에 다시 만나 수평선을 확인하겠습니다.</aside>
+</section>
+</div>
+<script id="deck-engine">
+/*! deck_engine.js v1.0 · design-diversity 'HTML 발표' 공통 엔진 · 2026-11-28
+ * 팩은 이 파일을 <script id="deck-engine">에, deck_base.css를 <style id="deck-base">에 그대로 인라인한다.
+ * (python3 check_deck.py <slug> --sync 가 넣어 준다.) 수정 금지. 확장은 팩 스크립트에서 이벤트·API로 한다.
+ *
+ * 마크업  <div class="deck"><section class="slide" data-title="시장 규모" [data-theme="dark"] [data-steps="n"] [data-num="off"]>
+ *           … <aside class="notes">발표자 노트</aside></section> …</div>
+ * 캔버스  논리 1600×900px. 뷰포트에 맞춰 scale하고 남는 쪽은 --deck-letterbox로 채운다.
+ * 빌드    [data-step="1..n"]: 현재 단계 ≥ n이면 .on. 슬라이드에는 data-at="현재 단계".
+ *         기본 연출은 페이드(특이성 0). data-build="custom"이면 .on만 붙고 연출은 팩 CSS 몫. JS 전용 단계 수는 slide[data-steps].
+ * 조작    → Space PageDown ↓ 클릭 스와이프: 다음 빌드, 끝나면 다음 장 / ← PageUp ↑: 이전(앞 장은 빌드 완료 상태로)
+ *         Home End · 숫자+Enter 그 장 · F 전체화면 · S 발표자 보기(노트·다음 장·경과 시간·'새 창으로')
+ *         G 전체 장 그리드(화살표·Enter·클릭) · B 또는 . 화면 가림 · Esc 닫기
+ *         글쇠는 e.code 기준이라 한글 입력 상태에서도 동작한다.
+ *         input·select·textarea·contenteditable·[data-keys="own"]에 포커스가 있으면 키·스와이프를 가로채지 않는다.
+ *         a·button·label·input·[data-no-advance] 클릭은 넘기지 않는다.
+ * 주소    #/7(1부터) 동기화, 딥링크로 열 수 있다.
+ * 모드    ?export: 전 장을 최종 빌드로 세로 적층, 전환·애니메이션 없음(렌더·PDF용). 인쇄(@page 1600×900)도 같은 상태로 바꾼다.
+ *         prefers-reduced-motion: 전환 없음, 장에 들어가면 빌드가 끝난 상태.
+ * 이벤트  슬라이드 요소에서 발생하고 버블링된다. e.detail =
+ *         slidechange {index, from, prev, slide, step, steps, total, dir, instant}
+ *         stepchange  {index, from(직전 단계, -1=장 진입), slide, step, steps, total, dir, instant}
+ *         instant=true면 애니메이션·타이머 없이 그 단계의 최종 상태를 그린다(export·인쇄·그리드·뒤로 가기·reduced-motion).
+ *         핸들러는 (slide, step)만으로 상태를 다시 그릴 수 있어야 한다(멱등). 엔진 시작은 DOMContentLoaded라
+ *         팩 스크립트가 엔진 뒤에 있어도 첫 이벤트를 받는다.
+ * API     Deck.go(i[,step]) next() prev() · index step total steps(i) slides exporting reduced
+ *         Deck.on(type, fn(detail, e)) · grid([bool]) presenter([bool]) fullscreen()
+ * CSS 훅  .slide.is-active|is-past|is-future · .deck[data-theme=현재 장 data-theme] · .deck.is-grid
+ *         html.deck-export · html.deck-presenting · html[data-deck-ready]
+ */
+(() => {
+'use strict';
+const D = document, H = D.documentElement, W = window;
+const EXP = new URLSearchParams(location.search).has('export');
+const RMQ = W.matchMedia('(prefers-reduced-motion: reduce)'), RM = () => RMQ.matches;
+const OWN = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-keys="own"]';
+const pad = n => String(n).padStart(2, '0');
+const mk = (tag, cls, html) => { const e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fire = (type, sl, d) => sl.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: d }));
+const PANEL = '<header><b class="dp-pos"></b><button type="button" class="dp-time" title="눌러서 0부터 다시">00:00</button></header>' +
+  '<p class="dp-step"></p><div class="dp-notes"></div><p class="dp-next"></p>' +
+  '<footer><button type="button" class="dp-pop">새 창으로</button><button type="button" class="dp-close">닫기 · S</button></footer>';
+let deck, slides = [], STEPS = [], N = 0, cur = -1, step = 0;
+let isGrid = false, gsel = 0, gcols = 5, pres = false, pw = null, t0 = 0, timer = 0;
+let buf = '', bufT = 0, swiped = 0, tx = 0, ty = 0, panel, live, gotoEl, bar, gl;
+
+const stepsOf = sl => Math.max(+sl.dataset.steps || 0, ...[...sl.querySelectorAll('[data-step]')].map(e => +e.dataset.step || 0));
+function paint(i, s) {
+  const sl = slides[i]; sl.dataset.at = s;
+  sl.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
+}
+function finalize(i) {
+  const sl = slides[i], d = { index: i, slide: sl, step: STEPS[i], steps: STEPS[i], total: N, dir: 0, instant: true };
+  paint(i, STEPS[i]);
+  fire('slidechange', sl, Object.assign({ from: -1, prev: null }, d));
+  fire('stepchange', sl, Object.assign({}, d, { from: -1 }));
+}
+function go(i, s = 0, o = {}) {
+  if (!N || EXP) return;
+  i = Math.max(0, Math.min(N - 1, i | 0));
+  const max = STEPS[i], inst = !!o.instant || EXP || RM();
+  s = RM() ? max : Math.max(0, Math.min(max, s | 0));
+  const base = { index: i, slide: slides[i], step: s, steps: max, total: N, instant: inst };
+  if (i !== cur) {
+    const from = cur, dir = o.dir != null ? o.dir : Math.sign(i - from);
+    slides.forEach((sl, k) => {
+      const a = k === i;
+      sl.classList.toggle('is-active', a); sl.classList.toggle('is-past', k < i); sl.classList.toggle('is-future', k > i);
+      sl.inert = !a && !isGrid; sl.setAttribute('aria-hidden', String(!a));
+    });
+    cur = i; step = s; paint(i, s);
+    deck.dataset.theme = slides[i].dataset.theme || '';
+    fire('slidechange', slides[i], Object.assign({ from, prev: slides[from] || null, dir }, base));
+    fire('stepchange', slides[i], Object.assign({ from: -1, dir }, base));
+    live.textContent = `${i + 1} / ${N} · ${slides[i].dataset.title || ''}`;
+    if (location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+  } else if (s !== step) {
+    const from = step; step = s; paint(i, s);
+    fire('stepchange', slides[i], Object.assign({ from, dir: Math.sign(s - from) }, base));
+  }
+  if (bar) bar.style.width = ((cur + 1) / N * 100) + '%';
+  fillPanel();
+}
+function next() { if (step < STEPS[cur] && !RM()) go(cur, step + 1); else if (cur < N - 1) go(cur + 1, 0, { dir: 1 }); }
+function prev() { if (step > 0 && !RM()) go(cur, step - 1); else if (cur > 0) go(cur - 1, STEPS[cur - 1], { dir: -1, instant: true }); }
+const hashIdx = () => { const m = /^#\/(\d+)/.exec(location.hash); return m ? Math.max(0, Math.min(N - 1, m[1] - 1)) : null; };
+
+function fit() {
+  if (EXP || !deck) return;
+  const aw = innerWidth - (pres ? panel.offsetWidth : 0);
+  deck.style.setProperty('--deck-scale', Math.min(aw / 1600, innerHeight / 900));
+  deck.style.setProperty('--deck-cx', aw / 2 + 'px');
+}
+
+/* G — 슬라이드 자체를 축소 배치한다(복제 없음). 다른 장은 최종 빌드 상태로 보인다. */
+function grid(v = !isGrid) {
+  if (EXP || v === isGrid) return;
+  isGrid = v; deck.classList.toggle('is-grid', v);
+  if (v) {
+    slides.forEach((sl, i) => { sl.inert = false; if (i !== cur) finalize(i); });
+    gsel = cur; layout();
+  } else {
+    slides.forEach((sl, i) => { sl.style.transform = ''; sl.inert = i !== cur; sl.classList.remove('is-sel'); });
+    gl.textContent = '';
+  }
+}
+function layout() {
+  gcols = N <= 12 ? 4 : N <= 20 ? 5 : 6;
+  const gap = 20, lab = 30, mx = 60, tw = (1600 - mx * 2 - gap * (gcols - 1)) / gcols, sc = tw / 1600, th = 900 * sc;
+  const rows = Math.ceil(N / gcols), top = Math.max(20, (900 - rows * (th + lab) - (rows - 1) * gap / 2) / 2);
+  deck.style.setProperty('--deck-gsc', sc); gl.textContent = '';
+  slides.forEach((sl, i) => {
+    const x = mx + (i % gcols) * (tw + gap), y = top + Math.floor(i / gcols) * (th + lab + gap / 2);
+    sl.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
+    const l = gl.appendChild(mk('span', '', `${pad(i + 1)}  ${sl.dataset.title || ''}`));
+    l.style.cssText = `left:${x}px;top:${y + th + 7}px;width:${tw}px`;
+  });
+  select(gsel);
+}
+const select = i => { gsel = Math.max(0, Math.min(N - 1, i)); slides.forEach((sl, k) => sl.classList.toggle('is-sel', k === gsel)); };
+function pick(i) { grid(false); if (i !== cur) go(i, 0); }
+
+/* S — 발표자 보기: 화면 오른쪽 패널, '새 창으로'를 누르면 별도 창(듀얼 모니터용) */
+const panels = () => [pres && panel, pw && !pw.closed && pw.document.querySelector('.deck-panel')].filter(Boolean);
+function fillPanel() {
+  const ps = panels(); if (!ps.length) return;
+  const sl = slides[cur], nx = slides[cur + 1], n = sl.querySelector('.notes');
+  ps.forEach(p => {
+    p.querySelector('.dp-pos').textContent = `${pad(cur + 1)} / ${pad(N)} · ${sl.dataset.title || ''}`;
+    p.querySelector('.dp-step').textContent = STEPS[cur] ? `빌드 ${step} / ${STEPS[cur]}` : '빌드 없음';
+    p.querySelector('.dp-notes').innerHTML = n ? n.innerHTML : '<p>노트 없음</p>';
+    p.querySelector('.dp-next').textContent = nx ? `다음 → ${pad(cur + 2)} · ${nx.dataset.title || ''}` : '마지막 장';
+  });
+  clock();
+}
+function clock() {
+  const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  panels().forEach(p => { p.querySelector('.dp-time').textContent = `${pad(s / 60 | 0)}:${pad(s % 60)}`; });
+}
+function startClock() { if (!t0) t0 = Date.now(); clearInterval(timer); timer = setInterval(clock, 1000); }
+function presenter(v = !pres) {
+  if (EXP) return;
+  pres = v; panel.hidden = !v; H.classList.toggle('deck-presenting', v);
+  if (v) startClock(); else if (!pw || pw.closed) clearInterval(timer);
+  fit(); fillPanel();
+}
+function wire(p, win) {
+  p.querySelector('.dp-time').onclick = () => { t0 = Date.now(); clock(); };
+  p.querySelector('.dp-pop').onclick = popout;
+  p.querySelector('.dp-close').onclick = () => (win === W ? presenter(false) : win.close());
+}
+function popout() {
+  try {
+    const w = W.open('', 'deck-presenter', 'width=960,height=680');
+    if (!w) return;
+    const css = (D.getElementById('deck-base') || {}).textContent || '';
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 보기 · ${D.title}</title><style>${css}</style></head><body class="deck-pw"><aside class="deck-panel" aria-label="발표자 보기">${PANEL}</aside></body></html>`);
+    w.document.close();
+    pw = w; wire(w.document.querySelector('.deck-panel'), w);
+    w.addEventListener('keydown', onKey);
+    w.addEventListener('pagehide', () => { if (pw === w) pw = null; });
+    presenter(false); startClock(); fillPanel();
+  } catch (e) { pw = null; }
+}
+function fullscreen() {
+  if (D.fullscreenElement || D.webkitFullscreenElement) (D.exitFullscreen || D.webkitExitFullscreen).call(D);
+  else { const f = H.requestFullscreen || H.webkitRequestFullscreen, r = f && f.call(H); if (r && r.catch) r.catch(() => {}); }
+}
+function setBuf(v) {
+  buf = v.slice(-3); gotoEl.textContent = buf ? '→ ' + buf : ''; gotoEl.classList.toggle('on', !!buf);
+  clearTimeout(bufT); if (buf) bufT = setTimeout(() => setBuf(''), 2500);
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target && e.target.closest ? e.target : null, c = e.code, k = e.key;
+  if (t && t.closest(OWN)) return;
+  if (t && t.closest('button,a[href],summary') && (k === 'Enter' || c === 'Space')) return;
+  if (isGrid) {
+    const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: gcols, ArrowUp: -gcols }[c];
+    if (mv) select(gsel + mv);
+    else if (k === 'Enter' || c === 'Space') pick(gsel);
+    else if (c === 'Escape' || c === 'KeyG') grid(false);
+    else return;
+    return e.preventDefault();
+  }
+  const dg = /^(?:Digit|Numpad)(\d)$/.exec(c);
+  if (dg) { setBuf(buf + dg[1]); return e.preventDefault(); }
+  if (k === 'Enter' && buf) { go(+buf - 1, 0); setBuf(''); return e.preventDefault(); }
+  if (k === 'Backspace' && buf) { setBuf(buf.slice(0, -1)); return e.preventDefault(); }
+  switch (c) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': case 'Space': next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': prev(); break;
+    case 'Home': go(0); break;
+    case 'End': go(N - 1); break;
+    case 'KeyF': fullscreen(); break;
+    case 'KeyS': if (pw && !pw.closed) { pw.close(); pw = null; } else presenter(); break;
+    case 'KeyG': grid(); break;
+    case 'KeyB': case 'Period': H.classList.toggle('deck-black'); break;
+    case 'Escape': if (buf) setBuf(''); else if (H.classList.contains('deck-black')) H.classList.remove('deck-black'); else if (pres) presenter(false); else return; break;
+    default: return;
+  }
+  e.preventDefault();
+}
+
+function init() {
+  deck = D.querySelector('.deck'); if (!deck) return;
+  slides = [...deck.children].filter(e => e.classList.contains('slide')); N = slides.length; STEPS = slides.map(stepsOf);
+  deck.setAttribute('role', 'region'); deck.setAttribute('aria-roledescription', '프레젠테이션'); deck.setAttribute('aria-label', D.title);
+  slides.forEach((sl, i) => {
+    sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', '슬라이드');
+    sl.setAttribute('aria-label', `${i + 1} / ${N} · ${sl.dataset.title || ''}`);
+    if (sl.dataset.num !== 'off') sl.appendChild(mk('span', 'deck-num', `${pad(i + 1)} / ${pad(N)}`)).setAttribute('aria-hidden', 'true');
+  });
+  live = D.body.appendChild(mk('div', 'deck-sr')); live.setAttribute('aria-live', 'polite');
+  if (EXP) { H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); H.dataset.deckReady = '1'; return; }
+  const ui = deck.appendChild(mk('div', 'deck-ui', '<div class="deck-progress"><i></i></div><div class="deck-goto" aria-hidden="true"></div>'));
+  bar = ui.querySelector('i'); gotoEl = ui.querySelector('.deck-goto');
+  gl = deck.appendChild(mk('div', 'deck-gl')); gl.setAttribute('aria-hidden', 'true');
+  panel = D.body.appendChild(mk('aside', 'deck-panel', PANEL)); panel.hidden = true; panel.setAttribute('aria-label', '발표자 보기'); wire(panel, W);
+  W.addEventListener('resize', fit); D.addEventListener('fullscreenchange', fit);
+  D.addEventListener('keydown', onKey);
+  D.addEventListener('click', e => {
+    const t = e.target; if (!t.closest || Date.now() - swiped < 500) return;
+    if (isGrid) { const sl = t.closest('.slide'); if (sl) pick(slides.indexOf(sl)); return; }
+    if (t.closest('.deck-panel,a,button,input,select,textarea,label,summary,[data-no-advance],[data-keys="own"]')) return;
+    if (String(W.getSelection ? W.getSelection() : '')) return;
+    next();
+  });
+  D.addEventListener('touchstart', e => { const p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  D.addEventListener('touchend', e => {
+    if (isGrid || (e.target.closest && e.target.closest(OWN + ',.deck-panel'))) return;
+    const p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = Date.now(); dx < 0 ? next() : prev(); }
+  }, { passive: true });
+  W.addEventListener('hashchange', () => { const h = hashIdx(); if (h != null && h !== cur) go(h, 0); });
+  W.addEventListener('beforeprint', () => { if (isGrid) grid(false); H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); });
+  W.addEventListener('afterprint', () => { H.classList.remove('deck-export'); const i = cur, s = step; cur = -1; go(i, s, { instant: true, dir: 0 }); });
+  fit();
+  const h = hashIdx(); go(h == null ? 0 : h, 0, { dir: 0 });
+  H.dataset.deckReady = '1';
+}
+
+W.Deck = {
+  go: (i, s) => go(i, s || 0), next, prev,
+  get index() { return cur; }, get step() { return step; }, get total() { return N; },
+  steps: i => STEPS[i == null ? cur : i] || 0, get slides() { return slides; },
+  exporting: EXP, get reduced() { return RM(); },
+  on: (type, fn) => D.addEventListener(type, e => fn(e.detail, e)),
+  grid: v => grid(v), presenter: v => presenter(v), fullscreen
+};
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+})();
+</script>
+<script>
+(()=> {
+'use strict';
+const DATA={
+  route:[40,65,35], board:{width:1.8,gap:.4}, kelvin:2700,
+  wings:[{name:'바다동',type:0,count:4,level:0},{name:'모래동',type:0,count:4,level:3.6},{name:'솔숲동',type:1,count:4,level:7.2}],
+  types:[{name:'두 사람 방',people:2,depth:9,width:4,detail:'침대 옆에 작은 독서 자리를 둡니다.'},
+         {name:'세 사람 방',people:3,depth:9,width:6,detail:'같은 창을 향해 침대를 하나 더 둡니다.'}],
+  views:[['17:40','해안 사구'],['18:10','서쪽 바다'],['18:35','별채 테라스'],['17:55','사구 산책로'],['18:35','바다동 객실'],['19:00','별채 테라스'],['22:00','바다동 앞']],
+  lights:[[2,'처마등과 계단등을 켭니다'],[5,'처마등을 낮춥니다'],[6,'계단등만 남깁니다']]
+};
+const {wings,types,board,views}=DATA;
+const rooms=wings.reduce((sum,w)=>sum+w.count,0);
+const guests=wings.reduce((sum,w)=>sum+w.count*types[w.type].people,0);
+const totals=types.map((t,i)=>wings.reduce((n,w)=>n+(w.type===i?w.count:0),0));
+const values={rooms,spoken:rooms===12?'열두':String(rooms),rest:rooms-1,guests,walk:DATA.route.reduce((a,b)=>a+b,0),
+  widthLabel:'보행 폭 '+board.width+' m',gapLabel:board.gap*1000+' mm',kelvin:DATA.kelvin,
+  capacityLine:types.map((t,i)=>t.name+' '+totals[i]+'실').join('과 ')+'을 세 동에 나눕니다.'};
+const all=s=>Array.from(document.querySelectorAll(s));
+all('[data-v]').forEach(el=>el.textContent=values[el.dataset.v]);
+all('[data-wings]').forEach(el=>el.innerHTML=wings.map((w,i)=>Array.from({length:w.count},(_,j)=>'<use href="#c14-room" x="'+(66+i*71)+'" y="'+(47-21*i+30*j)+'"/>').join('')).join(''));
+all('.plate-label').forEach(e=>e.insertAdjacentHTML('afterbegin','<svg class="mark" viewBox="0 0 48 38" aria-hidden="true"><use href="#c14-tide"/></svg>'));
+all('.time').forEach(e=>e.innerHTML='<b></b><i aria-hidden="true"></i><span></span>');
+function fitType(){
+  for(const el of all('.leaf h2,.leaf .copy')){
+    const room=el.parentElement.offsetWidth-80;
+    el.style.transform='scaleX('+Math.min(1,room/(el.offsetWidth+1))+')'
+  }
+}
+fitType();document.fonts.ready.then(fitType);
+
+// 실내 치수 1 m = 47 px. 두 평면의 깊이와 창 방향은 같다.
+function plan(type){
+  const w=type.depth*47,h=type.width*47,x=187,y=(373-h)/2;
+  const mattress=(Y,H)=>`<g transform="translate(143 ${Y})">
+    <rect width="107" height="${H}" class="paper"/><path d="M0 4H103V${H-4}H0ZM72 4V${H-4}M67 4V${H-4}" class="fine"/>
+    <rect class="fill" x="79" y="8" width="19" height="${H/2-10}" rx="4"/><rect class="fill" x="79" y="${H/2+2}" width="19" height="${H/2-10}" rx="4"/>
+    <path d="M105 -6h5v${H+12}h-5zM9 8L26 16M12 ${H-8}l21-7"/></g>`;
+  return `<svg class="ruler" viewBox="0 0 683 375" aria-label="서쪽 테라스와 침대, 동쪽 출입구를 표시한 평면도" role="img">
+  <g transform="translate(${x} ${y})">
+    <rect x="-96" width="96" height="${h}" class="fill"/><rect x="-96" width="96" height="${h}" fill="url(#planks)"/>
+    <path d="M-97 0H${w}V${h-66}m0 42v24H-97" stroke-width="5"/>
+    <path d="M0 0v${h}M4 0v${h}M8 0v${h}M-92 4v${h-8}M-88 4v${h-8}"/>
+    <path d="M${w} ${h-66}h-42a42 42 0 0 0 42 42"/>
+    <g transform="translate(${w-117} 0)">
+     <path stroke-width="4" d="M0 0V104h18m40 0h59M0 58H54V0"/>
+     <path d="M18 104V64A40 40 0 0 1 58 104M0 0l54 58M54 0L0 58M64 0V39h46V0"/>
+     <rect x="70" y="6" width="34" height="23" rx="6"/><circle cx="87" cy="16" r="2"/>
+     <path d="M115 56h-23a13 13 0 0 0 0 26h23zM106 56v26"/>
+    </g>
+    ${mattress(32,87)}${type.people===3?mattress(h-92,57):''}
+    <rect x="229" y="6" width="21" height="21" class="fill"/><circle cx="240" cy="16" r="6"/>
+    <rect x="230" y="124" width="20" height="20" class="fill"/>
+    <g transform="translate(63 ${h-48}) rotate(24)"><rect x="-20" y="-21" width="40" height="42" rx="10"/><path d="M-16-12V12Q0 22 16 12V-12"/></g>
+    <circle cx="44" cy="${h-100}" r="16" class="fill"/>
+    <g transform="translate(-48 ${h/2})"><circle r="17" class="paper"/>
+      <path class="paper" d="M-27-67H14V-28H-27ZM-27 28H14V67H-27Z"/><path d="M-19-67V-28M-19 28V67"/>
+    </g>
+    <path class="measure" d="M0 -10v-18m${w} 0v18M0 -18h${w}m16 18h23m-23 ${h}h23M${w+27} 0v${h}"/>
+    <text x="${w/2}" y="-23" text-anchor="middle" class="dim">${type.depth} m</text>
+    <text class="dim" text-anchor="middle" transform="translate(${w+51} ${h/2}) rotate(90)">${type.width} m</text>
+    <path d="M-114 ${h/2}h-60l10 -5m-10 5 10 5"/><text x="-161" y="${h/2-16}">서</text>
+  </g></svg>`
+}
+all('[data-plan]').forEach(el=>{
+  const i=+el.dataset.plan,t=types[i];
+  el.innerHTML=`<h3>${t.name}</h3><span class="label">${t.depth*t.width} ㎡　·　${totals[i]}실</span>${plan(t)}<p>${t.detail}</p>`
+});
+const floorY=w=>650-w.level*36, homeX=i=>435+i*384;
+all('[data-sight]').forEach(el=>{
+  el.innerHTML=wings.map((w,i)=>{
+    const x=homeX(i),y=floorY(w);
+    return `<g transform="translate(${x} ${y})">
+      <path class="fine" d="M0 35h205"/><text y="72">${w.name}</text><text x="224" y="72" text-anchor="end" class="dim">${i?'+':''}${w.level.toFixed(1)} m</text>
+      <g data-step="1"><path d="M150 -31H${95-x}" stroke-width="1.8" class="measure trace" data-step="1" data-build="custom" pathLength="1"/><circle cx="150" cy="-31" r="5" class="highlight"/></g>
+    </g>`
+  }).join('')+'<text x="91" y="583">서쪽 바다</text><text x="86" y="793" class="dim" data-step="1">구리색 선　　침대에서 본 수평선 방향</text>'
+});
+all('[data-capacity]').forEach(el=>{
+  const max=Math.max(...wings.map(w=>w.count*types[w.type].people)),step=1092/max;
+  let s='<path class="fine" d="M80 319H1518M80 780H1518"/>';
+  wings.forEach((w,i)=>{
+    const n=types[w.type].people, row=i*143+357;
+    s+=`<g transform="translate(80 ${row})"><text y="38" style="font-size:32px">${w.name}</text>
+    <text y="76" class="dim">${n}명 × ${w.count}실</text><g transform="translate(190 0)">
+    <path d="M0 92H1092" class="fine"/>`;
+    for(let j=0;j<w.count;j++){
+      s+=`<g transform="translate(${step*j*n} 0)"><path d="M0 90V1H${n*step}V90" class="fine"/>
+      <g data-step="${i?1:0}" style="transition-delay:${j*65}ms">`;
+      for(let k=0;k<n;k++){
+        s+=`<g transform="translate(${step*(k+.5)-25} 9)">
+         <rect class="paper" width="50" height="74" rx="2"/><rect x="7" y="5" width="36" height="16" rx="5" class="fill"/>
+         <path fill="${i===2?'var(--copper)':'var(--sand)'}" d="M2 25Q22 28 48 24V72H2Z"/>
+         <path stroke="var(--cream)" d="M5 33Q23 36 45 32M6 64l14-3M45 44l-9-4"/></g>`
+      }
+      s+='</g></g>'
+    }
+    s+=`</g><text x="1425" y="64" text-anchor="end" style="font-size:33px" ${i?'data-step="1"':''}>${w.count*n}명</text></g>`
+  });
+  el.innerHTML=s.replaceAll('data-step="0"','')
+});
+all('[data-hours]').forEach(el=>{
+  const min=i=>{const [h,m]=views[i][0].split(':').map(Number);return 60*h+m};
+  const events=DATA.lights, start=min(events[0][0]),span=min(events.at(-1)[0])-start;
+  // 실제 시각 간격을 보존하되 인접한 시각의 설명은 위아래로 나눈다.
+  el.innerHTML='<path d="M110 442H1480" class="beam"/>'+events.map(([id,copy],i)=>{
+    const x=120+1340*(min(id)-start)/span, Y=i===1?598:352;
+    return `<g transform="translate(${x} 0)" text-anchor="${i===2?'end':'start'}" ${i?'data-step="1"':''}>
+    <path class="beam" d="M0 442V${i===1?526:400}"/><circle cy="442" r="6" class="tick"/>
+    <text class="hour" y="${Y-37}">${views[id][0]}</text><text y="${Y+13}">${copy}</text></g>`
+  }).join('')
+});
+    const W=1600,H=900, horizon=531, sunX=789, radius=50, PI=Math.PI;
+    const clip=x=>Math.max(0,Math.min(1,x));
+    const smooth=x=>{x=clip(x);return x*x*(3-2*x)};
+    const mix=(a,b,x)=>a+(b-a)*x;
+    const random=seed=>()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+    const photos=[null,null,null];
+
+    const layer=()=>Object.assign(document.createElement('canvas'),{width:W,height:H});
+    const cv=layer(), plates=Array.from({length:8},layer);
+    let gpu=null,bank=null;
+    // All geometry, including the optical mask, lives on this 1600 × 900 plane.
+    function tools(c){
+      const fill=(ink,x,y,w,h)=>{c.fillStyle=ink;c.fillRect(x,y,w,h)};
+      const line=(ink,w,...a)=>{
+        c.beginPath();c.moveTo(a[0],a[1]);
+        for(let i=2;i<a.length;i+=2)c.lineTo(a[i],a[i+1]);
+        c.lineWidth=w;c.strokeStyle=ink;c.stroke()
+      };
+      const path=(ink,...a)=>{
+        c.beginPath();c.moveTo(a[0],a[1]);
+        for(let i=2;i<a.length;i+=2)c.lineTo(a[i],a[i+1]);
+        c.closePath();c.fillStyle=ink;c.fill()
+      };
+      const shape=(ink,d)=>{c.fillStyle=ink;c.fill(new Path2D(d))};
+      const dot=(ink,x,y,a,b=a,angle=0)=>{
+        c.beginPath();c.ellipse(x,y,a,b,angle,0,PI*2);c.fillStyle=ink;c.fill()
+      };
+      const stops=(g,a)=>{for(let i=0;i<a.length;i+=2)g.addColorStop(a[i],a[i+1]);return g};
+      const grad=(x,y,X,Y,...a)=>stops(c.createLinearGradient(x,y,X,Y),a);
+      const wash=(x,y,w,h,...a)=>{
+        c.save();c.translate(x,y);c.scale(w,h);
+        fill(stops(c.createRadialGradient(0,0,0,0,0,1),a),-1,-1,2,2);
+        c.restore()
+      };
+      return {c,fill,line,path,shape,dot,grad,wash}
+    }
+
+    // One expandable bank of cirrus. The ridge masks and the coastal relief
+    // use the same seeded lattice independent of canvas size and seek order.
+    const rnd=random(1492), lattice=Float32Array.from({length:65536},rnd);
+    function noise(x,y){
+      const i=Math.floor(x), j=Math.floor(y), u=smooth(x-i), v=smooth(y-j);
+      const a=j*256&65535,b=(a+256)&65535,l=i&255,r=(i+1)&255;
+      return mix(mix(lattice[a+l],lattice[a+r],u),mix(lattice[b+l],lattice[b+r],u),v)
+    }
+    function cloudBank(){
+      const bank=document.createElement('canvas');
+      bank.width=960;bank.height=336;
+      const b=bank.getContext('2d'), im=b.createImageData(960,336), d=im.data;
+      for(let y=0;y<336;y++){
+        for(let x=0;x<960;x++){
+          let u=x/216+39, v=y/26+67+Math.sin(x*.007)*.45+noise(x/95,y/55)*.65;
+          let f=0,s=.52;
+          for(let i=0;i<6;i++){
+            f+=s*noise(u,v);
+            u=u*2.16+13;v=v*2.06+.74;s*=.505
+          }
+          const k=4*(y*960+x), lip=smooth((.63-f)*12)*smooth((y-42)/250);
+          d[k]=102+148*lip;d[k+1]=90+108*lip;d[k+2]=106+57*lip;
+          d[k+3]=155*smooth((f-.45)*3.5)*(.48+.52*Math.sin(y*.009))
+        }
+      }
+      b.putImageData(im,0,0);
+      return bank
+    }
+    function sky(p,k,bank){
+      const {c,fill,wash,dot,grad,path}=p, sun=[353,443,525][k],r=random(914);
+      const colors=[
+        [0,'#6e8b94',.4,'#cdbfa6',.76,'#f3c692',1,'#ffdaac'],
+        [0,'#5d7787',.35,'#ad9593',.7,'#ed9e74',.93,'#ffc27f',1,'#f5a868'],
+        [0,'#192d3d',.4,'#475567',.73,'#aa7270',.93,'#eb8451',1,'#fca861']
+      ][k];
+      fill(grad(0,0,0,horizon,...colors),0,0,W,horizon+2);
+      c.save();
+      c.globalAlpha=[.67,.84,.74][k];c.drawImage(bank,-218-k*38,-30,2016,580);
+      c.globalAlpha=.44;c.drawImage(bank,-74-k*41,321,1740,208);c.restore();
+      wash(sunX,sun,734,456,0,'#fff6cfeb',.25,k===2?'#ffb64c70':'#ffda86ac',1,'#ffbb6500');
+      wash(sunX,sun,254,236,0,'#fff5c6f0',.32,'#ffdb7d80',1,'#ff8d2800');
+      for(let i=0;i<118;i++){
+        const x=r()*W,y=367+r()*162,w=14+r()**3*174;
+        dot(i%4?'rgba(255,228,166,.12)':'rgba(120,70,62,.12)',x,y,w,.2+r()*1.05,r()*.012-.006)
+      }
+  
+      // A loose skein offshore. The lead bird has a shorter, foreshortened wing.
+      const flock=[[0,0,1,.07],[-36,-9,.68,.23],[-70,7,.51,-.26],[-86,-1,.57,.18],[-130,21,.34,-.13]];
+      for(const [dx,dy,a,angle] of flock){
+        c.save();c.translate(651+dx+55*k,245+dy+21*k);c.scale(a,a);c.rotate(angle);
+        path('#352c2bcc',-14,-5,-8,-5,-2,-2,0,-.3,5,-5,14,-7,8,-4,3,0,.4,2,-1.6,1,-6,-2);
+        c.restore()
+      }
+    }
+    function sea(p,k){
+      const {c,dot,line,fill,wash,grad}=p,r=random(6429);
+      const far=k===2?'#e69765':'#ffd491', deep=k===2?'#19252f':'#283946';
+      fill(grad(0,531,0,900,0,far,.012,k===2?'#a27367':'#bd9180',.18,k===2?'#565265':'#8d8380',.55,k===2?'#283847':'#4b616b',1,deep),0,531,W,370);
+      c.save();c.beginPath();c.rect(0,531,W,369);c.clip();
+      wash(sunX,538,433,464,0,'#fff19aff',.22,'#ffb44e99',.59,'#e4894245',1,'#e8733100');
+      // Distances between crests and their projected lengths both grow towards the camera.
+      for(let i=0;i<2900;i++){
+        const t=r()**1.7,y=531+369*t,x=r()*1660-20,w=(4+59*r()**2)*(.26+1.15*t);
+        const lit=r()>.55, depth=.28+t*r()*2.5;
+        c.globalAlpha=.1+r()*.38;
+        dot(lit?(k===2?'#da9f87':'#f8c399'):'#162a3d',x,y,w,depth,(r()-.5)*.067);
+        if(lit)line('#fff4d5',.32+.55*t,x-w*.7,y-depth,x+w*.5,y-.5*depth)
+      }
+      for(let i=0;i<1060;i++){
+        const t=r()**1.55,y=531+368*t,x=sunX+(r()+r()+r()-1.5)*(60+170*t);
+        const w=(1+r()**2*19)*(.4+1.85*t);
+        c.globalAlpha=(.36+.63*r())*(1-.39*t);
+        dot(i%5<2?'#fff7ce':i%3?'#ffd77d':'#ffad4e',x,y,w,.38+r()*(.65+t*1.74),(r()-.5)*.08)
+      }
+      c.restore();
+      fill(grad(0,531,0,542,0,'#ffdfb239',1,'#ffdfb200'),0,531,W,11)
+    }
+
+    // Small headlands at the shared waterline. Relief tapers out at each point.
+    function coast(p,k){
+      const {c,line,fill,dot,grad}=p;
+      function cape(flip,start,len,high,color,seed){
+        c.save();
+        if(flip){c.translate(W,0);c.scale(-1,1)}
+        c.beginPath();c.moveTo(start,532);
+        for(let u=0;u<=len;u+=1.45){
+          const v=u/len, y=high*(1-v)**.8*(.45+noise(v*6,seed)*.68+.18*noise(v*22,seed)+.07*noise(u/8,seed));
+          c.lineTo(start+u,531-y-(.86+noise(u/1.23,seed)*1.82)*(1-v))
+        }
+        c.lineTo(start+len,532);c.fillStyle=color;c.fill();c.restore()
+      }
+      const end=k===2;
+      cape(false,-30,707,83,end?'#72545d':'#bd8470',27);
+      cape(true,-50,749,85,end?'#8f6267':'#c28c71',18);
+      cape(false,-120,630,146,end?'#473f4e':'#815e59',7);
+      cape(true,-95,699,146,end?'#574957':'#866863',8);
+      cape(false,-60,353,202,end?'#2e3942':'#544345',4);
+      cape(true,-100,520,262,end?'#303441':'#4c4644',13);
+      fill(grad(0,512,0,537,0,'#ffb47a00',.82,'#ffc88739',1,'#fcbd7400'),0,512,W,26);
+      line('#fbd5a692',.85,0,531.35,W,531.35);
+      const r=random(496);
+      for(let i=0;i<55;i++){
+        const x=914+r()**.8*555;
+        dot(end?'#ffd28daa':'#ffdfb369',x,529-7*r(),.5+r()*1.2,.58)
+      }
+    }
+    function pine(p,x,y,s,seed,ink,edge){
+      const {c,shape,line,path,dot}=p,r=random(seed);
+      c.save();c.translate(x,y);c.scale(s,Math.abs(s));
+      shape(ink,'M-23 7 Q-7 -21 -12 -74 C-19 -112 -45 -131 -47 -160 Q-50 -180 -72 -199 L-116 -219 L-97 -215 Q-41 -204 -34 -164 C-30 -132 -8 -121 -5 -104 Q1 -81 2 -64 Q9 -20 20 5Z');
+      shape(ink,'M-44 -153Q-61 -171 -128 -158 L-168 -168 L-142 -166 Q-115 -160 -85 -168 L-55 -167 L-64 -178 L-41 -170Z M-23 -124Q-5 -153 17 -156L65 -177L56 -170L15 -149Q-5 -143 -19 -112Z M-5 -86Q-29 -104 -52 -103Q-76 -101 -100 -122L-61 -111L-16 -112Z');
+      line(edge,1.5,-12,-9,-13,-49,-18,-86,-29,-113,-41,-136,-46,-160);
+      function tuft(cx,cy,w,h){
+        for(let i=0;i<30;i++){
+          const dx=r()*2-1,dy=(r()-.63)*h*(1-dx*dx),X=cx+w*dx,Y=cy+dy;
+          const a=.08*w+r()*w*.18;
+          dot(ink,X,Y,a,h*(.14+.32*r()),(r()-.48)*.48);
+          for(let j=0;j<6;j++){
+            const xx=X+(r()-.5)*2*a,yy=Y-(.22+r()*.3)*h;
+            path(ink,xx-1.6,Y+1,xx+(r()-.53)*6,yy-r()*4,xx+1.5,Y+1)
+          }
+          if(i%2===1)dot(edge,X,Y-h*.38,a*.65,.62,-.12)
+        }
+      }
+      for(const [X,Y,w,h,bx,by] of [
+        [-169,-166,45,12,-117,-161],[-135,-186,51,15,-94,-164],[-78,-180,42,15,-64,-167],
+        [-139,-226,53,15,-75,-201],[-93,-245,66,19,-54,-190],[-25,-218,52,18,-65,-198],
+        [19,-182,31,12,4,-150],[70,-178,45,18,36,-159],[-87,-123,37,14,-41,-107],[-20,-138,25,9,-34,-129]
+      ]){
+        path(ink,bx-3,by+1,X,Y-5,bx+2,by-3);
+        line(ink,2,bx,by,X+(r()-.5)*w,Y+5);
+        tuft(X,Y,w,h)
+      }
+      c.restore()
+    }
+    function grass(p,x,y,w,h,lean,seed,count){
+      const {c,grad}=p,r=random(seed);
+      c.save();c.translate(x,y);
+      const inks=[grad(0,-h,0,0,0,'#efb76c',.52,'#95623d',1,'#342b22'),
+        grad(0,-h,0,0,0,'#ad7448',.4,'#5a422b',1,'#211f1a'),'#302a20','#57412c'];
+      for(let i=0;i<count;i++){
+        const u=(r()-.5)*2,x0=u*w, y0=(r()-.5)*h*.22;
+        const dx=(r()-.5+lean+u*.28)*h,dy=-(.28+.83*r())*h*(1-.39*u*u);
+        const sw=.32+r()*1.83,tip=x0+dx;
+        c.fillStyle=inks[Math.floor(r()*4)];
+        c.beginPath();c.moveTo(x0-sw,y0);
+        c.quadraticCurveTo(x0+dx*.24-sw,dy*.8,tip,dy);
+        c.quadraticCurveTo(x0+dx*.32,dy*.75,x0+sw,y0);c.fill();
+        if(i%9===0){
+          const angle=Math.atan2(dy*.2,dx*.65);
+          c.save();c.translate(tip,dy);c.rotate(angle);
+          c.fillStyle=i%3===0&&r()>.46?'#efbe76':'#a36d40';
+          c.beginPath();c.ellipse(4,0,h*.1,.8+h*.011,0,0,PI*2);c.fill();c.restore()
+        }
+      }
+      c.restore()
+    }
+
+    function dunes(p){
+      const {c,line,fill,wash,grad,shape,dot}=p,r=random(245);
+      // Each control point carries the local slope. Sand curls around
+      // the slip face, not in horizontal screen-space stripes.
+      function ridge(knots,depth){
+        function crest(x){
+          let i=1;
+          while(i<knots.length-1&&x>knots[i][0])i++;
+          const [x0,y0,m0]=knots[i-1],[x1,y1,m1]=knots[i];
+          const w=x1-x0,t=clip((x-x0)/w);
+          return mix(y0,y1,smooth(t))+w*t*(1-t)*(m0*(1-t)-m1*t)
+        }
+        const strand=new Path2D(), rim=new Path2D();
+        strand.moveTo(-3,910);
+        for(let x=-3;x<1605;x+=2){
+          const y=crest(x)+(noise(x*.066,depth*13)-.5)*1.65+(r()-.5)*.95;
+          strand.lineTo(x,y);if(x<0)rim.moveTo(x,y);else rim.lineTo(x,y)
+        }
+        strand.lineTo(1604,910);strand.closePath();
+        c.save();c.clip(strand);
+        const shade=c.createLinearGradient(0,0,1600,0);
+        for(let x=0;x<=1600;x+=16){
+          const slope=(crest(x+9)-crest(x-9))/18;
+          const sun=smooth(.4+slope*(x<sunX?1.75:-1.75)+.11*Math.cos(x*.016));
+          const fog=depth===0?.36:depth===1?.14:.02;
+          const col=[mix(102,246,sun),mix(64,188,sun),mix(55,111,sun)];
+          shade.addColorStop(x/1600,'rgb('+col.map((v,i)=>Math.round(mix(v,[255,195,133][i],fog))).join(',')+')')
+        }
+        fill(shade,-3,300,1608,615);
+        for(let j=1;j<=52;j++){
+          const d=(j/52)**1.67*580;
+          c.beginPath();
+          for(let x=-4;x<1620;x+=12){
+            const y=crest(x-d*.35)+d+Math.sin(x*.016+j*.42)*d*.013;
+            if(x<0)c.moveTo(x,y);else c.lineTo(x,y)
+          }
+          c.lineTo(1620,930);c.lineTo(-4,930);c.closePath();
+          c.fillStyle='rgba(40,23,25,.029)';c.fill()
+        }
+        // Alternating long saltation ripples and wind-scoured patches.
+        for(let j=0;j<86;j++){
+          const d=.38*j+.07*j*j, start=r()*1660-320;
+          c.beginPath();
+          for(let i=0;i<=72;i++){
+            const x=start+16*i;
+            const y=crest(x-d*.34)+d*(1+.14*Math.sin(x*.014+.07*j)+.07*Math.sin(.029*x))+1.3*noise(x*.02,j*.22);
+            if(i===0)c.moveTo(x,y);else c.lineTo(x,y)
+          }
+          c.lineWidth=.45+d*.004;c.strokeStyle=j%3?'#492b212d':'#ffe2a839';c.stroke()
+        }
+        for(let i=0;i<640;i++){
+          const x=r()*W,y=crest(x)+110*r()**2;
+          dot(i%2?'#ffd69953':'#58392038',x,y,.4+2*r(),.24+r()*.48)
+        }
+        c.lineWidth=depth+1.6;c.strokeStyle='#ffe5a9d1';c.stroke(rim);c.restore()
+      }
+      ridge([[-8,464,.25],[212,479,-.22],[387,439,0],[730,584,.12],[944,567,-.24],[1300,443,0],[1610,464,.08]],0);
+      ridge([[-10,589,-.22],[255,510,-.05],[450,572,.42],[702,634,.1],[1037,549,-.18],[1246,465,0],[1606,581,.47]],1);
+      ridge([[-8,541,-.25],[69,531,0],[440,687,.32],[610,712,0],[1007,618,-.39],[1194,578,0],[1610,701,.5]],2);
+      // The brightest knife-edge ends where the reflection begins.
+      shape(grad(644,664,710,912,0,'#b66836',.52,'#704539',1,'#352829'),
+        'M-16 753C264 686 514 820 785 641Q859 603 945 617C1095 624 1292 800 1630 705V925H-16Z');
+      shape(grad(488,736,645,902,0,'#ffd58c',.21,'#e8a456',1,'#774539'),
+        'M-10 751C264 686 514 820 785 641Q859 603 945 617C727 599 815 832 305 933H-20Z');
+      for(let i=0;i<39;i++){
+        const g=new Path2D('M-12 751C264 686 514 820 785 641Q859 603 945 617');
+        c.save();c.translate(-i*i*.05,1+i**1.46);c.strokeStyle=i?'#6e372421':'#fff0c0';c.lineWidth=i?1.25:2.3;c.stroke(g);c.restore()
+      }
+      wash(790,562,445,278,0,'#ffe48c55',1,'#ffb94d00');
+      for(let i=0;i<16;i++){
+        const x=956+305*r();
+        grass(p,x,613+Math.pow((x-1170)/34,2),58,14+21*r(),.3,765+i,51)
+      }
+      shape(grad(20,624,240,940,0,'#75452e',.5,'#45322a',1,'#211f20'),
+        'M-20 662C176 673 176 809 421 842Q545 862 642 920H-20Z');
+      for(let i=0;i<23;i++){
+        const x=i*24;
+        grass(p,x,680+x*.52+r()*33,54,50+75*r(),.5,218+i,72)
+      }
+      for(let i=0;i<9;i++)grass(p,1130+64*i,916-r()*52,94,87+r()*92,.44,741+i,94);
+      grass(p,7,883,96,240,.57,619,86);grass(p,127,881,110,158,.45,45,106)
+    }
+
+    function point(p){
+      const {shape,dot,grad,line}=p,r=random(942);
+      shape(grad(43,473,67,589,0,'#3b3934',1,'#20282b'),
+        'M-10 366L31 389L40 418L103 433L146 487L264 519L297 541L328 541L348 553L338 562L168 562L98 593L-10 608Z');
+      pine(p,138,497,-.74,995,'#322f29','#b68354');
+      pine(p,12,435,-1.47,943,'#262626','#836045');
+      pine(p,235,526,-.37,965,'#433630','#b67a4b');
+      for(let i=0;i<54;i++){
+        const x=r()*470,y=551+(1-x/470)*r()**2*137;
+        const w=4+r()**2*68*(1-x/495),h=w*(.16+r()*.39);
+        dot('#18242666',x+w*.15,y+3,w*1.3,h*.55);
+        shape('#262628','M'+(x-w)+' '+y+'l'+w*.4+' '+(-h*.76)+' '+w*.95+' '+(-h*.24)+' '+w*.65+' '+h+'Z');
+        line('#eeab64b5',.75,x+.34*w,y-h,x+w,y);
+        line('#fff0c893',.8,x-w*.85,y+2,x+w*1.09,y+1)
+      }
+      shape(grad(1220,590,1370,855,0,'#3e3228',1,'#171f20'),
+        'M1088 908L1171 837L1287 800L1352 754L1396 718L1420 636L1522 596L1630 571V918Z');
+      for(let i=0;i<12;i++)grass(p,1166+i*42,866-i*24,55,77+r()*113,-.41,812+i,75)
+    }
+
+    // Three offset, four-bay timber pavilions. Every jamb, soffit and
+    // deck board is projected towards the same point on the sea.
+    function villas(p){
+      const {c,line,fill,grad,dot,path,shape,wash}=p;
+      const r=random(17520), vp=914;
+      const xAt=t=>vp-936/(1+.267*t), z=x=>(vp-x)/936, y=(x,h)=>531+z(x)*h;
+      const face=(ink,a,b,top,bot)=>path(ink,a,y(a,top),b,y(b,top),b,y(b,bot),a,y(a,bot));
+      const ray=(ink,width,a,b,h)=>line(ink,width,a,y(a,h),b,y(b,h));
+      const post=(ink,x,w,top,bot)=>face(ink,x,x+w*z(x),top,bot);
+      const stations=wings.map((_,i)=>wings.slice(0,i).reduce((s,w)=>s+w.count+.32,0)), last=xAt(stations.at(-1)+wings.at(-1).count);
+      const lamps=[.94,.74,.46,.86,.56,.99,.66,.81,.94,.48,.91,.71];
+      const black='#1e1b1a';
+      function room(g,j){
+        const n=wings.slice(0,g).reduce((a,w)=>a+w.count,0)+j, t=stations[g]+j, power=lamps[n%lamps.length];
+        const left=xAt(t),right=xAt(t+1),w=right-left, X=u=>left+u*w;
+        const pane=(ink,u,v,a,b)=>face(ink,X(u),X(v),a,b);
+        const high=y(left,-245),low=y(left,103),s=z(left);
+        c.save();
+        c.beginPath();c.moveTo(left,high);c.lineTo(right,y(right,-245));c.lineTo(right,y(right,103));c.lineTo(left,low);c.closePath();c.clip();
+        fill(grad(left,high,left,low,0,'#53362a',.31,'#a96539',.84,'#e3a05b',1,'#704531'),left,high-1,w,low-high+2);
+        pane('#351e17',0,.112,-245,107);
+        pane('#49291c',.85,1,-245,107);
+        pane(grad(left,0,right,0,0,'#7f4225',1,'#f7bc73'),.09,.87,-245,12);
+        pane('#8a5028',0,1,-16,103);
+        // Wall wash, headboard and rumpled linen.
+        const lx=X([.39,.65,.52,.32][n%4]),ly=y(lx,-95+n%3*15);
+        wash(lx,ly+34*s,w*.75,172*s,0,'#ffffbbfc',.2,'#ffcd78c9',.67,'#ff993547',1,'#ff954300');
+        pane('#573422',.29,.9,-28,47);
+        pane('#30211b',.29,.9,-29,-25);
+        if(n%3!==1){
+          pane('#38251e',.19,.83,48,78);
+          pane(grad(0,y(left,20),0,y(left,68),0,'#ffe6b1',.35,'#bd8d61',1,'#684530'),.16,.83,25,67);
+          path('#f6d3a1',X(.16),y(X(.16),26),X(.31),y(X(.31),9),X(.89),y(X(.89),11),X(.83),y(X(.83),26));
+          dot('#ffedbd',X(.63),y(X(.63),10),.16*w,8*s,-.04);
+          pane('#4c372d',.3,.41,23,69)
+        }else{
+          pane('#3f281b',.21,.78,26,33);
+          pane('#4c2b1d',.23,.26,33,86);pane('#4c2b1d',.73,.76,33,86);
+          dot('#4b3124',X(.5),y(X(.5),14),.065*w,13*s)
+        }
+        // Linen curtains in different positions, irregular highlights at the folds.
+        const flap=[.12,.21,.35,.09,.17,.26,.11,.36,.12,.21,.25,.19][n%12];
+        for(const [a,b] of [[0,flap],[.97-flap*.72,1]]){
+          pane(grad(X(a),high,X(b),high,0,'#593628',.42,'#d89855',.69,'#ffd48a',1,'#71402b'),a,b,-241,98);
+          for(let i=0;i<8;i++){
+            const x=X(mix(a,b,r()));
+            line(i%2?'#ffdb9877':'#42231c56',s*(1+r()*2.5),x,high,x+s*(r()-.5)*7,low)
+          }
+        }
+        line('#37211b',1.5*s,lx,high,lx,ly);
+        wash(lx,ly,46*s,39*s,0,'#ffffc8',.31,'#ffcf6683',1,'#ffae3900');
+        if(j%3){
+          dot('#fff3b0',lx,ly,11*s,13*s);
+          dot('#fffcdb',lx,ly-1.5*s,8*s)
+        }else{
+          path('#fff1b1',lx-12*s,ly-11*s,lx+12*s,ly-11*s,lx+20*s,ly+10*s,lx-20*s,ly+10*s);
+          dot('#fffedd',lx,ly+10*s,20*s,3*s)
+        }
+        c.globalAlpha=1-power;fill('#181c27',left,high,w,low-high);c.globalAlpha=1;
+        // The opposing headland, sky, and level water reflected in the glazing.
+        fill(grad(0,high,0,low,0,'#172131b9',.38,'#42536253',.62,'#e7965613',.9,'#252d36a9',1,'#151b1ec9'),left,high,w,low-high);
+        c.beginPath();c.moveTo(left,531);
+        for(let b=0;b<=16;b++)c.lineTo(X(b/16),531-s*(12+64*noise(b*.14+n*2.24,36)+7*r()));
+        c.lineTo(right,532);c.closePath();c.fillStyle='#372c3259';c.fill();
+        for(let i=0;i<11;i++){
+          const y0=531+s*r()*54,x0=X(r());
+          line('#ffbd7657',s*.9,x0,y0,x0+r()*w*.43,y0)
+        }
+        pane('#fff7bb0e',.12,.45,-234,100);
+        for(const u of [.087,.48,.52,.92]){
+          post('#291d19',X(u),4.1,-245,106);
+          post('#feb97499',X(u)+s*4.1,.98,-242,104)
+        }
+        pane(black,0,1,-236,-228);pane(black,0,1,94,100);
+        pane('#d99351',0,1,96,98);
+        post('#17191b',X(.555),2.8,-23,14);
+        c.restore();
+        // End wall, the reveal in the jamb, and the privacy screen.
+        post('#392820',left-6*s,20,-252,105);
+        post('#7e4830',left-2*s,7,-244,105);
+        post('#b97847',left+5*s,1.5,-241,102);
+        if(n===1||n===3||n===6||n===10){
+          for(let j=0;j<6;j++){
+            const x=X(.096+j*.026);
+            post('#38261e',x,3.2,-238,105);post('#d89952',x+2*s,1,-234,103)
+          }
+        }
+      }
+      // A slightly raised platform, warm strip recessed in a dark stone lip.
+      const end=last+21;
+      face('#2a221e',-12,end,54,196);
+      face(grad(0,564,0,735,0,'#6a4529',.36,'#975831',.75,'#5f3928',1,'#342624'),-12,end,94,175);
+      for(let i=0;i<23;i++)ray(i%2?'#341f18ba':'#de905860',.84,-10,end,99+i*3.4);
+      for(let t=0;t<12.86;t+=.19){
+        const x=xAt(t);line('#35231cbb',.85*z(x),x,y(x,99),x+82*z(x),y(x+82*z(x),175))
+      }
+      for(let g=wings.length-1;g>=0;g--){
+        const t=stations[g],a=xAt(t),b=xAt(t+wings[g].count),sa=z(a),sb=z(b);
+        face('#191b1a',a-10*sa,b+30*sb,-286,100);
+        for(let j=wings[g].count-1;j>=0;j--)room(g,j);
+        for(let j=0;j<=wings[g].count;j++){
+          const x=xAt(t+j),s=z(x);
+          path('#37241ccf',x-4*s,y(x,101),x+12*s,y(x,101),x+88*s,y(x+88*s,162),x+61*s,y(x+61*s,162))
+        }
+        // Cantilever with dark zinc cap, stepped fascia, copper drip,
+        // cedar soffit boards, transverse blocking and recessed downlights.
+        const start=a-39*sa, stop=b+66*sb, top=[-392,-457,-385][g], rail=top+57;
+        face('#412a20',start,stop,rail,-238);
+        face(grad(0,y(start,rail),0,y(start,-230),0,'#44251f',.5,'#95542c',1,'#3f2a20'),start,stop,rail,-239);
+        for(let i=0;i<26;i++){
+          const h=mix(rail,-239,i/26);
+          ray(i%4?'#2c1d19be':'#e291509c',sa*(1+r()),start,stop,h);
+          ray('#ffd99838',.6*sa,start,stop,h+2.2)
+        }
+        for(let i=0;i<wings[g].count;i++){
+          const x=xAt(t+i+.63),s=z(x),Y=y(x,-273);
+          wash(x,Y,25*s,10*s,0,'#ffcc62a8',1,'#ffba4600');
+          dot('#241c15',x,Y-1.5*s,9*s,3.3*s,.24);
+          dot('#fff3bd',x,Y,6.6*s,1.8*s,.24)
+        }
+        face('#2e201b',start,b+10*sb,-260,-233);
+        face('#b9783e',start,b+10*sb,-244,-241);
+        for(let i=0;i<=wings[g].count;i++){
+          const x=xAt(t+i),s=z(x),X=x+38*s;
+          path('#2e201c',x-s*7,y(x,-241),x+s*5,y(x,-237),X+s*12,y(X,rail),X-s*5,y(X,rail));
+          post('#241c1b',X-6*s,15,rail+6,150);
+          post('#75412a',X+2*s,6,rail+9,149);
+          post('#b17a4d',X+8*s,1.55,rail+16,149);
+          post('#191818',X-7*s,18,134,153);
+          line('#e3ad6d',1.2*s,X-7*s,y(X,134),X+10*s,y(X+10*s,134))
+        }
+        // Solid end returns, a darker soffit perimeter and a folded ridge.
+        face('#211c1a',start,stop,rail,rail+16);
+        face('#936037',start,stop,rail+14,rail+17);
+        face(grad(0,y(start,top),0,y(stop,rail),0,'#14191d',1,'#302928'),start,stop,top,rail);
+        face('#655247',start-2,stop+2,top-4,top);
+        ray('#f4bb7c',1.1*sa,start-2,stop+2,top-4);
+        face('#0e1418',start,stop,top+4,top+11);
+        face('#493c32',start,stop,rail-12,rail-10);
+        ray('#151515',2*sa,start,stop,rail-2);
+        for(let i=-.25;i<4.62;i+=.68){
+          const x=xAt(t+i);
+          if(x<stop)post('#111315bb',x,1.4,top+10,rail-8)
+        }
+        post('#392f26',stop-6*sb,6,top,rail+14);
+        if(g<2)post('#201a18',b+23*sb,10,-250,135)
+      }
+      // Two canvas sling chairs and a low tray table in the nearest bay.
+      function seat(x,Y,k){
+        c.save();c.translate(x,Y);c.scale(k,k);
+        dot('#281813a6',0,0,57,7,-.13);
+        for(const i of [-13,16]){
+          line('#211b19',4,-37+i,-2,24+i,-46);
+          line('#241b19',4,32+i,-3,-31+i,-37,-52+i,-94);
+          line('#bc8850',1.55,31+i,-5,-29+i,-37,-51+i,-94)
+        }
+        path('#7e583c',-66,-93,-34,-100,-7,-49,38,-46,24,-35,-40,-37);
+        path('#e0ae73',-66,-96,-33,-103,-7,-49,-37,-44);
+        path('#b2906b',-37,-44,-7,-49,38,-46,15,-38);
+        line('#fdd99d',1.6,-66,-96,-33,-103,-7,-49,38,-46);
+        line('#271c18',4,-49,-61,16,-58,18,-39);
+        line('#bd834a',1.4,-49,-63,16,-60);c.restore()
+      }
+      seat(109,y(109,148),.94);
+      seat(270,y(270,141),.69);
+      dot('#271a15',188,y(188,153),35,5,-.09);
+      line('#271c19',6,187,y(187,153),187,y(187,110));
+      dot('#311f19',187,y(187,110),27,4,-.05);
+      dot('#d2935a',187,y(187,110)-1,27,2.2,-.05);
+      fill('#ecd1a0',183,y(187,110)-12,6,10);
+      // A line of light runs through all three buildings into the sun path.
+      face('#211c1b',-6,end,173,193);
+      face('#92542d',-6,end,176,185);
+      face('#ffaf54',-6,end,178,183);
+      face('#fff0aa',-6,end,179,180.8);
+      for(let i=0;i<23;i++){
+        const x=xAt(.17+i*.566);
+        post('#231d1a',x,4,175,194);ray('#f3bb78',z(x),x,x+15*z(x),172)
+      }
+      ray('#edab5d',.85,0,end,172);
+      // Reflection in the water plane, not a flip about the image centre.
+      const m=-192/936,d=531-vp*m;
+      c.save();
+      c.beginPath();c.moveTo(0,d);c.lineTo(end,y(end,192));c.lineTo(end,901);c.lineTo(0,901);c.clip();
+      c.transform(1,2*m,0,-1,0,2*d);
+      c.globalAlpha=.79;c.drawImage(c.canvas,0,0,W,H);c.restore();
+      path(grad(0,594,0,900,0,'#1e344231',.6,'#1425394a',1,'#111d2e7d'),0,d,end,y(end,192),end,901,0,901);
+      for(let i=0;i<660;i++){
+        const x=r()*end,Y=y(x,193),v=r()**1.4;
+        dot(i%3?'#2528334d':'#ffb8784f',x,Y+v*(901-Y),1+r()*r()*36,.32+v*r()*1.14,(r()-.5)*.11)
+      }
+    }
+
+    function terrace(p){
+      const {c,grad,shape,line,dot,wash}=p,r=random(801);
+      // Opposite shore and pines bracket the western opening.
+      shape(grad(1060,467,1108,585,0,'#383230',1,'#1d2127'),
+        'M895 552L927 541L951 538L981 522L1006 528L1033 511L1089 500L1123 458L1216 437L1367 446L1630 337V613L1292 584L1052 564Z');
+      pine(p,1013,535,.32,754,'#352b2a','#ad7345');
+      pine(p,1066,528,.65,918,'#2c2928','#a96b3d');
+      pine(p,1160,536,1.5,814,'#202324','#835534');
+      pine(p,1378,469,1.12,586,'#272729','#986240');
+      for(let i=0;i<80;i++){
+        const x=930+r()*566,y=548+(x-930)*.077,w=r()*25+4;
+        dot('#1b252c',x,y,w,r()*6+1);line('#d2885c78',.9,x-w,y,x,y-2)
+      }
+      villas(p);
+      wash(744,569,90,17,0,'#ffc05770',1,'#ffc27700');
+      for(let i=0;i<94;i++){
+        const t=r(),x=720+95*t,y=568+(r()-.5)*(4+26*t);
+        dot(i%4?'#ffc46f9c':'#fff4b8ce',x,y,1+8*r(),.29+.61*r(),-.04*r())
+      }
+      wash(sunX,526,174,94,0,'#ffd17166',1,'#ff922100');
+      c.save();
+      shape(grad(1118,613,1265,833,0,'#47352c',1,'#161a1f'),
+        'M904 925Q930 846 1002 830L1058 815L1096 755L1163 732L1220 675L1441 690L1625 589V925Z');
+      for(let i=0;i<22;i++)grass(p,954+32*i,919-11*i-80*r(),60,47+125*r(),-.3,922+i,70);
+      c.restore()
+    }
+
+    // The colour plates contain the architecture and coastline. Optical
+    // depth, sun, ripples, specular glints and the transition live in WebGL.
+    const vertex='attribute vec2 a; varying vec2 uv; void main(){uv=vec2(a.x,-a.y)*.5+.5;gl_Position=vec4(a,0.,1.);}';
+    const fragment=`
+precision highp float;
+varying vec2 uv;
+uniform sampler2D A,B,field;
+uniform float phase,progress,seconds,sunY,pitch;
+uniform vec2 kinds;
+const vec2 canvasSize=vec2(1600.,900.);
+uniform vec2 origin;
+uniform float mode;
+float n(vec2 p){return texture2D(field,(p+.5)/256.).x;}
+float field5(vec2 p){
+  vec2 warp=vec2(n(p*.82),n(p*.71+31.6))-.5;
+  p+=warp*1.25;
+  return n(p)*.46+n(p*2.17+12.)*.26+n(p*4.83+41.)*.15+n(p*11.21)*.09+n(p*24.2)*.04;
+}
+float dissolve(vec2 p){
+  float cells=field5(p/vec2(276.,106.)+vec2(12.3,7.1));
+  float h=.23+.54*(1.-uv.x)+.13*(uv.y-.5)+.79*(cells-.5);
+  if(mode==1.)h=.2+.6*uv.x+.66*(cells-.5)+.09*(uv.y-.5);
+  if(mode==2.)h=.16+.63*uv.y+.57*(cells-.5);
+  if(mode==3.)h=.24+.57*(1.-uv.y)+.55*(cells-.5);
+  if(mode==4.)h=.08+.84*abs(uv.x-.5)*2.+.21*(cells-.5);
+  float d=clamp(h,.011,.989)-progress;
+#ifdef WITH_DERIVATIVES
+  float w=clamp(length(vec2(dFdx(h),dFdy(h)))*pitch*1.93,.00085,.018);
+#else
+  float w=.005;
+#endif
+  return 1.-smoothstep(-w,w,d);
+}
+float front(vec2 p){
+  vec2 q=p-origin;
+  float len=length(q);
+  vec2 v=q/max(len,.01);
+  float rake=field5(v*vec2(4.1,4.8)+p*.003+37.);
+  float edge=(rake-.5)*59.+(n(p*.068)-.5)*5.8;
+  float r=(mode==5.?1310.:985.)*progress*(1.35-.35*progress)-5.;
+  return len+edge*smoothstep(4.,145.,len)-r;
+}
+vec3 sand(vec3 col,vec2 p){
+  float light=smoothstep(.20,.78,col.r);
+  float q=p.y-648.+.00064*(p.x-832.)*(p.x-832.);
+  float body=smoothstep(565.,720.,p.y)*(1.-smoothstep(835.,951.,p.y));
+  float v=n(p*vec2(.012,.023))-.5;
+  float u=n(p*vec2(.003,.005))-.5;
+  float theta=(q+32.*u+6.*v)*(.68+u*.16);
+  float ripple=sin(theta)*.56+sin(theta*2.+.7)*.26;
+  return col+vec3(1.,.82,.57)*light*body*(.066*ripple+.046*v);
+}
+vec3 plate(sampler2D tex,vec2 p,float id){
+  vec2 st=p/canvasSize;
+  if(id<.5){
+    vec3 base=texture2D(tex,st).rgb;
+    return id<-.5?base:sand(base,p);
+  }
+  float pool=step(1.5,id);
+  float start=531.+pool*(1.-smoothstep(705.,732.,p.x))*(914.-p.x)*.20513;
+  float depth=max(0.,p.y-start)/369.;
+  float water=smoothstep(0.,23.,p.y-start);
+  water*=1.-smoothstep(975.,1100.,p.x)*pool;
+  float t=seconds;
+  vec2 s=vec2(p.x/(5.+depth*31.),p.y/(.7+depth*2.1));
+  // Inverse perspective along the surface, redrawn for the same time on seek.
+  s.y=188.*log(1.+depth*2.3);
+  float a=n(s+vec2(t*.42,-t*1.1));
+  float b=n(s*vec2(.37,.32)+vec2(0.,a-t*.49));
+  vec2 offset=vec2((a-.5)*8.,(b-.5)*9.+(a-.5)*5.);
+  vec3 col=texture2D(tex,st+offset*(.23+depth)*water/canvasSize).rgb;
+  float dist=(p.x-789.)/(33.+144.*depth);
+  float path=exp(-dist*dist*1.45);
+  float glint=smoothstep(.61,.94,a*.68+b*.32);
+  col+=vec3(1.,.81,.46)*path*glint*water*(.88-.32*depth);
+  col+=vec3(.97,.84,.7)*(b-.51)*water*.094;
+  return col;
+}
+void main(){
+  vec2 p=uv*canvasSize;
+  float m=0.,rim=0.;
+  if(phase<.5){
+    if(progress>0.)m=dissolve(p);
+  }else if(phase<1.5){
+    float d=front(p);
+    m=1.-smoothstep(-1.95,1.95,d);
+    rim=(1.-smoothstep(0.,2.15,abs(d)))*.042;
+    vec2 v=p-origin;
+    p+=v/max(1.,length(v))*sin(d*.087)*(1.-smoothstep(0.,30.,abs(d)))*3.1;
+  }else if(phase<2.5){
+    vec2 q=p-vec2(789.,531.);
+    float r=length(q*vec2(.72,1.));
+    float envelope=sin(progress*3.14159265);
+    float spread=smoothstep(-190.,22.,progress*1110.-r);
+    float wave=12.*envelope*spread*sin(r*.053-progress*23.);
+    vec2 dir=q/max(1.,length(q));
+    p+=dir*wave*smoothstep(525.,650.,p.y);
+  }else{
+    m=progress;
+  }
+  vec3 col;
+  if(m<=0.)col=plate(A,p,kinds.x);
+  else if(m>=1.)col=plate(B,p,kinds.y);
+  else col=mix(plate(A,p,kinds.x),plate(B,p,kinds.y),m);
+  float sunGain=mix(step(-.5,kinds.x),step(-.5,kinds.y),m);
+  float sd=length(p-vec2(789.,sunY));
+  float sun=(1.-smoothstep(49.,50.55,sd))*(1.-smoothstep(530.,531.,p.y));
+  float dim=smoothstep(470.,530.,p.y);
+  col=mix(col,mix(vec3(1.,.997,.89),vec3(1.,.816,.494),dim),sun*sunGain);
+  col+=vec3(1.,.67,.34)*sunGain*.16*exp(-abs(sd-50.)*.095)*(1.-smoothstep(519.,542.,p.y));
+  col+=vec3(1.,.76,.47)*rim;
+  vec2 corner=uv-.5;
+  col*=1.-.265*dot(corner,corner);
+  float grain=n(floor(gl_FragCoord.xy))-.5;
+  col+=grain*mix(.029,.056,smoothstep(500.,850.,p.y));
+  gl_FragColor=vec4(col,1.);
+}`;
+
+    function webgl(){
+      const gl=cv.getContext('webgl',{alpha:false,preserveDrawingBuffer:true,antialias:false,depth:false,stencil:false});
+      if(!gl)return null;
+      const ext=gl.getExtension('OES_standard_derivatives');
+      const header=ext?'#extension GL_OES_standard_derivatives : enable\n#define WITH_DERIVATIVES 1\n':'';
+      const pr=gl.createProgram();
+      function attach(type,src){
+        const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);
+        if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));
+        gl.attachShader(pr,sh);gl.deleteShader(sh)
+      }
+      attach(gl.VERTEX_SHADER,vertex);attach(gl.FRAGMENT_SHADER,header+fragment);
+      gl.linkProgram(pr);
+      if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr));
+      gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+      const pos=gl.getAttribLocation(pr,'a');
+      gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);gl.enableVertexAttribArray(pos);
+      const U={};
+      for(const name of ['A','B','field','phase','progress','seconds','sunY','pitch','kinds','origin','mode'])U[name]=gl.getUniformLocation(pr,name);
+      function texture(wrap){
+        const obj=gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D,obj);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,wrap);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,wrap);
+        return obj
+      }
+      const tex=plates.map(()=>texture(gl.CLAMP_TO_EDGE));
+      gl.activeTexture(gl.TEXTURE2);texture(gl.REPEAT);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,256,256,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,Uint8Array.from(lattice,x=>255*x));
+      gl.uniform1i(U.field,2);gl.uniform1i(U.A,0);gl.uniform1i(U.B,1);
+      function load(i){
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D,tex[i]);
+        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,plates[i])
+      }
+      function draw(q){
+        const {from,to,phase,progress,time,sy}=q;
+        gl.viewport(0,0,cv.width,cv.height);
+        gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex[from]);
+        gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex[to]);
+        gl.uniform1f(U.phase,phase);gl.uniform1f(U.progress,progress);
+        gl.uniform1f(U.seconds,time*.001);gl.uniform1f(U.sunY,sy);
+        gl.uniform1f(U.pitch,cv.width/W);
+        gl.uniform2f(U.kinds,photos[from]||from>=3?-1:from,photos[to]||to>=3?-1:to);
+        gl.uniform2f(U.origin,...(q.origin||[789,481]));gl.uniform1f(U.mode,q.mode||0);
+        gl.drawArrays(gl.TRIANGLES,0,3)
+      }
+      return {load,draw}
+    }
+
+
+// 펜 선과 목재 결을 같은 시드로 반복해 인쇄와 발표에서 위치가 일치한다.
+const token=k=>getComputedStyle(document.documentElement).getPropertyValue('--'+k).trim();
+const ink=token('arch'), paper=token('paper'), sand=token('sand'), copper=token('copper');
+function texture(p,seed,n=14600){
+  const r=random(seed);
+  for(let i=0;i<n;i++)p.fill(i%3?'#62483112':'#fff9d75a',r()*W,r()*H,r()*2,.4+r())
+}
+function timber(p,x,y,w,h,base,seed,vertical=false){
+  const {c,line,fill,dot}=p,r=random(seed);
+  c.save();c.translate(x,y);
+  if(vertical){c.translate(w,0);c.rotate(PI/2);[w,h]=[h,w]}
+  fill(base,0,0,w,h);
+  for(let j=0;j<h*.9;j++){
+    const u=w*r(),v=h*r();
+    line(j%2?'#fff2c52c':'#301c1236',.25+r(),u,v,Math.min(w,u+r()*w*.6),v+r()*.75)
+  }
+  line('#271c167a',1,0,0,0,h,w,h,w,0);
+  line('#ffdc9c99',1,0,1,w,1);
+  for(let u of [5,w-5])dot('#351f166b',u,h*.52,.9);
+  c.restore()
+}
+function site(p){
+  const {c,line,dot,path,fill,grad}=p,r=random(211);
+  fill(paper,0,0,W,H);
+  const shore=y=>273+41*Math.cos(y/182+2.31)+77*noise(32,y/413)+16*noise(23,y/75);
+  const stroke=(k,width,clr)=>{
+    c.beginPath();for(let y=-8;y<=910;y+=3){
+      const x=shore(y)+k+Math.sin(y*.014+k*.009)*Math.min(29,Math.abs(k)*.12)+Math.min(14,Math.abs(k)*.14)*noise(k/32,y/93);
+      c.lineTo(x,y)
+    }
+    if(k===0){c.lineTo(0,910);c.lineTo(0,0);c.closePath();c.fillStyle=grad(0,0,365,80,0,'#304650',.63,'#53656b',1,'#9b9d90');c.fill()}
+    c.strokeStyle=clr;c.lineWidth=width;c.stroke()
+  };
+  stroke(0,4,'#d9caa6');
+  for(let i=1;i<42;i++)stroke(-i*10,.55,i<4?'#fff6d6d4':'#fff6d639');
+  c.save();c.beginPath();c.moveTo(0,0);c.lineTo(480,0);c.bezierCurveTo(520,510,930,302,1410,374);c.lineTo(1610,160);c.lineTo(1610,920);c.lineTo(0,920);c.closePath();c.clip();
+  for(let i=1;i<103;i++)stroke(i*13,i%5?.6:1.25,i%5?'#b397742e':'#ad8c6952');
+  for(let i=0;i<8800;i++){
+    const x=r()*W,y=r()*H;
+    if(x<shore(y))line('#efdeb448',r(),x,y,x-r()*23,y+1);
+    else if(x<900)dot('#82583244',x,y,r()*1.4,.65)
+  }
+  for(let i=0;i<320;i++){
+    const x=850+r()*820,y=270+r()*710;
+    if((y<778&&y>430&&x>1140)||Math.abs(y-575)<96||Math.abs(x-1020)<82&&y<575)continue;
+    const a=4+18*r();dot('#a3986857',x+4,y+3,a*.9,a*.95);
+    c.beginPath();for(let j=0;j<=36;j++){
+      const b=j*PI/18,R=a*(.63+.43*r());c.lineTo(x+R*Math.cos(b),y+R*Math.sin(b))
+    }c.strokeStyle='#5e674cc9';c.lineWidth=.95;c.stroke();dot('#46492e',x,y,1.7)
+  }
+  c.restore();
+  for(const [i,w] of wings.entries()){
+    const x=1274+i*82,y=533-27*i;
+    fill('#866b4933',x+8,y+9,57,136);
+    for(let j=0;j<w.count;j++){
+      const Y=y+j*34;
+      timber(p,x,Y,15,34,'#c8a570',j,true);
+      fill('#584734',x+15,Y,42,33);fill('#92795e',x+16,Y,17,33);
+      line('#efd8ae',1.2,x+34,Y,x+34,Y+33);
+      for(let q=0;q<6;q++)line('#f2e0be55',.8,x+16,Y+q*5,x+55,Y+q*5)
+    }
+  }
+  texture(p,91)
+}
+function section(p){
+  const {c,fill,line,path,grad,dot,shape}=p,r=random(55);
+  fill(paper,0,0,W,H);
+  // Independently sampled sand strata, near the piles y=592.
+  function z(x){return 592+97*Math.sin((x-1328)/-438)+26*Math.sin((x-1328)/80)+40*noise(x/195,7)-40*noise(1328/195,7)+130*clip((725-x)/535)}
+  const sandPath=new Path2D();sandPath.moveTo(0,900);
+  for(let x=0;x<=1600;x+=2)sandPath.lineTo(x,z(x)+3*r());
+  sandPath.lineTo(1600,900);sandPath.closePath();c.save();c.clip(sandPath);
+  fill(grad(0,558,0,900,0,'#bb905e',.5,'#dec292',1,'#f3eee2'),0,460,W,500);
+  for(let i=0;i<32;i++){
+    c.beginPath();for(let x=0;x<1610;x+=6)c.lineTo(x,z(x-i*2)+i**1.45*3+noise(x/87,i)*9);
+    c.strokeStyle=i%4?'#80503244':'#fff5d8db';c.lineWidth=.7+r();c.stroke()
+  }
+  for(let i=0;i<9000;i++){const x=r()*1600;dot('#66422250',x,z(x)+r()**1.8*260,r()*2,.3+r())}
+  c.restore();
+  for(const x of [660,705,737,1394,1470,1550,1590])grass(p,x,z(x)+3,32,38+63*r(),.45,x,38);
+  for(let x of [787,1247]){
+    timber(p,x,404,35,374,'#9a6c4b',x,true);
+    fill('#f4e1bc75',x,z(x),36,780-z(x));
+    for(let a of [0,27]){fill('#4d4940',x-4+a,409,14,68);dot('#d8c7a4',x+3+a,457,3.5)}
+    line(ink,1.4,x-10,779,x+43,779)
+  }
+  timber(p,681,398,682,45,'#825433',324);
+  for(let i=0;i<14;i++){
+    const x=666+i*50.86;
+    timber(p,x,364,49.8,34,'#cb965b',1383+i);
+    line('#62442f',1,x+12,363,x+12,388);line('#62442f',1,x+38,363,x+38,388)
+  }
+  for(const x of [666,1348]){
+    timber(p,x,266,30,98,'#946443',791,true);
+    dot('#433729',x+15,283,8);dot('#e1cd9c',x+15,283,5)
+  }
+  texture(p,53);
+}
+function sight(p){
+  const {c,fill,line,dot,shape,path,grad}=p,r=random(79);
+  fill(paper,0,0,W,H);
+  const rise=x=>x<198?699:x<382?699-(x-198)*.23:672-Math.max(0,(x-626)*.342);
+  c.save();c.beginPath();c.moveTo(0,908);for(let x=0;x<=1604;x+=3)c.lineTo(x,rise(x)+(x<195?0:(noise(x/65,8)-.55)*27+r()*4));
+  c.lineTo(1610,915);c.clip();
+  fill(grad(0,360,0,854,0,'#b59976',.65,'#e9dac1',1,paper),0,293,W,633);
+  for(let j=0;j<55;j++){
+    c.beginPath();for(let x=190;x<1610;x+=6)c.lineTo(x,rise(x)+j**1.25*4+24*noise(x/122,12+j*.06));
+    c.lineWidth=.9;c.strokeStyle=j%3?'#80553442':'#fff6dfae';c.stroke()
+  }
+  fill(grad(0,699,0,769,0,'#708284',1,paper),0,699,202,75);
+  for(let i=0;i<135;i++){const x=r()*180,y=699+r()*50;line('#ffffffab',.9,x,y,x+r()*28,y)}
+  c.restore();
+  for(let x of [260,320,725,1100,1510,1570])pine(p,x,rise(x)+5,(x>1450?.91:.32+r()*.15),x,'#645842','#c29e65');
+  wings.forEach((w,i)=>{
+    const x=homeX(i),y=floorY(w);
+    c.save();c.translate(x,y);
+    fill('#573622',0,0,252,12);
+    for(let a of [19,160,228])timber(p,a,12,10,Math.max(15,rise(x+a)-y+8),'#7a5342',a,true);
+    fill(grad(0,-94,0,0,0,'#7b452c',.3,'#dda867',.67,'#ffe2a7',1,'#966341'),36,-94,209,94);
+    for(let j=0;j<33;j++)line('#6b47304f',.65,43+j*6,-90,43+j*6,0);
+    fill('#452e22',224,-93,21,93);fill('#724228',182,-42,6,42);fill('#473831',103,-14,83,14);
+    fill('#fff6d7',103,-23,78,10);dot('#fff8e0',161,-26,19,4);
+    for(let a of [34,41,91,213])timber(p,a,-93,5,93,'#604434',a,true);
+    line('#40281c',1,201,-98,201,-51);dot('#fff9cc',201,-47,6);
+    timber(p,-12,-105,268,14,'#493c2e',41);
+    for(let j=0;j<36;j++)line('#aa7d4f',1,j*7,-103,j*7,-95);
+    fill('#272626',-14,-110,270,6);
+    line('#c8914f',2,-15,-111,256,-111);c.restore()
+  });
+  texture(p,41)
+}
+function lamps(p){
+  const {c,fill,line,dot,wash,path,grad,shape}=p;
+  fill(grad(0,0,0,900,0,'#0f1c27',.65,'#26343c',1,'#10181f'),0,0,W,H);
+  wash(1120,650,700,456,0,'#875a3699',1,'#84654c00');
+  for(let i=0;i<41;i++)timber(p,710+i*8,195,8,439,'#4e3427',32+i,true);
+  timber(p,685,143,648,53,'#382f27',22);timber(p,682,115,659,29,'#25272a',83);
+  for(let i=0;i<27;i++)timber(p,701+i*23,195,22,13,'#875233',139+i);
+  fill('#13171b',1030,178,70,32);fill('#ce8849',1042,186,46,17);fill('#ffffbc',1045,198,40,6);
+  wash(1065,209,95,40,0,'#ffe59db5',1,'#ffb35500');
+  path(grad(0,200,0,650,0,'#ffdf9b5c',1,'#ffcb4d05'),1041,204,1088,204,1267,625,867,625);
+  wash(1065,584,245,52,0,'#ffc56a8a',1,'#ffcd7300');
+  for(let i=0;i<25;i++)timber(p,718+i*22,610,21.6,29,'#98633e',810+i);
+  timber(p,720,639,547,19,'#552e1b',18);timber(p,720,658,479,60,'#3c2a21',6);
+  timber(p,702,717,729,35,'#73523b',1);timber(p,702,752,690,67,'#3c322a',1);
+  fill('#ffde7d',1213,657,41,5);
+  wash(1240,705,182,76,0,'#ffd775cd',1,'#ffb04400');
+  line('#ffe585',3,1203,717,1395,717);
+  for(const x of [899,934]){
+    line('#151516',10,x+12,607,x+124,498);
+    line('#100e0d',11,x+125,608,x+16,514,x-34,389);
+    line('#dba45d',2,x+126,605,x+19,511,x-32,391)
+  }
+  path('#b88552',856,390,895,377,950,486,1059,497,1022,511,911,506);
+  line('#ffe0a1',3,858,390,894,378,949,486,1058,497);
+  line('#31231c',7,895,447,986,455,991,492);
+  timber(p,1147,509,13,102,'#3f3024',5,true);
+  dot('#2c1c15',1153,508,69,9);dot('#bc8243',1153,504,69,6);
+  shape('#f2b76f','M1133 475h38q-3 26-18 27t-20-27');dot('#fff2ad',1152,475,20,3);
+  texture(p,93)
+}
+
+// 축측 투영. 모든 수평재와 수직재에 같은 모서리 두께를 쓴다.
+function model(p){
+  const {c,fill,path,line,dot,grad}=p;
+  const P=(x,y,z)=>[966+1.14*x-.83*y,487+.394*x+.57*y-z];
+  const face=(color,...points)=>{
+    const a=points.flatMap(t=>P(...t));
+    path(color,...a);line('#5e4735a9',.92,...a,...a.slice(0,2))
+  };
+  function block(x,y,z,w,d,h,top,front='#ab7d51',side='#775638'){
+    const a=x+w,b=y+d,t=z+h;
+    face(front,[x,b,z],[a,b,z],[a,b,t],[x,b,t]);
+    face(side,[x,y,z],[x,b,z],[x,b,t],[x,y,t]);
+    face(top,[x,y,t],[a,y,t],[a,b,t],[x,b,t])
+  }
+  fill(paper,0,0,W,H);
+  path('#baa9904c',...[[0,0,-29],[501,0,-29],[501,228,-29],[0,228,-29]].flatMap(t=>P(...t)));
+  block(0,0,-18,485,210,18,'#ca9c65');
+  for(let i=0;i<33;i++)block(i*14.7,0,0,14.3,210,3,i<7?'#b67640':'#ead2ae');
+  block(100,0,3,384,9,136,'#dab88c','#cda673');
+  for(let i=0;i<40;i++)line('#84533168',1,...P(103+9.5*i,10,4),...P(103+9.5*i,10,138));
+  block(474,0,3,10,210,136,'#9c7147');
+  block(392,12,3,80,172,91,'#998168','#c4a57d','#93745b');
+  block(399,19,94,65,159,3,'#e1cfb2');
+  block(325,15,4,9,137,55,'#885635');block(207,31,3,118,107,17,'#685242');
+  block(207,31,20,118,107,13,'#fff9e6','#e6d4be','#d5bfa2');
+  block(207,31,33,74,107,6,'#f4e8ca','#e8d3ae','#dbbd94');
+  for(let y of [37,89])block(291,y,33,28,43,9,'#fff6da','#d7c8af','#e6d5b9');
+  block(303,152,4,28,30,34,'#99714e');
+  for(const y of [17,117]){
+    block(15,y,3,61,40,6,'#785337');block(15,y,9,49,40,16,'#d8ac78');
+    block(60,y,9,8,40,41,'#b6844b')
+  }
+  for(let i=0;i<6;i++)block(101,6+i*39,3,6,5,132,'#58321c');
+  block(101,6,135,6,200,5,'#58321c');
+  c.save();c.setLineDash([4,6]);
+  for(let x of [8,480])for(let y of [0,210])line('#916944',1,...P(x,y,x===8?3:141),...P(x,y,327));
+  c.restore();
+  for(let j=0;j<13;j++)block(12,j*16,303,476,5,18,'#d2a471');
+  block(0,-10,322,496,228,14,'#453e36','#372d26','#5c4b39');
+  for(let i=0;i<21;i++)block(i*24,-10,336,15,228,2,'#655c50','#968772','#86745c');
+  texture(p,651);
+}
+function survey(p){
+  const {c,fill,path,line,dot,shape,wash,grad}=p;
+  c.drawImage(plates[0],0,0,W,H);
+  if(!photos[0])dot('#fff4c7',sunX,353,50);
+  fill(grad(0,0,0,900,0,'#bd92521f',1,'#3217085e'),0,0,W,H);
+  const black='#2d2823',lit='#d39b5b';
+  for(let [x,y] of [[742,812],[1048,875],[936,776]]){
+    line('#382922',16,x,y,887,448);
+    line('#b87937',8,x,y,887,448);line('#ffe29e',1.6,x+4,y,891,448);
+    line('#1d2020',14,x,y,x*.94+887*.06,y*.94+448*.06);
+    line('#2f2821',21,887*.55+x*.45,448*.55+y*.45,887*.62+x*.38,448*.62+y*.38)
+  }
+  fill(black,845,435,84,19);fill(lit,849,436,76,3);
+  fill('#372f25',873,404,30,34);fill('#25221e',795,385,167,31);
+  fill('#875326',848,377,72,38);fill('#dc9949',851,377,67,7);dot(black,884,397,12);dot(lit,884,397,5);
+  fill(black,937,379,22,45);line('#ffdc8c',3,959,382,959,421);
+  shape(black,'M423 897L514 633L548 502Q576 471 641 458L683 412L727 434L698 490L678 566L665 683L729 890L658 900L586 724L512 901Z');
+  shape(grad(556,470,655,641,0,'#996339',.64,'#714125',1,'#342822'),'M491 657L539 501L645 452L697 474L675 552L675 671Q593 700 491 657');
+  shape('#513628','M642 391Q662 326 732 346L766 365L775 395L790 405L778 411L765 453L723 449L687 478L642 447Z');
+  dot('#35281c',694,352,76,37,-.03);dot('#402e1f',721,372,109,10,.045);
+  line('#ffda89',3,713,366,812,374);
+  shape('#443229','M647 375Q629 415 649 457L692 463L709 406L731 378Z');
+  line('#b37242',53,633,505,740,558,816,420);
+  line('#523629',13,625,528,741,581,825,430);line('#f7c67e',3,688,498,729,521,798,412);
+  dot('#875336',812,412,21,24);line('#33271e',5,772,395,804,393);
+  for(let i=0;i<6;i++)grass(p,218+i*126,930-i*8,112,96+i*9,.52,814+i,90);
+  texture(p,501,35000)
+}
+// 사구 길. 각 침목의 양 끝과 난간은 동일한 소실점을 공유한다.
+function walk(p){
+  const {c,fill,line,path,dot,grad,wash}=p;
+  const r=random(591),P=(s,u)=>[843+(u*467-128)*s,546+362*s];
+  for(let j=0;j<30;j++){
+    let v=1/(1+j*.27),u=1/(1+(j+1)*.27);
+    path(grad(...P(v,-1),...P(v,1),0,'#693921',.52,'#dfa159',.83,'#dc9250',1,'#815031'),...P(u,-1),...P(u,1),...P(v,1),...P(v,-1));
+    line('#48291e',.45+v*2.6,...P(v,-1),...P(v,1));line('#ffd89b',.45+v,...P(u,-1),...P(u,1));
+    for(let k=0;k<43;k++){
+      const d=(v-u)*r()+u,t=r()*2-1;
+      line(k%2?'#43231455':'#fff8b750',.25+r()*v,...P(d,t),...P(d,Math.min(1,t+r()*.6)))
+    }
+    for(let side of [-1,1])dot('#271c15',...P(v*.95+u*.05,.92*side),3*v,1.2*v)
+  }
+  for(let sign of [-1,1]){
+    for(let j=11;j>=0;j--){
+      let s=1/(1+j*.85),[x,y]=P(s,sign),Y=y-s*379;
+      timber(p,x-21*s,Y,42*s,y-Y+6,'#704326',j+3,true);fill('#40271f',x-s*21,Y,16*s,y-Y);
+      dot('#cb8e50',x,Y,21*s,5*s);dot('#f8c782',x,Y,16*s,3*s);
+      if(j<11){
+        const z=1/(1+(j+1)*.85),[X,V]=P(z,sign);
+        for(let h of [180,329]){
+          const a=y-s*h,b=V-z*h;
+          for(const [ink,w,off] of [['#35261b',11,0],['#c48854',4,-3],['#ffda8e',1,-5]]){
+            c.beginPath();c.moveTo(x,a+off*s);c.quadraticCurveTo((x+X)/2,(a+b)/2+(85+off)*s,X,b+off*z);c.lineWidth=Math.max(.5,w*s);c.strokeStyle=ink;c.stroke()
+          }
+          dot('#43342a',x,a,10*s,11*s);dot('#f7bd78',x,a,5*s)
+        }
+      }
+    }
+  }
+  grass(p,1340,910,126,264,-.28,432,135);
+  grass(p,38,927,126,260,.6,901,136);
+  wash(786,570,167,84,0,'#ffdd8c63',1,'#ff9f4500');
+  texture(p,431)
+}
+
+// 침대에서 내다본 창. 창짝과 커튼 뒤에만 풍경이 놓인다.
+function inside(p){
+  const {c,fill,path,line,dot,wash,grad,shape}=p,r=random(195);
+  fill(grad(0,0,0,850,0,'#221e1e',1,'#cb8a51'),0,0,W,H);
+  for(let i=0;i<32;i++){
+    const a=800+(i-16)*75;
+    path(i%2?'#64391f':'#5c311d',a,0,a+75,0,800+(a+75-800)*.692,138,800+(a-800)*.692,138);
+    line('#dc9c536c',1.4,a,0,800+(a-800)*.692,138)
+  }
+  timber(p,0,110,1600,43,'#412519',91);
+  fill('#1c1917',0,148,1600,29);
+  c.save();c.beginPath();c.rect(142,177,1322,501);c.clip();
+  c.drawImage(plates[1],-10,-23,1620,910);
+  if(!photos[1]){
+    fill(grad(0,155,0,624,0,'#151b34af',.86,'#83351717',1,'#1d172d30'),120,156,1400,514);
+    c.save();c.beginPath();c.rect(700,450,176,64);c.clip();dot('#fff6d5',789,507,44);c.restore();wash(790,487,216,192,0,'#fff4a8a3',1,'#ff8b3800')
+  }
+  for(let a of [185,500,1160,1420]){
+    path('#fff2b711',a,177,a+212,177,a+40,680,a-183,680)
+  }
+  c.restore();
+  for(let a of [174,478,505,1098,1125,1438]){
+    timber(p,a,156,22,521,'#382017',a,true);fill('#171515',a,168,10,503);fill('#f1b461',a+20,180,1,487);
+    if(a===505||a===1098){fill('#151414',a+4,452,6,75);fill('#b97e3e',a+10,456,2,63)}
+  }
+  timber(p,0,672,1600,36,'#392519',41);
+  for(let i=0;i<14;i++)timber(p,0,709+i*16,1600,16,'#874c2a',118+i);
+  for(let i of [-1,1]){
+    c.save();if(i===1){c.translate(W,0);c.scale(-1,1)}
+    for(let k=0;k<13;k++){
+      const x=k*20+r()*6,off=15+r()*45,span=20+22*r();
+      const g=grad(x,0,x+span,0,0,'#523324',.44,'#ab7546',.71,'#e4ac6c',1,'#ffcc80');
+      path(g,x-17,126,x+span,126,x+off+span*.63,740+r()*19,x+off-25,748);
+      line('#ffda8b96',1.3,x+span-3,132,x+off+span*.6,731)
+    }c.restore()
+  }
+  wash(1431,451,221,337,0,'#ffb535ac',1,'#ffc54300');
+  line('#1b1919',6,1435,0,1435,371);
+  fill('#43291c',1421,338,28,32);
+  path(grad(1320,0,1556,0,0,'#bd762e',.48,'#fff6bf',1,'#de9647'),1374,352,1497,352,1553,474,1318,474);
+  for(let i=1;i<38;i++)line('#b169254d',1.1,1374+3.23*i,353,1318+6.2*i,474);
+  dot('#f5ba5b',1435,474,118,11);dot('#fff6b1',1435,474,105,8);
+  shape(grad(0,676,0,900,0,'#ffdc9f',.15,'#d2a677',1,'#70513d'),'M0 710Q206 684 354 711T709 702Q908 684 1070 722Q1166 717 1262 689Q1455 670 1600 704V900H0Z');
+  for(let j=0;j<26;j++){
+    const x=r()*W,y=735+r()*180;
+    path('#59392726',x,y,x+(x-800)*.1,y+62,x+88,y+78,x+31,y+42);
+    line('#ffdda353',2,x,y,x+27,y+33,x+80,y+76)
+  }
+  shape('#7a5741','M840 900L1115 695Q1193 709 1306 681Q1518 652 1600 706V900Z');
+  for(let i=0;i<140;i++)line(i%4?'#d8a37752':'#4321188c',1.2,1115+i*4,698+Math.sin(i*.043)*17,833+i*6,900);
+  texture(p,148,27000)
+}
+function stars(p,ending){
+  const {c,fill,dot,wash,line,grad,path,shape}=p,r=random(7001);
+  fill(grad(0,0,0,900,0,'#08131f',.33,'#182d42',.59,'#526179',.61,'#263b4c',1,'#0a161e'),0,0,W,H);
+  wash(644,328,840,418,0,'#738b983d',1,'#5e738000');
+  for(let j=0;j<2200;j++){
+    let x=r()*W,y=r()*528,a=r()**6;
+    dot(j%5?'#ffe9c5':'#d3eaff',x,y,.18+.83*a);
+    if(a>.98){wash(x,y,8,8,0,'#fff5cf8e',1,'#ffffff00');line('#fff7ea84',.65,x,y-3,x,y+3)}
+  }
+  c.save();c.globalAlpha=.28;c.drawImage(bank,-20,19,1750,474);c.restore();
+  if(ending&&photos[2]){
+    c.globalAlpha=.59;c.drawImage(plates[2],0,0);c.globalAlpha=1;fill('#0b172968',0,0,W,H)
+  }else if(ending){
+    // The window glow survives dusk. Sky and sea get a separate blue exposure.
+    const t=layer(),b=t.getContext('2d');b.drawImage(plates[2],0,0);
+    const im=b.getImageData(0,0,W,H),d=im.data;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      const v=(y*W+x)*4,R=d[v],G=d[v+1],B=d[v+2];
+      const roof=142+.422*x-(x>458&&x<645?45:0);
+      const house=x<719&&y>=roof-3,water=y>=531;
+      const keep=house||water?1:clip((81-(R+G+B)/3)*.082)*smooth((y-321)/119);
+      const glow=house?smooth((R-95)/126)*smooth((R-B)/100):0;
+      d[v]=R*(.055+1.28*glow)+4;
+      d[v+1]=G*(.148+glow)+10;d[v+2]=B*(.26+.55*glow)+16;
+      d[v+3]=255*keep
+    }
+    b.putImageData(im,0,0);c.drawImage(t,0,0);
+    fill(grad(830,0,1600,0,0,'#0c172000',.5,'#0a131d77',1,'#07121a80'),830,0,770,H);
+    for(let i=0;i<4;i++)wash(80+i*113,522,64,117,0,'#ffad4030',1,'#ffa73400')
+  }else{
+    for(let i=0;i<2200;i++){
+      const y=534+r()*370,x=r()*W;dot(i%2?'#233d56':'#49607869',x,y,3+r()*33,.25+r()*1.4)
+    }
+    shape('#0c1824','M0 306L113 373L169 418L309 501L356 523L610 541L0 629Z M1600 350L1491 420L1230 529L946 540L1600 624Z');
+    shape('#07101a','M0 672Q196 694 327 837L580 912H0Z M1111 903Q1303 782 1356 698L1600 617V910Z');
+    pine(p,13,713,-1.06,79,'#0b121b','#3f4248');pine(p,1565,673,1.37,38,'#0b121b','#413a33');
+    for(let i=0;i<72;i++){
+      const x=987+r()*562,y=539-17*(x-987)/552;
+      dot('#ffd694',x,y,1+r(),1);dot('#ffc27c63',x,y+42+r()*43,3,1)
+    }
+  }
+  texture(p,32,31094)
+}
+function tea(p){
+  const {c,fill,line,dot,grad,shape,path,wash}=p,r=random(405);
+  c.drawImage(plates[1],0,0);
+  fill(grad(0,0,0,H,0,'#101e32fa',.29,'#25364ee3',.53,'#7e4c57c0',.59,'#de6f44a1',.6,'#5d4857ae',1,'#101f31fa'),0,0,W,H);
+  for(let i=0;i<264;i++)dot('#ffeaca88',r()*W,r()*321,r()*.95);
+  for(let i=0;i<49;i++){
+    const x=987+r()*520,y=534-r()*12;dot('#ffc97e',x,y,2,1);
+    for(let k=1;k<6;k++)dot('#fcac5a8f',x+r()*9,y+12+k*r()*16,1+k,.65)
+  }
+  pine(p,1556,612,1.9,532,'#161d22','#885c43');
+  dot('#201916',1197,860,675,232,-.07);
+  c.save();c.translate(1197,832);c.rotate(-.07);
+  c.beginPath();c.ellipse(0,0,658,219,0,0,PI*2);c.clip();
+  for(let j=0;j<16;j++)timber(p,-660,j*33-225,1320,33,'#814424',j+8);
+  wash(-261,-51,630,221,0,'#ed9a429b',1,'#ffa43c00');
+  c.restore();
+  function cup(x,y,k){
+    c.save();c.translate(x,y);c.scale(k,k);
+    dot('#1d1414ae',86,14,199,33,.05);
+    dot('#33231f',0,0,163,42);dot('#b48555',0,-5,159,40);dot('#68412b',0,-8,148,33);
+    for(let i=0;i<9;i++){
+      c.beginPath();c.ellipse(0,-9,103+i*5,18+i*1.5,0,0,PI*2);c.strokeStyle='#fac4866e';c.lineWidth=1;c.stroke()
+    }
+    const glaze=grad(-99,0,101,0,0,'#d49b67',.11,'#fae3bd',.29,'#e6c39b',.82,'#845c45',1,'#644534');
+    dot('#403028',0,-9,59,13);fill('#ab7956',-55,-21,110,11);
+    shape(glaze,'M-103-125Q-91-27-56-16Q0-1 56-16Q89-27 103-125Z');
+    for(let i=0;i<310;i++){const x=r()*150-75,y=-120+r()*78;dot('#6b432653',x,y,r()*1.25)}
+    dot('#f6dfbc',0,-126,103,23);dot('#996a42',0,-125,96,19);dot('#522910',0,-120,87,15);
+    dot('#ba6c2c',-13,-117,65,8);line('#ffe8a2',2,-67,-116,-49,-114,-16,-113);
+    for(let i=0;i<14;i++){
+      const dx=42*r()-21;c.beginPath();c.moveTo(dx,-123);c.bezierCurveTo(68+dx,-202,-89+dx,-228,dx+16,-324-r()*35);c.strokeStyle='#fff4dd0a';c.lineWidth=4+r()*7;c.stroke()
+    }c.restore()
+  }
+  cup(1323,705,.75);cup(919,800,1.15);
+  fill(grad(0,769,0,900,0,'#14151500',1,'#1013198a'),0,769,W,131);
+  texture(p,72,20300)
+}
+
+// 원본 세 장과 새 시점을 한 번만 그려 두고, 전환 중에는 두 텍스처만 바꾼다.
+// 0 사구  1 바다  2 테라스  3 길  4 침대  5 다기  6 별밤  7 야간 별채
+function prepare(){
+  if(!bank)bank=cloudBank();
+  plates.forEach((layer,i)=>{
+    const c=layer.getContext('2d',{alpha:false}),p=tools(c);
+    c.save();
+    if(photos[i]){
+      const {img,w,h,x,y}=photos[i],s=Math.max(W/w,H/h);
+      p.fill(sand,0,0,W,H);
+      c.drawImage(img,(W-w*s)*x,(H-h*s)*y,w*s,h*s)
+    }else if(i<3){
+      sky(p,i,bank);sea(p,i);coast(p,i);[dunes,point,terrace][i](p)
+    }else if(i===3){
+      c.drawImage(plates[0],0,0);
+      if(!photos[0]){p.dot('#fffde2',sunX,378,50);p.wash(sunX,378,119,119,0,'#fff49d59',1,'#ffea6500')}
+      walk(p)
+    }else if(i===4)inside(p);
+    else if(i===5)tea(p);
+    else stars(p,i===7);
+    c.restore();
+    if(gpu)gpu.load(i)
+  });
+  const art={site,section,sight,lamps,survey,model};
+  all('[data-art]').forEach(el=>{
+    el.width=el.dataset.art==='survey'?1200:W;el.height=H;
+    const c=el.getContext('2d',{alpha:false});c.save();
+    if(el.dataset.art==='survey')c.translate(-200,0);
+    art[el.dataset.art](tools(c));c.restore()
+  })
+}
+// 원 카드의 시계. 4200 ms에서 발표자를 기다리고 6400 ms에서 멈춘다.
+function card(ms){
+  const time=Math.max(0,Math.min(6400,ms));
+  const d=clip((time-1500)/1100),a=clip((time-4200)/1250),w=clip((time-5450)/950);
+  const sy=mix(353,443,smooth(d))+38*smooth((time-2600)/1600)+44*smooth(a);
+  const index=time>=4530?2:time>=2220?1:0;
+  const turn=Math.min(Math.abs(time-2220),Math.abs(time-4530));
+  const q={time,sy,index,alpha:smooth(turn/130),last:smooth((time-5530)/870)};
+  if(time>=5450)return {...q,phase:2,from:2,to:2,progress:w};
+  if(time>=2600)return {...q,phase:1,from:1,to:2,progress:a};
+  return {...q,phase:0,from:0,to:1,progress:d}
+}
+const directions={
+  cover: {from:1,to:0,mode:1,duration:1160,index:0,start:443,end:353},
+  walk:  {from:0,to:3,mode:5,duration:1250,index:3,start:353,end:378,origin:[843,555]},
+  coast: {from:3,to:1,mode:2,duration:1340,index:1,start:378,end:443},
+  original:{duration:6400},
+  room:  {from:2,to:4,mode:4,duration:1210,index:4,start:525,end:525},
+  tea:   {from:4,to:5,mode:3,duration:1200,index:5},
+  hours: {from:5,to:6,mode:2,duration:1470,index:6},
+  final: {from:6,to:7,mode:5,duration:1490,index:6,origin:[484,552]}
+};
+function resolve(name,ms){
+  if(name==='original')return card(ms);
+  const d=directions[name],t=clip(ms/d.duration),u=smooth(t);
+  return {...d,progress:t,phase:d.origin?1:0,time:ms,sy:mix(d.start||531,d.end||531,u),last:1,alpha:1}
+}
+const scenes=new Map();
+for(const sl of all('[data-scene]')){
+  const holder=sl.querySelector('.light'),still=holder.appendChild(layer());
+  const q={sl,name:sl.dataset.scene,holder,still,ctx:still.getContext('2d',{alpha:false}),
+    leaf:sl.querySelector('.leaf'),time:sl.querySelector('.time'),last:null,raf:0};
+  scenes.set(sl,q);sl.renderAt=ms=>{stop(q);show(q,Math.max(0,Math.min(+ms||0,directions[q.name].duration)),false)}
+}
+let running=null;
+function stop(scene){
+  if(!scene)return;
+  cancelAnimationFrame(scene.raf);scene.raf=0;
+  if(cv.parentElement===scene.holder){
+    if(gpu)scene.ctx.drawImage(cv,0,0);
+    cv.remove()
+  }
+  if(scene.fade&&scene.fade.parentElement){
+    scene.ctx.globalAlpha=+scene.fade.style.opacity;
+    scene.ctx.drawImage(scene.fade,0,0);scene.ctx.globalAlpha=1;scene.fade.remove()
+  }
+  if(running===scene)running=null
+}
+function show(scene,ms,animate){
+  const {name,ctx,holder,sl,time,leaf}=scene;
+  const q=resolve(name,ms);
+  scene.last=ms;
+  if(gpu){
+    gpu.draw(q);
+    if(animate){
+      if(cv.parentElement!==holder)holder.appendChild(cv)
+    }else{
+      ctx.drawImage(cv,0,0);
+      if(cv.parentElement===holder)cv.remove()
+    }
+  }else{
+    // WebGL이 없으면 현재 풍경 위에 다음 풍경을 CSS 투명도로 겹친다.
+    const a=q.from===q.to?0:smooth(q.progress);
+    function composite(out,i){
+      out.drawImage(plates[i],0,0);
+      if(i>2||photos[i])return;
+      const p=tools(out);
+      out.save();out.beginPath();out.rect(0,0,W,horizon);out.clip();
+      p.dot(p.grad(0,469,0,horizon,0,'#fffde4',1,'#ffd28a'),sunX,q.sy,radius);
+      out.restore()
+    }
+    if(animate&&a>0&&a<1){
+      composite(ctx,q.from);
+      if(!scene.fade)scene.fade=layer();
+      const fg=scene.fade;
+      if(!fg.parentElement)holder.appendChild(fg);
+      composite(fg.getContext('2d'),q.to);fg.style.opacity=a
+    }else{
+      if(scene.fade)scene.fade.remove();
+      composite(ctx,q.from);
+      if(a>0){ctx.globalAlpha=a;composite(ctx,q.to);ctx.globalAlpha=1}
+    }
+  }
+  if(time){
+    const [stamp,place]=views[q.index];
+    if(time.firstElementChild.textContent!==stamp)time.firstElementChild.textContent=stamp;
+    if(time.lastElementChild.textContent!==place)time.lastElementChild.textContent=place;
+    time.style.opacity=q.alpha
+  }
+  if(name==='original'){
+    const amount=q.last;
+    leaf.style.visibility=amount?'visible':'hidden';
+    leaf.setAttribute('aria-hidden',String(!amount));
+    leaf.style.transform='translateX('+((1-amount)*480)+'px)';
+    const pg=sl.querySelector('.deck-num');
+    if(pg){
+      pg.style.color=amount*30>5?'var(--muted)':'var(--cream)';
+      pg.style.opacity=.1+.9*smooth(Math.abs(amount*30-5)/3.25)
+    }
+  }
+}
+function play(scene,start,end,instant){
+  stop(scene);
+  if(instant||start===end){show(scene,end,false);return}
+  running=scene;const begin=performance.now();
+  function tick(now){
+    if(running!==scene)return;
+    const ms=Math.min(end,start+Math.max(0,now-begin));
+    show(scene,ms,ms<end);
+    if(ms<end)scene.raf=requestAnimationFrame(tick);
+    else{scene.raf=0;running=null}
+  }
+  tick(begin)
+}
+function connect(){
+  try{gpu=webgl()}catch{gpu=null}
+  return gpu
+}
+function refresh(){
+  if(running)running.last=running.name==='original'&&running.sl.dataset.at==='0'?4200:directions[running.name].duration;
+  stop(running);prepare();
+  for(const scene of scenes.values())if(scene.last!==null)show(scene,scene.last,false)
+}
+cv.addEventListener('webglcontextlost',e=>{
+  e.preventDefault();gpu=null;refresh()
+});
+cv.addEventListener('webglcontextrestored',()=>{connect();refresh()});
+window.Solbada={
+  setPhoto(i,img,x=.5,y=.5){
+    if(!Number.isInteger(i)||i<0||i>2)throw new RangeError('풍경 번호는 0, 1, 2 중 하나입니다.');
+    const w=img&&(img.naturalWidth||img.width),h=img&&(img.naturalHeight||img.height);
+    if(img&&!(w>0&&h>0))throw new TypeError('먼저 이미지를 디코딩해 주세요.');
+    photos[i]=img?{img,w,h,x:clip(x),y:clip(y)}:null;refresh()
+  }
+};
+connect();prepare();
+Deck.on('slidechange',({slide,prev})=>{
+  if(prev)stop(scenes.get(prev));
+  if(running&&document.documentElement.classList.contains('deck-export'))stop(running);
+  const scene=scenes.get(slide);
+  if(scene)scene.last=null
+});
+Deck.on('stepchange',({slide,step,from,instant,dir})=>{
+  const scene=scenes.get(slide);if(!scene)return;
+  const original=scene.name==='original';
+  const end=original&&step===0?4200:directions[scene.name].duration;
+  // 그리드에서 다른 장의 정지화를 만들 때도 현재 장의 프레임은 보존한다.
+  if(running&&running!==scene){
+    const old=running;stop(old);
+    show(old,old.name==='original'&&old.sl.dataset.at==='0'?4200:directions[old.name].duration,false)
+  }
+  let start=original&&!step?1220:0;
+  if(original&&step)start=from>=0?(scene.last??4200):4200;
+  play(scene,start,end,instant||dir<0||Deck.reduced)
+});
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+reduced.addEventListener('change',e=>{
+  if(!e.matches||Deck.exporting)return;
+  stop(running);Deck.go(Deck.index,Deck.steps());
+  const scene=scenes.get(Deck.slides[Deck.index]);
+  if(scene)show(scene,directions[scene.name].duration,false)
+});
+})();
+</script>
+</body>
+</html>

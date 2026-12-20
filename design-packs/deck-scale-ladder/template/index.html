@@ -1,0 +1,1787 @@
+<!doctype html>
+<!--
+  규모의 사다리 · 도담펫 투자 제안
+  고치는 법
+  1. 색·폰트는 공통 엔진 다음의 :root에 있다. SVG도 같은 변수를 읽는다.
+  2. 장 추가·삭제는 주석부터 section 끝까지 복사하거나 지운다. data-view는 아래 V 또는 Z의 그림 이름이다.
+     data-title은 그리드 제목, data-label은 하단 분류, data-source는 자료 성격이다.
+  3. 수량·단가·시장·계획은 맨 아래 DATA에 입력한다. 단가는 만 원, 투자금은 억 원이다.
+     판화는 공용 defs와 use, 문구와 도표는 장별 함수에서 편집한다. data-steps는 진입 후 입력 횟수다.
+  4. 발표자 노트는 각 aside.notes에서 고친다. S로 연다. ?export로 열면 최종 단계가 보인다.
+  5. 엔진은 python3 check_deck.py deck-scale-ladder --sync 로 갱신한다.
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>도담펫 · 동물병원 한 곳에서 시작하는 건강관리 구독</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&amp;family=Inter+Tight:wght@800&amp;display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style id="deck-base">
+/*! deck_base.css v1.0 · design-diversity 'HTML 발표' 공통 엔진 CSS · 2026-11-28
+ * <style id="deck-base">에 그대로 인라인한다(수정 금지). 팩 CSS는 그 뒤 <style>에서 덮어쓴다.
+ * 팩이 :root에서 재정의하는 변수
+ *   --deck-letterbox 레터박스 · --deck-ui-fg 장 번호·진행 막대 색 · --deck-accent 그리드 선택 테두리 · --deck-focus 포커스 링
+ *   --deck-dur / --deck-ease 장 전환 · --deck-step-dur 기본 빌드 페이드 · --deck-ui-font 장 번호 글꼴
+ *   --deck-panel-bg / --deck-panel-fg / --deck-panel-w 발표자 보기 · --deck-grid-bg 그리드 바탕
+ * 단계 요소의 기본 페이드는 :where()라 특이성이 0이다. 팩 규칙이 언제나 이기므로 단계 요소에 opacity를 직접 주지 않는다.
+ */
+:root{--deck-letterbox:#0b0b0c;--deck-ui-fg:currentColor;--deck-accent:#ffd21f;--deck-focus:#ffd21f;--deck-dur:.42s;--deck-ease:cubic-bezier(.2,.7,.2,1);--deck-step-dur:.45s;--deck-ui-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--deck-panel-bg:#141414;--deck-panel-fg:#ececec;--deck-panel-w:400px;--deck-grid-bg:#0b0b0c}
+html,body{margin:0;height:100%}
+body{background:var(--deck-letterbox);overflow:hidden}
+.deck{position:absolute;left:var(--deck-cx,50%);top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--deck-scale,1));transform-origin:50% 50%;overflow:hidden}
+.slide{position:absolute;left:0;top:0;width:1600px;height:900px;box-sizing:border-box;overflow:hidden;opacity:0;visibility:hidden;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s linear var(--deck-dur)}
+.slide.is-active{opacity:1;visibility:visible;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s}
+.slide>.notes{display:none}
+:where(.slide [data-step]:not([data-build=custom])){opacity:0;transition:opacity var(--deck-step-dur) var(--deck-ease)}
+:where(.slide [data-step].on:not([data-build=custom])){opacity:1}
+.deck-num{position:absolute;right:48px;bottom:30px;z-index:5;font:500 14px/1 var(--deck-ui-font);letter-spacing:.08em;color:var(--deck-ui-fg);opacity:.6;pointer-events:none}
+.deck-ui{position:absolute;left:0;right:0;bottom:0;z-index:20;color:var(--deck-ui-fg);pointer-events:none}
+.deck-progress{position:absolute;left:0;right:0;bottom:0;height:4px}
+.deck-progress i{display:block;width:0;height:100%;background:currentColor;opacity:.45;transition:width .5s var(--deck-ease)}
+.deck-goto{position:absolute;left:48px;bottom:22px;padding:6px 12px;font:600 18px/1.2 var(--deck-ui-font);background:var(--deck-panel-bg);color:var(--deck-panel-fg);opacity:0;transition:opacity .15s}
+.deck-goto.on{opacity:1}
+.deck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.deck :focus-visible,.deck-panel :focus-visible{outline:3px solid var(--deck-focus);outline-offset:3px}
+.deck-black .deck{visibility:hidden}
+/* G — 그리드 */
+.deck.is-grid{background:var(--deck-grid-bg)}
+.deck.is-grid .slide{opacity:1;visibility:visible;transform-origin:0 0;cursor:pointer;transition:opacity .25s}
+.deck.is-grid .slide.is-active{transition:transform .4s var(--deck-ease)}
+.deck.is-grid .slide *{pointer-events:none}
+.deck.is-grid .slide.is-sel{outline:calc(4px / var(--deck-gsc,.2)) solid var(--deck-accent)}
+.deck.is-grid .deck-ui{display:none}
+.deck-gl{position:absolute;inset:0;z-index:30;display:none;pointer-events:none;font:500 13px/1.2 var(--deck-ui-font);color:var(--deck-panel-fg)}
+.deck.is-grid .deck-gl{display:block}
+.deck-gl span{position:absolute;white-space:pre;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+/* S — 발표자 보기 */
+.deck-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;box-sizing:border-box;width:var(--deck-panel-w);padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--deck-panel-bg);color:var(--deck-panel-fg);font:16px/1.6 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:auto;word-break:keep-all;overflow-wrap:break-word}
+.deck-panel[hidden]{display:none}
+.deck-panel header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dp-pos{font:600 13px/1.4 var(--deck-ui-font);letter-spacing:.04em}
+.dp-time{font:600 36px/1 var(--deck-ui-font);font-variant-numeric:tabular-nums;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.dp-step,.dp-next{margin:0;font:500 13px/1.4 var(--deck-ui-font);opacity:.7}
+.dp-next{padding-top:12px;border-top:1px solid}
+.dp-notes{flex:1;font-size:20px;line-height:1.65;overflow:auto}
+.dp-notes p{margin:0 0 .7em}
+.deck-panel footer{display:flex;gap:8px}
+.deck-panel footer button{padding:8px 12px;font:500 13px/1 system-ui,sans-serif;color:inherit;background:none;border:1px solid;border-radius:2px;cursor:pointer;opacity:.8}
+body.deck-pw{overflow:auto;background:var(--deck-panel-bg)}
+.deck-pw .deck-panel{position:static;width:auto;min-height:100vh}
+.deck-pw .dp-pop{display:none}
+/* ?export · 인쇄 — 전 장 최종 빌드, 세로 적층, 장마다 쪽 나눔 */
+html.deck-export,html.deck-export body{height:auto;overflow:visible}
+html.deck-export .deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}
+html.deck-export .slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page}
+html.deck-export .slide [data-step]:not([data-build=custom]){opacity:1}
+html.deck-export *,html.deck-export *::before,html.deck-export *::after{transition:none!important;animation:none!important}
+html.deck-export .deck-ui,html.deck-export .deck-gl,html.deck-export .deck-panel{display:none}
+@page{size:1600px 900px;margin:0}
+@media print{html,body{height:auto;overflow:visible}.deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}.slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide [data-step]:not([data-build=custom]){opacity:1}.deck-ui,.deck-gl,.deck-panel,.deck-sr{display:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.deck *,.deck *::before,.deck *::after{transition-duration:0s!important;animation:none!important}.slide{transition:none!important}}
+</style>
+<style>
+:root{
+ --paper:#FAFAF7;--ink:#121212;--orange:#FF5B14;--rule:#BDBAB2;--tone:#E6E5DF;--graphite:#585852;
+ --sans:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo',sans-serif;
+ --digit:'Inter Tight',var(--sans);--mono:'IBM Plex Mono',var(--sans),monospace;
+ --deck-letterbox:var(--ink);--deck-ui-font:var(--mono);--deck-ui-fg:var(--ink);
+ --deck-accent:var(--orange);--deck-focus:var(--orange);--deck-panel-bg:var(--ink);--deck-panel-fg:var(--paper);
+ --deck-dur:240ms;--deck-ease:cubic-bezier(.22,.72,.24,1);--deck-step-dur:420ms
+}
+.slide{--fg:var(--ink);--bg:var(--paper);--sub:var(--graphite);--deck-ui-fg:var(--fg);background:var(--bg);color:var(--fg);font-family:var(--sans);word-break:keep-all;font-variant-numeric:tabular-nums}
+.slide[data-theme=dark]{--fg:var(--paper);--bg:var(--ink);--sub:var(--rule)}
+.deck[data-theme=dark] .deck-ui{color:var(--paper)}
+.deck-num{right:64px;bottom:36px;letter-spacing:.025em;font-size:20px}
+.slide h3,.slide p{margin:0}
+.slide svg{display:block;font-variant-numeric:tabular-nums}
+.plate{position:absolute;inset:0;width:1600px;height:900px}
+.reading{position:absolute;right:92px;top:54px;width:560px;text-align:right;white-space:nowrap}
+.reading h3{font:700 48px/1.14 var(--sans);letter-spacing:-.041em}
+.reading .sum{display:flex;align-items:baseline;justify-content:flex-end;gap:11.52px;margin:3.84px 0 6.72px;font:750 51.84px/1 var(--sans);letter-spacing:-.04em}
+.sum b{font:800 192px/.87 var(--digit);letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.sum i{font:650 36.8px/1 var(--sans);margin-right:2.4px}
+.sum i:empty{display:none}
+.reading .calc{font:600 25.28px/1.26 var(--sans);letter-spacing:-.027em}
+.imprint{position:absolute;left:64px;right:64px;top:816px;height:73px;display:flex;align-items:center;gap:17.6px;border-top:1.2px solid var(--rule);font:600 17.44px/1.2 var(--sans);letter-spacing:-.02em;white-space:nowrap}
+.imprint strong{font-weight:800;font-size:19.36px}
+.imprint span{border-left:1.28px solid var(--rule);padding-left:17.6px}
+.imprint small{margin-left:auto;margin-right:138px;font:500 16.64px/1.2 var(--sans);color:var(--sub)}
+.lead{fill:none;stroke:var(--ink);stroke-width:1.55px;stroke-dasharray:5 5;vector-effect:non-scaling-stroke}
+.photo{position:absolute;left:64px;top:166px;width:760px;height:570px;background:var(--tone);margin:0;overflow:hidden}
+.photo>svg,.photo>img{width:100%;height:100%;object-fit:cover}
+.photo figcaption{position:absolute;left:0;bottom:0;padding:9px 15px;background:var(--ink);color:var(--paper);font:600 17px/1.2 var(--sans)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="plates"></defs></svg>
+<div class="deck">
+<!-- 01 · 표지 -->
+<section class="slide" data-view="cover" data-title="동물병원 한 곳의 매출 기회">
+ <aside class="notes">동물병원 한 곳에서 1년 동안 판매할 수 있는 키트와 구독료를 합친 추정치입니다. 도담펫이 어떤 서비스를 제공하고, 이 금액을 어떻게 계산했는지 말씀드리겠습니다.</aside>
+</section>
+<!-- 02 · 보호자의 말 -->
+<section class="slide" data-theme="dark" data-view="owner" data-title="진료실을 나선 뒤" data-label="보호자 인터뷰" data-source="시범 참여 보호자 · 가상 인터뷰">
+ <aside class="notes">보호자는 다음 진료까지 집에서 관찰한 변화를 언제부터 기록했는지 떠올리기 어려웠습니다. 진료가 끝난 다음 날부터 살펴보겠습니다.</aside>
+</section>
+<!-- 03 · 서비스 흐름 -->
+<section class="slide" data-view="route" data-title="집과 진료실을 잇는 기록" data-label="서비스 흐름" data-source="제품 설계안" data-steps="2">
+ <aside class="notes">병원에서 첫 검사 결과를 등록합니다. 보호자는 집에서 식사량과 체중을 남깁니다. 재진 때 수의사가 지난 기록을 함께 확인합니다. 진료 판단은 수의사가 맡습니다.</aside>
+</section>
+<!-- 04 · 한 마리의 연간 이용료 -->
+<section class="slide" data-view="price" data-title="키트 한 개에서 한 해 이용료까지" data-label="보호자 결제액" data-source="가격 가정" data-steps="1">
+ <aside class="notes">키트는 검사할 때마다 결제하고 기록 서비스는 매월 결제합니다. 두 항목을 더하면 한 마리가 한 해 동안 쓰는 금액이 됩니다. 병원의 별도 진료비는 제외했습니다.</aside>
+</section>
+<!-- 05 · 한 병원의 수요 가정 -->
+<section class="slide" data-view="files" data-title="한 병원의 연간 구독 가정" data-label="병원당 잠재 수요" data-source="연간 이용 가정" data-steps="1">
+ <aside class="notes">파일 한 장은 한 마리의 연간 이용 기록입니다. 한 병원이 관리할 수 있다고 가정한 수만큼 파일을 채웁니다. 모든 구독이 일 년 내내 유지되는 상한 시나리오입니다.</aside>
+</section>
+<!-- 06 · 규모의 사다리 -->
+<section class="slide" data-view="market" data-title="병원 한 곳에서 아시아까지" data-steps="3">
+ <aside class="notes">같은 병원당 연간 결제액을 도시와 국내, 아시아의 병원 수에 곱합니다. 왼쪽 관찰창 아래에 직전 시장의 실제 길이가 남습니다. 도시 전체를 장기 진입 범위로 잡았으며 단기 확보 목표는 더 작습니다.</aside>
+</section>
+<!-- 07 · 시장 산식 대조 -->
+<section class="slide" data-view="ledger" data-title="시장별 병원 수와 연간 결제액" data-label="시장 추정 근거" data-source="병원당 동일 단가 적용 · 추정">
+ <aside class="notes">세 시장은 서로 포함됩니다. 합산하지 않습니다. 현지 가격과 판매 가능 여부가 다를 수 있어 해외 수치는 범위를 가늠하는 용도로 씁니다.</aside>
+</section>
+<!-- 08 · 간지 -->
+<section class="slide" data-theme="dark" data-view="pilot" data-title="시범 병원으로 좁혀 보기" data-label="시범 운영" data-source="도시 내 참여 병원" data-steps="1">
+ <aside class="notes">도시 전체에서 실제로 서비스를 시작한 병원으로 돌아옵니다. 이 병원들이 같은 기간에 모집한 보호자와 반려동물을 추적했습니다.</aside>
+</section>
+<!-- 09 · 등록 전환 -->
+<section class="slide" data-view="join" data-title="안내를 받은 뒤 유료로 시작한 비율" data-label="시범 운영 · 첫 결제" data-source="첫 달 등록 집계" data-steps="1">
+ <aside class="notes">병원은 보호자 한 명당 한 마리만 등록받았습니다. 첫 달에 안내한 전체 마릿수를 분모로 두고, 그중 첫 유료 결제를 마친 수를 살펴봅니다.</aside>
+</section>
+<!-- 10 · 구독 유지 -->
+<section class="slide" data-view="retention" data-title="세 번째 달까지 남은 구독" data-label="시범 운영 · 구독 유지" data-source="첫 달 결제 집단 추적" data-steps="2">
+ <aside class="notes">첫 결제 집단만 따라갑니다. 이후 새로 가입한 구독은 넣지 않았습니다. 첫 달에서 두 번째 달 사이에 가장 많은 구독이 끊겼습니다.</aside>
+</section>
+<!-- 11 · 병원 인터뷰 -->
+<section class="slide" data-theme="dark" data-view="staff" data-title="첫 갱신을 놓치는 이유" data-label="병원 인터뷰" data-source="시범 병원 접수 담당자 · 가상 인터뷰">
+ <aside class="notes">갱신일을 놓치는 이유에 대한 현장 가설입니다. 한 사람의 말만으로 이탈 원인을 단정할 수 없어서, 다음 모집 때 안내 방식만 바꿔 비교하려 합니다.</aside>
+</section>
+<!-- 12 · 갱신 실험 -->
+<section class="slide" data-view="test" data-title="첫 갱신 전에 보내는 알림" data-label="갱신 실험" data-source="다음 모집 집단 · 실험 계획" data-steps="1">
+ <aside class="notes">새 유료 구독을 병원별로 무작위 배정합니다. 기존 안내를 양쪽에 그대로 두고 실험군에만 사전 알림을 추가합니다. 첫 갱신일이 지나면 두 집단의 결제 비율 차이를 확인합니다.</aside>
+</section>
+<!-- 13 · 단위 경제성 -->
+<section class="slide" data-view="economics" data-title="한 마리당 남는 금액" data-label="연간 공헌이익" data-source="변동비 가정 · 고정비 차감 전" data-steps="2">
+ <aside class="notes">변동비에는 키트 제조와 배송, 병원 정산과 기록 서비스 운영비가 들어갑니다. 연간 결제액에서 두 비용을 빼면 인건비와 개발비에 쓸 수 있는 금액이 남습니다.</aside>
+</section>
+<!-- 14 · 침투율 -->
+<section class="slide" data-view="reach" data-title="병원당 구독 목표와 시장 가정" data-label="병원당 유료 구독" data-source="시범 평균과 확장 목표 · 연 환산" data-steps="2">
+ <aside class="notes">시범 병원당 현재 유료 구독에서 다음 목표까지 필요한 마릿수를 비교합니다. 마지막 눈금은 시장 규모를 추정할 때 쓴 가정입니다. 이 차이만큼 매출 달성에도 거리가 있습니다.</aside>
+</section>
+<!-- 15 · 운영팀 -->
+<section class="slide" data-view="team" data-title="병원 한 곳을 맡는 사람들" data-label="도담펫 운영팀" data-source="가상 인물">
+ <figure class="photo"><svg viewBox="0 0 760 570" role="img" aria-label="검사대와 기록 장비를 확인하는 운영팀"></svg><figcaption>이미지 교체 · 4:3</figcaption></figure>
+ <aside class="notes">병원에 들어가는 날에는 교육 담당자가 접수 절차를 함께 점검합니다. 제품 담당자는 알림과 결제 기록을 관리하고, 공급 담당자는 검사 키트가 떨어지지 않도록 발주합니다.</aside>
+</section>
+<!-- 16 · 타임라인 -->
+<section class="slide" data-view="road" data-title="병원 도입 일정" data-label="확장 일정" data-source="투자 후 누적 병원 수 목표" data-steps="3">
+ <aside class="notes">기존 병원을 포함한 누적 수입니다. 첫 구간에서 갱신 실험을 마치고, 다음 구간부터 교육과 배송을 함께 확대합니다. 일정은 투자 시점을 기준으로 잡았습니다.</aside>
+</section>
+<!-- 17 · 확장 시나리오 -->
+<section class="slide" data-view="network" data-title="목표 병원 전체의 연 환산액" data-label="확장 시나리오" data-source="유료 구독 수 × 연간 이용료 · 추정" data-steps="1">
+ <aside class="notes">목표 병원 수에 병원당 목표 구독 수를 곱합니다. 해당 시점의 모든 구독이 이후 일 년간 유지된다는 가정입니다. 투자 기간에 이미 발생한 매출과는 구분해 주세요.</aside>
+</section>
+<!-- 18 · 투자금 배분 -->
+<section class="slide" data-view="funds" data-title="투자금 사용 계획" data-label="투자 요청" data-source="투자금 배분안" data-steps="1">
+ <aside class="notes">가장 먼저 병원 교육에 배정하고, 기록 서비스 개발과 키트 공급에 나누어 씁니다. 비율은 각 항목의 예산을 요청 총액으로 나눈 값입니다.</aside>
+</section>
+<!-- 19 · 확장 조건 -->
+<section class="slide" data-view="gate" data-title="다음 확대를 결정할 기준" data-label="운영 점검" data-source="시범 집계와 다음 모집 집단의 목표">
+ <aside class="notes">세 번째 달의 유지율과 병원당 유료 구독 수가 모두 목표에 닿는지 점검합니다. 하나라도 미달하면 신규 병원 모집 속도를 늦추고 기존 병원의 등록과 갱신 절차부터 고치겠습니다.</aside>
+</section>
+<!-- 20 · 클로징 -->
+<section class="slide" data-theme="dark" data-view="end" data-title="다음 진료까지 이어지는 기록" data-label="투자 제안" data-source="확장 목표">
+ <aside class="notes">보호자가 남긴 기록을 수의사가 다음 진료에 쓰는 장면으로 돌아가겠습니다. 병원 교육과 구독 유지 실험에 투자해 주시기를 제안합니다. 질문을 받겠습니다.</aside>
+</section>
+</div>
+<script id="deck-engine">
+/*! deck_engine.js v1.0 · design-diversity 'HTML 발표' 공통 엔진 · 2026-11-28
+ * 팩은 이 파일을 <script id="deck-engine">에, deck_base.css를 <style id="deck-base">에 그대로 인라인한다.
+ * (python3 check_deck.py <slug> --sync 가 넣어 준다.) 수정 금지. 확장은 팩 스크립트에서 이벤트·API로 한다.
+ *
+ * 마크업  <div class="deck"><section class="slide" data-title="시장 규모" [data-theme="dark"] [data-steps="n"] [data-num="off"]>
+ *           … <aside class="notes">발표자 노트</aside></section> …</div>
+ * 캔버스  논리 1600×900px. 뷰포트에 맞춰 scale하고 남는 쪽은 --deck-letterbox로 채운다.
+ * 빌드    [data-step="1..n"]: 현재 단계 ≥ n이면 .on. 슬라이드에는 data-at="현재 단계".
+ *         기본 연출은 페이드(특이성 0). data-build="custom"이면 .on만 붙고 연출은 팩 CSS 몫. JS 전용 단계 수는 slide[data-steps].
+ * 조작    → Space PageDown ↓ 클릭 스와이프: 다음 빌드, 끝나면 다음 장 / ← PageUp ↑: 이전(앞 장은 빌드 완료 상태로)
+ *         Home End · 숫자+Enter 그 장 · F 전체화면 · S 발표자 보기(노트·다음 장·경과 시간·'새 창으로')
+ *         G 전체 장 그리드(화살표·Enter·클릭) · B 또는 . 화면 가림 · Esc 닫기
+ *         글쇠는 e.code 기준이라 한글 입력 상태에서도 동작한다.
+ *         input·select·textarea·contenteditable·[data-keys="own"]에 포커스가 있으면 키·스와이프를 가로채지 않는다.
+ *         a·button·label·input·[data-no-advance] 클릭은 넘기지 않는다.
+ * 주소    #/7(1부터) 동기화, 딥링크로 열 수 있다.
+ * 모드    ?export: 전 장을 최종 빌드로 세로 적층, 전환·애니메이션 없음(렌더·PDF용). 인쇄(@page 1600×900)도 같은 상태로 바꾼다.
+ *         prefers-reduced-motion: 전환 없음, 장에 들어가면 빌드가 끝난 상태.
+ * 이벤트  슬라이드 요소에서 발생하고 버블링된다. e.detail =
+ *         slidechange {index, from, prev, slide, step, steps, total, dir, instant}
+ *         stepchange  {index, from(직전 단계, -1=장 진입), slide, step, steps, total, dir, instant}
+ *         instant=true면 애니메이션·타이머 없이 그 단계의 최종 상태를 그린다(export·인쇄·그리드·뒤로 가기·reduced-motion).
+ *         핸들러는 (slide, step)만으로 상태를 다시 그릴 수 있어야 한다(멱등). 엔진 시작은 DOMContentLoaded라
+ *         팩 스크립트가 엔진 뒤에 있어도 첫 이벤트를 받는다.
+ * API     Deck.go(i[,step]) next() prev() · index step total steps(i) slides exporting reduced
+ *         Deck.on(type, fn(detail, e)) · grid([bool]) presenter([bool]) fullscreen()
+ * CSS 훅  .slide.is-active|is-past|is-future · .deck[data-theme=현재 장 data-theme] · .deck.is-grid
+ *         html.deck-export · html.deck-presenting · html[data-deck-ready]
+ */
+(() => {
+'use strict';
+const D = document, H = D.documentElement, W = window;
+const EXP = new URLSearchParams(location.search).has('export');
+const RMQ = W.matchMedia('(prefers-reduced-motion: reduce)'), RM = () => RMQ.matches;
+const OWN = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-keys="own"]';
+const pad = n => String(n).padStart(2, '0');
+const mk = (tag, cls, html) => { const e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fire = (type, sl, d) => sl.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: d }));
+const PANEL = '<header><b class="dp-pos"></b><button type="button" class="dp-time" title="눌러서 0부터 다시">00:00</button></header>' +
+  '<p class="dp-step"></p><div class="dp-notes"></div><p class="dp-next"></p>' +
+  '<footer><button type="button" class="dp-pop">새 창으로</button><button type="button" class="dp-close">닫기 · S</button></footer>';
+let deck, slides = [], STEPS = [], N = 0, cur = -1, step = 0;
+let isGrid = false, gsel = 0, gcols = 5, pres = false, pw = null, t0 = 0, timer = 0;
+let buf = '', bufT = 0, swiped = 0, tx = 0, ty = 0, panel, live, gotoEl, bar, gl;
+
+const stepsOf = sl => Math.max(+sl.dataset.steps || 0, ...[...sl.querySelectorAll('[data-step]')].map(e => +e.dataset.step || 0));
+function paint(i, s) {
+  const sl = slides[i]; sl.dataset.at = s;
+  sl.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
+}
+function finalize(i) {
+  const sl = slides[i], d = { index: i, slide: sl, step: STEPS[i], steps: STEPS[i], total: N, dir: 0, instant: true };
+  paint(i, STEPS[i]);
+  fire('slidechange', sl, Object.assign({ from: -1, prev: null }, d));
+  fire('stepchange', sl, Object.assign({}, d, { from: -1 }));
+}
+function go(i, s = 0, o = {}) {
+  if (!N || EXP) return;
+  i = Math.max(0, Math.min(N - 1, i | 0));
+  const max = STEPS[i], inst = !!o.instant || EXP || RM();
+  s = RM() ? max : Math.max(0, Math.min(max, s | 0));
+  const base = { index: i, slide: slides[i], step: s, steps: max, total: N, instant: inst };
+  if (i !== cur) {
+    const from = cur, dir = o.dir != null ? o.dir : Math.sign(i - from);
+    slides.forEach((sl, k) => {
+      const a = k === i;
+      sl.classList.toggle('is-active', a); sl.classList.toggle('is-past', k < i); sl.classList.toggle('is-future', k > i);
+      sl.inert = !a && !isGrid; sl.setAttribute('aria-hidden', String(!a));
+    });
+    cur = i; step = s; paint(i, s);
+    deck.dataset.theme = slides[i].dataset.theme || '';
+    fire('slidechange', slides[i], Object.assign({ from, prev: slides[from] || null, dir }, base));
+    fire('stepchange', slides[i], Object.assign({ from: -1, dir }, base));
+    live.textContent = `${i + 1} / ${N} · ${slides[i].dataset.title || ''}`;
+    if (location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+  } else if (s !== step) {
+    const from = step; step = s; paint(i, s);
+    fire('stepchange', slides[i], Object.assign({ from, dir: Math.sign(s - from) }, base));
+  }
+  if (bar) bar.style.width = ((cur + 1) / N * 100) + '%';
+  fillPanel();
+}
+function next() { if (step < STEPS[cur] && !RM()) go(cur, step + 1); else if (cur < N - 1) go(cur + 1, 0, { dir: 1 }); }
+function prev() { if (step > 0 && !RM()) go(cur, step - 1); else if (cur > 0) go(cur - 1, STEPS[cur - 1], { dir: -1, instant: true }); }
+const hashIdx = () => { const m = /^#\/(\d+)/.exec(location.hash); return m ? Math.max(0, Math.min(N - 1, m[1] - 1)) : null; };
+
+function fit() {
+  if (EXP || !deck) return;
+  const aw = innerWidth - (pres ? panel.offsetWidth : 0);
+  deck.style.setProperty('--deck-scale', Math.min(aw / 1600, innerHeight / 900));
+  deck.style.setProperty('--deck-cx', aw / 2 + 'px');
+}
+
+/* G — 슬라이드 자체를 축소 배치한다(복제 없음). 다른 장은 최종 빌드 상태로 보인다. */
+function grid(v = !isGrid) {
+  if (EXP || v === isGrid) return;
+  isGrid = v; deck.classList.toggle('is-grid', v);
+  if (v) {
+    slides.forEach((sl, i) => { sl.inert = false; if (i !== cur) finalize(i); });
+    gsel = cur; layout();
+  } else {
+    slides.forEach((sl, i) => { sl.style.transform = ''; sl.inert = i !== cur; sl.classList.remove('is-sel'); });
+    gl.textContent = '';
+  }
+}
+function layout() {
+  gcols = N <= 12 ? 4 : N <= 20 ? 5 : 6;
+  const gap = 20, lab = 30, mx = 60, tw = (1600 - mx * 2 - gap * (gcols - 1)) / gcols, sc = tw / 1600, th = 900 * sc;
+  const rows = Math.ceil(N / gcols), top = Math.max(20, (900 - rows * (th + lab) - (rows - 1) * gap / 2) / 2);
+  deck.style.setProperty('--deck-gsc', sc); gl.textContent = '';
+  slides.forEach((sl, i) => {
+    const x = mx + (i % gcols) * (tw + gap), y = top + Math.floor(i / gcols) * (th + lab + gap / 2);
+    sl.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
+    const l = gl.appendChild(mk('span', '', `${pad(i + 1)}  ${sl.dataset.title || ''}`));
+    l.style.cssText = `left:${x}px;top:${y + th + 7}px;width:${tw}px`;
+  });
+  select(gsel);
+}
+const select = i => { gsel = Math.max(0, Math.min(N - 1, i)); slides.forEach((sl, k) => sl.classList.toggle('is-sel', k === gsel)); };
+function pick(i) { grid(false); if (i !== cur) go(i, 0); }
+
+/* S — 발표자 보기: 화면 오른쪽 패널, '새 창으로'를 누르면 별도 창(듀얼 모니터용) */
+const panels = () => [pres && panel, pw && !pw.closed && pw.document.querySelector('.deck-panel')].filter(Boolean);
+function fillPanel() {
+  const ps = panels(); if (!ps.length) return;
+  const sl = slides[cur], nx = slides[cur + 1], n = sl.querySelector('.notes');
+  ps.forEach(p => {
+    p.querySelector('.dp-pos').textContent = `${pad(cur + 1)} / ${pad(N)} · ${sl.dataset.title || ''}`;
+    p.querySelector('.dp-step').textContent = STEPS[cur] ? `빌드 ${step} / ${STEPS[cur]}` : '빌드 없음';
+    p.querySelector('.dp-notes').innerHTML = n ? n.innerHTML : '<p>노트 없음</p>';
+    p.querySelector('.dp-next').textContent = nx ? `다음 → ${pad(cur + 2)} · ${nx.dataset.title || ''}` : '마지막 장';
+  });
+  clock();
+}
+function clock() {
+  const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  panels().forEach(p => { p.querySelector('.dp-time').textContent = `${pad(s / 60 | 0)}:${pad(s % 60)}`; });
+}
+function startClock() { if (!t0) t0 = Date.now(); clearInterval(timer); timer = setInterval(clock, 1000); }
+function presenter(v = !pres) {
+  if (EXP) return;
+  pres = v; panel.hidden = !v; H.classList.toggle('deck-presenting', v);
+  if (v) startClock(); else if (!pw || pw.closed) clearInterval(timer);
+  fit(); fillPanel();
+}
+function wire(p, win) {
+  p.querySelector('.dp-time').onclick = () => { t0 = Date.now(); clock(); };
+  p.querySelector('.dp-pop').onclick = popout;
+  p.querySelector('.dp-close').onclick = () => (win === W ? presenter(false) : win.close());
+}
+function popout() {
+  try {
+    const w = W.open('', 'deck-presenter', 'width=960,height=680');
+    if (!w) return;
+    const css = (D.getElementById('deck-base') || {}).textContent || '';
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 보기 · ${D.title}</title><style>${css}</style></head><body class="deck-pw"><aside class="deck-panel" aria-label="발표자 보기">${PANEL}</aside></body></html>`);
+    w.document.close();
+    pw = w; wire(w.document.querySelector('.deck-panel'), w);
+    w.addEventListener('keydown', onKey);
+    w.addEventListener('pagehide', () => { if (pw === w) pw = null; });
+    presenter(false); startClock(); fillPanel();
+  } catch (e) { pw = null; }
+}
+function fullscreen() {
+  if (D.fullscreenElement || D.webkitFullscreenElement) (D.exitFullscreen || D.webkitExitFullscreen).call(D);
+  else { const f = H.requestFullscreen || H.webkitRequestFullscreen, r = f && f.call(H); if (r && r.catch) r.catch(() => {}); }
+}
+function setBuf(v) {
+  buf = v.slice(-3); gotoEl.textContent = buf ? '→ ' + buf : ''; gotoEl.classList.toggle('on', !!buf);
+  clearTimeout(bufT); if (buf) bufT = setTimeout(() => setBuf(''), 2500);
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target && e.target.closest ? e.target : null, c = e.code, k = e.key;
+  if (t && t.closest(OWN)) return;
+  if (t && t.closest('button,a[href],summary') && (k === 'Enter' || c === 'Space')) return;
+  if (isGrid) {
+    const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: gcols, ArrowUp: -gcols }[c];
+    if (mv) select(gsel + mv);
+    else if (k === 'Enter' || c === 'Space') pick(gsel);
+    else if (c === 'Escape' || c === 'KeyG') grid(false);
+    else return;
+    return e.preventDefault();
+  }
+  const dg = /^(?:Digit|Numpad)(\d)$/.exec(c);
+  if (dg) { setBuf(buf + dg[1]); return e.preventDefault(); }
+  if (k === 'Enter' && buf) { go(+buf - 1, 0); setBuf(''); return e.preventDefault(); }
+  if (k === 'Backspace' && buf) { setBuf(buf.slice(0, -1)); return e.preventDefault(); }
+  switch (c) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': case 'Space': next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': prev(); break;
+    case 'Home': go(0); break;
+    case 'End': go(N - 1); break;
+    case 'KeyF': fullscreen(); break;
+    case 'KeyS': if (pw && !pw.closed) { pw.close(); pw = null; } else presenter(); break;
+    case 'KeyG': grid(); break;
+    case 'KeyB': case 'Period': H.classList.toggle('deck-black'); break;
+    case 'Escape': if (buf) setBuf(''); else if (H.classList.contains('deck-black')) H.classList.remove('deck-black'); else if (pres) presenter(false); else return; break;
+    default: return;
+  }
+  e.preventDefault();
+}
+
+function init() {
+  deck = D.querySelector('.deck'); if (!deck) return;
+  slides = [...deck.children].filter(e => e.classList.contains('slide')); N = slides.length; STEPS = slides.map(stepsOf);
+  deck.setAttribute('role', 'region'); deck.setAttribute('aria-roledescription', '프레젠테이션'); deck.setAttribute('aria-label', D.title);
+  slides.forEach((sl, i) => {
+    sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', '슬라이드');
+    sl.setAttribute('aria-label', `${i + 1} / ${N} · ${sl.dataset.title || ''}`);
+    if (sl.dataset.num !== 'off') sl.appendChild(mk('span', 'deck-num', `${pad(i + 1)} / ${pad(N)}`)).setAttribute('aria-hidden', 'true');
+  });
+  live = D.body.appendChild(mk('div', 'deck-sr')); live.setAttribute('aria-live', 'polite');
+  if (EXP) { H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); H.dataset.deckReady = '1'; return; }
+  const ui = deck.appendChild(mk('div', 'deck-ui', '<div class="deck-progress"><i></i></div><div class="deck-goto" aria-hidden="true"></div>'));
+  bar = ui.querySelector('i'); gotoEl = ui.querySelector('.deck-goto');
+  gl = deck.appendChild(mk('div', 'deck-gl')); gl.setAttribute('aria-hidden', 'true');
+  panel = D.body.appendChild(mk('aside', 'deck-panel', PANEL)); panel.hidden = true; panel.setAttribute('aria-label', '발표자 보기'); wire(panel, W);
+  W.addEventListener('resize', fit); D.addEventListener('fullscreenchange', fit);
+  D.addEventListener('keydown', onKey);
+  D.addEventListener('click', e => {
+    const t = e.target; if (!t.closest || Date.now() - swiped < 500) return;
+    if (isGrid) { const sl = t.closest('.slide'); if (sl) pick(slides.indexOf(sl)); return; }
+    if (t.closest('.deck-panel,a,button,input,select,textarea,label,summary,[data-no-advance],[data-keys="own"]')) return;
+    if (String(W.getSelection ? W.getSelection() : '')) return;
+    next();
+  });
+  D.addEventListener('touchstart', e => { const p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  D.addEventListener('touchend', e => {
+    if (isGrid || (e.target.closest && e.target.closest(OWN + ',.deck-panel'))) return;
+    const p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = Date.now(); dx < 0 ? next() : prev(); }
+  }, { passive: true });
+  W.addEventListener('hashchange', () => { const h = hashIdx(); if (h != null && h !== cur) go(h, 0); });
+  W.addEventListener('beforeprint', () => { if (isGrid) grid(false); H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); });
+  W.addEventListener('afterprint', () => { H.classList.remove('deck-export'); const i = cur, s = step; cur = -1; go(i, s, { instant: true, dir: 0 }); });
+  fit();
+  const h = hashIdx(); go(h == null ? 0 : h, 0, { dir: 0 });
+  H.dataset.deckReady = '1';
+}
+
+W.Deck = {
+  go: (i, s) => go(i, s || 0), next, prev,
+  get index() { return cur; }, get step() { return step; }, get total() { return N; },
+  steps: i => STEPS[i == null ? cur : i] || 0, get slides() { return slides; },
+  exporting: EXP, get reduced() { return RM(); },
+  on: (type, fn) => D.addEventListener(type, e => fn(e.detail, e)),
+  grid: v => grid(v), presenter: v => presenter(v), fullscreen
+};
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+})();
+</script>
+<script>
+'use strict';
+const DATA = {
+  brand:'도담펫',year:2026,offer:'진단 키트와 건강관리 구독',
+  // 보호자 한 명이 한 마리 등록. 가격과 변동비 단위는 만 원.
+  kit:5,tests:4,monthly:1.5,months:12,kitCost:3,monthlyCost:.4,capacity:1000,
+  markets:[
+    {title:'동물병원 한 곳의 매출 기회',short:'병원 한 곳',count:1,zoom:48},
+    {title:'한 도시의 진료 시장',short:'한 도시',count:240,zoom:5,role:'SOM'},
+    {title:'국내 반려동물 진료 시장',short:'국내',count:6300,zoom:2.5,role:'SAM'},
+    {title:'아시아 반려동물 진료 시장',short:'아시아',count:81000,role:'TAM'}
+  ],
+  pilot:{sites:12,invited:100,paid:[720,612,540]},
+  trial:{days:3,arm:400,lift:5,retention:85},goal:100,
+  team:[['한여울','수의사 · 대표','첫 검사와 재진 절차를 교육합니다.'],['윤해람','제품 책임자','기록과 결제 알림을 설계합니다.'],['문지오','공급 책임자','키트 재고와 배송 일정을 맞춥니다.']],
+  rollout:[[6,24,'병원 교육'],[12,36,'배송 확대'],[18,60,'권역 확장']],
+  funds:[['병원 교육과 현장 지원',5],['기록 서비스 개발',4],['키트 생산과 배송',3]],
+  get annual(){return this.kit*this.tests+this.monthly*this.months},
+  get per(){return this.annual*this.capacity/1000} // 천만 원
+};
+(()=>{
+    const K='var(--ink)', W='var(--paper)', G='var(--rule)', A='var(--orange)', L='var(--tone)', D='var(--graphite)', N='none';
+    const S='var(--sans)',F='var(--digit)',T='var(--mono)';
+    const X=208, R=1508, B=672, WIDTH=R-X, gap=36, last=DATA.markets.length-1;
+    const clamp=t=>Math.max(0,Math.min(1,t)), ease=t=>(t=clamp(t),t*t*(3-2*t));
+    const num=v=>v.toLocaleString('ko-KR',{maximumFractionDigits:3});
+    const money=v=>{
+      const factor=v>=100000?100000:10;
+      const n=+(v/factor).toFixed(factor===10||v<1e6?1:0);
+      return {amount:num(n),unit:(factor===10?'억':'조')+' 원',about:Math.abs(n*factor-v)<1e-6?'':'약'};
+    };
+    const M=DATA.markets.map((m,i)=>{
+      const value=m.count*DATA.per, price=money(value), each=money(DATA.per);
+      return {...m,...price,value,scale:WIDTH/value,
+        total:(price.about?'약 ':'')+price.amount+price.unit,
+        formula:i?'동물병원 '+num(m.count)+'곳 × 연 '+each.amount+each.unit:DATA.offer};
+    });
+    const f=n=>+n.toFixed(3);
+    const rep=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+    function random(seed){
+      let v=seed;
+      return ()=>((v=Math.imul(1664525,v)+1013904223>>>0)/4294967296);
+    }
+    const style=(fill,stroke,w)=>' fill="'+fill+'"'+(stroke===N?'':' stroke="'+stroke+'" stroke-width="'+w+'"');
+    const p=(d,fill=N,stroke=K,w=1.6)=>'<path d="'+d+'"'+style(fill,stroke,w)+'/>';
+    const solid=(d,fill=K)=>p(d,fill,N);
+    const line=(d,c=K,w=.9)=>p(d,N,c,w);
+    const box=(x,y,a,b,fill=K,s=N,w=1.6)=>'<rect x="'+f(x)+'" y="'+f(y)+'" width="'+f(a)+'" height="'+f(b)+'"'+style(fill,s,w)+'/>';
+    const ring=(x,y,r,fill=K,s=N,w=1.6)=>'<circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+f(r)+'"'+style(fill,s,w)+'/>';
+    const group=(tr,body,more='')=>'<g transform="'+tr+'" '+more+'>'+body+'</g>';
+    const at=(x,y,body,s=1,sy=s)=>group('translate('+f(x)+' '+f(y)+') scale('+s+' '+sy+')',body);
+    const use=(id,x=0,y=0,a=1,b=a)=>'<use href="#c02-'+id+'" transform="translate('+f(x)+' '+f(y)+') scale('+a+' '+b+')"/>';
+    const mark=(id,body)=>'<g id="c02-'+id+'">'+body+'</g>';
+    const type=(x,y,txt,size,weight=600,anchor='start',font=S,color=K)=>
+      '<text x="'+f(x)+'" y="'+f(y)+'" fill="'+color+'" text-anchor="'+anchor+'" font-family="'+font+'" font-weight="'+weight+'" font-size="'+size+'" letter-spacing="'+(-size*.021)+'">'+txt+'</text>';
+    const mono=(x,y,txt,size=22,anchor='middle')=>type(x,y,txt,size,500,anchor,T);
+    const hatch=(x,y,w,h,step=6,slant=1,c=K,sw=.9)=>{
+      const d=rep(Math.ceil((w+h)/step),i=>{
+        const k=i*step,u=Math.max(0,k-h),v=Math.min(k,w);
+        return 'M'+f(x+(slant>0?u:w-u))+' '+f(y+k-u)+'L'+f(x+(slant>0?v:w-v))+' '+f(y+k-v);
+      });
+      return line(d,c,sw);
+    };
+    function pane(x,y,w,h,cols,rows,paint=W,frame=K,sw=1.6){
+      let d=rep(cols-1,i=>'M'+f(x+(i+1)*w/cols)+' '+y+'v'+h);
+      d+=rep(rows-1,i=>'M'+x+' '+f(y+(i+1)*h/rows)+'h'+w);
+      return box(x,y,w,h,paint,K,sw)+line(d,frame,sw*.75);
+    }
+    function foliage(seed,r,n,paint){
+      const t=random(seed);
+      let d='M'+r+' 0';
+      for(let i=1;i<=n;i++){
+        const a=i*2*Math.PI/n, len=r*(.82+t()*.25);
+        d+='Q'+f(Math.cos(a-Math.PI/n)*len*1.23)+' '+f(Math.sin(a-Math.PI/n)*len*1.23)+' '+f(Math.cos(a)*len)+' '+f(Math.sin(a)*len);
+      }
+      return p(d+'Z',paint,K,1.4);
+    }
+    function tree(seed){
+      const t=random(seed), parts=[[-31,-79,23],[33,-73,31],[0,-96,38],[-28,-108,19],[15,-119,24],[-1,-69,30]];
+      return parts.map(([x,y,r],i)=>at(x,y,foliage(i+seed*9,r,16,i<2?K:W))).join('')+
+        solid('M-5 0L-2 -40 -29 -78 -2 -49 -6 -108 2 -70 20 -104 3 -58 3 -43 37 -79 3 -34 5 0Z')+
+        line(rep(60,i=>{let [x,y,r]=parts[i%6],a=6.28*t(),v=r*.78*t();return 'M'+f(x+v*Math.cos(a))+' '+f(y+v*Math.sin(a))+'l3 -3m-1 5l3 -3'}),K,.85);
+    }
+    function paw(){
+      return solid('M-19 10C-17 4 -12 3 -9 -4C-5 -12 5 -12 9 -4C12 3 17 4 19 10C23 23 11 24 4 21Q0 19 -4 21C-11 24 -23 23 -19 10Z')+
+        [[-20,-6,-29],[-8,-18,-10],[8,-18,10],[20,-6,29]].map(([x,y,r])=>'<ellipse cx="'+x+'" cy="'+y+'" rx="5.9" ry="8.8" transform="rotate('+r+' '+x+' '+y+')" fill="'+K+'"/>').join('');
+    }
+    function plant(){
+      return solid('M0 -22C-13 -66 -36 -45 -34 -72Q-6 -77 0 -22M0 -25Q-28 -80 -10 -94Q8 -82 0 -25M1 -28Q0 -79 24 -80Q25 -60 1 -28M3 -25Q15 -61 38 -50Q38 -39 3 -25M-3 -24Q-30 -57 -38 -40Q-29 -29 -3 -24')+
+        line('M0 -25L-14 -67M3 -29L14 -60M-4 -30L-21 -58',W,1)+p('M-21 -33H21L15 0H-15Z',W,K,2)+box(-23,-33,46,5)+line('M-14 -26L-10 -4M-9 -26L-6 -4');
+    }
+    function clinic(mini){
+      let s=box(9,263,734,403,W,K,3)+box(742,400,550,266,W,K,3);
+      // Rooftop plant, a ventilated parapet, folded sheet-metal flashings.
+      s+=box(394,160,204,62,W,K,2.6)+box(403,168,184,42,L,K)+box(505,168,4,42);
+      if(!mini) s+=rep(2,i=>{
+        let x=451+i*96;
+        return ring(x,189,18,W,K)+ring(x,189,14,G,K,.9)+ring(x,189,4)+
+          line(rep(8,j=>{let a=j*Math.PI/4;return 'M'+x+' 189l'+f(14*Math.cos(a))+' '+f(14*Math.sin(a))}))+
+          line(rep(7,j=>'M'+(x-43)+' '+(172+j*5)+'h18'));
+      })+p('M598 181h26q13 0 13 13v27m-39 -31h23q7 0 7 7v24M357 221v-49h-7v-5h32v5h-7v49M352 178h27')+
+          line('M318 217V118m-29 17l62 6m-57 3l51 5m-42 4l36 4m-35 -28v13m13 -11v13m14 -11v13m13 -11v13',K,1.7);
+      s+=box(21,215,710,63,W,K,3)+box(0,206,752,12,K)+box(0,218,752,6,W,K,2.2);
+      s+=line(rep(mini?48:118,i=>'M'+(25+i*(mini?14.7:6))+' 226v50'),K,mini?3:2.8);
+      s+=box(0,274,752,102,K)+box(0,376,752,8,W,K,2.6)+box(8,385,735,9);
+      s+=solid('M63 293h19v20h20v19H82v20H63v-20H43v-19h20Z',W);
+      if(mini) s+=box(126,306,189,37,W);
+      else s+=type(128,345,'동물병원',56,800,'start',S,W)+
+        line('M361 299v50M375 299v50M389 299v50M403 299v50M417 299v50M431 299v50',G,1)+
+        line('M520 328h43l8 -14 9 23 10 -44 12 61 10 -26h83',W,3);
+      // Freestanding blade sign on two through-bolted channels.
+      s+=box(66,116,9,92,W,K,2.5)+box(160,116,9,92,W,K,2.5)+box(37,64,162,123,K)+box(29,57,162,123,W,K,3)+
+        use('paw',110,121,1.76)+[40,180].map(x=>ring(x,68,2.3)+ring(x,169,2.3)).join('');
+      s+=box(754,382,532,32,W,K,3)+box(742,375,558,13,K)+box(742,408,558,9)+
+        line(rep(15,i=>'M'+(771+35*i)+' 390v16'),K,1.2);
+      s+=box(25,402,438,233,K)+box(33,410,422,212,W)+box(480,403,241,257,K)+
+        pane(488,411,225,241,2,1,L,K,2.8);
+      if(!mini){
+        // Consultation room, storage, diagnostic monitor and exam table.
+        s+=pane(45,421,131,61,3,1,L)+line('M81 460v13m15 -13v13m29 -13v13m16 -13v13')+
+          pane(37,546,411,73,7,2,L)+box(34,538,421,8)+line(rep(6,i=>'M'+(57+i*59)+' 553h20m-20 36h20'),K,1.7);
+        s+=box(58,512,39,25,W,K)+box(63,503,29,9)+box(102,522,19,15,W,K)+box(107,517,9,5)+
+          line('M66 524h24M73 519v10M82 519v10');
+        s+=box(362,459,76,55,K)+box(367,464,66,42,W)+box(372,469,56,32)+
+          p('M375 485h9l4 -6 3 10 4 -16 5 23 5 -11h19',N,W,1.6)+box(394,514,11,21)+box(376,533,45,4);
+        s+=p('M211 411v12h16v19M190 453l14 -15h48l14 15Z',W,K,2.2)+box(190,453,76,4)+
+          line('M204 442h48M218 410v10M231 411v12',K,1.2);
+        // Veterinarian, stethoscope, dog in profile.
+        s+=solid('M134 466C111 462 111 434 130 435C139 414 175 418 180 442L174 460 148 476 138 478Z')+
+          p('M136 478l9 -20q-9 -12 1 -13l7 4 11 -12 13 6 1 9 5 8 -5 2q-2 13 -16 9l-3 13Z',W,K,2.5)+
+          ring(172,452,1.9)+p('M128 477l12 -9 19 15 19 12 11 20 32 -3 3 17 -44 8 -5 66H101l11 -94Q114 489 128 477Z',W,K,2.8)+
+          solid('M140 473l17 11 6 57 -25 -47Z')+
+          p('M140 480l-10 13 11 3 -6 7 17 22M129 509l19 36 60 6 1 -15 -47 -9 -14 -27',W,K,2)+
+          line('M127 513l16 36m51 -13l-2 13M187 516l-11 -10M135 476q-25 29 3 41',K,2)+ring(139,517,5,W,K,2);
+        s+=p('M204 537l28 -8 1 11 -27 9M219 515l16 -12 7 11 -20 14',W,K,2);
+        s+=p('M237 555Q239 543 244 537L239 513 227 511Q220 508 218 495L232 492Q239 475 258 480Q275 481 273 505L294 516Q319 524 324 545Q325 554 316 555H282L269 548 269 555Z',W,K,2.7)+
+          solid('M253 482Q274 473 278 499Q275 518 260 510Q253 503 253 482M217 495L226 494 223 502Q216 501 217 495Z')+
+          ring(239,491,2.4)+line('M222 505l10 1m9 12l32 -10m-31 14l32 -10m-22 17v16l-7 10m31 -21l-5 11m18 -9q18 -8 16 11h-22',K,1.8)+
+          p('M322 548Q346 551 338 529Q338 517 348 524Q366 562 318 554Z',W,K,2);
+        s+=box(173,556,190,9,W,K,2.4)+box(180,566,175,6)+box(250,572,32,48,W,K,2.5)+box(255,573,8,45);
+        s+=box(46,411,5,210)+box(441,411,5,210)+line('M183 412v208M337 413v206',G,.9);
+        s+=solid('M491 503l57 -90h27l-84 132Zm3 54 90 -144h6l-96 155Zm114 20 102 -158v45L608 623Zm0 56 102 -160v12L608 645Z',W);
+        s+=line('M496 416h95v229h-95zM609 416h95v229h-95zM487 452h226M487 457h226',K,1.65)+
+          box(598,412,5,240)+box(580,503,6,63,W,K,2)+box(615,503,6,63,W,K,2)+
+          box(490,578,221,15,W,K,1)+line(rep(17,i=>'M'+(494+i*13)+' 581v9'),K,1.5)+use('paw',657,489,.62);
+      }
+      s+=box(23,630,440,9)+box(775,428,490,202,K)+pane(784,437,472,181,4,1,L,K,3);
+      if(!mini){
+        // Waiting area, built-in bench, carrier and planter.
+        s+=box(790,441,226,116,W,K,1.8)+line(rep(12,i=>'M790 '+(445+i*6)+'h226'),K,1)+
+          p('M804 544H984V591H804Z',W,K,2)+box(796,581,197,11)+box(807,592,8,25)+box(975,592,8,25)+
+          line('M849 545v34m46 -34v34m46 -34v34',K,1.6)+
+          p('M844 579l-6 -38q0 -9 11 -9h53q10 0 10 9l-5 38Z',W,K,2.4)+p('M855 531v-6h35v6')+
+          box(837,548,76,5)+pane(852,555,46,21,7,1,W,K,1.3)+
+          solid('M864 574v-16l7 6q7 -2 10 0l6 -6v16Z')+ring(872,569,1.2,W)+ring(880,569,1.2,W);
+        s+=box(1065,452,54,70,W,K,1.8)+use('paw',1092,480,.8)+line('M1077 509h30M1083 513h18')+
+          use('plant',1188,617,1.32)+use('plant',1044,616,.77)+
+          box(1016,435,7,184)+box(1134,435,7,184)+box(898,437,5,81);
+        s+=line(rep(7,i=>'M'+(35+64*i)+' 640v20')+rep(8,i=>'M'+(785+65*i)+' 637v23')+'M25 649h435M774 649h489',G,1.3)+
+          box(728,409,13,252,W,K,2)+line('M732 411v249M727 449h16M727 598h16',K,1.2);
+      }
+      return s+box(0,661,1300,11,K)+box(463,650,277,11,W,K,2)+box(451,661,300,10,W,K,2)+
+        use('plant',58,661,1.22)+use('plant',1233,661,1.35);
+    }
+    // Facades, rooflines and transit infrastructure in the municipal section.
+    function block(x,y,w,h,kind,mini=false){
+      const cols=Math.max(2,Math.floor(w/(mini?18:11))), floors=Math.max(2,Math.floor(h/(mini?22:14)));
+      const a=w/cols,b=(h-6)/floors;
+      let s=box(0,0,w,h,W,K,2.4);
+      if(kind%3===0){
+        s+=box(4,4,w-8,h-5)+line(rep(cols-1,j=>'M'+f(a*(j+1))+' 5V'+h),W,mini?2:1.4)+
+          line(rep(floors-1,j=>'M4 '+f(b*(j+1))+'h'+(w-8)),W,1);
+        s+=box(.65*w,-12,.27*w,11,W,K,2)+box(0,-5,w,5,W,K,2.2);
+        if(!mini)s+=line('M'+f(w*.18)+' 0v-22m0 9h9v13M'+f(w*.7)+' -12v-11',K,1.5);
+      }else if(kind%3===1){
+        s+=box(2,4,w*.19,h-5,L)+line('M'+f(.22*w)+' 0v'+h,K,2.6);
+        s+=line(rep(floors,j=>'M'+f(.29*w)+' '+f(6+b*j)+'h'+f(.63*w)),K,mini?4:5.7);
+        s+=line(rep(cols-1,j=>'M'+f((j+1)*a)+' 3V'+(h-2)),W,mini?2.3:1.7);
+        if(!mini) s+=line(rep(floors,j=>'M4 '+f(11+b*j)+'h'+f(w*.1)),K,3.2);
+        s+=box(4,-8,w*.55,8,W,K,2)+box(-1,-3,w+2,4,K);
+      }else{
+        s+=pane(3,5,w-6,h-8,cols,floors,L,K,1.3);
+        s+=line(rep(Math.floor(floors/5),j=>'M0 '+f(5+(j+1)*5*(h-8)/floors)+'h'+w),K,4);
+        s+=box(w*.7,1,w*.22,h-2)+box(w*.76,4,w*.05,h-6,W);
+        s+=box(0,-6,w*.42,7,K)+box(w*.51,-16,w*.45,16,W,K,2);
+      }
+      return at(x,y,s);
+    }
+    function distant(seed,start,end,low,high,base,mini){
+      let x=start,s='',r=random(seed);
+      while(x<end-8){
+        let w=Math.min(end-x,19+Math.floor(r()*34)),y=Math.floor(low+r()*(high-low));
+        s+=box(x+3,y-5,w*.54,8,W,D,1)+box(x,y,w,base-y,L,D,1.1);
+        if(!mini){
+          s+=line(rep(Math.floor((base-y-5)/8),j=>'M'+(x+3)+' '+(y+5+j*8)+'h'+(w-6)),G,2.1);
+          s+=line('M'+(x+6)+' '+y+'v'+(base-y)+'m'+(w-12)+' 0V'+y,D,1);
+        }
+        x+=w-1;
+      }
+      return s;
+    }
+    function water(seed,x,y,w,h,n){
+      let r=random(seed);
+      return [G,K].map((color,i)=>line(rep(Math.floor(n*(i?.28:.72)),()=>{
+        let a=x+r()*(w-12),b=Math.min(x+w,a+3+r()*68);
+        return 'M'+f(a)+' '+f(y+r()*h)+'H'+f(b);
+      }),color,i?1.55:1)).join('');
+    }
+    function train(cars,light){
+      const paint=light?W:K, glass=light?K:W;
+      return rep(cars,i=>{
+        const first=i===0,end=i===cars-1;
+        let s=end?p('M0 0H78Q97 0 126 21L131 25Q135 30 128 30H0Z',paint,K,2):
+          first?p('M116 0H49Q32 0 6 20L0 25Q-4 30 6 30H116Z',paint,K,2):box(0,0,116,30,paint,K,2);
+        if(first)s+=solid('M14 17L32 5H41L31 17Z',glass);
+        if(end)s+=solid('M96 6L115 17H96L84 6Z',glass);
+        s+=rep(first||end?5:8,j=>box((first?48:6)+13*j,8,10,9,glass))+
+          box(first?9:2,22,end?119:106,2,glass)+box(23,31,69,4);
+        if(i%3===1) s+=line('M37 0l21 -11 -12 -6h18',K,2);
+        return at(i*120,0,s);
+      });
+    }
+    function spire(mini){
+      let s=p('M-39 585L-12 249 -9 144H9L12 249 39 585Z',W,K,3)+solid('M7 229L32 564H8L2 229Z')+
+        p('M-7 164L-4 71H4L7 164Z',W,K,2.5)+box(-2,1,4,74)+box(-5,37,10,28,W,K,1.8);
+      for(let i=0;i<4;i++)s+=box(-9+i,83+16*i,18-2*i,5);
+      s+=p('M-18 216L-41 207 -53 161 -30 152 -20 142H20L30 152 53 161 41 207 18 216Z',W,K,3)+
+        solid('M-50 167H50L47 184H-47Z')+box(-54,159,108,6)+box(-45,195,90,7)+box(-19,216,38,9);
+      if(!mini)s+=line(rep(17,j=>'M'+(j*5.4-43)+' 166l'+f((8-j)*.22)+' 19'),W,1.3)+
+        line('M-37 156h74M-47 187h94M-41 205h82M-24 211h48M-8 238l-15 282M-4 238l-5 282',K,1.4);
+      return s+box(-23,244,46,8,W,K,2)+box(-17,252,34,7);
+    }
+    function glassTower(mini){
+      const n=mini?8:22;
+      let s=p('M0 451L12 55Q78 16 131 0L149 451Z',W,K,3)+solid('M90 18Q112 6 131 1L148 450H95Z');
+      s+=line(rep(n,j=>{let a=j/n;return 'M'+f(17+a*71)+' '+f(58-37*a)+'L'+f(4+a*86)+' 449'}),K,mini?2:1.2);
+      s+=line(rep(mini?14:38,j=>{let a=j/(mini?14:38);return 'M'+f(14-a*11)+' '+f(61+a*388)+'l'+f(76+a*13)+' '+f(-36+36*a)}),K,mini?3:1.25);
+      s+=line('M92 24l4 426M99 22l6 428M129 12l15 438M93 39l38 -18',W,2);
+      s+=line(rep(5,j=>'M'+f(99+j*1.5)+' '+(50+j*75)+'l'+(30+j*2)+' 57 -28 17'),W,1.55);
+      return s+line('M11 68L13 41Q63 11 126 -13L130 0M22 37v12m17 -22v13m22 -25v15m22 -22v12m22 -23v15',K,1.7);
+    }
+    function city(mini){
+      let s=distant(310,35,185,493,548,621,mini)+distant(812,180,696,318,440,610,mini)+
+        distant(74,699,1294,439,549,621,mini);
+      s+=at(348,38,spire(mini))+block(150,389,64,212,1,mini)+block(209,283,91,283,0,mini)+block(290,456,69,149,1,mini)+
+        block(364,359,92,225,2,mini)+block(602,313,122,265,1,mini)+block(713,393,57,181,0,mini);
+      s+=at(453,145,glassTower(mini))+block(393,441,111,133,0,mini)+block(548,418,117,170,2,mini)+
+        block(1174,415,61,198,1,mini)+block(1224,493,73,114,0,mini);
+      s+=box(0,605,1300,67,W)+line('M0 605H1300',K,2.6);
+      if(!mini) s+=water(63,390,608,908,60,180);
+      // Cable stays terminate on the edge beam at equal pitch.
+      s+=p('M865 627L881 325H896L921 627Z',W,K,3)+solid('M889 327L897 327 922 627H904Z');
+      for(let j=0;j<13;j++){
+        let y=336+9*j;
+        s+=line('M881 '+y+'L'+(546+22*j)+' 548M897 '+y+'L'+(1260-25*j)+' 548',K,j===0?3:1.45);
+      }
+      s+=p('M902 644L920 311H938L948 644Z',W,K,3)+solid('M932 312H938L949 644H932Z')+
+        line('M927 320L916 639M919 329h18M918 339h19M914 455h24',K,1.2);
+      for(const x of [598,776,1096,1260]){
+        s+=at(x,565,p('M-27 0H27L12 20V67H-12V20Z',W,K,2.3)+box(-18,64,36,5)+
+          solid('M-25 0H22L14 11H-9V65H-13V20Z')+line('M2 25v37m6 -37v37',K));
+      }
+      s+=box(495,551,805,18,K)+box(495,547,805,7,W,K,2.4)+
+        line(rep(49,j=>'M'+(508+j*16)+' 547v-11')+'M499 536h800M500 540h799',K,1.4);
+      if(!mini)s+=line(rep(25,j=>'M'+(507+j*31)+' 557h22'),W,1.1);
+      s+=at(572,514,train(5,true),.91);
+      for(let j=0;j<10;j++){
+        let y=325+12*j;
+        s+=line('M920 '+y+'L'+(620+25*j)+' 550M937 '+y+'L'+(1296-30*j)+' 550',j===0?K:D,j===0?2.6:1.15);
+      }
+      s+=line('M908 550l12 -239h18l7 239',K,3.2)+box(894,636,64,12,W,K,2.6);
+      // Street frontage and cut embankment.
+      s+=block(0,527,78,124,2,mini)+block(75,481,114,171,1,mini)+block(188,534,86,106,0,mini)+
+        block(265,520,128,131,2,mini)+block(390,567,90,84,1,mini);
+      for(let i=0;i<6;i++){
+        const x=i*80+2;
+        let shop=pane(0,603,77,44,3+i%3,2,i%3===2?L:W,K,2.5)+box(-1,590,79,15,i%2?K:W,K,2);
+        if(i===0) shop+=use('paw',38,622,.45)+solid('M8 593h4v3h4v4h-4v3H8v-3H4v-4h4Z')+line('M23 598h43',K,3);
+        else if(i===1||i===4)shop+=rep(9,j=>box(j*8.5,604,8.5,12,j%2?W:K,K,.9))+box(3,637,70,5);
+        else shop+=line('M8 597h34m4 0h19',i%2?W:K,4)+box(6,614,10,23,K)+box(64,610,5,28);
+        s+=at(x,0,shop);
+      }
+      s+=p('M0 641H480L561 670H0Z',W,K,2.5)+solid('M0 650H482L505 660H0Z')+
+        line(rep(14,i=>'M'+(i*34)+' 655h18'),W,1.75);
+      for(const [i,x] of [81,274,393,478].entries())s+=use('tree'+(i%2),x,650,.62-i*.042);
+      if(!mini){
+        const sedan=solid('M0 -5V-17L14 -22 25 -34H56L72 -22 88 -18 92 -5Z')+
+          solid('M22 -22L31 -31H40V-22ZM44 -22V-31H55L65 -22Z',W)+
+          ring(18,-6,7,K,W,1.3)+ring(71,-6,7,K,W,1.3)+ring(18,-6,3,W)+ring(71,-6,3,W)+
+          box(84,-16,6,3,W)+box(3,-16,5,4,W);
+        s+=at(144,652,sedan,.86)+at(375,650,sedan,-.75,.75)+
+          line('M24 651V567h30m347 83V540h-22',K,2.8)+box(40,567,14,5)+box(377,540,14,5);
+      }
+      return s+line('M529 667H1300',K,2);
+    }
+    // Mountain cross-section. Each ridge has its own profile and fall lines.
+    const pathOf=points=>points.map(([x,y],i)=>(i?'L':'M')+f(x)+' '+f(y)).join('');
+    function rough(points,seed,amp){
+      const r=random(seed);
+      function part(a,b,depth){
+        const n=Math.hypot(a[0]-b[0],a[1]-b[1]);
+        if(depth===0||n<8)return [a];
+        const q=.38+r()*.24;
+        const m=[a[0]+q*(b[0]-a[0]),a[1]+q*(b[1]-a[1])+n*(r()-.5)*amp];
+        return part(a,m,depth-1).concat(part(m,b,depth-1));
+      }
+      let line=[];
+      for(let i=1;i<points.length;i++)line.push(...part(points[i-1],points[i],5));
+      return line.concat([points[points.length-1]]);
+    }
+    function hill(points,seed,base,paint,trees,mini){
+      const top=rough(points,seed,.23), r=random(seed*16);
+      let d=pathOf(top)+'V'+base+'H'+points[0][0]+'Z',s=p(d,paint,K,1.8);
+      if(trees){
+        let strokes='';
+        for(let j=1;j<top.length;j++){
+          const [x0,y0]=top[j-1],[x1,y1]=top[j],n=Math.ceil((x1-x0)/(mini?8:3));
+          for(let i=0;i<n;i++){
+            const x=x0+i*(x1-x0)/n,y=y0+i*(y1-y0)/n,h=trees*(.3+r()),w=h*.18;
+            strokes+='M'+f(x-w)+' '+f(y+3)+'l'+f(w)+' -'+f(h)+' '+f(w)+' '+f(h)+'Z';
+          }
+        }
+        s+=solid(strokes,paint);
+      }
+      return s;
+    }
+    function crag(points,seed,mini){
+      const ridge=rough(points,seed,.25),rnd=random(seed*7);
+      let s=p(pathOf(ridge)+'V590H'+points[0][0]+'Z',W,K,2.7);
+      let light='',shadow='',edges='';
+      for(let j=1;j<ridge.length;j++){
+        const [x,y]=ridge[j-1], [u,v]=ridge[j];
+        const side=v>y?1:-1;
+        const run=Math.min(558-y,25+rnd()*78+(535-y)*.24), dx=(side*.065+.27)*run;
+        if(side>0&&rnd()>.48){
+          shadow+='M'+f(x)+' '+f(y+1)+'L'+f(u)+' '+f(v+1)+'l'+f(dx*.73)+' '+f(run*.6)+' '+f(dx*.27)+' '+f(run*.4)+'Z';
+        }
+        const n=mini?1:Math.ceil((u-x)/2.7);
+        for(let i=0;i<n;i++){
+          const k=i/n,a=x+(u-x)*k,b=y+(v-y)*k;
+          const dr=run*(.2+.8*rnd()), runX=dx*dr/run;
+          const pts=[[a,b+3],[a+runX*.3,b+dr*.39],[a+runX*.27,b+dr*.56],[a+runX*.65,b+dr*.8],[a+runX,b+dr]];
+          if(i===0&&j%2===0)edges+=pathOf(pts);
+          else light+=pathOf(pts);
+        }
+      }
+      return s+solid(shadow)+line(light,D,.91)+line(edges,K,1.6);
+    }
+    function fir(){
+      let s='M-1 0L0 -96 2 0Z';
+      for(let i=0;i<15;i++){
+        const a=2+i*1.19,b=-96+i*5;
+        s+='M0 '+b+'l'+f(-a)+' 15 6 -3 -4 6 '+f(a-1)+' -6 '+f(a-1)+' 5 -3 -6 6 3Z';
+      }
+      return solid(s);
+    }
+    function power(){
+      let s=p('M-40 0L-11 -147 -17 -193 -7 -246H7L17 -193 11 -147 40 0Z',W,K,3);
+      for(let j=0;j<7;j++){
+        let u=j*4+11;
+        s+=line('M-'+u+' '+(-147+j*21)+'l'+(2*u+4)+' 21m-4 -21l-'+(2*u+4)+' 21',K,1.6);
+      }
+      return s+line('M-13 -146l26 -46 -21 -44M12 -146l-26 -46 23 -44',K,2.2)+
+        [-150,-193,-230].map((y,i)=>{
+          const w=[63,55,45][i];
+          return at(0,y,p('M-'+w+' 0L-14 -13H14L'+w+' 0Z',W,K,2.5)+
+            line('M-'+(w-4)+' 0v16M'+(w-4)+' 0v16',K,4)+
+            line('M-28 0l12 -11 19 11 13 -11 7 11',K,2));
+        }).join('');
+    }
+    function country(mini){
+      let s=hill([[3,551],[156,370],[221,394],[361,235],[610,396],[820,314],[902,370],[1084,446],[1207,360],[1298,420]],166,627,L,0,mini);
+      s+=crag([[145,494],[246,362],[335,257],[371,211],[399,235],[452,143],[476,135],[507,57],[533,122],[551,108],[601,217],[632,201],[673,271],[707,258],[816,384],[982,472]],123,mini);
+      s+=crag([[0,518],[98,459],[194,418],[233,421],[307,349],[369,311],[421,357],[526,438],[617,518]],451,mini);
+      s+=hill([[0,520],[110,474],[300,492],[380,467],[489,486],[611,411],[682,449],[871,351],[989,410],[1079,387],[1299,467]],54,620,L,11,mini);
+      s+=hill([[0,522],[66,488],[140,522],[249,513],[327,549],[442,531],[676,495],[735,499],[948,425],[1192,537],[1298,532]],64,628,W,9,mini);
+      s+=hill([[0,512],[70,491],[183,504],[306,569],[459,583],[581,551],[708,594],[772,587],[1008,484],[1218,463],[1300,503]],44,627,K,17,mini);
+      s+=use('power',244,491,.68)+use('power',122,526,.42)+use('power',68,540,.23);
+      for(let k=0;k<3;k++){
+        const y=345+26*k;
+        s+=line('M'+(216-k*6)+' '+y+'Q180 '+(y+82)+' '+(140+k*4)+' '+(434+k*17)+'M'+(104-k*4)+' '+(434+k*17)+'Q91 '+(492+k*9)+' '+(77+k*2)+' '+(491+9*k),K,1.33);
+      }
+      s+=box(0,615,1300,57,W)+(mini?'':water(50,120,618,1080,52,146));
+      // Concrete arch viaduct, tunnel portals and railway overhead lines.
+      s+=box(178,501,946,21,W,K,3)+box(178,518,946,7);
+      for(let j=0;j<6;j++){
+        let v=p('M0 0H156V114H145V78A67 67 0 0 0 11 78V114H0Z',W,K,2.6)+
+          p('M9 113V76A69 69 0 0 1 147 76V113',N,K,4)+box(-17,107,34,11,W,K,2.3)+
+          line('M-8 21h16M-7 26v79M-4 26v79M-1 26v79M-8 99h16',K,1.4);
+        if(!mini) v+=hatch(14,1,24,12,4)+hatch(119,1,24,12,4,-1);
+        s+=at(182+156*j,524,v);
+      }
+      s+=box(180,499,960,7)+line(rep(53,i=>'M'+(188+18*i)+' 500v-13')+'M183 487h952M183 492h952',K,1.3);
+      s+=line(rep(7,j=>'M'+(232+128*j)+' 489v-52h-17')+'M192 445h897',K,1.5)+at(202,456,train(6,false),1.18);
+      s+=hill([[0,493],[57,507],[102,441],[152,452],[203,523],[309,591],[371,645]],8,671,W,19,mini)+
+        hill([[912,661],[971,592],[1081,532],[1123,423],[1182,404],[1232,447],[1300,422]],10,671,W,13,mini);
+      const r=random(62);
+      for(let j=0;j<(mini?38:110);j++){
+        const x=r()*300, y=594+x*.28+r()*19;
+        s+=use('fir',x,y,.31+r()*.7)+use('fir',1300-x,y-10,.25+r()*.95);
+      }
+      return s+hill([[0,559],[97,582],[190,604],[308,643],[429,669]],7,672,K,18,mini)+
+        hill([[890,670],[986,645],[1145,580],[1268,549],[1300,564]],17,672,K,18,mini);
+    }
+    // A long elevation of the bay, drawn as a composite, not a geographic map.
+    function roof(w,h,tiles){
+      const a=w/2;
+      let s=p('M-'+a+' -12Q-'+f(.68*a)+' 2 -'+f(.2*a)+' -'+h+'H'+f(.2*a)+'Q'+f(.68*a)+' 2 '+a+' -12L'+(a-14)+' 0Q0 32 -'+(a-14)+' 0Z',K,K,2);
+      let d='';
+      for(const v of [-1,1]){
+        for(let i=0;i<tiles;i++){
+          const k=i/tiles;
+          let b=a*(.98-k*.94),j=a*(.185-k*.18);
+          d+='M'+f(v*j)+' -'+(h-4)+'Q'+f(v*b*.63)+' '+f(-6+k*10)+' '+f(v*b)+' '+f(-10+16*k);
+        }
+        s+=p('M'+v*a+' -10q'+(-v*12)+' -2 '+(-v*19)+' -14l'+(-v*8)+' 2 8 16Z',K,K,1.8)+
+          ring(v*(a-15),-16,4,W,K,2)+line('M'+(v*(a-23))+' 1v12',K,1.8)+ring(v*(a-23),14,3.6);
+      }
+      return s+line(d,W,.96)+line('M-'+(a-8)+' -5Q0 23 '+(a-8)+' -5',W,2.3)+
+        box(-a*.22,-h-4,a*.44,5)+ring(-a*.22,-h-2,3)+ring(a*.22,-h-2,3);
+    }
+    function pagoda(){
+      let s=box(-5,5,10,143)+ring(0,7,6)+ring(0,26,8,W,K,3)+
+        p('M-22 123L0 91 22 123Z',K,K,2)+rep(9,j=>box(-9-j,35+j*8,(9+j)*2,4))+
+        line('M-7 10l-90 158M7 10l90 158',K,1.2);
+      for(let i=0;i<5;i++){
+        const y=166+i*76,a=56+i*10,b=2*a,n=4,bay=b/n,h=i===4?100:61;
+        let story=box(-a,-2,b,h+18,W,K,2.6)+box(-a,5,b,19);
+        for(let j=0;j<=n;j++){
+          const x=-a+j*bay;
+          story+=box(x-4,15,8,h+1)+box(x-1,18,1.5,h-6,W)+
+            box(x-12,23,24,5,W,K,1.8)+box(x-8,28,16,5)+box(x-15,17,30,3,W)+
+            box(x-3,20,6,4,W);
+          if(j<n)story+=pane(x+7,36,bay-14,h-22,4,i===4?8:3,K,W,1.12);
+        }
+        story+=box(-a-20,h+8,b+40,6)+box(-a-13,h+14,b+26,5,W,K,2);
+        if(i<4)story+=box(-a-16,h-7,b+32,3,W,K,2)+
+          line(rep(17,j=>'M'+f(-a-13+j*(b+26)/16)+' '+(h-12)+'v20'),K,2.2);
+        s+=at(0,y,story);
+      }
+      for(let j=4;j>=0;j--)s+=at(0,166+76*j,roof(242+27*j,j===0?55:42,25+j*3));
+      return s+box(-130,583,260,12,W,K,2.8)+box(-151,596,302,15,K)+line('M-121 589h242',K,2);
+    }
+    function pine(seed){
+      const r=random(seed);
+      let s=solid('M-16 0L-7 -45 12 -83 -1 -118 18 -161 5 -189 19 -217 11 -189 28 -163 10 -118 24 -82 6 -46 8 0Z');
+      const limbs=[[-101,-86],[-62,-148],[-17,-209],[36,-226],[82,-182],[121,-123],[86,-59]];
+      for(let i=0;i<limbs.length;i++){
+        const [x,y]=limbs[i],bx=x<0?4:15,by=y+43;
+        s+=solid('M'+bx+' '+by+'Q'+f(x*.66)+' '+(y+24)+' '+x+' '+y+'Q'+f(x*.68)+' '+(y+34)+' '+bx+' '+(by+8)+'Z')+
+          line('M'+f(.64*x)+' '+(y+26)+'l2 -24m-3 17l-11 -13',K,2.8);
+        let d='';
+        for(let j=0;j<110;j++){
+          let q=r()*2-1,x0=x+q*57,y0=y+(.4-r())*(1-q*q)*28;
+          d+='M'+f(x0-3)+' '+f(y0+4)+'l'+f(2+r()*4)+' -'+f(4+r()*10)+' 4 13Z';
+        }
+        s+=solid(d)+line('M'+(x-33)+' '+y+'l24 -2m12 5l25 -1',W,1.3);
+      }
+      return s;
+    }
+    function skyneedle(){
+      let s=box(-1.8,0,3.6,79)+ring(0,15,3.4)+p('M-11 89L0 22 11 89Z',W,K,2);
+      for(let i=0;i<6;i++){
+        let y=76+[0,22,54,94,148,220][i],a=14+6*i,h=[22,32,40,54,72,138][i];
+        s+=box(-a,y,2*a,h,W,K,2)+box(-a+5,y,a*1.5,h)+
+          line(rep(Math.floor((h-2)/6),j=>'M'+(-a+3)+' '+(y+3+j*6)+'h'+(2*a-7)),W,2.1)+
+          box(-a-3,y,2*a+6,4)+box(-a+6,y,4,h,W,K,1.5)+box(4,y,3,h,W,K,1.5)+
+          line('M'+(a-7)+' '+y+'v'+h,K,2);
+      }
+      return s;
+    }
+    function junkSail(seed){
+      let s=p('M0 0Q79 8 115 67Q108 126 152 198Q62 233 -9 227Q1 107 0 0Z',K,K,2.7);
+      let d='';
+      for(let i=0;i<=8;i++){
+        let t=i/8, x=115+37*t*t-8*t*(1-t),y=66+t*130;
+        d+='M'+f(4-9*t*t)+' '+f(13+209*t)+'Q'+f(62+16*t)+' '+f(12+213*t)+' '+f(x-3)+' '+f(y);
+      }
+      s+=line(d,W,2.7)+line('M13 9Q18 90 7 224M24 8Q30 90 18 223M51 18Q55 100 54 222M84 38Q83 124 99 211M105 60Q103 153 129 203',W,1.1);
+      s+=line('M-4 -8L-9 260M-7 227L158 198M113 62L146 198',K,4.4)+
+        line('M-8 11L-55 259M0 -4L157 252M111 67L148 259M130 199L-4 249M152 201L-8 239',K,1.45);
+      return s+solid('M-5 -7q-24 5 -47 -3l13 8 -12 6q18 5 46 1Z');
+    }
+    function junk(){
+      let s=at(-26,-202,junkSail(0),.69)+at(54,-272,junkSail(1),.94)+at(176,-171,junkSail(2),.55);
+      s+=solid('M-112 -65Q39 -14 283 -73L252 -18Q85 9 -83 -14Z')+
+        p('M-86 -67H-1L20 -39H-89Z',W,K,2)+box(-94,-73,99,8)+
+        pane(-81,-63,72,16,5,1,K,W,1.4)+
+        line('M-120 -72Q48 -20 288 -81M21 -46V-72H99L113 -44M119 -49V-62H194L200 -56',K,3)+
+        line('M-96 -50Q40 -6 268 -58M-89 -41Q36 -1 260 -49',W,2.4)+
+        line('M-70 -17H243M271 -66L313 -104M-115 -66L-150 -102',K,3);
+      return s+line(rep(14,i=>'M'+(-72+i*22)+' -33v10'),W,1.5);
+    }
+    function moonbridge(){
+      const s=p('M-190 0Q0 -195 190 0H103A105 86 0 0 0 -103 0Z',W,K,3)+
+        p('M-178 0Q0 -202 178 0M-215 0Q0 -240 215 0M-192 0Q0 -220 192 0',N,K,2.6)+
+        p('M-104 0A104 83 0 0 1 104 0',N,K,6);
+      return s+rep(29,j=>{
+        let u=j/14-1,x=182*u,y=-118*(1-u*u);
+        return box(x-2,y-5,4,26)+ring(x,y-7,3.8);
+      });
+    }
+    function asia(){
+      let s=hill([[19,535],[164,450],[230,477],[474,372],[538,418],[612,412],[764,491],[853,469],[956,506],[1102,437],[1189,465],[1300,423]],55,575,L,0,false);
+      s+=distant(432,71,800,437,511,565,false)+distant(84,808,1294,495,532,565,false);
+      s+=block(459,355,90,210,2,false)+block(746,365,63,190,1,false);
+      s+=at(573,148,skyneedle(),.97)+at(689,148,skyneedle(),.97)+
+        p('M605 354H655V369H605Z',W,K,2.4)+
+        line('M610 370l18 22 26 -22M607 360h47M641 369l-39 55M623 369l34 55',K,2.3);
+      s+=block(528,469,106,91,0,false)+block(640,456,69,99,2,false)+block(711,508,72,48,0,false);
+      s+=hill([[0,552],[201,522],[420,542],[524,524],[628,547],[747,541],[847,562],[1040,555],[1176,523],[1300,521]],62,573,K,10,false);
+      s+=box(0,572,1300,100,W)+water(621,3,579,1292,91,327);
+      let r=random(310);
+      for(let j=0;j<130;j++){
+        const x=244+r()*522,y=576+r()*88;
+        s+=box(x,y,2+r()*27,.9+r()*1.8,j%3?G:K);
+      }
+      s+=at(368,40,pagoda(),.92);
+      s+=at(119,553,pine(47),.73)+at(514,553,pine(19),.49)+at(1238,561,pine(9),-.47,.47);
+      for(let j=0;j<4;j++){
+        let x=[113,285,481,1183][j],y=[553,568,558,533][j],a=j===3?1.1:.86;
+        s+=at(x,y,pane(-78,-15,156,71,10,2,W,K,3)+box(-79,13,156,16)+roof(215,41,17),a);
+      }
+      s+=at(1183,484,pane(-56,-11,112,50,7,1,W,K,3)+box(-59,20,118,12)+roof(180,54,16),.94);
+      s+=at(509,647,moonbridge(),.81)+hill([[0,580],[210,610],[338,603],[392,622],[400,654]],76,671,K,9,false)+
+        hill([[619,644],[696,614],[759,633],[820,660]],88,672,K,8,false);
+      s+=at(915,666,junk(),1.09);
+      for(let i=0;i<4;i++)s+=line('M'+(810+i*21)+' '+(654+5*i)+'h'+(350-i*37)+'m5 0h18',K,1.7);
+      return s;
+    }
+    function sidewalk(){
+      let s=use('tree1',123,656,1.43,2.37)+box(67,651,108,14,W,K,2.3)+box(61,665,120,7);
+      const wheel=(x)=>ring(x,0,22,W,K,2.9)+ring(x,0,19,W,D,.9)+
+        line(rep(14,i=>'M'+x+' 0l'+f(Math.sin(i*Math.PI/7)*19)+' '+f(Math.cos(i*Math.PI/7)*19)),G,.9)+ring(x,0,3);
+      s+=at(90,646,wheel(0)+wheel(74)+p('M0 0L19 -31H61L34 0H0L19 -31 34 0M34 0L16 -41M74 0L58 -46H45',N,K,3.1)+
+        box(6,-44,21,5)+ring(34,0,8,W,K,2)+line('M31 6l8 -13h8M62 -32l6 -27',K,2.3)+
+        p('M65 -30L61 -48H89L85 -30Z',W,K,1.9)+line('M65 -42h20m-18 5h18M69 -48v17m5 0v-17m6 0v17'));
+      return s;
+    }
+    const symbols=mark('paw',paw())+mark('plant',plant())+mark('tree0',tree(2))+mark('tree1',tree(16))+mark('pavement',sidewalk())+
+      mark('power',power())+mark('fir',fir());
+    const art=[clinic,city,country,asia];
+    const rectClip=(id,x,y,w,h)=>'<clipPath id="c02-'+id+'">'+box(x,y,w,h)+'</clipPath>';
+    const clip=(id,s)=>'<g clip-path="url(#c02-'+id+')">'+s+'</g>';
+    // 한 번 그린 판은 모든 장이 함께 사용한다.
+    const defs=document.getElementById('plates');
+    defs.innerHTML=symbols+rectClip('page',0,22,R,B-22)+rectClip('print',0,0,WIDTH,B)+
+      art.map((draw,i)=>mark('large'+i,clip('print',draw(false)))+(i===last?'':mark('small'+i,clip('print',draw(true))))).join('');
+    const units=[1,2,5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000,200000,500000,1000000];
+    function divisions(scale){
+      // Choose two neighbouring graduation series. At common coordinates only one
+      // label is printed, and its value always belongs to the instantaneous scale.
+      let j=0;
+      while(j<units.length-1 && scale*units[j]<110)j++;
+      const small=units[j],large=units[j+1]||small,swap=1-ease((scale*small-110)/25);
+      return [[small,1-swap],[large,swap]];
+    }
+    function ticks(scale){
+      const steps=divisions(scale);
+      const major=steps[0][1]>.5?steps[0][0]:steps[1][0];
+      const unit=major>=50000?100000:10;
+      let output=type(64,751,'연간 매출',22,750)+type(64,787,unit===10?'단위  억 원':'단위  조 원',20,600,'start',S,D);
+      output+=line('M208 722H1536',K,1.8);
+      const labels=[],marks=new Map();
+      for(const [step,a] of steps){
+        if(a<.001)continue;
+        const pitch=scale*step;
+        const n=pitch>200?20:10;
+        for(let j=0;j*pitch/n<=1536-X+.001;j++){
+          const v=j*step/n,k=Math.round(v*100),x=X+scale*v;
+          const level=j%n===0?3:j%(n/5)===0?2:j%(n/2)===0?1:0;
+          const before=marks.get(k)||{x,height:0,pen:0,a:0};
+          before.height+=[13,19,26,36][level]*a;
+          before.pen+=[1.25,1.55,2.05,3][level]*a;
+          before.a+=a;
+          marks.set(k,before);
+          if(level===3 && x<1519 && step===major)labels.push({x,v});
+        }
+      }
+      let right=-100;
+      for(const mark of marks.values()){
+        const {x,height,pen,a}=mark;
+        output+=line('M'+f(x)+' 722v'+f(height),a<.3?G:K,Math.max(.45,f(pen)));
+      }
+      for(const {x,v} of labels){
+        const txt=num(v/unit),half=txt.length*6.8;
+        if(x-half<right+16)continue;
+        output+=mono(x,792,txt);
+        right=x+half;
+      }
+      return output;
+    }
+    function gauge(scale,measure,old,focus){
+      const length=measure*scale, start=X,end=X+Math.min(WIDTH,length);
+      const more=length>WIDTH+.1;
+      let s=line('M'+X+' 673V719M'+f(end)+' 673V719',K,1.5);
+      if(old){
+        const a=old.x,b=a+old.w;
+        s+=box(a,678,old.w,4,K)+line('M'+f(a)+' 672v16M'+f(b)+' 672v16',K,1.6);
+        if(old.w>=14)s+=ring(a,680,3.6,A)+ring(b,680,3.6,A);
+        else s+=ring((a+b)/2,680,4.5,A);
+      }
+      s+=box(start,697,end-start-(more?12:0),10,A)+box(start-2,686,4,29,A);
+      if(more){
+        s+=solid('M'+(end-16)+' 689l21 13 -21 13Z',A)+
+          line('M'+(end-53)+' 712l8 -20m3 20l8 -20',W,4.8);
+      }else s+=box(end-2,686,4,29,A);
+      if(focus>0)s+=ring(end,702,9+focus*3,W,A,3)+ring(end,702,3.4);
+      return ticks(scale)+s;
+    }
+
+    function market(st,serial){
+      const $=s=>st.querySelector(s);
+      $('.plate').innerHTML='<g class="bed"></g><g class="ink"></g><g class="scope"></g><g class="rule"></g>';
+      st.insertAdjacentHTML('beforeend','<div class="reading" aria-live="polite"><h3></h3><div class="sum"><i></i><b></b><span></span></div><p class="calc"></p></div>');
+      const ink=$('.ink'),scope=$('.scope'),rule=$('.rule');
+      const curtainId='curtain'+serial;
+      defs.insertAdjacentHTML('beforeend',rectClip(curtainId,X,0,WIDTH,B));
+      const curtain=defs.querySelector('#c02-'+curtainId+' rect');
+    $('.bed').innerHTML=line('M64 672H1536',K,2.1)+line('M64 666v12M1536 666v12',K,1.7);
+    // Keep the four SVG instance trees mounted through the zoom.
+    const names=['sidewalk','distant','arrival','departure'];
+    const slot=n=>'<use class="'+names[n]+'"/>';
+    ink.innerHTML=clip('page',slot(0)+slot(1)+clip(curtainId,slot(2))+slot(3));
+    const prints=names.map(name=>$('.'+name));
+    function place(n,id,x=0,width=WIDTH,opacity=1){
+      const el=prints[n];
+      if(!id||!opacity){el.setAttribute('display','none');return;}
+      if(el.dataset.print!==id){
+        el.setAttribute('href','#c02-'+id);
+        el.dataset.print=id;
+      }
+      const k=width/WIDTH;
+      el.setAttribute('display','inline');
+      el.setAttribute('opacity',f(opacity));
+      el.setAttribute('transform','translate('+f(x)+' '+f(B*(1-k))+') scale('+k+')');
+    }
+    let lens=null;
+    function inset(i,x,width,alpha){
+      if(alpha<=0 || i<0 || width<=0){scope.setAttribute('display','none');return;}
+      const m=M[i],cx=202,y=287,span=Math.min(262,WIDTH*m.value/M[i+1].value*m.zoom);
+      const a=cx-span/2,b=cx+span/2,ctr=x+width/2,top=y-B*span/WIDTH-7;
+      const leadStart=y+65,leadEnd=Math.min(648,B-width*.49-22);
+      if(!lens||lens.i!==i){
+        scope.innerHTML='<path class="lead"/><g class="locator">'+line('M0 0V12',K,1.6)+ring(0,12,3.8)+'</g>'+
+          line('M'+f(a)+' '+y+'H'+f(b),K,2)+use('large'+i,a,y-B*span/WIDTH,span/WIDTH)+
+          line('M'+f(a-7)+' '+(top+17)+'v-17h17M'+f(b+7)+' '+(top+17)+'v-17h-17M'+f(a-7)+' '+(y-10)+'v17h17M'+f(b+7)+' '+(y-10)+'v17h-17',K,2)+
+          '<g class="mag">'+type(cx,top+5,'',20,650,'middle')+'</g>'+type(cx,y+43,m.short+'　'+m.total,22,700,'middle');
+        lens={i,mag:$('.mag text'),line:$('.lead'),point:$('.locator')};
+      }
+      lens.mag.textContent=num(+(span/width).toFixed(1))+'배 확대';
+      lens.line.setAttribute('d','M'+cx+' '+leadStart+'V'+(leadStart+22)+'L'+f(ctr)+' '+f(leadEnd-52)+'V'+f(leadEnd));
+      lens.point.setAttribute('transform','translate('+f(ctr)+' '+f(leadEnd)+')');
+      scope.setAttribute('display','inline');
+      scope.setAttribute('opacity',f(alpha));
+    }
+    const steps=[0,1500,4630,7890],duration=1350,finish=steps[last]+duration;
+    function state(ms){
+      let i=last;
+      while(i && ms<steps[i])i--;
+      const t=ms-steps[i];
+      if(!i||t>=duration)return {i,rest:true,scale:M[i].scale,phase:i?'hold':'enter'};
+      const a=M[i-1],b=M[i],q=ease((t-140)/960);
+      const scale=q===0?a.scale:q===1?b.scale:Math.exp(Math.log(a.scale)+(Math.log(b.scale)-Math.log(a.scale))*q);
+      const w=a.value*scale,drive=ease((t-388)/712);
+      const x=X-(gap+a.value*b.scale)*drive;
+      return {i,rest:false,scale,q,w,x,t,phase:'transition'};
+    }
+    const head=$('.reading'),amount=$('.sum b'),unit=$('.sum span'),title=$('.reading h3'),about=$('.sum i'),calc=$('.calc');
+    function heading(i,t){
+      const m=M[i];
+      if(head.dataset.index!==String(i)){
+        head.dataset.index=i;
+        title.textContent=m.title;amount.textContent=m.amount;about.textContent=m.about;
+        unit.textContent=m.unit;calc.textContent=m.formula;
+        const chars=Array.from(m.title).reduce((v,c)=>v+(/\s/.test(c)?.28:1),0);
+        title.style.fontSize=Math.min(48,528/chars)+'px';
+        amount.style.fontSize=Math.min(192,496/(m.amount.length*.63))+'px';
+        $('.imprint span').textContent=i?DATA.offer+'　·　'+m.role:'반려동물 진료 시장';
+      }
+      const cut=t==null?0:t<388?ease((t-270)/118):1-ease((t-388)/170);
+      head.style.transform='translateY('+f(cut*(t<388?-6.72:6.72))+'px)';
+      const pin=t==null?0:ease((t-388)/260)*(1-ease((t-1100)/250));
+      amount.style.transform='translateY('+f(-8.32*pin)+'px)';
+    }
+    let lastHold=-1;
+    function scene(ms){
+      const v=state(Math.max(0,ms)),{i,scale}=v;
+      if(v.rest && i===lastHold)return;
+      lastHold=v.rest?i:-1;
+      st.dataset.phase=v.phase;
+      let old=null,measure=M[i].value,focus=0;
+      if(v.rest){
+        curtain.setAttribute('x',X);
+        place(0,i?null:'pavement');place(1,null);
+        place(2,'large'+i,X);
+        const w=i?M[i-1].value*scale:0;
+        if(i)old={x:X-gap-w,w};
+        place(3,i?'small'+(i-1):null,X-gap-w,w);
+        inset(i-1,X-gap-w,w,1);
+        heading(i);
+      }else{
+        const {t,x,w}=v,a=M[i-1],before=t<388;
+        const old2=i>1?{x:x-gap-M[i-2].value*scale,w:M[i-2].value*scale}:null;
+        const alpha=1-ease((t-130)/240);
+        place(0,i===1?'pavement':null,0,WIDTH,alpha);
+        if(old2)place(1,'small'+(i-2),old2.x,old2.w,alpha);
+        else place(1,null);
+        const cut=Math.min(R,x+w+gap),shift=Math.max(0,(cut-X)/WIDTH);
+        curtain.setAttribute('x',f(cut));
+        place(2,'large'+i,X+shift*70);
+        place(3,(w>150?'large':'small')+(i-1),x,w);
+        if(old2 && alpha>0)inset(i-2,old2.x,old2.w,alpha);
+        else inset(i-1,x,w,ease((.19-w/WIDTH)/.09));
+        if(before)measure=a.value;
+        focus=t<140?ease(t/140):1-ease((t-140)/130);
+        if(t>=1100)focus=1-ease((t-1100)/250);
+        old=before?(alpha>0?old2:null):{x,w};
+        heading(before?i-1:i,t);
+      }
+      rule.innerHTML=gauge(scale,measure,old&&old.w>0?old:null,focus);
+    }
+
+      return {scene,steps,duration,finish};
+    }
+
+    // 공용 활자, 물림표, 치수선
+    const {kit,tests,months,monthly,annual,capacity,pilot:P,trial:Q,goal,rollout,funds}=DATA;
+    const enrolled=P.paid[0],kept=P.paid.at(-1),avg=kept/P.sites,invited=P.sites*P.invited;
+    const [term,target]=rollout.at(-1),total=target*goal,budget=funds.reduce((n,a)=>n+a[1],0);
+    const costs=[DATA.kitCost*tests,DATA.monthlyCost*months],profit=annual-costs[0]-costs[1];
+    const pct=(n,d)=>num(+(100*n/d).toFixed(1))+'%',won=n=>num(n)+'만 원';
+    const yearly=n=>annual*n>=10000?num(annual*n/10000)+'억 원':won(annual*n);
+    const txt=(x,y,t,z=29,w=650,c=K,a='start')=>type(x,y,t,z,w,a,S,c);
+    const right=(x,y,t,z=28,w=650,c=K)=>txt(x,y,t,z,w,c,'end');
+    const mid=(x,y,t,z=26,w=700,c=K)=>txt(x,y,t,z,w,c,'middle');
+    const number=(x,y,t,z=154,a='start',c=K)=>type(x,y,t,z,800,a,F,c);
+    const code=(x,y,t,c=K,z=22,a='start')=>type(x,y,t,z,500,a,T,c);
+    const ruleLine=(x,y,x2,y2,c=K,w=1.6)=>line('M'+f(x)+' '+f(y)+'L'+f(x2)+' '+f(y2),c,w);
+    function dimension(x,y,x2,c=A,w=8){
+      return ruleLine(x,y,x2,y,c,w)+[x,x2].map(v=>ruleLine(v,y-14,v,y+14,c,3.5)).join('');
+    }
+    function comb(x,y,width,n=100,c=K,dir=1){
+      return ruleLine(x,y,x+width,y,c,1.8)+rep(n+1,i=>ruleLine(x+i*width/n,y,x+i*width/n,y+dir*(i%10?i%5?12:22:34),c,i%10?1.25:2.8));
+    }
+    const brackets=(x,y,w,h,c=K,r=22)=>line('M'+x+' '+(y+r)+'v-'+r+'h'+r+'M'+(x+w-r)+' '+y+'h'+r+'v'+r+'M'+x+' '+(y+h-r)+'v'+r+'h'+r+'M'+(x+w-r)+' '+(y+h)+'h'+r+'v-'+r,c,2.4);
+    const dashed=(d,c=K,w=1.6)=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="6 6"/>';
+    const barCode=(x,y,w,h)=>at(x,y,rep(46,i=>box(3*i,0,i%7===1?2.8:i%3?1:2,h-(i%6===1?4:0))),w/138,1);
+    const step=(i,body)=>'<g data-step="'+i+'">'+body+'</g>';
+    const rr=(x,y,w,h,r,fill=W,s=K,sw=3)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'"'+style(fill,s,sw)+'/>';
+    const ellipse=(x,y,rx,ry,fill=K,s=N,sw=2)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'"'+style(fill,s,sw)+'/>';
+    const bolt=(x,y,r=5)=>ring(x,y,r,W,K,1.6)+ruleLine(x-r*.64,y+r*.64,x+r*.64,y-r*.64,K,1.4);
+    const eye=x=>at(x,0,p('M-26 -4Q-6 -16 17 -7L26 -3Q-4 19 -26 -4Z',W,N)+ellipse(0,-2,5,11)+ring(-3,-6,2.5,W));
+    // 이동장 전면. 손잡이, 환기구, 경첩, 잠금핀과 문살을 각각 쌓는다.
+    function carrier(){
+      let s=rr(183,1,204,96,23,W,K,5)+rr(201,21,168,67,10,K)+box(170,65,230,20,L,K,4)+
+        p('M4 268L33 122Q41 77 99 77H471Q530 77 537 122L566 268Z',W,K,5)+
+        p('M8 275H562L526 495Q523 519 493 519H77Q47 519 44 495Z',L,K,5)+
+        box(1,263,568,28,W,K,4)+box(0,271,570,10)+line('M51 480H520M49 490H522M65 112H504',K,2);
+      for(const x of [77,493]){
+        s+=at(x,0,rep(5,i=>rr(-34+i*14,149,8,84,4,K,K,1))+rr(-25,243,50,73,6,W)+box(-16,252,32,44)+line('M-10 264h20M-10 269h20M-10 274h20',W,2)+bolt(0,305,4)+
+          line(rep(3,i=>'M-11 '+(352+i*7)+'h22'),K,3));
+      }
+      s+=rr(121,126,328,354,33,W,K,5)+rr(133,139,304,330,24,K,K,3);
+      s+=solid('M154 466Q148 427 185 390Q158 342 187 281L178 189Q210 193 244 235Q282 225 322 235Q363 194 392 189L381 283Q405 335 381 389Q413 422 416 466Z',W)+
+        solid('M191 207L200 265 225 238ZM377 207L365 266 341 239ZM191 286Q223 232 284 237Q364 232 387 304L375 361Q357 378 331 378Q307 353 286 358Q259 357 238 380Q193 377 183 349Z')+
+        at(235,321,eye(0))+at(335,321,eye(0))+solid('M271 359Q285 354 299 359L285 372Z')+
+        line('M285 369q0 15 -18 13m18 -13q0 15 18 13M240 370l-70 -14M238 379l-75 1M240 387l-65 17M330 370l71 -14M331 379h74M330 387l63 17',K,2)+
+        p('M197 402Q284 437 374 402L371 419Q284 450 200 419Z',K,K,2)+ring(285,437,14,W,K,3)+use('paw',285,438,.3);
+      for(const x of [152,208,264,306,362,418])s+=box(x-3,146,6,318,L,K,1.7);
+      for(const y of [170,274,405,450])s+=box(139,y,292,5,W,K,1.6);
+      for(const x of [129,441])for(const y of [187,398])s+=rr(x-14,y-22,28,44,3,W)+bolt(x,y-12,4)+bolt(x,y+12,4)+box(x-4,y-6,8,12);
+      return s+box(76,519,80,9,W)+box(414,519,80,9,W)+line('M120 91H450M120 97H450',K,1.4);
+    }
+    // 절취 파우치와 검사용 카세트
+    function pouch(){
+      let s=p('M0 0H242V51L232 57 242 63V334H0V63L10 57 0 51Z',W,K,3)+
+        hatch(4,4,234,20,6)+hatch(4,310,234,20,6,-1)+line('M4 27H238M4 307H238M12 69V293M230 69V293',K)+
+        dashed('M20 57H222')+box(17,78,208,95)+txt(29,118,DATA.brand,30,850,W)+txt(30,151,'진단 키트',22,650,W)+
+        box(152,92,60,60,W)+use('paw',182,124,.8)+line('M23 187H219M23 256H219',K,2)+barCode(23,269,131,25);
+      return s+rep(3,i=>ring(47+i*70,221,19,W,K,1.7)+[line('M47 208v26m-13 -13h26',K,4),use('paw',117,223,.5),solid('M176 213H199L187 233Z')][i])+line('M170 278H218M170 285H205',K,2);
+    }
+    function strip(){
+      return rr(0,0,375,99,18,L,K,3.4)+rr(0,-6,375,97,17,W,K,3)+
+        line(rep(19,i=>'M'+(18+i*4)+' 8v69'),K,1.35)+box(120,20,125,46,L,K,2)+box(128,25,110,36,W,K,1.4)+
+        box(163,26,4,34)+box(207,26,4,34)+ring(308,43,26,L,K,2)+ring(308,43,17,W,K,2)+
+        line('M264 36h10l-6 -7m6 7l-6 7M163 12v-7M209 12v-7',K,2.3)+bolt(354,75,4);
+    }
+    function vial(){
+      return rr(8,39,60,182,17,L,K,3)+rr(14,76,48,123,6,W,K,2)+box(1,0,74,56,W,K,3)+
+        box(1,44,74,7)+line(rep(13,i=>'M'+(7+i*5)+' 5v33'),K,1.8)+box(17,97,42,43)+
+        line('M29 119h18m-9 -9v18',W,4)+line(rep(6,i=>'M20 '+(150+i*7)+'h'+(i%2?13:24)),K,1.6);
+    }
+    function file(){
+      return p('M0 26H34L48 2H187L203 26H336V246H0Z',L,K,3)+box(10,34,316,202,W,K,2)+
+        box(18,44,300,183,W,K,2)+box(28,56,280,160,W,K,2)+box(0,87,336,159,W,K,3)+
+        box(0,87,336,13)+box(17,116,71,71,L,K,2)+use('paw',53,155,.92)+txt(103,149,'건강 기록',28,800)+
+        line('M104 164H300M104 174H259M17 205H319M17 215H193',K,1.6)+barCode(221,211,96,23)+
+        ring(63,15,5)+line('M79 15H162',K,2.2);
+    }
+    function bungalow(i){
+      const dark=i%2===0;
+      return at(0,0,box(6,41,176,120,W,K,3)+box(1,30,186,15,W,K,3)+box(4,50,181,39,dark?K:L,K,2)+
+        line(rep(23,j=>'M'+(6+8*j)+' 33v9'),K,1.3)+line('M19 69h21m-10 -11v22M52 69h59',dark?W:K,5)+
+        box(121,0,42,42,W,K,3)+use('paw',142,23,.53)+pane(15,95,88,59,3,2,L,K,2)+
+        pane(110,95,62,65,2,1,W,K,3)+line('M138 123v14M145 123v14M13 137h89',K,2)+
+        (i%3?use('plant',24,158,.54):box(31,128,50,7)+box(38,135,3,18)+box(73,135,3,18))+
+        box(0,159,188,6)+box(111,158,62,6,W,K,1.6));
+    }
+    function van(){
+      let s=rr(0,0,372,229,6,W,K,4)+p('M372 55H458Q472 55 480 72L523 148 548 165V230H372Z',W,K,4)+
+        solid('M388 70H456L501 148H388Z')+solid('M399 78H433L399 134ZM409 139L443 77H450L417 139Z',W)+
+        box(377,150,135,6)+box(390,168,24,6)+box(530,179,18,21,L,K,2)+
+        rr(508,125,20,29,4,K)+line('M497 134h23M384 60v151h56M19 12V201H352V12Z',K,2)+
+        box(7,208,360,9)+box(-6,222,562,17,K)+box(1,232,556,4,W)+
+        box(32,25,308,132,K)+box(51,44,96,94,W)+use('paw',99,95,1.37)+txt(172,108,DATA.brand,53,830,W)+
+        line(rep(11,i=>'M'+(30+29*i)+' 184h21'),K,2.4);
+      for(const x of [98,458]){
+        s+=ring(x,236,50,W,K,4)+ring(x,236,44)+ring(x,236,26,L,K,2)+ring(x,236,11,W,K,3)+
+          rep(6,i=>ring(x+18*Math.cos(i*Math.PI/3),236+18*Math.sin(i*Math.PI/3),3));
+      }
+      return s+box(399,42,47,12,W,K,2)+box(192,240,122,21,K)+line('M199 246h105M199 254h105',W,1.5);
+    }
+    // 접수대의 유선 전화기. 나선형 코드와 수화기 아래의 누름쇠.
+    function phone(){
+      let s=rr(40,54,536,510,38,L,K,5)+rr(40,35,536,508,38,W,K,5)+
+        rr(72,62,122,449,40,L,K,3)+rr(232,72,308,108,8,K)+box(248,88,276,76,L)+
+        line('M263 143H505M270 98v32m6 -32v32m6 -32v32m6 -32v32M503 97v35',K,2)+
+        txt(315,129,'다시 걸기',28,720)+rep(4,i=>rr(233+i*80,201,62,20,8,K)+box(243+i*80,207,41,2,W));
+      for(let i=0;i<12;i++){
+        let x=233+i%3*106,y=249+Math.floor(i/3)*67;
+        s+=rr(x,y,93,54,6,K)+rr(x,y-4,93,49,6,i===11?K:W,K,2.8)+code(x+45,y+30,'123456789*0#'[i],i===11?W:K,28,'middle');
+      }
+      s+=line('M56 475Q10 493 21 542T131 620H450Q548 620 521 564',W,6)+
+        rep(33,i=>ellipse(89+i*12.4,615,15,24,N,W,2.6))+
+        p('M57 10Q-1 13 0 78V126Q0 153 38 169L68 180V342L36 352Q1 362 1 393V461Q1 502 63 507H158Q204 502 204 461V388Q204 355 165 348L145 342V180L166 173Q205 164 205 124V53Q204 9 161 10Z',W,K,5)+
+        line('M15 144Q102 125 191 144M11 376Q94 396 194 376M76 184V336M136 184V336',K,2.3)+
+        rep(2,i=>rep(6,j=>rr(41+j*22,44+i*362,9,58,4,K,K,1)));
+      return s;
+    }
+    defs.insertAdjacentHTML('beforeend',mark('carrier',carrier())+mark('strip',strip())+mark('pouch',pouch())+mark('vial',vial())+mark('file',file())+mark('van',van())+mark('phone',phone())+
+      rep(4,i=>mark('vet'+i,bungalow(i)))+rectClip('consult',34,407,421,215));
+
+
+    // 쌍을 이루는 측량선. 모든 금액·마릿수는 현재 1단위의 px 길이에 곱한다.
+    const Z={},V={};
+    const paired=(title,amount,unit,subtitle,x=1510,sz=174,c=K)=>
+      right(x,119,title,48,730,c)+number(x,302,amount,sz,'end',c)+right(x,364,unit,41,750,c)+right(x,465,subtitle,29,610,c);
+    function bench(y,start,end){
+      return ruleLine(start,y,end,y,K,4)+box(start,y+5,end-start,10)+hatch(start,y+15,end-start,11,8,1,D)+ruleLine(start,y+26,end,y);
+    }
+    const product=()=>use('pouch',89,58,1.37)+use('vial',534,89,1.26)+use('strip',354,399,1.19);
+    function charge(){
+      const cost=kit*tests,fee=monthly*months;
+      let s=txt(64,102,'한 마리의 연간 이용료',53,770)+number(1393,166,num(annual),163,'end')+right(1512,166,'만 원',43,780);
+      s+=txt(66,170,'검사할 때 키트를 사고, 매달 기록을 구독합니다.',29,610,D);
+      // 구성 금액에 비례해 영수증의 두 구간을 나눈다.
+      const x=64,w=1472,d=w*cost/annual;
+      s+=rep(tests,i=>use('pouch',x+i*132,226,.68))+
+         use('vial',624,260,.88)+use('strip',394,389,.75)+
+         line('M756 347h62M787 316v62',K,7);
+      s+=at(875,241,rr(0,0,622,203,9,W)+box(0,0,622,41)+
+          rep(months,i=>{let w=622/months;return box(i*w,41,w,162,W,K,1.6)+code((i+.5)*w,31,String(i+1).padStart(2,'0'),W,20,'middle')+
+            at(i*w+9,65,line(rep(6,j=>'M0 '+(j*14)+'h'+f(w-18)),K,1.4)+box(0,92,w-18,20,i%3?L:K));})+
+          rep(4,i=>rr(47+i*172,-16,11,30,5,W,K,2.7)));
+      return s+box(x,481,d,77)+box(x+d,481,w-d,77,L,K,2)+
+        txt(x+24,530,'키트　'+won(kit)+' × '+tests+'회',28,700,W)+right(x+d-23,532,won(cost),34,800,W)+
+        txt(x+d+22,530,'구독　'+won(monthly)+' × '+months+'개월',28,700)+right(1510,532,won(fee),34,800);
+    }
+    Z.price={unit:'만 원',rows:[
+      [kit,'키트 한 개',product()+bench(523,64,825)+paired('검사 한 번에 쓰는 키트',num(kit),'만 원','병원에서 검사할 때마다 한 개를 씁니다.')],
+      [annual,'연간 합계',charge()]
+    ]};
+    function rack(){
+      // 한 칸에 실제 파일 한 장. 구역은 열 개마다 손잡이를 붙인다.
+      const cols=Math.ceil(capacity/10),pitch=850/cols;
+      let s=box(64,48,900,514)+box(72,56,884,499,W,K,2)+box(81,59,866,493);
+      for(let j=0;j<10;j++){
+        const y=66+j*49, amount=Math.max(0,Math.min(cols,capacity-j*cols));
+        const row=rep(amount,i=>{
+          const x=89+i*pitch,h=31+(i*23+j*37)%9;
+          return box(x,y+39-h,pitch*.84,h,(i+3*j)%7?W:L)+box(x+pitch*.2,y+45-h,pitch*.43,5)+box(x,y+29,pitch*.84,1.7);
+        });
+        s+=row+box(81,y+40,866,5,W)+line(rep(9,i=>'M'+(173+85*i)+' '+(y+1)+'v38'),K,3);
+      }
+      return s+right(1510,106,'한 병원의 잠재 수요',43,750)+number(1510,254,num(capacity),142,'end')+
+        right(1510,309,'마리',38,700)+right(1510,396,'한 마리당 연 '+won(annual),30,620)+
+        ruleLine(1022,431,1510,431)+right(1510,517,'연 '+M[0].total,68,820);
+    }
+    Z.files={unit:'마리',rows:[
+      [1,'기록 한 장',use('file',85,72,1.89)+use('plant',799,539,1.8)+bench(540,64,901)+paired('한 마리의 건강 기록','1','마리','한 해 동안 내는 금액은 '+won(annual)+'입니다.')],
+      [capacity,'병원 한 곳',rack()]
+    ]};
+    const silhouette=solid('M0 33V9H19V0H30V9H38V33H26V21H16V33Z',W)+line('M4 16h9M8.5 11v10',K,2.6)+box(29,16,6,8);
+    function district(wide){
+      let s='',n=wide?M[1].count:P.sites,cols=wide?20:4;
+      const pitch=Math.min(840/cols,505/Math.ceil(n/cols)*(wide?1.13:1.08)),h=pitch*(wide?.93:.92),start=64;
+      for(let i=0;i<n;i++){
+        const x=start+i%cols*pitch,y=54+Math.floor(i/cols)*h;
+        s+=wide?at(x,y,silhouette,pitch/44)+ (Math.floor(i/cols)*4+i%cols<P.sites&&i%cols<4?box(x,y+34,36,3.5,A):''):
+          at(x,y,box(-2,-2,192,170,W)+use('vet'+(i%4),0,0),pitch/209);
+      }
+      return s+paired(wide?'도시의 동물병원':'시범 운영에 참여한 병원',num(n),'곳',wide?'이 도시에서 먼저 시작했습니다.':'도시 전체의 '+pct(n,M[1].count)+'가 참여했습니다.',1510,178,W);
+    }
+    Z.pilot={unit:'곳',reverse:true,rows:[[M[1].count,'도시 전체',district(true)],[P.sites,'시범 병원',district(false)]]};
+    function street(stage,n){
+      let s=txt(64,99,['시범 병원의 세 달째 평균','다음 목표는 병원당 '+num(goal)+'마리입니다','시장 추정에 쓴 가정'][stage],51,770);
+      const x0=64,sky=[4,7,11][stage],rand=random(42+stage);
+      s+=distant(77,x0,938,360,424,530,false);
+      for(let i=0;i<sky;i++){
+        const h=112+Math.floor(rand()*(110+54*stage));
+        s+=block(x0+Math.floor(i*801/sky),529-h,Math.floor(800/sky)-11,h,i+stage);
+      }
+      s+=box(64,518,876,41,W)+line('M64 519H940M64 555H940',K,2.6)+
+        rep(5,i=>use('tree'+i%2,123+i*178,536,.68+rand()*.2))+use('vet2',352,302,1.47)+use('van',639,461,.3);
+      return s+number(1510,273,num(n),n>999?157:179,'end')+right(1510,336,'마리',43,760)+
+        right(1510,426,'병원당 연 환산액',29,600,D)+right(1510,504,yearly(n),64,800)+
+        txt(65,159,[num(kept)+'마리 ÷ '+P.sites+'곳','현재보다 '+num(goal-avg)+'마리 더 필요합니다.','다음 목표는 이 가정의 '+pct(goal,capacity)+'입니다.'][stage],31,650);
+    }
+    Z.reach={unit:'마리',rows:[[avg,'시범 평균',street(0,avg)],[goal,'다음 목표',street(1,goal)],[capacity,'시장 가정',street(2,capacity)]]};
+    function depot(){
+      let s=txt(64,104,'목표 병원 전체의 연 환산액',54,760)+txt(66,165,num(target)+'곳 × '+num(goal)+'마리 × 연 '+won(annual),32,630)+
+        number(1400,207,num(total*annual/10000),181,'end')+right(1510,207,'억 원',45,780);
+      s+=distant(549,64,1536,352,429,527,false);
+      const shed=box(0,58,386,150,W,K,3)+solid('M-5 61V7L121 46V7L248 46V7L390 59V68H-5Z')+
+        rep(3,j=>pane(13+129*j,77,104,31,7,2,L,K,1.4)+pane(14+129*j,121,100,87,1,8,L,K,2.2))+box(0,201,386,7);
+      s+=at(72,233,shed,1.46)+at(1052,291,shed,1.18)+ruleLine(64,537,1536,537,K,4)+
+        rep(4,i=>use('van',76+i*146,462,.25))+use('van',598,250,1)+use('plant',1460,535,1.3)+
+        line(rep(37,i=>'M'+(68+40*i)+' 552h25'),K,2);
+      return s;
+    }
+    Z.network={unit:'마리',rows:[
+      [goal,'병원 한 곳',use('van',82,104,1.45)+bench(520,64,947)+paired('한 곳에서 시작하면',num(goal),'마리','병원당 목표는 연 '+yearly(goal)+'입니다.')],
+      [total,'전체 목표',depot()]
+    ]};
+    function scaleRuler(scale,c){
+      let s=ruleLine(270,715,1510,715,c,2);
+      const ideal=146/scale,base=10**Math.floor(Math.log10(ideal));
+      const major=[1,2,2.5,5,10].find(n=>n*base>=ideal)*base;
+      const pitch=major*scale,div=pitch>228?20:10;
+      for(let i=0;i*pitch/div<=1240.01;i++){
+        const x=270+i*pitch/div;
+        s+=ruleLine(x,715,x,715+(i%div===0?34:i%(div/2)===0?23:12),c,i%div?1.4:3);
+        if(i%div===0)s+=code(x,785,num(i*major/div),c,22,'middle');
+      }
+      return s;
+    }
+    function comparison(sl,config,id){
+      const {rows,unit,reverse}=config,c=reverse?W:K,plate=sl.querySelector('.plate');
+      const stamp='z'+id+'-';
+      defs.insertAdjacentHTML('beforeend',rows.map((r,i)=>mark(stamp+i,r[2])).join('')+rectClip(stamp+'reveal',0,0,1600,580));
+      const mask=defs.querySelector('#c02-'+stamp+'reveal rect');
+      defs.insertAdjacentHTML('beforeend',rectClip(stamp+'exit',0,0,1600,580));
+      plate.innerHTML=clip(stamp+'exit','<g class="old"></g>')+clip(stamp+'reveal','<g class="new"></g>')+'<g class="measure"></g>';
+      const old=plate.querySelector('.old'),next=plate.querySelector('.new'),rail=plate.querySelector('.measure');
+      let idx=-1;
+      return (i,t)=>{
+        const a=rows[Math.max(0,i-1)],b=rows[i],ratio=a[0]/b[0];
+        const q=ease((t-.055)/.86),scale=1240/a[0]*Math.exp(Math.log(ratio)*q);
+        if(i!==idx){
+          idx=i;old.innerHTML=i?use(stamp+(i-1)):'';next.innerHTML=use(stamp+i);
+        }
+        const k=reverse?Math.pow(4.36,q):Math.pow(ratio,q);
+        // 꽉 찬 대상이 먼저 물러나고, 좁아지는 여백만큼 새 대상을 연다.
+        const turn=reverse?ease((t-.21)/.64):Math.max(1-k,ease((t-.12)/.72));
+        const py=reverse?54:561;
+        old.setAttribute('transform','translate(64 '+py+') scale('+k+') translate(-64 '+(-py)+')');
+        old.setAttribute('display',turn>=1?'none':'inline');
+        old.setAttribute('opacity',f(reverse?1-ease((t-.2)/.35):1-ease((turn-.81)/.19)));
+        mask.setAttribute('x',reverse?0:f(1600*(1-turn)));
+        mask.setAttribute('width',f(1600*turn));
+        let s=scaleRuler(scale,c)+txt(64,765,'단위  '+unit,22,640,c);
+        function measure(row,y,active){
+          let w=row[0]*scale,end=270+Math.min(1240,w),over=w>1240.1,col=active?A:c;
+          let out=txt(64,y+8,row[1],24,740,c)+ruleLine(270,y,end-(over?12:0),y,col,active?10:4)+
+            ruleLine(270,y-12,270,y+12,col,3)+
+            (over?solid('M1492 '+(y-12)+'l22 12 -22 12Z',col)+line('M1457 '+(y+10)+'l9 -20m4 20l9 -20',reverse?K:W,5):
+            w<9?ring(end,y,5,A):ruleLine(end,y-12,end,y+12,col,3.5));
+          const label=num(row[0])+unit;
+          if(over||w>1050)out+=right(1508,y-17,label,23,700,c);
+          else out+=txt(end+17,y+8,label,23,680,c);
+          return out;
+        }
+        if(!i)s+=measure(b,677,true)+ruleLine(64,600,1536,600,c,1.4);
+        else s+=measure(a,611,false)+measure(b,677,true);
+        rail.innerHTML=s;
+      };
+    }
+
+
+    // 02 · 인용. 이동장 손잡이에서 마지막 점까지 이어지는 기준선
+    V.owner=()=>use('carrier',80,98,1.08)+
+      txt(783,163,'“',121,840,W)+txt(776,268,'밥을 덜 먹기',85,770,W)+txt(776,377,'시작한 게 언제인지',85,770,W)+
+      txt(776,486,'기억이 안 나요.”',85,770,W)+txt(784,605,'고양이 보리의 보호자',30,620,W)+
+      comb(64,689,1472,120,W)+dimension(686,664,1508)+ring(686,664,9,K,A,3)+
+      txt(64,785,'첫 진료',24,680,W)+right(1536,785,'다음 진료',24,680,W);
+    // 03 · 실제 진료실을 단면으로 꺼내 주택의 바닥 높이와 맞춘다.
+    function home(){
+      let s=p('M0 400V113L217 0 432 113V400Z',W,K,4)+
+        solid('M-10 105L217 -13 442 105 436 120 217 5 -4 120Z')+
+        line('M14 135H416M14 141H416M16 141V396M415 141V396',K,3)+
+        ring(217,75,35,L,K,3)+ring(217,75,29,W,K,1.8)+line('M217 48v54M190 75h54',K,2)+
+        pane(38,169,180,148,3,2,L,K,2.6)+box(34,314,188,9)+
+        line(rep(6,i=>'M38 '+(176+9*i)+'h180'),K,2)+
+        p('M303 141V203L271 231H335L303 203Z',W,K,2)+box(270,229,66,7)+
+        box(238,304,148,13,K)+box(247,314,7,83)+box(371,314,7,83)+
+        at(273,246,rr(0,0,84,53,4,L)+box(6,6,72,40,W)+line('M11 37l12 -19 12 6 21 -11 14 11',K,2)+box(-6,53,96,6))+
+        use('plant',65,397,.98)+use('carrier',123,299,.18)+
+        p('M274 397L266 380H327L320 397Z',L,K,2.7)+ellipse(296,378,31,5)+
+        box(-7,397,446,11)+hatch(0,408,432,10,7);
+      return s;
+    }
+    const arrow=(x,y,dir=1,c=A)=>at(x,y,solid('M-19 -12L1 0 -19 12Z',c),dir,1);
+    V.route=()=>{
+      let s=txt(64,102,'집에서 쓴 기록을 재진 때 함께 봅니다',54,780)+
+        ruleLine(64,147,1536,147)+txt(64,201,'병원에서 첫 검사',30,740)+right(1536,201,'집에서 매일 기록',30,740)+
+        '<g data-bleed="consult">'+at(64,300,at(-34,-407,clip('consult',use('large0'))),1.24)+'</g>'+
+        box(62,296,526,275,N,K,6)+box(61,253,528,42)+
+        line('M82 274h22m-11 -11v22M245 275h43l7 -9 8 16 8 -19 9 12h53',W,2.8)+txt(121,282,'동물병원',22,750,W)+
+        hatch(64,576,523,13)+at(1124,237,home(),.83)+
+        use('tree1',1018,575,.86)+use('plant',611,576,1.1)+
+        ruleLine(64,596,1536,596,K,3)+comb(64,731,1472,120);
+      s+=step(1,ruleLine(644,335,990,335,A,6)+arrow(1003,335)+mid(819,308,'첫 검사 결과',28)+
+        mid(1291,675,'식사량과 체중을 남깁니다',27,650));
+      s+=step(2,ruleLine(645,481,994,481,A,6)+arrow(634,481,-1)+mid(819,455,'보호자의 기록',28)+
+        mid(330,675,'지난 검사와 비교합니다',27,650));
+      return s;
+    };
+    // 07 · 추정치 대조 원장
+    V.ledger=()=>{
+      let s=txt(64,104,'어느 시장이든 병원 한 곳에서 출발합니다',53,770)+right(1536,103,'병원당 연 '+M[0].total,29,700);
+      s+=box(64,159,1472,59)+txt(84,198,'진료 권역',23,720,W)+right(686,198,'병원 수',23,720,W)+
+        right(1080,198,'연간 결제액 추정',23,720,W)+right(1511,198,'표시 금액',23,720,W);
+      M.slice(1).forEach((m,j)=>{
+        const y=218+150*j;
+        s+=use('large'+(j+1),83,y+5,.192)+txt(365,y+69,m.short,33,800)+code(366,y+105,m.role,D,21)+
+          right(686,y+91,num(m.count)+'곳',37,700)+right(1080,y+91,num(m.value/10)+'억 원',39,750)+
+          right(1512,y+91,m.total,45,780)+ruleLine(64,y+150,1536,y+150,K,1.6);
+      });
+      return s+dimension(66,737,162)+txt(190,748,'도시는 국내에, 국내는 아시아에 포함됩니다. 세 금액은 더하지 않습니다.',31,670);
+    };
+    // 09 · 종이 접수표의 너비가 등록 수다.
+    function ticket(x,y,w,h,invert){
+      const c=invert?W:K,b=invert?K:W;
+      let s=box(x,y,w,h,b,K,3)+dashed('M'+(x+w-151)+' '+y+'v'+h,c,2)+
+        at(x+w-134,y+29,barCode(0,0,106,h-56).replaceAll('fill="'+K+'"','fill="'+c+'"'));
+      for(const xx of [x,x+w])s+=rep(7,j=>ring(xx,y+(j+.5)*h/7,5.6,W,K,1.6));
+      return s+line('M'+(x+29)+' '+(y+23)+'v'+(h-46),c,2);
+    }
+    V.join=()=>{
+      const w=1300*enrolled/invited;
+      return txt(64,105,'안내를 받은 뒤 얼마나 가입했을까요?',53,775)+
+        txt(66,169,'시범 병원 '+P.sites+'곳에서 각각 '+P.invited+'마리의 보호자에게 안내했습니다.',29,600,D)+
+        txt(65,317,'안내',29,760)+ticket(208,228,1300,146,false)+
+        use('paw',295,306,1.34)+txt(362,315,'구독 안내 대상',32,710)+right(1318,323,num(invited)+'마리',56,800)+
+        dashed('M208 374V704M1508 374V704',D)+
+        step(1,txt(65,529,'첫 결제',29,760)+ticket(208,441,w,146,true)+
+          box(266,470,88,88,W)+use('paw',310,517,1.19)+txt(380,528,'유료 등록',32,700,W)+right(208+w-184,532,num(enrolled)+'마리',51,780,W)+
+          number(1509,572,pct(enrolled,invited),167,'end')+right(1508,621,'첫 결제 전환율',27,690)+
+          ruleLine(208+w,587,208+w,712,K,1.7)+dimension(208,675,208+w))+
+        comb(208,712,1300,100)+txt(64,757,'단위  마리',22,650)+rep(6,i=>code(208+i*260,786,num(i*invited/5),K,22,'middle'));
+    };
+    // 10 · 각 월의 지불 수를 같은 바닥자에 투영한다.
+    V.retention=()=>{
+      const start=274,len=1210;
+      let s=txt(64,111,'세 번째 달에도 결제한 비율',54,780)+txt(66,174,'첫 달 결제자만 추적했습니다.',30,620,D)+
+        step(2,number(1520,190,pct(kept,enrolled),174,'end'))+comb(start,708,len,100)+txt(64,758,'첫 달 대비',24,700);
+      s+=rep(6,i=>code(start+len*i/5,784,(i*20)+'%',K,22,'middle'));
+      for(let j=0;j<P.paid.length;j++){
+        const n=P.paid[j],w=len*n/enrolled,y=248+148*j,x=start+w;
+        let row=txt(64,y+54,['첫 달','두 번째 달','세 번째 달'][j],31,740)+box(start,y,w,80,j===0?K:L,K,2.5)+
+          hatch(start+7,y+7,w-224,66,10,1,j===0?W:D,1.5)+right(x-22,y+54,num(n)+'마리',39,790,j===0?W:K)+
+          ruleLine(x,y-10,x,y+91,K,3)+ruleLine(start,y+80,1484,y+80,K,1.3);
+        if(j){
+          const prev=start+len*P.paid[j-1]/enrolled;
+          row+=dashed('M'+prev+' '+(y-68)+'V'+(y+80),D)+dimension(x,y-27,prev,A,5)+
+            right(x-22,y-20,num(P.paid[j-1]-n)+'마리 이탈',23,680);
+        }
+        s+=j?step(j,row):row;
+      }
+      return s;
+    };
+    V.staff=()=>txt(68,136,'“',120,800,W)+txt(64,251,'갱신일마다 전화를',83,780,W)+txt(64,366,'돌리기엔 접수대가',83,780,W)+
+      txt(64,481,'너무 바빠요.”',83,780,W)+txt(70,598,'시범 병원 접수 담당자',29,630,W)+
+      use('phone',895,41,1.04)+dimension(64,677,788)+comb(64,720,1472,100,W);
+    // 12 · 결제일 전후를 같은 시간축에 놓는다.
+    V.test=()=>{
+      const u=1170/12,x0=322,day=x0+8*u,notify=day-Q.days*u;
+      let s=txt(64,101,'첫 갱신 '+Q.days+'일 전에 알림을 보냅니다',54,780)+
+        txt(65,164,'새로 가입한 '+num(2*Q.arm)+'마리를 무작위로 나눠 첫 갱신율을 비교합니다.',29,610,D)+
+        box(64,211,1472,60)+txt(84,250,'안내 방식',23,700,W)+mid(day,250,'첫 갱신일',24,720,W)+
+        rep(13,j=>ruleLine(x0+j*u,271,x0+j*u,599,j===8?K:G,j===8?3:1)+code(x0+j*u,642,j===8?'0':(j>8?'+':'')+(j-8),K,21,'middle'))+
+        txt(65,641,'남은 날과 지난 날',22,650)+ruleLine(64,599,1536,599)+ruleLine(64,435,1536,435)+
+        txt(66,353,'기존 안내',30,760)+txt(67,390,num(Q.arm)+'마리',24,620,D)+
+        ruleLine(x0,351,day,351,K,5)+ring(day,351,14,W,K,4)+box(day+28,329,136,44,W)+txt(day+35,360,'당일 안내',25,700)+
+        txt(66,513,'알림 추가',30,760)+txt(67,550,num(Q.arm)+'마리',24,620,D)+
+        ruleLine(x0,516,day,516,K,5)+ring(day,516,14,W,K,4)+box(day+28,494,136,44,W)+txt(day+35,525,'당일 안내',25,700);
+      s+=step(1,dimension(notify,516,day,A,6)+ring(notify,516,10,K)+
+        box(notify-41,451,82,40,W,K,2.8)+line('M'+(notify-40)+' 452l40 26 40 -26',K,2.6)+
+        box(notify-69,538,138,36,W)+mid(notify,565,'사전 알림',24,720)+txt(65,758,'첫 갱신율이 기존 안내보다 '+Q.lift+'%p 이상 높으면 다른 병원에도 적용합니다.',34,720));
+      return s;
+    };
+    // 13 · 변동비와 잔액. 막대의 세 구간이 정확히 한 해 이용료가 된다.
+    V.economics=()=>{
+      const w=1472/annual,x=64+costs[0]*w,x2=x+costs[1]*w;
+      let s=txt(64,108,'한 마리가 일 년을 구독하면',54,780)+txt(65,171,'연간 이용료 '+won(annual)+'에서 변동비를 뺍니다.',29,630,D)+
+        use('vial',86,214,1.1)+use('pouch',201,207,.72)+use('strip',354,352,.96)+bench(467,64,743)+
+        box(64,567,1472,93,L,K,3)+comb(64,696,1472,100)+txt(64,771,'연간 결제액',26,720)+right(1536,771,won(annual),30,780);
+      s+=step(1,box(64,567,x-64,93,K)+txt(85,625,'키트 원가',29,690,W)+right(x-21,625,won(costs[0]),31,760,W)+
+        hatch(x+3,570,x2-x-6,87,9)+box(x+26,590,x2-x-52,48,W,K,2)+mid((x+x2)/2,624,won(costs[1]),26,750)+
+        line('M'+f((x+x2)/2)+' 567v-35h155',K,2)+txt((x+x2)/2+170,541,'정산과 운영비',25,680)+
+        ruleLine(x2,566,x2,661,K,3));
+      s+=step(2,right(1526,219,'한 마리당 연간 공헌이익',38,730)+number(1391,395,num(profit),175,'end')+right(1526,395,'만 원',48,770)+
+        right(1526,465,'연간 결제액의 '+pct(profit,annual),30,700)+box(x2+2,569,1534-x2,89,W)+
+        txt(x2+28,626,'공헌이익',30,760)+right(1510,626,won(profit),34,790)+dimension(x2,678,1536));
+      return s;
+    };
+
+
+    // 15 · 4:3 단체 초상. 진료복, 안경, 작업복을 서로 다른 윤곽으로 그린다.
+    function person(n){
+      let s=[solid('M-55 -3Q-90 -103 0 -94Q74 -91 56 5L68 68H-69Z')+ring(-53,-68,32),
+        solid('M-58 6Q-80 -94 -33 -80Q27 -117 63 -65L62 -8 47 26Z'),
+        solid('M-59 18Q-84 -42 -42 -83Q-15 -102 13 -86Q66 -86 62 -30L59 14Z')][n];
+      s+=p('M-27 36V90L-3 137 30 89V29Z',W,K,3)+
+        p('M-54 -8Q-73 -29 -62 7L-49 19Q-36 61 -2 65Q31 60 47 18Q72 10 62 -14Q55 -20 48 -10L47 -47 -25 -65 -53 -39Z',W,K,3.4)+
+        [solid('M-57 4L-64 -63 -29 -86 36 -78 58 -42 52 0Q43 -47 26 -61Q11 -32 -45 -25Z'),
+        solid('M-56 -10L-59 -59 29 -75 55 -65 54 -5 37 -43Q1 -29 -40 -44L-47 0Z'),
+        solid('M-53 -8L-59 -55 -9 -84 58 -60 50 -8 33 -38Q-6 -27 -23 -52L-42 -26Z')][n]+
+        line('M-33 -10q12 -6 21 -2M11 -12q15 -4 23 2M-1 2l-4 17 9 1M-14 32q15 9 29 -1',K,2.5)+
+        ellipse(-21,2,3,4)+ellipse(22,2,3,4);
+      if(n===1)s+=ring(-23,3,18,N,K,3)+ring(23,3,18,N,K,3)+line('M-5 2h10M-41 -1l-13 -7M41 0l12 -9',K,3.1);
+      s+=p('M-140 290L-122 146Q-120 117 -89 103L-31 76 -3 118 30 76 97 106Q122 117 124 147L142 290Z',n===1?K:n?L:W,K,4);
+      if(n===0)s+=solid('M-34 77L0 114 32 77 0 210Z')+line('M-31 73L-65 108 -38 128 -56 147 0 217 54 146 38 127 65 109 30 76M0 214V288',K,3)+
+        p('M-43 84Q-80 89 -79 158Q-54 186 -29 157L-33 100M40 86Q75 95 75 176',N,K,5)+ring(75,184,14,W,K,4)+ring(75,184,6)+
+        box(31,214,57,50,W,K,2)+use('paw',60,238,.58);
+      if(n===1)s+=line('M-45 84L-30 123 0 112 31 125 45 85M0 114V289M-92 176h57v36h-57ZM65 171h42',W,2.7)+rep(4,i=>ring(10,145+i*36,3,W));
+      if(n===2)s+=solid('M-53 87L-33 68 -2 106 29 66 54 88 27 133 -3 114 -28 133Z')+
+        box(-1,110,7,177)+box(28,148,68,77,W,K,2.6)+box(30,152,64,17)+ring(61,181,4)+line('M-105 147h87M-105 155h87M-60 180v72M-52 180v72',K,2.4);
+      return s;
+    }
+    V.team=sl=>{
+      sl.querySelector('.photo svg').innerHTML=pane(0,0,760,345,6,3,L,K,3)+box(0,37,760,6)+box(0,327,760,15)+
+        line(rep(9,i=>'M0 '+(60+i*8)+'H760'),K,1.1)+box(0,357,760,213,W)+
+        at(139,204,person(1),1.07)+at(609,189,person(2),1.15)+at(371,204,person(0),1.24)+
+        box(0,470,760,100,W,K,4)+use('pouch',48,365,.44)+use('vial',173,409,.48)+use('strip',258,491,.58)+
+        at(495,367,rr(0,0,211,138,6,W)+box(10,10,191,106)+line('M16 64h40l9 -21 11 51 12 -64 9 42 15 -8h78',W,3)+box(-14,135,239,9))+
+        brackets(10,10,740,550,K);
+      return txt(64,104,'세 사람이 병원 한 곳을 함께 맡습니다',55,780)+
+        DATA.team.map(([name,role,job],i)=>{
+          const y=166+i*190;
+          return ruleLine(895,y,1536,y,K,2.3)+code(898,y+54,'0'+(i+1),D,22)+txt(957,y+64,name,43,780)+
+            right(1534,y+62,role,26,690)+txt(957,y+127,job,27,600);
+        }).join('')+comb(895,736,641,50);
+    };
+    // 16 · 교각의 중심이 경과 월에 대응한다.
+    V.road=()=>{
+      const rows=[[0,P.sites,'시범 운영'],...rollout],pos=m=>147+m*1306/term;
+      let s=txt(64,105,'병원 '+target+'곳까지 '+term+'개월을 잡았습니다',54,780)+
+        txt(66,167,'기존 시범 병원을 포함한 누적 목표입니다.',29,610,D)+
+        distant(550,64,1536,500,581,670,false)+box(64,636,1472,53,W)+water(48,64,637,1472,54,185)+
+        box(64,481,1472,21,W,K,3)+box(64,496,1472,12)+line(rep(105,j=>'M'+(68+j*14)+' 482v-14')+'M64 467H1536M64 474H1536',K,1.8);
+      for(let j=1;j<rows.length;j++){
+        const x=pos(rows[j-1][0]),w=pos(rows[j][0])-x;
+        s+=at(x,508,p('M0 0H435V129H406Q394 22 217 21Q40 22 29 129H0Z',W,K,2.7)+
+          line('M21 129Q33 14 217 14Q402 14 414 129M0 7H435',K,2.2)+hatch(45,19,78,12,5)+hatch(310,19,78,12,5,-1),w/435,1);
+      }
+      s+=comb(147,704,1306,term*5);
+      rows.forEach(([m,n,title],j)=>{
+        const x=pos(m);
+        s+=at(x,506,p('M-41 0H41L20 27V137H-20V27Z',W,K,3)+box(-35,128,70,12)+line('M-13 33v87M-7 33v87M-1 33v87',K,1.5))+
+          mid(x,774,m?m+'개월':'투자 시점',25,650);
+        const z=mid(x,275,title,27,700)+mid(x,360,num(n)+'곳',64,800)+
+          ruleLine(x,396,x,464,K,2)+ring(x,395,7,A)+ring(x,467,7,K)+
+          (j?dimension(pos(rows[j-1][0]),691,x,A,6)+at(pos(rows[j-1][0])+47,428,train(2,j%2===0),1.13):'');
+        s+=j?step(j,z):z;
+      });
+      return s;
+    };
+    // 18 · 예산의 눈금 한 칸은 1억 원
+    V.funds=()=>{
+      let s=txt(64,100,'투자금은 어디에 쓰일까요?',53,760)+txt(66,177,term+'개월 동안 병원 '+num(target)+'곳을 지원합니다.',29,630,D)+
+        number(1400,227,num(budget),221,'end')+right(1532,225,'억 원',50,760);
+      const pitch=1472/budget;
+      let offset=0,parts='';
+      funds.forEach(([item,n],i)=>{
+        const x=64+offset*pitch,w=n*pitch;
+        const body=box(x,317,w,221,i===0?K:i===1?L:W,K,3)+
+          (i===2?hatch(x+4,321,w-8,73,8):rep(n,j=>box(x+20+j*pitch,343,pitch-40,45,i?K:W)))+
+          line(rep(n-1,j=>'M'+f(x+(j+1)*pitch)+' 318v96'),i?K:W,1.5)+txt(x+22,485,item,30,750,i?K:W)+
+          txt(x+3,673,n+'억 원',47,780)+right(x+w-28,670,pct(n,budget),29,700,D)+
+          dimension(x+2,565,x+w-2,A,6);
+        parts+=body;offset+=n;
+      });
+      return s+comb(64,298,1472,budget*5,K,-1)+
+        rep(budget+1,i=>code(64+i*pitch,768,num(i),K,22,'middle'))+
+        comb(64,698,1472,budget*5)+box(64,317,1472,221,L,K,3)+
+        hatch(68,321,1464,213,14,1,G,1.5)+line(rep(budget-1,i=>'M'+f(64+(i+1)*pitch)+' 318v218'),K,2)+step(1,parts)+
+        txt(65,249,'단위  억 원',21,660,D);
+    };
+    // 19 · 각 자에 같은 모양의 이동 턱을 놓아 부족분을 표시한다.
+    function caliper(y,caption,current,aim,max,u){
+      const x=425,len=1050,atValue=n=>x+len*n/max,a=atValue(current),b=atValue(aim);
+      let s=txt(64,y+13,caption,34,770)+txt(66,y+63,'목표 '+num(aim)+u,27,650,D)+
+        box(x,y,len+10,61,L,K,2.5)+comb(x,y+3,len,100)+
+        rep(6,j=>code(x+len*j/5,y+93,num(max*j/5),D,20,'middle'))+
+        p('M394 '+(y-38)+'h31v134l-25 23 -6 -65Z',W,K,3)+
+        p('M'+a+' '+(y-46)+'l-28 28v92h49v-91Z',W,K,3)+bolt(a-3,y+46,7)+
+        ruleLine(a,y-41,a,y+63,K,2)+ruleLine(b,y-78,b,y+67,A,4)+
+        dimension(a,y-53,b,A,5)+right(a-24,y-51,'현재 '+num(current)+u,28,710)+
+        txt(b+16,y-49,num(aim)+u,28,760);
+      return s;
+    }
+    V.gate=()=>txt(64,100,'두 목표를 모두 채우면 모집을 늘립니다',52,760)+
+      txt(65,161,'다음 모집 집단의 세 번째 달에 확인합니다.',29,610,D)+
+      caliper(295,'세 달째 유지율',100*kept/enrolled,Q.retention,100,'%')+
+      caliper(551,'병원당 유료 구독',avg,goal,120,'마리')+
+      ruleLine(64,703,1536,703,K,2)+txt(65,767,'목표에 못 미치면 기존 병원의 등록과 갱신 절차부터 고칩니다.',31,680);
+    // 20 · 이동장 너머 보리의 얼굴. 흰 수염과 털을 검은 바탕 위에 직접 그린다.
+    function portrait(){
+      const face='M25 421Q5 322 52 236L44 22Q130 56 204 123Q301 104 386 125Q467 49 559 8L552 250Q606 381 566 463Q537 548 453 593Q378 627 297 624Q111 620 25 421Z';
+      let s=p(face,W,W,6)+solid('M64 57L80 218 177 145ZM535 45L412 147 530 219Z')+
+        solid('M64 225Q134 145 235 137L286 145 294 301Q211 400 190 505Q58 470 48 374Q29 289 64 225ZM305 150Q460 103 529 235Q589 311 546 422L458 493Q361 425 314 301Z')+
+        p('M130 295Q185 264 244 309Q185 347 130 295ZM359 307Q423 257 477 292Q426 348 359 307Z',W,W,2)+
+        ellipse(192,302,11,29)+ellipse(415,302,11,29)+ring(185,288,5,W)+ring(407,288,5,W)+
+        solid('M260 406Q267 391 302 392Q340 391 346 406Q334 432 302 441Q274 433 260 406Z')+
+        line('M302 436Q295 483 233 463M302 436Q312 479 377 463M273 486Q301 496 328 486',K,5);
+      for(let i=0;i<2;i++){
+        let a=line('M233 427Q119 379 -29 386M227 441Q95 420 -45 448M222 455Q101 464 -26 526',W,3.5)+
+          line('M231 426l-35 -13M223 442l-35 -4M225 455l-43 5M167 379l10 -3M200 366l-17 -3',K,2.6)+
+          rep(15,j=>ruleLine(81+j*3,92+j*4,85+j*2,155+j*2,W,1.8))+rep(7,j=>ruleLine(112+j*9,228-j*4,134+j*9,245-j*4,W,2));
+        s+=at(i?604:0,0,a,i?-1:1,1);
+      }
+      return s+line('M195 544l39 27M223 546l30 21M384 549l-35 22',K,2);
+    }
+    V.end=()=>at(864,45,portrait(),1.02)+
+      txt(64,171,'다음 진료까지',95,770,W)+txt(64,291,'기록이 이어지도록',95,770,W)+
+      txt(67,414,term+'개월 안에 병원 '+num(target)+'곳에서',37,680,W)+
+      txt(67,477,num(total)+'마리의 기록을 잇겠습니다.',37,680,W)+
+      txt(67,612,DATA.brand+'에 '+num(budget)+'억 원을 투자해 주십시오.',35,740,W)+
+      dimension(67,694,1533)+comb(64,723,1472,120,W)+right(1534,793,DATA.brand,33,820,W);
+
+
+    // 발표 시계. 엔진이 단계와 이동 방향을 결정하며 자체 타이머는 정지 구도에서 끝난다.
+    const views=new WeakMap();
+    function stop(sl){
+      const v=views.get(sl);
+      if(v?.frame){
+        cancelAnimationFrame(v.frame);v.frame=0;
+        if(sl.dataset.view==='cover')sl.querySelector('.rule').innerHTML=gauge(M[0].scale,M[0].value,null,0);
+      }
+    }
+    function run(sl,ms,paint){
+      stop(sl);
+      const v=views.get(sl),start=performance.now();
+      function frame(now){
+        const t=clamp((now-start)/ms);
+        paint(t);
+        v.frame=t===1?0:requestAnimationFrame(frame);
+      }
+      frame(start);
+    }
+    const summary=s=>s.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+    document.querySelectorAll('.deck > .slide').forEach((sl,id)=>{
+      const {view:name,label='',source='가상 자료'}=sl.dataset;
+      const approved=name==='market'||name==='cover';
+      const footer=approved?DATA.year+'년 연간 매출 기회 추정치　·　가상 자료':DATA.year+'년　·　'+source+(source.includes('가상')?'':'　·　가상 자료');
+      sl.insertAdjacentHTML('beforeend','<svg class="plate" viewBox="0 0 1600 900" role="img"></svg>'+
+        '<div class="imprint"><strong>'+DATA.brand+'</strong><span>'+(label||'반려동물 진료 시장')+'</span><small>'+footer+'</small></div>');
+      const svg=sl.querySelector('.plate'),v={frame:0};
+      views.set(sl,v);
+      if(approved){
+        const card=market(sl,id);
+        v.card=card;
+        const caption=m=>m.short+' '+m.total;
+        svg.setAttribute('aria-label',(name==='market'?M:[M[0]]).map(caption).join(', '));
+        sl.renderAt=ms=>{stop(sl);card.scene(name==='cover'?0:ms)};
+        card.scene(0);
+      }else if(Z[name]){
+        const z=Z[name],draw=comparison(sl,z,id);
+        v.draw=(i,t)=>{
+          draw(i,t);
+          if(v.index!==i){
+            v.index=i;
+            svg.setAttribute('aria-label',z.rows.slice(0,i+1).map(r=>r[1]+' '+num(r[0])+z.unit).join(', ')+' · '+summary(z.rows[i][2]));
+          }
+        };
+        sl.renderAt=ms=>{stop(sl);if(ms<=0){v.draw(0,1);return}const i=Math.min(z.rows.length-1,Math.max(1,Math.ceil(ms/1100)));v.draw(i,clamp((ms-(i-1)*1100)/1100))};
+        v.draw(0,1);
+      }else{
+        const body=V[name](sl);
+        svg.innerHTML=body;
+        svg.setAttribute('aria-label',summary(body));
+      }
+    });
+    Deck.on('slidechange',({slide,prev})=>{if(prev)stop(prev);stop(slide)});
+    Deck.on('stepchange',({slide:sl,step:i,from,instant,dir})=>{
+      const v=views.get(sl);
+      stop(sl);
+      if(v.card){
+        const {scene,steps,duration}=v.card;
+        if(!instant&&from<0&&sl.dataset.view==='cover'){
+          scene(0);
+          const rail=sl.querySelector('.rule');
+          run(sl,680,t=>{rail.innerHTML=gauge(M[0].scale,M[0].value,null,ease(t*3)*(1-ease((t-.36)/.64)))});
+        }else if(instant||from<0||Math.abs(i-from)!==1){
+          scene(i?steps[i]+duration:0);
+        }else{
+          const begin=steps[Math.max(i,from)];
+          run(sl,duration,t=>scene(begin+(dir===1?t:1-t)*duration));
+        }
+      }else if(v.draw){
+        if(instant||from<0||Math.abs(i-from)!==1)v.draw(i,1);
+        else run(sl,1100,t=>{
+          if(t===1)v.draw(i,1);
+          else v.draw(Math.max(i,from),dir===1?t:1-t);
+        });
+      }
+    });
+    // 모션 감속 설정을 발표 중 바꾼 경우에도 진행 중인 프레임을 멈춘다.
+    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{
+      if(!e.matches||Deck.exporting||Deck.index<0)return;
+      const sl=Deck.slides[Deck.index],v=views.get(sl);
+      stop(sl);
+      Deck.go(Deck.index,Deck.steps());
+      if(v.card)v.card.scene(Deck.steps()?v.card.finish:0);
+      if(v.draw)v.draw(Deck.steps(),1);
+    });
+})();
+</script>
+</body>
+</html>

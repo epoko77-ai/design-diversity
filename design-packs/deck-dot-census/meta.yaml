@@ -1,0 +1,24 @@
+slug: deck-dot-census
+display_name: Dot Census
+track: deck
+family: unit-visualization
+summary: 한빛제약 구성원 720명의 가상 설문을 부서별 점 막대, 근속과 만족도 산점도, 반원, 이직 고려 비율 격자로 이어 두 부서의 직무 대화를 제안하는 18장 브라우저 발표 덱이다.
+axes: { color: muted, type: heavy-sans, layout: data-driven, space: dense, motion: morph }
+use_case: 조직 진단 · 인사 데이터 보고 · 사회조사 결과 발표
+reference_mode: style_synthesis
+source_depth: partial
+sources:
+  - { title: "A Visual Introduction to Machine Learning — R2D3(2015) — 움직임 문법만 참고", url: "https://r2d3.us/visual-intro-to-machine-learning-part-1/", type: motion-reference }
+  - { title: "Hamilton — The Pudding(2017) — 움직임 문법만 참고", url: "https://pudding.cool/2017/03/hamilton/", type: motion-reference }
+license: "명세·토큰·템플릿은 저장소 라이선스를 따른다. 회사·인물·설문·면담·시범 운영안은 모두 가상이다. 레퍼런스는 움직임 문법만 참고."
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 18
+preview_slide: 1
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [1, 3, 4, 5, 7, 8, 10, 11, 12, 18]
+fonts:
+  - { name: Pretendard, role: "한글과 수치, 제목·본문·축·범례 600~800", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: IBM Plex Mono, role: "조사 연월·장 번호 500", license: OFL-1.1, url: "https://fonts.google.com/specimen/IBM+Plex+Mono" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

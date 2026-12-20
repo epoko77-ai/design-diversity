@@ -1,0 +1,24 @@
+slug: deck-surface-lab
+display_name: Surface Lab
+track: deck
+family: projected-volatility-surface
+summary: 가상 지수옵션의 세 국면을 다루는 18장 연구 발표로, 진청색 곡면을 주홍색 선으로 잘라 만기별 변동성 차이와 국면의 순위가 바뀌는 지점을 읽는다.
+axes: { color: white-cobalt, type: sans-math, layout: coordinate-system, space: data-dense, motion: surface-morph }
+use_case: R&D 연구 발표 · 퀀트 세미나 · 과학 강연
+sources:
+  - { title: "The Pixel Factory — Steven Wittens(2015) — 움직임 문법만 참고", url: "https://acko.net/files/gltalks/pixelfactory/online.html", type: motion-reference }
+license: "디자인 명세·토큰·템플릿은 이 저장소 라이선스를 따른다. 운용사와 수치, 시나리오는 가상이며 그래픽은 모형에서 직접 작도한다."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 18
+preview_slide: 1
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [1, 4, 6, 9, 12, 14, 16]
+fonts:
+  - { name: Pretendard, role: "한국어 제목·발표 본문·축 이름 600·700", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Inter, role: "판독값·눈금·표 숫자 600, tabular-nums", license: OFL-1.1, url: "https://fonts.google.com/specimen/Inter" }
+  - { name: Source Serif 4, role: "수식과 좌표 기호 이탤릭 500", license: OFL-1.1, url: "https://fonts.google.com/specimen/Source+Serif+4" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

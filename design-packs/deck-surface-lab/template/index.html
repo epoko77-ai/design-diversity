@@ -1,0 +1,1206 @@
+<!doctype html>
+<!--
+  곡면 실험실 · deck-surface-lab (v5)
+  고치는 법
+  · 색과 글꼴은 두 번째 style의 :root에서 수정한다. Canvas와 SVG도 이 토큰을 읽는다.
+  · 장 추가·삭제는 주석부터 section 끝까지 복제·삭제한다. 장 번호는 엔진이 센다.
+    data-title은 그리드 제목, data-scene은 작도 함수 이름이다. 장을 이동해도 그림이 따라간다.
+  · 수치와 차트는 아래 DATA의 models, months, strike와 기준점에서 계산한다.
+    모델 교체 시 축 범위, 본문 결론, 장별 notes도 검토한다. 자세한 범위는 prompt.md 참조.
+  · .notes가 S 키 발표문이다. SVG 레이어는 data-step, 곡면은 data-steps와 순서표로 넘긴다.
+  · 13장 .plate는 4:3 이미지 자리다. 기본 그림과 교체 캡션을 함께 바꿀 수 있다.
+  · 엔진은 python3 check_deck.py deck-surface-lab --sync 로 갱신한다.
+  · → 진행 · ← 복귀 · G 목차 · F 전체화면 · 숫자+Enter 이동 · ?export 인쇄
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>충격은 짧은 만기부터 번진다 — 변동성 곡면 리서치</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600&amp;family=Source+Serif+4:ital,wght@1,500&amp;display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style id="deck-base">
+/*! deck_base.css v1.0 · design-diversity 'HTML 발표' 공통 엔진 CSS · 2026-11-28
+ * <style id="deck-base">에 그대로 인라인한다(수정 금지). 팩 CSS는 그 뒤 <style>에서 덮어쓴다.
+ * 팩이 :root에서 재정의하는 변수
+ *   --deck-letterbox 레터박스 · --deck-ui-fg 장 번호·진행 막대 색 · --deck-accent 그리드 선택 테두리 · --deck-focus 포커스 링
+ *   --deck-dur / --deck-ease 장 전환 · --deck-step-dur 기본 빌드 페이드 · --deck-ui-font 장 번호 글꼴
+ *   --deck-panel-bg / --deck-panel-fg / --deck-panel-w 발표자 보기 · --deck-grid-bg 그리드 바탕
+ * 단계 요소의 기본 페이드는 :where()라 특이성이 0이다. 팩 규칙이 언제나 이기므로 단계 요소에 opacity를 직접 주지 않는다.
+ */
+:root{--deck-letterbox:#0b0b0c;--deck-ui-fg:currentColor;--deck-accent:#ffd21f;--deck-focus:#ffd21f;--deck-dur:.42s;--deck-ease:cubic-bezier(.2,.7,.2,1);--deck-step-dur:.45s;--deck-ui-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--deck-panel-bg:#141414;--deck-panel-fg:#ececec;--deck-panel-w:400px;--deck-grid-bg:#0b0b0c}
+html,body{margin:0;height:100%}
+body{background:var(--deck-letterbox);overflow:hidden}
+.deck{position:absolute;left:var(--deck-cx,50%);top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--deck-scale,1));transform-origin:50% 50%;overflow:hidden}
+.slide{position:absolute;left:0;top:0;width:1600px;height:900px;box-sizing:border-box;overflow:hidden;opacity:0;visibility:hidden;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s linear var(--deck-dur)}
+.slide.is-active{opacity:1;visibility:visible;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s}
+.slide>.notes{display:none}
+:where(.slide [data-step]:not([data-build=custom])){opacity:0;transition:opacity var(--deck-step-dur) var(--deck-ease)}
+:where(.slide [data-step].on:not([data-build=custom])){opacity:1}
+.deck-num{position:absolute;right:48px;bottom:30px;z-index:5;font:500 14px/1 var(--deck-ui-font);letter-spacing:.08em;color:var(--deck-ui-fg);opacity:.6;pointer-events:none}
+.deck-ui{position:absolute;left:0;right:0;bottom:0;z-index:20;color:var(--deck-ui-fg);pointer-events:none}
+.deck-progress{position:absolute;left:0;right:0;bottom:0;height:4px}
+.deck-progress i{display:block;width:0;height:100%;background:currentColor;opacity:.45;transition:width .5s var(--deck-ease)}
+.deck-goto{position:absolute;left:48px;bottom:22px;padding:6px 12px;font:600 18px/1.2 var(--deck-ui-font);background:var(--deck-panel-bg);color:var(--deck-panel-fg);opacity:0;transition:opacity .15s}
+.deck-goto.on{opacity:1}
+.deck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.deck :focus-visible,.deck-panel :focus-visible{outline:3px solid var(--deck-focus);outline-offset:3px}
+.deck-black .deck{visibility:hidden}
+/* G — 그리드 */
+.deck.is-grid{background:var(--deck-grid-bg)}
+.deck.is-grid .slide{opacity:1;visibility:visible;transform-origin:0 0;cursor:pointer;transition:opacity .25s}
+.deck.is-grid .slide.is-active{transition:transform .4s var(--deck-ease)}
+.deck.is-grid .slide *{pointer-events:none}
+.deck.is-grid .slide.is-sel{outline:calc(4px / var(--deck-gsc,.2)) solid var(--deck-accent)}
+.deck.is-grid .deck-ui{display:none}
+.deck-gl{position:absolute;inset:0;z-index:30;display:none;pointer-events:none;font:500 13px/1.2 var(--deck-ui-font);color:var(--deck-panel-fg)}
+.deck.is-grid .deck-gl{display:block}
+.deck-gl span{position:absolute;white-space:pre;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+/* S — 발표자 보기 */
+.deck-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;box-sizing:border-box;width:var(--deck-panel-w);padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--deck-panel-bg);color:var(--deck-panel-fg);font:16px/1.6 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:auto;word-break:keep-all;overflow-wrap:break-word}
+.deck-panel[hidden]{display:none}
+.deck-panel header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dp-pos{font:600 13px/1.4 var(--deck-ui-font);letter-spacing:.04em}
+.dp-time{font:600 36px/1 var(--deck-ui-font);font-variant-numeric:tabular-nums;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.dp-step,.dp-next{margin:0;font:500 13px/1.4 var(--deck-ui-font);opacity:.7}
+.dp-next{padding-top:12px;border-top:1px solid}
+.dp-notes{flex:1;font-size:20px;line-height:1.65;overflow:auto}
+.dp-notes p{margin:0 0 .7em}
+.deck-panel footer{display:flex;gap:8px}
+.deck-panel footer button{padding:8px 12px;font:500 13px/1 system-ui,sans-serif;color:inherit;background:none;border:1px solid;border-radius:2px;cursor:pointer;opacity:.8}
+body.deck-pw{overflow:auto;background:var(--deck-panel-bg)}
+.deck-pw .deck-panel{position:static;width:auto;min-height:100vh}
+.deck-pw .dp-pop{display:none}
+/* ?export · 인쇄 — 전 장 최종 빌드, 세로 적층, 장마다 쪽 나눔 */
+html.deck-export,html.deck-export body{height:auto;overflow:visible}
+html.deck-export .deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}
+html.deck-export .slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page}
+html.deck-export .slide [data-step]:not([data-build=custom]){opacity:1}
+html.deck-export *,html.deck-export *::before,html.deck-export *::after{transition:none!important;animation:none!important}
+html.deck-export .deck-ui,html.deck-export .deck-gl,html.deck-export .deck-panel{display:none}
+@page{size:1600px 900px;margin:0}
+@media print{html,body{height:auto;overflow:visible}.deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}.slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide [data-step]:not([data-build=custom]){opacity:1}.deck-ui,.deck-gl,.deck-panel,.deck-sr{display:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.deck *,.deck *::before,.deck *::after{transition-duration:0s!important;animation:none!important}.slide{transition:none!important}}
+</style>
+<style>
+:root{
+ --paper:#FFFFFF; --ink:#101827; --blue:#1B3FA0; --cut:#E8452C;
+ --rule:#C9CED8; --tick:#505E76; --meta:#566176; --thin:#E7EBF1;
+ --frost:#F2F5FB; --ice:#B8CCFF; --wire:#789BEF; --mesh-tint:#4B6ED1;
+ --ui:Pretendard,"Apple SD Gothic Neo",sans-serif;
+ --num:Inter,Pretendard,sans-serif; --math:"Source Serif 4",serif;
+ --deck-letterbox:var(--ink);--deck-ui-font:var(--num);
+ --deck-accent:var(--cut);--deck-focus:var(--cut);--deck-dur:.26s;--deck-step-dur:.46s;
+ --deck-panel-bg:var(--ink);--deck-panel-fg:var(--paper);--deck-grid-bg:var(--ink);
+}
+.slide{background:var(--paper);color:var(--ink);font:600 28px/1.4 var(--ui);letter-spacing:-.025em;
+ word-break:keep-all;font-variant-numeric:tabular-nums;--fg:var(--ink);--muted:var(--tick)}
+.slide[data-theme=night],.slide[data-theme=cobalt]{background:var(--ink);color:var(--paper);--fg:var(--paper);--muted:var(--ice)}
+.slide[data-theme=cobalt]{background:var(--blue)}
+.slide[data-theme=mist]{background:var(--frost)}
+.deck-num{bottom:38px;font-size:19px;font-weight:600}
+.deck-progress{color:var(--cut)}
+.slide :is(h1,h2,p,figure){margin:0}
+.slide :is(h1,h2){position:absolute;left:56px;top:38px;font:700 56px/1.15 var(--ui);letter-spacing:-.045em;white-space:nowrap}
+.chart,canvas{position:absolute;inset:0;display:block;width:1600px;height:900px}
+.chart text,.plate text{font-family:var(--ui);font-weight:600;letter-spacing:-.025em}
+.chart .n,.plate .n{font-family:var(--num);letter-spacing:-.035em}
+.chart .math,.plate .math{font-family:var(--math);font-weight:500;font-style:italic}
+.chart .strong{font-weight:700;letter-spacing:-.04em}
+.src{position:absolute;bottom:38px;left:56px;font-size:17px;font-weight:600;color:var(--meta);line-height:1.2;white-space:nowrap}
+.src b{color:var(--fg);margin-right:18px;font-weight:700}
+[data-theme=night] .src,[data-theme=cobalt] .src{color:var(--ice)}
+.meter{position:absolute;right:56px;top:36px;display:flex;align-items:center;gap:24px;text-align:right;white-space:nowrap;line-height:1.2}
+.legend,.reading{display:flex;flex-direction:column;align-items:flex-end;gap:7.2px}
+.scenario{font-size:26px;font-weight:700;letter-spacing:-.035em}
+.term{font:600 22px/1.2 var(--num);color:var(--blue)}
+.reading{gap:2px}
+.key{display:flex;align-items:center;gap:10px;font-weight:600;font-size:22px}
+.key i{width:52px;height:4px;background:var(--cut);position:relative}
+.key i:before{content:"";position:absolute;left:18px;top:-6px;width:12px;height:12px;background:var(--cut);border-radius:50%;border:2px solid var(--paper)}
+.value{font:600 108px/1 var(--num);color:var(--cut);letter-spacing:-.045em;font-variant-numeric:tabular-nums;min-width:300px}
+.value span{font-size:76px;letter-spacing:-.03em;margin-left:2px}
+.slide .context{position:absolute;left:56px;top:121px;color:var(--muted);font-size:27px}
+.slide .sectionTitle{left:73px;top:66px;font-size:110px;line-height:1.09}
+.slide .sectionSub{position:absolute;left:80px;top:344px;font-size:30px;color:var(--ice)}
+.slide .plate{position:absolute;left:56px;top:188px;width:752px}
+.plate>svg,.plate>img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--blue)}
+.plate figcaption{font-size:17px;color:var(--tick);margin-top:11px;display:flex;justify-content:space-between}
+.review{position:absolute;left:886px;right:56px;top:197px}
+.review h3{font-size:33px;margin:0 0 14px;color:var(--blue);letter-spacing:-.035em}
+.review p{font-size:27px;line-height:1.4}
+.review div{border-top:1.5px solid var(--rule);padding:22px 0 29px}
+.review div:first-child{border-top:3px solid var(--blue)}
+.review small{font:600 22px var(--num);margin-right:20px;color:var(--tick)}
+.sheet{position:absolute;left:56px;top:228px;width:1488px;border-collapse:collapse;table-layout:fixed;text-align:right}
+.sheet th,.sheet td{padding:0 24px;height:77px;border-bottom:1px solid var(--rule);font:600 35px var(--num)}
+.sheet thead th{font:700 25px var(--ui);border-bottom:2px solid var(--ink);height:63px}
+.sheet th:first-child{text-align:left;width:190px}
+.sheet tbody th{font:700 27px var(--ui)}
+.sheet .spot{background:var(--frost)}
+.sheet tr.sel .spot{background:var(--blue);color:var(--paper)}
+.sheet tr.sel th{color:var(--blue)}
+.sheet td:last-child{color:var(--cut)}
+.sheet td.neg{color:var(--blue)}
+.sheet thead th:last-child{font-size:23px;width:255px}
+.slide .footnote{position:absolute;right:56px;bottom:98px;font-size:20px;color:var(--tick)}
+.slide .end{top:68px;left:68px;font-size:88px;line-height:1.12}
+.end em{color:var(--blue);font-style:normal}
+</style>
+</head>
+<body>
+<div class="deck">
+<!-- 01 · 표지 -->
+<section class="slide" data-scene="cover" data-title="충격은 짧은 만기부터 번진다">
+  <h1></h1>
+  <aside class="notes"><p>이 격자는 가상의 지수옵션입니다. 주홍선을 따라가면 만기가 한 달 남은 옵션들의 내재변동성이 보입니다. 가운데 점에서는 행사가와 지수가 같습니다.</p><p>오늘은 같은 점을 서로 다른 국면에서 읽어 보겠습니다. 여기서 충격은 모형에 설정한 가정입니다.</p></aside>
+</section>
+<!-- 02 · 연구 질문 -->
+<section class="slide" data-scene="agenda" data-theme="night" data-title="세 가지 질문">
+  <h2>곡면에서 무엇을 읽을까</h2>
+  <aside class="notes"><p>먼저 평온한 시장에서 기준점을 잡습니다. 다음으로 낮은 행사가 쪽만 가팔라지는 경우와 짧은 만기 전체가 높아지는 경우를 분리합니다. 마지막에는 두 국면의 순위가 바뀌는 곳을 찾습니다.</p></aside>
+</section>
+<!-- 03 · 좌표 읽기 -->
+<section class="slide" data-scene="axis" data-title="한 점의 좌표">
+  <h2>행사가와 만기가 한 점을 정한다</h2>
+  <aside class="notes"><p>바닥의 가로축은 행사가를 현재 지수로 나눈 값입니다. 깊이 방향은 만기까지 남은 시간입니다. 등가격은 행사가와 지수가 같아 비율이 1인 곳입니다.</p><p>두 좌표가 만나는 곳에서 수직으로 올라가면 연율로 표시한 내재변동성을 읽을 수 있습니다.</p></aside>
+</section>
+<!-- 04 · 평온기 -->
+<section class="slide" data-scene="calm" data-title="평온기의 기준점">
+  <h2>평온기에는 긴 만기 쪽이 더 높다</h2>
+  <aside class="notes"><p>가운데 등가격 점을 보십시오. 평온기에는 만기가 멀수록 이 점이 조금씩 올라갑니다. 가장 짧은 만기에서 출발해 석 달에 멈춥니다.</p></aside>
+</section>
+<!-- 05 · 모형 해설 -->
+<section class="slide" data-scene="root" data-theme="mist" data-title="평온기의 만기 효과">
+  <h2>만기가 길어질수록 덜 가파르다</h2>
+  <p class="context">평온기 등가격 내재변동성</p>
+  <aside class="notes"><p>가로축은 이번에만 남은 연수에 정비례합니다. 등가격에서는 행사가에 붙은 항이 모두 사라집니다. 만기 효과가 남은 연수의 제곱근에 비례하기 때문에 뒤로 갈수록 곡선이 완만해집니다.</p></aside>
+</section>
+<!-- 06 · 스큐 확대 -->
+<section class="slide" data-scene="skew" data-title="낮은 행사가의 변화">
+  <h2>낮은 행사가 쪽이 더 가팔라진다</h2>
+  <aside class="notes"><p>만기는 석 달에 고정합니다. 왼쪽 끝이 더 높이 올라가는 모습을 보십시오. 같은 만기에서 행사가에 따라 변동성이 한쪽으로 기울어지는 현상을 스큐라고 부릅니다.</p></aside>
+</section>
+<!-- 07 · 대칭 행사가 비교 -->
+<section class="slide" data-scene="wings" data-title="양쪽 행사가의 격차">
+  <h2>지수 양쪽의 변동성 차이가 커진다</h2>
+  <p class="context"></p>
+  <aside class="notes"><p>지수에서 같은 비율만큼 떨어진 두 행사가를 골랐습니다. 각 선의 왼쪽 끝에서 오른쪽 끝의 값을 빼면 스큐의 크기를 같은 기준으로 비교할 수 있습니다.</p></aside>
+</section>
+<!-- 08 · 간지 -->
+<section class="slide" data-scene="divide" data-theme="cobalt" data-title="만기별 충격">
+  <h2 class="sectionTitle">만기가 짧으면<br>얼마나 더 오를까</h2>
+  <p class="sectionSub">등가격에서 평온기와 스트레스 국면을 비교한다.</p>
+  <aside class="notes"><p>이제 행사가를 지수와 같게 두고 만기를 바꿔 보겠습니다. 변화 폭은 스트레스 국면의 값에서 평온기 값을 뺀 차이입니다.</p></aside>
+</section>
+<!-- 09 · 단기 충격 -->
+<section class="slide" data-scene="shock" data-title="1주 만기의 충격">
+  <h2>가장 짧은 만기에서 충격이 크다</h2>
+  <aside class="notes"><p>주홍 단면이 앞쪽으로 다가옵니다. 이 모형은 단기 충격이 만기에 따라 지수함수로 줄어들도록 설정했습니다. 여기서 앞뒤는 달력상의 사건 순서가 아니라 잔존 만기의 차이입니다.</p></aside>
+</section>
+<!-- 10 · 만기 구조 -->
+<section class="slide" data-scene="termplot" data-title="만기별 등가격 격차">
+  <h2>두 곡선은 긴 만기에서 만난다</h2>
+  <p class="context">등가격 내재변동성 · 잔존 만기별 비교</p>
+  <aside class="notes"><p>평온기와 스트레스 국면의 등가격 값을 같은 축에 올렸습니다. 왼쪽의 큰 간격이 오른쪽으로 갈수록 줄어듭니다. 가장 긴 만기에서는 두 값의 순서까지 바뀝니다.</p></aside>
+</section>
+<!-- 11 · 배율 쇼피스 -->
+<section class="slide" data-scene="ratio" data-theme="night" data-title="단기 격차의 배율">
+  <h2></h2>
+  <aside class="notes"><p>두 막대의 길이는 평온기 대비 상승 폭입니다. 변동성 자체의 배율과 구분해 주십시오. 두 격차를 나눌 때는 반올림 전의 수치를 사용했습니다.</p></aside>
+</section>
+<!-- 12 · 직교 단면 -->
+<section class="slide" data-scene="long" data-title="행사가를 바꾼 만기 단면">
+  <h2>행사가를 낮추면 단기 쪽이 더 오른다</h2>
+  <aside class="notes"><p>이번에는 단면의 방향을 바꿉니다. 주홍선 하나가 동일한 행사가에서 만기별 높이를 잇습니다. 스트레스 국면에서 행사가를 낮추면 앞쪽이 뒤쪽보다 더 높이 올라갑니다.</p></aside>
+</section>
+<!-- 13 · 리서치팀의 판독 기준 -->
+<section class="slide" data-scene="protocol" data-theme="mist" data-title="리서치팀의 비교 절차">
+  <h2>국면을 비교할 두 점의 조건을 맞춘다</h2>
+  <figure class="plate">
+    <svg viewBox="0 0 752 564" aria-label="리서치팀의 만기 단면과 등가격 교점 도해" role="img"></svg>
+    <figcaption><span>변동성 곡면 리서치 · 분석팀의 단면도</span><span>이미지 교체 · 4:3</span></figcaption>
+  </figure>
+  <div class="review">
+    <div><h3><small>01</small>만기를 고른다</h3><p></p></div>
+    <div><h3><small>02</small>행사가를 맞춘다</h3><p></p></div>
+    <div><h3><small>03</small>높이 차이를 구한다</h3><p>각 국면의 연율 변동성에서 평온기 값을 뺀다.<br>격차는 퍼센트포인트로 표시한다.</p></div>
+  </div>
+  <aside class="notes"><p>분석팀은 만기와 행사가 비율을 먼저 고정합니다. 이렇게 하면 같은 점에서 국면에 따른 차이만 비교할 수 있습니다. 다음 장에서 세 국면의 단면을 겹쳐 보겠습니다.</p></aside>
+</section>
+<!-- 14 · 승인 카드의 세 장면 -->
+<section class="slide" data-scene="card" data-title="세 국면의 단면 비교" data-steps="2">
+  <h2></h2>
+  <aside class="notes"><p>표지의 한 달 지점에서 시작합니다. 첫 번째 넘김에서는 만기를 석 달로 옮기고 스큐 확대 국면의 높이를 읽습니다.</p><p>다시 넘기면 같은 자리에서 스트레스 국면으로 바뀝니다. 정면에서 보면 세 점이 한 수직선에 놓입니다. 평온기와 스트레스 국면 사이의 거리에 주목하십시오.</p></aside>
+</section>
+<!-- 15 · 교차점 확대 -->
+<section class="slide" data-scene="zoom" data-title="행사가에 따른 순위 역전">
+  <h2>낮은 행사가에서는 순위가 뒤집힌다</h2>
+  <p class="context"></p>
+  <aside class="notes"><p>석 달 단면의 왼쪽을 확대했습니다. 주홍선이 진청선 아래에 있는 곳에서는 스큐 확대 국면의 변동성이 더 높습니다. 등가격에서 본 순서를 모든 행사가에 적용할 수 없습니다.</p></aside>
+</section>
+<!-- 16 · 등고선 쇼피스 -->
+<section class="slide" data-scene="boundary" data-title="두 국면의 경계">
+  <h2>두 국면의 높이가 같아지는 경계</h2>
+  <p class="context">스트레스와 스큐 확대의 내재변동성 차이</p>
+  <aside class="notes"><p>앞 장의 교차점을 다른 만기에서도 찾습니다. 만기마다 두 함수의 차가 0이 되는 곳을 이으면 경계선이 됩니다. 아래는 스트레스 국면이, 위는 스큐 확대 국면이 더 높은 영역입니다.</p></aside>
+</section>
+<!-- 17 · 수치 부록 -->
+<section class="slide" data-scene="ledger" data-title="만기별 판독표">
+  <h2>등가격에서 읽은 여섯 만기의 값</h2>
+  <p class="context">행사가와 지수가 같은 지점 · 연율 내재변동성</p>
+  <table class="sheet" aria-label="등가격 내재변동성과 평온기 대비 격차"></table>
+  <p class="footnote">격차는 반올림 전의 스트레스 값에서 평온기 값을 뺀 뒤 소수 첫째 자리까지 표시했다.</p>
+  <aside class="notes"><p>강조한 행은 세 국면을 함께 비교했던 만기입니다. 마지막 열을 위에서 아래로 읽으면 상승 폭이 얼마나 줄어드는지 확인할 수 있습니다. 표시된 숫자를 직접 뺀 값과 끝자리가 다를 수 있습니다.</p></aside>
+</section>
+<!-- 18 · 클로징 -->
+<section class="slide" data-scene="end" data-title="결론과 질의응답">
+  <h2 class="end">충격의 크기를 말할 때는<br><em>만기와 행사가를 함께 밝힌다</em></h2>
+  <aside class="notes"><p>등가격에서는 짧은 만기일수록 평온기 대비 상승 폭이 컸습니다. 같은 만기 안에서도 행사가에 따라 국면의 순위가 바뀌었습니다. 어떤 만기와 행사가를 더 살펴볼지 질문을 받겠습니다.</p></aside>
+</section>
+</div>
+<script id="deck-engine">
+/*! deck_engine.js v1.0 · design-diversity 'HTML 발표' 공통 엔진 · 2026-11-28
+ * 팩은 이 파일을 <script id="deck-engine">에, deck_base.css를 <style id="deck-base">에 그대로 인라인한다.
+ * (python3 check_deck.py <slug> --sync 가 넣어 준다.) 수정 금지. 확장은 팩 스크립트에서 이벤트·API로 한다.
+ *
+ * 마크업  <div class="deck"><section class="slide" data-title="시장 규모" [data-theme="dark"] [data-steps="n"] [data-num="off"]>
+ *           … <aside class="notes">발표자 노트</aside></section> …</div>
+ * 캔버스  논리 1600×900px. 뷰포트에 맞춰 scale하고 남는 쪽은 --deck-letterbox로 채운다.
+ * 빌드    [data-step="1..n"]: 현재 단계 ≥ n이면 .on. 슬라이드에는 data-at="현재 단계".
+ *         기본 연출은 페이드(특이성 0). data-build="custom"이면 .on만 붙고 연출은 팩 CSS 몫. JS 전용 단계 수는 slide[data-steps].
+ * 조작    → Space PageDown ↓ 클릭 스와이프: 다음 빌드, 끝나면 다음 장 / ← PageUp ↑: 이전(앞 장은 빌드 완료 상태로)
+ *         Home End · 숫자+Enter 그 장 · F 전체화면 · S 발표자 보기(노트·다음 장·경과 시간·'새 창으로')
+ *         G 전체 장 그리드(화살표·Enter·클릭) · B 또는 . 화면 가림 · Esc 닫기
+ *         글쇠는 e.code 기준이라 한글 입력 상태에서도 동작한다.
+ *         input·select·textarea·contenteditable·[data-keys="own"]에 포커스가 있으면 키·스와이프를 가로채지 않는다.
+ *         a·button·label·input·[data-no-advance] 클릭은 넘기지 않는다.
+ * 주소    #/7(1부터) 동기화, 딥링크로 열 수 있다.
+ * 모드    ?export: 전 장을 최종 빌드로 세로 적층, 전환·애니메이션 없음(렌더·PDF용). 인쇄(@page 1600×900)도 같은 상태로 바꾼다.
+ *         prefers-reduced-motion: 전환 없음, 장에 들어가면 빌드가 끝난 상태.
+ * 이벤트  슬라이드 요소에서 발생하고 버블링된다. e.detail =
+ *         slidechange {index, from, prev, slide, step, steps, total, dir, instant}
+ *         stepchange  {index, from(직전 단계, -1=장 진입), slide, step, steps, total, dir, instant}
+ *         instant=true면 애니메이션·타이머 없이 그 단계의 최종 상태를 그린다(export·인쇄·그리드·뒤로 가기·reduced-motion).
+ *         핸들러는 (slide, step)만으로 상태를 다시 그릴 수 있어야 한다(멱등). 엔진 시작은 DOMContentLoaded라
+ *         팩 스크립트가 엔진 뒤에 있어도 첫 이벤트를 받는다.
+ * API     Deck.go(i[,step]) next() prev() · index step total steps(i) slides exporting reduced
+ *         Deck.on(type, fn(detail, e)) · grid([bool]) presenter([bool]) fullscreen()
+ * CSS 훅  .slide.is-active|is-past|is-future · .deck[data-theme=현재 장 data-theme] · .deck.is-grid
+ *         html.deck-export · html.deck-presenting · html[data-deck-ready]
+ */
+(() => {
+'use strict';
+const D = document, H = D.documentElement, W = window;
+const EXP = new URLSearchParams(location.search).has('export');
+const RMQ = W.matchMedia('(prefers-reduced-motion: reduce)'), RM = () => RMQ.matches;
+const OWN = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-keys="own"]';
+const pad = n => String(n).padStart(2, '0');
+const mk = (tag, cls, html) => { const e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fire = (type, sl, d) => sl.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: d }));
+const PANEL = '<header><b class="dp-pos"></b><button type="button" class="dp-time" title="눌러서 0부터 다시">00:00</button></header>' +
+  '<p class="dp-step"></p><div class="dp-notes"></div><p class="dp-next"></p>' +
+  '<footer><button type="button" class="dp-pop">새 창으로</button><button type="button" class="dp-close">닫기 · S</button></footer>';
+let deck, slides = [], STEPS = [], N = 0, cur = -1, step = 0;
+let isGrid = false, gsel = 0, gcols = 5, pres = false, pw = null, t0 = 0, timer = 0;
+let buf = '', bufT = 0, swiped = 0, tx = 0, ty = 0, panel, live, gotoEl, bar, gl;
+
+const stepsOf = sl => Math.max(+sl.dataset.steps || 0, ...[...sl.querySelectorAll('[data-step]')].map(e => +e.dataset.step || 0));
+function paint(i, s) {
+  const sl = slides[i]; sl.dataset.at = s;
+  sl.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
+}
+function finalize(i) {
+  const sl = slides[i], d = { index: i, slide: sl, step: STEPS[i], steps: STEPS[i], total: N, dir: 0, instant: true };
+  paint(i, STEPS[i]);
+  fire('slidechange', sl, Object.assign({ from: -1, prev: null }, d));
+  fire('stepchange', sl, Object.assign({}, d, { from: -1 }));
+}
+function go(i, s = 0, o = {}) {
+  if (!N || EXP) return;
+  i = Math.max(0, Math.min(N - 1, i | 0));
+  const max = STEPS[i], inst = !!o.instant || EXP || RM();
+  s = RM() ? max : Math.max(0, Math.min(max, s | 0));
+  const base = { index: i, slide: slides[i], step: s, steps: max, total: N, instant: inst };
+  if (i !== cur) {
+    const from = cur, dir = o.dir != null ? o.dir : Math.sign(i - from);
+    slides.forEach((sl, k) => {
+      const a = k === i;
+      sl.classList.toggle('is-active', a); sl.classList.toggle('is-past', k < i); sl.classList.toggle('is-future', k > i);
+      sl.inert = !a && !isGrid; sl.setAttribute('aria-hidden', String(!a));
+    });
+    cur = i; step = s; paint(i, s);
+    deck.dataset.theme = slides[i].dataset.theme || '';
+    fire('slidechange', slides[i], Object.assign({ from, prev: slides[from] || null, dir }, base));
+    fire('stepchange', slides[i], Object.assign({ from: -1, dir }, base));
+    live.textContent = `${i + 1} / ${N} · ${slides[i].dataset.title || ''}`;
+    if (location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+  } else if (s !== step) {
+    const from = step; step = s; paint(i, s);
+    fire('stepchange', slides[i], Object.assign({ from, dir: Math.sign(s - from) }, base));
+  }
+  if (bar) bar.style.width = ((cur + 1) / N * 100) + '%';
+  fillPanel();
+}
+function next() { if (step < STEPS[cur] && !RM()) go(cur, step + 1); else if (cur < N - 1) go(cur + 1, 0, { dir: 1 }); }
+function prev() { if (step > 0 && !RM()) go(cur, step - 1); else if (cur > 0) go(cur - 1, STEPS[cur - 1], { dir: -1, instant: true }); }
+const hashIdx = () => { const m = /^#\/(\d+)/.exec(location.hash); return m ? Math.max(0, Math.min(N - 1, m[1] - 1)) : null; };
+
+function fit() {
+  if (EXP || !deck) return;
+  const aw = innerWidth - (pres ? panel.offsetWidth : 0);
+  deck.style.setProperty('--deck-scale', Math.min(aw / 1600, innerHeight / 900));
+  deck.style.setProperty('--deck-cx', aw / 2 + 'px');
+}
+
+/* G — 슬라이드 자체를 축소 배치한다(복제 없음). 다른 장은 최종 빌드 상태로 보인다. */
+function grid(v = !isGrid) {
+  if (EXP || v === isGrid) return;
+  isGrid = v; deck.classList.toggle('is-grid', v);
+  if (v) {
+    slides.forEach((sl, i) => { sl.inert = false; if (i !== cur) finalize(i); });
+    gsel = cur; layout();
+  } else {
+    slides.forEach((sl, i) => { sl.style.transform = ''; sl.inert = i !== cur; sl.classList.remove('is-sel'); });
+    gl.textContent = '';
+  }
+}
+function layout() {
+  gcols = N <= 12 ? 4 : N <= 20 ? 5 : 6;
+  const gap = 20, lab = 30, mx = 60, tw = (1600 - mx * 2 - gap * (gcols - 1)) / gcols, sc = tw / 1600, th = 900 * sc;
+  const rows = Math.ceil(N / gcols), top = Math.max(20, (900 - rows * (th + lab) - (rows - 1) * gap / 2) / 2);
+  deck.style.setProperty('--deck-gsc', sc); gl.textContent = '';
+  slides.forEach((sl, i) => {
+    const x = mx + (i % gcols) * (tw + gap), y = top + Math.floor(i / gcols) * (th + lab + gap / 2);
+    sl.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
+    const l = gl.appendChild(mk('span', '', `${pad(i + 1)}  ${sl.dataset.title || ''}`));
+    l.style.cssText = `left:${x}px;top:${y + th + 7}px;width:${tw}px`;
+  });
+  select(gsel);
+}
+const select = i => { gsel = Math.max(0, Math.min(N - 1, i)); slides.forEach((sl, k) => sl.classList.toggle('is-sel', k === gsel)); };
+function pick(i) { grid(false); if (i !== cur) go(i, 0); }
+
+/* S — 발표자 보기: 화면 오른쪽 패널, '새 창으로'를 누르면 별도 창(듀얼 모니터용) */
+const panels = () => [pres && panel, pw && !pw.closed && pw.document.querySelector('.deck-panel')].filter(Boolean);
+function fillPanel() {
+  const ps = panels(); if (!ps.length) return;
+  const sl = slides[cur], nx = slides[cur + 1], n = sl.querySelector('.notes');
+  ps.forEach(p => {
+    p.querySelector('.dp-pos').textContent = `${pad(cur + 1)} / ${pad(N)} · ${sl.dataset.title || ''}`;
+    p.querySelector('.dp-step').textContent = STEPS[cur] ? `빌드 ${step} / ${STEPS[cur]}` : '빌드 없음';
+    p.querySelector('.dp-notes').innerHTML = n ? n.innerHTML : '<p>노트 없음</p>';
+    p.querySelector('.dp-next').textContent = nx ? `다음 → ${pad(cur + 2)} · ${nx.dataset.title || ''}` : '마지막 장';
+  });
+  clock();
+}
+function clock() {
+  const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  panels().forEach(p => { p.querySelector('.dp-time').textContent = `${pad(s / 60 | 0)}:${pad(s % 60)}`; });
+}
+function startClock() { if (!t0) t0 = Date.now(); clearInterval(timer); timer = setInterval(clock, 1000); }
+function presenter(v = !pres) {
+  if (EXP) return;
+  pres = v; panel.hidden = !v; H.classList.toggle('deck-presenting', v);
+  if (v) startClock(); else if (!pw || pw.closed) clearInterval(timer);
+  fit(); fillPanel();
+}
+function wire(p, win) {
+  p.querySelector('.dp-time').onclick = () => { t0 = Date.now(); clock(); };
+  p.querySelector('.dp-pop').onclick = popout;
+  p.querySelector('.dp-close').onclick = () => (win === W ? presenter(false) : win.close());
+}
+function popout() {
+  try {
+    const w = W.open('', 'deck-presenter', 'width=960,height=680');
+    if (!w) return;
+    const css = (D.getElementById('deck-base') || {}).textContent || '';
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 보기 · ${D.title}</title><style>${css}</style></head><body class="deck-pw"><aside class="deck-panel" aria-label="발표자 보기">${PANEL}</aside></body></html>`);
+    w.document.close();
+    pw = w; wire(w.document.querySelector('.deck-panel'), w);
+    w.addEventListener('keydown', onKey);
+    w.addEventListener('pagehide', () => { if (pw === w) pw = null; });
+    presenter(false); startClock(); fillPanel();
+  } catch (e) { pw = null; }
+}
+function fullscreen() {
+  if (D.fullscreenElement || D.webkitFullscreenElement) (D.exitFullscreen || D.webkitExitFullscreen).call(D);
+  else { const f = H.requestFullscreen || H.webkitRequestFullscreen, r = f && f.call(H); if (r && r.catch) r.catch(() => {}); }
+}
+function setBuf(v) {
+  buf = v.slice(-3); gotoEl.textContent = buf ? '→ ' + buf : ''; gotoEl.classList.toggle('on', !!buf);
+  clearTimeout(bufT); if (buf) bufT = setTimeout(() => setBuf(''), 2500);
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target && e.target.closest ? e.target : null, c = e.code, k = e.key;
+  if (t && t.closest(OWN)) return;
+  if (t && t.closest('button,a[href],summary') && (k === 'Enter' || c === 'Space')) return;
+  if (isGrid) {
+    const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: gcols, ArrowUp: -gcols }[c];
+    if (mv) select(gsel + mv);
+    else if (k === 'Enter' || c === 'Space') pick(gsel);
+    else if (c === 'Escape' || c === 'KeyG') grid(false);
+    else return;
+    return e.preventDefault();
+  }
+  const dg = /^(?:Digit|Numpad)(\d)$/.exec(c);
+  if (dg) { setBuf(buf + dg[1]); return e.preventDefault(); }
+  if (k === 'Enter' && buf) { go(+buf - 1, 0); setBuf(''); return e.preventDefault(); }
+  if (k === 'Backspace' && buf) { setBuf(buf.slice(0, -1)); return e.preventDefault(); }
+  switch (c) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': case 'Space': next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': prev(); break;
+    case 'Home': go(0); break;
+    case 'End': go(N - 1); break;
+    case 'KeyF': fullscreen(); break;
+    case 'KeyS': if (pw && !pw.closed) { pw.close(); pw = null; } else presenter(); break;
+    case 'KeyG': grid(); break;
+    case 'KeyB': case 'Period': H.classList.toggle('deck-black'); break;
+    case 'Escape': if (buf) setBuf(''); else if (H.classList.contains('deck-black')) H.classList.remove('deck-black'); else if (pres) presenter(false); else return; break;
+    default: return;
+  }
+  e.preventDefault();
+}
+
+function init() {
+  deck = D.querySelector('.deck'); if (!deck) return;
+  slides = [...deck.children].filter(e => e.classList.contains('slide')); N = slides.length; STEPS = slides.map(stepsOf);
+  deck.setAttribute('role', 'region'); deck.setAttribute('aria-roledescription', '프레젠테이션'); deck.setAttribute('aria-label', D.title);
+  slides.forEach((sl, i) => {
+    sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', '슬라이드');
+    sl.setAttribute('aria-label', `${i + 1} / ${N} · ${sl.dataset.title || ''}`);
+    if (sl.dataset.num !== 'off') sl.appendChild(mk('span', 'deck-num', `${pad(i + 1)} / ${pad(N)}`)).setAttribute('aria-hidden', 'true');
+  });
+  live = D.body.appendChild(mk('div', 'deck-sr')); live.setAttribute('aria-live', 'polite');
+  if (EXP) { H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); H.dataset.deckReady = '1'; return; }
+  const ui = deck.appendChild(mk('div', 'deck-ui', '<div class="deck-progress"><i></i></div><div class="deck-goto" aria-hidden="true"></div>'));
+  bar = ui.querySelector('i'); gotoEl = ui.querySelector('.deck-goto');
+  gl = deck.appendChild(mk('div', 'deck-gl')); gl.setAttribute('aria-hidden', 'true');
+  panel = D.body.appendChild(mk('aside', 'deck-panel', PANEL)); panel.hidden = true; panel.setAttribute('aria-label', '발표자 보기'); wire(panel, W);
+  W.addEventListener('resize', fit); D.addEventListener('fullscreenchange', fit);
+  D.addEventListener('keydown', onKey);
+  D.addEventListener('click', e => {
+    const t = e.target; if (!t.closest || Date.now() - swiped < 500) return;
+    if (isGrid) { const sl = t.closest('.slide'); if (sl) pick(slides.indexOf(sl)); return; }
+    if (t.closest('.deck-panel,a,button,input,select,textarea,label,summary,[data-no-advance],[data-keys="own"]')) return;
+    if (String(W.getSelection ? W.getSelection() : '')) return;
+    next();
+  });
+  D.addEventListener('touchstart', e => { const p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  D.addEventListener('touchend', e => {
+    if (isGrid || (e.target.closest && e.target.closest(OWN + ',.deck-panel'))) return;
+    const p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = Date.now(); dx < 0 ? next() : prev(); }
+  }, { passive: true });
+  W.addEventListener('hashchange', () => { const h = hashIdx(); if (h != null && h !== cur) go(h, 0); });
+  W.addEventListener('beforeprint', () => { if (isGrid) grid(false); H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); });
+  W.addEventListener('afterprint', () => { H.classList.remove('deck-export'); const i = cur, s = step; cur = -1; go(i, s, { instant: true, dir: 0 }); });
+  fit();
+  const h = hashIdx(); go(h == null ? 0 : h, 0, { dir: 0 });
+  H.dataset.deckReady = '1';
+}
+
+W.Deck = {
+  go: (i, s) => go(i, s || 0), next, prev,
+  get index() { return cur; }, get step() { return step; }, get total() { return N; },
+  steps: i => STEPS[i == null ? cur : i] || 0, get slides() { return slides; },
+  exporting: EXP, get reduced() { return RM(); },
+  on: (type, fn) => D.addEventListener(type, e => fn(e.detail, e)),
+  grid: v => grid(v), presenter: v => presenter(v), fullscreen
+};
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+})();
+</script>
+<script>
+'use strict';
+    const DATA = {
+      title:'충격은 짧은 만기부터 번진다',
+      short:1, wings:[.8,1.2], lower:.9, zoom:[.7,.95],
+      base:.15, slope:.04,
+      strike:[.7,.8,.9,1,1.1,1.2,1.3], atm:1,
+      months:[12/52,1,3,6,12,24], cut:3, floor:10, ceiling:53,
+      // k = K/S − 1, t = 잔존 연수. 원함수는 비율, 좌표와 판독은 퍼센트.
+      models:[
+        {name:'평온기',sigma:(k,t)=>DATA.base+DATA.slope*Math.sqrt(t)-.05*k+.30*k*k},
+        {name:'스큐 확대',sigma:(k,t)=>.19+.03*Math.sqrt(t)+(-.46*k+1.2*k*k)/Math.sqrt(1+3*t)},
+        {name:'스트레스',sigma:(k,t)=>.17+.17*Math.exp(-t/.22)+(-.4*k+k*k)*Math.exp(-t/.5)+.02*Math.sqrt(t)}
+      ]
+    };
+    const css=getComputedStyle(document.documentElement),token=k=>css.getPropertyValue('--'+k).trim();
+    const [ink,blue,red,grey,sub,white,thin,wire,ice,mist]=['ink','blue','cut','rule','tick','paper','thin','wire','ice','frost'].map(token);
+    const channels=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+    const alpha=(hex,a)=>'rgba('+channels(hex).join(',')+','+a+')';
+    const paperRGB=channels(white),tintRGB=channels(token('mesh-tint'));
+    const shade=d=>'rgb('+paperRGB.map((v,i)=>Math.round(mix(v,tintRGB[i],d))).join(',')+')';
+    const mathFont=token('math'),numFont=token('num'),uiFont=token('ui');
+    const {short,wings,lower,zoom}=DATA;
+    const {models,months,strike,cut,atm}=DATA, first=months[0],last=months[months.length-1];
+    const r=(strike[strike.length-1]-strike[0])/2, xOf=m=>(m-atm)/r;
+    const logSpan=Math.log1p((last-first)/1.2);
+    const zOf=m=>Math.log1p((m-first)/1.2)/logSpan, termAt=z=>first+1.2*Math.expm1(z*logSpan);
+    const sigma=(i,x,m)=>100*models[i].sigma(x*r,m/12);
+    const pct=y=>y.toFixed(1)+'%';
+    const term=m=>Math.abs(m-first)<1e-7?'1주':m>=12?m/12+'년':+m.toFixed(2)+'개월';
+    const clamp=x=>Math.min(1,Math.max(0,x)),mix=(a,b,u)=>a+(b-a)*u;
+    const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
+
+    const at=(i,m,k=atm)=>sigma(i,xOf(k),m);
+    const gap=m=>at(2,m)-at(0,m);
+    const diff=(k,m)=>at(2,m,k)-at(1,m,k);
+    const pp=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'%p';
+    const seq=(n,fn)=>Array.from({length:n+1},(_,j)=>fn(j/n,j));
+    const sectionBase=s=>mix(DATA.floor,15,ease((s.face-.12)/.4));
+    const A=[4,34,604,736,10.25,787,520],B=[-14,29,567,760,10.25,844,542],
+          C=[-32,23,529,852,10.25,836,535],F=[0,0,660,775,21,800,852];
+    const viewpoint=(a,b,u)=>a.map((v,i)=>mix(v,b[i],u));
+    // 압축된 만기 축 위에서 이동한다. 정착한 프레임은 눈금의 원래 값을 쓴다.
+    const travel=(a,b,u)=>u<=0?a:u>=1?b:termAt(mix(zOf(a),zOf(b),u));
+    function pose(view,i,j,u,m,face=0,compare=0,k=atm){
+      const name=u===0?models[i].name:u===1?models[j].name:models[i].name+' → '+models[j].name;
+      return {view,offset:62*clamp((view[0]+14)/18),m,z:zOf(m),face,compare,k,name,
+        field:(x,t)=>mix(sigma(i,x,t),sigma(j,x,t),u)};
+    }
+    // 장마다 함수, 시점, 단면 중 한 변수씩 바꾼다. 시간은 각 빌드 시작 기준 ms.
+    const stages={
+      cover:[1500],calm:[1300],skew:[1500],shock:[1800],long:[1700],card:[0,2500,3300],boundary:[1440]
+    };
+    function state(id,step,t){
+      const u=(start,len)=>ease((t-start)/len);
+      switch(id){
+        case 'cover':return pose(viewpoint(B,C,u(900,600)),1,2,u(0,900),short);
+        case 'calm':return pose([-23,25,550,760,15.2,825,530],0,0,0,travel(first,cut,u(0,1300)));
+        case 'skew':return pose(viewpoint(B,A,u(900,600)),0,1,u(0,900),cut);
+        case 'shock':return pose(viewpoint(C,[-20,26,563,780,10.25,824,550],u(0,600)),2,2,0,travel(cut,first,u(600,1200)));
+        case 'long':return pose(viewpoint(B,C,u(0,600)),2,2,0,short,0,0,mix(atm,lower,u(600,1100)));
+        case 'card':
+          if(step===0)return pose(C,2,2,0,short);
+          if(step===1)return pose(viewpoint(C,A,u(1000,600)),2,1,u(1600,900),travel(short,cut,u(0,1000)));
+          return pose(viewpoint(viewpoint(A,C,u(900,600)),F,u(1500,1200)),1,2,u(0,900),cut,u(1500,1200),u(2600,700));
+      }
+    }
+    function surface(sl){
+      const id=sl.dataset.scene,canvas=document.createElement('canvas'),g=canvas.getContext('2d');
+      canvas.width=1600;canvas.height=900;sl.prepend(canvas);
+      const names=models.map((a,i)=>a.name+' '+pct(at(i,cut))).join(', ');
+      canvas.setAttribute('role','img');
+      const lastStep=stages[id].length-1,final=state(id,lastStep,stages[id][lastStep]);
+      const focus=term(final.m)+' 만기, 행사가 비율 '+final.k.toFixed(1)+', '+final.name+' '+pct(final.field(xOf(final.k),final.m));
+      const description=id==='card'?term(cut)+' 등가격 기준 '+names:focus;
+      canvas.setAttribute('aria-label','행사가 비율과 잔존 만기에 따른 내재변동성 곡면. '+description);
+      canvas.textContent=description;
+      const meter=document.createElement('div');
+      meter.className='meter';
+      meter.innerHTML='<div class="legend"><span class="scenario"></span><span class="term"></span></div><div class="reading"><div class="key"><i aria-hidden="true"></i>'+(id==='long'?'선택한 지점의 내재변동성':'등가격 내재변동성')+'</div><strong class="value"><span>%</span></strong></div>';
+      sl.append(meter);
+      const scenario=meter.querySelector('.scenario'),termLabel=meter.querySelector('.term'),num=document.createTextNode('');
+      meter.querySelector('.value').prepend(num);
+      if(id==='card'||id==='cover')sl.querySelector('h1,h2').textContent=DATA.title;
+    function camera(s){
+      const [yaw,tilt,w,d,h,cx,cy]=s.view;
+      const A=yaw*Math.PI/180,B=tilt*Math.PI/180;
+      const sa=Math.sin(A),ca=Math.cos(A),sb=Math.sin(B),cb=Math.cos(B),inv=(1-s.face)/4300;
+      return (x,z,y=DATA.floor)=>{
+        const X=x*w,Z=(z-.5)*d,Y=(y-DATA.floor)*h,D=X*sa+Z*ca;
+        const q=1/(1+(D*cb-Y*sb)*inv);
+        return [cx+(X*ca-Z*sa)*q,cy-(Y*cb+D*sb)*q];
+      };
+    }
+    const path=points=>{
+      g.beginPath();g.moveTo(points[0][0],points[0][1]);
+      for(let i=1;i<points.length;i++)g.lineTo(points[i][0],points[i][1]);
+    };
+    function stroke(points,color,width=1,dash){
+      path(points);g.lineWidth=width;g.strokeStyle=color;
+      if(dash)g.setLineDash(dash);
+      g.stroke();if(dash)g.setLineDash([]);
+    }
+    function fill(points,color){
+      path(points);g.closePath();g.fillStyle=color;g.fill();
+    }
+    function dot(p,color,size){
+      g.beginPath();g.arc(p[0],p[1],size,0,Math.PI*2);g.fillStyle=color;g.fill();
+    }
+    function layer(opacity,draw){
+      if(opacity<=0)return;
+      g.save();g.globalAlpha*=opacity;draw();g.restore();
+    }
+    function label(str,x,y,size,color=ink,align='center',kind='ui',halo=0){
+      g.font=(kind==='math'?'italic 500 '+size+'px '+mathFont:
+        '600 '+size+'px '+(kind==='num'?numFont:uiFont));
+      g.textAlign=align;g.textBaseline='middle';
+      if(halo){g.lineWidth=halo;g.strokeStyle=white;g.strokeText(str,x,y)}
+      g.fillStyle=color;g.fillText(str,x,y);
+    }
+    const shift=(p,x,y)=>[p[0]+x,p[1]+y];
+    function ground(P){
+      for(let i=0;i<=30;i++){
+        const x=i/15-1;
+        stroke([P(x,0),P(x,1)],i%5?thin:grey,i%5?.85:1.25);
+      }
+      for(const m of months){
+        const z=zOf(m);stroke([P(-1,z),P(1,z)],grey,1.2);
+      }
+    }
+    function axes(P,s){
+      const topValue=id==='calm'?30:DATA.ceiling,offset=s.offset;
+      const L=v=>shift(P(-1,0,v),-offset*.38,0),R=z=>shift(P(1,z),offset,0);
+      stroke([L(topValue),L(DATA.floor),P(-1,0),P(1,0),R(0),R(1)],sub,1.65);
+      for(let v=DATA.floor;v<=topValue;v++){
+        const p=L(v),major=v%(id==='calm'?5:10)===0;
+        stroke([p,shift(p,major?-11:-5,0)],sub,major?1.7:1);
+        if(major)label(v+'%',p[0]-18,p[1],22,sub,'right','num');
+      }
+      const top=L(topValue);
+      label('σ',top[0]-19,top[1]-(id==='calm'?37:4),32,blue,'right','math');
+      for(const m of months){
+        const p=R(zOf(m)),active=Math.abs(m-s.m)<1e-6&&id!=='long';
+        if(offset>0&&m!==first)stroke([P(1,zOf(m)),p],grey,1.15);
+        stroke([p,shift(p,11,0)],active?red:sub,1.7);
+        label(term(m),p[0]+18,p[1],22,active?red:sub,'left','num');
+      }
+      const end=R(1);label('τ',end[0]+19,end[1]-34,32,blue,'left','math');
+    }
+    function strikes(P,s){
+      const min=sectionBase(s);
+      const front=s.z*ease((s.face-.12)/.41);
+      stroke([P(-1,front,min),P(1,front,min)],sub,1.65);
+      for(let i=0;i<=60;i++){
+        const x=i/30-1,major=i%10===0,p=P(x,front,min);
+        stroke([p,shift(p,0,major?11:i%5?4:7)],major?ink:sub,major?1.8:1);
+        if(major)label(strike[i/10].toFixed(1),p[0],p[1]+30,22,id==='long'&&Math.abs(xOf(s.k)-x)<1e-6?red:i===30?ink:sub,'center','num');
+      }
+      label('행사가 / 지수',798,853,22,ink,'right');
+      label('K/S',812,853,25,blue,'left','math');
+    }
+    function sectionGrid(P,s){
+      for(let y=15;y<=40;y+=5){
+        const p=P(-1,s.z,y);
+        stroke([p,P(1,s.z,y)],y===15?sub:grey,y===15?1.8:1.1);
+        label(y+'%',p[0]-18,p[1],22,sub,'right','num');
+      }
+      const top=P(-1,s.z,40);
+      label('σ',top[0]-18,top[1]-35,32,blue,'right','math');
+      for(const m of strike){
+        const x=xOf(m);
+        stroke([P(x,s.z,15),P(x,s.z,40)],m===atm?sub:grey,m===atm?1.6:1,[4,5]);
+      }
+    }
+
+    // 3개월과 모든 만기 눈금을 포함하는 비균등 표본. 이동 중인 단면도 격자의 한 행이다.
+    const fineWire=alpha(blue,.82),nx=48,grid=[0];
+    months.slice(1).forEach((m,i)=>{
+      const lo=zOf(months[i]),hi=zOf(m),n=Math.round((hi-lo)*32);
+      for(let j=1;j<=n;j++)grid.push(mix(lo,hi,j/n));
+    });
+    function mesh(P,s){
+      const near=s.z*ease(s.face/.32),far=mix(1,s.z,ease((s.face-.32)/.68));
+      const zs=[near,...grid.filter(z=>z>near+1e-7&&z<far-1e-7),far];
+      if(!zs.some(z=>Math.abs(z-s.z)<1e-7))zs.splice(zs.findIndex(z=>z>s.z),0,s.z);
+      let back;
+      for(let j=zs.length-1;j>=0;j--){
+        const z=zs[j],m=termAt(z),row=[],heights=[];
+        for(let k=0;k<=nx;k++){
+          const x=2*k/nx-1,y=s.field(x,m);
+          row.push(P(x,z,y));heights.push(y);
+        }
+        if(back){
+          const lightness=1-z;
+          const weight=1.03+1.17*lightness;
+          const edge=j===0||j===zs.length-2;
+          for(let k=0;k<nx;k++){
+            const a=heights[k],b=heights[k+1],c=back.heights[k+1],d=back.heights[k];
+            const dx=((a-b)+(d-c))*.5*nx/105,dz=((a-d)+(b-c))*.5/(back.z-z)/78;
+            const diffuse=(.87-.32*dx-.38*dz)/Math.hypot(1,dx,dz);
+            const curve=Math.min(1,Math.abs(b-a-(k?a-heights[k-1]:heights[2]-b))*7);
+            const density=clamp(.015+.62*(1-diffuse)+.18*curve+.06*lightness);
+            const tone=shade(density);
+            const cell=[row[k],row[k+1],back.row[k+1],back.row[k]];
+            fill(cell,tone);
+          }
+          for(let k=0;k<=nx;k++){
+            const rim=k===0||k===nx;
+            stroke([row[k],back.row[k]],rim||k%8===0?blue:fineWire,weight*(rim?1.3:k%8===0?1:.77));
+          }
+          if(j===zs.length-2)stroke(back.row,blue,1.7);
+          stroke(row,blue,weight*(edge?1.25:1));
+        }
+        back={z,row,heights};
+      }
+    }
+
+    const profile=(P,s,fn)=>Array.from({length:193},(_,k)=>{
+      const x=k/96-1;return P(x,s.z,fn(x,s.m));
+    });
+    function slice(P,s){
+      const line=profile(P,s,s.field),spot=line[96];
+      const base=sectionBase(s),l=P(-1,s.z,base),r=P(1,s.z,base),foot=P(0,s.z,base);
+      fill([l,...line,r],alpha(red,.13));
+      layer(1-s.face,()=>{
+        for(const m of strike.slice(1,-1)){
+          const x=xOf(m);
+          if(m!==atm)stroke([P(x,s.z,s.field(x,s.m)),P(x,s.z,base)],alpha(red,.4),1.15);
+        }
+        stroke([line[0],l],red,1.8);
+        stroke([r,line[192]],red,1.8);
+        stroke([l,r],red,2.1);
+        stroke([spot,foot],white,4);
+        stroke([spot,foot],red,2.2,[6,5]);
+        dot(foot,red,5);
+      });
+      layer(s.compare,()=>{
+        const names=[];
+        const delta=sigma(2,0,s.m)-sigma(0,0,s.m);
+        const yTop=P(0,s.z,40)[1];
+        for(let i=1;i<60;i++){
+          const x=i/30-1;
+          stroke([P(x,s.z,s.field(x,s.m)),P(x,s.z,sigma(0,x,s.m))],alpha(red,.23),1.35);
+        }
+        for(let i=0;i<models.length;i++){
+          const pts=profile(P,s,(x,m)=>sigma(i,x,m)),p=pts[96],tone=[sub,blue,red][i];
+          if(i<2){
+            stroke(pts,white,7);
+            stroke(pts,tone,3.4,i===0?[10,7]:null);
+          }
+          names.push({p,i,tone});
+        }
+        stroke([foot,spot],ink,2);
+        fill([[1040,yTop+21],[1442,yTop+21],[1442,yTop+190],[1040,yTop+190]],white);
+        for(const {p,i,tone} of names){
+          dot(p,white,11);dot(p,tone,7);
+          const y=yTop+52+(2-i)*52;
+          stroke([[1060,y],[1128,y]],tone,i===2?5:3.4,i===0?[10,7]:null);
+          dot([1094,y],white,10);dot([1094,y],tone,7);
+          label(models[i].name,1148,y,26,ink,'left','ui',8);
+          label(pct(sigma(i,0,s.m)),1416,y,32,tone,'right','num',8);
+        }
+        fill([[694,yTop+91],[906,yTop+91],[906,yTop+198],[694,yTop+198]],white);
+        label(models[0].name+' 대비',spot[0],yTop+117,25,ink,'center','ui',14);
+        label(pp(delta),spot[0],yTop+164,42,red,'center','num',18);
+      });
+      stroke(line,white,10);stroke(line,red,5.5);
+      dot(spot,white,16);dot(spot,red,11.5);dot(spot,white,4.5);
+    }
+
+    // 만기 방향으로 자른 직교 단면. 회색 점선은 출발점인 등가격을 보존한다.
+    function longitudinal(P,s){
+      const x=xOf(s.k),line=a=>seq(160,z=>P(a,z,s.field(a,termAt(z))));
+      const ridge=line(x),base=z=>P(x,z),spot=P(x,s.z,s.field(x,s.m));
+      stroke(line(0),white,6);stroke(line(0),sub,3,[9,7]);
+      fill([base(0),...ridge,base(1)],alpha(red,.13));
+      stroke([base(0),base(1)],red,2);
+      for(const m of months){
+        const z=zOf(m),p=P(x,z,s.field(x,m));
+        stroke([base(z),p],red,1.7,[6,5]);dot(base(z),red,4);
+      }
+      stroke(ridge,white,11);stroke(ridge,red,5.5);
+      dot(spot,white,16);dot(spot,red,11);dot(spot,white,4.5);
+      if(s.k===lower){
+        const q=ridge[160];stroke([q,shift(q,34,-48),shift(q,120,-48)],red,2);
+        label(term(last)+'  '+pct(at(2,last,s.k)),q[0]+40,q[1]-72,23,ink,'left','num',7);
+      }
+    }
+    return (step,t)=>{
+      const s=state(id,step,t),P=camera(s);
+      scenario.textContent=s.name;
+      termLabel.textContent=(id==='long'?'K/S '+s.k.toFixed(2)+' · ':'')+'만기 '+term(s.m);
+      num.nodeValue=s.field(xOf(s.k),s.m).toFixed(1);
+      g.clearRect(0,0,1600,900);g.lineJoin='round';g.lineCap='round';
+      layer(1-ease(s.face/.12),()=>ground(P));
+      layer(ease((s.face-.45)/.55),()=>sectionGrid(P,s));
+      layer(1-ease((s.face-.32)/.53),()=>mesh(P,s));
+      layer(1-ease(s.face/.12),()=>axes(P,s));
+      strikes(P,s);
+      if(id==='long')longitudinal(P,s);else{
+        if(id==='shock'){
+          // 출발한 3개월 단면을 남겨, 앞전의 상승을 같은 시점에서 비교한다.
+          const guide={m:cut,z:zOf(cut)},ridge=profile(P,guide,s.field);
+          stroke(ridge,white,6);stroke(ridge,ink,3,[9,7]);
+          const q=ridge[96],end=shift(q,120,-151);
+          stroke([q,shift(q,0,-151),end],ink,1.6);
+          dot(q,white,10);dot(q,ink,6);
+          label(term(cut)+'  '+pct(s.field(0,cut)),end[0],end[1]-25,23,ink,'right','num',6);
+        }
+        slice(P,s);
+      }
+    };
+    }
+    // 정밀 도면. SVG 경로와 문자 모두 같은 데이터 좌표에서 계산한다.
+    const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+    const group=(s,o=1,extra='')=>'<g opacity="'+o+'" '+extra+'>'+s+'</g>';
+    const build=(i,s)=>'<g data-step="'+i+'">'+s+'</g>';
+    const points=a=>a.map(p=>p.map(v=>+v.toFixed(2)).join(',')).join(' ');
+    const line=(a,c=grey,w=1.4,dash='')=>'<polyline points="'+points(a)+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="'+(dash||'none')+'"/>';
+    const poly=(a,c,o=1)=>'<polygon points="'+points(a)+'" fill="'+c+'" opacity="'+o+'"/>';
+    const circ=([x,y],r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+    const pin=(p,c=red,r=11,paper=white)=>circ(p,r+4,paper)+circ(p,r,c)+circ(p,r*.39,paper);
+    const txt=(s,x,y,size=24,c=ink,align='start',cls='',halo='',wide=0)=>
+      '<text class="'+cls+'" x="'+x+'" y="'+y+'" fill="'+c+'" font-size="'+size+'" text-anchor="'+align+'" dominant-baseline="middle" '+
+      (halo?'stroke="'+halo+'" stroke-width="10" stroke-linejoin="round" paint-order="stroke" ':'')+
+      (wide?'textLength="'+wide+'" lengthAdjust="spacingAndGlyphs"':'')+'>'+esc(s)+'</text>';
+    const axisLabel=(x,y)=>txt('행사가 / 지수',x,y,22,ink,'end')+txt('K/S',x+14,y,26,blue,'start','math');
+    function svg(sl,body,description,bleed=false){
+      sl.insertAdjacentHTML('afterbegin','<svg class="chart" viewBox="0 0 1600 900" role="img" aria-label="'+esc(description)+'"'+(bleed?' data-bleed':'')+'>'+body+'</svg>');
+    }
+    const set=(sl,sel,str)=>sl.querySelector(sel).textContent=str;
+    function scaleY(x,end,top,bottom,min,max,step,unit='%',symbol='σ',bg=blue){
+      const y=v=>mix(bottom,top,(v-min)/(max-min));
+      let s=txt(symbol,x-20,top-35,32,bg,'end','math');
+      for(let v=min;v<=max;v+=step){
+        s+=line([[x,y(v)],[end,y(v)]],v===min?sub:grey,v===min?1.8:1.15);
+        s+=txt(v+unit,x-20,y(v),22,sub,'end','n');
+      }
+      return [s,y];
+    }
+    // 각 도판의 와이어는 실측축이 없는 삽화에서도 모형의 표본을 사용한다.
+    const drawings={
+      agenda(sl){
+        const titles=['어느 점을 기준으로 삼을까','충격은 어느 만기에서 클까','어디서 두 국면이 뒤바뀔까'];
+        const captions=['평온기의 등가격 변동성','만기별로 본 평온기 대비 상승 폭','스트레스와 스큐 확대의 경계'];
+        const proj=(x,z)=>[820*x-152+152*z,850-497*z-8*(sigma(2,2*x-1,termAt(z))-10)-x*42];
+        let s='';
+        for(let i=0;i<=32;i++){
+          const z=i/32;s+=group(line(seq(80,x=>proj(x,z)),wire,1.5),.85-.46*z);
+        }
+        for(let i=0;i<=38;i++)s+=group(line(seq(44,z=>proj(i/38,z)),wire,i%6===0?2:1),.7);
+        [1,zOf(cut),0].forEach((z,i)=>{
+          const y=229+i*214,p=proj(1,z),color=[ice,red,white][i];
+          s+=line(seq(96,x=>proj(x,z)),color,i===1?5:2.8)+line([p,[857,p[1]],[925,y],[970,y]],color,1.6)+pin(p,color,9,ink);
+          s+=txt('0'+(i+1),987,y,24,ice,'start','n')+txt(titles[i],1053,y,38,white,'start','strong')+txt(captions[i],1054,y+59,25,ice);
+        });
+        svg(sl,s,titles.join('. '),true);
+      },
+      axis(sl){
+        // 기저면만 먼저 보이고, 두 좌표가 정해지면 수직선과 단면이 생긴다.
+        const P=(x,z,v=DATA.floor)=>[132+x*890+z*423,606+x*156-z*311-(v-DATA.floor)*25];
+        const Z=zOf(cut),p=P(.5,Z),a=P(.5,Z,at(0,cut)),X=P(.5,0),T=P(1,Z);
+        let s=poly([P(0,0),P(1,0),P(1,1),P(0,1)],mist);
+        for(let j=0;j<=30;j++)s+=line([P(j/30,0),P(j/30,1)],j%5?thin:grey,j%5?1:1.6);
+        for(const m of months){
+          const z=zOf(m),q=P(1,z);
+          s+=line([P(0,z),q],grey,1.6)+txt(term(m),q[0]+22,q[1],23,m===cut?red:sub,'start','n');
+        }
+        strike.forEach((k,j)=>{
+          const q=P(j/6,0);s+=txt(k.toFixed(1),q[0]-5,q[1]+32,23,k===atm?ink:sub,'middle','n');
+        });
+        s+=line([P(0,0),P(1,0),P(1,1)],ink,2)+line([X,P(.5,1)],blue,3)+line([P(0,Z),T],red,3);
+        s+=pin(p)+txt('행사가 / 지수',420,777,25,ink,'end')+txt('K/S',440,777,32,blue,'start','math');
+        s+=txt('잔존 만기',1470,380,25,ink,'end')+txt('τ',1490,380,34,blue,'start','math');
+        s+=txt('등가격',X[0]-6,X[1]+80,26,blue,'middle','strong');
+        const curve=seq(120,x=>P(x,Z,sigma(0,2*x-1,cut)));
+        s+=build(1,poly([P(0,Z),...curve,T],red,.10)+line(curve,white,10)+line(curve,red,5)+
+          line([p,a,[a[0],200]],sub,1.7,'6 6')+line([a,[a[0],253],[965,253]],ink,2)+pin(a)+
+          txt('평온기 내재변동성',993,199,26)+txt('σ',995,269,52,blue,'start','math')+txt(pct(at(0,cut)),1065,268,76,red,'start','n'));
+        svg(sl,s,'행사가와 지수가 같고 만기가 '+term(cut)+'인 평온기 내재변동성은 '+pct(at(0,cut)));
+      },
+      root(sl){
+        const x=m=>682+800*m/last;
+        let [s,y]=scaleY(682,1482,251,724,15,21,1);
+        const curve=seq(180,u=>[x(u*last),y(at(0,u*last))]);
+        s+=poly([[682,724],...curve,[1482,724]],blue,.07);
+        for(let m=0;m<=last;m+=3){
+          const p=[x(m),y(at(0,m))];
+          s+=line([[p[0],724],[p[0],251]],grey,1,'4 6')+txt(m/12,p[0],759,21,sub,'middle','n');
+        }
+        s+=line(curve,blue,5)+txt('잔존 연수',1090,805,22,ink,'end')+txt('t',1111,805,29,blue,'start','math');
+        for(const m of [cut,12,last]){
+          const v=at(0,m),p=[x(m),y(v)];
+          s+=line([p,[p[0],724]],m===cut?red:blue,1.7,'5 5')+pin(p,m===cut?red:blue,10,mist)+
+            txt(pct(v),p[0],p[1]-47,33,m===cut?red:blue,m===last?'end':'middle','n',mist);
+        }
+        s+=txt('K/S = '+atm.toFixed(1),60,287,35,blue,'start','math');
+        s+=txt('σ = '+DATA.base+' + '+DATA.slope+' √t',52,390,57,ink,'start','math');
+        s+=line([[58,468],[534,468]],grey,1.5);
+        s+=txt('등가격에서는 남은 연수의',58,531,32,ink)+txt('제곱근에 따라 변동성이 오른다.',58,580,32,ink);
+        s+=txt('변동성은 비율로 계산해 백분율로 표시했다.',58,680,22,sub);
+        svg(sl,s,'평온기 등가격에서 변동성은 '+DATA.base+' 더하기 '+DATA.slope+' 곱하기 잔존 연수의 제곱근.');
+      },
+      wings(sl){
+        const [lo,hi]=wings;
+        set(sl,'.context',term(cut)+' 만기 · 행사가가 지수의 '+Math.round(lo*100)+'%일 때와 '+Math.round(hi*100)+'%일 때');
+        let [s,y]=scaleY(142,998,243,739,14,34,4);
+        const X=k=>142+856*(k-lo)/(hi-lo);
+        for(let j=0;j<=40;j++){
+          const k=mix(lo,hi,j/40),x=X(k);
+          s+=line([[x,739],[x,739+(j%10?5:12)]],sub,1.4);
+          if(j%10===0)s+=line([[x,739],[x,243]],grey,1,'5 6')+txt(k.toFixed(1),x,777,23,sub,'middle','n');
+        }
+        s+=axisLabel(594,812);
+        const row=i=>{
+          const c=i?blue:sub,v=k=>at(i,cut,k),p=k=>[X(k),y(v(k))],h=i?329:599;
+          let f=line(seq(100,u=>p(mix(lo,hi,u))),c,i?5:3.4,i?'':'10 7');
+          [lo,hi].forEach(k=>{
+            const q=p(k);f+=pin(q,c,9)+txt(pct(v(k)),q[0]+(k===lo?13:-7),q[1]+(i?-36:37),28,c,k===lo?'start':'end','n',white);
+          });
+          f+=line([[1112,h-60],[1181,h-60]],c,4,i?'':'9 7')+pin([1146,h-60],c,7)+txt(models[i].name,1204,h-60,27,ink);
+          f+=txt((v(lo)-v(hi)).toFixed(1)+'%p',1104,h+33,78,c,'start','n');
+          return f;
+        };
+        const hatches=seq(40,u=>{const k=mix(lo,hi,u);return line([[X(k),y(at(0,cut,k))],[X(k),y(at(1,cut,k))]],blue,1.5)}).join('');
+        s+=txt('낮은 행사가와 높은 행사가의 차이',1109,196,24,sub)+line([[1109,461],[1534,461]],grey);
+        s+=row(0)+build(1,group(hatches,.17)+row(1));
+        svg(sl,s,[0,1].map(i=>models[i].name+' 양쪽 격차 '+(at(i,cut,lo)-at(i,cut,hi)).toFixed(1)+'%p').join(', '));
+      },
+      divide(sl){
+        const P=(x,z)=>[-250+2090*x+750*z,1290-17*sigma(2,1-2*x,termAt(z))-490*z-420*x];
+        let s='';
+        for(let k=0;k<=50;k++)s+=group(line(seq(60,z=>P(k/50,z)),ice,k%5?1.1:2),.58);
+        for(let j=0;j<=36;j++)s+=group(line(seq(100,x=>P(x,j/36)),white,j%6?1.2:2),.34+j/100);
+        const z=zOf(short);
+        s+=line(seq(120,x=>P(x,z)),white,10)+line(seq(120,x=>P(x,z)),red,6)+pin(P(.5,z),red,15);
+        svg(sl,s,'스트레스 국면의 '+term(short)+' 단면',true);
+      }
+    };
+    // 부호가 바뀌는 양끝점 사이에서 교점의 위치를 좁힌다.
+    function zero(a,b,fn){
+      const neg=fn(a)<0;
+      for(let i=0;i<48;i++){
+        const m=(a+b)/2;
+        if((fn(m)<0)===neg)a=m;else b=m;
+      }
+      return (a+b)/2;
+    }
+    const cross=zero(...zoom,k=>diff(k,cut));
+    Object.assign(drawings,{
+      termplot(sl){
+        let [s,y]=scaleY(147,1462,237,737,14,34,4);
+        const X=m=>147+1315*zOf(m),P=(i,m)=>[X(m),y(at(i,m))];
+        const curves=i=>seq(240,u=>P(i,termAt(u)));
+        const meet=zero(first,last,gap);
+        const between=(i,m)=>seq(160,u=>P(i,termAt(u*zOf(m))));
+        s+=poly([...between(2,meet),...between(0,meet).reverse()],red,.108);
+        for(let j=0;j<=80;j++){
+          const m=termAt(j/80);s+=group(line([P(2,m),P(0,m)],gap(m)>0?red:blue,1.2),.23);
+        }
+        for(const m of months){
+          const x=X(m);
+          s+=line([[x,237],[x,737]],grey,1.3,'4 6')+txt(term(m),x,776,23,sub,'middle','n');
+        }
+        s+=line(curves(0),white,8)+line(curves(0),sub,3.4,'10 8')+line(curves(2),white,10)+line(curves(2),red,5);
+        for(const m of months)for(const i of [0,2]){
+          const p=P(i,m),v=at(i,m),tight=m>=12;
+          s+=circ(p,8,white)+circ(p,5,i?red:sub);
+          if(!tight)s+=txt(pct(v),p[0]+(m===first?39:0),p[1]+(i?-38:32),26,i?red:sub,'middle','n',white);
+        }
+        s+=line([[952,80],[1028,80]],red,5)+pin([990,80],red,8)+txt(models[2].name,1050,80,25);
+        s+=line([[1260,80],[1336,80]],sub,3.4,'10 7')+pin([1298,80],sub,8)+txt(models[0].name,1358,80,25);
+        const q=P(2,meet);
+        s+=build(1,line([q,[q[0],393],[q[0]-245,393]],ink,1.7)+pin(q,blue,10)+
+          txt('두 값이 같은 만기',q[0]-245,293,26,ink)+txt('약 '+meet.toFixed(1)+'개월',q[0]-247,349,45,blue,'start','n'));
+        svg(sl,s,'등가격의 스트레스와 평온기 곡선은 약 '+meet.toFixed(1)+'개월에서 만난다.');
+      },
+      ratio(sl){
+        set(sl,'h2',term(short)+'의 상승 폭은 '+term(cut)+'의 몇 배일까');
+        const ratio=gap(short)/gap(cut);
+        let s=txt('등가격 내재변동성 · 평온기 대비',58,151,27,ice);
+        const Y=v=>739-v*36;
+        for(let j=0;j<=15;j++){
+          const y=Y(j);s+=group(line([[170,y],[779,y]],ice,j%5?1:1.6),j%5?.14:.4);
+          if(j%5===0)s+=txt(j+'%p',145,y,23,ice,'end','n');
+        }
+        [short,cut].forEach((m,i)=>{
+          const x=i?625:330,y=Y(gap(m)),c=i?ice:red;
+          s+=poly([[x-90,y],[x+90,y],[x+90,Y(0)],[x-90,Y(0)]],c,.13);
+          for(let j=-90;j<=90;j+=10)s+=group(line([[x+j,y],[x+j,Y(0)]],c,1.3),.66);
+          s+=line([[x-90,y],[x+90,y]],c,5)+pin([x,y],c,10,ink);
+          s+=txt(pp(gap(m)),x,y-46,36,white,'middle','n')+txt(term(m),x,787,27,white,'middle','n');
+        });
+        s+=txt('두 상승 폭의 비율',894,280,32,ice)+txt(ratio.toFixed(1),874,474,266,white,'start','n');
+        s+=txt('배',1327,519,102,white,'start','strong');
+        s+=line([[894,637],[1504,637]],wire,1.5)+txt(term(short)+' 상승 폭  ÷  '+term(cut)+' 상승 폭',894,700,30,ice);
+        svg(sl,s,term(short)+'의 등가격 상승 폭은 '+term(cut)+'의 '+ratio.toFixed(1)+'배');
+      },
+      protocol(sl){
+        const Z=zOf(cut),P=(x,z)=>[44+486*x+174*z,472+48*x-222*z-5.6*(sigma(2,2*x-1,termAt(z))-10)];
+        let s='';
+        for(let i=0;i<=24;i++)s+=group(line(seq(56,x=>P(x,i/24)),ice,i%4?1:1.7),.65);
+        for(let i=0;i<=32;i++)s+=group(line(seq(44,z=>P(i/32,z)),ice,i%4?1:1.7),.65);
+        const p=P(.5,Z);
+        s+=line(seq(100,x=>P(x,Z)),white,8)+line(seq(100,x=>P(x,Z)),red,4.5)+line(seq(56,z=>P(.5,z)),white,2.6,'7 6');
+        s+=line([p,[p[0],92],[p[0]+48,92]],white,1.8)+pin(p,red,11)+txt('K/S = '+atm.toFixed(1),p[0]+62,91,28,white,'start','math');
+        s+=txt('만기 '+term(cut),64,70,29,white)+txt('σ',61,129,50,white,'start','math');
+        sl.querySelector('.plate svg').innerHTML=s;
+        const rows=sl.querySelectorAll('.review p');
+        rows[0].textContent='세 국면에서 모두 만기가 '+term(cut)+' 남은 옵션을 고른다.';
+        rows[1].textContent='행사가를 현재 지수와 같게 둔다. 행사가를 지수로 나눈 값은 '+atm.toFixed(1)+'이다.';
+      },
+      zoom(sl){
+        const [lo,hi]=zoom,X=k=>138+974*(k-lo)/(hi-lo);
+        set(sl,'.context',term(cut)+' 만기 · 지수보다 낮은 행사가 구간');
+        let [s,y]=scaleY(138,1112,231,734,20,40,4);
+        const P=(i,k)=>[X(k),y(at(i,cut,k))],curve=(i,a,b)=>seq(96,u=>P(i,mix(a,b,u)));
+        for(let j=0;j<=50;j++){
+          const k=mix(lo,hi,j/50),x=X(k);
+          s+=line([[x,734],[x,j%10?739:747]],sub,1.3);
+          if(j%10===0)s+=line([[x,231],[x,734]],grey,1,'4 6')+txt(k.toFixed(2),x,773,22,sub,'middle','n');
+        }
+        for(const [a,b,c] of [[lo,cross,blue],[cross,hi,red]]){
+          s+=poly([...curve(1,a,b),...curve(2,a,b).reverse()],c,.13);
+          for(let j=0;j<30;j++){
+            const k=mix(a,b,j/30);s+=group(line([P(1,k),P(2,k)],c,1.4),.4);
+          }
+        }
+        s+=line(curve(1,lo,hi),blue,4.3)+line(curve(2,lo,hi),red,4.8);
+        const p=P(2,cross);
+        s+=line([p,[p[0],734]],ink,1.7,'6 5')+line([p,[p[0]+93,306],[1066,306]],ink,1.6)+pin(p,ink,10);
+        s+=txt('두 값이 같은 지점',p[0]+120,264,26,ink,'start','strong',white);
+        s+=txt('K/S',1207,246,36,blue,'start','math')+txt('≈ '+cross.toFixed(3),1202,335,76,ink,'start','n');
+        s+=txt('교점의 내재변동성',1209,433,24,sub)+txt(pct(at(2,cut,cross)),1206,495,47,ink,'start','n');
+        [1,2].forEach((i,j)=>{
+          const y0=624+j*68,c=j?red:blue;
+          s+=line([[1208,y0],[1275,y0]],c,4.6)+pin([1241,y0],c,7)+txt(models[i].name,1297,y0,26);
+        });
+        s+=axisLabel(646,816);
+        svg(sl,s,'행사가 비율 약 '+cross.toFixed(3)+'에서 두 국면의 내재변동성은 '+pct(at(2,cut,cross))+'로 같다.');
+      },
+      ledger(sl){
+        const row=m=>'<tr class="'+(m===cut?'sel':'')+'"><th scope="row">'+term(m)+'</th>'+
+          models.map((_,i)=>'<td class="'+(i===2?'spot':'')+'">'+pct(at(i,m))+'</td>').join('')+
+          '<td class="'+(gap(m)<0?'neg':'')+'">'+pp(gap(m))+'</td></tr>';
+        sl.querySelector('.sheet').innerHTML='<thead><tr>'+['만기',...models.map(a=>a.name),'스트레스 − 평온기'].map(s=>'<th scope="col">'+esc(s)+'</th>').join('')+'</tr></thead><tbody>'+months.map(row).join('')+'</tbody>';
+      },
+      end(sl){
+        const P=(x,z)=>[-280+2140*x+385*z,1000-12.5*sigma(2,2*x-1,termAt(z))-372*z+54*x];
+        let s='';
+        for(let i=0;i<=56;i++)s+=group(line(seq(72,z=>P(i/56,z)),blue,i%8?1.1:1.9),.39);
+        for(let j=0;j<=38;j++)s+=group(line(seq(120,x=>P(x,j/38)),blue,j%6?1.2:2),.3+.6*j/38);
+        const z=zOf(cut),p=P(.5,z);
+        s+=line(seq(120,x=>P(x,z)),white,11)+line(seq(120,x=>P(x,z)),red,5.5);
+        s+=line([p,[p[0],318],[p[0]+67,318]],ink,1.8)+pin(p,red,13);
+        s+=txt('등가격 · '+term(cut)+' 만기',p[0]+87,282,25,ink)+txt('평온기 대비 '+pp(gap(cut)),p[0]+87,344,41,red,'start','n');
+        s+=txt('질의응답',1539,99,28,blue,'end','strong');
+        svg(sl,s,'스트레스 국면의 '+term(cut)+' 등가격 내재변동성은 평온기 대비 '+pp(gap(cut)),true);
+      }
+    });
+    // 차이 곡면을 위에서 내려다본다. 각 열에서 Δσ=0인 만기를 구해 격자에 끼워 넣는다.
+    function boundary(sl){
+      const canvas=document.createElement('canvas'),g=canvas.getContext('2d');
+      canvas.width=1600;canvas.height=900;sl.prepend(canvas);
+      const point=k=>zOf(zero(first,last,m=>diff(k,m)));
+      const rootAt=point(atm);
+      canvas.setAttribute('role','img');
+      canvas.setAttribute('aria-label','가로는 행사가 비율, 세로는 잔존 만기. 등가격에서는 약 '+termAt(rootAt).toFixed(1)+'개월에 두 국면의 높이가 같다. 경계선 아래에서는 스트레스가 높다.');
+      const columns=seq(60,u=>{
+        const k=atm+(2*u-1)*r,z=point(k);
+        const row=v=>[u,v,diff(k,termAt(v))];
+        return {k,z,cut:[u,z,0],rows:seq(36,row)};
+      });
+      const path=(ps,c,w=1,fill=false,dash=[])=>{
+        g.beginPath();g.moveTo(...ps[0]);ps.slice(1).forEach(p=>g.lineTo(...p));
+        if(fill){g.fillStyle=c;g.closePath();g.fill()}
+        else{g.lineWidth=w;g.strokeStyle=c;g.setLineDash(dash);g.stroke()}
+      };
+      const text=(s,x,y,c,size,align='center',font=numFont)=>{
+        g.font='600 '+size+'px '+font;g.textAlign=align;g.textBaseline='middle';
+        g.fillStyle=c;g.fillText(s,x,y);
+      };
+      const marker=([x,y],c)=>{for(const [radius,color] of [[14,white],[10,c],[4,white]]){
+        g.beginPath();g.arc(x,y,radius,0,Math.PI*2);g.fillStyle=color;g.fill();
+      }};
+      const colors=[blue,red].map(c=>seq(15,u=>alpha(c,.065+.25*u)));
+      return (step,t)=>{
+        const u=ease(t/1200),flat=ease((t-960)/480);
+        const P=([x,z,v=0])=>[mix(125+1094*x+272*z,151+1310*x,u),mix(770-465*z-136*x-v*6,732-524*z,u)];
+        g.clearRect(0,0,1600,900);g.lineJoin='round';
+        for(let j=35;j>=0;j--){
+          for(let i=0;i<60;i++){
+            const a=columns[i].rows,b=columns[i+1].rows,quad=[a[j],b[j],b[j+1],a[j+1]];
+            const d=quad.reduce((v,p)=>v+p[2]/4,0),ps=quad.map(P);
+            path(ps,colors[+(d>0)][Math.min(15,Math.round(Math.abs(d)))],1,true);
+            path([ps[0],ps[3]],alpha(d>0?red:blue,.27),.85);
+          }
+          path(columns.map(c=>P(c.rows[j])),alpha(ink,.19),.8);
+        }
+        for(const [i,c] of columns.entries()){
+          if(i%10===0){
+            const q=P(c.rows[0]);
+            path(c.rows.map(P),alpha(sub,.56),1.3);
+            text(c.k.toFixed(1),q[0],q[1]+34,sub,22);
+          }
+        }
+        for(const m of months){
+          const z=zOf(m),pts=columns.map(c=>P([(c.k-strike[0])/(2*r),z,diff(c.k,m)]));
+          path(pts,m===cut?ink:alpha(sub,.45),m===cut?1.8:1.2,false,m===cut?[6,5]:[]);
+          text(term(m),pts[0][0]-20,pts[0][1],m===cut?ink:sub,22,'right');
+        }
+        const border=columns.map(c=>P(c.cut));
+        path(border,white,10);path(border,ink,4.5);
+        const p=P([.5,rootAt]),q=P([.5+.5*xOf(cross),zOf(cut)]);
+        marker(p,ink);marker(q,red);
+        text('행사가 / 지수',795,819,ink,22,'right',uiFont);
+        g.font='italic 500 26px '+mathFont;g.textAlign='left';g.fillStyle=blue;g.fillText('K/S',810,818);
+        if(flat>0){
+          g.save();g.globalAlpha=flat;
+          text(models[1].name+'가 더 높다',406,315,blue,40,'center',uiFont);
+          text(models[2].name+'가 더 높다',1211,621,ink,40,'center',uiFont);
+          path([p,[p[0],320],[p[0]+60,320]],ink,1.7);
+          text('등가격 · 약 '+termAt(rootAt).toFixed(1)+'개월',p[0]+78,320,ink,28,'left');
+          path([q,[q[0],644],[q[0]+49,644]],ink,1.7);
+          text('K/S ≈ '+cross.toFixed(3),q[0]+62,644,ink,28,'left');
+          marker(p,ink);marker(q,red);g.restore();
+        }
+      };
+    }
+
+    // 모든 장은 자기 상태만 읽는다. 정지 뒤에는 RAF를 남겨 두지 않는다.
+    const players=new Map();
+    for(const sl of document.querySelectorAll('.deck > .slide')){
+      const id=sl.dataset.scene;
+      sl.insertAdjacentHTML('beforeend','<p class="src"><b>변동성 곡면 리서치</b>가상 지수옵션 모형 · 연율 기준</p>');
+      if(drawings[id])drawings[id](sl);
+      else{
+        const draw=id==='boundary'?boundary(sl):surface(sl);
+        const player={draw,frame:0,step:0,time:0,started:false};
+        players.set(sl,player);
+        sl.renderAt=(ms,step=Number(sl.dataset.at||0))=>{
+          cancelAnimationFrame(player.frame);
+          const end=stages[id][step];
+          player.step=step;player.time=Number.isFinite(ms)?Math.max(0,Math.min(ms,end)):end;
+          player.started=true;draw(step,player.time);
+        };
+      }
+    }
+    Deck.on('slidechange',({prev})=>{
+      if(players.has(prev))cancelAnimationFrame(players.get(prev).frame);
+    });
+    Deck.on('stepchange',({slide,step,instant,dir})=>{
+      const player=players.get(slide);
+      if(!player)return;
+      const duration=stages[slide.dataset.scene][step];
+      if(instant||dir<0||!duration){slide.renderAt(duration,step);return}
+      slide.renderAt(0,step);
+      const start=performance.now();
+      const tick=now=>{
+        player.time=Math.min(duration,Math.max(0,now-start));
+        player.draw(step,player.time);
+        if(player.time<duration)player.frame=requestAnimationFrame(tick);
+      };
+      player.frame=requestAnimationFrame(tick);
+    });
+    function fitTitles(){
+      for(const sl of document.querySelectorAll('.slide')){
+        const title=sl.querySelector('h1,h2');
+        if(!title||title.matches('.sectionTitle,.end'))continue;
+        const room=sl.querySelector('.meter')?958:sl.dataset.scene==='termplot'?850:1488;
+        title.style.fontSize='';
+        if(title.scrollWidth>room)title.style.fontSize=Math.floor(56*room/title.scrollWidth)+'px';
+      }
+    }
+    fitTitles();
+    if(document.fonts){
+      const fonts=['italic 500 32px '+mathFont,'600 22px '+numFont,'600 22px '+uiFont,'700 56px '+uiFont];
+      Promise.allSettled(fonts.map(font=>document.fonts.load(font,'στK/S 17.0% 만기 변동성'))).then(()=>document.fonts.ready).then(()=>{
+        fitTitles();
+        for(const p of players.values())if(p.started)p.draw(p.step,p.time);
+      });
+    }
+    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{
+      if(!e.matches||Deck.exporting||Deck.index<0)return;
+      const sl=Deck.slides[Deck.index];Deck.go(Deck.index,Deck.steps());
+      if(players.has(sl))sl.renderAt(Infinity,Deck.step);
+    });
+</script>
+</body>
+</html>

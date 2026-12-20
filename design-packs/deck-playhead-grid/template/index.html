@@ -1,0 +1,1371 @@
+<!doctype html>
+<!--
+  교대 리듬 재설계 · deck-playhead-grid v5
+  고치는 법
+  · 팩 스타일 맨 위 :root에서 색과 폰트를 바꾼다. SVG도 같은 토큰을 읽는다.
+  · 장 추가·삭제는 section.slide 전체를 복사·삭제한다. data-scene과 같은 이름의 scenes 함수가 도표와 본문을 만든다.
+    새 장은 함수를 복제해 이름을 맞춘다. 장 번호·전체 장수·그리드는 자동이다.
+  · 차트는 아래 DATA.tracks의 16자리 parts 두 줄(현행, 재설계)에서 계산한다. 1은 배정, 0은 빈칸이다.
+    두 안의 작업별 칸 수를 맞춘다. 시범안은 재설계에서 새로 겹친 출고를 다음 빈칸으로 옮긴 가정이다.
+  · 빌드는 data-steps 수와 장별 구간 배열을 맞춘다. S로 읽을 노트는 각 aside.notes에서 고친다.
+  · 11장 figure 안의 그림은 4:3 이미지로 교체할 수 있다. 인쇄용은 ?export로 연다.
+  · 공통 엔진은 수정하지 않는다. python3 check_deck.py deck-playhead-grid --sync 로 갱신한다.
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>교대 리듬 재설계 · 가상 물류센터 B동 주간조</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&amp;family=Inter+Tight:wght@700&amp;display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style id="deck-base">
+/*! deck_base.css v1.0 · design-diversity 'HTML 발표' 공통 엔진 CSS · 2026-11-28
+ * <style id="deck-base">에 그대로 인라인한다(수정 금지). 팩 CSS는 그 뒤 <style>에서 덮어쓴다.
+ * 팩이 :root에서 재정의하는 변수
+ *   --deck-letterbox 레터박스 · --deck-ui-fg 장 번호·진행 막대 색 · --deck-accent 그리드 선택 테두리 · --deck-focus 포커스 링
+ *   --deck-dur / --deck-ease 장 전환 · --deck-step-dur 기본 빌드 페이드 · --deck-ui-font 장 번호 글꼴
+ *   --deck-panel-bg / --deck-panel-fg / --deck-panel-w 발표자 보기 · --deck-grid-bg 그리드 바탕
+ * 단계 요소의 기본 페이드는 :where()라 특이성이 0이다. 팩 규칙이 언제나 이기므로 단계 요소에 opacity를 직접 주지 않는다.
+ */
+:root{--deck-letterbox:#0b0b0c;--deck-ui-fg:currentColor;--deck-accent:#ffd21f;--deck-focus:#ffd21f;--deck-dur:.42s;--deck-ease:cubic-bezier(.2,.7,.2,1);--deck-step-dur:.45s;--deck-ui-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--deck-panel-bg:#141414;--deck-panel-fg:#ececec;--deck-panel-w:400px;--deck-grid-bg:#0b0b0c}
+html,body{margin:0;height:100%}
+body{background:var(--deck-letterbox);overflow:hidden}
+.deck{position:absolute;left:var(--deck-cx,50%);top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--deck-scale,1));transform-origin:50% 50%;overflow:hidden}
+.slide{position:absolute;left:0;top:0;width:1600px;height:900px;box-sizing:border-box;overflow:hidden;opacity:0;visibility:hidden;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s linear var(--deck-dur)}
+.slide.is-active{opacity:1;visibility:visible;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s}
+.slide>.notes{display:none}
+:where(.slide [data-step]:not([data-build=custom])){opacity:0;transition:opacity var(--deck-step-dur) var(--deck-ease)}
+:where(.slide [data-step].on:not([data-build=custom])){opacity:1}
+.deck-num{position:absolute;right:48px;bottom:30px;z-index:5;font:500 14px/1 var(--deck-ui-font);letter-spacing:.08em;color:var(--deck-ui-fg);opacity:.6;pointer-events:none}
+.deck-ui{position:absolute;left:0;right:0;bottom:0;z-index:20;color:var(--deck-ui-fg);pointer-events:none}
+.deck-progress{position:absolute;left:0;right:0;bottom:0;height:4px}
+.deck-progress i{display:block;width:0;height:100%;background:currentColor;opacity:.45;transition:width .5s var(--deck-ease)}
+.deck-goto{position:absolute;left:48px;bottom:22px;padding:6px 12px;font:600 18px/1.2 var(--deck-ui-font);background:var(--deck-panel-bg);color:var(--deck-panel-fg);opacity:0;transition:opacity .15s}
+.deck-goto.on{opacity:1}
+.deck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.deck :focus-visible,.deck-panel :focus-visible{outline:3px solid var(--deck-focus);outline-offset:3px}
+.deck-black .deck{visibility:hidden}
+/* G — 그리드 */
+.deck.is-grid{background:var(--deck-grid-bg)}
+.deck.is-grid .slide{opacity:1;visibility:visible;transform-origin:0 0;cursor:pointer;transition:opacity .25s}
+.deck.is-grid .slide.is-active{transition:transform .4s var(--deck-ease)}
+.deck.is-grid .slide *{pointer-events:none}
+.deck.is-grid .slide.is-sel{outline:calc(4px / var(--deck-gsc,.2)) solid var(--deck-accent)}
+.deck.is-grid .deck-ui{display:none}
+.deck-gl{position:absolute;inset:0;z-index:30;display:none;pointer-events:none;font:500 13px/1.2 var(--deck-ui-font);color:var(--deck-panel-fg)}
+.deck.is-grid .deck-gl{display:block}
+.deck-gl span{position:absolute;white-space:pre;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+/* S — 발표자 보기 */
+.deck-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;box-sizing:border-box;width:var(--deck-panel-w);padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--deck-panel-bg);color:var(--deck-panel-fg);font:16px/1.6 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:auto;word-break:keep-all;overflow-wrap:break-word}
+.deck-panel[hidden]{display:none}
+.deck-panel header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dp-pos{font:600 13px/1.4 var(--deck-ui-font);letter-spacing:.04em}
+.dp-time{font:600 36px/1 var(--deck-ui-font);font-variant-numeric:tabular-nums;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.dp-step,.dp-next{margin:0;font:500 13px/1.4 var(--deck-ui-font);opacity:.7}
+.dp-next{padding-top:12px;border-top:1px solid}
+.dp-notes{flex:1;font-size:20px;line-height:1.65;overflow:auto}
+.dp-notes p{margin:0 0 .7em}
+.deck-panel footer{display:flex;gap:8px}
+.deck-panel footer button{padding:8px 12px;font:500 13px/1 system-ui,sans-serif;color:inherit;background:none;border:1px solid;border-radius:2px;cursor:pointer;opacity:.8}
+body.deck-pw{overflow:auto;background:var(--deck-panel-bg)}
+.deck-pw .deck-panel{position:static;width:auto;min-height:100vh}
+.deck-pw .dp-pop{display:none}
+/* ?export · 인쇄 — 전 장 최종 빌드, 세로 적층, 장마다 쪽 나눔 */
+html.deck-export,html.deck-export body{height:auto;overflow:visible}
+html.deck-export .deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}
+html.deck-export .slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page}
+html.deck-export .slide [data-step]:not([data-build=custom]){opacity:1}
+html.deck-export *,html.deck-export *::before,html.deck-export *::after{transition:none!important;animation:none!important}
+html.deck-export .deck-ui,html.deck-export .deck-gl,html.deck-export .deck-panel{display:none}
+@page{size:1600px 900px;margin:0}
+@media print{html,body{height:auto;overflow:visible}.deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}.slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide [data-step]:not([data-build=custom]){opacity:1}.deck-ui,.deck-gl,.deck-panel,.deck-sr{display:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.deck *,.deck *::before,.deck *::after{transition-duration:0s!important;animation:none!important}.slide{transition:none!important}}
+</style>
+<style>
+:root{
+  --bg:#232323;--white:#F5F5F2;--yellow:#F2CF45;--coral:#FF7F66;--mint:#6FD6B0;--blue:#74B7F2;
+  --off:#343433;--rail:#30302F;--dash:#656561;--hint:#C5C5C0;--source:#BDBDB9;--sep:#777773;
+  --axis:#E0E0DC;--key:#E2E1DB;--rule:#62625F;--line:#787875;--tick:#AAAAA5;--major:#BDBDBA;
+  --minor:#83837E;--bar:#585855;--brace:#999993;--split:#686863;--inactive:#C0C0BC;
+  --ko:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif;
+  --num:"Inter Tight",var(--ko);--mono:"IBM Plex Mono",monospace;
+  --deck-letterbox:#121212;--deck-ui-font:var(--mono);--deck-ui-fg:var(--white);--deck-accent:var(--yellow);
+  --deck-focus:var(--mint);--deck-dur:120ms;--deck-ease:cubic-bezier(.2,.7,.2,1);
+}
+.slide{background:var(--bg);color:var(--white);font:700 26px/1.2 var(--ko);font-variant-numeric:tabular-nums;letter-spacing:-.03em;word-break:keep-all;isolation:isolate}
+.slide[data-theme=coral]{background:var(--coral);color:var(--bg)}
+.slide[data-theme=blue]{background:var(--blue);color:var(--bg)}
+.slide[data-theme=mint]{background:var(--mint);color:var(--bg)}
+:is(.deck,.slide):is([data-theme=coral],[data-theme=blue],[data-theme=mint]){--deck-ui-fg:var(--bg)}
+.slide[data-theme=dark]{--deck-ui-fg:var(--white)}
+.deck-num{font-size:19px;bottom:37px;letter-spacing:.04em}
+.plate,.score{position:absolute;inset:0;display:block;width:1600px;height:900px}
+.plate{white-space:nowrap}
+.type{position:absolute;line-height:1.08;letter-spacing:-.034em;transform:translateY(-50%);margin:0;white-space:nowrap}
+.type.big{letter-spacing:-.045em}
+.type.num{font-family:var(--num);letter-spacing:-.045em}
+.type.mono{font-family:var(--mono);font-weight:500;letter-spacing:-.035em}
+.type.mid{transform:translate(-50%,-50%)}
+.type.end{transform:translate(-100%,-50%)}
+.notes{display:none}
+.photo{position:absolute;background:var(--off);left:880px;top:180px;width:672px;aspect-ratio:4/3;margin:0}
+.photo :is(svg,img){display:block;width:100%;height:100%;object-fit:cover}
+.photo figcaption{display:flex;justify-content:space-between;color:var(--hint);margin-top:14px;font-size:20px}
+.photo figcaption b{color:var(--white)}
+
+
+    .master {
+      background:var(--bg);color:var(--white);font:700 26px/1.2 var(--ko);
+      letter-spacing:-.03em;font-variant-numeric:tabular-nums;word-break:keep-all;
+      white-space:nowrap;isolation:isolate;
+    }
+    .master .score {display:block;position:absolute;left:0;top:0;width:1600px;height:900px}
+    .master h3, .master .transport, .master .unit, .master .hour, .master .track,
+    .master .groupName, .master .railName, .master .key, .master .line, .master .sum, .master .source {
+      position:absolute;display:flex;align-items:center;margin:0;padding:0;
+    }
+    .master h3 {
+      left:46px;top:26px;height:80px;letter-spacing:-.043em;
+      font-size:58px;font-weight:700;
+    }
+    .master strong {font-weight:700;color:var(--coral)}
+    .master .transport {
+      top:26px;right:48px;height:80px;gap:18px;font-size:26px;
+    }
+    .master .clock, .master .hour {
+      font:500 22px/1 var(--mono);letter-spacing:-.025em;
+    }
+    .master .clock {font-size:48px;letter-spacing:-.045em}
+    .master .mark[data-form="result"] + .clock {font-size:40px;color:var(--coral)}
+    .master .mark {display:block;width:24px;height:24px;background:var(--white)}
+    .master .mark[data-form="run"] {clip-path:polygon(12% 0,96% 50%,12% 100%)}
+    .master .mark[data-form="stop"] {clip-path:polygon(10% 10%,90% 10%,90% 90%,10% 90%)}
+    .master .mark[data-form="edit"] {
+      width:46px;clip-path:polygon(0 40%,69% 40%,54% 10%,69% 10%,90% 50%,69% 90%,54% 90%,69% 60%,0 60%);
+    }
+    .master .mark[data-form="result"] {display:none}
+    .master .unit, .master .hour {top:132px;height:32px;color:var(--axis)}
+    .master .hour {transform:translateX(-50%)}
+    .master .unit {left:48px;font-size:21px;color:var(--hint)}
+    .master .track, .master .groupName, .master .railName {
+      height:36px;transform:translateY(-50%);font-size:27px;letter-spacing:-.035em;
+    }
+    .master .track {left:70px}
+    .master .groupName {left:48px;height:96px;width:24px;writing-mode:vertical-rl;justify-content:center;font-size:20px;letter-spacing:.06em}
+    .master .key {left:86px;top:567px;height:24px;font-size:20px;color:var(--key)}
+    .master .railName {left:48px}
+    .master .line {left:48px;top:720px;height:88px;gap:22px;font-size:31px;letter-spacing:-.034em}
+    .master .line time {font:500 30px/1 var(--mono);color:var(--coral);letter-spacing:-.04em}
+    .master .line time:empty {display:none}
+    .master .sum {right:48px;top:707px;height:112px;gap:18px}
+    .master .sum b {font:700 110px/1 var(--num);letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+    .master .sum .next {color:var(--coral)}
+    .master .sum .arrow {width:88px;height:52px}
+    .master .sum .suffix {margin-left:-10px;padding-top:45px;font-size:32px}
+    .master .sum .qualifier {padding-top:52px;font-size:22px;color:var(--hint)}
+    .master .sum [hidden] {display:none}
+    .master .source {
+      left:48px;bottom:35px;height:24px;gap:18px;
+      color:var(--source);font-size:17px;font-weight:600;letter-spacing:-.016em;
+    }
+    .master .source b {color:var(--white);font-weight:700}
+    .master .source i {height:16px;width:1px;background:var(--sep)}
+    .slide>.deck-sr{left:48px;top:200px;width:1320px;height:auto;white-space:normal;pointer-events:none}
+  
+</style>
+</head>
+<body>
+<div class="deck">
+<!-- 01 · 표지 -->
+<section class="slide" data-theme="dark" data-scene="cover" data-title="교대 리듬 재설계">
+  <aside class="notes"><p>주간조의 입고와 출고가 도크를 동시에 쓰겠다고 잡아 둔 시간을 살펴보겠습니다. 아래 두 줄에서 테두리는 현행, 빗금은 재설계 결과입니다.</p><p>가상 근무표로 계산한 결과입니다. 차량이 실제로 기다린 시간은 따로 재야 합니다.</p></aside>
+</section>
+<!-- 02 · 한 도크를 쓰는 두 작업 -->
+<section class="slide" data-theme="dark" data-scene="dock" data-title="한 도크를 쓰는 두 작업">
+  <aside class="notes"><p>첫 칸을 보겠습니다. 들어오는 차는 짐을 내려야 하고 나가는 차는 짐을 실어야 합니다. B동에는 두 차량이 번갈아 대는 도크가 하나뿐입니다.</p><p>한 칸 안에 두 예약이 있으면 한 번으로 셉니다. 분류와 지원조의 휴게는 도크 예약에 들지 않습니다.</p></aside>
+</section>
+<!-- 03 · 현행 누적 차트 -->
+<section class="slide" data-theme="dark" data-scene="stairs" data-title="현행 근무표의 겹침" data-steps="1">
+  <aside class="notes"><p>처음 두 칸에 연달아 빗금이 생깁니다. 계단이 올라가는 지점마다 두 작업이 동시에 잡혀 있습니다.</p><p>한 번 넘겨 점심 이후까지 셉니다. 마지막 겹침이 끝난 뒤에는 선이 더 올라가지 않습니다.</p></aside>
+</section>
+<!-- 04 · 배정 시간 원장 -->
+<section class="slide" data-theme="dark" data-scene="ledger" data-title="그대로 두는 배정 시간">
+  <aside class="notes"><p>작업마다 배정한 시간을 그대로 두고 시작 시각만 바꿉니다. 위아래 한 쌍의 길이가 같은지 보세요.</p><p>여러 조가 동시에 일하므로 행을 합해 한 사람의 근무시간으로 해석할 수 없습니다. 휴게는 지원조 기준입니다.</p></aside>
+</section>
+<!-- 05 · 승인 카드 28 · 근무표 재생과 대조 -->
+<section class="slide" data-theme="dark" data-scene="original" data-title="현행과 재설계 근무표 대조" data-steps="3">
+  <div class="plate master" role="img">
+    <svg class="score" viewBox="0 0 1600 900" aria-hidden="true"></svg>
+    <h3></h3>
+    <div class="transport"><span></span><i class="mark"></i><time class="clock"></time></div>
+    <div class="unit"></div><div class="key"></div>
+    <div class="line"><time></time><span></span></div>
+    <div class="sum">
+      <span class="qualifier"></span><b class="first"></b>
+      <svg class="arrow" viewBox="0 0 88 52" aria-hidden="true"><path d="M0 26H80M57 4L80 26 57 48" stroke="currentColor" stroke-width="8" fill="none"/></svg>
+      <b class="next"></b><span class="suffix">칸</span>
+    </div>
+    <div class="source"><b></b><i></i><span></span></div>
+  </div>
+  <aside class="notes"><p>현행 재생이 끝나면 한 번 넘겨 움직이는 작업을 가리킵니다. 점선은 떠난 자리입니다. 그대로 남은 색면도 보입니다.</p><p>다시 넘기면 재설계에서 새로 겹치는 순간에 멈춥니다. 마지막으로 넘겨 하루를 마저 재생하고 두 안을 대조합니다. 남은 한 칸은 원래 비어 있던 시각입니다.</p></aside>
+</section>
+<!-- 06 · 해소된 시간 추적 -->
+<section class="slide" data-theme="dark" data-scene="trace" data-title="기존에 겹쳤던 시각의 변화">
+  <aside class="notes"><p>현행에서 겹쳤던 시각만 뽑았습니다. 왼쪽부터 새 근무표에서 어떤 작업이 남았는지 확인합니다. 둘 다 빠진 곳이 한 군데 있습니다.</p></aside>
+</section>
+<!-- 07 · 도크 수요 분포 -->
+<section class="slide" data-theme="dark" data-scene="demand" data-title="예약이 없는 칸 찾기">
+  <aside class="notes"><p>하루 도크 예약을 다시 쌓아 보겠습니다. 기준선 위로 튀어나온 예약이 하나이고, 기준선 아래로 비는 자리도 하나입니다.</p><p>표의 빈칸은 조사할 후보입니다. 그때 도크를 쓸 수 있는지는 현장에 확인해야 합니다.</p></aside>
+</section>
+<!-- 08 · 간지 -->
+<section class="slide" data-theme="coral" data-scene="interlude" data-title="새로 겹치는 반 시간">
+  <aside class="notes"><p>여기서부터는 새로 겹친 이 시간만 보겠습니다. 입고를 그대로 두고 출고를 옮길 여지가 있는지 살펴봅니다.</p></aside>
+</section>
+<!-- 09 · 오전 확대 -->
+<section class="slide" data-theme="dark" data-scene="detail" data-title="오전 두 시간 확대">
+  <aside class="notes"><p>입고는 정시에 시작해 한 시간 이어집니다. 출고는 그 중간에 시작합니다. 겹친 칸 바로 다음에도 출고가 이미 잡혀 있습니다.</p><p>출고 한 칸을 따로 옮길 수 있다고 가정해 보겠습니다. 한 차량의 연속 작업이라면 이 가정을 적용할 수 없습니다.</p></aside>
+</section>
+<!-- 10 · 출고 한 칸의 시험 이동 -->
+<section class="slide" data-theme="dark" data-scene="move" data-title="출고 한 칸을 옮기는 가정" data-steps="1">
+  <aside class="notes"><p>위는 재설계, 아래는 시험할 안입니다. 넘기면 먼저 잡힌 출고 한 칸만 다음 빈칸으로 이동합니다.</p><p>도크 예약만 보면 빈칸과 겹침이 함께 사라집니다. 출발 마감과 지원 인력은 아직 확인하지 않았습니다.</p></aside>
+</section>
+<!-- 11 · 현장 질문과 이미지 슬롯 -->
+<section class="slide" data-theme="dark" data-scene="voice" data-title="지원조가 묻는 것">
+  <figure class="photo">
+    <svg viewBox="0 0 672 504" role="img" aria-label="B동 상차 도크 정면과 운반 대차를 그린 도면">
+      <rect width="672" height="504" fill="var(--blue)"/>
+      <path fill="var(--bg)" d="M0 422H672V504H0Z M112 53H561V423H112Z"/>
+      <path fill="none" stroke="var(--bg)" stroke-width="5" d="M29 0V110H93M644 0V110H580M44 0V95H93M629 0V95H580M84 0V58M589 0V58"/>
+      <path fill="none" stroke="var(--blue)" stroke-width="10" d="M135 425V77H538V425"/>
+      <path fill="none" stroke="var(--blue)" stroke-width="14" d="M151 100H522M151 120H522M151 140H522M151 160H522M151 180H522"/>
+      <path fill="var(--yellow)" d="M75 268H107V422H75ZM566 268H598V422H566Z"/>
+      <path stroke="var(--bg)" stroke-width="16" d="M71 315L111 284M71 360L111 329M71 405L111 374M562 315L602 284M562 360L602 329M562 405L602 374"/>
+      <path stroke="var(--white)" stroke-width="5" fill="none" d="M0 480H672M105 425L37 504M567 425L635 504M217 425L177 504M455 425L495 504"/>
+      <path fill="var(--coral)" d="M183 324H298V410H183ZM306 324H421V410H306ZM244 230H359V316H244Z"/>
+      <path fill="var(--bg)" d="M232 324H249V352H232ZM355 324H372V352H355ZM293 230H310V258H293Z"/>
+      <path fill="none" stroke="var(--white)" stroke-width="10" d="M166 423H445V289H482"/>
+      <g fill="var(--bg)" stroke="var(--white)" stroke-width="6"><circle cx="203" cy="442" r="13"/><circle cx="412" cy="442" r="13"/></g>
+    </svg>
+    <figcaption><b>가상 물류센터 B동 상차 도크</b><span>이미지 교체 · 4:3</span></figcaption>
+  </figure>
+  <aside class="notes"><p>시범 운영을 검토하는 가상의 회의 장면입니다. 지원조는 변경된 출고의 차량 유도를 맡는다는 조건을 두었습니다. 원래 일정의 상차는 출고조가 맡습니다.</p></aside>
+</section>
+<!-- 12 · 지원조 휴게 간격 -->
+<section class="slide" data-theme="blue" data-scene="rest" data-title="지원조의 휴게 시간">
+  <aside class="notes"><p>지원조의 하루 휴게 총량은 같습니다. 다만 짧게 나눈 휴게 중 하나가 출고를 옮기려는 때와 정확히 일치합니다.</p><p>지원조의 휴게를 줄이지 않고 차량 유도를 누가 맡을지 먼저 정해야 합니다.</p></aside>
+</section>
+<!-- 13 · 세 안의 비교 -->
+<section class="slide" data-theme="dark" data-scene="options" data-title="세 근무표의 겹침과 조건">
+  <aside class="notes"><p>각 줄에서 빗금만 세어 보세요. 마지막 줄은 독립된 출고를 옮기고 지원 인력을 확보했을 때의 계산입니다. 실제 대기 시간은 세 안 모두 미측정입니다.</p></aside>
+</section>
+<!-- 14 · 시행 판단 -->
+<section class="slide" data-theme="dark" data-scene="gate" data-title="시간을 바꾸기 전 확인할 조건">
+  <aside class="notes"><p>배차 담당이 차량과 마감을 먼저 확인합니다. 현장 책임자는 도크를 쓸 수 있는지, 지원조가 쉬는 동안 누가 차량을 유도할지 확인합니다.</p><p>조건을 하나라도 충족하지 못하면 변경을 보류하고 배차 담당에게 돌려보냅니다. 겹친 예약을 그대로 집행하지 않습니다.</p></aside>
+</section>
+<!-- 15 · 시범 운영 기록 -->
+<section class="slide" data-theme="dark" data-scene="log" data-title="시범 당일 기록할 시각" data-steps="2">
+  <aside class="notes"><p>배차 담당이 옮긴 출고 차량 한 대를 따라갑니다. 도착, 접안, 출발을 같은 시계로 기록합니다.</p><p>접안에서 도착을 뺀 값이 실제 대기 시간입니다. 출발 시각은 약속한 마감과 따로 비교합니다. 하루 결과로 장기 효과를 단정하지 않습니다.</p></aside>
+</section>
+<!-- 16 · 클로징 -->
+<section class="slide" data-theme="mint" data-scene="close" data-title="하루 시범 운영 제안">
+  <aside class="notes"><p>오늘 요청드릴 결정은 조건부 하루 시범 운영입니다. 배차와 현장 책임자가 조건을 확인한 뒤에만 예약을 변경합니다.</p><p>주간조가 끝나면 차량 대기 기록과 마감 준수 여부를 함께 검토하겠습니다.</p></aside>
+</section>
+</div>
+<script id="deck-engine">
+/*! deck_engine.js v1.0 · design-diversity 'HTML 발표' 공통 엔진 · 2026-11-28
+ * 팩은 이 파일을 <script id="deck-engine">에, deck_base.css를 <style id="deck-base">에 그대로 인라인한다.
+ * (python3 check_deck.py <slug> --sync 가 넣어 준다.) 수정 금지. 확장은 팩 스크립트에서 이벤트·API로 한다.
+ *
+ * 마크업  <div class="deck"><section class="slide" data-title="시장 규모" [data-theme="dark"] [data-steps="n"] [data-num="off"]>
+ *           … <aside class="notes">발표자 노트</aside></section> …</div>
+ * 캔버스  논리 1600×900px. 뷰포트에 맞춰 scale하고 남는 쪽은 --deck-letterbox로 채운다.
+ * 빌드    [data-step="1..n"]: 현재 단계 ≥ n이면 .on. 슬라이드에는 data-at="현재 단계".
+ *         기본 연출은 페이드(특이성 0). data-build="custom"이면 .on만 붙고 연출은 팩 CSS 몫. JS 전용 단계 수는 slide[data-steps].
+ * 조작    → Space PageDown ↓ 클릭 스와이프: 다음 빌드, 끝나면 다음 장 / ← PageUp ↑: 이전(앞 장은 빌드 완료 상태로)
+ *         Home End · 숫자+Enter 그 장 · F 전체화면 · S 발표자 보기(노트·다음 장·경과 시간·'새 창으로')
+ *         G 전체 장 그리드(화살표·Enter·클릭) · B 또는 . 화면 가림 · Esc 닫기
+ *         글쇠는 e.code 기준이라 한글 입력 상태에서도 동작한다.
+ *         input·select·textarea·contenteditable·[data-keys="own"]에 포커스가 있으면 키·스와이프를 가로채지 않는다.
+ *         a·button·label·input·[data-no-advance] 클릭은 넘기지 않는다.
+ * 주소    #/7(1부터) 동기화, 딥링크로 열 수 있다.
+ * 모드    ?export: 전 장을 최종 빌드로 세로 적층, 전환·애니메이션 없음(렌더·PDF용). 인쇄(@page 1600×900)도 같은 상태로 바꾼다.
+ *         prefers-reduced-motion: 전환 없음, 장에 들어가면 빌드가 끝난 상태.
+ * 이벤트  슬라이드 요소에서 발생하고 버블링된다. e.detail =
+ *         slidechange {index, from, prev, slide, step, steps, total, dir, instant}
+ *         stepchange  {index, from(직전 단계, -1=장 진입), slide, step, steps, total, dir, instant}
+ *         instant=true면 애니메이션·타이머 없이 그 단계의 최종 상태를 그린다(export·인쇄·그리드·뒤로 가기·reduced-motion).
+ *         핸들러는 (slide, step)만으로 상태를 다시 그릴 수 있어야 한다(멱등). 엔진 시작은 DOMContentLoaded라
+ *         팩 스크립트가 엔진 뒤에 있어도 첫 이벤트를 받는다.
+ * API     Deck.go(i[,step]) next() prev() · index step total steps(i) slides exporting reduced
+ *         Deck.on(type, fn(detail, e)) · grid([bool]) presenter([bool]) fullscreen()
+ * CSS 훅  .slide.is-active|is-past|is-future · .deck[data-theme=현재 장 data-theme] · .deck.is-grid
+ *         html.deck-export · html.deck-presenting · html[data-deck-ready]
+ */
+(() => {
+'use strict';
+const D = document, H = D.documentElement, W = window;
+const EXP = new URLSearchParams(location.search).has('export');
+const RMQ = W.matchMedia('(prefers-reduced-motion: reduce)'), RM = () => RMQ.matches;
+const OWN = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-keys="own"]';
+const pad = n => String(n).padStart(2, '0');
+const mk = (tag, cls, html) => { const e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fire = (type, sl, d) => sl.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: d }));
+const PANEL = '<header><b class="dp-pos"></b><button type="button" class="dp-time" title="눌러서 0부터 다시">00:00</button></header>' +
+  '<p class="dp-step"></p><div class="dp-notes"></div><p class="dp-next"></p>' +
+  '<footer><button type="button" class="dp-pop">새 창으로</button><button type="button" class="dp-close">닫기 · S</button></footer>';
+let deck, slides = [], STEPS = [], N = 0, cur = -1, step = 0;
+let isGrid = false, gsel = 0, gcols = 5, pres = false, pw = null, t0 = 0, timer = 0;
+let buf = '', bufT = 0, swiped = 0, tx = 0, ty = 0, panel, live, gotoEl, bar, gl;
+
+const stepsOf = sl => Math.max(+sl.dataset.steps || 0, ...[...sl.querySelectorAll('[data-step]')].map(e => +e.dataset.step || 0));
+function paint(i, s) {
+  const sl = slides[i]; sl.dataset.at = s;
+  sl.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
+}
+function finalize(i) {
+  const sl = slides[i], d = { index: i, slide: sl, step: STEPS[i], steps: STEPS[i], total: N, dir: 0, instant: true };
+  paint(i, STEPS[i]);
+  fire('slidechange', sl, Object.assign({ from: -1, prev: null }, d));
+  fire('stepchange', sl, Object.assign({}, d, { from: -1 }));
+}
+function go(i, s = 0, o = {}) {
+  if (!N || EXP) return;
+  i = Math.max(0, Math.min(N - 1, i | 0));
+  const max = STEPS[i], inst = !!o.instant || EXP || RM();
+  s = RM() ? max : Math.max(0, Math.min(max, s | 0));
+  const base = { index: i, slide: slides[i], step: s, steps: max, total: N, instant: inst };
+  if (i !== cur) {
+    const from = cur, dir = o.dir != null ? o.dir : Math.sign(i - from);
+    slides.forEach((sl, k) => {
+      const a = k === i;
+      sl.classList.toggle('is-active', a); sl.classList.toggle('is-past', k < i); sl.classList.toggle('is-future', k > i);
+      sl.inert = !a && !isGrid; sl.setAttribute('aria-hidden', String(!a));
+    });
+    cur = i; step = s; paint(i, s);
+    deck.dataset.theme = slides[i].dataset.theme || '';
+    fire('slidechange', slides[i], Object.assign({ from, prev: slides[from] || null, dir }, base));
+    fire('stepchange', slides[i], Object.assign({ from: -1, dir }, base));
+    live.textContent = `${i + 1} / ${N} · ${slides[i].dataset.title || ''}`;
+    if (location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+  } else if (s !== step) {
+    const from = step; step = s; paint(i, s);
+    fire('stepchange', slides[i], Object.assign({ from, dir: Math.sign(s - from) }, base));
+  }
+  if (bar) bar.style.width = ((cur + 1) / N * 100) + '%';
+  fillPanel();
+}
+function next() { if (step < STEPS[cur] && !RM()) go(cur, step + 1); else if (cur < N - 1) go(cur + 1, 0, { dir: 1 }); }
+function prev() { if (step > 0 && !RM()) go(cur, step - 1); else if (cur > 0) go(cur - 1, STEPS[cur - 1], { dir: -1, instant: true }); }
+const hashIdx = () => { const m = /^#\/(\d+)/.exec(location.hash); return m ? Math.max(0, Math.min(N - 1, m[1] - 1)) : null; };
+
+function fit() {
+  if (EXP || !deck) return;
+  const aw = innerWidth - (pres ? panel.offsetWidth : 0);
+  deck.style.setProperty('--deck-scale', Math.min(aw / 1600, innerHeight / 900));
+  deck.style.setProperty('--deck-cx', aw / 2 + 'px');
+}
+
+/* G — 슬라이드 자체를 축소 배치한다(복제 없음). 다른 장은 최종 빌드 상태로 보인다. */
+function grid(v = !isGrid) {
+  if (EXP || v === isGrid) return;
+  isGrid = v; deck.classList.toggle('is-grid', v);
+  if (v) {
+    slides.forEach((sl, i) => { sl.inert = false; if (i !== cur) finalize(i); });
+    gsel = cur; layout();
+  } else {
+    slides.forEach((sl, i) => { sl.style.transform = ''; sl.inert = i !== cur; sl.classList.remove('is-sel'); });
+    gl.textContent = '';
+  }
+}
+function layout() {
+  gcols = N <= 12 ? 4 : N <= 20 ? 5 : 6;
+  const gap = 20, lab = 30, mx = 60, tw = (1600 - mx * 2 - gap * (gcols - 1)) / gcols, sc = tw / 1600, th = 900 * sc;
+  const rows = Math.ceil(N / gcols), top = Math.max(20, (900 - rows * (th + lab) - (rows - 1) * gap / 2) / 2);
+  deck.style.setProperty('--deck-gsc', sc); gl.textContent = '';
+  slides.forEach((sl, i) => {
+    const x = mx + (i % gcols) * (tw + gap), y = top + Math.floor(i / gcols) * (th + lab + gap / 2);
+    sl.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
+    const l = gl.appendChild(mk('span', '', `${pad(i + 1)}  ${sl.dataset.title || ''}`));
+    l.style.cssText = `left:${x}px;top:${y + th + 7}px;width:${tw}px`;
+  });
+  select(gsel);
+}
+const select = i => { gsel = Math.max(0, Math.min(N - 1, i)); slides.forEach((sl, k) => sl.classList.toggle('is-sel', k === gsel)); };
+function pick(i) { grid(false); if (i !== cur) go(i, 0); }
+
+/* S — 발표자 보기: 화면 오른쪽 패널, '새 창으로'를 누르면 별도 창(듀얼 모니터용) */
+const panels = () => [pres && panel, pw && !pw.closed && pw.document.querySelector('.deck-panel')].filter(Boolean);
+function fillPanel() {
+  const ps = panels(); if (!ps.length) return;
+  const sl = slides[cur], nx = slides[cur + 1], n = sl.querySelector('.notes');
+  ps.forEach(p => {
+    p.querySelector('.dp-pos').textContent = `${pad(cur + 1)} / ${pad(N)} · ${sl.dataset.title || ''}`;
+    p.querySelector('.dp-step').textContent = STEPS[cur] ? `빌드 ${step} / ${STEPS[cur]}` : '빌드 없음';
+    p.querySelector('.dp-notes').innerHTML = n ? n.innerHTML : '<p>노트 없음</p>';
+    p.querySelector('.dp-next').textContent = nx ? `다음 → ${pad(cur + 2)} · ${nx.dataset.title || ''}` : '마지막 장';
+  });
+  clock();
+}
+function clock() {
+  const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  panels().forEach(p => { p.querySelector('.dp-time').textContent = `${pad(s / 60 | 0)}:${pad(s % 60)}`; });
+}
+function startClock() { if (!t0) t0 = Date.now(); clearInterval(timer); timer = setInterval(clock, 1000); }
+function presenter(v = !pres) {
+  if (EXP) return;
+  pres = v; panel.hidden = !v; H.classList.toggle('deck-presenting', v);
+  if (v) startClock(); else if (!pw || pw.closed) clearInterval(timer);
+  fit(); fillPanel();
+}
+function wire(p, win) {
+  p.querySelector('.dp-time').onclick = () => { t0 = Date.now(); clock(); };
+  p.querySelector('.dp-pop').onclick = popout;
+  p.querySelector('.dp-close').onclick = () => (win === W ? presenter(false) : win.close());
+}
+function popout() {
+  try {
+    const w = W.open('', 'deck-presenter', 'width=960,height=680');
+    if (!w) return;
+    const css = (D.getElementById('deck-base') || {}).textContent || '';
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 보기 · ${D.title}</title><style>${css}</style></head><body class="deck-pw"><aside class="deck-panel" aria-label="발표자 보기">${PANEL}</aside></body></html>`);
+    w.document.close();
+    pw = w; wire(w.document.querySelector('.deck-panel'), w);
+    w.addEventListener('keydown', onKey);
+    w.addEventListener('pagehide', () => { if (pw === w) pw = null; });
+    presenter(false); startClock(); fillPanel();
+  } catch (e) { pw = null; }
+}
+function fullscreen() {
+  if (D.fullscreenElement || D.webkitFullscreenElement) (D.exitFullscreen || D.webkitExitFullscreen).call(D);
+  else { const f = H.requestFullscreen || H.webkitRequestFullscreen, r = f && f.call(H); if (r && r.catch) r.catch(() => {}); }
+}
+function setBuf(v) {
+  buf = v.slice(-3); gotoEl.textContent = buf ? '→ ' + buf : ''; gotoEl.classList.toggle('on', !!buf);
+  clearTimeout(bufT); if (buf) bufT = setTimeout(() => setBuf(''), 2500);
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target && e.target.closest ? e.target : null, c = e.code, k = e.key;
+  if (t && t.closest(OWN)) return;
+  if (t && t.closest('button,a[href],summary') && (k === 'Enter' || c === 'Space')) return;
+  if (isGrid) {
+    const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: gcols, ArrowUp: -gcols }[c];
+    if (mv) select(gsel + mv);
+    else if (k === 'Enter' || c === 'Space') pick(gsel);
+    else if (c === 'Escape' || c === 'KeyG') grid(false);
+    else return;
+    return e.preventDefault();
+  }
+  const dg = /^(?:Digit|Numpad)(\d)$/.exec(c);
+  if (dg) { setBuf(buf + dg[1]); return e.preventDefault(); }
+  if (k === 'Enter' && buf) { go(+buf - 1, 0); setBuf(''); return e.preventDefault(); }
+  if (k === 'Backspace' && buf) { setBuf(buf.slice(0, -1)); return e.preventDefault(); }
+  switch (c) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': case 'Space': next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': prev(); break;
+    case 'Home': go(0); break;
+    case 'End': go(N - 1); break;
+    case 'KeyF': fullscreen(); break;
+    case 'KeyS': if (pw && !pw.closed) { pw.close(); pw = null; } else presenter(); break;
+    case 'KeyG': grid(); break;
+    case 'KeyB': case 'Period': H.classList.toggle('deck-black'); break;
+    case 'Escape': if (buf) setBuf(''); else if (H.classList.contains('deck-black')) H.classList.remove('deck-black'); else if (pres) presenter(false); else return; break;
+    default: return;
+  }
+  e.preventDefault();
+}
+
+function init() {
+  deck = D.querySelector('.deck'); if (!deck) return;
+  slides = [...deck.children].filter(e => e.classList.contains('slide')); N = slides.length; STEPS = slides.map(stepsOf);
+  deck.setAttribute('role', 'region'); deck.setAttribute('aria-roledescription', '프레젠테이션'); deck.setAttribute('aria-label', D.title);
+  slides.forEach((sl, i) => {
+    sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', '슬라이드');
+    sl.setAttribute('aria-label', `${i + 1} / ${N} · ${sl.dataset.title || ''}`);
+    if (sl.dataset.num !== 'off') sl.appendChild(mk('span', 'deck-num', `${pad(i + 1)} / ${pad(N)}`)).setAttribute('aria-hidden', 'true');
+  });
+  live = D.body.appendChild(mk('div', 'deck-sr')); live.setAttribute('aria-live', 'polite');
+  if (EXP) { H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); H.dataset.deckReady = '1'; return; }
+  const ui = deck.appendChild(mk('div', 'deck-ui', '<div class="deck-progress"><i></i></div><div class="deck-goto" aria-hidden="true"></div>'));
+  bar = ui.querySelector('i'); gotoEl = ui.querySelector('.deck-goto');
+  gl = deck.appendChild(mk('div', 'deck-gl')); gl.setAttribute('aria-hidden', 'true');
+  panel = D.body.appendChild(mk('aside', 'deck-panel', PANEL)); panel.hidden = true; panel.setAttribute('aria-label', '발표자 보기'); wire(panel, W);
+  W.addEventListener('resize', fit); D.addEventListener('fullscreenchange', fit);
+  D.addEventListener('keydown', onKey);
+  D.addEventListener('click', e => {
+    const t = e.target; if (!t.closest || Date.now() - swiped < 500) return;
+    if (isGrid) { const sl = t.closest('.slide'); if (sl) pick(slides.indexOf(sl)); return; }
+    if (t.closest('.deck-panel,a,button,input,select,textarea,label,summary,[data-no-advance],[data-keys="own"]')) return;
+    if (String(W.getSelection ? W.getSelection() : '')) return;
+    next();
+  });
+  D.addEventListener('touchstart', e => { const p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  D.addEventListener('touchend', e => {
+    if (isGrid || (e.target.closest && e.target.closest(OWN + ',.deck-panel'))) return;
+    const p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = Date.now(); dx < 0 ? next() : prev(); }
+  }, { passive: true });
+  W.addEventListener('hashchange', () => { const h = hashIdx(); if (h != null && h !== cur) go(h, 0); });
+  W.addEventListener('beforeprint', () => { if (isGrid) grid(false); H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); });
+  W.addEventListener('afterprint', () => { H.classList.remove('deck-export'); const i = cur, s = step; cur = -1; go(i, s, { instant: true, dir: 0 }); });
+  fit();
+  const h = hashIdx(); go(h == null ? 0 : h, 0, { dir: 0 });
+  H.dataset.deckReady = '1';
+}
+
+W.Deck = {
+  go: (i, s) => go(i, s || 0), next, prev,
+  get index() { return cur; }, get step() { return step; }, get total() { return N; },
+  steps: i => STEPS[i == null ? cur : i] || 0, get slides() { return slides; },
+  exporting: EXP, get reduced() { return RM(); },
+  on: (type, fn) => D.addEventListener(type, e => fn(e.detail, e)),
+  grid: v => grid(v), presenter: v => presenter(v), fullscreen
+};
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+})();
+</script>
+<script id="pack">
+(()=>{
+'use strict';
+const bg='var(--bg)', white='var(--white)', yellow='var(--yellow)', coral='var(--coral)', mint='var(--mint)', blue='var(--blue)';
+const hint='var(--hint)', off='var(--off)', rule='var(--rule)';
+const DATA={
+  title:'교대 리듬 재설계', source:'가상 물류센터 B동 주간조', start:8*60, minutes:30,
+  plans:['현행','재설계'], shared:'도크',
+  tracks:[
+    {name:'입고 하차',color:yellow,dock:true, parts:['1111001111000000','1100110011001100']},
+    {name:'출고 상차',color:coral,dock:true, parts:['1101001110001100','0011011000110011']},
+    {name:'분류',color:mint,parts:['0011110011111100','0110110110110110']},
+    {name:'휴게',color:blue,parts:['0000110000000011','0001000100010001']}
+  ],
+  trial:'시범안', docks:1, support:'지원조', days:1,
+  checks:[
+    ['배차 담당','이 출고를 따로 옮겨도 됩니까?','다른 차량의 상차와 분리할 수 있어야 합니다.'],
+    ['배차 담당','출발 마감을 지킬 수 있습니까?','상차를 마치고 출발할 시간까지 확인합니다.'],
+    ['현장 책임자','도크와 유도 인력을 확보했습니까?','도크를 비워 두고 차량 유도 담당을 따로 정합니다.']
+  ],
+  records:[['도착','차량이 센터에 들어온 시각'],['접안','차량이 도크에 자리를 잡은 시각'],['출발','상차를 마치고 센터를 떠난 시각']]
+};
+    const rows=DATA.tracks, names=DATA.plans, count=rows[0].parts[0].length;
+    const slots=Array.from({length:count},(_,i)=>i);
+    const work=names.map((_,p)=>rows.map(row=>Array.from(row.parts[p],Number)));
+    const dock=rows.map((r,i)=>r.dock?i:-1).filter(i=>i>=0);
+    const clashes=work.map(tab=>slots.filter(c=>dock.every(r=>tab[r][c])));
+    const added=clashes[1].filter(c=>!clashes[0].includes(c)), focus=added[0];
+    const pad=v=>String(v).padStart(2,'0');
+    function clock(c){
+      const m=DATA.start+c*DATA.minutes;
+      return pad(Math.floor(m/60))+':'+pad(m%60);
+    }
+    const range=(a,b)=>clock(a)+'–'+clock(b);
+    const minutes=n=>n%60?n+'분':(['영','한','두','세','네'][n/60]||n/60)+' 시간';
+    const durations=clashes.map(list=>minutes(list.length*DATA.minutes));
+    const words=['영','한','두','세','네','다섯','여섯','일곱','여덟'];
+    const breaks=rows[3].parts.map(part=>part.match(/1+/g));
+    const rest=p=>minutes(breaks[p][0].length*DATA.minutes)+'씩 '+words[breaks[p].length]+' 번';
+    const load=minutes(work[1][dock[0]].reduce((a,b)=>a+b)*DATA.minutes);
+    const duration=minutes(DATA.minutes), span=range(0,count);
+    const title=DATA.shared+'가 겹치는 시간, '+durations[0]+'에서 '+durations[1]+'으로';
+    const partner=dock.map(r=>rows[r].name.split(' ')[0]).join('와 ');
+    const conflict=DATA.shared+' 겹침';
+    const x0=208, pitch=1344/count, x=c=>x0+c*pitch, center=c=>x(c+.5);
+    const y0=198, step=92, w=pitch-8, h=80, rail=p=>604+46*p;
+    const clamp=v=>Math.max(0,Math.min(1,v)), smooth=v=>{v=clamp(v);return v*v*(3-2*v)};
+    const lerp=(a,b,t)=>a+(b-a)*t, unit=v=>v+'px';
+    const beat=180, pass=beat*count, start=360, edit=start+pass+680, swap=680;
+    const replay=edit+swap+200, end=replay+pass, zoom=240, fold=540;
+    const hold=end+zoom+fold;
+    const attr=(el,k,v)=>{if(el.getAttribute(k)!==String(v)) el.setAttribute(k,v)};
+    function draw(tag,parent,props={}){
+      const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+      for(const [k,v] of Object.entries(props)) attr(el,k,v);
+      parent.appendChild(el);return el;
+    }
+    const group=(p,props)=>draw('g',p,props);
+    const rect=(p,x,y,width,height,fill,props)=>draw('rect',p,{x,y,width,height,fill,...props});
+    const path=(p,d,stroke,width=1,props)=>draw('path',p,{d,stroke,'stroke-width':width,fill:'none',...props});
+    const show=(el,v)=>attr(el,'visibility',v?'visible':'hidden');
+    function text(el,str){str=String(str);if(el.textContent!==str) el.textContent=str}
+const scenes={};
+// 승인 카드의 16칸 좌표와 연속 시간 함수를 보존하고, 루프 대신 빌드마다 정지한다.
+scenes.original=(sl,uid)=>{
+    const st=sl.querySelector('.master'), $=s=>st.querySelector(s), svg=$('.score');
+    function label(cls,str,left,top){
+      const el=document.createElement('span');el.className=cls;text(el,str);
+      if(left!=null) el.style.left=unit(left);
+      if(top!=null) el.style.top=unit(top);
+      st.appendChild(el);return el;
+    }
+    text($('.unit'),'한 칸 '+duration);text($('.key'),conflict);
+    text($('.source b'),DATA.title);
+    text($('.source span'),DATA.source+'  ·  '+span+'  ·  '+count+'칸 근무표 시뮬레이션');
+    const desc=clashes.map((list,p)=>names[p]+' '+list.length+'칸, '+list.map(c=>clock(c)).join(', ')).join('. ');
+    attr(st,'aria-label',DATA.source+'. '+title+'. '+partner+'가 겹치는 시작 시각은 '+desc+'. 한 칸은 '+duration+'입니다.');
+    const defs=draw('defs',svg);
+    const hatch=draw('pattern',defs,{id:uid,patternUnits:'userSpaceOnUse',width:10,height:10});
+    rect(hatch,0,0,10,10,coral);
+    path(hatch,'M-5 5L5 -5M-5 15L15 -5M5 15L15 5',bg,3);
+    const ink='url(#'+uid+')';
+    // 한 시각의 눈금, 작업 칸, 충돌 표식은 모두 같은 경계 x(c)를 쓴다.
+    path(svg,'M48 116H1552M48 826H1552','var(--rule)');
+    path(svg,'M208 173H1552M208 579H1552','var(--line)');
+    for(let c=0;c<=count;c++){
+      const hour=(c*DATA.minutes)%60===0, bar=c%4===0;
+      if(hour) label('hour',clock(c),x(c));
+      path(svg,'M'+x(c)+' 173v'+(bar?18:hour?12:7),bar?white:'var(--tick)',bar?3:2);
+      path(svg,'M'+x(c)+' 579v'+(bar?13:hour?9:5),bar?'var(--major)':'var(--minor)',bar?2:1);
+      if(bar) path(svg,'M'+x(c)+' 198V554M'+x(c)+' 604V684','var(--bar)',1);
+    }
+    rect(svg,48,570,28,17,ink);
+    const railLabels=names.map((n,p)=>label('railName',n,null,rail(p)+17));
+    const activeRail=path(svg,'M0 -9L13 0 0 9Z','none',0,{fill:white});
+    const rails=names.map((_,p)=>slots.map(c=>{
+      const l=x(c)+4,t=rail(p);
+      rect(svg,l,t,w,34,'var(--rail)');
+      path(svg,'M'+(center(c)-5)+' '+(t+17)+'h10','var(--rule)',2);
+      if(!clashes[p].includes(c)) return null;
+      const hit=group(svg);
+      const box=rect(hit,l+1.5,t+1.5,w-3,31,ink,{stroke:coral,'stroke-width':3});
+      return {hit,box};
+    }));
+    // 읽기 상태에서는 위쪽에 현행 악보가 펼쳐지고 아래쪽에 재설계가 남는다.
+    const old=group(svg), current=group(svg), moving=group(svg), joins=group(svg);
+    const formerLabels=[], liveLabels=[], liveRows=[], pulses=[], stripes=[], accents=[];
+    const pairedLabels=names.map(n=>label('groupName',n));
+    const braces=group(svg);
+    const bracePath=path(braces,'','var(--brace)',2);
+    const splitRule=path(braces,'','var(--split)');
+    const resting='var(--off)';
+    const movingNotes=[];
+    rows.forEach((row,r)=>{
+      const top=y0+r*step, a=work[0][r],b=work[1][r];
+      const from=slots.filter(c=>a[c]&&!b[c]), to=slots.filter(c=>b[c]&&!a[c]);
+      if(from.length!==to.length) throw Error('작업별 배정 시간이 다릅니다.');
+      const line=group(current);
+      liveRows.push(line);
+      liveLabels.push(label('track',row.name,null,top+h/2));
+      formerLabels.push(label('track',row.name,100,y0+r*40+18));
+      stripes.push(rect(svg,48,top+27,8,26,row.color));
+      slots.forEach(c=>{
+        const l=x(c)+4;
+        const sy=y0+r*40;
+        rect(old,l,sy,w,36,'var(--rail)');
+        if(a[c]) rect(old,l+1.5,sy+1.5,w-3,33,bg,{stroke:row.color,'stroke-width':3});
+        rect(line,l,0,w,h,resting);
+        path(line,'M'+(center(c)-6)+' 40h12','var(--dash)',2);
+        if(a[c]&&b[c]) rect(line,l,0,w,h,row.color);
+      });
+      // 경로가 겹치면 위아래로 나눈다. 시작과 끝의 자리 순서를 보존한다.
+      const ends=[];
+      const routes=from.map((c,i)=>{
+        const d=to[i],lo=Math.min(c,d),hi=Math.max(c,d);
+        let lane=ends.findIndex(last=>last<lo);
+        if(lane<0) lane=ends.length;
+        ends[lane]=hi;
+        return {c,d,lane};
+      });
+      const guides=group(moving), notes=group(moving);
+      routes.forEach(({c,d,lane})=>{
+        const dir=Math.sign(d-c),mid=(lane+.5)*h/ends.length,dy=top+mid;
+        const originX=center(c),dest=center(d);
+        rect(guides,x(c)+5.5,top+1.5,w-3,h-3,'none',{stroke:row.color,'stroke-width':3,'stroke-dasharray':'6 6'});
+        const corners='M'+(x(d)+18)+' '+(top+2)+'h-12v12m0 52v12h12m48 0h12v-12m0 -52v-12h-12';
+        path(guides,corners,row.color,4);
+        const shaft='M'+originX+' '+dy+'H'+dest+'m'+(-10*dir)+' -8l'+(10*dir)+' 8 '+(-10*dir)+' 8';
+        path(guides,shaft,bg,8);path(guides,shaft,row.color,3);
+        const tile=group(notes);
+        const block=rect(tile,-w/2,-h/2,w,h,row.color,{stroke:bg,'stroke-width':0});
+        const arrow=path(tile,'M-16 0H16M6 -10L16 0 6 10',bg,4,{transform:'scale('+dir+' 1)'});
+        const fixed=rect(line,x(d)+4,0,w,h,row.color);
+        movingNotes.push({c,d,top,mid,block,tile,arrow,guides,fixed,compact:Math.min(44,h/ends.length-6)});
+      });
+      accents.push(rect(line,x(focus)+4,0,w,h,'none',{stroke:b[focus]?row.color:resting}));
+      pulses.push(rect(moving,0,top,w,h,white));
+    });
+    const joined=clashes.map(list=>list.map(c=>{
+      const g=group(joins), body=group(g),l=x(c);
+      // 입고와 출고의 맞닿은 면에만 빗금을 친다.
+      rect(body,l+12,69,60,34,bg);
+      rect(body,l+16,73,52,26,ink);
+      const brackets=[-1,1].map(dir=>{
+        const hand=group(body), edge=dir===-1?l+5:l+pitch-5;
+        const d='M'+(edge-dir*17)+' 3H'+edge+'V169h'+(-dir*17);
+        path(hand,d,bg,10);path(hand,d,coral,5);
+        return hand;
+      });
+      return {c,g,body,brackets};
+    }));
+    const focusLine=group(svg);
+    const fl=x(focus),fr=x(focus+1);
+    const connector=path(focusLine,'',coral,3);
+    const focusFlag=path(focusLine,'M-12 0H12L0 12Z','none',0,{fill:coral});
+    const head=group(svg);
+    path(head,'M0 182V694',bg,8);path(head,'M0 182V694',white,4);
+    path(head,'M-15 168H15V178L0 193 -15 178ZM-12 700H12V694L0 682 -12 694Z','none',0,{fill:white});
+    const headline=$('h3'), mode=$('.transport span'), mark=$('.mark'), timer=$('.clock');
+    const note=$('.line span'), interval=$('.line time'), qualifier=$('.qualifier');
+    const first=$('.first'), next=$('.next'), arrow=$('.arrow');
+    function write(t,p,c,running,changing,totalA,totalB){
+      const done=t>=end, past=t>=start+pass;
+      const heading=done?title:changing?'작업별 배정 시간은 그대로입니다':
+        p?'이제 '+rest(1)+' 쉽니다':partner+'는 언제 겹칠까요?';
+      if(headline.textContent!==heading){
+        if(done){
+          text(headline,title.slice(0,title.indexOf(durations[1])));
+          const em=document.createElement('strong');text(em,durations[1]+'으로');headline.appendChild(em);
+        }else text(headline,heading);
+      }
+      text(mode,done?'새로 겹친 시간':changing?'작업 이동':names[p]);
+      attr(mark,'data-form',done?'result':changing?'edit':running?'run':'stop');
+      text(timer,done?range(focus,focus+1):changing?span:clock(c));
+      text(interval,p&&totalB&&!done?range(focus,focus+1):'');
+      text(note,done?'기존 '+words[totalA]+' 칸에서는 더 이상 '+partner+'가 겹치지 않습니다.':
+        p&&totalB?'이 시간에 '+partner+'가 새로 겹칩니다.':
+        p?partner+'에 각각 '+load+'을 배정했습니다.':
+        changing?rest(0)+' 쉬던 것을 '+rest(1)+'으로 나눕니다.':
+        past?'지금은 '+durations[0]+' 동안 두 작업이 겹칩니다.':
+        rows[dock[0]].name+'와 '+rows[dock[1]].name+'가 같은 '+DATA.shared+'를 씁니다.');
+      text(qualifier,done?'':p?'겹침 누적':past?'현행 합계':'현행 누적');
+      text(first,totalA);text(next,totalB);
+      if(next.hidden!==!p) next.hidden=!p;
+      arrow.toggleAttribute('hidden',!p);
+    }
+    function scene(ms){
+      const t=Math.max(0,Math.min(ms,hold));
+      const phase=t<edit?'enter':t<hold?'transition':'hold';
+      if(st.dataset.phase!==phase) st.dataset.phase=phase;
+      const p=Number(t>=edit+swap), time=t-(p?replay:start);
+      const changing=t>=edit&&p===0, running=time>=0&&time<pass&&!changing;
+      const position=clamp(time/pass)*count, c=Math.floor(position);
+      const progress=clamp((t-edit)/swap), slide=smooth((progress-.12)/.76);
+      const thin=smooth(progress/.16)*smooth((1-progress)/.16);
+      const expand=smooth((t-end)/zoom), split=smooth((t-end-zoom)/fold);
+      const seen=clashes.map((list,i)=>list.filter(j=>t>=(i?replay:start)+beat*j).length);
+      write(t,p,c,running,changing,seen[0],seen[1]);
+      show(head,running);attr(head,'transform','translate('+x(position)+' 0)');
+      show(activeRail,!changing&&t<end);
+      attr(activeRail,'transform','translate(174 '+(rail(p)+17)+')');
+      rails.forEach((list,i)=>{
+        railLabels[i].style.color=i===p||t>=end?white:'var(--inactive)';
+        list.forEach((v,j)=>{
+          if(!v) return;
+          show(v.hit,t>=(i?replay:start)+beat*j);
+          attr(v.box,'fill',!i&&t>=edit?'none':ink);
+        });
+      });
+      const paired=split>.78;
+      const top=lerp(y0,382,split),dy=lerp(step,44,split),height=lerp(h,40,split);
+      const oldBottom=y0+156*split;
+      attr(old,'transform','translate(0 198) scale(1 '+split+') translate(0 -198)');
+      show(old,split>0);show(braces,paired);
+      attr(bracePath,'d','M92 198H82V'+oldBottom+'H92M92 '+top+'H82V554H92');
+      attr(splitRule,'d','M48 '+((oldBottom+top)/2)+'H1552');
+      attr(braces,'opacity',smooth((split-.78)/.22));
+      pairedLabels[0].style.top=unit((y0+oldBottom)/2);
+      pairedLabels[1].style.top=unit((top+554)/2);
+      pairedLabels.forEach(el=>el.style.visibility=paired?'visible':'hidden');
+      const stroke=running?Math.sin(Math.PI*(position-c)):0;
+      liveRows.forEach((g,r)=>{
+        const yy=top+dy*r;
+        attr(g,'transform','translate(0 '+yy+') scale(1 '+height/h+')');
+        const lab=liveLabels[r];
+        lab.style.top=unit(yy+height/2);lab.style.left=unit(lerp(70,100,split));
+        lab.style.fontSize=unit(lerp(27,24,split));
+        const oldLab=formerLabels[r];oldLab.style.fontSize=unit(24);
+        oldLab.style.visibility=paired?'visible':'hidden';
+        oldLab.style.top=unit(y0+(40*r+18)*split);
+        show(stripes[r],split===0);
+        attr(accents[r],'stroke-width',6*expand);
+        const pulse=pulses[r];
+        // 종료 시각은 마지막 열의 오른쪽 경계다. 점등 영역은 실제 열 안에 둔다.
+        attr(pulse,'x',x(Math.min(c,count-1))+4);
+        attr(pulse,'opacity',running?stroke*(work[p][r][c] ? .48 : .12):0);
+      });
+      movingNotes.forEach(n=>{
+        show(n.tile,!p);show(n.fixed,!!p);attr(n.guides,'opacity',thin);
+        const v=lerp(h,n.compact,thin);
+        attr(n.block,'height',v);attr(n.block,'y',-v/2);
+        attr(n.block,'stroke-width',4*thin);attr(n.arrow,'opacity',thin);
+        const xx=lerp(center(n.c),center(n.d),slide);
+        const yy=n.top+lerp(h/2,n.mid,thin);
+        attr(n.tile,'transform','translate('+xx+' '+yy+')');
+      });
+      joined.forEach((list,i)=>list.forEach(({c:j,g,body,brackets})=>{
+        const dt=t-(i?replay:start)-j*beat;
+        const close=smooth(dt/112), a=i?1:1-smooth(progress/.15);
+        show(g,dt>=0&&a>0);
+        attr(g,'opacity',a);
+        const grow=i?expand:0;
+        const base=i?top:y0, depth=i?height+dy:step+h;
+        attr(body,'transform','translate(0 '+(base-6*grow)+') scale(1 '+((depth+12*grow)/(h+step))+')');
+        brackets.forEach((el,k)=>attr(el,'transform','translate('+((k?1:-1)*(13*(1-close)+3*grow))+' 0)'));
+      }));
+      const hit=t-replay-focus*beat;
+      show(focusLine,hit>=0);
+      const length=smooth(hit/112);
+      const y=top+dy+height+6*expand;
+      const bottom=lerp(y,679,length);
+      attr(connector,'d','M'+(fl+1.5)+' '+y+'V'+bottom+'h12M'+(fr-1.5)+' '+y+'V'+bottom+'h-12');
+      attr(focusFlag,'transform','translate('+center(focus)+' '+(top-25+3*split)+')');
+      attr(focusFlag,'opacity',1-smooth(split/.12)+smooth((split-.84)/.16));
+    }
+    return timed(scene,[0,edit-1,edit+swap/2,replay+focus*beat+112,hold]);
+};
+
+// 시간표와 시범 가정
+const total=a=>a.reduce((s,n)=>s+n,0);
+const demand=tab=>slots.map(c=>total(dock.map(i=>tab[i][c])));
+const booked=work.map(demand), free=booked[1].findIndex((n,i)=>i>focus&&n===0);
+const trial=work[1].map(a=>a.slice());
+trial[1][focus]=0;trial[1][free]=1;
+const tests=[...clashes,slots.filter(i=>demand(trial)[i]>1)];
+const labels=[...names,DATA.trial], lag=minutes((free-focus)*DATA.minutes);
+const windowAt=i=>range(i,i+1), pair=clashes.map(a=>a.length).join(' → ');
+const where=(p,i)=>booked[p][i]===2?'겹침':booked[p][i]===0?'비어 있음':work[p][0][i]?'입고':'출고';
+const textOf=p=>rows.map((row,r)=>row.name+' '+slots.filter(i=>work[p][r][i]).map(clock).join(', ')).join('. ');
+const condition='출고를 따로 옮길 수 있고, 마감과 유도 인력을 확보한 경우';
+const day=DATA.days===1?'하루':DATA.days+'일';
+if(count!==16||rows.some(r=>r.parts.some(s=>!/^[01]{16}$/.test(s)))||
+  added.length!==1||clashes[1].length!==1||free<0||!trial[3][free]||tests[2].length)
+  throw Error('16칸 형식과 새 겹침, 다음 빈칸의 지원조 휴게 여부를 확인하세요.');
+function timed(paint, stops){return {paint,stops}}
+const solid=(parent,d,fill)=>draw('path',parent,{d,fill});
+const frame=(p,x,y,w,h,c=white,width=3,dash='none')=>rect(p,x+width/2,y+width/2,w-width,h-width,'none',{stroke:c,'stroke-width':width,'stroke-dasharray':dash});
+function arrowLine(p,x1,y,x2,c,thick=5,size=16){
+  const a=Math.sign(x2-x1)*size;
+  return path(p,'M'+x1+' '+y+'H'+x2+'m'+(-a)+' '+(-size)+'l'+a+' '+size+' '+(-a)+' '+size,c,thick);
+}
+function bracket(p,l,t,r,b,c,arm=22,sw=5){
+  return path(p,'M'+(l+arm)+' '+t+'H'+l+'V'+b+'h'+arm+'M'+(r-arm)+' '+t+'H'+r+'V'+b+'h-'+arm,c,sw);
+}
+function flag(p,cx,cy,c=coral){
+  return solid(p,'M'+(cx-13)+' '+cy+'h26l-13 14Z',c);
+}
+function setup(sl,uid){
+  const light=sl.dataset.theme!=='dark', fg=light?bg:white, soft=light?bg:hint;
+  const st=document.createElement('div');st.className='plate';sl.prepend(st);
+  const svg=draw('svg',st,{viewBox:'0 0 1600 900',class:'score','aria-hidden':'true'});
+  const defs=draw('defs',svg);
+  function hatch(id,a,b,n){
+    const p=draw('pattern',defs,{id,patternUnits:'userSpaceOnUse',width:n,height:n});
+    rect(p,0,0,n,n,a);
+    path(p,'M-'+n+' '+n+'L'+n+' -'+n+'M0 '+n+'L'+n+' 0M0 '+2*n+'L'+2*n+' 0',b,n*.31);
+    return 'url(#'+id+')';
+  }
+  const ink=hatch(uid,coral,bg,12), broad=hatch(uid+'b',coral,bg,25);
+  function type(str,l,t,size=30,c=fg,cls='',limit=0,tag='span'){
+    const el=document.createElement(tag);
+    el.className='type '+cls;el.style.left=l+'px';el.style.top=t+'px';
+    el.style.fontSize=size+'px';el.style.color=c;text(el,str);
+    if(limit) {el.dataset.width=limit;el.dataset.size=size}
+    st.appendChild(el);return el;
+  }
+  const line=(y,l=48,r=1552)=>path(svg,'M'+l+' '+y+'H'+r,light?bg:rule,1,{opacity:light?.6:1});
+  const heading=(s,tag='',color=soft)=>{
+    type(s,46,66,58,fg,'big',tag?1040:1490,'h2');
+    if(tag)type(tag,1552,66,29,color,'end',435);
+    line(116);
+  };
+  const caption=(str,metric='',c=fg)=>{
+    line(702);type(str,48,764,31,fg,'',metric?1010:1495);
+    if(metric)type(metric,1552,760,58,c,'big end',454);
+  };
+  function ruler(top,from=0,to=count,L=x0,R=1552,every=2,sz=22){
+    const dx=(R-L)/(to-from);
+    path(svg,'M'+L+' '+top+'H'+R,light?bg:'var(--line)');
+    for(let i=from;i<=to;i++){
+      const pos=L+(i-from)*dx, major=(i-from)%every===0;
+      path(svg,'M'+pos+' '+top+'v'+(major?16:8),major?fg:soft,major?2.5:1.5);
+      if(major)type(clock(i),pos,top-28,sz,light?bg:'var(--axis)','mono mid');
+    }
+  }
+  function marker(t,b,col=fg,edge=light?sl.dataset.theme==='blue'?blue:coral:bg){
+    const g=group(svg);
+    path(g,'M0 '+t+'V'+b,edge,9);path(g,'M0 '+t+'V'+b,col,4);
+    solid(g,'M-15 '+(t-12)+'h30v10L0 '+(t+14)+'l-15 -16ZM-11 '+(b+8)+'h22v-6l-11 -11 -11 11Z',col);
+    return v=>attr(g,'transform','translate('+v+' 0)');
+  }
+  function stripe(row,y,h,mode='fill',label=rows[row].name,tab=work[1]){
+    const color=rows[row].color;
+    if(label){rect(svg,48,y+h/2-13,8,26,color);type(label,70,y+h/2,27,fg,'',130)}
+    slots.forEach(i=>{
+      const a=x(i)+4;
+      rect(svg,a,y,w,h,off);
+      if(tab[row][i]){
+        if(mode==='fill')rect(svg,a,y,w,h,color);
+        else frame(svg,a,y,w,h,color,3);
+      }else path(svg,'M'+(center(i)-6)+' '+(y+h/2)+'h12','var(--dash)',2);
+    });
+  }
+  function alt(content){
+    const a=document.createElement('span');a.className='deck-sr';text(a,content);sl.appendChild(a);
+  }
+  line(826);const ft=document.createElement('div');ft.className='source';st.appendChild(ft);
+  ft.style.cssText='position:absolute;left:48px;top:841px;height:24px;display:flex;align-items:center;gap:18px;font-size:17px;font-weight:600;letter-spacing:-.016em;color:'+soft;
+  for(const [tag,copy] of [['b',DATA.title],['i',''],['span',DATA.source+'  ·  '+span+'  ·  '+count+'칸 근무표 시뮬레이션']]){
+    const e=document.createElement(tag);text(e,copy);ft.appendChild(e);
+    if(tag==='b')e.style.color=fg;
+    if(tag==='i')e.style.cssText='height:16px;width:1px;background:'+(light?bg:'var(--sep)');
+  }
+  return {sl,st,svg,type,line,heading,caption,ruler,marker,stripe,ink,broad,alt,fg,soft};
+}
+
+// 01 · 재설계 악보와 동기화한 두 줄의 겹침 흔적
+scenes.cover=({svg,type,line,ruler,marker,stripe,ink,alt})=>{
+  type(DATA.title,42,112,134,white,'big',1030,'h1');
+  type('도크 겹침',1552,49,24,hint,'end');
+  type(clashes[0].length,1248,133,128,white,'num mid');
+  arrowLine(svg,1310,130,1409,white,10,32);
+  type(clashes[1].length,1471,133,128,coral,'num mid');type('칸',1552,164,33,white,'end');
+  line(217);
+  type(names[1],48,261,28);ruler(288);
+  rows.forEach((r,i)=>stripe(i,314+78*i,67));
+  line(638);rect(svg,48,654,28,18,ink);type(conflict,86,663,20,hint);
+  type('한 칸 '+duration,1552,663,21,hint,'end');
+  names.forEach((n,p)=>{
+    const y=690+p*54;type(n,48,y+21,26);
+    slots.forEach(i=>{
+      rect(svg,x(i)+4,y,w,42,off);
+      if(clashes[p].includes(i))p?rect(svg,x(i)+4,y,w,42,ink):frame(svg,x(i)+4,y,w,42,coral);
+    });
+  });
+  const hit=group(svg);
+  bracket(hit,x(focus)+1,310,x(focus+1)-1,463,coral,19);
+  rect(hit,x(focus)+10,369,w-12,34,bg);rect(hit,x(focus)+14,373,w-20,26,ink);
+  path(hit,'M'+(x(focus)+1)+' 463V786h15M'+(x(focus+1)-1)+' 463V786h-15',coral,3);
+  const flash=rect(svg,0,314,w,301,white),head=marker(295,792);
+  alt(textOf(1)+'. '+conflict+' '+pair+'칸. '+windowAt(focus));
+  return timed(t=>{
+    const v=Math.min(focus+.62,t/beat);
+    head(x(v));attr(flash,'x',x(Math.floor(v))+4);attr(flash,'opacity',.22*Math.sin(Math.PI*(v%1)));
+    attr(hit,'opacity',smooth((v-focus)*2));
+  },[0,(focus+.62)*beat]);
+};
+
+// 02 · 두 갈래 예약이 도크 한 곳에서 만나는 구조
+scenes.dock=({svg,type,heading,caption,broad,alt})=>{
+  const i=clashes[0][0];
+  heading('도크는 하나, 작업은 둘입니다',names[0]+'  ·  '+windowAt(i));
+  [yellow,coral].forEach((col,r)=>{
+    const y=194+r*239, cy=y+99;
+    rect(svg,48,y,532,198,col);
+    type(rows[r].name,83,cy-22,69,bg,'big');
+    type(r?'나가는 차에 짐을 싣습니다.':'들어온 차에서 짐을 내립니다.',86,cy+50,27,bg);
+    path(svg,'M580 '+cy+'H744V411H935',col,8);
+    rect(svg,692,cy-12,24,24,col);
+  });
+  arrowLine(svg,755,411,918,white,7,23);
+  rect(svg,944,194,608,437,broad);rect(svg,969,219,558,387,bg);
+  bracket(svg,995,244,1501,581,white,32,5);
+  type('B동 공용 도크',1248,308,32,white,'mid');
+  type(DATA.docks,1212,448,204,white,'num mid');type('곳',1305,493,53);
+  caption('같은 시간에 두 차가 도크를 예약하면 한 칸이 겹칩니다.',duration+' 단위',coral);
+  alt('입고와 출고가 공용 도크 한 곳을 함께 씁니다.');
+};
+
+// 03 · 현행 예약 두 줄 아래에서 겹친 칸만 계단 높이에 더한다.
+scenes.stairs=({svg,type,heading,caption,stripe,ruler,marker,ink,alt})=>{
+  const hits=clashes[0], high=hits.length, y0=654, rise=228/high;
+  heading('두 작업이 언제 겹칠까요?',names[0]+'  ·  한 칸 '+duration);
+  ruler(188);stripe(0,216,64,'fill',rows[0].name,work[0]);stripe(1,292,64,'fill',rows[1].name,work[0]);
+  type('겹침 누적',48,405,24,hint);
+  for(let k=0;k<=high;k++){
+    const y=y0-rise*k;
+    path(svg,'M208 '+y+'H1552',rule,1,{'stroke-dasharray':k?'4 6':'none'});
+    if(k%2===0)type(k+'칸',178,y,21,hint,'end');
+  }
+  const stairs=group(svg);let d='M208 '+y0,m=0;
+  const marks=slots.map(i=>{
+    const g=group(svg);
+    if(hits.includes(i)){
+      m++;d+='v-'+rise;
+      rect(g,x(i)+4,273,w,26,bg);rect(g,x(i)+10,277,w-12,18,ink);
+      path(g,'M'+center(i)+' 356V'+(y0-rise*m),coral,2,{'stroke-dasharray':'5 6'});
+      rect(g,x(i)+2,y0-rise*m-6,12,12,coral);
+    }
+    d+='H'+x(i+1);return g;
+  });
+  const clip=draw('clipPath',svg,{id:ink.slice(5,-1)+'clip'}), box=rect(clip,203,390,1354,280,white);
+  attr(stairs,'clip-path','url(#'+clip.id+')');path(stairs,d,coral,6);
+  const head=marker(200,673);
+  caption('입고와 출고가 함께 잡힐 때마다 한 칸씩 더했습니다.');
+  const tally=type('',1552,762,55,coral,'end big');
+  const stage=type('오후',48,161,23,hint);stage.dataset.step=1;stage.dataset.build='custom';
+  const early=type('오전',48,161,23,hint);
+  alt('겹치는 시작 시각 '+hits.map(clock).join(', ')+'. 합계 '+durations[0]);
+  return timed(t=>{
+    const v=Math.min(count,t/beat), n=hits.filter(j=>j<v).length;
+    attr(box,'width',x(v)-203);head(x(v));
+    marks.forEach((g,i)=>show(g,i<v));
+    text(tally,n+'칸  ·  '+n*DATA.minutes+'분');
+    early.style.visibility=stage.classList.contains('on')?'hidden':'visible';
+    stage.style.visibility=stage.classList.contains('on')?'visible':'hidden';
+  },[0,pass/2,pass]);
+};
+
+// 04 · 시각 대신 길이를 읽는 시간 원장
+scenes.ledger=({svg,type,line,heading,caption,alt})=>{
+  heading('작업별 배정 시간은 유지합니다','위는 현행, 아래는 재설계');
+  const max=Math.max(...work[0].map(total)), a=328, u=884/max;
+  type('작업',48,169,23,hint);type('배정한 칸 수',a,169,23,hint);
+  type('각 근무표의 합계',1552,169,23,hint,'end');
+  for(let k=0;k<=max;k++)path(svg,'M'+(a+u*k)+' 197V670','var(--bar)',1);
+  rows.forEach(({name,color},r)=>{
+    const y=206+r*120,n=total(work[0][r]);line(y-10);
+    type(r===3?DATA.support+' '+name:name,48,y+48,34);
+    names.forEach((s,p)=>{
+      const top=y+9+p*43;
+      type(s,a-18,top+17,20,hint,'end');
+      for(let k=0;k<max;k++){
+        const l=a+u*k+4;rect(svg,l,top,u-8,34,off);
+        if(k<n)p?rect(svg,l,top,u-8,34,color):frame(svg,l,top,u-8,34,color);
+      }
+    });
+    type(n+'칸',1332,y+48,28,hint,'end');
+    type(minutes(n*DATA.minutes),1552,y+48,48,color,'end big');
+  });
+  caption('입고와 출고에 각각 '+load+'을 배정했습니다.','한 칸 '+duration);
+  alt('작업마다 현행과 재설계의 배정 시간 합계가 같습니다.');
+};
+
+// 06 · 같은 여섯 시각을 원래 눈금에서 끌어내려 비교한다.
+scenes.trace=({svg,type,heading,caption,ruler,ink,alt})=>{
+  const old=clashes[0], n=old.length, dx=1344/n;
+  heading('기존에 겹친 '+words[n]+' 칸은 어떻게 바뀌었을까요?',names.join('  →  '));
+  ruler(187);type('한 칸 '+duration,48,157,21,hint);
+  type(names[0],48,246,28);
+  slots.forEach(i=>rect(svg,x(i)+4,215,w,62,old.includes(i)?ink:off));
+  old.forEach((i,j)=>{
+    const l=x0+j*dx,m=l+dx/2;
+    path(svg,'M'+center(i)+' 277V301L'+m+' 401V427',hint,2);
+    rect(svg,center(i)-5,278,10,10,coral);flag(svg,m,420,white);
+    type(clock(i),m,466,33,white,'mono mid');
+    dock.forEach(r=>{
+      const y=506+54*r;rect(svg,l+6,y,dx-12,44,work[1][r][i]?rows[r].color:off);
+      if(!work[1][r][i])path(svg,'M'+(m-8)+' '+(y+22)+'h16','var(--dash)',3);
+    });
+    const s=where(1,i);type(s==='비어 있음'?s:s+'만',m,650,27,i===free?mint:white,'mid');
+    if(i===free)bracket(svg,l+2,499,l+dx-2,611,mint,20,4);
+  });
+  dock.forEach(r=>type(rows[r].name,48,528+54*r,26));
+  type(names[1],48,650,26,hint);
+  caption('입고만 남은 곳은 '+old.filter(i=>work[1][0][i]).length+'칸, 출고만 남은 곳은 '+old.filter(i=>work[1][1][i]).length+'칸입니다.',clock(free)+'  빈칸',mint);
+  alt(old.map(i=>clock(i)+' '+where(1,i)).join('. '));
+};
+
+// 07 · 하루를 역방향으로 훑어 빈칸을 찾는다. 한 단은 한 작업의 도크 예약이다.
+scenes.demand=({svg,type,heading,caption,ruler,marker,ink,alt})=>{
+  heading('도크를 비워 둔 시간이 있습니다',names[1]+'  ·  도크 예약');
+  const base=589,h=148;
+  type('도크 한 곳',48,base-h,25);type('예약 두 건',48,base-h*2,24,hint);
+  type('예약 없음',48,base+36,24,hint);
+  [[yellow,'입고 하차'],[coral,'출고 상차']].forEach(([c,label],r)=>{
+    rect(svg,48+r*169,155,25,25,c);type(label,86+r*169,167,24);
+  });
+  type('하루 예약 합계',1347,166,25,hint,'end');type(total(booked[1])+'건',1552,166,43,white,'end');
+  ruler(248);
+  slots.forEach(i=>{
+    const pile=dock.filter(r=>work[1][r][i]);
+    rect(svg,x(i)+4,base-h,w,h,off);
+    pile.forEach((r,k)=>rect(svg,x(i)+4,base-h*(1+k)+4,w,h-7,rows[r].color));
+    if(!pile.length)frame(svg,x(i)+4,base-h+4,w,h-7,mint,4,'9 6');
+    if(pile.length>1)rect(svg,x(i)+4,base-h-15,w,30,ink);
+  });
+  path(svg,'M208 '+(base-h)+'H1552',white,2);path(svg,'M208 '+base+'H1552',rule,2);
+  const dest=group(svg);bracket(dest,x(free),base-h-5,x(free+1),base+3,mint,14,4);
+  [focus,free].forEach((i,j)=>{
+    const c=j?mint:coral;
+    path(svg,'M'+center(i)+' '+base+'v31',c,3);
+    type(clock(i),center(i),647,30,c,'mono mid');
+  });
+  const head=marker(259,600);
+  caption('두 건이 겹치는 칸과 예약이 없는 칸이 하나씩 있습니다.',clock(free)+'  비어 있음',mint);
+  alt('예약 수 '+booked[1].join(', ')+'. 한 칸 '+duration);
+  const finish=(count-free-.5)*beat;
+  return timed(t=>{
+    const v=count-t/beat;head(x(v));attr(dest,'opacity',smooth((free+1-v)*2));
+  },[0,finish]);
+};
+
+// 08 · 시각 자체가 제목이 되는 간지
+scenes.interlude=({svg,type,line,broad,alt})=>{
+  type('새로 겹친 시간',48,70,43,bg,'big');
+  type(windowAt(focus),1552,70,44,bg,'mono end');line(120);
+  const dx=1504/count;
+  slots.forEach(i=>{
+    const l=48+dx*i;
+    rect(svg,l+4,159,dx-8,48,i===focus?broad:bg,{opacity:i===focus||booked[1][i]===1?1:.16});
+    if(i===focus)bracket(svg,l,148,l+dx,218,bg,17,5);
+  });
+  type(clock(focus),791,414,372,bg,'mono mid',1432,'h2');
+  line(641);type('입고가 끝나기 전에 출고가 시작됩니다.',48,731,55,bg,'big',1120);
+  type(duration,1552,730,76,bg,'big end');
+  alt('재설계에서 '+windowAt(focus)+'에 입고와 출고가 겹칩니다.');
+};
+
+// 09 · 네 칸으로 확대해 입고와 출고가 맞물리는 면을 보여 준다.
+scenes.detail=({svg,type,heading,caption,ruler,marker,broad,alt})=>{
+  const a=focus-1,b=free+1,n=b-a,dx=1344/n, at=j=>208+dx*j;
+  heading('다음 칸에도 출고가 있습니다',range(a,b));
+  type('한 칸 '+duration,48,178,23,hint);ruler(209,a,b,208,1552,1,28);
+  dock.forEach(r=>{
+    type(rows[r].name,48,323+152*r,30);
+    for(let j=0;j<n;j++){
+      const y=253+r*152,i=a+j,active=work[1][r][i];rect(svg,at(j)+6,y,dx-12,140,active?rows[r].color:off);
+      if(active)type(rows[r].name.split(' ')[0],at(j+.5),y+70,47,bg,'mid');
+      else path(svg,'M'+(at(j+.5)-12)+' '+(y+70)+'h24',rule,4);
+    }
+  });
+  const marks=group(svg);
+  bracket(marks,at(1),246,at(2),552,coral,37,6);
+  rect(marks,at(1)+31,373,dx-62,52,bg);rect(marks,at(1)+37,379,dx-74,40,broad);
+  bracket(svg,at(n-1),246,at(n),552,mint,37,5);
+  type('도크 예약',48,623,26,hint);
+  for(let j=0;j<n;j++){
+    const i=a+j;type(where(1,i),at(j+.5),623,32,i===free?mint:i===focus?coral:white,'mid');
+  }
+  const head=marker(226,566), flash=rect(svg,0,253,dx-12,292,white);
+  caption('출고를 옮길 수 있는 첫 빈칸은 '+clock(free)+'입니다.',lag+' 뒤',mint);
+  alt(textOf(1));
+  return timed(t=>{
+    const v=t/360;head(at(v));attr(marks,'opacity',smooth((v-1)*3));
+    attr(flash,'x',at(Math.floor(v))+6);attr(flash,'opacity',.17*Math.sin(Math.PI*(v%1)));
+  },[0,(n-.5)*360]);
+};
+
+// 10 · 두 안 사이에서 출고 한 칸의 이동 거리를 읽는다.
+scenes.move=({svg,type,heading,caption,ruler,ink,alt})=>{
+  const a=focus-2,b=free+2,n=b-a,dx=1344/n, at=i=>208+(i-a)*dx;
+  heading('출고 한 칸을 '+lag+' 늦추면 어떨까요?','시범 운영 가정',mint);
+  type('한 칸 '+duration,48,160,21,hint);ruler(191,a,b,208,1552,1,25);
+  [names[1],DATA.trial].forEach((s,p)=>{
+    const top=220+p*280;type(s,48,top+36,28);type('도크 예약',48,top+99,21,hint);
+    for(let i=a;i<b;i++){
+      const l=at(i)+5;rect(svg,l,top,dx-10,137,off);
+      dock.forEach(r=>{
+        if(!work[1][r][i]||(p&&i===focus&&r===1))return;
+        rect(svg,l,top+r*72,dx-10,65,rows[r].color);
+        type(rows[r].name.split(' ')[0],l+dx/2-5,top+r*72+33,26,bg,'mid');
+      });
+    }
+  });
+  const left=at(focus)+5,right=at(free)+5;
+  rect(svg,left+18,275,dx-46,27,ink);frame(svg,right,220,dx-10,137,mint,4,'10 8');
+  const m1=at(focus+.5),m2=at(free+.5);
+  path(svg,'M'+m1+' 357V454M'+m2+' 454V500',coral,3);
+  arrowLine(svg,m1,454,m2,coral,5,16);
+  type(clock(focus)+' → '+clock(free),(m1+m2)/2,412,36,coral,'mono mid');
+  frame(svg,left,572,dx-10,65,coral,3,'7 6');
+  const note=group(svg), tile=rect(note,0,572,dx-10,65,coral);
+  const txt=type('출고',m1,605,26,bg,'mid');
+  const done=group(svg);bracket(done,at(free),561,at(free+1),647,mint,24,4);
+  const tick=path(svg,'',white,3);
+  caption('출고 순서를 바꿀 수 있다고 가정한 계산입니다.');
+  const result=type('',1552,761,52,mint,'end big');
+  alt(condition+' '+tests[2].length+'칸 겹침.');
+  return timed(t=>{
+    // 가운데 선점된 출고 칸을 지나갈 때는 그 아래의 빈 여백으로 내려온다.
+    const lower=smooth(t/116)*smooth((680-t)/116);
+    const f=smooth((t-116)/448),l=lerp(left,right,f),m=lerp(m1,m2,f);
+    const cy=lerp(604.5,669,lower),height=lerp(65,44,lower);
+    attr(tile,'y',cy-height/2);attr(tile,'height',height);attr(note,'transform','translate('+l+' 0)');
+    txt.style.left=m+'px';txt.style.top=cy+'px';attr(done,'opacity',smooth((t-620)/180));
+    attr(tick,'d','M'+m+' 466v30');text(result,t>=680?'겹침 '+tests[2].length+'칸':t?'출고 이동 중':'이동 전 '+tests[1].length+'칸');
+  },[0,0,800]);
+};
+
+// 11 · 현장 목소리
+scenes.voice=({svg,type,line,heading,alt})=>{
+  heading('도크가 비어도 사람이 필요합니다','시범 운영 회의  ·  가상 발언');
+  type('“',41,242,140,blue,'big');
+  type(clock(free)+'에',46,361,94,blue,'big',795);
+  type('차량 유도는',46,467,91,white,'big',795);
+  type('누가 맡죠?”',46,571,91,white,'big',795);
+  line(708);rect(svg,48,748,10,32,blue);
+  type(DATA.support+' 조장',77,764,31);type('시간을 바꾼 차량은 '+DATA.support+'가 도크까지 안내합니다.',1552,764,30,hint,'end');
+  alt('시간을 변경한 차량의 유도 담당을 확인해야 합니다.');
+};
+
+// 12 · 지원조의 휴게를 위아래에 맞춰 놓고 한 칸이 겹칠 때 멈춘다.
+scenes.rest=({svg,type,heading,ruler,marker,caption,alt})=>{
+  heading('그때는 '+DATA.support+'가 쉽니다','휴게 합계  ·  '+minutes(total(work[1][3])*DATA.minutes));
+  ruler(201);type('한 칸 '+duration,48,174,22);
+  names.forEach((s,p)=>{
+    const top=234+235*p;type(s,48,top+58,30);
+    slots.forEach(i=>{
+      const l=x(i)+4;rect(svg,l,top,w,116,bg,{opacity:work[p][3][i]?1:.13});
+      if(work[p][3][i])path(svg,'M'+(center(i)-8)+' '+(top+39)+'v38m16 -38v38',blue,8);
+    });
+    type(rest(p),208,top+160,33,bg,'big');
+    const starts=slots.filter(i=>work[p][3][i]&&!work[p][3][i-1]);
+    type(starts.map(clock).join('   /   '),1552,top+160,28,bg,'mono end');
+  });
+  const mark=group(svg);bracket(mark,x(free)-2,459,x(free+1)+2,595,white,24,5);
+  flag(mark,center(free),440,bg);
+  const head=marker(216,599,bg,blue);
+  caption('휴게를 그대로 두려면 차량을 안내할 사람이 따로 필요합니다.',windowAt(free));
+  alt('지원조 휴게. '+names.map((s,p)=>s+' '+slots.filter(i=>work[p][3][i]).map(clock).join(', ')).join('. '));
+  return timed(t=>{
+    const v=(t/beat);head(x(v));attr(mark,'opacity',smooth((v-free)*2));
+  },[0,(free+.5)*beat]);
+};
+
+// 13 · 도크 겹침만 남긴 세 줄의 악보
+scenes.options=({svg,type,heading,line,ruler,ink,caption,alt})=>{
+  heading('세 근무표의 겹침을 비교했습니다','도크 겹침  ·  한 칸 '+duration);
+  const left=219, dx=1120/count;
+  ruler(193,0,count,left,left+1120,2,21);
+  type('겹친 시간',1552,166,23,hint,'end');
+  const runs=clashes[0].filter(i=>!clashes[0].includes(i-1)).length;
+  const explanations=['두 작업이 함께 잡힌 구간이 '+words[runs]+' 곳입니다.',clock(focus)+'에 새로 겹칩니다.',condition+'입니다.'];
+  tests.forEach((hits,p)=>{
+    const y=222+157*p,c=[white,coral,mint][p];
+    if(p)line(y-20);
+    type(labels[p],48,y+33,35,c);
+    slots.forEach(i=>{
+      const l=left+i*dx+4;
+      rect(svg,l,y,dx-8,66,off);
+      if(hits.includes(i))rect(svg,l,y,dx-8,66,ink);
+      else path(svg,'M'+(l+dx/2-10)+' '+(y+33)+'h12','var(--dash)',2);
+      if(p===2&&(i===focus||i===free))frame(svg,l,y,dx-8,66,mint,3);
+    });
+    type(explanations[p],left,y+104,26,p===2?mint:hint);
+    type(DATA.minutes*hits.length+'분',1552,y+36,51,c,'big end');
+    type(hits.length+'칸',1552,y+104,25,hint,'end');
+  });
+  caption('시범안에서 겹침이 사라져도 실제 차량 대기는 따로 재야 합니다.');
+  alt(tests.map((a,i)=>labels[i]+' '+a.length+'칸 '+a.map(clock).join(', ')).join('. '));
+};
+
+// 14 · 오른쪽 세로선은 한 조건이라도 맞지 않을 때의 공통 경로다.
+scenes.gate=({svg,type,heading,line,alt})=>{
+  heading('예약 변경 전에 세 가지를 확인합니다','시범 운영  ·  시행 조건');
+  type('확인 순서',48,163,22,hint);type('담당',234,163,22,hint);
+  type('확인할 내용',513,163,22,hint);type('미충족',1480,163,22,coral,'mid');
+  path(svg,'M99 262V757',mint,5);path(svg,'M1480 262V757',coral,5);
+  DATA.checks.forEach(([owner,q,detail],j)=>{
+    const y=262+162*j;line(y-70,48,1412);
+    rect(svg,56,y-36,86,72,bg);frame(svg,56,y-36,86,72,mint,4);
+    type(pad(j+1),99,y,22,mint,'mono mid');
+    if(j<2)flag(svg,99,y+75,mint);
+    type(owner,234,y,31);type(q,513,y-24,38,white,'big',848);
+    type(detail,513,y+31,26,hint,'',834);
+    arrowLine(svg,1376,y,1467,coral,4,12);rect(svg,1470,y-10,20,20,coral);
+  });
+  rect(svg,48,700,893,102,mint);rect(svg,953,700,599,102,coral);
+  type('모두 충족',81,751,25,bg);type(clock(free)+' 출고로 변경',902,751,39,bg,'big end');
+  type('하나라도 미충족',984,751,25,bg);type('변경 보류',1517,751,39,bg,'big end');
+  alt('모든 조건을 충족할 때만 변경합니다.');
+};
+
+// 15 · 기록 순서를 따라 세로로 내려가는 재생 헤드. 위치는 시각 간격과 무관하다.
+scenes.log=({svg,type,line,heading,alt})=>{
+  heading('옮긴 차량의 실제 대기 시간을 잽니다','시범 당일  ·  배차 담당');
+  const colors=[yellow,mint,coral];
+  const lights=DATA.records.map(([event,desc],i)=>{
+    const y=211+i*156,col=colors[i];
+    if(i)line(y-78,218,1552);
+    rect(svg,48,y-57,105,114,off);
+    const lit=rect(svg,48,y-57,105,114,col);
+    type(event,219,y,58,col,'big');
+    type(desc,478,y,32,white,'',719);
+    type('시각 기록',1552,y,25,hint,'end');
+    const dial=group(svg);
+    for(let j=0;j<7;j++)rect(dial,1241+j*19,y-(j%3?13:25),6,j%3?26:50,col);
+    return {lit,dial};
+  });
+  line(616);
+  type('차량 대기',48,682,25,hint);
+  type('접안 시각',48,761,63,white,'big');
+  path(svg,'M326 761h49',mint,7);
+  type('도착 시각',412,761,63,white,'big');
+  path(svg,'M813 655V796',rule,2);
+  type('출발 마감',871,682,25,hint);
+  type('약속한 시각까지 출발했는지 확인합니다.',871,761,34,white,'big',680);
+  const g=group(svg);
+  path(g,'M38 0H168',bg,9);path(g,'M38 0H168',white,4);solid(g,'M165 -13L181 0 165 13Z',white);
+  alt('도착과 접안의 시각 차이를 구하고 출발은 마감과 비교합니다.');
+  return timed(t=>{
+    const y=141+t*156/440;attr(g,'transform','translate(0 '+y+')');
+    lights.forEach(({lit,dial},i)=>{
+      const a=smooth((y-151-156*i)/112);
+      attr(lit,'opacity',a);attr(dial,'opacity',.22+.78*a);
+    });
+  },[0,440,880,1320]);
+};
+
+// 16 · 조건부로 바꿀 출고 하나만 크게 남긴다.
+scenes.close=({svg,type,line,alt})=>{
+  type('시범 운영 제안',48,63,33,bg);type(DATA.source,1552,63,28,bg,'end');line(110);
+  type('조건이 맞으면 '+day+'만 옮겨 봅시다',43,218,89,bg,'big',1496,'h2');
+  const y=409;
+  type(clock(focus),46,y,186,bg,'mono',595);
+  arrowLine(svg,672,y,923,bg,14,47);
+  type(clock(free),1552,y,186,bg,'mono end',595);
+  const dx=1504/count;
+  type('출고 상차',48,570,28,bg);
+  type('시범안  ·  한 칸 '+duration,1552,570,25,bg,'end');
+  slots.forEach(i=>{
+    const l=48+dx*i+4;
+    rect(svg,l,610,dx-8,90,bg,{opacity:trial[1][i]?1:.13});
+    if(i===focus)frame(svg,l,610,dx-8,90,bg,4,'8 6');
+    if(i===free){
+      bracket(svg,l-4,601,l+dx-4,709,bg,20,4);
+      arrowLine(svg,l+19,655,l+dx-28,mint,5,15);
+    }
+  });
+  type('배차 담당과 현장 책임자가 먼저 확인하고, 주간조가 끝나면 대기 시간과 출발 기록을 함께 봅니다.',48,769,31,bg,'',1490);
+  alt('출고 예정 시각 '+slots.filter(i=>trial[1][i]).map(clock).join(', '));
+};
+
+// 장마다 한 시계만 소유한다. 되감기·그리드·인쇄는 해당 구간의 끝을 직접 그린다.
+const states=new Map();
+document.querySelectorAll('.deck > .slide').forEach((sl,i)=>{
+  const name=sl.dataset.scene, uid='score-'+i;
+  const scene=name==='original'?scenes.original(sl,uid):scenes[name](setup(sl,uid));
+  if(!scene)return;
+  if(scene.stops.length!==Number(sl.dataset.steps||0)+2)throw Error(name+' 빌드 구간 수를 확인하세요.');
+  const last=scene.stops.at(-1);
+  scene.stop=()=>{cancelAnimationFrame(scene.id);scene.id=0};
+  sl.renderAt=ms=>{scene.stop();scene.paint(Number.isFinite(ms)?Math.max(0,Math.min(ms,last)):last)};
+  states.set(sl,scene);sl.renderAt(last);
+});
+Deck.on('slidechange',({prev})=>{states.get(prev)?.stop()});
+Deck.on('stepchange',({slide,step,instant,dir,from})=>{
+  const s=states.get(slide);if(!s)return;
+  s.stop();
+  const a=s.stops[step],b=s.stops[step+1];
+  if(instant||Deck.reduced||Deck.exporting||(dir<0&&from>=0)||a===b){s.paint(b);return}
+  const base=performance.now();s.paint(a);
+  function run(now){
+    const t=Math.min(b,a+Math.max(0,now-base));
+    s.paint(t);
+    s.id=t<b?requestAnimationFrame(run):0;
+  }
+  s.id=requestAnimationFrame(run);
+});
+const mq=matchMedia('(prefers-reduced-motion: reduce)');
+mq.addEventListener('change',()=>{
+  if(mq.matches&&!Deck.exporting){
+    for(const [slide] of states)slide.renderAt();
+    Deck.go(Deck.index,Deck.steps());
+  }
+});
+// 정해 놓은 열 너비 안에서만 긴 한 줄을 줄인다. 폰트 로드 앞뒤에 같은 검사를 한다.
+function fitWords(){
+  const list=Array.from(document.querySelectorAll('.type[data-width]'));
+  for(const el of list)el.style.fontSize=el.dataset.size+'px';
+  const widths=list.map(el=>el.offsetWidth);
+  list.forEach((el,j)=>{
+    if(widths[j]>+el.dataset.width)el.style.fontSize=Math.floor(el.dataset.size*el.dataset.width/widths[j])+'px';
+  });
+}
+fitWords();document.fonts.ready.then(fitWords);
+})();
+</script>
+</body>
+</html>

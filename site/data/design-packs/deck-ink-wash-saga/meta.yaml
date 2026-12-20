@@ -1,0 +1,25 @@
+slug: deck-ink-wash-saga
+display_name: Ink Wash Saga
+track: deck
+family: ink-wash-documentary
+summary: 가상 물때조선의 첫 배를 지은 용접공 41명의 이야기를 새벽비와 먹 번짐, 세 겹의 조선소 풍경으로 들려주는 18장짜리 창립 50주년 발표 덱이다.
+axes: { color: warm-monochrome, type: vertical-serif, layout: panoramic, space: asymmetric, motion: ink-parallax }
+use_case: 기업사 · 창립 기념식 · 구술 기록 발표 · 다큐멘터리형 강연
+sources:
+  - { title: "The Boat — SBS(2015)", url: "https://www.sbs.com.au/theboat/", type: motion-reference }
+  - { title: "The Boat — SBS(2015)", url: "https://www.sbs.com.au/theboat/", type: interactive }
+license: "명세·토큰·템플릿은 저장소 라이선스를 따른다. 회사·선박·인물·구술과 수치는 모두 가상이다. 원화는 인라인 벡터와 절차적으로 그린 한지로 구성한다."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 18
+preview_slide: 1
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [1, 3, 5, 8, 13, 16, 18]
+fonts:
+  - { name: Nanum Myeongjo, role: "세로 제목·인용·기록명 800", license: OFL-1.1, url: "https://fonts.google.com/specimen/Nanum+Myeongjo" }
+  - { name: Nanum Brush Script, role: "연도·인원·실습 수첩 400", license: OFL-1.1, url: "https://fonts.google.com/specimen/Nanum+Brush+Script" }
+  - { name: Pretendard, role: "본문·도표·장 번호 600~700", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

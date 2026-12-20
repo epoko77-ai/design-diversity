@@ -1,0 +1,25 @@
+slug: deck-tilted-gallery
+display_name: Tilted Gallery
+track: deck
+family: tilted-gallery
+summary: 가람미술관 소장품전 「빛의 수집가」를 소개하는 18장짜리 발표 덱으로, 기울어진 작품들이 비켜나면 한 점이 정면을 채우고 그림에서 뻗은 빛을 따라 전시 제목이 올라온다.
+axes: { color: dark-warm, type: editorial-serif, layout: asymmetric, space: generous, motion: cinematic }
+use_case: 소장품 기획전 해설 · 작가와의 대화 · 컬렉션 발표
+sources:
+  - { title: "Diagonal Thumbnail Slideshow — Codrops — 움직임 문법만 참고 · 기울어진 격자의 사선 퇴장", url: "https://tympanus.net/Development/DiagonalThumbnails/", type: motion-reference }
+  - { title: "Fullscreen Scrolling Slideshow — Codrops — 움직임 문법만 참고 · 전면 이미지가 인셋으로 줄어드는 전환", url: "http://tympanus.net/Development/FullscreenScroll/", type: motion-reference }
+license: "디자인 명세·토큰·템플릿은 이 저장소 라이선스를 따른다. 승인 카드 15의 인라인 SVG와 이 덱에서 그린 그림을 사용했다. 미술관·작가·작품·일지·일정·수치는 가상이다."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 18
+preview_slide: 1
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [1, 4, 7, 10, 12, 14]
+fonts:
+  - { name: Noto Serif KR, role: "전시 제목·작품명·인용·해설 문장 500", license: OFL-1.1, url: "https://fonts.google.com/specimen/Noto+Serif+KR" }
+  - { name: Bodoni Moda, role: "기간·시간·작품 수 400", license: OFL-1.1, url: "https://fonts.google.com/specimen/Bodoni+Moda" }
+  - { name: Pretendard, role: "본문·작품 정보·장 번호 500과 600", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

@@ -1,0 +1,26 @@
+slug: deck-tile-assembly
+display_name: Tile Assembly
+track: deck
+family: tile-assembly
+summary: 가상 경비 정산 서비스 나눔장부의 첫 사용을 안내하는 20장짜리 브라우저 발표로, 숫자 4를 이루던 타일이 뒤집혀 영수증 촬영부터 정산 완료까지 네 단계로 펼쳐진다.
+axes: { color: pastel, type: heavy-display, layout: block-grid, space: balanced, motion: mechanical }
+use_case: SaaS 제품 소개 · 팀 온보딩 · 프로세스 안내
+sources:
+  - { title: "Loopsii — Stas Bondar · Oleksandr Burdin — 움직임 문법만 참고", url: "https://loopsii.com/", type: motion-reference }
+  - { title: "Muir McNeil — Hamish Muir · Paul McNeil — 움직임 문법만 참고", url: "https://muirmcneil.com/", type: motion-reference }
+  - { title: "Loopsii", url: "https://loopsii.com/", type: website }
+  - { title: "Muir McNeil", url: "https://muirmcneil.com/", type: website }
+license: "디자인 명세·토큰·템플릿은 이 저장소 라이선스를 따른다. 서비스·회사·가게·인물·인용·수치는 모두 가상이다. 레퍼런스는 움직임 문법만 참고했다."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 20
+preview_slide: 1
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [1, 5, 6, 7, 10, 14, 16, 20]
+fonts:
+  - { name: Pretendard, role: "한글 제목·단계명·본문·출처 600~800", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+  - { name: Inter Tight, role: "전후 시간·금액·장 번호 800, tabular-nums", license: OFL-1.1, url: "https://fonts.google.com/specimen/Inter+Tight" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

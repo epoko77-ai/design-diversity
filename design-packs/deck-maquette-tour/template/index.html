@@ -1,0 +1,1481 @@
+<!doctype html>
+<!--
+  옛 정미소 재생 계획안 · 건축 모형 투어 · deck-maquette-tour v5
+  고치는 법
+  · 팩 스타일의 :root에서 색과 서체를 바꾼다. 표면색은 그 아래 재료 팔레트에서 조절한다.
+  · 장 추가·삭제는 section 전체 단위로 한다. data-scene은 장면 제작 함수와 연결되고 data-sheet는 도면 번호다.
+    번호·목차 그리드는 엔진이 다시 센다. 주석과 02장 도면 안내는 함께 확인한다.
+  · 노트는 각 aside.notes, 발표문은 각 장과 하단의 장면 함수에 있다. S 키로 노트를 본다.
+  · 차트·치수·일정은 DATA 한 곳에서 바꾼다. {{키}}는 인쇄와 노트에도 똑같이 반영된다.
+  · 사진은 16장의 .photo 내부에 img를 넣고 캡션을 바꾼다. 단계는 data-step을 1부터 매긴다.
+  · 카메라 경로는 flights, 시간별 확인은 각 장의 renderAt(ms)로 한다. ?export는 완성 상태다.
+  · 공통 엔진 갱신은 python3 check_deck.py deck-maquette-tour --sync 로 한다.
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>옛 정미소를 마을 작업장으로 · 재생 계획안</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&amp;family=Inter:wght@600&amp;display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style id="deck-base">
+/*! deck_base.css v1.0 · design-diversity 'HTML 발표' 공통 엔진 CSS · 2026-11-28
+ * <style id="deck-base">에 그대로 인라인한다(수정 금지). 팩 CSS는 그 뒤 <style>에서 덮어쓴다.
+ * 팩이 :root에서 재정의하는 변수
+ *   --deck-letterbox 레터박스 · --deck-ui-fg 장 번호·진행 막대 색 · --deck-accent 그리드 선택 테두리 · --deck-focus 포커스 링
+ *   --deck-dur / --deck-ease 장 전환 · --deck-step-dur 기본 빌드 페이드 · --deck-ui-font 장 번호 글꼴
+ *   --deck-panel-bg / --deck-panel-fg / --deck-panel-w 발표자 보기 · --deck-grid-bg 그리드 바탕
+ * 단계 요소의 기본 페이드는 :where()라 특이성이 0이다. 팩 규칙이 언제나 이기므로 단계 요소에 opacity를 직접 주지 않는다.
+ */
+:root{--deck-letterbox:#0b0b0c;--deck-ui-fg:currentColor;--deck-accent:#ffd21f;--deck-focus:#ffd21f;--deck-dur:.42s;--deck-ease:cubic-bezier(.2,.7,.2,1);--deck-step-dur:.45s;--deck-ui-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--deck-panel-bg:#141414;--deck-panel-fg:#ececec;--deck-panel-w:400px;--deck-grid-bg:#0b0b0c}
+html,body{margin:0;height:100%}
+body{background:var(--deck-letterbox);overflow:hidden}
+.deck{position:absolute;left:var(--deck-cx,50%);top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--deck-scale,1));transform-origin:50% 50%;overflow:hidden}
+.slide{position:absolute;left:0;top:0;width:1600px;height:900px;box-sizing:border-box;overflow:hidden;opacity:0;visibility:hidden;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s linear var(--deck-dur)}
+.slide.is-active{opacity:1;visibility:visible;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s}
+.slide>.notes{display:none}
+:where(.slide [data-step]:not([data-build=custom])){opacity:0;transition:opacity var(--deck-step-dur) var(--deck-ease)}
+:where(.slide [data-step].on:not([data-build=custom])){opacity:1}
+.deck-num{position:absolute;right:48px;bottom:30px;z-index:5;font:500 14px/1 var(--deck-ui-font);letter-spacing:.08em;color:var(--deck-ui-fg);opacity:.6;pointer-events:none}
+.deck-ui{position:absolute;left:0;right:0;bottom:0;z-index:20;color:var(--deck-ui-fg);pointer-events:none}
+.deck-progress{position:absolute;left:0;right:0;bottom:0;height:4px}
+.deck-progress i{display:block;width:0;height:100%;background:currentColor;opacity:.45;transition:width .5s var(--deck-ease)}
+.deck-goto{position:absolute;left:48px;bottom:22px;padding:6px 12px;font:600 18px/1.2 var(--deck-ui-font);background:var(--deck-panel-bg);color:var(--deck-panel-fg);opacity:0;transition:opacity .15s}
+.deck-goto.on{opacity:1}
+.deck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.deck :focus-visible,.deck-panel :focus-visible{outline:3px solid var(--deck-focus);outline-offset:3px}
+.deck-black .deck{visibility:hidden}
+/* G — 그리드 */
+.deck.is-grid{background:var(--deck-grid-bg)}
+.deck.is-grid .slide{opacity:1;visibility:visible;transform-origin:0 0;cursor:pointer;transition:opacity .25s}
+.deck.is-grid .slide.is-active{transition:transform .4s var(--deck-ease)}
+.deck.is-grid .slide *{pointer-events:none}
+.deck.is-grid .slide.is-sel{outline:calc(4px / var(--deck-gsc,.2)) solid var(--deck-accent)}
+.deck.is-grid .deck-ui{display:none}
+.deck-gl{position:absolute;inset:0;z-index:30;display:none;pointer-events:none;font:500 13px/1.2 var(--deck-ui-font);color:var(--deck-panel-fg)}
+.deck.is-grid .deck-gl{display:block}
+.deck-gl span{position:absolute;white-space:pre;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+/* S — 발표자 보기 */
+.deck-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;box-sizing:border-box;width:var(--deck-panel-w);padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--deck-panel-bg);color:var(--deck-panel-fg);font:16px/1.6 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:auto;word-break:keep-all;overflow-wrap:break-word}
+.deck-panel[hidden]{display:none}
+.deck-panel header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dp-pos{font:600 13px/1.4 var(--deck-ui-font);letter-spacing:.04em}
+.dp-time{font:600 36px/1 var(--deck-ui-font);font-variant-numeric:tabular-nums;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.dp-step,.dp-next{margin:0;font:500 13px/1.4 var(--deck-ui-font);opacity:.7}
+.dp-next{padding-top:12px;border-top:1px solid}
+.dp-notes{flex:1;font-size:20px;line-height:1.65;overflow:auto}
+.dp-notes p{margin:0 0 .7em}
+.deck-panel footer{display:flex;gap:8px}
+.deck-panel footer button{padding:8px 12px;font:500 13px/1 system-ui,sans-serif;color:inherit;background:none;border:1px solid;border-radius:2px;cursor:pointer;opacity:.8}
+body.deck-pw{overflow:auto;background:var(--deck-panel-bg)}
+.deck-pw .deck-panel{position:static;width:auto;min-height:100vh}
+.deck-pw .dp-pop{display:none}
+/* ?export · 인쇄 — 전 장 최종 빌드, 세로 적층, 장마다 쪽 나눔 */
+html.deck-export,html.deck-export body{height:auto;overflow:visible}
+html.deck-export .deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}
+html.deck-export .slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page}
+html.deck-export .slide [data-step]:not([data-build=custom]){opacity:1}
+html.deck-export *,html.deck-export *::before,html.deck-export *::after{transition:none!important;animation:none!important}
+html.deck-export .deck-ui,html.deck-export .deck-gl,html.deck-export .deck-panel{display:none}
+@page{size:1600px 900px;margin:0}
+@media print{html,body{height:auto;overflow:visible}.deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}.slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide [data-step]:not([data-build=custom]){opacity:1}.deck-ui,.deck-gl,.deck-panel,.deck-sr{display:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.deck *,.deck *::before,.deck *::after{transition-duration:0s!important;animation:none!important}.slide{transition:none!important}}
+</style>
+<style>
+:root{
+ --ink:#1C1C1C;--draft:#2F5BF0;--board:#F7F6F2;--shadow:#CFCBC2;--cork:#C9A578;
+ --paper:#fffefa;--muted:#4e4b45;--line:#918e85;--code:#2349bd;--pale:#dbe4ff;
+ --night:#2146BC;--slate:#373632;--edge:#b8b5ac;--plinth:#e4e1d9;
+ --wash:radial-gradient(ellipse at 19% 8%,#eeece6 0%,#e2ded5 49%,#d2cec4 100%);
+ --cast:0 0 13px 2.7px #6f685c99,8px -3px 45px 11px #665d4e59;
+ --kr:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo",sans-serif;
+ --num:Inter,var(--kr);--mono:"IBM Plex Mono",var(--kr);
+ --deck-letterbox:var(--ink);--deck-accent:var(--cork);--deck-focus:var(--draft);
+ --deck-ui-fg:var(--ink);--deck-ui-font:var(--mono);--deck-panel-bg:var(--ink);--deck-panel-fg:var(--board);
+ --deck-grid-bg:var(--ink);--deck-dur:0s;--deck-step-dur:.48s;--deck-ease:cubic-bezier(.21,.76,.24,1);
+ /* 표면별 명도, 유리 반사, 종이 단면 */
+ --tone-1:#faf9f5;--tone-2:#f3f1ea;--tone-3:#eae8e1;--tone-4:#fffef9;--tone-5:#353b41;
+ --tone-6:#62696c;--tone-7:#999e9a;--tone-8:#4a4439;--tone-9:#716b60;--tone-10:#837b6d;
+ --tone-11:#4f493e;--tone-12:#5d5547;--tone-13:#f0d7b3;--tone-14:#d5af80;--tone-15:#bc9363;
+ --tone-16:#916c45;--tone-17:#a4a198;--tone-18:#fff;--tone-19:#bfbcb4;--tone-20:#eae9e1;
+ --tone-21:#553d27;--tone-22:#ffffff;--tone-23:#261f16;--tone-24:#fffdfa;--tone-25:#8c6e4d;
+ --tone-26:#f0eee8;--tone-27:#e4e0d6;--tone-28:#c8c4ba;--tone-29:#938c7d;--tone-30:#665e4e;
+ --tone-31:#544c3b;--tone-32:#bbb7aa;--tone-33:#bdbab1;--tone-34:#ada89c;--tone-35:#a6a49e;
+ --tone-36:#eceae2;--tone-37:#928470;--tone-38:#957554;--tone-39:#dfd9cb;--tone-40:#c5c1b8;
+ --tone-41:#716655;--tone-42:#a27c52;--tone-43:#6f573f;--tone-44:#bfbaa9;--tone-45:#edf1ff;
+ --tone-46:#e5ebff;--tone-47:#b6b2a7;--tone-48:#706e69;--tone-49:#928e86;--tone-50:#ebe7dd;
+ --tone-51:#55544e;--tone-52:#9c978c;--tone-53:#9e9c93;--tone-54:#cbc8bd;--tone-55:#e7e5dc;
+ --tone-56:#c6c4bb;--tone-57:#82827d;--tone-58:#989992;--tone-59:#dcdbd2;--tone-60:#44433d;
+ --tone-61:#c6c2b9;--tone-62:#807b73;--tone-63:#898579;--tone-64:#e4e1d6;--tone-65:#98948a;
+ --tone-66:#dfdcd3;--tone-67:#c4beb1;--tone-68:#bfbdb2;--tone-69:#bcb8ab;--tone-70:#45443f;
+ --tone-71:#f3f0e6;--tone-72:#ddd9d0;--tone-73:#fffdf7;--tone-74:#d5d2c8;--tone-75:#b3afa2;
+ --tone-76:#efede7;--tone-77:#a9a59a;--tone-78:#f0eee5;--tone-79:#aaa79d;--tone-80:#efede5;
+ --tone-81:#8c8b83;--tone-82:#d9d6cb;--tone-83:#ada89b;--tone-84:#2927204d;--tone-85:#29272023;
+ --tone-86:#f7f6f1;--tone-87:#d6d2c8;--tone-88:#bcb7ad;--tone-89:#f6f4ec;--tone-90:#fffef8;
+ --tone-91:#aaa699;--tone-92:#d3cec0;--tone-93:#bbb6a8;--tone-94:#bdb9af;--tone-95:#e1ded4;
+ --tone-96:#827e73;--tone-97:#d9b78b;--tone-98:#c29b6e;--tone-99:#97704a;--tone-100:#827f75;
+ --tone-101:#efeee7;--tone-102:#dad7ce;--tone-103:#c2beb4;--tone-104:#ada89e;--tone-105:#cfcabf;
+ --tone-106:#c6c2b7;--tone-107:#eeede6;--tone-108:#d9d6cd;--tone-109:#f9f8f4;--tone-110:#dbd9d1;
+ --tone-111:#93928a;--tone-112:#c8c5bc;--tone-113:#868780;--tone-114:#ebe9df;--tone-115:#d9d6cc;
+ --tone-116:#b9b7af;--tone-117:#cdcac1;--tone-118:#bcb9af;--tone-119:#fdfcf8;--tone-120:#d8d4ca;
+ --tone-121:#c0bdb3;--tone-122:#b8b4ab;--tone-123:#c1bdb2;--tone-124:#afaca3;--tone-125:#dedbd4;
+ --tone-126:#bbb7ad;--tone-127:#f2f1ec;--tone-128:#f0efe9;--tone-129:#c1bfb6;--tone-130:#dedcd3;
+ --tone-131:#b9b4aa;--tone-132:#f7f6f0;--tone-133:#bdbab2;--tone-134:#b0aca4;--tone-135:#f4f2eb;
+ --tone-136:#767672;--tone-137:#eeece6;--tone-138:#eae8df;--tone-139:#bbb7ae;--tone-140:#bab8b0;
+ --tone-141:#aba8a0;--tone-142:#96938d;--tone-143:#767773;--tone-144:#87857c;--tone-145:#aeaca3;
+ --tone-146:#d4d1c9;--tone-147:#9b988d;--tone-148:#f6f5ef;--tone-149:#aba9a1;--tone-150:#ebe9e2;
+ --tone-151:#a09f98;--tone-152:#d4d0c6;--tone-153:#7e7a6e;--tone-154:#8a8475;--tone-155:#b7b3ab;
+ --tone-156:#e6e4dc;--tone-157:#a4a098;--tone-158:#c4c2b8;--tone-159:#969487;--tone-160:#837e71;
+ --tone-161:#fffdf4;--tone-162:#e3dfd5;--tone-163:#6d4e2c;--tone-164:#ffefd2;--tone-165:#8d6e48;
+ --tone-166:#c39d66;--tone-167:#81796a;--tone-168:#f2e5d2;--tone-169:#ba996f;--tone-170:#ad895d;
+ --tone-171:#97754e;--tone-172:#70695e;--tone-173:#906d45;--tone-174:#cea774;--tone-175:#eeeae2;
+ --tone-176:#c7c3b8;--tone-177:#dec19b;--tone-178:#896a49;--tone-179:#bb986d;
+}
+.slide{font:600 28px/1.46 var(--kr);color:var(--ink);background:var(--wash);word-break:keep-all;letter-spacing:-.028em;font-variant-numeric:tabular-nums;isolation:isolate}
+.slide[data-theme="print"]{background:linear-gradient(107deg,var(--board),var(--paper) 72%)}
+.slide[data-theme="cyanotype"]{background:linear-gradient(126deg,var(--night),var(--draft));color:var(--paper);--deck-ui-fg:var(--paper)}
+.deck[data-theme="cyanotype"] .deck-ui{color:var(--paper)}
+.slide h1,.slide h2,.slide h3,.slide p,.slide figure,.slide blockquote{margin:0}
+.slide h1,.slide h2,.slide blockquote{font:700 65px/1.15 var(--kr);letter-spacing:-.042em}
+.slide h3{font:700 36px/1.25 var(--kr);letter-spacing:-.032em}
+.slide p{font-weight:500;line-height:1.48}
+.slide strong{font-weight:700}
+.slide .deck-num{font-size:19px;letter-spacing:.02em;bottom:37px}
+.deck-progress{color:var(--draft)}
+.deck[data-theme=cyanotype] .deck-progress{color:var(--paper)}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+.view,.drawing{position:absolute;inset:0;pointer-events:none}
+.view{perspective:3328px;perspective-origin:800px 450px}
+.slide>.deck-sr{top:0;left:0;white-space:nowrap;font-size:15px}
+html:not(.deck-export) .deck:not(.is-grid) .slide:not(.is-active) .view{display:none}
+.plane svg{letter-spacing:normal}
+.model{position:absolute;left:800px;top:450px;width:0;height:0;transform-style:preserve-3d;transform-origin:0 0}
+.plane{position:absolute;left:0;top:0;transform-origin:0 0;backface-visibility:hidden}
+.both{backface-visibility:visible}
+.cast{box-shadow:var(--cast)}
+.round{border-radius:50%}
+.plane svg,.drawing>svg{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.paper::after,.cork::after,.sheet-paper::before{content:"";position:absolute;inset:0;pointer-events:none;background:var(--fibre) repeat;background-size:96px 96px;opacity:.036}
+.cork::after{background-image:var(--chip);background-size:112px 112px;opacity:.33}
+.type{display:block;position:absolute;margin:0;white-space:nowrap;line-height:1;font-weight:600;letter-spacing:-.028em}
+.head{font-weight:700;letter-spacing:-.042em;line-height:1.14}
+.val{font:600 108px/1 var(--num);letter-spacing:-.045em;color:var(--draft)}
+.val small{font:600 .59em/1 var(--kr);letter-spacing:-.02em;margin-left:.08em}
+.body{font-weight:500;line-height:1.5;letter-spacing:-.024em}
+.blue{color:var(--draft)}
+.titleblock{position:absolute;left:52px;bottom:35px;display:flex;align-items:center;gap:17px;font-size:19px;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
+.titleblock .sheet{font:500 19px/1 var(--mono);letter-spacing:-.03em;color:var(--code)}
+.titleblock .source{border-left:1px solid var(--line);padding-left:17px;font-weight:500;font-size:16px;color:var(--muted)}
+[data-theme=cyanotype] .titleblock :is(.sheet,.source){color:var(--paper);border-color:var(--pale)}
+.place{position:absolute;left:var(--x);top:var(--y);width:max-content}
+.annotation{font-size:22px;line-height:1.4}
+.scale{font:500 21px/1.2 var(--mono);letter-spacing:-.02em}
+.photo{position:absolute;left:108px;top:156px;width:704px;height:528px;aspect-ratio:4/3;background:var(--wash);box-shadow:var(--cast)}
+.photo img,.photo svg{display:block;width:100%;height:100%;object-fit:cover}
+.photo figcaption{position:absolute;left:0;top:552px;font-size:18px;font-weight:500;color:var(--muted)}
+.photo:has(img) svg{display:none}
+[data-scene=team] .role{position:absolute;left:904px;width:590px;border-top:1px solid var(--line);padding-top:18px;display:grid;grid-template-columns:186px auto;align-items:baseline}
+.role b{color:var(--code);font-size:30px}
+.role p{font-size:26px}
+.slide [data-build=custom]{opacity:0}
+.slide [data-build=custom].on{opacity:1}
+.slide [data-build=custom].on.draw{animation:trace .72s var(--deck-ease) both}
+.slide [data-build=custom].on.grow{transform-origin:left center;transform-box:fill-box;animation:extend .7s var(--deck-ease) both}
+.slide.immediate [data-step]{animation:none!important;transition:none!important}
+@keyframes trace{from{stroke-dasharray:1;stroke-dashoffset:1}to{stroke-dasharray:1;stroke-dashoffset:0}}
+@keyframes extend{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.slide [data-step]{opacity:1!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+    <linearGradient id="c21-facade" x2=".86" y2=".5">
+      <stop stop-color="var(--paper)"/><stop offset=".52" stop-color="var(--tone-1)"/><stop offset="1" stop-color="var(--tone-2)"/>
+    </linearGradient>
+    <linearGradient id="c21-ground" x2=".65" y2="1">
+      <stop stop-color="var(--tone-3)"/><stop offset=".58" stop-color="var(--board)"/><stop offset="1" stop-color="var(--tone-4)"/>
+    </linearGradient>
+    <linearGradient id="c21-glass" x2=".4" y2="1">
+      <stop stop-color="var(--tone-5)"/><stop offset=".5" stop-color="var(--tone-6)"/><stop offset="1" stop-color="var(--tone-7)"/>
+    </linearGradient>
+    <linearGradient id="c21-seam" x2="0" y2="1">
+      <stop stop-color="var(--tone-8)" stop-opacity=".37"/><stop offset=".42" stop-color="var(--tone-9)" stop-opacity=".13"/><stop offset="1" stop-color="var(--tone-10)" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="c21-contact"><stop stop-color="var(--tone-11)" stop-opacity=".58"/><stop offset="1" stop-color="var(--tone-12)" stop-opacity="0"/></radialGradient>
+    <radialGradient id="c21-leaf" cx=".24" cy=".16" r=".88">
+      <stop stop-color="var(--tone-13)"/><stop offset=".45" stop-color="var(--tone-14)"/><stop offset=".78" stop-color="var(--tone-15)"/><stop offset="1" stop-color="var(--tone-16)"/>
+    </radialGradient>
+    <pattern id="c21-hatch" width=".38" height=".38" patternUnits="userSpaceOnUse">
+      <path d="M0 .38L.38 0" stroke="var(--draft)" stroke-width=".073"/>
+    </pattern>
+    <pattern id="c21-rib" width=".37" height="1" patternUnits="userSpaceOnUse">
+      <path d="M.02 0V1" stroke="var(--tone-17)" stroke-width=".035"/><path d="M.08 0V1" stroke="var(--tone-18)" stroke-width=".06"/>
+    </pattern>
+    <pattern id="c21-boardlines" patternUnits="userSpaceOnUse" width="1.2" height="1.2">
+      <path d="M0 .04H1.2" stroke="var(--tone-19)" stroke-width=".06"/><path d="M0 .11H1.2" stroke="var(--tone-18)" stroke-width=".07"/>
+    </pattern>
+    <symbol id="c21-fan" viewBox="0 0 4.4 10.4">
+      <path d="M0 10.4V2.2a2.2 2.2 0 0 1 4.4 0v8.2Z" fill="url(#c21-glass)"/>
+      <g stroke="var(--tone-20)" stroke-width=".107" fill="none">
+        <path d="M.16 10.32V2.2a2.04 2.04 0 0 1 4.08 0v8.12ZM0 2.2H4.4M0 5H4.4M0 7.65H4.4M1.51 2.2v8.2m1.38-8.2v8.2M2.2 2.2V.12M.74.74 2.2 2.2 3.66.74"/>
+        <path d="M1.62 2.2a.58.58 0 0 1 1.16 0M0 3.6H4.4M0 6.3H4.4M0 9H4.4" stroke-width=".055"/>
+      </g>
+      <path d="M0 10.4V2.2a2.2 2.2 0 0 1 4.4 0V5L3.32 2.85Q2.47 1.23 1 2.6V10.4Z" opacity=".24"/>
+    </symbol>
+    <symbol id="c21-person" viewBox="0 0 1.2 3">
+      <circle cx=".58" cy=".24" r=".218"/>
+      <path d="M.42.46Q.15.49.12.72L0 1.55l.12.23.14-.16.13-.7-.05.9L.19 3H.5l.12-1.12.21 1.11h.36l-.15-.21-.12-1.17-.04-.69.15.8.17-.09L1.08.62.79.46Z"/>
+    </symbol>
+    <symbol id="c21-walk" viewBox="0 0 1.56 3">
+      <circle cx=".91" cy=".22" r=".206"/>
+      <path d="M.74.43.44.52.3 1.23 0 1.64l.15.11.58-.66-.14.75L0 2.89l.32.09.54-.94.39.96h.31l-.11-.23-.41-1.38.03-.35.34.45.15-.13-.37-.88Z"/>
+    </symbol>
+  <pattern id="plot-lines" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 10L10 0" stroke="var(--draft)" stroke-width="1.3" opacity=".4"/></pattern>
+    <pattern id="slab-lines" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="var(--ink)" stroke-width="1.45"/></pattern>
+  </defs></svg>
+
+<div class="deck">
+
+<!-- 01 · 표지 -->
+<section class="slide" data-theme="model" data-scene="title" data-sheet="M–01" data-subject="표지" data-title="옛 정미소를 마을 작업장으로">
+  <div class="deck-sr">옛 정미소를 마을 작업장으로. 옛 정미소 재생 계획안.</div>
+  <aside class="notes"><p>정미소에 쌀을 맡기던 마을에서 이제는 직접 물건을 만들고 내다 팔 수 있습니다. 벽돌과 하역장을 어떻게 다시 쓸지 살펴보겠습니다.</p></aside>
+</section>
+
+<!-- 02 · 발표 순서 -->
+<section class="slide sheet-paper" data-theme="cyanotype" data-scene="guide" data-sheet="M–02" data-subject="발표 순서" data-title="정미소를 따라 걷는 순서">
+  <h2 class="place" style="--x:102px;--y:82px;">정미소에 무엇을 남길까요?</h2>
+  <p class="place" style="--x:104px;--y:186px;">쌀이 지나던 길을 따라 마을의 새 일터를 살펴봅니다.</p>
+  <aside class="notes"><p>왼쪽의 곡물 저장고에서 시작합니다. 벽돌과 아치창을 지나 앞마당으로 내려오면 마을에서 맡을 일까지 한눈에 이어집니다.</p></aside>
+</section>
+
+<!-- 03 · 정미소의 쓰임 -->
+<section class="slide" data-theme="model" data-scene="origin" data-sheet="M–03" data-subject="정미소의 쓰임" data-title="벼가 쌀이 되던 길">
+  <h2 class="place" style="--x:920px;--y:128px;font-size:57px">벼는 위로 올라가고<br>쌀은 마당으로 나왔습니다</h2>
+  <p class="place" style="--x:925px;--y:339px;">운반교 아래에 정미기가 있었습니다.<br>쌀을 담은 자루는 하역장에 쌓였습니다.</p>
+  <aside class="notes"><p>왼쪽 원통이 벼를 보관하던 사일로입니다. 승강탑이 벼를 위로 올리면 운반교를 지나 지붕 아래 정미기로 들어갔습니다. 완성된 쌀은 남쪽으로 실어 냈습니다.</p></aside>
+</section>
+
+<!-- 04 · 주민의 제안 -->
+<section class="slide" data-theme="model" data-scene="voice" data-sheet="M–04" data-subject="주민의 제안" data-title="장날 사이의 마당">
+  <blockquote class="place" style="--x:110px;--y:128px;font-size:77px">“장이 안 서는 날에도<br>여기 앉아 쉬었다 가면<br>좋겠어요.”</blockquote>
+  <p class="place annotation" style="--x:118px;--y:449px;">인근 주민 김여울 · 마당 간담회에서</p>
+  <aside class="notes"><p>가상 주민 간담회에서 나온 바람입니다. 장터가 서지 않는 날에도 누구든 길에서 들어와 쉬어 갈 자리가 필요합니다.</p></aside>
+</section>
+
+<!-- 05 · 대지 면적 -->
+<section class="slide sheet-paper" data-theme="print" data-scene="land" data-sheet="M–05" data-subject="대지 면적" data-title="마당으로 내어줄 땅">
+  <h2 class="place" style="--x:959px;--y:150px;">땅의 절반을<br>마을에 엽니다</h2>
+  <div class="place val" style="--x:960px;--y:345px;">{{share}}%</div>
+  <p class="place" style="--x:963px;--y:489px;">대지 {{site}}㎡ 가운데<br>마당은 <strong>{{plaza}}㎡</strong>입니다.</p>
+  <p class="place annotation" style="--x:963px;--y:649px;" data-step="1">건물과 나머지 땅은 {{rest}}㎡입니다.</p>
+  <aside class="notes"><p>대지 경계 안에서 마당으로 쓰는 다각형을 먼저 짚습니다. 남은 땅에는 정미소, 사일로와 뒤편 관리 통로가 포함됩니다. 이 면적은 연면적과 구분해 주세요.</p></aside>
+</section>
+
+<!-- 06 · 배치 모형 -->
+<section class="slide" data-theme="model" data-scene="whole" data-sheet="A–00" data-subject="배치 모형" data-title="한눈에 보는 배치 모형">
+  <h2 class="place" style="--x:850px;--y:55px;font-size:51px">옛 정미소를 마을 작업장으로</h2>
+  <aside class="notes"><p>사일로를 왼쪽에 두고 건물을 바라봅니다. 정면의 세 아치창과 가운데 철문 사이로 다가갑니다.</p></aside>
+</section>
+
+<!-- 07 · 외벽 보존 -->
+<section class="slide" data-theme="model" data-scene="facade" data-sheet="A–01" data-subject="외벽 보존" data-title="벽돌 외벽 보존">
+  <div class="deck-sr">{{year}}년에 쌓은 벽돌을 살립니다. 외벽 {{wall}}㎡ 중 {{kept}}㎡, 보존율 {{rate}}%.</div>
+  <aside class="notes"><p>파란 선이 아치창을 따라갑니다. 조사한 외벽 가운데 {{kept}}㎡를 살리고 갈라지거나 손상된 {{repair}}㎡는 다시 쌓을 계획입니다. 다음은 문 앞 계단에서 내려다본 마당입니다.</p></aside>
+</section>
+
+<!-- 08 · 열린 마당 -->
+<section class="slide" data-theme="model" data-scene="yard" data-sheet="A–02" data-subject="열린 마당" data-title="하역장에서 장터로" data-steps="1">
+  <div class="deck-sr">쌀을 나르던 자리에 장터가 열립니다. 대지 {{site}}㎡ 중 {{plaza}}㎡를 마당으로 씁니다.</div>
+  <aside class="notes"><p>모형 전체를 짚은 뒤 한 번 더 넘겨 마당을 보여 주세요. 마당의 남쪽 가장자리가 마을길입니다. 길과 마당을 가른 담을 걷어내면 장터를 거치지 않고도 정미소까지 걸어갈 수 있습니다.</p></aside>
+</section>
+
+<!-- 09 · 개방 일정 -->
+<section class="slide" data-theme="model" data-scene="east" data-sheet="A–03" data-subject="개방 일정" data-title="마당부터 차례로 엽니다">
+  <div class="deck-sr">{{dates}}</div>
+  <aside class="notes"><p>마당과 카페를 먼저 엽니다. 장터가 자리를 잡으면 작업장을 열고 마지막에 사일로까지 올라갈 수 있도록 합니다. 각 날짜는 목표입니다.</p></aside>
+</section>
+
+<!-- 10 · 장터 배치 -->
+<section class="slide" data-theme="model" data-scene="market" data-sheet="B–01" data-subject="장터 배치" data-title="가운데 길이 열린 장터">
+  <h2 class="place" style="--x:89px;--y:119px;">장터 한가운데로<br>길을 냅니다</h2>
+  <div class="place val" style="--x:92px;--y:354px;font-size:126px">{{aisle}}<small>m</small></div>
+  <p class="place" style="--x:96px;--y:516px;">천막을 양쪽에 {{row}}동씩 칩니다.<br>가운데 길은 늘 비워 둡니다.</p>
+  <aside class="notes"><p>천막 두 줄 사이에 마을길과 하역장을 잇는 통로를 남깁니다. 작은 모형에서 천막 하나가 판매대 하나에 해당합니다. 천막 기둥 바깥으로 물건이 나오지 않게 합니다.</p></aside>
+</section>
+
+<!-- 11 · 평일과 장날 -->
+<section class="slide sheet-paper" data-theme="cyanotype" data-scene="compare" data-sheet="B–02" data-subject="평일과 장날" data-title="장날이 지나도 남는 길">
+  <h2 class="place" style="--x:97px;--y:76px;">장을 접어도 길은 남습니다</h2>
+  <h3 class="place" style="--x:102px;--y:682px;">장날</h3>
+  <p class="place" style="--x:228px;--y:687px;font-size:26px">천막 {{stands}}동 사이로 오갑니다.</p>
+  <h3 class="place" style="--x:852px;--y:682px;">평일</h3>
+  <p class="place" style="--x:977px;--y:687px;font-size:26px">빈 마당과 벤치를 함께 씁니다.</p>
+  <aside class="notes"><p>같은 마당을 같은 방향으로 그렸습니다. 장이 끝나면 천막과 판매대를 접어 창고로 옮깁니다. 마을길에서 하역장까지 걷는 길과 그늘 아래 벤치는 그대로입니다.</p></aside>
+</section>
+
+<!-- 12 · 공동 작업장 -->
+<section class="slide" data-theme="model" data-scene="rooms" data-sheet="B–03" data-subject="공동 작업장" data-title="복도를 마주 보는 작업실">
+  <h2 class="place" style="--x:91px;--y:68px;">작업실 {{rooms}}개가 복도를 마주 봅니다</h2>
+  <p class="place" style="--x:95px;--y:167px;">한쪽에 {{roomRow}}실씩 두고, 복도 끝에서 하역장으로 나갑니다.</p>
+  <aside class="notes"><p>톱날지붕 아래에 작업실 두 줄을 놓습니다. 문을 열면 건너편 작업실과 마주칩니다. 공구를 나누거나 함께 만든 물건을 마당으로 옮기기 좋은 배치입니다.</p></aside>
+</section>
+
+<!-- 13 · 채광 단면 -->
+<section class="slide sheet-paper" data-theme="print" data-scene="light" data-sheet="B–04" data-subject="채광 단면" data-title="톱날지붕에 드는 빛">
+  <h2 class="place" style="--x:101px;--y:81px;">아침 햇빛이 작업대까지 닿습니다</h2>
+  <p class="place" style="--x:104px;--y:179px;">높은 창은 살리고 작업실 칸막이는 창 아래에서 멈춥니다.</p>
+  <aside class="notes"><p>동쪽을 향한 높은 유리창 아래가 작업대를 놓을 자리입니다. 지붕과 칸막이 사이를 열어 둡니다. 빛의 방향을 보이는 개념 단면이며 조도 예측값은 아닙니다.</p></aside>
+</section>
+
+<!-- 14 · 사일로 전망대 -->
+<section class="slide" data-theme="model" data-scene="lookout" data-sheet="B–05" data-subject="사일로 전망대" data-title="곡물 저장고 위의 전망대">
+  <h2 class="place" style="--x:105px;--y:171px;">벼를 담던 통 위에서<br>마을을 내려다봅니다</h2>
+  <div class="place val" style="--x:109px;--y:407px;font-size:92px">{{last}}</div>
+  <p class="place" style="--x:113px;--y:551px;">사일로 전망대를 여는 목표 시점입니다.<br>원통 둘레를 따라 걸으며<br>정미소 지붕과 마당을 함께 봅니다.</p>
+  <aside class="notes"><p>마지막으로 여는 곳은 사일로입니다. 저장고의 몸통과 운반교를 보존하고 둥근 테두리를 따라 전망 데크를 놓는 구상입니다. 구조와 접근 방식은 별도로 검토합니다.</p></aside>
+</section>
+
+<!-- 15 · 장날 시간표 -->
+<section class="slide sheet-paper" data-theme="print" data-scene="hours" data-sheet="C–01" data-subject="장날 시간표" data-title="설치부터 철수까지">
+  <h2 class="place" style="--x:97px;--y:86px;">장터는 {{sales}}시간 동안 열립니다</h2>
+  <p class="place" style="--x:101px;--y:184px;">천막을 치고 걷는 시간까지 합치면 운영팀의 하루는 {{shift}}시간입니다.</p>
+  <p class="place" style="--x:103px;--y:715px;" data-step="2"><strong class="blue">{{close}} 이후</strong>에는 천막 자리를 비워 누구나 마당을 쓸 수 있습니다.</p>
+  <aside class="notes"><p>장터를 여는 날의 운영안입니다. 준비와 정리까지 포함한 시간을 운영팀이 맡습니다. 마당 중앙 길에는 상자를 쌓지 않습니다.</p></aside>
+</section>
+
+<!-- 16 · 운영 분담 -->
+<section class="slide sheet-paper" data-theme="print" data-scene="team" data-sheet="C–02" data-subject="운영 분담" data-title="장터를 꾸리는 사람들">
+  <figure class="photo" aria-label="장터 준비 모형"><figcaption>이미지 교체 · 4:3</figcaption></figure>
+  <h2 class="place" style="--x:900px;--y:147px;">장터를 꾸리는 일도<br>나눠 맡습니다</h2>
+  <div class="role" style="top:365px"><b>주민 운영회</b><p>장날을 정하고<br>마당을 열고 닫습니다.</p></div>
+  <div class="role" style="top:487px"><b>작업장 조합</b><p>공용 천막과 판매대를<br>보관하고 수선합니다.</p></div>
+  <div class="role" style="top:609px"><b>참여 상인</b><p>각자 물건을 진열하고<br>장을 마치면 자리를 치웁니다.</p></div>
+  <aside class="notes"><p>상인은 물건을 가져와 자리를 꾸리고, 작업장 조합은 공동 물품을 관리합니다. 장이 끝난 뒤 주민 운영회가 마당을 한 바퀴 돌며 통로와 벤치를 확인합니다.</p></aside>
+</section>
+
+<!-- 17 · 시범 장터 -->
+<section class="slide sheet-paper" data-theme="cyanotype" data-scene="pilot" data-sheet="C–03" data-subject="시범 장터" data-title="첫 장날에 확인할 일">
+  <h2 class="place" style="--x:947px;--y:135px;">첫 장날에는<br>천막 {{trial}}동만 칩니다</h2>
+  <p class="place" style="--x:950px;--y:364px;">나머지 자리는 비워 두고<br>사람들이 걷는 길을 기록합니다.</p>
+  <p class="place" style="--x:951px;--y:563px;" data-step="1">손수레와 보행자가 어디서 만나는지,<br>벤치까지 바로 갈 수 있는지 봅니다.</p>
+  <aside class="notes"><p>처음에는 입구 쪽에만 천막을 칩니다. 장바구니를 든 사람과 손수레가 마주치는 지점, 벤치까지 돌아가는 지점을 지도에 표시한 뒤 다음 장터의 배치를 조정합니다.</p></aside>
+</section>
+
+<!-- 18 · 제안 -->
+<section class="slide" data-theme="model" data-scene="end" data-sheet="C–04" data-subject="제안" data-title="첫 장날을 함께 정해 주세요">
+  <h2 class="place" style="--x:1019px;--y:88px;font-size:72px">첫 장날을 함께<br>정해 주세요</h2>
+  <p class="place" style="--x:1024px;--y:294px;font-size:26px">{{first}} 마당 개방에 맞춰<br>시범 장터에 나설 상인 {{trial}}팀을 모읍니다.</p>
+  <aside class="notes"><p>마당과 카페를 여는 달에 맞춰 작은 장터를 시작하고 싶습니다. 오늘 주민 운영회에서 시범 장날과 천막을 맡을 상인을 정해 주시길 부탁드립니다.</p></aside>
+</section>
+</div>
+<script id="deck-engine">
+/*! deck_engine.js v1.0 · design-diversity 'HTML 발표' 공통 엔진 · 2026-11-28
+ * 팩은 이 파일을 <script id="deck-engine">에, deck_base.css를 <style id="deck-base">에 그대로 인라인한다.
+ * (python3 check_deck.py <slug> --sync 가 넣어 준다.) 수정 금지. 확장은 팩 스크립트에서 이벤트·API로 한다.
+ *
+ * 마크업  <div class="deck"><section class="slide" data-title="시장 규모" [data-theme="dark"] [data-steps="n"] [data-num="off"]>
+ *           … <aside class="notes">발표자 노트</aside></section> …</div>
+ * 캔버스  논리 1600×900px. 뷰포트에 맞춰 scale하고 남는 쪽은 --deck-letterbox로 채운다.
+ * 빌드    [data-step="1..n"]: 현재 단계 ≥ n이면 .on. 슬라이드에는 data-at="현재 단계".
+ *         기본 연출은 페이드(특이성 0). data-build="custom"이면 .on만 붙고 연출은 팩 CSS 몫. JS 전용 단계 수는 slide[data-steps].
+ * 조작    → Space PageDown ↓ 클릭 스와이프: 다음 빌드, 끝나면 다음 장 / ← PageUp ↑: 이전(앞 장은 빌드 완료 상태로)
+ *         Home End · 숫자+Enter 그 장 · F 전체화면 · S 발표자 보기(노트·다음 장·경과 시간·'새 창으로')
+ *         G 전체 장 그리드(화살표·Enter·클릭) · B 또는 . 화면 가림 · Esc 닫기
+ *         글쇠는 e.code 기준이라 한글 입력 상태에서도 동작한다.
+ *         input·select·textarea·contenteditable·[data-keys="own"]에 포커스가 있으면 키·스와이프를 가로채지 않는다.
+ *         a·button·label·input·[data-no-advance] 클릭은 넘기지 않는다.
+ * 주소    #/7(1부터) 동기화, 딥링크로 열 수 있다.
+ * 모드    ?export: 전 장을 최종 빌드로 세로 적층, 전환·애니메이션 없음(렌더·PDF용). 인쇄(@page 1600×900)도 같은 상태로 바꾼다.
+ *         prefers-reduced-motion: 전환 없음, 장에 들어가면 빌드가 끝난 상태.
+ * 이벤트  슬라이드 요소에서 발생하고 버블링된다. e.detail =
+ *         slidechange {index, from, prev, slide, step, steps, total, dir, instant}
+ *         stepchange  {index, from(직전 단계, -1=장 진입), slide, step, steps, total, dir, instant}
+ *         instant=true면 애니메이션·타이머 없이 그 단계의 최종 상태를 그린다(export·인쇄·그리드·뒤로 가기·reduced-motion).
+ *         핸들러는 (slide, step)만으로 상태를 다시 그릴 수 있어야 한다(멱등). 엔진 시작은 DOMContentLoaded라
+ *         팩 스크립트가 엔진 뒤에 있어도 첫 이벤트를 받는다.
+ * API     Deck.go(i[,step]) next() prev() · index step total steps(i) slides exporting reduced
+ *         Deck.on(type, fn(detail, e)) · grid([bool]) presenter([bool]) fullscreen()
+ * CSS 훅  .slide.is-active|is-past|is-future · .deck[data-theme=현재 장 data-theme] · .deck.is-grid
+ *         html.deck-export · html.deck-presenting · html[data-deck-ready]
+ */
+(() => {
+'use strict';
+const D = document, H = D.documentElement, W = window;
+const EXP = new URLSearchParams(location.search).has('export');
+const RMQ = W.matchMedia('(prefers-reduced-motion: reduce)'), RM = () => RMQ.matches;
+const OWN = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-keys="own"]';
+const pad = n => String(n).padStart(2, '0');
+const mk = (tag, cls, html) => { const e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fire = (type, sl, d) => sl.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: d }));
+const PANEL = '<header><b class="dp-pos"></b><button type="button" class="dp-time" title="눌러서 0부터 다시">00:00</button></header>' +
+  '<p class="dp-step"></p><div class="dp-notes"></div><p class="dp-next"></p>' +
+  '<footer><button type="button" class="dp-pop">새 창으로</button><button type="button" class="dp-close">닫기 · S</button></footer>';
+let deck, slides = [], STEPS = [], N = 0, cur = -1, step = 0;
+let isGrid = false, gsel = 0, gcols = 5, pres = false, pw = null, t0 = 0, timer = 0;
+let buf = '', bufT = 0, swiped = 0, tx = 0, ty = 0, panel, live, gotoEl, bar, gl;
+
+const stepsOf = sl => Math.max(+sl.dataset.steps || 0, ...[...sl.querySelectorAll('[data-step]')].map(e => +e.dataset.step || 0));
+function paint(i, s) {
+  const sl = slides[i]; sl.dataset.at = s;
+  sl.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
+}
+function finalize(i) {
+  const sl = slides[i], d = { index: i, slide: sl, step: STEPS[i], steps: STEPS[i], total: N, dir: 0, instant: true };
+  paint(i, STEPS[i]);
+  fire('slidechange', sl, Object.assign({ from: -1, prev: null }, d));
+  fire('stepchange', sl, Object.assign({}, d, { from: -1 }));
+}
+function go(i, s = 0, o = {}) {
+  if (!N || EXP) return;
+  i = Math.max(0, Math.min(N - 1, i | 0));
+  const max = STEPS[i], inst = !!o.instant || EXP || RM();
+  s = RM() ? max : Math.max(0, Math.min(max, s | 0));
+  const base = { index: i, slide: slides[i], step: s, steps: max, total: N, instant: inst };
+  if (i !== cur) {
+    const from = cur, dir = o.dir != null ? o.dir : Math.sign(i - from);
+    slides.forEach((sl, k) => {
+      const a = k === i;
+      sl.classList.toggle('is-active', a); sl.classList.toggle('is-past', k < i); sl.classList.toggle('is-future', k > i);
+      sl.inert = !a && !isGrid; sl.setAttribute('aria-hidden', String(!a));
+    });
+    cur = i; step = s; paint(i, s);
+    deck.dataset.theme = slides[i].dataset.theme || '';
+    fire('slidechange', slides[i], Object.assign({ from, prev: slides[from] || null, dir }, base));
+    fire('stepchange', slides[i], Object.assign({ from: -1, dir }, base));
+    live.textContent = `${i + 1} / ${N} · ${slides[i].dataset.title || ''}`;
+    if (location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+  } else if (s !== step) {
+    const from = step; step = s; paint(i, s);
+    fire('stepchange', slides[i], Object.assign({ from, dir: Math.sign(s - from) }, base));
+  }
+  if (bar) bar.style.width = ((cur + 1) / N * 100) + '%';
+  fillPanel();
+}
+function next() { if (step < STEPS[cur] && !RM()) go(cur, step + 1); else if (cur < N - 1) go(cur + 1, 0, { dir: 1 }); }
+function prev() { if (step > 0 && !RM()) go(cur, step - 1); else if (cur > 0) go(cur - 1, STEPS[cur - 1], { dir: -1, instant: true }); }
+const hashIdx = () => { const m = /^#\/(\d+)/.exec(location.hash); return m ? Math.max(0, Math.min(N - 1, m[1] - 1)) : null; };
+
+function fit() {
+  if (EXP || !deck) return;
+  const aw = innerWidth - (pres ? panel.offsetWidth : 0);
+  deck.style.setProperty('--deck-scale', Math.min(aw / 1600, innerHeight / 900));
+  deck.style.setProperty('--deck-cx', aw / 2 + 'px');
+}
+
+/* G — 슬라이드 자체를 축소 배치한다(복제 없음). 다른 장은 최종 빌드 상태로 보인다. */
+function grid(v = !isGrid) {
+  if (EXP || v === isGrid) return;
+  isGrid = v; deck.classList.toggle('is-grid', v);
+  if (v) {
+    slides.forEach((sl, i) => { sl.inert = false; if (i !== cur) finalize(i); });
+    gsel = cur; layout();
+  } else {
+    slides.forEach((sl, i) => { sl.style.transform = ''; sl.inert = i !== cur; sl.classList.remove('is-sel'); });
+    gl.textContent = '';
+  }
+}
+function layout() {
+  gcols = N <= 12 ? 4 : N <= 20 ? 5 : 6;
+  const gap = 20, lab = 30, mx = 60, tw = (1600 - mx * 2 - gap * (gcols - 1)) / gcols, sc = tw / 1600, th = 900 * sc;
+  const rows = Math.ceil(N / gcols), top = Math.max(20, (900 - rows * (th + lab) - (rows - 1) * gap / 2) / 2);
+  deck.style.setProperty('--deck-gsc', sc); gl.textContent = '';
+  slides.forEach((sl, i) => {
+    const x = mx + (i % gcols) * (tw + gap), y = top + Math.floor(i / gcols) * (th + lab + gap / 2);
+    sl.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
+    const l = gl.appendChild(mk('span', '', `${pad(i + 1)}  ${sl.dataset.title || ''}`));
+    l.style.cssText = `left:${x}px;top:${y + th + 7}px;width:${tw}px`;
+  });
+  select(gsel);
+}
+const select = i => { gsel = Math.max(0, Math.min(N - 1, i)); slides.forEach((sl, k) => sl.classList.toggle('is-sel', k === gsel)); };
+function pick(i) { grid(false); if (i !== cur) go(i, 0); }
+
+/* S — 발표자 보기: 화면 오른쪽 패널, '새 창으로'를 누르면 별도 창(듀얼 모니터용) */
+const panels = () => [pres && panel, pw && !pw.closed && pw.document.querySelector('.deck-panel')].filter(Boolean);
+function fillPanel() {
+  const ps = panels(); if (!ps.length) return;
+  const sl = slides[cur], nx = slides[cur + 1], n = sl.querySelector('.notes');
+  ps.forEach(p => {
+    p.querySelector('.dp-pos').textContent = `${pad(cur + 1)} / ${pad(N)} · ${sl.dataset.title || ''}`;
+    p.querySelector('.dp-step').textContent = STEPS[cur] ? `빌드 ${step} / ${STEPS[cur]}` : '빌드 없음';
+    p.querySelector('.dp-notes').innerHTML = n ? n.innerHTML : '<p>노트 없음</p>';
+    p.querySelector('.dp-next').textContent = nx ? `다음 → ${pad(cur + 2)} · ${nx.dataset.title || ''}` : '마지막 장';
+  });
+  clock();
+}
+function clock() {
+  const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  panels().forEach(p => { p.querySelector('.dp-time').textContent = `${pad(s / 60 | 0)}:${pad(s % 60)}`; });
+}
+function startClock() { if (!t0) t0 = Date.now(); clearInterval(timer); timer = setInterval(clock, 1000); }
+function presenter(v = !pres) {
+  if (EXP) return;
+  pres = v; panel.hidden = !v; H.classList.toggle('deck-presenting', v);
+  if (v) startClock(); else if (!pw || pw.closed) clearInterval(timer);
+  fit(); fillPanel();
+}
+function wire(p, win) {
+  p.querySelector('.dp-time').onclick = () => { t0 = Date.now(); clock(); };
+  p.querySelector('.dp-pop').onclick = popout;
+  p.querySelector('.dp-close').onclick = () => (win === W ? presenter(false) : win.close());
+}
+function popout() {
+  try {
+    const w = W.open('', 'deck-presenter', 'width=960,height=680');
+    if (!w) return;
+    const css = (D.getElementById('deck-base') || {}).textContent || '';
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 보기 · ${D.title}</title><style>${css}</style></head><body class="deck-pw"><aside class="deck-panel" aria-label="발표자 보기">${PANEL}</aside></body></html>`);
+    w.document.close();
+    pw = w; wire(w.document.querySelector('.deck-panel'), w);
+    w.addEventListener('keydown', onKey);
+    w.addEventListener('pagehide', () => { if (pw === w) pw = null; });
+    presenter(false); startClock(); fillPanel();
+  } catch (e) { pw = null; }
+}
+function fullscreen() {
+  if (D.fullscreenElement || D.webkitFullscreenElement) (D.exitFullscreen || D.webkitExitFullscreen).call(D);
+  else { const f = H.requestFullscreen || H.webkitRequestFullscreen, r = f && f.call(H); if (r && r.catch) r.catch(() => {}); }
+}
+function setBuf(v) {
+  buf = v.slice(-3); gotoEl.textContent = buf ? '→ ' + buf : ''; gotoEl.classList.toggle('on', !!buf);
+  clearTimeout(bufT); if (buf) bufT = setTimeout(() => setBuf(''), 2500);
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target && e.target.closest ? e.target : null, c = e.code, k = e.key;
+  if (t && t.closest(OWN)) return;
+  if (t && t.closest('button,a[href],summary') && (k === 'Enter' || c === 'Space')) return;
+  if (isGrid) {
+    const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: gcols, ArrowUp: -gcols }[c];
+    if (mv) select(gsel + mv);
+    else if (k === 'Enter' || c === 'Space') pick(gsel);
+    else if (c === 'Escape' || c === 'KeyG') grid(false);
+    else return;
+    return e.preventDefault();
+  }
+  const dg = /^(?:Digit|Numpad)(\d)$/.exec(c);
+  if (dg) { setBuf(buf + dg[1]); return e.preventDefault(); }
+  if (k === 'Enter' && buf) { go(+buf - 1, 0); setBuf(''); return e.preventDefault(); }
+  if (k === 'Backspace' && buf) { setBuf(buf.slice(0, -1)); return e.preventDefault(); }
+  switch (c) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': case 'Space': next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': prev(); break;
+    case 'Home': go(0); break;
+    case 'End': go(N - 1); break;
+    case 'KeyF': fullscreen(); break;
+    case 'KeyS': if (pw && !pw.closed) { pw.close(); pw = null; } else presenter(); break;
+    case 'KeyG': grid(); break;
+    case 'KeyB': case 'Period': H.classList.toggle('deck-black'); break;
+    case 'Escape': if (buf) setBuf(''); else if (H.classList.contains('deck-black')) H.classList.remove('deck-black'); else if (pres) presenter(false); else return; break;
+    default: return;
+  }
+  e.preventDefault();
+}
+
+function init() {
+  deck = D.querySelector('.deck'); if (!deck) return;
+  slides = [...deck.children].filter(e => e.classList.contains('slide')); N = slides.length; STEPS = slides.map(stepsOf);
+  deck.setAttribute('role', 'region'); deck.setAttribute('aria-roledescription', '프레젠테이션'); deck.setAttribute('aria-label', D.title);
+  slides.forEach((sl, i) => {
+    sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', '슬라이드');
+    sl.setAttribute('aria-label', `${i + 1} / ${N} · ${sl.dataset.title || ''}`);
+    if (sl.dataset.num !== 'off') sl.appendChild(mk('span', 'deck-num', `${pad(i + 1)} / ${pad(N)}`)).setAttribute('aria-hidden', 'true');
+  });
+  live = D.body.appendChild(mk('div', 'deck-sr')); live.setAttribute('aria-live', 'polite');
+  if (EXP) { H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); H.dataset.deckReady = '1'; return; }
+  const ui = deck.appendChild(mk('div', 'deck-ui', '<div class="deck-progress"><i></i></div><div class="deck-goto" aria-hidden="true"></div>'));
+  bar = ui.querySelector('i'); gotoEl = ui.querySelector('.deck-goto');
+  gl = deck.appendChild(mk('div', 'deck-gl')); gl.setAttribute('aria-hidden', 'true');
+  panel = D.body.appendChild(mk('aside', 'deck-panel', PANEL)); panel.hidden = true; panel.setAttribute('aria-label', '발표자 보기'); wire(panel, W);
+  W.addEventListener('resize', fit); D.addEventListener('fullscreenchange', fit);
+  D.addEventListener('keydown', onKey);
+  D.addEventListener('click', e => {
+    const t = e.target; if (!t.closest || Date.now() - swiped < 500) return;
+    if (isGrid) { const sl = t.closest('.slide'); if (sl) pick(slides.indexOf(sl)); return; }
+    if (t.closest('.deck-panel,a,button,input,select,textarea,label,summary,[data-no-advance],[data-keys="own"]')) return;
+    if (String(W.getSelection ? W.getSelection() : '')) return;
+    next();
+  });
+  D.addEventListener('touchstart', e => { const p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  D.addEventListener('touchend', e => {
+    if (isGrid || (e.target.closest && e.target.closest(OWN + ',.deck-panel'))) return;
+    const p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = Date.now(); dx < 0 ? next() : prev(); }
+  }, { passive: true });
+  W.addEventListener('hashchange', () => { const h = hashIdx(); if (h != null && h !== cur) go(h, 0); });
+  W.addEventListener('beforeprint', () => { if (isGrid) grid(false); H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); });
+  W.addEventListener('afterprint', () => { H.classList.remove('deck-export'); const i = cur, s = step; cur = -1; go(i, s, { instant: true, dir: 0 }); });
+  fit();
+  const h = hashIdx(); go(h == null ? 0 : h, 0, { dir: 0 });
+  H.dataset.deckReady = '1';
+}
+
+W.Deck = {
+  go: (i, s) => go(i, s || 0), next, prev,
+  get index() { return cur; }, get step() { return step; }, get total() { return N; },
+  steps: i => STEPS[i == null ? cur : i] || 0, get slides() { return slides; },
+  exporting: EXP, get reduced() { return RM(); },
+  on: (type, fn) => D.addEventListener(type, e => fn(e.detail, e)),
+  grid: v => grid(v), presenter: v => presenter(v), fullscreen
+};
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+})();
+</script>
+<script>
+(()=>{
+'use strict';
+const st=document.querySelector('.deck');
+const DATA={
+  year:1962,wall:412,kept:358,siteW:80,siteD:53.5,
+  court:[[0,24],[70,24],[70,29],[80,29],[80,51.5],[0,51.5]],
+  opening:['2027.10','2028.06','2029.03'],
+  market:{perSide:6,aisle:4,canopy:3,trialPerSide:2},
+  work:{perSide:6,width:4,depth:5,corridor:3},
+  hours:[['설치',7,9],['장터',9,15],['철수',15,17]],
+  get phases(){return [[this.opening[0],'마당과 카페'],[this.opening[1],'공동 작업장 '+this.work.perSide*2+'실'],[this.opening[2],'사일로 전망대']]}
+};
+const area=P=>Math.abs(P.reduce((n,[x,y],i)=>{const [a,b]=P[(i+1)%P.length];return n+x*b-y*a},0)/2);
+const rate=Math.round(100*DATA.kept/DATA.wall),num=n=>n.toLocaleString('ko-KR');
+const plaza=area(DATA.court),site=DATA.siteW*DATA.siteD;
+const {market:mart,work,hours}=DATA, share=(100*plaza/site).toFixed(1);
+const month=s=>s.split('.')[0]+'년 '+Number(s.split('.')[1])+'월';
+const words={...DATA,rate,share,site:num(site),plaza:num(plaza),rest:num(site-plaza),repair:DATA.wall-DATA.kept,
+  dates:DATA.phases.map(([date,where])=>month(date)+' '+where).join(', '),
+  roomRow:work.perSide,rooms:work.perSide*2,row:mart.perSide,stands:mart.perSide*2,aisle:mart.aisle,
+  trial:mart.trialPerSide*2,sales:hours[1][2]-hours[1][1],shift:hours[2][2]-hours[0][1],
+  first:month(DATA.opening[0]),last:DATA.opening[2],close:hours[2][2]+'시'};
+const blue='var(--draft)',foam='var(--board)',shadow='var(--shadow)',tan='var(--cork)',ink='var(--ink)',
+ ivory='var(--paper)',pale='var(--pale)',lead='var(--muted)',cobalt='var(--code)',stone='var(--edge)';
+const style=getComputedStyle(document.documentElement),paintToken=key=>style.getPropertyValue('--'+key).trim();
+
+const PI=Math.PI,deg=PI/180,cq=n=>+(16*n).toFixed(5)+'px',rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const rect=(x,y,w,h,c,a=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" opacity="${a}"/>`;
+const path=(d,c,w=.08,f='none',etc='')=>`<path d="${d}" fill="${f}" stroke="${c}" stroke-width="${w}" ${etc}/>`;
+const disk=(x,y,r,c,a=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${a}"/>`;
+const use=(id,x,y,w,h)=>`<use href="#c21-${id}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+const svg=(w,h,d)=>`<svg aria-hidden="true" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${d}</svg>`;
+const pigment=id=>'url(#c21-'+id+')';
+const legend=(x,y,txt,size=1,c=ink,anchor='middle')=>`<text x="${x}" y="${y}" fill="${c}" font-family="var(--mono)" font-weight="500" font-size="${size}" text-anchor="${anchor}">${txt}</text>`;
+// 활자는 면의 두 배 크기로 조판하고, 모형 좌표로 환산해 붙인다.
+const label=(x,y,sz,str,cl='')=>`<span class="type ${cl}" style="left:${cq(2*x)};top:${cq(2*y)};font-size:${cq(2*sz)}">${str}</span>`;
+let seed=213721;
+function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+function grain(n,b){
+  const dots=rep(5,k=>path(rep(n,()=>`M${~~(random()*128)} ${~~(random()*128)}l${(random()*b+.4).toFixed(1)} ${((random()-.5)*b).toFixed(1)}`),[paintToken('tone-21'),paintToken('tone-22'),paintToken('tone-23'),paintToken('tone-24'),paintToken('tone-25')][k],.55+b*.26));
+  return 'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128">'+dots+'</svg>')+'")';
+}
+st.style.setProperty('--fibre',grain(255,1.4));
+st.style.setProperty('--chip',grain(165,3.4));
+
+// x 오른쪽, h 높이, z 관객 쪽. 모형 1단위는 실물 600mm.
+let solids=[];
+function panel(x,h,z,w,d,rotation,bg,inside='',cl='',q=1){
+  const tr=`translate3d(${cq(x)},${cq(-h)},${cq(z)}) ${rotation} scale(${1/q})`;
+  solids.push(`<div class="plane ${cl}" style="width:${cq(w*q)};height:${cq(d*q)};transform:${tr};background:${bg||'transparent'}">${inside}</div>`);
+}
+const front=(x,h,z,w,d,...a)=>panel(x,h,z,w,d,'',...a);
+const right=(x,h,z,w,d,...a)=>panel(x,h,z,w,d,'rotateY(90deg)',...a);
+const left=(x,h,z,w,d,...a)=>panel(x,h,z,w,d,'rotateY(-90deg)',...a);
+const lid=(x,h,z,w,d,...a)=>panel(x,h,z,w,d,'rotateX(90deg)',...a);
+function block(x,y,z,w,h,d,top='var(--paper)',face='var(--plinth)',end='var(--edge)',cl=''){
+  lid(x,y+h,z,w,d,top,'',cl);
+  front(x,y+h,z+d,w,h,face,'',cl);
+  right(x+w,y+h,z+d,d,h,end,'',cl);
+  left(x,y+h,z,d,h,face,'',cl);
+}
+const seam=(h,top=true)=>`linear-gradient(${top?180:0}deg,rgba(61,53,42,.28),rgba(61,53,42,0) ${cq(h)})`;
+const crisp='linear-gradient(var(--paper),var(--tone-26))';
+const edge='linear-gradient(var(--tone-27),var(--tone-28))';
+
+const beginSite=solids.length;
+// 모형 받침. 그림자 벡터는 높이 h마다 (+.42h, −.28h).
+lid(-51.08,-2.22,-38.62,104,68,'var(--tone-29)','','cast');
+function foot(x,z,w,d,a=.8){
+  return `<g opacity="${a}">`+rect(x-.55,z-.55,w+1.1,d+1.1,'var(--tone-30)',.07)
+    +rect(x-.19,z-.19,w+.38,d+.38,'var(--tone-31)',.2)+rect(x,z+d,w,.86,pigment('seam'))+'</g>';
+}
+const grove=[[-41.7,3,9,3.9],[-37.2,12.4,7.3,3.35],[-44.8,18.9,11.2,4.6],
+             [43.8,1.55,8.3,3.4],[39,10,11.6,4.36],[32.1,18,7.2,3.15],[42.7,22.5,9.2,4.1]];
+const people=[[.2,0,1,2.9,0],[6.5,1.8,-3.4,2.76,1],[10.1,0,5,2.9,0],
+              [28.1,0,8.3,2.67,1],[29.4,0,9.1,2.94,0],[-34.3,0,21.9,2.8,1],[35.6,0,-35.2,2.9,1]];
+let floor=rect(0,0,104,68,pigment('ground'))+'<g transform="translate(52 38)">';
+floor+=path('M-52 -2H52M-52 4.3H52M-52 28.3H52M-33 -38V30M25.5 -38V30M34 -38V30M-52 -35.4H52M-52 -29H52M49 -38V30','var(--tone-32)',.046);
+for(const [x,z] of [[-47,1],[29.6,4.3],[31,26],[-33,27.8],[46,-34.7]]){
+  floor+=path(`M${x-.7} ${z}h1.4m-.7-.7v1.4`,ink,.065);
+}
+floor+=path('M-45 -25L-28 -38H40L44 -12.3L33 -5H-27L-32 -11L-39 -8Z','none',0,shadow);
+floor+=foot(-27,-34,60,29)+foot(-43,-30,9,10)+foot(1,-5,32.6,3.35)
+   +foot(2,-1.65,10.8,4.8)+path('M12.8 3.15l.78-.51V-2h-.78Z M33.6-1.65l.76-.52V-5h-.76Z','none',0,'var(--tone-33)');
+floor+=disk(-38.4,-13.8,8.3,pigment('contact'));
+floor+='<g class="cast-figures">';
+for(const [x,z,h,r] of grove){
+  floor+=disk(x,z,r*.83,pigment('contact'),.62)
+    +path(`M${x} ${z}l${.42*h} ${-.28*h}`,'var(--tone-34)',.28)
+    +disk(x+.42*h,z-.28*h,r*.96,shadow,.93);
+}
+for(const [x,y,z,h] of people)if(!y)floor+=disk(x,z,.63,pigment('contact'))+path(`M${x} ${z}l${.42*h} ${-.28*h}`,'var(--tone-35)',.45);
+floor+='</g>';
+const benches=[[-36.3,5,5.2],[26.45,18.75,4.2],[38,5.5,5.15]];
+for(const [x,z,w] of benches)floor+=foot(x,z,w,1.05);
+lid(-52,0,-38,104,68,foam,svg(104,68,floor+'</g>'),'paper');
+front(-52,0,30,104,2.15,`linear-gradient(var(--tone-36) 0 19%,var(--tone-37) 19% 23%,${tan} 23% 88%,var(--tone-38) 88% 94%,var(--tone-39) 94%)`,'','cork');
+right(52,0,30,68,2.15,'linear-gradient(var(--tone-40) 0 19%,var(--tone-41) 19% 23%,var(--tone-42) 23% 88%,var(--tone-43) 88% 94%,var(--tone-44) 94%)','','cork');
+left(-52,0,-38,68,2.15,tan,'','cork');
+
+const endBase=solids.length;
+// 마당의 배치도. m 단위의 필지·경계와 축척 막대를 같은 비율로 축소한다.
+const k=.31,ox=1.1,oy=2.45,ww=DATA.siteW*k,dd=DATA.siteD*k;
+const court='M'+DATA.court.map(([x,z])=>[x*k,z*k].join(' ')).join('L')+'Z';
+let map=`<g transform="translate(${ox} ${oy})">`;
+map+=path(`M0 0H${ww}V${dd}H0ZM0 0V-1.1M${ww} 0V-1.1`,ink,.062,'none','stroke-dasharray=".36 .18"')
+  +path(`M-.35 -.65H${ww+.38}M-.21 -.42l.42-.46M${ww-.21} -.42l.42-.46`,ink,.064)
+  +rect(ww/2-2.35,-1.4,4.7,1.23,foam)+legend(ww/2,-.43,DATA.siteW.toFixed(1)+' m',.92)
+  +path(court,blue,.102,'var(--pale)')
+  +rect(6.8,.84,11.16,5.394,pigment('hatch'))
+  +path('M6.8.84h11.16v5.394H6.8ZM10.52.84v5.394M14.24.84v5.394M12.01 6.24v.67h6.06v-.67M12.3 6.91v.9h1.96v-.9',blue,.1)
+  +path('M12.3 7.15h1.96M12.3 7.38h1.96M12.3 7.61h1.96',blue,.055)
+  +rect(3.8,1.56,1.76,1.81,ink)+disk(4.71,4.64,1.18,ink)+disk(4.71,4.64,.97,foam)
+  +path('M3.2 0V16.57M20.9 0V16.57M0 14.85H24.8M1.1 0V16.57M0 6.23H24.8M18.98 0V16.57',blue,.047,'none','opacity=".64" stroke-dasharray=".31 .22"')
+  +path('M21.19 4.65l.52-2.3.55 2.3-.55-.45Z','none',0,ink)+legend(21.72,1.93,'N',.93)
+  +path('M13.26 15.4V8.38m-.45.64.45-.64.45.64',blue,.1,'none','stroke-dasharray=".45 .16"');
+for(const [x,y,r] of [[2.2,9.75,.54],[3.35,10.1,.47],[3,11.39,.59],[2.4,13.23,.77],[4.42,13.31,.62],[18.21,13.23,.61],[19.61,12.35,.84],[19.36,10.04,.58],[17.92,10.42,.62],[22.48,12.98,.53],[23.6,13.62,.65]]){
+  map+=disk(x,y,r+.062,blue)+disk(x,y,r,'var(--tone-45)')+path(`M${x-.18} ${y}h.36m-.18-.18v.36`,blue,.048);
+}
+map+=rect(5.43,9.4,6.1,3.55,'var(--tone-46)')+path('M5.43 9.4H11.53V12.95H5.43Z',blue,.056);
+map+=`<text x="8.48" y="11.55" text-anchor="middle" font-family="var(--kr)" font-size="1.13" font-weight="700" fill="${blue}">열린 마당</text>`;
+map+=`</g>`+rect(1.1,20.5,3.1,.29,ink)+rect(7.3,20.5,3.1,.29,ink)
+  +path('M1.1 20.25v.56h12.4v-.56m-9.3 0v.56m3.1-.56v.56m3.1-.56v.56',ink,.068)
+  +legend(14.15,20.95,'40 m',.97,ink,'start')
+  +path('M26.55 2.45V19.04M26.29 2.71l.52-.52M26.29 19.3l.52-.52',ink,.061)
+  +`<g transform="translate(26.55 10.75) rotate(-90)">`+rect(-2.23,-.7,4.46,1.4,foam)+legend(0,.34,DATA.siteD.toFixed(1)+' m',.93)+'</g>';
+const yardType=label(29.1,1.55,2.87,'쌀을 나르던 자리에<br>장터가 열립니다','head')
+  +label(29.05,9.32,4.98,num(plaza)+'<small>㎡</small>','val')
+  +label(29.28,15.13,1.16,`대지 ${num(site)}㎡ 중 ${(100*plaza/site).toFixed(1)}%를 마당으로 씁니다.`)
+  +label(29.28,18.05,1.2,'장날이 아닌 날에도 이웃이 오갈 수 있게<br>길과 마당 사이의 담을 걷어냅니다.','body');
+lid(-31.5,.045,5,55,23,'',svg(55,23,map)+'<div class="yard-type">'+yardType+'</div>','',2);
+
+
+const beginMill=solids.length;
+// 남측 입면. 한 장의 외피에서 문과 세 창을 도려내고, 780mm 뒤에 창틀을 둔다.
+const arch=(x,y,r,h)=>`M${x-r} ${y+h}V${y+r}a${r} ${r} 0 0 1 ${2*r} 0v${h-r}Z`;
+const ay=4.92,aw=4.4,ah=10.4,pitch=6.4;
+const bays=[42.65,49.05,55.45];
+let cut='M0 0H60V20H0ZM28.55 5.15h8.85V18.2h-8.85Z',draft='';
+for(const u of bays){
+  const X=u-27,hh=20-ay;
+  cut+=arch(u,ay,aw/2,ah);
+  // 창턱, 양쪽 인방 받침, 반원형 인방의 안쪽 면.
+  right(X-2.2,hh-2.2,-5,1.33,8.21,'linear-gradient(90deg,var(--tone-47),var(--tone-48))');
+  left(X+2.2,hh-2.2,-6.33,1.33,8.21,'linear-gradient(90deg,var(--tone-49),var(--tone-50))');
+  for(let j=0;j<10;j++){
+    const a=PI*j/10;
+    panel(X-2.2*Math.cos(a),hh-2.2+2.2*Math.sin(a),-6.32,4.4*Math.sin(PI/20)+.035,1.33,
+      `rotateZ(${-81+j*18}deg) rotateX(90deg)`,'linear-gradient(var(--tone-51),var(--tone-52))','','both');
+  }
+  lid(X-2.21,hh-ah,-6.33,4.42,1.65,'linear-gradient(var(--tone-53),var(--paper))');
+  front(X-2.5,hh-ah,-4.69,5,.23,'var(--tone-54)');
+  front(X-2.2,hh,-6.31,aw,ah,'',svg(aw,ah,use('fan',0,0,aw,ah)),'',2);
+  draft+=path(arch(u,ay,2.2,ah)+arch(u,ay-.49,2.69,ah+.49),blue,.114,pigment('hatch'),'fill-rule="evenodd"')
+    +path(`M${u-2.61} ${ay+ah+.26}h5.22M${u} 3.73v.86m-.37-.5h.74`,blue,.084);
+  for(let j=0;j<=12;j++){
+    const a=PI*j/12;
+    draft+=path(`M${u+2.2*Math.cos(a)} ${ay+2.2-2.2*Math.sin(a)}l${.49*Math.cos(a)} ${-.49*Math.sin(a)}`,blue,.046);
+  }
+  draft+=path(`M${u-3.2} 1.39V17.52`,blue,.044,'none','stroke-dasharray=".52 .2 .09 .2"')
+    +legend(u,2.04,num(pitch*600),.97,blue);
+}
+const doorBg=rect(0,0,8.88,13.12,'var(--slate)')+rect(.22,.24,8.44,2.28,pigment('glass'))
+  +path('M.19 2.5H8.69M.19 1.4H8.69'+rep(6,i=>`M${.19+i*1.7} .22V2.5`),'var(--tone-55)',.1)
+  +path('M.19 2.59V.2h8.5v2.39M4.2 2.6v10.5','var(--tone-56)',.17)
+  +rect(.13,2.65,3.8,10.4,'var(--tone-57)')+rect(.13,2.65,3.8,10.4,pigment('rib'))
+  +rect(6.88,2.65,1.89,10.4,'var(--tone-58)')+rect(6.88,2.65,1.89,10.4,pigment('rib'))
+  +path('M.27 2.87H3.8V12.9H.27ZM.27 2.87 3.8 7.8.27 12.9M.27 7.8H3.8M7 2.87h1.63V12.9H7Z','var(--tone-59)',.14)
+  +rect(0,0,8.88,4,pigment('seam'))+rect(0,2.65,8.88,2.6,pigment('seam'));
+front(1.53,14.87,-6.38,8.89,13.12,'var(--tone-60)',svg(8.89,13.12,doorBg),'',2);
+right(1.55,14.85,-5,1.39,13.1,'linear-gradient(90deg,var(--tone-61),var(--tone-62))');
+left(10.4,14.85,-6.39,1.39,13.1,'linear-gradient(90deg,var(--tone-63),var(--tone-64))');
+lid(1.55,14.85,-6.38,8.85,1.39,'var(--tone-65)','','both');
+lid(1.54,1.8,-6.4,8.88,1.41,edge);
+draft+=path('M28.08 17.96V4.62H37.87V17.96M28.53 18.04V5.14H37.42V18.04M27.8 4.09h10.4',blue,.104)
+  +path('M28.2 4.61v-1.9m9.52 1.9v-1.9M28.22 3.16h1.87m5.74 0h1.89M27.9 3.46l.6-.6m8.93.6.6-.6',blue,.066)
+  +legend(32.96,3.47,num(8.85*600),.97,blue)
+  +path('M39.06 2.47H59.17M39.06 16.92H59.17M58.65 1.39V17.52M39.08 7.12h.83m18.17 0h1.03',blue,.074)
+  +path(rep(4,i=>`M${39.12+6.4*i} 2.78l.66-.66M${39.12+6.4*i} 17.23l.66-.66`),blue,.1)
+  +path('M39.45 17.85h5.21m8.78 0h5.21m-19.2-.43v.85m19.2-.85v.85',blue,.063)
+  +legend(49.05,18.17,num(bays.length*pitch*600)+' mm',.97,blue);
+const faceArt=path(cut,'none',0,pigment('facade'),'fill-rule="evenodd"')
+  +rect(0,0,60,.92,pigment('seam'))+rect(0,18.89,60,1.11,'var(--tone-66)')
+  +rect(0,18.92,60,.09,'var(--tone-67)')
+  +path('M.68 0V20M26.98 0V20M59.33 0V20M0 18.86h60','var(--tone-68)',.049)
+  +path(rep(11,i=>`M${i*5.4+.72} 19v1`),'var(--tone-69)',.055)
+  +rect(27.32,4.13,11.43,.53,pigment('seam'))+draft;
+const facadeType=label(2.57,2.13,3.22,`${DATA.year}년에 쌓은<br>벽돌을 살립니다`,'head')
+  +label(2.35,11.13,5.43,rate+'%','val')
+  +label(15.56,12.29,1.25,'외벽 보존율')
+  +label(15.56,14.43,1.24,`${DATA.wall}㎡ 중 ${DATA.kept}㎡`,'body');
+const faceIndex=solids.length;
+front(-27,20,-5,60,20,'',svg(60,20,faceArt)+facadeType,'',2);
+front(-27,20,-7.45,60,20,'var(--tone-70)');
+left(-27,20,-34,29,20,'var(--tone-71)','','paper');
+panel(33,20,-34,60,20,'rotateY(180deg)','var(--tone-72)');
+block(-27.18,0,-5.03,27.04,1.03,.42,'var(--tone-73)','var(--tone-74)','var(--tone-75)');
+block(-27.18,1,-5.04,.72,19,.43,foam,'var(--tone-76)','var(--tone-77)');
+block(32.43,1.8,-5.02,.71,18.2,.41,foam,'var(--tone-78)','var(--tone-79)');
+block(.06,1.8,-5.02,.57,18.2,.34,foam,'var(--tone-80)','var(--tone-79)');
+
+// 하역장 차양과 삼각 브래킷
+for(const x of [1.16,10.82]){
+  right(x,15.94,-1.89,3.21,2.6,'',svg(3.21,2.6,path('M.09.05 3.09 2.34V.05Z M1.47.05v1.04','var(--tone-81)',.14)),'both');
+}
+block(.21,15.82,-5,11.68,.35,3.24,crisp,'var(--tone-82)','var(--tone-83)');
+front(.22,16.19,-1.734,11.66,.13,blue);
+front(1.03,15.79,-4.968,9.98,3.56,'linear-gradient(var(--tone-84),var(--tone-85) 78%,transparent 79%)');
+
+// 6단의 챌판과 디딤판. 상부 하역장과 같은 높이에서 시작한다.
+block(1,0,-5,32.6,1.8,3.35,seam(.62)+',var(--tone-86)',seam(.41)+',var(--tone-87)','var(--tone-88)');
+front(1,1.81,-1.625,32.6,.19,'var(--tone-89)');
+for(let i=0;i<6;i++){
+  const H=1.8-i*.3,Z=-1.65+i*.8;
+  lid(2,H,Z,10.8,.81,seam(.31)+',var(--tone-90)');
+  front(2,H,Z+.8,10.8,.31,'linear-gradient(var(--tone-91),var(--tone-92) 70%,var(--tone-93))');
+  right(12.8,H,Z+.8,.81,H,'var(--tone-94)');
+  left(2,H,Z,.81,H,'var(--tone-95)');
+}
+for(const x of [2.17,12.63]){
+  right(x,3.37,3.17,4.9,3.48,'',svg(4.9,3.48,path('M.1 1.77 4.83.05M.13 1.78v1.44M2.43.95v1.57M4.79.06v1.53',blue,.099)),'both',2);
+}
+front(14.09,3.22,-1.94,18.69,1.48,'',svg(18.69,1.48,path('M0 .055H18.69M0 .79H18.69'+rep(8,i=>`M${.055+i*2.65} 0v1.48`),'var(--tone-96)',.088)),'both',2);
+for(const [x,z,w] of benches){
+  block(x+.6,0,z+.1,.35,.63,.82);block(x+w-.95,0,z+.1,.35,.63,.82);
+  block(x,.63,z,w,.22,1.05,'var(--tone-97)','var(--tone-98)','var(--tone-99)','cork');
+}
+
+
+// 동측 박공 아래 개방 순서. 세 개의 인출선 끝은 각각 빈 마당, 작업실, 전망대를 짚는다.
+const M=DATA.phases;
+let section=path('M1.6 17.45H27.58M6.4 17.39v-.31h.47v-.31h.47v-.31h.47v-.31h.47v-.31h.47v-.31h.47v-.31h11.8v2.17',blue,.072)
+  +path('M9.22 15.29v-3.13l3.93-1.18v1.18l3.93-1.18v1.18l3.94-1.18v4.31M9.22 12.16h11.8M13.15 12.16v3.13m3.93-3.13v3.13M9.22 13.67h11.8',blue,.103)
+  +path('M9.38 12.28 11.15 13.5l1.87-1.22m.29 0 1.86 1.22 1.77-1.22m.3 0 1.8 1.22 1.81-1.22M9.22 16.04h11.8M9.22 16.24h11.8',blue,.042)
+  +path('M21.03 12.07h2.1v5.31h3.21v-6.11l-1.6-.58-1.61.58v.8M23.13 11.4h3.21M23.13 12.25h3.21M23.13 15.76h3.21M23.13 16.02h3.21',blue,.096)
+  +path('M21.13 12.35h1.56v4.95H21.1ZM2 17.53H27.03V17.84H2Z',blue,.069,pigment('hatch'))
+  +path(rep(12,i=>`M${9.49+i*.96} 14.05v1M${9.49+i*.96} 13.8h.63v1.25`),blue,.034)
+  +path('M3.58 9.75v6.98M14.67 9.75v4.78M24.76 9.75v1.78',blue,.065,'none','stroke-dasharray=".16 .1"')
+  +disk(3.58,16.73,.15,blue)+disk(14.67,14.53,.15,blue)+disk(24.76,11.53,.15,blue)
+  +path('M1.8 5.03H27.2','var(--tone-100)',.035);
+let schedule=label(1.91,1.9,1.88,'마당부터 차례로 엽니다','head');
+M.forEach(([date,name],i)=>{
+  const x=[2,10.53,21.02][i];
+  schedule+=label(x,6.05,1.03,date,'val')+label(x,7.74,1.02,name);
+});
+const eastIndex=solids.length;
+right(33,20,-5,29,20,'linear-gradient(98deg,var(--tone-101),var(--tone-102))',
+  svg(29,20,rect(0,0,29,1.13,pigment('seam'))+rect(0,18.92,29,1.08,'var(--tone-103)')
+    +path('M.6 0V20M28.36 0V20M0 18.92h29','var(--tone-104)',.057)+section)+schedule,'paper',2);
+block(32.98,0,-34.09,.42,20,.7,foam,'var(--tone-105)','var(--tone-106)');
+
+// 채광창이 동쪽을 보는 톱날지붕. 처마와 용마루는 별개의 모서리 부재.
+const slope=Math.atan(.3)/deg,run=Math.hypot(20,6);
+for(let i=0;i<3;i++){
+  const x=-27+20*i;
+  const end=path('M0 6.17 20 0V6.17Z','none',0,'var(--tone-107)')
+    +path('M.15 6.02 19.86.08V6.05','var(--tone-40)',.11)
+    +path('M2.2 5.91 19.55.72V5.9Z','var(--tone-108)',.062,'var(--tone-109)')
+    +rect(15.9,2.86,2.45,1.98,'var(--tone-110)')
+    +path(rep(7,j=>`M16.04 ${3+j*.266}h2.19`),'var(--tone-111)',.093)
+    +path(rep(7,j=>`M16.04 ${3.08+j*.266}h2.19`),'var(--tone-1)',.083);
+  front(x,26,-5,20,6.17,'',svg(20,6.17,end),'',1.5);
+  panel(x+20,26,-34,20,6.1,'rotateY(180deg)','',svg(20,6.1,path('M0 0 20 6H0Z','none',0,'var(--tone-112)')));
+  const glass=rect(0,0,29,6,'var(--tone-113)')+rect(.25,.45,28.5,4.89,pigment('glass'))
+    +path(rep(17,j=>`M${.35+j*1.766} .32V5.45`)+ 'M.31 2.95H28.68','var(--tone-114)',.138)
+    +path(rep(4,j=>`M${.24+j*9.5} .15V5.68`),'var(--tone-115)',.32)
+    +rect(0,0,29,1.18,pigment('seam'))+rect(0,5.4,29,.6,'var(--tone-61)');
+  right(x+19.85,26,-5.01,29,6,'var(--tone-116)',svg(29,6,glass),'',1.5);
+  const roofArt=rect(0,0,run+.78,30.32,pigment('boardlines'),.52)
+    +path(rep(5,j=>`M0 ${j*7.2+.63}h${run+.78}`),'var(--tone-117)',.137)
+    +path(rep(5,j=>`M0 ${j*7.2+.77}h${run+.78}`),'var(--tone-22)',.159)
+    +(i?rect(0,0,2.29,30.32,'var(--tone-118)',.48):'');
+  const tilt=`rotateZ(${-slope}deg)`;
+  panel(x-.36,20.25,-34.54,run+.84,30.27,tilt+' rotateX(90deg)','var(--tone-119)',svg(run+.84,30.27,roofArt),'paper');
+  panel(x-.36,20.25,-4.27,run+.84,.4,tilt,'linear-gradient(var(--paper) 28%,var(--tone-120) 34%,var(--tone-121))');
+  right(x+20.44,26.51,-4.27,30.28,.49,'var(--tone-122)');
+  block(x+19.74,26.45,-34.56,.81,.18,30.36,'var(--paper)','var(--tone-123)','var(--tone-124)');
+}
+block(-27.25,19.88,-5.15,60.57,.34,.65,'var(--tone-18)','var(--tone-125)','var(--tone-126)');
+
+
+const beginTower=solids.length;
+// 정미 설비. 승강탑에서 지붕으로 건너가는 운반교와 트러스의 양쪽 면.
+block(-43,0,-30,9,34.6,9.55,'var(--tone-127)','var(--tone-128)','var(--tone-129)','paper');
+block(-43.44,34.6,-30.39,9.89,.51,10.33,'var(--paper)','var(--tone-130)','var(--tone-131)');
+block(-42.36,35.1,-29.38,7.75,.21,8.46,'var(--tone-132)','var(--tone-133)','var(--tone-134)');
+const strip=rect(0,0,8,2.5,pigment('glass'))+path(rep(7,i=>`M${i+1} 0V2.5`)+'M0 1.31H8','var(--tone-135)',.11);
+front(-42.5,33.72,-20.42,8,2.5,'',svg(8,2.5,strip));
+right(-33.96,33.72,-20.92,8,2.5,'',svg(8,2.5,strip));
+right(-33.93,30.32,-21,8.51,29,'',svg(8.51,29,rep(5,i=>rect(1.12,2.7+i*5.02,1.61,2.1,'var(--tone-136)'))+rect(.14,0,.19,29,'var(--tone-137)')));
+const span=20.6;
+const bridge=path(`M0 .15H${span}V2.85H0Z`+rep(8,i=>`M${i*span/8} 2.79l${span/16} -2.63 ${span/16} 2.63`),'var(--tone-138)',.23)
+  +path(`M0 1.54H${span}`,'var(--tone-139)',.108);
+block(-34,27.63,-26.6,span,.35,2.81,'var(--tone-140)','var(--tone-141)','var(--tone-142)');
+front(-34,30.89,-23.8,span,3,'var(--tone-143)',svg(span,3,bridge));
+front(-34,30.89,-26.57,span,3,'var(--tone-144)',svg(span,3,bridge),'both');
+right(-13.4,30.89,-23.8,2.8,3,'var(--tone-145)');
+block(-34.04,30.87,-26.82,span+.3,.28,3.22,'var(--paper)','var(--tone-146)','var(--tone-147)');
+block(-16.52,23.04,-26.45,2.8,4.61,2.58,'var(--tone-148)','var(--tone-108)','var(--tone-149)');
+block(-26.21,19.6,-26.31,.53,8.14,2.25,foam,'var(--tone-150)','var(--tone-151)');
+front(-26.62,27.7,-23.93,6.61,6.21,'',svg(6.61,6.21,path('M.72 5.81 6.17.1M.23 5.9V.05','var(--tone-152)',.3)),'both');
+
+const beginSilo=solids.length;
+// 원통 벽과 원뿔 지붕은 같은 32각형의 모서리에서 만난다.
+const SX=-38.4,SZ=-13.8,R=6.35,N=32,da=PI*2/N,W=2*R*Math.tan(da/2);
+function white(a,base,range){
+  const v=Math.round(base+range*Math.cos(a+.74));
+  return `rgb(${v},${v-2},${v-8})`;
+}
+const bands=rep(8,i=>rect(0,2.72+i*3.32,W+.035,.053,'var(--tone-153)',.38)
+  +rect(0,2.79+i*3.32,W+.035,.074,'var(--tone-18)',.62))
+  +rect(0,0,W+.035,.22,'var(--tone-18)',.68)+rect(0,.23,W+.035,.79,pigment('seam'))
+  +rect(0,29.09,W+.035,1.11,'var(--tone-154)',.33);
+for(let i=0;i<N;i++){
+  const a=da*i,dx=Math.sin(a),dz=Math.cos(a),rot=`rotateY(${a/deg}deg)`;
+  const cx=SX+dx*R-.5*W*dz,cz=SZ+dz*R+.5*W*dx;
+  const color=`linear-gradient(90deg,${white(a-da/2,211,45)},${white(a+da/2,211,45)})`;
+  panel(cx,30.2,cz,W+.035,30.2,rot,color,svg(W+.035,30.2,bands),'',1.4);
+  const len=Math.hypot(R,2.3);
+  panel(SX-.5*W*dz,32.5,SZ+.5*W*dx,W+.04,len,
+    rot+` rotateX(${Math.atan(R/2.3)/deg}deg)`,'',
+    svg(W+.04,len,path(`M${W/2} 0L0 ${len}H${W+.04}Z`,'none',0,white(a,233,22))
+      +(i%2?'':path(`M${W/2} 0L0 ${len}`,'var(--tone-155)',.072))),'',1.6);
+}
+const capIndex=solids.length;
+lid(SX-R,30.13,SZ-R,2*R,2*R,'var(--tone-87)','','round');
+block(SX-.86,32.08,SZ-.81,1.72,1.2,1.62,foam,'var(--tone-156)','var(--tone-157)');
+block(SX-1.1,33.28,SZ-1.03,2.2,.21,2.06);
+block(SX-.92,32.37,-20.46,1.84,.46,6.6,foam,'var(--tone-158)','var(--tone-159)');
+const ladderIndex=solids.length;
+const ladder=path('M.22 29.8V.54Q.22.14.56.14H1.5Q1.88.14 1.88.54V29.8'+rep(45,i=>`M.21 ${i*.636+.85}h1.66`),'var(--tone-160)',.114)
+  +path('M.32 29.8V.59M1.77.59V29.8','var(--tone-161)',.078)
+  +path(rep(6,i=>`M.1 ${1.2+i*4.5}h1.92`),blue,.125);
+front(SX-3.56,31.22,SZ+6.32,2.11,29.9,'',svg(2.11,29.9,ladder),'both',1.75);
+for(let j=0;j<6;j++){
+  lid(SX-3.49,30.02-j*4.5,SZ+5.16,1.86,1.18,'var(--tone-162)');
+}
+front(SX+.01,26.86,SZ+R+.038,2.65,15.81,'',svg(2.65,15.81,
+  path('M.14 0v15.8'+rep(16,i=>`M.14 ${.15+i}h${i%5?.41:1.02}`),blue,.098)),'',1.5);
+
+
+const beginGrove=solids.length;
+// 코르크 수관. 높이와 방위가 다른 작은 덩어리들이 줄기의 포크에 꽂힌다.
+function foliage(){
+  function cluster(cx,cy,r){
+    const n=38;
+    let d='';
+    for(let j=0;j<n;j++){
+      const a=j*2*PI/n,s=r*(.86+.18*random());
+      d+=(j?'L':'M')+(cx+Math.cos(a)*s).toFixed(3)+' '+(cy+Math.sin(a)*s).toFixed(3);
+    }
+    return path(d+'Z','none',0,pigment('leaf'));
+  }
+  let surface=cluster(5.22,5.34,4.48);
+  for(let j=0;j<7;j++){
+    const a=j*PI*2/7,r=1.85+random()*.69;
+    surface+=cluster(5+2.62*Math.cos(a),5.11+2.42*Math.sin(a),r);
+  }
+  surface+=cluster(4.73,4.44,2.99);
+  for(let j=0;j<180;j++){
+    const a=2*PI*random(),r=4.41*Math.sqrt(random());
+    surface+=disk((5+r*Math.cos(a)).toFixed(2),(4.98+r*Math.sin(a)).toFixed(2),(.04+random()*.16).toFixed(2),j%2?'var(--tone-163)':'var(--tone-164)',.33);
+  }
+  return svg(10,10,surface);
+}
+function cutout(x,h,z,w,d,inside,pitch){
+  panel(x,h,z,w,d,`rotateY(var(--az)) ${pitch?'rotateX(var(--el))':''} translate(${cq(-w/2)},${cq(-d/2)})`,'',inside,pitch?'crown':'upright');
+}
+for(const [x,z,h,r] of grove){
+  cutout(x,h/2,z,3,h,svg(3,h,
+    path(`M1.51 ${h}L1.43 1M1.49 ${.43*h}l-1.32 -2.37M1.45 ${.51*h}l1.38 -2.53`,'var(--tone-165)',.22)
+    +path(`M1.39 ${h}L1.36 2`,'var(--tone-166)',.09)),false);
+  cutout(x,h,z,r*2,r*2,foliage(),true);
+}
+for(const [x,h,z,t,walk] of people){
+  const w=t*(walk?.52:.4);
+  cutout(x,h+t/2,z,w,t,svg(w,t,`<g fill="${blue}">${use(walk?'walk':'person',0,0,w,t)}</g>`),false);
+}
+
+const beginSigns=solids.length;
+// 평면에서는 같은 식재 중심과 발 위치에 수평 기호를 놓는다.
+grove.forEach(([x,z,,r],i)=>{
+  const radius=r*.86,span=2.6*radius;
+  let tree=disk(.19,-.13,1,'var(--tone-167)',.2)
+    +'<circle r="1" fill="var(--tone-168)" stroke="var(--tone-169)" stroke-width=".018"/>';
+  tree+=rep(8,j=>{
+    const reach=[.8,.92,.74,.85][(i+j)%4];
+    return `<g transform="rotate(${i*27+j*45+6*Math.sin(i+j)})">`
+      +path(`M0 0L.43 .035L${reach} -.04M.43 .035l.2 .18`,'var(--tone-170)',.016)
+      +'</g>';
+  });
+  tree+=disk(0,0,.062,'var(--tone-171)');
+  lid(x-span/2,.065,z-span/2,span,span,'',svg(2.6,2.6,'<g transform="translate(1.3 1.3)">'+tree+'</g>'),'plan-sign',2);
+});
+people.forEach(([x,h,z,t],i)=>{
+  const span=t*.61,angle=[-25,18,12,112,-65,28,-8][i];
+  const glyph=disk(.16,-.11,.45,'var(--tone-172)',.22)
+    +`<g transform="rotate(${angle})">`
+    +path('M-.62 .04Q-.62-.26 0-.26T.62 .04Q.62 .29 .38 .29H-.38Q-.62 .29-.62 .04Z','none',0,'var(--code)')
+    +disk(0,-.105,.305,foam)+disk(0,-.105,.244,blue)+'</g>';
+  lid(x-span/2,h+.08,z-span/2,span,span,'',svg(1.8,1.8,'<g transform="translate(.9 .9)">'+glyph+'</g>'),'plan-sign',2);
+});
+
+
+// 조립대. 같은 벽·철문·창틀을 재사용하고 인쇄면과 부속만 교환한다.
+const shell=solids;
+const whole=shell.join('');
+const chunk=(a,b)=>shell.slice(a,b).join('');
+const take=fn=>{solids=[];fn();return solids.join('')};
+const topMark=path('M0 2.35L5.3 .74v1.61l5.3-1.61v1.61L15.9 .74v1.61H22',blue,.113)
+ +path('M0 2.36V3.8M15.9 2.36V3.8M0 3.38H15.9M-.27 3.66l.54-.56m15.36.56.54-.56',blue,.063);
+const headline=label(2.5,2.75,3.43,'옛 정미소를<br>마을 작업장으로','head')
+ +label(2.64,11.88,1.28,'마을 장터와 공동 작업장 조성안','blue')
+ +'<div style="position:absolute;left:80px;top:445px;width:704px;height:127px">'+svg(22,4,topMark)+'</div>';
+function edition(caption){
+  return chunk(beginSite,endBase)+chunk(beginMill,faceIndex)+shell[faceIndex].replace(facadeType,caption)
+    +chunk(faceIndex+1,eastIndex)+shell[eastIndex].replace(schedule,'')+chunk(eastIndex+1,beginTower);
+}
+const opening=edition(headline)+chunk(beginTower,beginSigns);
+const tower=chunk(beginTower,beginGrove);
+function person(x,y,z,t=2.94,moving=false){
+  const w=t*(moving?.52:.4);
+  lid(x-.76,y+.016,z-1.18,2.6,1.86,'',svg(2.6,1.86,disk(.76,1.18,.58,pigment('contact'))+path('M.76 1.18 2.06 .36',stone,.36)));
+  cutout(x,y+t/2,z,w,t,svg(w,t,'<g fill="'+blue+'">'+use(moving?'walk':'person',0,0,w,t)+'</g>'),false);
+}
+function tree(x,z,h,r){
+  const d=r*4;
+  lid(x-d/2,.027,z-d/2,d,d,'',svg(d,d,disk(d/2,d/2,r*.78,pigment('contact'),.65)
+    +disk(d/2+h*.38,d/2-h*.26,r,shadow,.94)+path('M'+d/2+' '+d/2+'l'+h*.38+' '+(-h*.26),stone,.21)));
+  cutout(x,h/2,z,3,h,svg(3,h,path('M1.5 '+h+'L1.45 1M1.46 '+h*.45+'l-1.3 -2.4m1.3 2.4 1.35 -2.5','var(--tone-173)',.22)
+      +path('M1.4 '+h+'V1','var(--tone-174)',.07)),false);
+  cutout(x,h,z,r*2,r*2,foliage(),true);
+}
+function mount(x,z,w,d,graphic=''){
+  lid(x+.52,-1.56,z-.53,w,d,stone,'','cast');
+  block(x,-1.52,z,w,1.18,d,tan,tan,'var(--tone-42)','cork');
+  block(x,-.34,z,w,.34,d,foam,'var(--tone-175)','var(--tone-176)','paper');
+  lid(x,.009,z,w,d,'',svg(w,d,rect(0,0,w,d,pigment('ground'))+graphic));
+}
+function seat(x,z,w=5.2){
+  lid(x-.1,.04,z-.1,w+.4,1.74,'',svg(w+.4,1.74,foot(.1,.1,w,1.12)));
+  for(const dx of [.41,w-.81]){
+    block(x+dx,0,z+.07,.4,.72,1,foam,'var(--tone-72)',stone);
+    block(x+dx-.08,.66,z,.56,.09,1.15,lead);
+  }
+  for(let j=0;j<3;j++){
+    block(x,.75,z+j*.4,w,.17,.36,'var(--tone-177)',tan,'var(--tone-178)','cork');
+    lid(x,.924,z+j*.4,w,.36,'',svg(w,.36,disk(.57,.18,.042,lead)+disk(w-.57,.18,.042,lead)));
+  }
+}
+const origin=take(()=>{
+  mount(-50,-35,45,31,path('M0 22H45M1 27H44M11 0V31M19 0V31',stone,.053)+disk(11.6,21.2,8,pigment('contact')));
+  block(-26.21,0,-26.31,.53,19.6,2.25,foam,'var(--tone-150)','var(--tone-151)');
+  block(-16.52,0,-26.45,2.8,23.04,2.58,foam,'var(--tone-108)','var(--tone-149)');
+  person(-30,0,-9);person(-28.6,0,-8.3,2.8,true);
+})+tower;
+const park=take(()=>{
+  mount(-28,-14,56,19,path('M0 11H56M14 0V19M32 0V19M46 0V19',stone,.045));
+  seat(-2.5,-.8,6.6);seat(9.3,-.8,4.9);
+  tree(7.2,-1.2,6.83,3.21);tree(14.95,-6,8.7,3.3);
+  person(-4.4,0,1.28,3,true);person(-7.6,0,-.25);person(3.9,0,1.8,2.92,true);
+  lid(-3,.05,1.32,7.6,1.63,'',svg(7.6,1.63,path('M.5 .03V1.3M7.1 .03V1.3M.38 1.2l.24-.24m6.36.24.24-.24M.5 1.08H2.38M5.22 1.08H7.1',blue,.025)+legend(3.8,1.26,'3,960 mm',.42,blue)));
+});
+// 사일로 둘레의 전망 회랑. 32각형 외피와 난간이 같은 중심을 쓴다.
+const gallery=take(()=>{
+  const r=R+1.37;
+  lid(SX-r,30.4,SZ-r,2*r,2*r,ivory,svg(2*r,2*r,disk(r,r,R+.2,shadow)+disk(r,r,R-.03,stone)),'round');
+  for(let i=0;i<N;i++){
+    const a=i*da,c=Math.cos(a),s=Math.sin(a),w=2*r*Math.tan(da/2);
+    const x=SX+s*r-w*c/2,z=SZ+c*r+w*s/2,rot='rotateY('+a/deg+'deg)';
+    panel(x,30.4,z,w+.02,.62,rot,white(a,207,39));
+    panel(x,32.32,z,w+.024,1.94,rot,'',svg(w,1.94,
+      path('M0 .05H'+w+'M0 .84H'+w+'M.05 0v1.94',blue,.089)
+      +path(rep(3,k=>'M'+(k+1)*w/4+' .13v1.81'),lead,.031)),'both',2);
+  }
+  person(SX-1.7,30.43,SZ+6.64,2.95,true);person(SX+3.5,30.43,SZ+5.97,2.85);
+});
+const lookout=chunk(beginSilo,beginGrove)+gallery;
+// 장터. 모델 단위로 변환한 한 변, 지붕의 경사면, 천막 다리와 판매대.
+const side=mart.canopy/.6, lane=mart.aisle/.6, pitchZ=side+.57, spanZ=pitchZ*mart.perSide-.57;
+function stall(x,z,i,compact=false){
+  const w=side,half=w/2,H=3.62,rise=1.12,run=Math.hypot(half,rise);
+  const roofColor=i%3===1?blue:ivory,trim=i%3===1?cobalt:'var(--tone-125)';
+  lid(x,.051,z,w+1.9,w,'',svg(w+1.9,w,rect(.14,0,w+1.44,w,shadow,.76)+foot(.43,w*.51,w-.86,1.25)));
+  for(const dx of [.19,w-.29])for(const dz of [.18,w-.26]){
+    front(x+dx,H,z+dz,.105,H,lead,'','both');
+    right(x+dx+.06,H,z+dz,.11,H,stone,'','both');
+  }
+  const b=Math.atan2(rise,half)/deg;
+  for(const j of [0,1]){
+    const stripes=rep(4,k=>path('M0 '+((k+.5)*w/4)+'H'+run,trim,.035));
+    panel(x+j*half,H+j*rise,z,run+.03,w,'rotateZ('+(j?b:-b)+'deg) rotateX(90deg)',j&&i%3!==1?'var(--tone-175)':roofColor,svg(run,w,stripes),'both');
+    panel(x+j*w,H,z+w,w,.36,'rotateY(90deg)',trim,'','both');
+  }
+  front(x,H+rise,z+w,w,rise+.32,'',svg(w,rise+.32,path('M0 '+rise+'L'+half+' 0L'+w+' '+rise+'v.32H0Z','none',0,trim)+rect(0,rise,w,.14,blue)),'both');
+  if(!compact){
+    block(x+.49,0,z+w*.51,w-.98,1.34,1.36,tan,foam,stone);
+    for(let j=0;j<3;j++)block(x+.74+j*1.13,1.34,z+w*.54,.96,.3+.11*((i+j)%2),.91,tan,'var(--tone-15)',lead,'cork');
+  }
+}
+function stalls(cx,sz,n,mini=false){
+  for(let j=0;j<2;j++)for(let i=0;i<n;i++)stall(cx+(j?lane/2:-lane/2-side),sz+pitchZ*i,i+2*j,mini);
+}
+const fair=take(()=>{
+  const z=-spanZ/2;
+  mount(-15,z-3,30,spanZ+9,path('M4 0V'+(spanZ+9)+'M26 0V'+(spanZ+9)+'M0 3H30M0 '+(3+spanZ)+'H30',stone,.06));
+  stalls(0,z,mart.perSide);
+  const base=lane/2;
+  lid(-base,.06,z-.9,lane,spanZ+6,'',svg(lane,spanZ+6,
+    path('M.06 0v'+(spanZ+5)+'M'+(lane-.06)+' 0v'+(spanZ+5),blue,.075,'none','stroke-dasharray=".54 .3"')
+    +path('M0 '+(spanZ+3.8)+'h'+lane+'m-1 -.35l.7 .7m-'+(lane-.68)+' -.7l.7 .7',blue,.09)
+    +legend(base,spanZ+5.39,mart.aisle.toFixed(1)+' m',1.19,blue)));
+  for(const [x,z1,h] of [[-11,9,7.2],[11,-11,8.1],[11,2,6.6],[-11,-14,6.8]])tree(x,z1,h,2.84);
+  [[-1.5,-2],[2,4],[1.1,5.6],[-2,14],[.1,-12],[-1,8],[2,-7]].forEach(([x,z],i)=>person(x,0,z,2.84,!!(i%2)));
+});
+
+
+// 작업장 절개 모형. 지붕을 걷어내고 2열의 작업실과 복도를 남긴다.
+const shop=take(()=>{
+  const w=work.width/.6,d=work.depth/.6,aisle=work.corridor/.6,
+    length=w*work.perSide,L=-length/2,Z=d+aisle/2,H=4.25;
+  mount(L-4.2,-Z-2.3,length+8.4,Z*2+5.5,
+    path('M0 2.3h'+(length+8.4)+'M0 '+(2*Z+2.3)+'h'+(length+8.4),stone,.048));
+  lid(L,.034,-aisle/2,length,aisle,pale,svg(length,aisle,
+    path('M.3 '+aisle/2+'H'+(length-.6)+'l-.83 -.4m.83 .4-.83 .4',blue,.06,'none','stroke-dasharray=".62 .25"')));
+  for(const j of [0,1]){
+    const z=j?aisle/2:-Z;
+    for(let i=0;i<work.perSide;i++){
+      const x=L+w*i,table=j?z+d-3.29:z+1.37;
+      lid(x,.04,z,w,d,i%2?ivory:'var(--tone-2)',svg(w,d,
+        rect(0,0,w,.69,pigment('seam'))+rect(0,0,.53,d,shadow,.45)+foot(.98,table-z,w-2,1.74)
+        +path('M.17 .21H'+(w-.18)+'V'+(d-.21)+'H.17Z',stone,.043)));
+      block(x+.95,0,table,w-1.95,1.34,1.73,'var(--tone-177)',tan,'var(--tone-42)','cork');
+      lid(x+1.25,1.38,table+.24,2.65,1.14,ivory,svg(2.65,1.14,
+        path('M.2 .15H2.42V1H.2ZM.5 .8 1.3 .31l.47 .45.3-.2',blue,.04)));
+      block(x+w-2.25,1.38,table+.4,.82,.36,.64,(i+j)%2?blue:lead);
+      block(x+w*.41,0,table+(j?-1.46:2.13),.87,.79,.92,stone);
+      const edgeZ=j?z:z+d-.18;
+      block(x,0,edgeZ,w*.46,H*.6,.18,ivory,foam,stone);
+      front(x+.17,H*.6-.18,edgeZ+.2,w*.46-.31,1.19,blue,svg(2.76,1.19,legend(1.38,.93,String(1+j*work.perSide+i).padStart(2,'0'),.92,ivory)));
+      if((i+2*j)%3===1)person(x+1.1,0,table+(j?-.98:2.8),2.73);
+    }
+    for(let i=0;i<=work.perSide;i++)block(L+i*w-.1,0,z,.2,H,d,ivory,foam,'var(--tone-123)');
+    block(L,0,j?Z:-Z,length,j?1.28:H,.22,ivory,foam,stone);
+  }
+  person(-4.2,0,1.1,2.86,true);person(8.5,0,-.77,2.82);person(9.85,0,-.15,2.97,true);
+  lid(L,.06,Z+.53,length,2.12,'',svg(length,2.12,
+    path('M0 .6H'+length+rep(work.perSide+1,k=>'M'+(w*k-.23)+' .83l.46-.46'),blue,.062)
+    +rep(work.perSide,k=>legend(w*(k+.5),1.92,num(work.width*1000),.85,blue))));
+});
+const finalMill=edition(label(2.9,4.1,3.67,'마을 작업장','head')+label(3.01,10.05,1.72,'장터로 가는 길  ↓','blue'))
+ +chunk(beginTower,beginSigns)+gallery+take(()=>{
+   stalls(7,9,mart.trialPerSide,true);
+   tree(-22,12,8.7,3.8);tree(-11.5,20.7,7.5,3.15);seat(-20,16);
+   person(6.4,0,13,2.92,true);person(7.3,0,18);person(3,0,22.6,2.93,true);person(-16,0,17);
+ });
+
+// 제도 도구. 화면 좌표는 px, 모형과 별개로 인쇄하는 평면도는 m 단위로 변환한다.
+const group=(x,y,s,tr='')=>`<g transform="translate(${x} ${y}) ${tr}">${s}</g>`;
+const caption=(x,y,t,size=24,c=ink,anchor='start',weight=600)=>`<text x="${x}" y="${y}" font-family="var(--kr)" font-weight="${weight}" font-size="${size}" fill="${c}" text-anchor="${anchor}">${t}</text>`;
+const line=(d,c=blue,w=1.7,attrs='')=>path(d,c,w,'none',attrs);
+const dash=(d,c=blue,w=1.2)=>line(d,c,w,'stroke-dasharray="8 5 2 5"');
+const box=(x,y,w,h,c=blue,b=1.7,f='none')=>path(`M${x} ${y}h${w}v${h}h-${w}Z`,c,b,f);
+const plus=(x,y,c=blue)=>line(`M${x-10} ${y}h20m-10 -10v20`,c,1.6);
+const step=(n,s,cl='')=>`<g data-step="${n}"${cl?` class="${cl}" data-build="custom"`:''}>${s}</g>`;
+const pen=(n,d,c=blue,width=4)=>`<path data-step="${n}" data-build="custom" class="draw" pathLength="1" d="${d}" stroke="${c}" stroke-width="${width}" fill="none"/>`;
+const rim=(x,y,r,c,w=2,f='none')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${c}" stroke-width="${w}"/>`;
+const ruled=(w,h,p,c=blue,a=.13)=>`<g opacity="${a}">${line(rep(Math.floor(w/p)+1,i=>`M${p*i} 0V${h}`)+rep(Math.floor(h/p)+1,i=>`M0 ${p*i}H${w}`),c,1)}</g>`;
+const dim=(x,y,w,t,c=ink,fill=foam)=>group(x,y,line(`M0 0H${w}M-5 5l10-10M${w-5} 5l10-10M0 -8V9M${w} -8V9`,c,1.45)+rect(w/2-t.length*7.6,-16,t.length*15.2,32,fill)+legend(w/2,7,t,21,c));
+const page=(d,c=blue)=>svg(1600,900,[[51,51],[1549,51],[51,798],[1549,798]].map(([x,y])=>plus(x,y,c)).join('')+d);
+function sapling(x,y,r,col=blue,fill=foam){
+ return group(x,y,rim(0,0,r,col,1.35,fill)+rep(11,i=>group(0,0,line(`M0 0L${r*.52} 1l${r*(i%2?.29:.42)} -3M${r*.51} 1l${r*.16} ${r*.17}`,col,1.1),`rotate(${i*32.73})`))+disk(0,0,2.6,col));
+}
+const plates={
+guide(){
+ const c=ivory;
+ let elevation=box(130,359,124,288,c,2)+box(124,350,136,9,c)+box(140,373,103,36,c)
+  +line(rep(9,i=>`M${141+i*11} 373v36`)+'M140 391H244',c,1)
+  +box(254,391,280,36,c)+line(rep(8,i=>`M${254+i*35} 427l17.5 -36 17.5 36`)+`M254 409H534M391 427v83M402 427v72M492 427v47M518 427v48`,c,1.7)
+  +path('M173 647V451L245 425L317 451V647Z',c,2,'var(--night)')
+  +line('M173 451H317M196 636V449h17v187'+rep(23,i=>`M196 ${453+i*8}h17`)+rep(7,i=>`M173 ${469+i*25}q72 9 144 0`),c,1.2)
+  +box(378,498,948,149,c,2.4)+line('M378 631H1326M378 509H1326M778 498V645',c,1.5);
+ for(let i=0;i<3;i++){
+   const x=378+316*i;
+   elevation+=group(x,498,path('M-5 0L316 -91V0Z',c,2.4)+line('M38 -3L308 -83V-3M261 -30h36m-36 5h36m-36 5h36m-36 5h36',c,1.35));
+   elevation+=group(989+111*i,531,path(arch(0,0,37,91),c,2)+line('M-37 37H37M0 0V91M-26 11 0 37 26 11M-37 55H37M-37 72H37M-16 37V91M16 37V91',c,1.2));
+ }
+ elevation+=box(804,526,112,105,c,2)+line('M798 522H922M804 548H916M804 548l51 42-51 41M784 631H943'+rep(13,i=>`M${809+i*8.4} 548v83`)+rep(5,i=>`M${792-i*3} ${633+3*i}h${138+i*6}`),c,1.3);
+ const keys=[[195,351,'M','옛 정미소'],[560,449,'A','보존과 개방'],[861,635,'B','장터와 작업장'],[1354,610,'C','마을 운영안']];
+ const leaders=keys.map(([x,y,n,t])=>disk(x,y,4,c)+dash(`M${x} ${y}V685`,c)+legend(x,717,n,23,c)+caption(x,762,t,29,c,'middle')).join('');
+ return page(group(50,288,ruled(1500,360,30,c,.088))+line('M68 647H1532M68 654H1532',c,1.4)+elevation
+ +`<g fill="${c}">${use('walk',1352,606,21,41)+use('person',1381,601,19,46)+use('person',352,606,17,41)}</g>`+sapling(1473,588,49,c,'none')+line('M1473 588V647',c,2)+leaders,c);
+},
+origin(){
+ const stops=['사일로','운반교','정미기','하역장'];
+ return svg(1600,900,line('M912 580H1472m-18 -11 18 11-18 11',blue,2.2)
+  +stops.map((s,i)=>group(925+164*i,580,rim(0,0,8,blue,2,i===3?blue:foam)+caption(0,65,s,27,ink,'middle')+legend(0,-35,'0'+(i+1),21,blue))).join(''));
+},
+land(){
+ const k=9.4,w=DATA.siteW*k,d=DATA.siteD*k,outline='M'+DATA.court.map(([x,y])=>[x*k,y*k].join(' ')).join('L')+'Z';
+ let parcel=rect(0,0,w,d,foam)+ruled(w,d,k*5,ink,.09)+box(0,0,w,d,ink,2)
+   +dim(0,-40,w,DATA.siteW.toFixed(1)+' m')+group(-41,d,dim(0,0,d,DATA.siteD.toFixed(1)+' m'),"rotate(-90)")
+   +step(1,path(outline,blue,2.5,pale)+path(outline,'none',0,'url(#plot-lines)'))
+   +line(outline,blue,2.35)+box(206.4,25.6,338.4,163.56,ink,2,ivory)
+   +line('M319.2 25.6V189M432 25.6V189M364 189v20h182v-20M376 209v23h60v-23M376 217h60M376 225h60',ink,1.6)
+   +rim(143,142,36.3,ink,2.6,ivory)+box(115,47,54,55,ink,1.8,ivory)
+   +caption(375,117,'정미소',24,ink,'middle')+caption(406,371,'열린 마당',36,cobalt,'middle',700)
+   +dash('M406 482V399M406 332V248',blue,2)+line('M394 264 406 247 418 264',blue,2.3)
+   +path('M663 134 676 69 689 134 676 122Z','none',0,ink)+legend(676,54,'N',22)
+   +caption(w/2,d+44,'마을길',22,ink,'middle')+line(`M0 ${d+67}H${w}`,ink,1.3);
+ for(const [x,y,r] of [[89,286,21],[145,309,31],[98,392,38],[170,413,23],[620,338,29],[567,412,32],[686,425,26]])parcel+=sapling(x,y,r);
+ return page(group(132,156,parcel)+group(962,597,rect(0,0,475,13,shadow)+step(1,rect(0,0,475*plaza/site,13,blue),'grow')));
+},
+// 같은 시야의 마당을 장날과 평일로 나눈 축측도.
+compare(){
+ const c=ivory;
+ const view=busy=>{
+   const pr=(x,y,h=0)=>[x*15.1-y*6.25,y*7.65+x*3.45-h*15];
+   const pg=(v,fill='none',sw=1.55)=>path('M'+v.map(p=>pr(...p).join(' ')).join('L')+'Z',c,sw,fill);
+   const a=mart.aisle/2,t=mart.canopy,r=mart.perSide,p=3.5;
+   let s=pg([[-14,-13],[14,-13],[14,13],[-14,13]])+pg([[-14,13],[14,13],[14,13,-.6],[-14,13,-.6]])+pg([[14,-13],[14,13],[14,13,-.6],[14,-13,-.6]])
+     +pg([[-a,-13],[a,-13],[a,13],[-a,13]],'rgba(255,255,255,.20)')
+     +line('M'+pr(0,14).join(' ')+'L'+pr(0,-14).join(' '),c,3)
+     +line('M'+pr(0,-14).join(' ')+'l-4 18m4 -18-16 8',c,3);
+   for(const side of [-1,1])for(let i=0;i<r;i++){
+     const x=side<0?-a-t:a,y=(i-r/2)*p;
+     s+=pg([[x,y],[x+t,y],[x+t,y+t],[x,y+t]],'none',.84);
+     if(!busy)continue;
+     for(const dx of [0,t])for(const dy of [0,t])s+=line('M'+pr(x+dx,y+dy).join(' ')+'v-32',c,1.4);
+     const roof=[[x,y,2.14],[x+t/2,y,3],[x+t,y,2.14],[x+t,y+t,2.14],[x+t/2,y+t,3],[x,y+t,2.14]];
+     s+=pg(roof,'var(--night)')+pg([roof[1],roof[2],roof[3],roof[4]],'rgba(255,255,255,.4)')+pg(roof.slice(3),'none');
+   }
+   for(const [x,y,h] of [[-11,-7,5.2],[-10,2,4.1],[-9,10,4.6],[10,-10,5.3],[11,2,4.7],[9,9,3.8]]){
+     const [u,v]=pr(x,y);
+     s+=line('M'+u+' '+v+'v-'+(h*12),c,2)+sapling(u,v-h*12,h*5.7,c,'var(--night)');
+     s+=pg([[x+1,y,1],[x+3.7,y,1],[x+3.7,y+.77,1],[x+1,y+.77,1]],ivory);
+   }
+   for(const [x,y] of [[-.8,4],[1,-5],[7,3],[-7,-2],[.7,9]]){
+     const [u,v]=pr(x,y);s+='<g fill="'+ivory+'">'+use(x===7?'walk':'person',u-6,v-27,13,27)+'</g>';
+   }
+   return s;
+ };
+ return page(group(416,459,view(true))+group(1166,459,view(false))+dash('M793 225V745',c),c);
+}
+};
+
+
+plates.light=()=>{
+ const width=420,base=661;
+ let s=rect(153,base,1294,24,'url(#slab-lines)')+box(153,base,1294,24,ink,2)+line('M77 685H1523',ink,1.8)
+    +dim(170,749,1260,num(60*600)+' mm')+dash('M170 687V773M1430 687V773',ink)
+    +caption(1510,325,'동쪽',23,blue,'end')+line('M1444 349H1514l-14 -7m14 7-14 7',blue,2);
+ for(let i=0;i<3;i++){
+  const x=170+i*width;
+  const roof=path('M-8 0L424 -129V-115L-8 14Z',ink,2,shadow)+box(415,-117,9,117,ink,1.55,ivory)
+   +line(rep(6,k=>`M416 ${-113+k*21}h7`),ink,1.4)
+   +box(410,-132,18,7,ink,1.6,foam)+box(-5,0,430,15,ink,2,foam)
+   +line(rep(8,k=>`M${k*52.5} 0l26.25 14 26.25 -14`),ink,1.1);
+  const ray=path('M412 -111V-60L207 246H144Z','none',0,pale)+line('M409 -86L176 237m2 -19-2 19 17-6',blue,2.3);
+  let room=box(-5,15,13,231,ink,2,'url(#slab-lines)')+box(122,206,150,7,ink,1.7,tan)
+    +line('M131 213V246M139 213V246M260 213V246M252 213V246M135 228H255M237 206v-11h20v11m-85 0v-34l19-19 15 13m-5 5 11-10',ink,2)
+    +box(369,150,36,96,ink,1.6,foam)+line(rep(5,k=>`M369 ${164+k*17}h36`),ink,1.2)
+    +box(76,214,20,6,ink,1.6,foam)+line('M79 220l-5 26m18-26 4 26',ink,1.6)
+    +`<g fill="${blue}">${use(i===1?'walk':'person',i===1?303:97,168,38,78)}</g>`;
+  s+=group(x,415,step(1,ray)+roof+room);
+ }
+ s+=box(1425,430,12,231,ink,2,'url(#slab-lines)')+caption(1452,784,'채광 개념도',19,lead,'end');
+ return page(s);
+};
+plates.hours=()=>{
+ const l=116,y=461,w=1368,h=107,min=hours[0][1]-1,max=hours[2][2]+1,
+    u=w/(max-min),X=t=>l+u*(t-min);
+ let s=rect(l,y,w,h,shadow,.27)+line(`M${l} ${y}h${w}M${l} ${y+h}h${w}`,ink,1.4);
+ for(let t=min;t<=max;t++){
+   s+=dash(`M${X(t)} 432V600`,stone)+legend(X(t),639,String(t).padStart(2,'0')+':00',20,ink);
+ }
+ for(const [i,[label,start,finish]] of hours.entries()){
+   const x=X(start),d=X(finish)-x;
+   s+=rect(x,y,d,h,i===1?pale:'url(#plot-lines)',i===1?.9:.26)+caption(x+d/2,y+66,label,34,ink,'middle',700)
+     +step(i===1?1:2,rect(x,y,d,h,i===1?blue:tan),'grow')+
+     step(i===1?1:2,dim(x,375,d,(finish-start)+' h',ink,foam)+caption(x+d/2,y+66,label,34,i===1?ivory:ink,'middle',700));
+ }
+ // 0단계에도 전체 구간과 경계가 먼저 읽힌다.
+ s+=line(hours.map(([,a])=>`M${X(a)} 405V589`).join('')+`M${X(hours[2][2])} 405V589`,ink,1.6);
+ s+=caption(l,309,'장날 운영안',22,lead)+legend(l+w,309,[hours[0][1],hours[2][2]].map(t=>String(t).padStart(2,'0')+':00').join(' – '),22,lead,'end');
+ return page(s);
+};
+plates.pilot=()=>{
+ const c=ivory,t=mart.canopy,scale=26,p=3.5,span=mart.perSide*p,hw=mart.aisle/2,base=span*scale/2;
+ let p1=ruled(702,650,26,c,.105)+box(0,0,702,650,c,1.6)
+   +line('M-13 612H715M-13 38H715',c,1.5)
+   +caption(351,-21,'정미소 하역장',23,c,'middle')+caption(351,688,'마을길',23,c,'middle')
+   +dash(`M${351-hw*scale} 38V612M${351+hw*scale} 38V612`,c);
+ for(const j of [-1,1])for(let i=0;i<mart.perSide;i++){
+   const x=351+(j<0?-hw-t:hw)*scale,y=325-base+(i*p+.25)*scale,w=t*scale,on=i>=mart.perSide-mart.trialPerSide;
+   p1+=on?box(x,y,w,w,c,2,ivory)+line(`M${x} ${y}l${w} ${w}m-${w} 0l${w} -${w}`,blue,1.5)+rect(x+5,y+w*.68,w-10,13,blue)
+      :dash(`M${x} ${y}h${w}v${w}h-${w}Z`,c);
+ }
+ for(const [x,y,r] of [[62,85,39],[118,209,47],[63,306,29],[85,502,40],[558,120,35],[613,228,53],[581,365,41],[628,553,41]])p1+=sapling(x,y,r,c,'none');
+ for(const [x,y] of [[68,392],[512,460],[70,141]])p1+=box(x,y,75,19,c,1.5)+line(`M${x} ${y+6}h75m-75 7h75`,c,1);
+ p1+=pen(1,'M365 643V52m-9 17 9 -17 9 17',c,3.5)+pen(1,'M332 644C327 515 331 403 387 398S511 415 548 453M535 451l13 2-1-13',tan,5)
+    +step(1,rim(365,401,26,tan,3)+caption(497,510,'벤치',21,c)+caption(391,27,'손수레',20,c));
+ return page(group(118,123,p1),c);
+};
+// 4:3 교체 자리. 장터를 준비하는 두 사람과 접이식 테이블을 같은 도면 부품으로 그린다.
+function teamPrint(){
+ const leg=(x,y)=>group(x,y,line('M0 0V103M7 0V99M0 103l7-4',lead,3));
+ let g=rect(0,0,704,528,pigment('ground'))+group(0,0,ruled(704,528,44,lead,.1))
+   +path('M0 334L354 209 704 347V528H0Z','none',0,ivory)
+   +path('M44 453L530 294 704 348 336 486Z','none',0,shadow)
+   +path('M70 404L550 244M222 528L704 365M0 357L563 528',stone,1.4)
+   +leg(223,272)+leg(457,197)+leg(560,250)+leg(332,329)
+   +path('M203 258L459 175 583 235 326 322Z',lead,1.5,tan)
+   +path('M203 258V273L326 338V322Z',lead,1.6,'var(--tone-42)')
+   +path('M326 322L583 235V251L326 338Z',lead,1.6,'var(--tone-179)')
+   +path('M256 255L382 214L465 253L338 297Z',stone,1.2,ivory)
+   +path('M278 254L379 222L440 252L339 286ZM313 243l59 31m-24-42 59 31M305 268l103-32',blue,1.4)
+   +path('M435 214l46 -15 44 22-44 16Z',lead,1.3,foam)
+   +path('M435 214v16l46 23v-16ZM481 237v16l44-15v-17Z',lead,1.4,stone)
+   +`<g fill="${blue}">${use('person',116,105,108,270)+use('walk',465,179,148,285)}</g>`
+   +line('M67 79L482 79M81 68V463M77 79l8-8M475 88l16-16',blue,1.65)
+   +plus(648,472)+plus(649,79)+plus(81,473)+legend(279,63,'C – 02',19,blue);
+ return svg(704,528,g);
+}
+
+const stops=[
+  [0,9.2,-4,24,25,.678],
+  [3,12.25,-5,8.35,4,1.288],
+  [-4,0,15.58,86.8,.65,1.395],
+  [33,10.2,-19.5,4,85.6,2.25]
+];
+const travel=1400;
+const tours=[
+  [[350,-1,9.25,-4,25.8,26.6,.595],[770,.4,10.7,-4.3,13,10,.799],
+   [950,2,11.7,-4.8,10.35,6.5,1.02],[1220,3,12.25,-5,8.97,4.95,1.267]],
+  [[250,2.72,11.8,-5,9.07,5.3,1.153],[350,2.31,11.25,-5,10.7,8.6,1.057],
+   [585,.23,10,-4.3,28,20,.714],[685,-.4,9.95,-2.88,41,21,.687],
+   [850,-2.15,6.6,6.86,70.2,12.3,.834],[970,-3.17,2.91,12.1,82,5.16,1.047],
+   [1220,-4,0,15.58,85.8,1.33,1.375]],
+  [[350,-3.4,1.6,13.8,83.7,7.16,1.135],[620,5.2,9.3,-1.2,57,36.2,.822],
+   [850,20.3,10.1,-11.3,19.5,74.3,1.045],[968,27.4,10.2,-16.5,10.6,82,1.408],
+   [1220,33,10.2,-19.5,4.72,84.95,2.208]],
+  [[350,32.2,10.7,-18.93,5.56,82.3,1.736],[710,19.1,11.95,-12.5,16.88,53.2,1.034],
+   [959,4.3,10.29,-6.5,23.2,29.5,.762],[1220,.11,9.2,-4,24,25.48,.681]]
+].map((rows,i)=>[[0,...stops[i]],...rows,[travel,...stops[(i+1)%4]]]);
+const clamp=x=>Math.min(1,Math.max(0,x));
+function ease(x){x=clamp(x);return x*x*(3-2*x)}
+// 각 축의 방향이 뒤집히는 점에서만 속도를 0으로 두는 단조 3차 보간.
+function pose(keys,t){
+  if(t>=keys[keys.length-1][0])return keys[keys.length-1].slice(1);
+  if(t<=0)return keys[0].slice(1);
+  let j=0;while(t>keys[j+1][0])j++;
+  const a=keys[j],b=keys[j+1],dt=b[0]-a[0],v=(t-a[0])/dt;
+  function tangent(i,c){
+    if(!i||i===keys.length-1)return 0;
+    const p=keys[i-1],q=keys[i],r=keys[i+1],s=(q[c]-p[c])/(q[0]-p[0]),u=(r[c]-q[c])/(r[0]-q[0]);
+    return s*u>0?2*s*u/(s+u):0;
+  }
+  return a.slice(1).map((x,k)=>{
+    const c=k+1;
+    return x+(b[c]-x)*ease(v)+dt*v*(1-v)*((1-v)*tangent(j,c)-v*tangent(j+1,c));
+  });
+}
+
+
+// [시간(ms), x, 높이, z, 고도, 방위, 배율]. 입면에서 마당까지의 560ms가 전체 조감이다.
+const flights={
+ title:[opening,[[0,1,10,-5,21,28,.76],[525,-1,11.8,-4.5,14.7,19.5,.96],[1190,-2,12.45,-5,10.6,13,1.19]]],
+ origin:[origin,[[0,-14.4,14.1,-13.8,15,18,1.04],[1040,-14.4,17.1,-13.8,8.7,9,1.205]]],
+ voice:[park,[[0,-1.2,4.54,0,10,11,3.85]]],
+ whole:[whole,[[0,...stops[0]]]],
+ facade:[whole,tours[0]],yard:[whole,tours[1]],east:[whole,tours[2]],
+ market:[fair,[[0,-9,3,3,24,36,1.02],[580,-9,2.5,3,37,29,1.11],[1180,-9,2,3,49,21,1.116]]],
+ rooms:[shop,[[0,0,6.7,-.4,23,-21,1.19],[620,0,6.1,-.4,39,-2,1.3],[1250,0,5.95,-.4,46,11,1.32]]],
+ lookout:[chunk(beginTower,beginSilo)+lookout,[[0,-55.4,18,-13.8,8,27,1.24],[670,-52,24.6,-13.8,12,21,1.62],[1370,-50.4,27,-13.8,18,11,2.05]]],
+ end:[finalMill,[[0,23,12,-2,14,11,.658],[580,21,13,-3,21,17,.598],[1330,19,13,-4,22,20,.548]]]
+};
+const routes=new Map();
+function rig(sl,model,keys){
+  const yard=model.querySelector('.yard-type'),plot=yard?.previousElementSibling;
+  const signs=model.querySelectorAll('.plan-sign'),shadows=model.querySelector('.cast-figures');
+  const figs=model.querySelectorAll('.upright,.crown');
+  const duration=keys[keys.length-1][0];
+  let frame=0,now=0;
+  const cancel=()=>{cancelAnimationFrame(frame);frame=0};
+  function draw(t){
+    now=t;
+    const [x,h,z,el,az,s]=pose(keys,t);
+    model.style.transform=`scale3d(${s},${s},${s}) rotateX(${-el}deg) rotateY(${-az}deg) translate3d(${cq(-x)},${cq(h)},${cq(-z)})`;
+    const plan=yard?ease((el-56)/23):0;
+    if(shadows)shadows.style.opacity=1-plan;
+    for(const sign of signs)sign.style.opacity=plan;
+    for(const f of figs){
+      f.style.opacity=1-plan;
+      f.style.setProperty('--az',az+'deg');
+      if(f.classList.contains('crown'))f.style.setProperty('--el',el+'deg');
+    }
+    if(yard){
+      const print=ease((el-8.8)/14);
+      plot.style.opacity=print*(.14+.86*ease((el-11)/27));
+      yard.style.opacity=print*(.015+.985*ease((el-10)/30));
+    }
+  }
+  sl.renderAt=ms=>{cancel();draw(Math.min(duration,Math.max(0,Number(ms)||0)))};
+  function play(d){
+    cancel();
+    const end=sl.dataset.scene==='yard'&&d.step===0?560:duration;
+    if(d.instant||Deck.reduced||Deck.exporting||!duration){draw(end);return}
+    const start=d.from<0?0:now,sign=Math.sign(end-start);
+    draw(start);
+    if(!sign)return;
+    const zero=performance.now();
+    function tick(t){
+      const dt=Math.min(Math.abs(end-start),Math.max(0,t-zero));
+      draw(start+sign*dt);
+      if(dt<Math.abs(end-start))frame=requestAnimationFrame(tick);
+      else {draw(end);frame=0}
+    }
+    frame=requestAnimationFrame(tick);
+  }
+  draw(duration);
+  return {play,cancel};
+}
+// 같은 장을 복사해도 인스턴스마다 별도의 카메라를 갖는다.
+for(const sl of st.querySelectorAll('.slide')){
+  const {scene,sheet,subject}=sl.dataset;
+  sl.innerHTML=sl.innerHTML.replace(/\{\{(\w+)\}\}/g,(_,key)=>words[key]);
+  if(scene==='team')sl.querySelector('.photo').insertAdjacentHTML('afterbegin',teamPrint());
+  if(plates[scene])sl.insertAdjacentHTML('afterbegin','<div class="drawing" aria-hidden="true">'+plates[scene]()+'</div>');
+  if(flights[scene]){
+    const [mesh,keys]=flights[scene];
+    sl.insertAdjacentHTML('afterbegin','<div class="view" data-bleed aria-hidden="true"><div class="model">'+mesh+'</div></div>');
+    routes.set(sl,rig(sl,sl.querySelector('.model'),keys));
+  }
+  sl.insertAdjacentHTML('beforeend',`<div class="titleblock"><span class="sheet">${sheet}</span><span>${subject}</span><span class="source">옛 정미소 재생 계획안 · 가상 설계</span></div>`);
+}
+Deck.on('slidechange',({prev})=>{routes.get(prev)?.cancel()});
+Deck.on('stepchange',d=>{
+  routes.get(d.slide)?.play(d);
+  d.slide.classList.toggle('immediate',d.instant);
+});
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{
+  if(e.matches&&!Deck.exporting){
+    Deck.go(Deck.index,Deck.steps());
+    const sl=Deck.slides[Deck.index];if(sl?.renderAt)sl.renderAt(Infinity);
+  }
+});
+})();
+</script>
+</body>
+</html>
+

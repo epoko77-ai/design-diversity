@@ -1,0 +1,1238 @@
+<!doctype html>
+<!--
+  고치는 법 · 소리장 / 키 한 번, 한 장면
+  1. 색과 서체는 deck-base 다음의 :root에 있다. 큰 한글은 검정 굵기의 벡터 활자다.
+  2. 장은 주석부터 section 끝까지 복사·삭제한다. data-scene은 아래 scenes의 그림 이름,
+     data-act는 0부터 센 출연 순번, data-steps는 진입 뒤 더 누르는 횟수다.
+  3. 팀·곡·시간·차트는 맨 아래 DATA. 여섯 팀의 시작·종료는 같은 날 HH:MM.
+     대형 팀명은 원본과 같은 음절 수를 권장한다. 다른 길이는 일반 조판으로 바뀐다.
+  4. 말할 내용은 매 장 aside.notes에 쓴다. 09의 figure에 교체할 사진을 넣을 수 있다.
+  5. 엔진 갱신은 python3 check_deck.py deck-keystroke-burst --sync
+     → 다음 / S 노트 / G 전체 장 / 주소 뒤 ?export 인쇄
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>소리장 2027 · 첫날 수변무대</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&amp;family=Inter+Tight:wght@600;700;900&amp;display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style id="deck-base">
+/*! deck_base.css v1.0 · design-diversity 'HTML 발표' 공통 엔진 CSS · 2026-11-28
+ * <style id="deck-base">에 그대로 인라인한다(수정 금지). 팩 CSS는 그 뒤 <style>에서 덮어쓴다.
+ * 팩이 :root에서 재정의하는 변수
+ *   --deck-letterbox 레터박스 · --deck-ui-fg 장 번호·진행 막대 색 · --deck-accent 그리드 선택 테두리 · --deck-focus 포커스 링
+ *   --deck-dur / --deck-ease 장 전환 · --deck-step-dur 기본 빌드 페이드 · --deck-ui-font 장 번호 글꼴
+ *   --deck-panel-bg / --deck-panel-fg / --deck-panel-w 발표자 보기 · --deck-grid-bg 그리드 바탕
+ * 단계 요소의 기본 페이드는 :where()라 특이성이 0이다. 팩 규칙이 언제나 이기므로 단계 요소에 opacity를 직접 주지 않는다.
+ */
+:root{--deck-letterbox:#0b0b0c;--deck-ui-fg:currentColor;--deck-accent:#ffd21f;--deck-focus:#ffd21f;--deck-dur:.42s;--deck-ease:cubic-bezier(.2,.7,.2,1);--deck-step-dur:.45s;--deck-ui-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--deck-panel-bg:#141414;--deck-panel-fg:#ececec;--deck-panel-w:400px;--deck-grid-bg:#0b0b0c}
+html,body{margin:0;height:100%}
+body{background:var(--deck-letterbox);overflow:hidden}
+.deck{position:absolute;left:var(--deck-cx,50%);top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--deck-scale,1));transform-origin:50% 50%;overflow:hidden}
+.slide{position:absolute;left:0;top:0;width:1600px;height:900px;box-sizing:border-box;overflow:hidden;opacity:0;visibility:hidden;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s linear var(--deck-dur)}
+.slide.is-active{opacity:1;visibility:visible;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s}
+.slide>.notes{display:none}
+:where(.slide [data-step]:not([data-build=custom])){opacity:0;transition:opacity var(--deck-step-dur) var(--deck-ease)}
+:where(.slide [data-step].on:not([data-build=custom])){opacity:1}
+.deck-num{position:absolute;right:48px;bottom:30px;z-index:5;font:500 14px/1 var(--deck-ui-font);letter-spacing:.08em;color:var(--deck-ui-fg);opacity:.6;pointer-events:none}
+.deck-ui{position:absolute;left:0;right:0;bottom:0;z-index:20;color:var(--deck-ui-fg);pointer-events:none}
+.deck-progress{position:absolute;left:0;right:0;bottom:0;height:4px}
+.deck-progress i{display:block;width:0;height:100%;background:currentColor;opacity:.45;transition:width .5s var(--deck-ease)}
+.deck-goto{position:absolute;left:48px;bottom:22px;padding:6px 12px;font:600 18px/1.2 var(--deck-ui-font);background:var(--deck-panel-bg);color:var(--deck-panel-fg);opacity:0;transition:opacity .15s}
+.deck-goto.on{opacity:1}
+.deck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.deck :focus-visible,.deck-panel :focus-visible{outline:3px solid var(--deck-focus);outline-offset:3px}
+.deck-black .deck{visibility:hidden}
+/* G — 그리드 */
+.deck.is-grid{background:var(--deck-grid-bg)}
+.deck.is-grid .slide{opacity:1;visibility:visible;transform-origin:0 0;cursor:pointer;transition:opacity .25s}
+.deck.is-grid .slide.is-active{transition:transform .4s var(--deck-ease)}
+.deck.is-grid .slide *{pointer-events:none}
+.deck.is-grid .slide.is-sel{outline:calc(4px / var(--deck-gsc,.2)) solid var(--deck-accent)}
+.deck.is-grid .deck-ui{display:none}
+.deck-gl{position:absolute;inset:0;z-index:30;display:none;pointer-events:none;font:500 13px/1.2 var(--deck-ui-font);color:var(--deck-panel-fg)}
+.deck.is-grid .deck-gl{display:block}
+.deck-gl span{position:absolute;white-space:pre;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+/* S — 발표자 보기 */
+.deck-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;box-sizing:border-box;width:var(--deck-panel-w);padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--deck-panel-bg);color:var(--deck-panel-fg);font:16px/1.6 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:auto;word-break:keep-all;overflow-wrap:break-word}
+.deck-panel[hidden]{display:none}
+.deck-panel header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dp-pos{font:600 13px/1.4 var(--deck-ui-font);letter-spacing:.04em}
+.dp-time{font:600 36px/1 var(--deck-ui-font);font-variant-numeric:tabular-nums;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.dp-step,.dp-next{margin:0;font:500 13px/1.4 var(--deck-ui-font);opacity:.7}
+.dp-next{padding-top:12px;border-top:1px solid}
+.dp-notes{flex:1;font-size:20px;line-height:1.65;overflow:auto}
+.dp-notes p{margin:0 0 .7em}
+.deck-panel footer{display:flex;gap:8px}
+.deck-panel footer button{padding:8px 12px;font:500 13px/1 system-ui,sans-serif;color:inherit;background:none;border:1px solid;border-radius:2px;cursor:pointer;opacity:.8}
+body.deck-pw{overflow:auto;background:var(--deck-panel-bg)}
+.deck-pw .deck-panel{position:static;width:auto;min-height:100vh}
+.deck-pw .dp-pop{display:none}
+/* ?export · 인쇄 — 전 장 최종 빌드, 세로 적층, 장마다 쪽 나눔 */
+html.deck-export,html.deck-export body{height:auto;overflow:visible}
+html.deck-export .deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}
+html.deck-export .slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page}
+html.deck-export .slide [data-step]:not([data-build=custom]){opacity:1}
+html.deck-export *,html.deck-export *::before,html.deck-export *::after{transition:none!important;animation:none!important}
+html.deck-export .deck-ui,html.deck-export .deck-gl,html.deck-export .deck-panel{display:none}
+@page{size:1600px 900px;margin:0}
+@media print{html,body{height:auto;overflow:visible}.deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}.slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide [data-step]:not([data-build=custom]){opacity:1}.deck-ui,.deck-gl,.deck-panel,.deck-sr{display:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.deck *,.deck *::before,.deck *::after{transition-duration:0s!important;animation:none!important}.slide{transition:none!important}}
+</style>
+<style>
+:root{
+ --sage:#B9C4B3;--mustard:#E3B341;--blue:#8FA5AE;--ink:#1B1D1A;--red:#F05A28;--cream:#F7F1E3;
+ --ko:Pretendard,"Apple SD Gothic Neo",sans-serif;--en:"Inter Tight",var(--ko);--mono:"IBM Plex Mono",monospace;
+ --deck-letterbox:var(--ink);--deck-dur:0s;--deck-ease:cubic-bezier(.2,.7,.2,1);
+ --deck-ui-font:var(--mono);--deck-ui-fg:var(--ink);--deck-panel-fg:var(--cream);--deck-panel-bg:var(--ink);
+ --deck-focus:var(--mustard);--deck-grid-bg:var(--ink);--deck-accent:var(--red)
+}
+.slide{isolation:isolate;-webkit-font-smoothing:antialiased;background:var(--cream);color:var(--ink);font:800 30px/1 var(--ko);letter-spacing:-.035em;word-break:keep-all;font-variant-numeric:tabular-nums}
+.deck-num{bottom:0;height:108px;display:flex;align-items:center;letter-spacing:0;font-size:19.2px;opacity:.75}
+.kb-caption{position:absolute;left:48px;top:40px;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;font-size:10px;line-height:1;letter-spacing:normal}
+.deck-progress i{background:var(--red);opacity:1}
+.poster{display:block;position:absolute;inset:0 0 auto;width:1600px;height:792px;overflow:hidden;pointer-events:none}
+.mast,.date,.festival,.credit,.strip{display:flex;align-items:center;line-height:1}
+.mast,.credit{position:absolute;top:40px;left:48px;right:48px;justify-content:space-between;pointer-events:none}
+.festival{font-size:37px;font-weight:900;letter-spacing:-.045em}
+.festival svg{width:52px;height:40px;margin-right:10px;fill:currentColor}
+.festival b{font:900 35px/1 var(--en);letter-spacing:-.045em;margin-left:7px}
+.date{font-size:26px;gap:18px;letter-spacing:-.03em}
+.date svg{width:54px;height:20px}
+.lineup,.strip{box-sizing:border-box;position:absolute;left:0;bottom:0;width:1600px;height:108px;background:var(--cream);display:flex;align-items:center;list-style:none;padding:0 160px 0 48px;margin:0;justify-content:space-between;white-space:nowrap}
+.lineup li{display:flex;align-items:center;flex:none;height:50px;gap:11px}
+.lineup svg{display:block;flex:none;width:40px;height:40px;overflow:visible}
+.lineup time{font:600 22px/1 var(--en);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.lineup strong{display:block;font:800 26px/1 var(--ko);letter-spacing:-.04em;position:relative}
+.lineup .later svg{visibility:hidden}
+.lineup .later strong{color:transparent}
+.lineup .later strong::after{content:"";position:absolute;top:50%;height:1.5px;width:100%;left:0;background:var(--ink)}
+.lineup .now svg{color:var(--red)}
+.lineup .now strong{font-weight:900}
+.lineup .now time{font-weight:700}
+.strip{font-size:27px;gap:32px}
+.strip i{flex:1;height:2px;background:var(--ink)}
+.credit{top:35px}
+.credit b,.credit span{display:flex;align-items:center;gap:18px}
+.credit b{font-size:52px;letter-spacing:-.045em;font-weight:900}
+.credit b svg{width:60px;height:60px;overflow:visible}
+.credit small,.credit time{font:700 26px/1 var(--en);letter-spacing:-.025em}
+.credit span{font-size:29px}
+.credit time{font-variant-numeric:tabular-nums;border-left:2px solid;padding-left:18px}
+.portrait{position:absolute;left:63px;top:174px;margin:0;width:720px;aspect-ratio:4/3;background:var(--red);transform:rotate(-4deg);overflow:hidden}
+.portrait>svg,.portrait>img{width:100%;height:100%;display:block;object-fit:cover}
+.portrait figcaption{position:absolute;bottom:0;left:0;padding:9px 14px;background:var(--cream);font:700 17px/1 var(--ko)}
+.portrait:has(img) figcaption{display:none}
+</style>
+</head>
+<body>
+<div class="deck">
+<!-- 01 · 표지 -->
+<section class="slide" data-title="소리장 첫날 · 첫 무대" data-scene="cover">
+ <aside class="notes"><p>소리장에 오신 여러분, 반갑습니다. 오늘 수변무대의 문을 여는 팀은 조약돌입니다.</p><p>아래에 남은 시간 다섯 칸을 잠시 뒤 함께 채워 보겠습니다.</p></aside>
+</section>
+<!-- 02 · 한 문장 선언 -->
+<section class="slide" data-title="한 무대에 여섯 팀" data-scene="one">
+ <aside class="notes"><p>첫 곡부터 마지막 곡까지 이 자리에서 전부 들으실 수 있어요. 팀이 바뀌어도 무대를 옮길 필요가 없습니다.</p></aside>
+</section>
+<!-- 03 · 간지 -->
+<section class="slide" data-title="첫날 출연진" data-scene="festival">
+ <aside class="notes"><p>그럼 첫날의 출연진을 공연 순서대로 소개할게요. 기다리던 이름이 보이면 박수로 맞아 주세요.</p></aside>
+</section>
+<!-- 04 · 여섯 포스터 -->
+<section class="slide" data-title="수변무대 라인업" data-scene="reveal" data-steps="5">
+ <aside class="notes"><p>조약돌이 첫 박자를 맡습니다. 이어서 기타를 들고 올 오크라, 강 건너까지 노래를 보낼 낮은 물때입니다.</p><p>저녁은 소매의 독창으로 시작합니다. 나무나무와 한 소절씩 주고받고 나면, 해무가 첫날의 마지막을 맡습니다.</p><p>이름이 하나씩 나올 때마다 박수를 기다립니다.</p></aside>
+</section>
+<!-- 05 · 공연 시간 차트 -->
+<section class="slide" data-title="팀별 공연 시간" data-scene="lengths" data-steps="1">
+ <aside class="notes"><p>한 칸이 십 분입니다. 처음 네 팀은 같은 길이로 연주합니다.</p><p>저녁 두 팀까지 더해 볼까요. 오른쪽 합계에는 무대를 바꾸는 시간이 빠져 있습니다. 이제 한 팀에 한 곡씩, 같이 즐길 대목을 짚어 볼게요.</p></aside>
+</section>
+<!-- 06 · 박수 -->
+<section class="slide" data-title="조약돌 · 물수제비" data-scene="drum" data-act="0" data-steps="1">
+ <aside class="notes"><p>물수제비의 첫 소리는 작은북입니다. 제가 먼저 두 번 칠게요. 같은 간격으로 두 번 받아 주세요.</p><p>한 번 치고, 한 번 더. 이 박자를 첫 곡에서 다시 만납니다.</p></aside>
+</section>
+<!-- 07 · 리듬 -->
+<section class="slide" data-title="오크라 · 엇박" data-scene="guitar" data-act="1">
+ <aside class="notes"><p>오크라의 기타는 일부러 한 박자 사이를 파고듭니다. 하나와 둘 사이에 기타가 짧게 끊길 때, 발끝으로 따라가 보세요.</p></aside>
+</section>
+<!-- 08 · 가사 인용 -->
+<section class="slide" data-title="낮은 물때 · 강 건너" data-scene="tide" data-act="2">
+ <aside class="notes"><p>낮은 물때가 부르는 강 건너의 후렴입니다. 앞줄은 팀이 부릅니다. 물이 빠지면, 그 뒤에 여러분이 길이 생겨요를 이어 주세요.</p></aside>
+</section>
+<!-- 09 · 인물 -->
+<section class="slide" data-title="소매 · 저녁 편지" data-scene="solo" data-act="3">
+ <figure class="portrait" aria-label="소매의 옆모습과 마이크"><figcaption>이미지 교체 · 4:3</figcaption></figure>
+ <aside class="notes"><p>소매는 매번 다른 사람에게 편지를 한 통 씁니다. 오늘은 고향에 두고 온 동생에게 쓴 편지로 첫 노래를 시작한대요.</p></aside>
+</section>
+<!-- 10 · 선창과 응답 -->
+<section class="slide" data-title="나무나무 · 숨바꼭질" data-scene="answer" data-act="4" data-steps="1">
+ <aside class="notes"><p>나무나무의 숨바꼭질에는 여러분의 목소리가 필요해요. 제가 먼저 여기, 하고 부르면 여러분이 있어, 하고 답해 주세요.</p><p>두 번째는 옆 사람을 보면서 해 볼까요.</p></aside>
+</section>
+<!-- 11 · 마지막 곡 -->
+<section class="slide" data-title="해무 · 잔향" data-scene="record" data-act="5">
+ <aside class="notes"><p>해무의 잔향은 마지막 건반을 누른 뒤에도 한동안 계속됩니다. 소리가 어디까지 들리는지 귀를 기울여 보세요. 연주자가 손을 들면 그때 박수를 보냅니다.</p></aside>
+</section>
+<!-- 12 · 전환 시간 -->
+<section class="slide" data-title="공연 사이 쉬는 시간" data-scene="breaks">
+ <aside class="notes"><p>공연 사이에는 악기와 마이크를 바꿉니다. 화면의 왼쪽은 방금 끝난 시각, 오른쪽은 다음 팀이 시작하는 시각입니다. 이때 물을 채우거나 잠깐 다녀오세요.</p></aside>
+</section>
+<!-- 13 · 관람 구역도 -->
+<section class="slide" data-title="수변무대 한눈에 보기" data-scene="map" data-steps="1">
+ <aside class="notes"><p>강 쪽이 무대, 잔디밭 뒤쪽이 입구입니다. 가운데 길을 기준으로 양쪽에 자리가 있어요.</p><p>무대를 바라보고 왼쪽이 급수대, 오른쪽이 안내소입니다. 나가실 때는 입구를 지나 셔틀 표지를 찾으세요.</p></aside>
+</section>
+<!-- 14 · 비교 -->
+<section class="slide" data-title="앞마당과 잔디밭" data-scene="people">
+ <aside class="notes"><p>앞마당에서는 서서 춤추셔도 됩니다. 앉아서 듣고 싶은 분은 잔디밭으로 오세요. 돗자리는 잔디밭에 펴고 가운데 길은 비워 주세요.</p></aside>
+</section>
+<!-- 15 · 급수 안내 -->
+<section class="slide" data-title="물병 채우는 곳" data-scene="water">
+ <aside class="notes"><p>개인 물병을 가져오셨다면 무대를 보고 왼쪽의 물방울 표지를 찾아주세요. 첫 곡 전에 한 번, 공연이 바뀔 때 한 번 더 채워 가세요.</p></aside>
+</section>
+<!-- 16 · 귀가 동선 -->
+<section class="slide" data-title="공연 뒤 셔틀" data-scene="shuttle">
+ <aside class="notes"><p>마지막 곡이 끝나고 솔섬역으로 가는 셔틀이 두 번 출발합니다. 입구 밖에 있는 정류장으로 오시면 됩니다. 두 차 모두 같은 곳으로 갑니다.</p></aside>
+</section>
+<!-- 17 · 전체 시간표 -->
+<section class="slide" data-title="첫날 시간표" data-scene="bill">
+ <aside class="notes"><p>오늘의 시간표를 한 장에 담았습니다. 사진을 찍으실 분들을 위해 잠시 멈출게요. 위쪽이 시작, 아래쪽이 끝나는 시각입니다.</p></aside>
+</section>
+<!-- 18 · 개막 -->
+<section class="slide" data-title="첫 박수를 보내 주세요" data-scene="curtain">
+ <aside class="notes"><p>아까 맞춘 두 번의 박수, 기억하시죠. 우리 박수로 첫 팀을 무대로 불러 볼게요. 소리장 첫 무대에 조약돌입니다.</p></aside>
+</section>
+</div>
+<script id="deck-engine">
+/*! deck_engine.js v1.0 · design-diversity 'HTML 발표' 공통 엔진 · 2026-11-28
+ * 팩은 이 파일을 <script id="deck-engine">에, deck_base.css를 <style id="deck-base">에 그대로 인라인한다.
+ * (python3 check_deck.py <slug> --sync 가 넣어 준다.) 수정 금지. 확장은 팩 스크립트에서 이벤트·API로 한다.
+ *
+ * 마크업  <div class="deck"><section class="slide" data-title="시장 규모" [data-theme="dark"] [data-steps="n"] [data-num="off"]>
+ *           … <aside class="notes">발표자 노트</aside></section> …</div>
+ * 캔버스  논리 1600×900px. 뷰포트에 맞춰 scale하고 남는 쪽은 --deck-letterbox로 채운다.
+ * 빌드    [data-step="1..n"]: 현재 단계 ≥ n이면 .on. 슬라이드에는 data-at="현재 단계".
+ *         기본 연출은 페이드(특이성 0). data-build="custom"이면 .on만 붙고 연출은 팩 CSS 몫. JS 전용 단계 수는 slide[data-steps].
+ * 조작    → Space PageDown ↓ 클릭 스와이프: 다음 빌드, 끝나면 다음 장 / ← PageUp ↑: 이전(앞 장은 빌드 완료 상태로)
+ *         Home End · 숫자+Enter 그 장 · F 전체화면 · S 발표자 보기(노트·다음 장·경과 시간·'새 창으로')
+ *         G 전체 장 그리드(화살표·Enter·클릭) · B 또는 . 화면 가림 · Esc 닫기
+ *         글쇠는 e.code 기준이라 한글 입력 상태에서도 동작한다.
+ *         input·select·textarea·contenteditable·[data-keys="own"]에 포커스가 있으면 키·스와이프를 가로채지 않는다.
+ *         a·button·label·input·[data-no-advance] 클릭은 넘기지 않는다.
+ * 주소    #/7(1부터) 동기화, 딥링크로 열 수 있다.
+ * 모드    ?export: 전 장을 최종 빌드로 세로 적층, 전환·애니메이션 없음(렌더·PDF용). 인쇄(@page 1600×900)도 같은 상태로 바꾼다.
+ *         prefers-reduced-motion: 전환 없음, 장에 들어가면 빌드가 끝난 상태.
+ * 이벤트  슬라이드 요소에서 발생하고 버블링된다. e.detail =
+ *         slidechange {index, from, prev, slide, step, steps, total, dir, instant}
+ *         stepchange  {index, from(직전 단계, -1=장 진입), slide, step, steps, total, dir, instant}
+ *         instant=true면 애니메이션·타이머 없이 그 단계의 최종 상태를 그린다(export·인쇄·그리드·뒤로 가기·reduced-motion).
+ *         핸들러는 (slide, step)만으로 상태를 다시 그릴 수 있어야 한다(멱등). 엔진 시작은 DOMContentLoaded라
+ *         팩 스크립트가 엔진 뒤에 있어도 첫 이벤트를 받는다.
+ * API     Deck.go(i[,step]) next() prev() · index step total steps(i) slides exporting reduced
+ *         Deck.on(type, fn(detail, e)) · grid([bool]) presenter([bool]) fullscreen()
+ * CSS 훅  .slide.is-active|is-past|is-future · .deck[data-theme=현재 장 data-theme] · .deck.is-grid
+ *         html.deck-export · html.deck-presenting · html[data-deck-ready]
+ */
+(() => {
+'use strict';
+const D = document, H = D.documentElement, W = window;
+const EXP = new URLSearchParams(location.search).has('export');
+const RMQ = W.matchMedia('(prefers-reduced-motion: reduce)'), RM = () => RMQ.matches;
+const OWN = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-keys="own"]';
+const pad = n => String(n).padStart(2, '0');
+const mk = (tag, cls, html) => { const e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fire = (type, sl, d) => sl.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: d }));
+const PANEL = '<header><b class="dp-pos"></b><button type="button" class="dp-time" title="눌러서 0부터 다시">00:00</button></header>' +
+  '<p class="dp-step"></p><div class="dp-notes"></div><p class="dp-next"></p>' +
+  '<footer><button type="button" class="dp-pop">새 창으로</button><button type="button" class="dp-close">닫기 · S</button></footer>';
+let deck, slides = [], STEPS = [], N = 0, cur = -1, step = 0;
+let isGrid = false, gsel = 0, gcols = 5, pres = false, pw = null, t0 = 0, timer = 0;
+let buf = '', bufT = 0, swiped = 0, tx = 0, ty = 0, panel, live, gotoEl, bar, gl;
+
+const stepsOf = sl => Math.max(+sl.dataset.steps || 0, ...[...sl.querySelectorAll('[data-step]')].map(e => +e.dataset.step || 0));
+function paint(i, s) {
+  const sl = slides[i]; sl.dataset.at = s;
+  sl.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
+}
+function finalize(i) {
+  const sl = slides[i], d = { index: i, slide: sl, step: STEPS[i], steps: STEPS[i], total: N, dir: 0, instant: true };
+  paint(i, STEPS[i]);
+  fire('slidechange', sl, Object.assign({ from: -1, prev: null }, d));
+  fire('stepchange', sl, Object.assign({}, d, { from: -1 }));
+}
+function go(i, s = 0, o = {}) {
+  if (!N || EXP) return;
+  i = Math.max(0, Math.min(N - 1, i | 0));
+  const max = STEPS[i], inst = !!o.instant || EXP || RM();
+  s = RM() ? max : Math.max(0, Math.min(max, s | 0));
+  const base = { index: i, slide: slides[i], step: s, steps: max, total: N, instant: inst };
+  if (i !== cur) {
+    const from = cur, dir = o.dir != null ? o.dir : Math.sign(i - from);
+    slides.forEach((sl, k) => {
+      const a = k === i;
+      sl.classList.toggle('is-active', a); sl.classList.toggle('is-past', k < i); sl.classList.toggle('is-future', k > i);
+      sl.inert = !a && !isGrid; sl.setAttribute('aria-hidden', String(!a));
+    });
+    cur = i; step = s; paint(i, s);
+    deck.dataset.theme = slides[i].dataset.theme || '';
+    fire('slidechange', slides[i], Object.assign({ from, prev: slides[from] || null, dir }, base));
+    fire('stepchange', slides[i], Object.assign({ from: -1, dir }, base));
+    live.textContent = `${i + 1} / ${N} · ${slides[i].dataset.title || ''}`;
+    if (location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+  } else if (s !== step) {
+    const from = step; step = s; paint(i, s);
+    fire('stepchange', slides[i], Object.assign({ from, dir: Math.sign(s - from) }, base));
+  }
+  if (bar) bar.style.width = ((cur + 1) / N * 100) + '%';
+  fillPanel();
+}
+function next() { if (step < STEPS[cur] && !RM()) go(cur, step + 1); else if (cur < N - 1) go(cur + 1, 0, { dir: 1 }); }
+function prev() { if (step > 0 && !RM()) go(cur, step - 1); else if (cur > 0) go(cur - 1, STEPS[cur - 1], { dir: -1, instant: true }); }
+const hashIdx = () => { const m = /^#\/(\d+)/.exec(location.hash); return m ? Math.max(0, Math.min(N - 1, m[1] - 1)) : null; };
+
+function fit() {
+  if (EXP || !deck) return;
+  const aw = innerWidth - (pres ? panel.offsetWidth : 0);
+  deck.style.setProperty('--deck-scale', Math.min(aw / 1600, innerHeight / 900));
+  deck.style.setProperty('--deck-cx', aw / 2 + 'px');
+}
+
+/* G — 슬라이드 자체를 축소 배치한다(복제 없음). 다른 장은 최종 빌드 상태로 보인다. */
+function grid(v = !isGrid) {
+  if (EXP || v === isGrid) return;
+  isGrid = v; deck.classList.toggle('is-grid', v);
+  if (v) {
+    slides.forEach((sl, i) => { sl.inert = false; if (i !== cur) finalize(i); });
+    gsel = cur; layout();
+  } else {
+    slides.forEach((sl, i) => { sl.style.transform = ''; sl.inert = i !== cur; sl.classList.remove('is-sel'); });
+    gl.textContent = '';
+  }
+}
+function layout() {
+  gcols = N <= 12 ? 4 : N <= 20 ? 5 : 6;
+  const gap = 20, lab = 30, mx = 60, tw = (1600 - mx * 2 - gap * (gcols - 1)) / gcols, sc = tw / 1600, th = 900 * sc;
+  const rows = Math.ceil(N / gcols), top = Math.max(20, (900 - rows * (th + lab) - (rows - 1) * gap / 2) / 2);
+  deck.style.setProperty('--deck-gsc', sc); gl.textContent = '';
+  slides.forEach((sl, i) => {
+    const x = mx + (i % gcols) * (tw + gap), y = top + Math.floor(i / gcols) * (th + lab + gap / 2);
+    sl.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
+    const l = gl.appendChild(mk('span', '', `${pad(i + 1)}  ${sl.dataset.title || ''}`));
+    l.style.cssText = `left:${x}px;top:${y + th + 7}px;width:${tw}px`;
+  });
+  select(gsel);
+}
+const select = i => { gsel = Math.max(0, Math.min(N - 1, i)); slides.forEach((sl, k) => sl.classList.toggle('is-sel', k === gsel)); };
+function pick(i) { grid(false); if (i !== cur) go(i, 0); }
+
+/* S — 발표자 보기: 화면 오른쪽 패널, '새 창으로'를 누르면 별도 창(듀얼 모니터용) */
+const panels = () => [pres && panel, pw && !pw.closed && pw.document.querySelector('.deck-panel')].filter(Boolean);
+function fillPanel() {
+  const ps = panels(); if (!ps.length) return;
+  const sl = slides[cur], nx = slides[cur + 1], n = sl.querySelector('.notes');
+  ps.forEach(p => {
+    p.querySelector('.dp-pos').textContent = `${pad(cur + 1)} / ${pad(N)} · ${sl.dataset.title || ''}`;
+    p.querySelector('.dp-step').textContent = STEPS[cur] ? `빌드 ${step} / ${STEPS[cur]}` : '빌드 없음';
+    p.querySelector('.dp-notes').innerHTML = n ? n.innerHTML : '<p>노트 없음</p>';
+    p.querySelector('.dp-next').textContent = nx ? `다음 → ${pad(cur + 2)} · ${nx.dataset.title || ''}` : '마지막 장';
+  });
+  clock();
+}
+function clock() {
+  const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  panels().forEach(p => { p.querySelector('.dp-time').textContent = `${pad(s / 60 | 0)}:${pad(s % 60)}`; });
+}
+function startClock() { if (!t0) t0 = Date.now(); clearInterval(timer); timer = setInterval(clock, 1000); }
+function presenter(v = !pres) {
+  if (EXP) return;
+  pres = v; panel.hidden = !v; H.classList.toggle('deck-presenting', v);
+  if (v) startClock(); else if (!pw || pw.closed) clearInterval(timer);
+  fit(); fillPanel();
+}
+function wire(p, win) {
+  p.querySelector('.dp-time').onclick = () => { t0 = Date.now(); clock(); };
+  p.querySelector('.dp-pop').onclick = popout;
+  p.querySelector('.dp-close').onclick = () => (win === W ? presenter(false) : win.close());
+}
+function popout() {
+  try {
+    const w = W.open('', 'deck-presenter', 'width=960,height=680');
+    if (!w) return;
+    const css = (D.getElementById('deck-base') || {}).textContent || '';
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 보기 · ${D.title}</title><style>${css}</style></head><body class="deck-pw"><aside class="deck-panel" aria-label="발표자 보기">${PANEL}</aside></body></html>`);
+    w.document.close();
+    pw = w; wire(w.document.querySelector('.deck-panel'), w);
+    w.addEventListener('keydown', onKey);
+    w.addEventListener('pagehide', () => { if (pw === w) pw = null; });
+    presenter(false); startClock(); fillPanel();
+  } catch (e) { pw = null; }
+}
+function fullscreen() {
+  if (D.fullscreenElement || D.webkitFullscreenElement) (D.exitFullscreen || D.webkitExitFullscreen).call(D);
+  else { const f = H.requestFullscreen || H.webkitRequestFullscreen, r = f && f.call(H); if (r && r.catch) r.catch(() => {}); }
+}
+function setBuf(v) {
+  buf = v.slice(-3); gotoEl.textContent = buf ? '→ ' + buf : ''; gotoEl.classList.toggle('on', !!buf);
+  clearTimeout(bufT); if (buf) bufT = setTimeout(() => setBuf(''), 2500);
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target && e.target.closest ? e.target : null, c = e.code, k = e.key;
+  if (t && t.closest(OWN)) return;
+  if (t && t.closest('button,a[href],summary') && (k === 'Enter' || c === 'Space')) return;
+  if (isGrid) {
+    const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: gcols, ArrowUp: -gcols }[c];
+    if (mv) select(gsel + mv);
+    else if (k === 'Enter' || c === 'Space') pick(gsel);
+    else if (c === 'Escape' || c === 'KeyG') grid(false);
+    else return;
+    return e.preventDefault();
+  }
+  const dg = /^(?:Digit|Numpad)(\d)$/.exec(c);
+  if (dg) { setBuf(buf + dg[1]); return e.preventDefault(); }
+  if (k === 'Enter' && buf) { go(+buf - 1, 0); setBuf(''); return e.preventDefault(); }
+  if (k === 'Backspace' && buf) { setBuf(buf.slice(0, -1)); return e.preventDefault(); }
+  switch (c) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': case 'Space': next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': prev(); break;
+    case 'Home': go(0); break;
+    case 'End': go(N - 1); break;
+    case 'KeyF': fullscreen(); break;
+    case 'KeyS': if (pw && !pw.closed) { pw.close(); pw = null; } else presenter(); break;
+    case 'KeyG': grid(); break;
+    case 'KeyB': case 'Period': H.classList.toggle('deck-black'); break;
+    case 'Escape': if (buf) setBuf(''); else if (H.classList.contains('deck-black')) H.classList.remove('deck-black'); else if (pres) presenter(false); else return; break;
+    default: return;
+  }
+  e.preventDefault();
+}
+
+function init() {
+  deck = D.querySelector('.deck'); if (!deck) return;
+  slides = [...deck.children].filter(e => e.classList.contains('slide')); N = slides.length; STEPS = slides.map(stepsOf);
+  deck.setAttribute('role', 'region'); deck.setAttribute('aria-roledescription', '프레젠테이션'); deck.setAttribute('aria-label', D.title);
+  slides.forEach((sl, i) => {
+    sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', '슬라이드');
+    sl.setAttribute('aria-label', `${i + 1} / ${N} · ${sl.dataset.title || ''}`);
+    if (sl.dataset.num !== 'off') sl.appendChild(mk('span', 'deck-num', `${pad(i + 1)} / ${pad(N)}`)).setAttribute('aria-hidden', 'true');
+  });
+  live = D.body.appendChild(mk('div', 'deck-sr')); live.setAttribute('aria-live', 'polite');
+  if (EXP) { H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); H.dataset.deckReady = '1'; return; }
+  const ui = deck.appendChild(mk('div', 'deck-ui', '<div class="deck-progress"><i></i></div><div class="deck-goto" aria-hidden="true"></div>'));
+  bar = ui.querySelector('i'); gotoEl = ui.querySelector('.deck-goto');
+  gl = deck.appendChild(mk('div', 'deck-gl')); gl.setAttribute('aria-hidden', 'true');
+  panel = D.body.appendChild(mk('aside', 'deck-panel', PANEL)); panel.hidden = true; panel.setAttribute('aria-label', '발표자 보기'); wire(panel, W);
+  W.addEventListener('resize', fit); D.addEventListener('fullscreenchange', fit);
+  D.addEventListener('keydown', onKey);
+  D.addEventListener('click', e => {
+    const t = e.target; if (!t.closest || Date.now() - swiped < 500) return;
+    if (isGrid) { const sl = t.closest('.slide'); if (sl) pick(slides.indexOf(sl)); return; }
+    if (t.closest('.deck-panel,a,button,input,select,textarea,label,summary,[data-no-advance],[data-keys="own"]')) return;
+    if (String(W.getSelection ? W.getSelection() : '')) return;
+    next();
+  });
+  D.addEventListener('touchstart', e => { const p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  D.addEventListener('touchend', e => {
+    if (isGrid || (e.target.closest && e.target.closest(OWN + ',.deck-panel'))) return;
+    const p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = Date.now(); dx < 0 ? next() : prev(); }
+  }, { passive: true });
+  W.addEventListener('hashchange', () => { const h = hashIdx(); if (h != null && h !== cur) go(h, 0); });
+  W.addEventListener('beforeprint', () => { if (isGrid) grid(false); H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); });
+  W.addEventListener('afterprint', () => { H.classList.remove('deck-export'); const i = cur, s = step; cur = -1; go(i, s, { instant: true, dir: 0 }); });
+  fit();
+  const h = hashIdx(); go(h == null ? 0 : h, 0, { dir: 0 });
+  H.dataset.deckReady = '1';
+}
+
+W.Deck = {
+  go: (i, s) => go(i, s || 0), next, prev,
+  get index() { return cur; }, get step() { return step; }, get total() { return N; },
+  steps: i => STEPS[i == null ? cur : i] || 0, get slides() { return slides; },
+  exporting: EXP, get reduced() { return RM(); },
+  on: (type, fn) => D.addEventListener(type, e => fn(e.detail, e)),
+  grid: v => grid(v), presenter: v => presenter(v), fullscreen
+};
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+})();
+</script>
+<script>
+'use strict';
+const DATA={
+ name:'소리장',year:2027,date:'10월 9일 토요일',stage:'수변무대',
+ station:'솔섬역',buses:['22:40','23:00'],
+ acts:[
+  {ko:'조약돌',en:'PEBBLE',start:'15:00',end:'15:50',song:'물수제비',paper:'sage',dur:640},
+  {ko:'오크라',en:'OKRA',start:'16:10',end:'17:00',song:'엇박',paper:'mustard',dur:570},
+  {ko:'낮은 물때',en:'LOW TIDE',start:'17:20',end:'18:10',song:'강 건너',paper:'blue',dur:700},
+  {ko:'소매',en:'SOMAE',start:'18:30',end:'19:20',song:'저녁 편지',paper:'sage',dur:540},
+  {ko:'나무나무',en:'NAMU NAMU',start:'19:40',end:'20:40',song:'숨바꼭질',paper:'mustard',dur:680},
+  {ko:'해무',en:'HAEMU',start:'21:00',end:'22:20',song:'잔향',paper:'blue',dur:720}
+ ]
+};
+(()=>{
+const [S,M,B,K,R,C]=['sage','mustard','blue','ink','red','cream'].map(k=>'var(--'+k+')');
+const acts=DATA.acts.map(a=>({...a,paper:'var(--'+a.paper+')'}));
+const minutes=s=>Number(s.slice(0,2))*60+Number(s.slice(3));
+const durations=acts.map(a=>minutes(a.end)-minutes(a.start));
+const gaps=acts.slice(1).map((a,i)=>minutes(a.start)-minutes(acts[i].end));
+const sum=xs=>xs.reduce((x,y)=>x+y,0);
+const span=mins=>(mins>=60?Math.floor(mins/60)+'시간':'')+(mins%60?(mins>=60?' ':'')+mins%60+'분':'');
+const first=acts[0],last=acts.at(-1),range=first.start+' — '+last.end;
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const deck=document.querySelector('.deck');
+
+    const TAU=Math.PI*2, cos=Math.cos,sin=Math.sin;
+    const clamp=v=>Math.min(1,Math.max(0,v)), part=(t,a,b)=>clamp((t-a)/(b-a));
+    const out=t=>1-(1-t)**3, ease=t=>t*t*(3-2*t), rise=(t,a,b)=>out(part(t,a,b));
+    const n=x=>Math.round(x*100)/100, xy=(x,y)=>n(x)+' '+n(y);
+    const group=(body,tr='',attrs='')=>'<g'+(tr?' transform="'+tr+'"':'')+attrs+'>'+body+'</g>';
+    const shift=(x,y)=>'translate('+xy(x,y)+')', rot=a=>'rotate('+n(a)+')', scale=(x,y=x)=>'scale('+x+' '+y+')';
+    const at=(x,y,tr)=>shift(x,y)+tr+shift(-x,-y);
+    const path=(d,c,more='')=>'<path fill="'+c+'" d="'+d+'"'+more+'/>';
+    const line=(d,c,w,more='')=>path(d,'none',' stroke="'+c+'" stroke-width="'+n(w)+'"'+more);
+    const rect=(x,y,w,h,c)=>'<rect x="'+n(x)+'" y="'+n(y)+'" width="'+n(w)+'" height="'+n(h)+'" fill="'+c+'"/>';
+    const dot=(x,y,r,c)=>r>.005?'<circle cx="'+n(x)+'" cy="'+n(y)+'" r="'+n(r)+'" fill="'+c+'"/>':'';
+    const ring=(x,y,r,c,w)=>w>.005&&r>0?'<circle cx="'+n(x)+'" cy="'+n(y)+'" r="'+n(r)+'" fill="none" stroke="'+c+'" stroke-width="'+n(w)+'"/>':'';
+    const cut=(key,shape,body)=>'<defs><clipPath id="c04-'+key+'">'+shape+'</clipPath></defs>'+group(body,'',' clip-path="url(#c04-'+key+')"');
+    const poly=(sides,x,y,r,a=0)=>Array.from({length:sides},(_,j)=>(j?'L':'M')+xy(x+r*cos(a+TAU*j/sides),y+r*sin(a+TAU*j/sides))).join('')+'Z';
+    const repeat=(total,draw)=>Array.from({length:total},(_,i)=>draw(i)).join('');
+
+    // Display masters. Pretendard Black, 2048 units/em. Keep counters, joins and
+    // clipping edges on the same grid even if the web font hasn't arrived yet.
+    const face={
+      조:'M1732 260H1048V646H724V260H42V2H1732ZM1582 1528H184V1272H706C669 1067 503 870 100 808L224 554C558 612 773 759 886 960C1003 764 1221 623 1558 568L1682 820C1266 879 1098 1069 1060 1272H1582Z',
+      약:'M1740 1432H1522V1652H1200V566H1522V768H1740V1032H1522V1174H1740ZM1522 500H256V242H1200V-198H1522ZM560 1556C268 1556 40 1360 40 1096C40 826 268 632 560 632C850 632 1078 826 1078 1096C1078 1360 850 1556 560 1556ZM560 1282C674 1282 764 1222 766 1096C764 966 674 904 560 904C444 904 354 966 354 1096C354 1222 444 1282 560 1282Z',
+      돌:'M1532 1266H562V1342H1520V1596H244V1018H722V932H42V682H1730V932H1046V1018H1532ZM1530 620H232V388H1214V330H230V-190H1574V50H544V112H1530Z',
+      오:'M886 1572C484 1572 178 1364 180 1052C178 771 406 580 726 536V264H42V4H1732V264H1044V534C1364 580 1594 770 1594 1052C1594 1364 1286 1572 886 1572ZM886 1318C1120 1318 1274 1220 1276 1052C1274 868 1120 778 886 778C652 778 498 868 498 1052C498 1220 652 1318 886 1318Z',
+      크:'M1578 1504H228V1250H1264C1264 1169 1263 1087 1260 1000L168 966L206 712L1240 760C1226 646 1204 522 1170 384L1490 354C1578 772 1578 1030 1578 1296ZM1730 258H42V0H1730Z',
+      라:'M1518 1652H1200V-204H1518V712H1768V976H1518ZM982 1506H118V1250H662V1004H120V216H280C586 216 846 226 1122 278L1094 530C873 496 667 484 438 482V756H982Z',
+      낮:'M1522 1650H1200V660H1522V1014H1752V1276H1522ZM428 1570H106V712H272C524 712 816 728 1114 790L1076 1050C848 1002 630 983 428 976ZM1538 592H276V342H728C693 226 552 98 192 64L312 -178C613 -144 806 -40 910 102C1013 -40 1205 -150 1506 -184L1626 58C1268 97 1124 229 1088 342H1538Z',
+      은:'M1730 724H42V472H1730ZM1534 84H558V372H236V-172H1534ZM886 1600C474 1600 198 1452 200 1214C198 972 474 822 886 822C1294 822 1568 972 1570 1214C1568 1452 1294 1600 886 1600ZM886 1348C1114 1346 1238 1304 1238 1214C1238 1118 1114 1080 886 1082C654 1080 532 1118 534 1214C532 1304 654 1346 886 1348Z',
+      물:'M1730 946H42V696H720V620H232V382H1214V330H230V-190H1574V46H544V108H1530V620H1044V696H1730ZM1518 1602H244V1006H1518ZM558 1356H1198V1250H558Z',
+      때:'M1288 1628H998V-122H1288V698H1378V-198H1678V1652H1378V956H1288ZM450 1438H56V228H148C254 228 342 232 462 256L440 518C407 510 377 505 348 502V1182H450ZM918 1438H516V228H604C720 228 816 230 946 252L930 516C882 506 840 499 800 496V1182H918Z',
+      소:'M1732 262H1038V660H718V262H42V8H1732ZM1048 1432V1556H702V1432C702 1202 546 914 66 842L200 576C536 632 755 794 876 1002C994 793 1215 634 1556 576L1690 842C1202 914 1046 1196 1048 1432Z',
+      매:'M1656 1652H1350V962H1242V1630H940V-118H1242V704H1350V-198H1656ZM836 1474H84V244H836ZM384 1224H538V494H384Z',
+      나:'M1754 974H1518V1652H1196V-194H1518V714H1754ZM410 1478H90V248H258C526 246 834 260 1138 322L1106 588C864 540 627 517 410 512Z',
+      무:'M1730 642H42V388H720V-196H1038V388H1730ZM1540 1568H228V808H1540ZM542 1367H1220V1007H542Z',
+      해:'M914 1392H638V1602H324V1392H40V1140H914ZM482 1084C244 1082 68 896 68 634C68 368 244 180 482 180C722 180 892 368 892 634C892 896 722 1082 482 1084ZM482 818C560 820 612 758 612 634C612 508 560 450 482 450C402 450 350 508 350 634C350 758 402 820 482 818ZM1656 1652H1352V914H1264V1620H964V-126H1264V662H1352V-198H1656Z',
+      리:'M1606 -204H1286V1652H1606ZM1026 758H468V481Q675 484 844.5 497.5Q1014 511 1184 540L1210 282Q1013 245 806.0 232.5Q599 220 310 220H136V1008H698V1250H136V1506H1026Z',
+      장:'M1098 1282H762Q776 1132 873.0 1016.0Q970 900 1168 844L1018 594Q737 673 606 900Q541 767 431.5 672.0Q322 577 164 528L2 778Q211 843 313.0 978.0Q415 1113 431 1282H86V1534H1098ZM1522 1248H1752V990H1522V566H1200V1652H1522ZM1540 170Q1540 55 1463.0 -29.0Q1386 -113 1243.5 -157.5Q1101 -202 908 -202Q710 -202 564.0 -157.5Q418 -113 339.5 -29.0Q261 55 262 170Q261 285 339.5 368.0Q418 451 564.0 495.0Q710 539 908 538Q1101 539 1243.5 495.0Q1386 451 1463.0 368.0Q1540 285 1540 170ZM582 170Q582 105 662.0 75.5Q742 46 908 46Q1070 46 1146.0 75.5Q1222 105 1222 170Q1222 235 1146.5 263.5Q1071 292 908 292Q741 292 661.5 263.5Q582 235 582 170Z',
+      짝:'M1586 1234H1746V970H1586V554H1266V749L1132 570Q959 661 884 860Q808 647 640 548Q478 644 402 850Q327 656 158 570L-12 794Q121 866 181.0 991.0Q241 1116 250 1286H68V1540H620V1286H549Q558 1066 643 927Q726 1065 735 1286H670V1540H1202V1286H1039Q1046 1127 1098.0 1007.5Q1150 888 1266 814V1652H1586ZM1586 -198H1266V230H256V484H1586Z',
+      엇:'M1616 426H1296V938H1036Q1005 841 936.0 767.5Q867 694 770.5 653.0Q674 612 562 612Q423 612 308.0 672.5Q193 733 127.0 839.5Q61 946 62 1078Q61 1210 127.0 1315.0Q193 1420 307.5 1479.0Q422 1538 562 1538Q678 1538 778.0 1495.5Q878 1453 947.0 1375.5Q1016 1298 1043 1196H1296V1652H1616ZM366 1078Q365 984 418.0 935.0Q471 886 562 886Q646 886 699.5 935.0Q753 984 754 1078Q753 1168 699.0 1218.0Q645 1268 562 1268Q472 1268 418.5 1218.5Q365 1169 366 1078ZM1714 62 1592 -188Q1370 -160 1216.0 -76.0Q1062 8 976 133Q887 9 732.0 -76.0Q577 -161 358 -188L248 62Q445 88 572.0 158.5Q699 229 756.5 315.5Q814 402 814 478V520H1144V478Q1143 393 1197.5 307.0Q1252 221 1380.0 153.0Q1508 85 1714 62Z',
+      박:'M1522 1216H1752V958H1522V544H1200V1652H1522ZM1522 -198H1200V220H256V474H1522ZM400 1316H678V1532H998V620H82V1532H400ZM678 872V1070H400V872Z',
+      여:'M947 1292H1302V1652H1620V-204H1302V472H971Q906 337 799.5 263.5Q693 190 560 190Q417 190 305.5 272.0Q194 354 131.0 506.5Q68 659 68 862Q68 1062 131.0 1213.5Q194 1365 306.0 1447.0Q418 1529 560 1528Q682 1529 781.5 1467.5Q881 1406 947 1292ZM376 862Q375 674 424.5 579.0Q474 484 560 484Q647 484 695.5 578.0Q744 672 744 862Q744 1049 695.0 1144.5Q646 1240 560 1238Q474 1240 424.5 1144.0Q375 1048 376 862ZM1050 862Q1050 791 1041 726H1302V1036H1036Q1050 952 1050 862Z',
+      기:'M1612 -198H1286V1652H1612ZM202 100 38 352Q268 462 412.0 586.5Q556 711 630.5 863.0Q705 1015 726 1212H144V1462H1052Q1052 1149 979.0 905.5Q906 662 719.5 458.0Q533 254 202 100Z',
+      있:'M925 119Q1020 193 1066.0 292.0Q1112 391 1114 498V538H1428V498Q1428 339 1504.0 225.5Q1580 112 1758 60L1604 -170Q1362 -92 1260 120Q1211 14 1129.5 -65.5Q1048 -145 932 -188Q698 -106 595 114Q490 -92 260 -170L104 60Q278 118 355.0 233.5Q432 349 432 498V538H746V498Q746 387 789.0 288.5Q832 190 925 119ZM1602 612H1280V1648H1602ZM1098 1110Q1098 983 1029.5 880.5Q961 778 842.5 720.0Q724 662 580 662Q435 662 316.0 720.0Q197 778 129.0 880.5Q61 983 62 1110Q61 1241 129.0 1344.5Q197 1448 315.5 1506.0Q434 1564 580 1564Q725 1564 843.5 1506.0Q962 1448 1030.0 1344.5Q1098 1241 1098 1110ZM374 1110Q374 1023 430.5 974.5Q487 926 580 928Q669 926 724.5 974.5Q780 1023 780 1110Q780 1200 725.0 1248.0Q670 1296 580 1296Q486 1296 430.0 1248.5Q374 1201 374 1110Z',
+      어:'M1040 1008H1302V1652H1620V-204H1302V752H1044Q1027 580 961.0 453.0Q895 326 791.5 258.0Q688 190 560 190Q417 190 305.5 272.0Q194 354 131.0 506.5Q68 659 68 862Q68 1062 131.0 1213.5Q194 1365 306.0 1447.0Q418 1529 560 1528Q683 1529 784.0 1466.0Q885 1403 951.5 1285.5Q1018 1168 1040 1008ZM376 862Q375 674 424.5 579.0Q474 484 560 484Q647 484 695.5 578.0Q744 672 744 862Q744 1049 695.0 1144.5Q646 1240 560 1238Q474 1240 424.5 1144.0Q375 1048 376 862Z',
+      잔:'M1098 1274H761Q772 1115 871.5 987.5Q971 860 1178 796L1002 556Q864 599 764.5 681.0Q665 763 603 876Q539 745 431.0 651.0Q323 557 168 508L0 762Q214 827 316.5 964.0Q419 1101 432 1274H94V1526H1098ZM1522 1128H1752V866H1522V294H1200V1648H1522ZM1576 -172H296V438H618V84H1576Z',
+      향:'M1740 1156H1522V1010H1740V752H1522V488H1200V1652H1522V1414H1740ZM1542 132Q1541 30 1462.5 -45.5Q1384 -121 1240.0 -161.5Q1096 -202 904 -202Q708 -202 564.0 -161.5Q420 -121 342.5 -45.5Q265 30 266 132Q265 236 342.0 311.5Q419 387 563.5 427.5Q708 468 904 468Q1096 468 1240.0 427.5Q1384 387 1462.5 311.5Q1541 236 1542 132ZM584 132Q584 82 662.5 58.0Q741 34 904 34Q1063 34 1140.5 58.0Q1218 82 1218 132Q1218 184 1143.5 205.0Q1069 226 904 226Q791 226 721.5 217.5Q652 209 618.0 188.5Q584 168 584 132ZM1134 1248H40V1496H426V1658H748V1496H1134ZM1048 870Q1048 771 989.0 695.5Q930 620 825.0 577.5Q720 535 586 534Q450 535 344.0 577.5Q238 620 179.0 695.5Q120 771 120 870Q120 967 179.5 1043.5Q239 1120 345.0 1163.0Q451 1206 586 1206Q719 1206 824.5 1163.0Q930 1120 989.0 1043.5Q1048 967 1048 870ZM434 870Q434 818 474.0 793.0Q514 768 586 768Q660 768 702.0 793.0Q744 818 744 870Q744 923 702.0 948.5Q660 974 586 974Q514 974 474.0 949.0Q434 924 434 870Z',
+      분:'M1730 472H1072V216H754V472H42V722H1730ZM1546 -172H226V344H544V84H1546ZM566 1426H1198V1592H1516V818H252V1592H566ZM1198 1068V1192H566V1068Z',
+      가:'M1518 970H1754V708H1518V-194H1196V1652H1518ZM184 106 2 350Q211 455 352.5 579.5Q494 704 577.0 858.5Q660 1013 687 1208H118V1468H1014Q1013 1166 934.5 917.0Q856 668 673.0 462.0Q490 256 184 106Z',
+      득:'M1734 538H42V794H1734ZM1532 -196H1216V170H230V424H1532ZM1554 904H242V1594H1536V1346H560V1158H1554Z',
+    };
+    const masters=Object.entries(face).map(([ch,d])=>'<path id="glyph-'+ch.charCodeAt(0)+'" d="'+d+'"/>').join('');
+    deck.insertAdjacentHTML('beforebegin','<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs>'+masters+'</defs></svg>');
+    function letter(ch,x,y,w,h,angle,ink=K){
+      const tr=shift(x,y)+rot(angle)+scale(w/1690,-h/1850)+shift(-885,-727);
+      if(!face[ch])return group('<text text-anchor="middle" font-family="var(--ko)" font-weight="900" font-size="2048" fill="'+ink+'">'+esc(ch)+'</text>',shift(x,y)+rot(angle)+scale(w/1690,h/1850)+shift(0,727));
+      return '<use href="#glyph-'+ch.charCodeAt(0)+'" fill="'+ink+'" transform="'+tr+'"/>';
+    }
+    const letters=i=>Array.from(acts[i].ko.replace(/\s/g,''));
+    // The same six printing marks are also the keys to the running order.
+    const marks=[
+      ring(15,25,11,'currentColor',6)+dot(29,12,9,'currentColor'),
+      path('M2 26 17 2 19 18 38 6 21 38 20 21 2 34Z','currentColor'),
+      path('M2 20 7 9 20 3 33 9 38 20ZM2 24H38V28H2ZM8 32H32V35H8Z','currentColor'),
+      path('M2 14H12V6H22V0H29V26H19V34H9V40H2ZM33 14H39V26H33Z','currentColor'),
+      repeat(10,j=>dot(20+15*cos(TAU*j/10),20+15*sin(TAU*j/10),3.9,'currentColor'))+dot(20,20,7,'currentColor'),
+      line('M2 25C-2 5 25-4 35 11C46 29 19 47 10 30C4 18 23 7 27 19C29 25 21 28 19 23','currentColor',5)
+    ];
+
+    function nameplate(k,x,y,angle=0,anchor='start',ink=K,size=58){
+      const a=acts[k];
+      return group('<text fill="'+ink+'" text-anchor="'+anchor+'" font-family="var(--en)" font-weight="900" font-size="'+size+'" letter-spacing="'+n(-size*.041)+'">' +esc(a.en)+'</text>'+
+        '<text fill="'+ink+'" text-anchor="'+anchor+'" y="37" font-family="var(--en)" font-weight="700" letter-spacing="-.65" font-size="28" style="font-variant-numeric:tabular-nums">'+a.start+' — '+a.end+'</text>',shift(x,y)+rot(angle));
+    }
+    // 01. Three skips. Each point of impact becomes the centre of the next ring.
+    function pebbles(t){
+      const chars=letters(0), p=rise(t,70,265), rest=ease(part(t,265,640)), push=p*(1-rest);
+      const data=[[335,502,256,0,-6],[760,360,317,34,4],[1189,338,225,74,-5]];
+      let back='',type='',front='';
+      const x=760,y=360;
+      // An outer, progressively finer set of ink rings. The centre is off the type axis.
+      for(let j=0;j<10;j++){
+        const r=206+j*16+push*(25+j*2);
+        back+=ring(249-31*push,509,r,K,1.8+j*.52);
+      }
+      back+=dot(x,y,317+28*push,R);
+      back+=dot(1171,385,205+26*push,C);
+      back+=ring(1171,385,244+15*push,C,42);
+      back+=ring(1171,385,269+12*push,C,10);
+      back+=ring(1171,385,286+11*push,C,4);
+      back+=dot(334,504,212+push*31,C);
+      // Two circular stencils, one in front and one behind the second syllable.
+      const lip=ring(334,504,241+37*push,C,29);
+      const orbit=ring(x,y,244+push*71,S,23+12*push);
+      back+=lip+orbit;
+      for(let i=0;i<3;i++){
+        const [cx,cy,r,delay,a]=data[i], enter=rise(t,70+delay,317+delay);
+        const wave=sin(Math.PI*part(t,80+delay,543+delay));
+        const w=1-.29*(1-enter)+.115*wave, h=1-.37*(1-enter)+.065*wave;
+        const dx=(1-enter)*(i-1)*-90, dy=(1-enter)*116-25*wave;
+        type+=letter(chars[i],cx+dx,cy+dy,[315,345,309][i]*w,[320,330,314][i]*h,a*(.25+.75*enter));
+        for(let j=0;j<3;j++){
+          const v=part(t,70+delay+j*33,478+delay+j*20);
+          if(v>0&&v<1){
+            const rad=r*(.4+(i===2 ? .75 : 1.23)*out(v));
+            const arc=ring(i===2?1171:cx,i===2?385:cy,rad,i===1&&j===1?R:C,(1-v)**2*[37,11,16][j]);
+            back+=arc;
+          }
+        }
+      }
+      front+=cut('skip-a',rect(367,315,228,260,K),lip);
+      front+=cut('skip-b',rect(845,333,318,250,K),orbit);
+      front+=dot(1052+33*push,553+33*push,39+7*push,K);
+      front+=dot(1112+44*push,606+46*push,12+4*push,K);
+      front+=dot(507-25*push,145-13*push,28,C);
+      return back+type+front+nameplate(0,1549,706,0,'end');
+    }
+
+    // 02. A torn lightning edge opens the new yellow plate, then folds into the word.
+    function okra(t){
+      const chars=letters(1), q=rise(t,70,255), hit=q*(1-ease(part(t,246,570)));
+      const bolt='M-120 581 555 159 489 374 1092 -88 964 271 1720 249 968 562 1055 325 383 844 515 525Z';
+      const tr=at(813,381,scale(.93+q*.07+.05*hit,1+hit*.07));
+      const echo=repeat(7,j=>line('M-120 581 555 159 489 374 1092 -88 964 271 1720 249',K,2.25+j*.36,' transform="'+shift(-4*j,-(16+j*13)*(1+hit*.4))+'"'));
+      let back=group(echo+path(bolt,C),tr);
+      const slash='M-50 595 643 357 573 565 1216 122 1178 373 1720 155 1083 621 1150 391 446 864 521 503Z';
+      // A single vermilion plate sits 1.5 units off the die-cut.
+      const spark=group(path(slash,R),shift(1.5,-.75)+at(771,401,scale(1+hit*.16,1+hit*.21)));
+      back+=spark;
+      back+=group(repeat(6,j=>line('M790 634 1083 437 1016 668 1740 139',K,3.75-j*.42,' transform="'+shift(73+5*j,(21+j*14)*(1+.9*hit))+'"')),tr);
+      let word='';
+      for(let i=0;i<3;i++){
+        const enter=rise(t,70+i*32,306+i*32), recoil=sin(Math.PI*part(t,70+i*32,490+i*40));
+        const d=(i===1?-1:1), x=[397,793,1196][i]-(1-enter)*175+recoil*31;
+        const y=[445,319,418][i]+(1-enter)*95*d-20*recoil*d;
+        word+=letter(chars[i],x,y,(1+recoil*.08)*[350,352,342][i],(1-(1-enter)*.27+recoil*.09)*330,[5,-6,6][i]);
+      }
+      // Keep exactly the two points which come back up through the black type.
+      const over=cut('thorn',path('M431 280H691V493H431ZM1010 80H1277V221H1010Z',K),spark);
+      return back+word+over+nameplate(1,48,706);
+    }
+
+    // 03. At the waterline the rotating red polygon and the type share one cut.
+    function lowTide(t){
+      const chars=letters(2), q=rise(t,70,284), land=ease(part(t,285,700)), shock=q*(1-land);
+      const h=406+82*(1-q)-24*shock, dx=6+10*shock;
+      const x=888-109*(1-q), y=h-37-40*shock;
+      const a=-TAU/24-1.66*(1-rise(t,70,660)), radius=296+53*shock;
+      const sun=path(poly(12,x,y,radius,a),R);
+      let sky=sun, sea=rect(-2,h,1604,800-h,K);
+      for(let j=0;j<5;j++){
+        sky+=line(poly(12,x,y,radius+16+j*(10+4*shock),a),R,4-j*.7);
+      }
+      const bars=[[7,5,-27],[24,7,10],[41,7,-2],[61,7,-42],[83,9,-16],[111,9,33],[148,9,1],[191,7,-35],[221,6,4],[247,4,-16],[275,2,-24]];
+      for(let j=0;j<bars.length;j++){
+        const [dy,w,off]=bars[j], r=radius-20-dy*.46;
+        sea+=rect(x-r+off*(1+shock),h+dy,r*2,w,R);
+      }
+      let ink='',paper='';
+      for(let j=0;j<4;j++){
+        const enter=rise(t,70+j*22,365+j*22), height=315*(.73+.27*enter+.075*shock);
+        const cx=[285,610,994,1319][j], cy=391+(1-enter)*(j%2?-109:95);
+        ink+=letter(chars[j],cx,cy,305,height,0);
+        paper+=letter(chars[j],cx,cy,305,height,0,C);
+      }
+      // Refraction: image strips translate, kerning and stroke widths stay fixed.
+      let out=sky+ink+sea;
+      const edges=[0,8,13,20,25,57,61,330],offsets=[-3,0,1.35,-1.3,1,.1,.68];
+      for(let j=0;j<edges.length-1;j++){
+        const offset=dx*offsets[j];
+        out+=cut('water'+j,rect(0,h+edges[j],1600,edges[j+1]-edges[j]+.3,K),group(paper,shift(offset,0)));
+      }
+      out+=rect(0,h-3,1600,5,C);
+      out+=nameplate(2,49,688,0,'start',C);
+      return out;
+    }
+
+    // 04. Offset panels with a single return cut. The word changes ink at the fold.
+    function soma(t){
+      const chars=letters(3), q=rise(t,70,226), land=ease(part(t,239,540)), press=q*(1-land);
+      const seam=805+110*(1-q)-39*press;
+      // Two contrasting sleeves, cut on a stepped grid.
+      let base=path('M-120 210H245V126H471V42H697V-42H774V500H756V584H530V668H304V752H-120Z',C);
+      base+=path('M452 924V660H678V576H1008V492H1130V408H1356V324H1700V924Z',R);
+      const flap=path('M-72 -100H240V214H71V616H-28V874H-385V571H-189V196H-72Z',K,' transform="'+shift(seam,0)+'"');
+      base+=flap;
+      base+=repeat(8,j=>line('M-180 340H20V255H198V171H378V87H548V-90',K,2+j*.7,' transform="'+shift(37-j*12,27-j*12)+'"'));
+      base+=repeat(8,j=>line('M950 949V844H1281V760H1467V676H1705V588',K,2+j*.7,' transform="'+shift(-j*12,-j*12)+'"'));
+      let k='',c='';
+      for(let i=0;i<2;i++){
+        const s=i?-1:1, arrived=rise(t,82+37*i,308+37*i), dy=(1-arrived)*173*s;
+        const x=[526,977][i]-press*28*s,y=[317,466][i]+dy;
+        const args=[chars[i],x,y,[432,393][i],337*(1+.09*press),0];
+        k+=letter(...args); c+=letter(...args,C);
+      }
+      const graphic=base+k+cut('pleat',flap,c);
+      return graphic+nameplate(3,49,690);
+    }
+    // 05. A pair of staggered explosions. A strand has eight dots at full extension.
+    // Keep the three inner generations as the two seed heads in the printed edition.
+    function namu(t){
+      const chars=letters(4), end=acts[4].dur;
+      let types='',spray='',tops='';
+      for(let i=0;i<2;i++){
+        const s=i?-1:1,cx=i?1356:226,cy=i?241:588;
+        const pulse=rise(t,70+i*51,276+i*51), turn=(1-rise(t,70+i*51,612+i*51))*.7;
+        const stop=ease(part(t,278+i*43,end-40+i*40)), hit=pulse*(1-stop);
+        const hub=105+34*hit, rim=1+.21*hit;
+        spray+=dot(cx,cy,hub,R);
+        for(let j=0;j<22;j++){
+          const off=TAU*j/22+turn;
+          const long=j%2===0;
+          for(let m=0;m<8;m++){
+            const seed=m<3;
+            if(!seed&&stop===1)continue;
+            const v=rise(t,70+i*51+5*m,241+i*51+12*m);
+            const r=(133+m*49+(long?19:0)+8*m*m*.27)*(.18+.82*v)*rim+(seed?0:100*stop);
+            const a=off+s*(m*.055+.005*m*m);
+            const x=cx+r*cos(a), y=cy+r*sin(a);
+            const size=(long?23:13)*(1-m*.076)*(seed ? .67+.33*v : v*(1-stop));
+            if(x<-size||x>1600+size||y<-size||y>792+size)continue;
+            let ink=long?C:K;
+            if(!long&&m>2)ink=j%4===1?R:K;
+            const head=Math.min(Math.max(x-300,y-88),Math.max(1195-x,y-94),Math.max(1240-x,600-y));
+            const clearance=ease(part(head,0,size+24));
+            const radius=size*clearance;
+            if(radius<1.35)continue;
+            const d=dot(x,y,radius,ink);
+            if(m===2&&long&&(i===0&&x>431||i===1&&x<1240))tops+=d;
+            else spray+=d;
+          }
+        }
+      }
+      for(let j=0;j<4;j++){
+        const q=rise(t,70+31*j,306+j*31), bounce=sin(Math.PI*part(t,70+31*j,560+j*40));
+        const dir=j<2?-1:1, dx=dir*((1-q)*164-20*bounce);
+        const x=[481,764,837,1120][j]+dx, y=(j<2?246:556)+dir*(15*bounce-66*(1-q));
+        types+=letter(chars[j],x,y,266*(.86+.14*q),292*(1+.06*bounce),dir*(1-q)*6);
+      }
+      const plate=nameplate(4,1550,668,0,'end',K,45);
+      return spray+types+tops+plate;
+    }
+
+    // 06. The terminal of the spiral is the optical centre of ㅁ.
+    // A continuous, widening strip between two eccentric helices. Cubic Hermite
+    // segments keep both edges smooth, including where the strip threads the type.
+    function haemu(t){
+      const chars=letters(5), fly=rise(t,70,286), settle=ease(part(t,275,720)), peak=fly*(1-settle);
+      const a0=.3+1.04*(1-rise(t,70,447)), zoom=.63+.37*fly+.185*peak;
+      const x=1004,y=408, w=384,h=354;
+      const ox=x-4*w/1690,oy=y-460*h/1850;
+      const curve=(u,side=0)=>{
+        const a=TAU*u+a0, r=zoom*u, spread=(1-Math.exp(-3*u))*zoom;
+        return [ox-98*r+(314*r+side*spread)*cos(a),
+                oy+40*r+(164*r+side*spread*.78)*sin(a)];
+      };
+      function trace(lo,hi,edge,move=true){
+        const count=Math.max(1,Math.ceil(Math.abs(hi-lo)*13)), step=(hi-lo)/count;
+        const point=u=>curve(u,edge(u));
+        let d='',last;
+        for(let i=0;i<=count;i++){
+          const u=lo+step*i, p=point(u), a=point(u-.0001), b=point(u+.0001);
+          const dx=(b[0]-a[0])*step/.0006, dy=(b[1]-a[1])*step/.0006;
+          d+=i?'C'+last+' '+xy(p[0]-dx,p[1]-dy)+' '+xy(...p):(move?'M':'L')+xy(...p);
+          last=xy(p[0]+dx,p[1]+dy);
+        }
+        return d;
+      }
+      const width=u=>(10+21*u)*(1+.31*peak);
+      const tail=2.562+.59*peak;
+      const lead=(1-ease(part(t,76,610)))*1.72;
+      const ribbon=(lo,hi)=>path(trace(lo,hi,width)+trace(hi,lo,u=>-width(u),false)+'Z',C);
+      let helix=ribbon(0,tail);
+      for(let j=0;j<3;j++){
+        const o=12+j*11;
+        helix+=line(trace(.29+.01*j,tail,u=>width(u)+o),C,[6,3,1.6][j]);
+      }
+      // The outside turns disappear through the edge of the print.
+      if(peak>.008)helix+=line(trace(2.81,3.87,()=>0),C,62*peak);
+      const pull=1-rise(t,70,392), kick=sin(Math.PI*part(t,90,561));
+      const left=letter(chars[0],568+31*pull-30*kick,428-110*pull,370,358*(1-.32*pull),1+5*pull);
+      const right=letter(chars[1],x-13*pull+26*kick,y+119*pull,w,h*(1-.23*pull),2*pull);
+      let crosses='';
+      for(const [lo,hi] of [[0,.52],[1.237,1.368]]){
+        crosses+=ribbon(lo,hi);
+      }
+      // Only the band inside the alphabet reprints on top.
+      const stencil='<defs><mask id="c04-weave" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="792" stroke="var(--cream)" stroke-width="26" style="mask-type:alpha">'+left+right+'</mask></defs>';
+      const thread=group(cut('pin-hole',rect(560,0,1040,792,K),crosses),'',' mask="url(#c04-weave)"');
+      const [sx,sy]=curve(lead),pin=dot(sx,sy,25+35*peak+5*(1-ease(part(t,620,720))),R);
+      const core=rect(ox-88-13*pull+26*kick,oy-41+139*pull,176,82*(1-.23*pull),C);
+      const logo=group(helix+core+left+right+stencil+thread+pin,at(800,393,rot(-6)));
+      return logo+nameplate(5,1549,706,0,'end');
+    }
+    const paints=[pebbles,okra,lowTide,soma,namu,haemu];
+    
+    function printOf(index,t){
+      const a=acts[index];
+      
+      const picture=rect(-1,-1,1602,794,a.paper)+(letters(index).length===[3,3,4,2,4,2][index]?paints[index](Math.min(a.dur,t)):alternate(index,t));
+      
+      return picture;
+    }
+
+    function pressed(i,pressure){
+      const tr=at(800,396,scale(1-.047*pressure,1-.112*pressure));
+      return rect(-1,-1,1602,794,acts[i].paper)+group(printOf(i,Infinity),tr);
+    }
+    function wipe(k,t,from,next){
+      if(k===1&&t<317){
+        const p=ease(part(t,70,317)), x=-260+2100*p;
+        let edge='M'+xy(x,0);
+        for(let j=1;j<=8;j++)edge+='L'+xy(x+(j%2?208:0),j*99);
+        return from+cut('zig',path(edge+'H-300V0Z',K),next)+line(edge,K,7);
+      }
+      if(k===3&&t<317){
+        let shutters='';
+        for(let i=0;i<8;i++){
+          const v=rise(t,70+Math.abs(3.5-i)*24,218+Math.abs(3.5-i)*24);
+          shutters+=rect(200*i-.2,i%2?792*(1-v):0,200.4,792*v,K);
+        }
+        return from+cut('shutters',shutters,next);
+      }
+      return next;
+    }
+
+const mast=`<div class="mast">
+      <div class="festival">
+        <svg viewBox="0 0 52 40" aria-hidden="true">
+          <path d="M0 13Q4 9 8 6V27Q4 30 0 34ZM11 4Q15 1 19 1V22Q15 22 11 25ZM22 1Q26 1 30 5V26Q26 22 22 22ZM33 7Q37 10 41 9V30Q37 31 33 28ZM44 8Q48 7 52 3V24Q48 28 44 29Z"/>
+          <path d="M11 29Q17 25 22 26C29 26 35 42 52 28V34C35 48 28 32 22 32Q17 31 11 35Z"/>
+        </svg>
+        ${esc(DATA.name)}<b>${DATA.year}</b>
+      </div>
+      <div class="date">${esc(DATA.date)}
+        <svg viewBox="0 0 54 20" aria-hidden="true"><path d="M1 10Q7.5-3 14 10T27 10T40 10T53 10" stroke="currentColor" stroke-width="3.5" fill="none"/></svg>
+        ${esc(DATA.stage)}
+      </div>
+    </div>`;
+
+// 활자·인쇄 부품. 장마다 클립과 마스크 이름을 구분한다.
+const tx=(x,y,s,v,c=K,anchor='start',weight=900,f='ko')=>
+ '<text x="'+x+'" y="'+y+'" font-family="var(--'+f+')" font-size="'+s+'" font-weight="'+weight+'" letter-spacing="'+n(-.04*s)+'" fill="'+c+'" text-anchor="'+anchor+'">'+esc(v)+'</text>';
+const num=(x,y,s,v,c=K,anchor='start',weight=900)=>tx(x,y,s,v,c,anchor,weight,'en');
+const base=c=>rect(0,0,1600,792,c);
+const mark=(i,x,y,size,c=K)=>group(marks[i],shift(x,y)+scale(size/40),' color="'+c+'"');
+const wave=(x,y,len,amp,steps,c,w)=>line('M'+xy(x,y)+repeat(steps,i=>'q'+xy(len/steps/2,2*amp*(i%2?-1:1))+' '+xy(len/steps,0)),c,w);
+const rays=(x,y,r,len,count,c,w,a=0)=>repeat(count,i=>group(rect(-w/2,-r-len,w,len,c),shift(x,y)+rot(i*360/count+a)));
+const echo=(x,y,r,gap,count,c,w=2)=>repeat(count,i=>ring(x,y,r+i*gap,c,w+i*.32));
+const word=(v,x,y,width,h,c=K,gap=14)=>{const chars=Array.from(v),w=(width-gap*(chars.length-1))/chars.length;return chars.map((ch,i)=>letter(ch,x+w/2+i*(w+gap),y,w,h,0,c)).join('')};
+const pulse=u=>sin(Math.PI*u)*(1-u)*2.1;
+const stamp=(x,y,u,body)=>group(body,at(x,y,scale(1+.085*pulse(u),1-.12*(1-u)+.14*pulse(u))));
+const icon=i=>'<svg viewBox="0 0 40 40" aria-hidden="true">'+marks[i]+'</svg>';
+function alternate(i,t){
+ const a=acts[i],p=pulse(t/a.dur);
+ return echo(825,400,230+80*p,32,9,C,4)+dot(800,398,295,R)+
+ tx(800,463,Math.min(284,1430/letters(i).length),a.ko,K,'middle')+nameplate(i,1540,706,0,'end');
+}
+function proof(i,t,from){
+ if(t<70&&i!==from)return pressed(from,ease(t/70));
+ const fresh=printOf(i,t);
+ return t<317&&(i===1||i===3)&&from!==i?wipe(i,t,pressed(from,1-rise(t,70,298)),fresh):fresh;
+}
+const scenes={
+ cover:(_,u)=>printOf(0,70+234*u),
+ reveal:(i,u,from)=>proof(i,u*acts[i].dur,from<0?i:from),
+ // 마이크의 금속 망은 두 방향으로 교차하는 선을 원 안에서 자른다.
+ one(){
+  let mesh=repeat(39,i=>line('M'+xy(-430,-494+26*i)+'l860 0',K,9));
+  const grille=cut('mesh',dot(0,0,236,K),group(mesh,rot(46))+group(mesh,rot(-46)));
+  const mic=path('M-165 143H165L94 720H-94Z',K)+path('M-123 204H-82L-40 711H-58Z',C)+
+   dot(0,0,269,K)+dot(0,0,239,C)+grille+ring(0,0,229,K,12)+
+   path('M-266 -26Q0 40 266 -26V34Q0 107 -266 34Z',K)+line('M-260 -12Q0 54 260 -12',C,6)+
+   repeat(3,i=>rect(-149+i*4,258+i*18,298-i*8,6,M))+rect(-39,361,78,135,C)+rect(-28,371,56,63,R);
+  return base(M)+dot(335,420,323,R)+echo(335,420,342,15,7,C,3)+
+   group(mic,shift(402,362)+rot(31))+
+   tx(815,310,129,'한 무대에')+tx(803,504,206,'여섯 팀')+
+   tx(822,619,43,'마지막 곡까지 이 자리에서 만나요.')+
+   wave(823,685,689,19,14,K,9);
+ },
+ festival(_,u){
+  const p=pulse(u),h=385-62*p;
+  const ribbon=repeat(9,i=>wave(-230,h-30+26*i,2070,121+71*p,5,i===3?R:M,i===3?43:4+i*.4));
+  let large=Array.from(DATA.name).map((ch,i)=>{
+   const size=Math.min(406,1410/DATA.name.length-45);
+   return letter(ch,800+(i-(DATA.name.length-1)/2)*(size+45),[427,363,419][i]||400,size*(1+.09*p),376*(.75+.25*rise(u,0,.56)),[-6,4,-4][i]||0,C)
+  }).join('');
+  return base(K)+dot(1252,443,306,B)+dot(806,344,285,R)+ribbon+large+
+    cut('fold',path('M247 432H416V700H247ZM1040 293H1190V556H1040Z',C),ribbon)+
+    rect(0,667,1600,125,K)+tx(48,742,48,'첫날 출연진',C)+num(1549,742,50,range,C,'end');
+ },
+ // 1분의 폭이 모두 같다. 합계는 보이는 행에서만 계산한다.
+ lengths(step,u){
+  const rows=step?6:4,total=sum(durations.slice(0,rows)),scaleX=710/Math.max(...durations);
+  const cx=1339,cy=443;
+  let art=base(S)+tx(50,188,61,'무대에 서는 시간')+tx(1005,184,25,'한 칸에 10분',K,'end',700)+
+    echo(cx,cy,227,13,6,K)+dot(cx,cy,212,C)+dot(cx,cy-141,18,R);
+  for(let i=0;i<6;i++){
+   const y=261+i*88, a=acts[i],d=durations[i],ink=i<4?K:R;
+   art+=mark(i,54,y-22,44)+tx(122,y+13,38,a.ko)+line('M339 '+y+'h710',K,1.5);
+   if(i>=rows)continue;
+   let bar=repeat(Math.ceil(d/10),j=>{
+    const w=Math.min(10,d-j*10)*scaleX,x=339+j*10*scaleX;
+    return rect(x,y-29,w,58,ink)+line('M'+x+' '+(y-29)+'v58',S,3)+
+      (w>32?dot(x+w/2,y,6,C):'');
+   });
+   const pop=i<4?1:rise(u,(i-4)*.18,.76+(i-4)*.18);
+   art+=group(bar,at(339,y,scale(1,.28+.72*pop)))+tx(350+d*scaleX,y+11,31,d+'분');
+  }
+  const totalText=tx(cx,cy-68,33,step?'공연만 합쳐서':'앞 네 팀 합계',K,'middle',800)+num(cx-18,cy+63,141,total,K,'middle')+
+    tx(cx+124,cy+56,39,'분')+tx(cx,cy+127,35,span(total),K,'middle');
+  return art+stamp(cx,cy,u,totalText);
+ },
+ // 작은북 둘과 비스듬히 스치는 채. 한 번 더 누르면 오른쪽 북이 답한다.
+ drum(step,u){
+  const hit=pulse(u);
+  let body=base(B);
+  for(let j=0;j<2;j++){
+   const x=[378,1198][j],y=[423,384][j],p=step===j?hit:0,on=j<=step;
+   const skin=on?C:B,ink=on?K:C;
+   let drum=echo(0,0,308+64*p,15,7,C)+dot(0,0,307,K)+ring(0,0,282,skin,12)+
+     repeat(12,k=>group(rect(-16,-321,32,63,K)+dot(0,-299,7,C),rot(k*30+15)))+
+     dot(0,0,246,skin)+ring(0,0,231,ink,3)+dot(0,0,182,on?R:B)+ring(0,0,190,on?R:C,4);
+   if(on)drum+=letter('짝',0,5,261+40*p,252+34*p,j?6:-6);
+   else drum+=mark(0,-65,-65,130,C);
+   body+=group(drum,shift(x,y)+rot(j?6:-6));
+   const mallet=path('M-12 0L-23 577Q0 607 23 577L12 0Z',K)+
+     repeat(5,k=>rect(-21,405+k*17,42,6,C))+dot(0,0,54,K)+dot(0,0,36,M);
+   body+=group(mallet,shift(x+(j?-1:1)*(176+55*p),y+126-72*p)+rot((j?1:-1)*(32+20*p)));
+  }
+  return body+rect(496,701,608,73,K)+tx(800,750,32,'작은북을 따라 박수를 두 번 쳐요.',C,'middle',800);
+ },
+ guitar(_,u){
+  const p=pulse(u),tilt=-19-3*p;
+  const outline='M-297 -73C-340 -280 -122 -294 -14 -182C86 -86 142 -249 307 -152Q369 -114 262 -93Q171 -63 238 -15L236 60C158 77 242 140 279 137C350 131 315 200 193 187C41 172 30 110 -64 205C-198 338 -355 203 -297 -73Z';
+  const bolts=repeat(7,i=>line('M-90 640L400 515 348 659 962 236 923 413 1734 45',K,2.5+i*.6,' transform="'+shift(0,65+14*i+35*p)+'"'));
+  const neck=rect(168,-55,930,110,K)+path('M1066 -51Q1123 -73 1151 -139L1375 -96Q1400 -41 1342 12L1158 40L1080 49Z',K)+
+   repeat(18,i=>rect(210+i*33+i*i*.75,-54,5,108,M))+
+   repeat(6,i=>group(rect(-5,-46,10,60,K)+rect(-14,-59,28,24,K)+dot(0,0,11,M),shift(1159+34*i,-108+7*i)+rot(12)));
+  const rail=repeat(6,i=>line('M-143 '+(-34+14*i)+'H1104L'+xy(1159+34*i,-108+7*i),i%2?C:M,2.6));
+  const body=path(outline,K,' transform="translate(-12 17)"')+path(outline,R,' stroke="'+K+'" stroke-width="11"')+
+    path('M-118 -118Q93 -54 204 -123L181 22Q55 145 -147 89Q-8 40 -118 -118Z',C)+
+    rect(-165,-73,40,144,K)+rect(-35,-67,42,134,K)+rect(87,-68,40,136,K)+
+    dot(-172,138,22,K)+dot(-95,125,22,K)+dot(-172,138,9,C)+dot(-95,125,9,C);
+  return base(M)+bolts+path('M-30 738L327 606 273 801 1030 358 916 692 1630 188 1558 454 1650 387V824H-30Z',C)+
+   word(acts[1].song,64,268,484,233)+
+   group(body+neck+rail,shift(331-98*(1-rise(u,0,.56)),685)+rot(tilt)+scale(.913))+
+   rect(1070,623,530,169,C)+tx(1545,689,40,'하나와 둘 사이,',K,'end')+tx(1545,743,40,'발끝으로 박자를 짚어요.',K,'end');
+ },
+ tide(step,u){
+  const p=pulse(u),edge=484-38*p;
+  const sun=path(poly(16,1219,381,245+38*p,Math.PI/16+.27*p),R);
+  const sky=base(B)+sun+repeat(6,j=>line(poly(16,1219,381,260+13*j+33*p,Math.PI/16+.27*p),C,5-.65*j));
+  const bird=path('M0 0Q26 -22 65 -9Q117 13 145 -32Q177 -79 214 -60L242 -41 299 -36 238 -24Q223 -1 200 -6Q180 55 131 71Q66 80 0 0Z',K)+
+    path('M54 38Q125 58 197 5Q184 67 127 77Q76 79 54 38Z',C)+
+    path('M222 -45L319 -34 222 -27Z',M)+dot(202,-44,6,C)+
+    line('M116 65L107 125H138M144 66L175 118H206',K,7);
+  const phrase=tx(55,299,144,'물이 빠지면')+tx(51,468,164,'길이 생겨요');
+  let sea=rect(0,edge,1600,800-edge,K);
+  for(let i=0;i<14;i++){
+   const y=edge+9+i*22,dx=cos(i*4.2)*28*(1+2*p);
+   sea+=rect(991+i*10+dx,y,455-20*i,15-i*.9,R);
+   sea+=cut('surf'+i,rect(0,y,944,16-i*.91,C),group(phrase,shift(dx,2*edge)+scale(1,-1),' fill="'+B+'"').replaceAll('fill="'+K+'"','fill="'+B+'"'));
+  }
+  return sky+phrase+group(bird,shift(1091,edge-125))+sea+rect(0,edge-3,1600,5,C)+
+    rect(48,684,514,75,K)+tx(72,736,34,'〈'+acts[2].song+'〉 후렴을 함께 불러요.',C);
+ },
+ solo(){
+  const step='M-100 824V584H176V425H432V266H656V114H788V824Z';
+  return base(S)+path(step,K)+repeat(8,i=>line(step,K,2+i*.51,' transform="'+shift(-140-i*12,-20-i*12)+'"'))+
+   path('M918 792H1680V424H1542V512H1399V601H1215V683H918Z',C)+
+   num(859,348,218,'“',R)+tx(866,379,83,'동생에게 쓴')+tx(866,482,83,'편지 한 통을')+
+   tx(866,585,83,'노래할게요.')+tx(873,694,31,acts[3].ko+'  /  〈'+acts[3].song+'〉를 부르며',K,'start',700);
+ },
+ answer(step,u){
+  const p=pulse(u);
+  let art=base(M);
+  for(let j=0;j<2;j++){
+   const live=j<=step,off=j===step?p:0,ink=j?C:K;
+   const x=j?1173:423,y=j?475:401;
+   const radius=302+off*32;
+   const lobe=repeat(44,k=>{
+    const a=TAU*k/44+.16*off;
+    return repeat(3,b=>{
+     const r=radius+(45+b*49)*(1+off*.9);
+     return dot(cos(a)*r,sin(a)*r,18-5*b,b===1?ink:j?K:C);
+    });
+   });
+   const bubble=dot(0,0,radius,j?K:R)+path(j?'M135 203L324 306 261 88Z':'M-154 199L-327 315 -263 61Z',j?K:R);
+   const shout=word(j?'있어':'여기',-240,12,480,217,ink,7);
+   const inside=tx(0,-140,33,j?'관객':acts[4].ko,ink,'middle')+
+    (live?shout:wave(-180,20,360,47,6,ink,20))+wave(-104,170,208,14,6,ink,8);
+   art+=group(lobe+bubble+inside,shift(x,y)+rot(j?5:-6));
+  }
+  return art;
+ },
+ record(_,u){
+  const p=pulse(u);
+  let disc=dot(0,0,563,K)+ring(0,0,552,C,5)+
+    repeat(57,i=>ring(0,0,226+i*5.6,i%9===0?C:B,i%9===0?3:1.1))+
+    dot(0,0,214,R)+ring(0,0,201,K,3)+ring(0,0,192,K,1.5)+
+    num(0,-109,46,acts[5].en,K,'middle')+dot(0,0,19,C)+dot(0,0,8,K)+
+    tx(0,130,30,'마지막 곡',K,'middle');
+  disc+=repeat(3,i=>path('M-40 -540L50 -540 19 -234 -4 -234Z',C,' transform="rotate('+(-72+i*120)+')"'));
+  const tonearm=ring(1543,227,88,K,21)+dot(1543,227,54,R)+
+    line('M1543 227L1488 519 1329 661',C,29)+line('M1543 227L1488 519 1329 661',K,6)+
+    group(rect(-39,-91,78,179,C)+rect(-28,-78,56,92,R)+repeat(3,i=>rect(-28,28+15*i,56,6,K)),shift(1348,641)+rot(46));
+  const title=word(acts[5].song,50,347,585,298,K);
+  return base(B)+group(disc,shift(1096,512)+rot(-96*(1-rise(u,0,.79))+7*p))+
+    group(tonearm,at(1543,227,rot(-13*p)))+
+    title+cut('wax',dot(1096,512,563,K),word(acts[5].song,50,347,585,298,C))+
+    tx(60,620,40,'마지막 음이 사라지면')+tx(60,678,40,'박수를 보내 주세요.');
+ },
+ breaks(_,u){
+  const p=pulse(u),equal=gaps.every(v=>v===gaps[0]);
+  const bill=rect(0,0,1640,510,M)+repeat(24,i=>dot(897,10+i*22,7,K))+
+   repeat(2,i=>dot(897,510*i,46,K))+repeat(2,i=>ring(897,510*i,60,K,3))+
+   tx(97,93,43,'공연 사이 쉬는 시간')+
+   (equal?num(78,433,389,gaps[0])+letter('분',681,316,215,238,0):tx(81,375,142,span(sum(gaps))))+
+   repeat(gaps.length,i=>{
+    const y=104+i*78;
+    return mark(i,988,y-43,53)+num(1084,y,50,acts[i].end)+line('M1230 '+(y-19)+'h85',K,4)+num(1345,y,50,acts[i+1].start)
+   });
+  return base(K)+echo(238,637,293,20,10,R,5)+echo(1494,291,294,19,8,R,6)+
+   group(bill,shift(-18,197-32*p)+rot(-3-3*p))+
+   tx(1549,749,33,'무대를 '+gaps.length+'번 바꾸는 동안 총 '+span(sum(gaps)),C,'end',800);
+ },
+ map(step,u){
+  
+  let field=base(S)+rect(0,0,1600,181,B)+repeat(5,i=>wave(-10,118+i*13,1620,10,36,C,2))+
+   rect(608,95,384,113,K)+tx(800,167,43,DATA.stage,C,'middle')+
+   path('M285 261H1315L1452 658H148Z',C)+path('M309 280H1291L1338 415H262Z',M)+
+   path('M255 435H1345L1415 636H185Z',B)+rect(753,209,94,471,C);
+  // 중앙 통로와 무대 쪽으로 좁아지는 관람 구역
+  for(let j=0;j<2;j++){
+   field+=group(repeat(3,i=>repeat(10,k=>dot(338+37*k-i*12,310+38*i,8,K)))+
+    repeat(4,i=>repeat(10,k=>rect(277+42*k-15*i,462+42*i,22,12,C))),j?shift(1600,0)+scale(-1,1):'');
+  }
+  field+=rect(656,294,288,98,M)+tx(800,360,51,'앞마당',K,'middle')+
+   rect(656,471,288,117,B)+tx(800,549,51,'잔디밭',K,'middle')+
+   tx(800,742,42,'입구',K,'middle')+line('M548 725H710M890 725H1052',K,4);
+  if(step){
+   const p=pulse(u);
+   const pin=(x,label,icon)=>group(dot(0,0,67+19*p,R)+icon+tx(0,123,33,label,K,'middle'),shift(x,333));
+   field+=pin(128,'급수대',drop(0,-2,41,K))+pin(1472,'안내소',num(0,31,86,'i',K,'middle'))+
+     path('M1024 710L1057 725 1024 740Z',K)+tx(1082,736,31,'셔틀 타는 곳');
+  }
+  return field;
+ },
+ people(){
+  let art=base(M)+path('M800 0H1600V792H704Z',S);
+  const standing=(x,y,s,c,flip)=>group(
+    path('M-95 515L-81 114Q-80 48 -6 43Q67 37 82 111L116 515Z',c)+dot(0,-21,60,c)+
+    path('M-75 157L-185 21 -140 -155 -103 -145 -118 1 -29 74ZM46 62L133 -56 111 -229 144 -235 195 -53 92 159Z',c)+
+    group(hand(c),shift(-120,-143)+rot(18)+scale(.7))+group(hand(c),shift(127,-219)+rot(-13)+scale(.72))+
+    wave(-53,167,108,14,6,c===K?M:K,10),shift(x,y)+scale(flip?-s:s,s));
+  const sitter=(x,y,s,c)=>group(
+    dot(0,-73,55,c)+path('M-78 190L-53 17Q-37 -28 15 -8Q66 3 60 104L182 20Q225 -14 247 31L344 187 287 200 207 86 80 212H-57Z',c)+
+    line('M0 41L99 86 211 49',c,41)+path('M-59 151L-121 193 -125 151 -62 39Z',c)+
+    line('M-32 64L40 113',c===K?C:K,10),shift(x,y)+scale(s));
+  art+=standing(134,599,.91,C,false)+standing(548,587,.94,R,true)+standing(332,572,1.09,K,false)+standing(693,668,.81,K,true)+
+    path('M765 794L887 603H1538L1699 796Z',C)+repeat(7,i=>line('M786 '+(722+i*12)+'h910',M,5))+
+    sitter(1337,491,.92,R)+sitter(1118,500,1.14,K)+sitter(927,588,.93,B)+sitter(1522,647,1.25,K);
+  return art+tx(49,94,37,'앞마당')+tx(46,222,101,'서서 들어요')+
+    tx(860,94,37,'잔디밭')+tx(855,222,101,'앉아서 들어요');
+ },
+ water(_,u){
+  const p=pulse(u);
+  const tap=path('M-45 151H485Q627 151 627 301V343H463V300H-45Z',K)+
+   rect(189,55,60,120,K)+rect(69,40,300,54,R)+dot(220,69,47,R)+dot(220,69,22,K)+
+   repeat(4,i=>rect(450,288+15*i,189,7,C))+repeat(3,i=>rect(15+i*17,151,7,149,C));
+  const flask='M199 415H400V480Q400 501 453 524Q505 548 505 603V879H94V603Q94 548 147 524Q199 501 199 480Z';
+  const stream=repeat(6,i=>line('M'+xy(486+i*23,347)+'c0 55 -246 4 -246 66v234',B,12));
+  const bottle=path(flask,C)+cut('fill',path(flask,C),rect(0,626-60*p,601,340,B)+
+    repeat(9,i=>wave(0,614-60*p+i*18,602,19,10,i?C:B,i?4:34)))+
+    line(flask,K,12)+repeat(3,i=>rect(178,411+16*i,241,9,K));
+  return base(M)+dot(516,512,307,R)+echo(516,512,327,16,8,C,4)+
+   bottle+stream+repeat(3,i=>rect(178,411+16*i,241,9,K))+tap+drop(675,461+102*p,62,K)+drop(610,616-30*p,29,C)+
+   tx(922,217,38,'무대를 바라보고 왼쪽')+
+   word('물',903,397,301,283)+word('가득',1214,439,335,172)+
+   tx(925,640,44,'물방울 표지가 보이면')+tx(925,705,44,'가져온 병에 물을 채우세요.');
+ },
+ shuttle(){
+  const bus=path('M-142 99Q-142 0 -52 0H815Q881 0 905 77L966 282V416H-142Z',M)+
+    rect(-44,36,707,186,K)+path('M695 36H813Q844 36 861 91L897 222H695Z',K)+
+    repeat(5,i=>rect(50+132*i,34,13,197,M))+
+    repeat(5,i=>group(dot(0,0,28,C)+path('M-41 70V54Q-34 26 0 26Q38 26 41 70Z',C),shift(120+i*131,151-i%2*29)))+
+    rect(687,246,191,170,K)+rect(777,246,9,170,M)+
+    repeat(4,i=>rect(-146,265+27*i,285,9,K))+
+    tx(211,350,72,DATA.station+'행')+dot(927,309,25,C)+rect(916,373,78,27,R)+
+    [122,577].map(x=>dot(x,414,96,K)+ring(x,414,69,C,8)+dot(x,414,34,R)+rays(x,414,43,18,12,M,5)).join('');
+  return base(B)+dot(430,414,343,C)+repeat(7,i=>line('M-30 '+(682+i*18)+'H1740',K,3+i*.41))+
+    group(bus,shift(-20,172))+
+    tx(1065,192,44,'입구 밖 셔틀 정류장')+DATA.buses.map((bus,i)=>num(1056,366+i*182,159,bus,K)).join('')+
+    tx(1065,628,31,'마지막 공연은 '+last.end+'에 끝나요.');
+ },
+ bill(){
+  let art=base(K);
+  for(let i=0;i<6;i++){
+   const a=acts[i],x=46+252*i,chars=letters(i),size=Math.min(126,366/chars.length);
+   const y=55+(i%2)*41;
+   let strip=rect(0,0,243,642,a.paper)+repeat(15,j=>dot(9+j*16,521,4,K))+
+    dot(0,521,18,K)+dot(243,521,18,K)+
+    num(121,68,54,a.start,K,'middle')+num(121,126,38,a.end,K,'middle',600)+
+    chars.map((v,j)=>letter(v,121,327+(j-(chars.length-1)/2)*(size+1),size*.94,size,(j%2?3:-3))).join('')+
+    mark(i,87,548,68);
+   art+=group(strip,shift(x,y)+rot(i%2?1.4:-1.4));
+  }
+  return art;
+ },
+ curtain(_,u){
+  const p=pulse(u);
+  let art=base(R)+dot(823,403,355,C)+echo(823,403,375+42*p,20,8,K,3)+
+   repeat(4,i=>wave(-40,306+i*49,1790,74+34*p,10,C,7+i*3));
+  const headline=word(first.ko.replace(/\s/g,''),266,382,1068,339,K,25);
+  art+=group(headline,at(800,396,rot(-5)+scale(1+.078*p)));
+  for(let i=0;i<13;i++){
+   const y=776+65*cos(i*1.6)-p*(i%2?125:75);
+   art+=group(hand(i%3?K:C),shift(42+i*132,y)+rot(22*sin(i*1.7)-14*p)+scale(1.3+.4*sin(i*2)))+
+     dot(i*146,839+i%3*25,99,K);
+  }
+  return art;
+ }
+};
+function drop(x,y,r,c){
+ return group(path('M0 -56C-13 -27 -41 -2 -41 19A41 41 0 1 0 41 19C41 -2 11 -26 0 -56Z',c),shift(x,y)+scale(r/55));
+}
+function hand(c){
+ return path('M-21 200L-17 10C-37 2 -39 -15 -50 -38Q-51 -51 -40 -45L-24 -22 -34 -81Q-32 -94 -23 -85L-10 -43 -13 -97Q-7 -109 -1 -98L4 -47 11 -90Q18 -100 23 -88L18 -37 30 -67Q39 -73 41 -60L34 -17Q33 -2 19 9L31 202Z',c);
+}
+
+// 4:3 인물판. 마이크, 옆얼굴, 머리카락을 세 가지 판으로 분리한다.
+function portrait(){
+ const hair='M-40 521L26 344Q31 37 237 31Q363 19 443 147L369 189Q259 292 278 399L224 533Z';
+ const profile=path('M151 543L155 175L300 68Q394 67 422 193L459 236Q464 251 428 254L424 272L438 281L421 296Q424 342 393 347L326 339L324 406L407 528Z',C)+
+   path('M384 213L421 203Q412 224 384 213ZM401 284L433 272L437 283L422 294Z',K)+
+   path('M326 338L263 310L324 388Z',K)+dot(363,265,22,M);
+ const fringe=path(hair,K)+path('M235 47Q382 19 442 151L346 178L314 131L316 192L263 204L252 285L157 293Z',K)+
+   repeat(8,i=>line('M-7 467Q53 332 65 196Q95 57 225 54',R,3.2,' transform="'+shift(i*12,i*10)+'"'))+
+   dot(261,246,32,C)+ring(265,288,26,M,9);
+ const mic=group(rect(-43,23,86,343,K)+dot(0,0,71,K)+
+  repeat(9,i=>rect(-Math.sqrt(3600-(i-4)**2*169),(i-4)*13,2*Math.sqrt(3600-(i-4)**2*169),4,C))+
+  rect(-50,90,100,23,C)+rect(-49,124,98,7,C),shift(562,277)+rot(-26));
+ return base(R)+echo(351,232,204,18,12,M,4)+profile+fringe+
+  path('M-20 550Q68 406 251 372L335 408Q408 427 498 565Z',B)+
+  repeat(8,i=>line('M101 596L267 382',K,5,' transform="'+shift(21*i,i*6)+'"'))+mic+
+  repeat(3,i=>line('M492 137L492 80',K,8,' transform="'+at(479,243,rot(19*i))+'"'));
+}
+const times={cover:570,festival:670,lengths:560,drum:530,guitar:610,tide:700,answer:650,record:830,breaks:580,map:520,water:680,curtain:690};
+const strips={
+ one:[DATA.stage,range,span(minutes(last.end)-minutes(first.start))],
+ lengths:['첫날 공연 시간','공연 사이 쉬는 시간 제외'],
+ breaks:[range,'공연 '+span(sum(durations))+'  /  휴식 '+span(sum(gaps))],
+ map:['수변무대 안내도','가운데 길은 비워 주세요.'],
+ people:['관람 자리','돗자리는 잔디밭에 펴 주세요.'],
+ water:['급수대','개인 물병을 가져오세요.'],
+ shuttle:['귀가 셔틀','입구 밖 정류장  →  '+DATA.station],
+ bill:[DATA.date,DATA.stage+'  /  첫날 시간표'],
+ curtain:[first.start+'  '+first.ko,'첫 박수를 보내 주세요.']
+};
+const spoken={
+ one:'한 무대에 여섯 팀, 마지막 곡까지 이 자리에서 만나요.',
+ festival:DATA.name+' 첫날 출연진 '+range,
+ drum:'작은북을 따라 박수를 두 번 쳐요.',
+ guitar:'하나와 둘 사이, 발끝으로 박자를 짚어요.',
+ tide:'물이 빠지면 길이 생겨요. 후렴을 함께 불러요.',
+ solo:'동생에게 쓴 편지 한 통을 노래할게요.',
+ record:'마지막 음이 사라지면 박수를 보내 주세요.',
+ breaks:gaps.map((d,i)=>acts[i].end+'부터 '+acts[i+1].start+'까지 '+d+'분').join(', '),
+ people:'앞마당은 서서, 잔디밭은 앉아서 들어요.',
+ water:'무대를 바라보고 왼쪽, 물방울 표지에서 물을 채우세요.',
+ shuttle:DATA.station+'행 '+DATA.buses.join(', '),
+ bill:acts.map(a=>a.ko+' '+a.start+'부터 '+a.end+'까지').join(', '),
+ curtain:first.ko
+};
+function desc(id,step){
+ if(id==='lengths')return durations.slice(0,step?6:4).map((d,i)=>acts[i].ko+' '+d+'분').join(', ')+' 합계 '+sum(durations.slice(0,step?6:4))+'분';
+ if(id==='answer')return acts[4].ko+'가 여기'+(step?', 관객이 있어':'');
+ if(id==='map')return '무대 앞은 앞마당, 입구 쪽은 잔디밭.'+(step?' 왼쪽 급수대, 오른쪽 안내소. 입구 오른쪽 셔틀.':'');
+ if(id==='cover'||id==='reveal'){const a=acts[step];return a.ko+' '+a.start+'부터 '+a.end+'까지'}
+ return spoken[id];
+}
+function ticket(id){
+ const copy=strips[id];
+ if(!copy)return '<ol class="lineup" aria-label="공연 시간표">'+acts.map((a,i)=>'<li>'+icon(i)+'<time>'+a.start+'</time><strong>'+esc(a.ko)+'</strong></li>').join('')+'</ol>';
+ return '<footer class="strip">'+mast.slice(mast.indexOf('<div class="festival">'),mast.indexOf('<div class="date">'))+
+   '<i></i>'+copy.map(esc).join('　 /　 ')+'</footer>';
+}
+function credit(i){
+ const a=acts[i];
+ return '<header class="credit"><b>'+icon(i)+esc(a.ko)+'<small>'+esc(a.en)+'</small></b><span>〈'+esc(a.song)+'〉<time>'+a.start+' — '+a.end+'</time></span></header>';
+}
+const withMast=['cover','festival','reveal','lengths','curtain'];
+const backgrounds={drum:B,guitar:M,tide:B,solo:S,answer:M,record:B};
+const slots=new WeakMap();
+[...deck.querySelectorAll('.slide')].forEach((sl,j)=>{
+ const {scene:id,act}=sl.dataset;
+ const header=act!=null?credit(+act):withMast.includes(id)?mast:'';
+ sl.insertAdjacentHTML('afterbegin','<svg class="poster" viewBox="0 0 1600 792" role="img" xmlns="http://www.w3.org/2000/svg"><g data-bleed="poster"></g></svg>'+header+ticket(id)+'<span class="kb-caption" aria-live="off"></span>');
+ const slot={sl,id,act,ns:'sheet'+j+'-',poster:sl.querySelector('.poster'),print:sl.querySelector('.poster g'),voice:sl.querySelector('.kb-caption'),list:sl.querySelector('.lineup'),index:-2,raf:0};
+ slots.set(sl,slot);
+ if(id==='festival')sl.querySelector('.mast').style.color=C;
+ if(id==='solo'&&!sl.querySelector('figure img'))sl.querySelector('.portrait')?.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 720 540" aria-hidden="true"><g data-bleed="print">'+portrait()+'</g></svg>');
+ sl.renderAt=(ms,step=Number(sl.dataset.at||0))=>{
+  const k=Math.max(0,Math.min(+sl.dataset.steps||0,step|0));
+  play(slot,k,k-1,true,Math.max(0,Number(ms)||0));
+ };
+});
+function order(slot,k){
+ if(!slot.list||slot.index===k)return;
+ slot.index=k;
+ Array.from(slot.list.children).forEach((li,i)=>{
+  const later=i>k&&slot.act==null;
+  li.className=later?'later':k===i?'now':'';
+  if(k===i)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');
+  li.lastElementChild.setAttribute('aria-hidden',String(later));
+ });
+}
+function play(slot,step,from,instant,fixed){
+ cancelAnimationFrame(slot.raf);
+ const {id,sl,act,ns}=slot;
+ const ms=id==='reveal'?acts[step].dur:times[id]||0;
+ const caption=desc(id,step);
+ slot.poster.setAttribute('aria-label',caption);
+ slot.voice.textContent=caption;
+ const start=performance.now();
+ function draw(t){
+  const u=ms?clamp(t/ms):1;
+  let k=act!=null?+act:id==='festival'?-1:step;
+  if(id==='reveal'&&from>=0&&t<(step===1?190:step===3?153:70))k=from;
+  order(slot,k);
+  let ink=scenes[id](step,u,from);
+  if(act!=null)ink+=rect(0,0,1600,116,backgrounds[id])+rect(48,114,1504,2,K);
+  slot.print.innerHTML=ink.replaceAll('c04-',ns);
+ }
+ if(fixed!==undefined){draw(fixed);return}
+ if(instant||!ms){draw(ms);return}
+ draw(0);
+ function frame(now){
+  const t=Math.max(0,now-start);
+  draw(t);
+  if(t<ms)slot.raf=requestAnimationFrame(frame);
+ }
+ slot.raf=requestAnimationFrame(frame);
+}
+Deck.on('slidechange',({prev})=>{
+ if(prev)cancelAnimationFrame(slots.get(prev).raf);
+});
+Deck.on('stepchange',({slide,step,from,instant,dir})=>{
+ play(slots.get(slide),step,from,instant||dir<0||Deck.exporting||Deck.reduced);
+});
+})();
+</script>
+</body>
+</html>

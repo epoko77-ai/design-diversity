@@ -1,0 +1,2020 @@
+<!doctype html>
+<!-- 고치는 법
+  1. 색과 서체는 #saga의 :root, 발표 수치·연도·이름은 아래 DATA에서 고친다.
+  2. 번호 주석부터 section 끝까지가 한 장. 복사하거나 지우면 엔진이 다시 센다.
+     표지의 고유 마스크와 그림은 한 벌만 둔다. 공용 원화는 #blocks에 보관한다.
+  3. 문구는 장 안에서, 발표 원고는 aside.notes에서 바꾼다. data-bind는 DATA의 파생값이다.
+  4. 차트는 launches(10년 단위 진수 수), classes(교육 정원), oral(구술자 수)에서 자동 조판한다.
+     09의 .portrait 안에 대체 그림을 넣고 비율을 유지한다. ?export에서 마지막 상태를 확인한다.
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>배를 짓던 손 · 물때조선 50년사</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@800&amp;family=Nanum+Brush+Script&amp;display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style id="deck-base">
+/*! deck_base.css v1.0 · design-diversity 'HTML 발표' 공통 엔진 CSS · 2026-11-28
+ * <style id="deck-base">에 그대로 인라인한다(수정 금지). 팩 CSS는 그 뒤 <style>에서 덮어쓴다.
+ * 팩이 :root에서 재정의하는 변수
+ *   --deck-letterbox 레터박스 · --deck-ui-fg 장 번호·진행 막대 색 · --deck-accent 그리드 선택 테두리 · --deck-focus 포커스 링
+ *   --deck-dur / --deck-ease 장 전환 · --deck-step-dur 기본 빌드 페이드 · --deck-ui-font 장 번호 글꼴
+ *   --deck-panel-bg / --deck-panel-fg / --deck-panel-w 발표자 보기 · --deck-grid-bg 그리드 바탕
+ * 단계 요소의 기본 페이드는 :where()라 특이성이 0이다. 팩 규칙이 언제나 이기므로 단계 요소에 opacity를 직접 주지 않는다.
+ */
+:root{--deck-letterbox:#0b0b0c;--deck-ui-fg:currentColor;--deck-accent:#ffd21f;--deck-focus:#ffd21f;--deck-dur:.42s;--deck-ease:cubic-bezier(.2,.7,.2,1);--deck-step-dur:.45s;--deck-ui-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--deck-panel-bg:#141414;--deck-panel-fg:#ececec;--deck-panel-w:400px;--deck-grid-bg:#0b0b0c}
+html,body{margin:0;height:100%}
+body{background:var(--deck-letterbox);overflow:hidden}
+.deck{position:absolute;left:var(--deck-cx,50%);top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--deck-scale,1));transform-origin:50% 50%;overflow:hidden}
+.slide{position:absolute;left:0;top:0;width:1600px;height:900px;box-sizing:border-box;overflow:hidden;opacity:0;visibility:hidden;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s linear var(--deck-dur)}
+.slide.is-active{opacity:1;visibility:visible;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s}
+.slide>.notes{display:none}
+:where(.slide [data-step]:not([data-build=custom])){opacity:0;transition:opacity var(--deck-step-dur) var(--deck-ease)}
+:where(.slide [data-step].on:not([data-build=custom])){opacity:1}
+.deck-num{position:absolute;right:48px;bottom:30px;z-index:5;font:500 14px/1 var(--deck-ui-font);letter-spacing:.08em;color:var(--deck-ui-fg);opacity:.6;pointer-events:none}
+.deck-ui{position:absolute;left:0;right:0;bottom:0;z-index:20;color:var(--deck-ui-fg);pointer-events:none}
+.deck-progress{position:absolute;left:0;right:0;bottom:0;height:4px}
+.deck-progress i{display:block;width:0;height:100%;background:currentColor;opacity:.45;transition:width .5s var(--deck-ease)}
+.deck-goto{position:absolute;left:48px;bottom:22px;padding:6px 12px;font:600 18px/1.2 var(--deck-ui-font);background:var(--deck-panel-bg);color:var(--deck-panel-fg);opacity:0;transition:opacity .15s}
+.deck-goto.on{opacity:1}
+.deck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.deck :focus-visible,.deck-panel :focus-visible{outline:3px solid var(--deck-focus);outline-offset:3px}
+.deck-black .deck{visibility:hidden}
+/* G — 그리드 */
+.deck.is-grid{background:var(--deck-grid-bg)}
+.deck.is-grid .slide{opacity:1;visibility:visible;transform-origin:0 0;cursor:pointer;transition:opacity .25s}
+.deck.is-grid .slide.is-active{transition:transform .4s var(--deck-ease)}
+.deck.is-grid .slide *{pointer-events:none}
+.deck.is-grid .slide.is-sel{outline:calc(4px / var(--deck-gsc,.2)) solid var(--deck-accent)}
+.deck.is-grid .deck-ui{display:none}
+.deck-gl{position:absolute;inset:0;z-index:30;display:none;pointer-events:none;font:500 13px/1.2 var(--deck-ui-font);color:var(--deck-panel-fg)}
+.deck.is-grid .deck-gl{display:block}
+.deck-gl span{position:absolute;white-space:pre;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+/* S — 발표자 보기 */
+.deck-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;box-sizing:border-box;width:var(--deck-panel-w);padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--deck-panel-bg);color:var(--deck-panel-fg);font:16px/1.6 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:auto;word-break:keep-all;overflow-wrap:break-word}
+.deck-panel[hidden]{display:none}
+.deck-panel header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dp-pos{font:600 13px/1.4 var(--deck-ui-font);letter-spacing:.04em}
+.dp-time{font:600 36px/1 var(--deck-ui-font);font-variant-numeric:tabular-nums;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.dp-step,.dp-next{margin:0;font:500 13px/1.4 var(--deck-ui-font);opacity:.7}
+.dp-next{padding-top:12px;border-top:1px solid}
+.dp-notes{flex:1;font-size:20px;line-height:1.65;overflow:auto}
+.dp-notes p{margin:0 0 .7em}
+.deck-panel footer{display:flex;gap:8px}
+.deck-panel footer button{padding:8px 12px;font:500 13px/1 system-ui,sans-serif;color:inherit;background:none;border:1px solid;border-radius:2px;cursor:pointer;opacity:.8}
+body.deck-pw{overflow:auto;background:var(--deck-panel-bg)}
+.deck-pw .deck-panel{position:static;width:auto;min-height:100vh}
+.deck-pw .dp-pop{display:none}
+/* ?export · 인쇄 — 전 장 최종 빌드, 세로 적층, 장마다 쪽 나눔 */
+html.deck-export,html.deck-export body{height:auto;overflow:visible}
+html.deck-export .deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}
+html.deck-export .slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page}
+html.deck-export .slide [data-step]:not([data-build=custom]){opacity:1}
+html.deck-export *,html.deck-export *::before,html.deck-export *::after{transition:none!important;animation:none!important}
+html.deck-export .deck-ui,html.deck-export .deck-gl,html.deck-export .deck-panel{display:none}
+@page{size:1600px 900px;margin:0}
+@media print{html,body{height:auto;overflow:visible}.deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}.slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide [data-step]:not([data-build=custom]){opacity:1}.deck-ui,.deck-gl,.deck-panel,.deck-sr{display:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.deck *,.deck *::before,.deck *::after{transition-duration:0s!important;animation:none!important}.slide{transition:none!important}}
+</style>
+<style id="saga">
+:root{
+ --paper:#ECE7DC;--ink:#151413;--mid:#4A4743;--mist:#8C8880;--seal:#B8321E;
+ --soot:#393632;--silver:#B4B0A4;--salt:#DBD5C9;--mask:#FFFFFF;--void:#000000;
+ --iron9:#302E2B;--iron10:#191816;--iron11:#1E1D1A;--iron12:#57534E;--iron13:#45423E;--iron14:#22211F;--iron15:#1E1D1B;--iron16:#171614;--iron17:#201F1D;--iron18:#2D2B28;--iron19:#2A2826;--iron20:#B2AEA4;--iron21:#282623;--iron22:#252421;--iron23:#262421;--iron24:#706D66;--iron25:#79756C;--iron26:#161514;--iron27:#3D3A37;--iron28:#56524C;--iron29:#B4AEA2;--iron30:#615D55;--iron31:#847F75;--iron32:#69655D;
+ --head:"Nanum Myeongjo",Batang,serif;--hand:"Nanum Brush Script",cursive;--body:Pretendard,"Apple SD Gothic Neo",sans-serif;
+ --deck-ui-font:var(--body);--deck-letterbox:var(--ink);--deck-accent:var(--seal);--deck-focus:var(--seal);--deck-dur:.32s;--deck-step-dur:.48s;--deck-panel-bg:var(--ink);--deck-panel-fg:var(--paper);--deck-grid-bg:var(--ink)
+}
+body{font:600 28px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+.deck *{margin:0;box-sizing:border-box}
+.deck{color:var(--ink);background:var(--ink);word-break:keep-all;font-variant-numeric:tabular-nums;letter-spacing:-.022em}
+.slide{background:var(--paper);color:var(--ink);isolation:isolate}
+.slide[data-theme="night"]{background:var(--ink);color:var(--paper)}
+.deck-num{bottom:35.2px;font:600 16.8px/1.5 var(--body);letter-spacing:.025em;opacity:.78}
+.ledger .txt{color:var(--ink)}
+.light-page .deck-num,.light-foot .folio{color:var(--paper)}
+.dark-page .deck-num,.dark-foot .folio{color:var(--ink)}
+.deck-progress{color:var(--seal)}
+.deck-progress i{opacity:.88}
+.stage,.scene,.surface,.sheet{position:absolute;inset:0;width:1600px;height:900px;display:block;pointer-events:none}
+.scene{fill:var(--ink)}
+ :is(.scene,#blocks) .dry{filter:url(#saga-ink)}
+ :is(.scene,#blocks) .distant{filter:url(#saga-distance)}
+ :is(.scene,#blocks) .wash{filter:url(#saga-rock)}
+ :is(.scene,#blocks) .vapor{filter:url(#saga-air)}
+ :is(.scene,#blocks) .hair{fill:none;stroke:currentColor;stroke-width:2}
+ :is(.scene,#blocks) .pale{fill:var(--paper)}
+ :is(.scene,#blocks) .chalk{fill:none;stroke:var(--paper)}
+ :is(.scene,#blocks) .steel{fill:var(--mid)}
+ :is(.scene,#blocks) .grey{fill:var(--mist)}
+ :is(.scene,#blocks) .line{fill:none;stroke:var(--ink)}
+ :is(.scene,#blocks) .rust{fill:var(--seal)}
+ :is(.scene,#blocks) .rubbing{filter:url(#saga-edge)}
+.sheet{pointer-events:none}
+.grain{z-index:4}
+.txt,.folio,.mark,.portrait,.tag{position:absolute}
+.txt,.tag,.folio{white-space:nowrap}
+.txt{line-height:1.52}
+h1,h2,h3,blockquote,.serif,.tag{font:800 62px/1.25 var(--head);letter-spacing:-.036em}
+:is(h2,blockquote,.serif).txt{line-height:1.3}
+.hand{font:400 86px/1 var(--hand);letter-spacing:-.018em;transform:rotate(-5deg)}
+.hand.txt{line-height:1.04}
+.v{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:-.025em}
+h2.v{display:flex;flex-direction:row;align-items:center}
+h2.v>span{flex:none;display:block;width:1.12em;height:1.08em;line-height:1.12}
+h2.v>.pause{height:.31em}
+.etched{filter:url(#saga-edge)}
+.small{font:600 22px/1.55 var(--body);letter-spacing:-.016em}
+.red{color:var(--seal)}
+.sub{color:var(--mid)}
+.dim{color:var(--silver)}
+.folio{bottom:36px;left:70px;font:600 16px/1.4 var(--body);display:flex;gap:17px;align-items:center}
+.folio b{font:800 19.5px/1.4 var(--head)}
+.folio i{width:42px;height:1px;background:currentColor;opacity:.6}
+.mark{width:61px;height:63px;transform:rotate(-4deg)}
+.tag{font-size:25px}
+.portrait{left:64px;top:80px;width:880px;aspect-ratio:4/3;background:var(--silver);overflow:hidden;transform:rotate(-2.2deg);border:13px solid var(--salt);box-shadow:0 3px 4px color-mix(in srgb,var(--ink) 22%,transparent)}
+.portrait>*{width:100%;height:100%;object-fit:cover;display:block}
+.tissue{position:absolute;inset:0;pointer-events:none}
+.chart text{font:600 23px var(--body);fill:var(--mid)}
+.chart .amount{fill:var(--ink);font:800 34px var(--head)}
+.chart .end{fill:var(--seal)}
+.chart .group{transform-box:fill-box;transform-origin:left center}
+.chart .group.on{animation:record .65s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--delay)}
+@keyframes record{from{opacity:0;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0)}}
+.is-grid .slide *,.slide.instant *{transition:none!important;animation:none!important}
+.cover .stage{background:var(--paper);color:var(--ink);isolation:isolate;word-break:keep-all;font-variant-numeric:tabular-nums}
+    .cover .plane,.cover .sheet{position:absolute;display:block;pointer-events:none;top:0;height:900px}
+    .cover .plane{left:-120px;width:1840px;will-change:transform}
+    .cover .sheet{left:0;width:1600px}
+    .cover .date{position:absolute;display:block;left:848px;top:282px;width:360px;height:192px;overflow:visible;font-family:var(--hand)}
+    .cover .chapter,.cover .voice{position:absolute;writing-mode:vertical-rl;text-orientation:upright;white-space:nowrap}
+    .cover .chapter{left:1340px;top:86px;width:110px;height:608px;font:800 110px/1 var(--head);letter-spacing:-.032em}
+    .cover .chapter span{display:block;position:absolute;top:0;right:0;width:110px;height:120px}
+    .cover .chapter span:nth-child(2){top:108px}
+    .cover .chapter span:nth-child(3){top:248px}
+    .cover .chapter span:nth-child(4){top:358px}
+    .cover .chapter span:nth-child(5){top:498px}
+    .cover .voice{left:1249.6px;top:148px;font:600 28px/1.25 var(--body);letter-spacing:-.016em;color:var(--soot)}
+    .cover .imprint{position:absolute;left:1362px;top:721.6px;width:66px;height:68px;transform-origin:52% 54%}
+    .cover .archive{position:absolute;left:70.4px;bottom:35.68px;display:flex;align-items:center;gap:17.6px;white-space:nowrap;color:var(--paper);font:600 16px/1.4 var(--body);letter-spacing:-.018em}
+    .cover .archive b{font:800 19.52px/1.4 var(--head)}
+    .cover .archive i{display:block;width:42px;height:1.2px;background:currentColor;opacity:.65}
+    .cover .archive>span{opacity:.8}
+    
+
+</style></head>
+<body>
+<svg id="blocks" width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+
+        <linearGradient id="saga-dawn" x1="0" x2=".85" y1=".25" y2=".43">
+          <stop stop-color="var(--mist)" stop-opacity=".65"/><stop offset=".59" stop-color="var(--mist)" stop-opacity=".16"/><stop offset="1" stop-color="var(--paper)" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="saga-peak" x2=".13" y2="1">
+          <stop stop-color="var(--mid)" stop-opacity=".8"/><stop offset=".44" stop-color="var(--mist)" stop-opacity=".64"/><stop offset=".97" stop-color="var(--paper)" stop-opacity=".3"/>
+        </linearGradient>
+        <linearGradient id="saga-valley" x2=".06" y2="1">
+          <stop stop-color="var(--mid)"/><stop offset=".76" stop-color="var(--mist)" stop-opacity=".24"/><stop offset="1" stop-color="var(--paper)" stop-opacity="0"/>
+        </linearGradient>
+        <filter id="saga-rock" color-interpolation-filters="sRGB" x="-8%" y="-35%" width="116%" height="170%">
+          <feTurbulence type="fractalNoise" baseFrequency=".009 .025" numOctaves="4" seed="16" result="ridge"/>
+          <feDisplacementMap in="SourceGraphic" in2="ridge" xChannelSelector="R" yChannelSelector="G" scale="67" result="cut"/>
+          <feTurbulence type="fractalNoise" baseFrequency=".18 .32" numOctaves="2" seed="7" result="fine"/>
+          <feDisplacementMap in="cut" in2="fine" scale="6" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <filter id="saga-air" x="-10%" y="-45%" width="120%" height="190%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".005 .017" seed="49" numOctaves="4" result="air"/>
+          <feDisplacementMap in="SourceGraphic" in2="air" xChannelSelector="R" yChannelSelector="B" scale="165"/>
+          <feGaussianBlur stdDeviation="6 4"/>
+        </filter>
+        <filter id="saga-ink" color-interpolation-filters="sRGB" x="-3%" y="-5%" width="106%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency=".008 .014" numOctaves="2" seed="83" result="pool"/>
+          <feDisplacementMap in="SourceGraphic" in2="pool" scale="13" xChannelSelector="R" yChannelSelector="G" result="edge"/>
+          <feTurbulence type="fractalNoise" baseFrequency=".31 .19" numOctaves="2" seed="28" result="grain"/>
+          <feDisplacementMap in="edge" in2="grain" scale="2.8" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <filter id="saga-distance" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".035 .075" numOctaves="2" seed="5" result="wind"/>
+          <feDisplacementMap in="SourceGraphic" in2="wind" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+          <feGaussianBlur stdDeviation=".82"/>
+        </filter>
+        <mask id="saga-bank" maskUnits="userSpaceOnUse" x="-120" y="180" width="1840" height="680" style="mask-type:alpha">
+          <g fill="var(--mask)" filter="url(#saga-air)">
+            <path d="M-190 563Q104 410 347 481T775 545Q972 550 1189 463L1397 573 1823 406V820H-190Z"/>
+            <path opacity=".68" d="M-157 249L486 403 812 419 380 465 10 373Z M1352 553L1621 392 1811 355V501Z"/>
+            <path opacity=".55" d="M398 543L858 413 1049 473 669 587Z"/>
+          </g>
+        </mask>
+        <symbol id="saga-shed" overflow="visible">
+          <path d="M0 0V-21L32-39 64-20V1Z"/><path fill="var(--paper)" opacity=".5" d="M3-17H55V-13H3Z"/>
+        </symbol>
+      
+        <filter id="saga-capillary" filterUnits="userSpaceOnUse" x="392" y="470" width="1060" height="440" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".016 .034" numOctaves="4" seed="17" result="bleed"/>
+          <feDisplacementMap in="SourceGraphic" in2="bleed" xChannelSelector="R" yChannelSelector="G" scale="98"/>
+          <feGaussianBlur stdDeviation="1.8"/>
+        </filter>
+        
+        <path id="saga-keel" d="M-186 662Q215 660 514 648 641 643 775 630L785 598Q951 583 1173 520C1147 555 1128 600 1112 652 1099 694 1090 725 1096 743 1103 762 1131 764 1133 785 1136 806 1106 817 1071 824 957 845 700 855 394 855L-187 865Z"/>
+        <clipPath id="saga-plate"><use href="#saga-keel"/></clipPath>
+        <linearGradient id="saga-steel" x1=".1" y1=".32" x2=".26" y2=".92">
+          <stop stop-color="var(--mid)"/><stop offset=".52" stop-color="var(--iron9)"/><stop offset="1" stop-color="var(--iron10)"/>
+        </linearGradient>
+        <linearGradient id="saga-stem" x1="1" y1=".23" x2=".14" y2=".64">
+          <stop stop-color="var(--ink)"/><stop offset=".32" stop-color="var(--iron11)"/><stop offset="1" stop-color="var(--ink)" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="saga-salt" x1="1" y1=".01" x2=".83" y2="1">
+          <stop stop-color="var(--paper)" stop-opacity=".64"/><stop offset=".42" stop-color="var(--mist)" stop-opacity=".18"/><stop offset="1" stop-color="var(--paper)" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="saga-breath" x1=".2" y1="0" x2=".74" y2=".8">
+          <stop stop-color="var(--mask)" stop-opacity=".94"/><stop offset="1" stop-color="var(--mask)" stop-opacity="0"/>
+        </linearGradient>
+        <mask id="saga-spray" maskUnits="userSpaceOnUse" x="-120" y="420" width="1840" height="500" style="mask-type:alpha">
+          <g filter="url(#saga-air)" fill="var(--mask)">
+            <path fill="url(#saga-breath)" d="M-254 562Q99 649 303 632T738 661L536 702 129 762-208 738Z"/>
+            <path opacity=".58" d="M-185 637Q110 641 225 691L566 737 335 721 82 750-152 692Z"/>
+            <path d="M488 883Q852 724 1121 748L1370 643 1689 701V938H671Z"/>
+            <path opacity=".65" d="M632 800Q963 697 1299 565L1489 530 1550 624 1189 796Z"/>
+          </g>
+        </mask>
+        <symbol id="saga-pane" overflow="visible">
+          <path fill="var(--ink)" d="M0 1L13 0 14 12 1 13Z"/><path fill="var(--paper)" opacity=".48" d="M1 2L12 1 4 4 2 10Z"/>
+        </symbol>
+        <symbol id="saga-bitt" overflow="visible">
+          <path d="M0 1V-4L4-5 3-14 0-14 0-17 11-18 12-14 9-14 10-6 19-6 18-16 15-16 15-19 27-20 28-16 24-16 25-7 30-7 30 0Z"/>
+        </symbol>
+        <symbol id="saga-beam" overflow="visible">
+          <path d="M0 0L43-2 52 4 52 13 45 14 49 52 38 53 33 15 16 16 5 52-4 52 5 14-2 14Z"/>
+          <path fill="var(--paper)" opacity=".5" d="M2 3L39 1 45 4 4 6Z M6 16L12 17 2 43Z"/>
+        </symbol>
+      
+        <symbol id="saga-gusset" overflow="visible">
+          <path fill="var(--ink)" d="M-35 0L-34-21-16-44 17-44 34-23 38 1Z"/>
+          <path fill="var(--mid)" d="M-29-9L-25-23-13-39 13-39 24-25 31-12 12-33-12-34Z"/>
+          <path stroke="var(--mist)" stroke-linecap="round" stroke-width="3.6" d="M-18-17h.3M-9-26h.3M0-17h.3M9-26h.3M17-17h.3"/>
+        </symbol>
+        <symbol id="saga-tread" overflow="visible">
+          <path fill="none" stroke="var(--ink)" stroke-width="3.5" d="M0 0H26M0 13H26M0 26H26M0 39H26"/>
+        </symbol>
+        <symbol id="saga-sheave" overflow="visible">
+          <path fill="var(--ink)" d="M-38 0C-39-23-22-38-1-38 24-39 38-22 38 1 38 20 22 37 0 38-21 38-36 22-38 0Z"/>
+          <path fill="var(--iron12)" d="M-33-2A33 33 0 0 1 33-4C23-36-22-43-33 3Z"/>
+          <path fill="var(--iron13)" d="M-26-1C-26-17-16-26 0-27 16-27 26-13 27 2 26 19 11 28-1 27-17 27-26 12-26-1Z"/>
+          <path fill="var(--ink)" d="M-2-22L-3-10-10-5-21-9Q-15-21-2-22 M5-21Q17-18 21-8L10-4 4-11Z M-22-2L-11 1-7 10-12 18Q-22 12-22-2 M-5 21L0 11 6 11 13 17Q7 22-5 21 M11 6L12-1 23-2Q23 5 18 12Z"/>
+          <circle r="7" fill="var(--mist)"/><circle r="4.5" cx="1" cy="1" fill="var(--iron14)"/>
+        </symbol>
+        <symbol id="saga-nut" overflow="visible">
+          <path fill="var(--mist)" d="M-6-3L0-7 6-4 6 3 1 6-5 3Z"/><path fill="var(--iron15)" d="M-5 0L-1-4 6-3 6 3 1 6-4 4Z"/>
+        </symbol>
+        <linearGradient id="saga-casting" x1="0" x2="1" y1="0" y2=".21">
+          <stop stop-color="var(--iron16)"/><stop offset=".61" stop-color="var(--iron17)"/><stop offset=".8" stop-color="var(--mid)"/><stop offset="1" stop-color="var(--ink)"/>
+        </linearGradient>
+        <linearGradient id="saga-shadow" x2=".3" y2=".8">
+          <stop stop-color="var(--ink)"/><stop offset=".71" stop-color="var(--iron9)"/><stop offset="1" stop-color="var(--ink)"/>
+        </linearGradient>
+      
+        <filter id="saga-fiber" x="-22%" y="-30%" width="144%" height="160%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".038 .072" numOctaves="4" seed="51" result="branch"/>
+          <feDisplacementMap in="SourceGraphic" in2="branch" scale="64" xChannelSelector="R" yChannelSelector="B"/>
+          <feGaussianBlur stdDeviation="1.6"/>
+        </filter>
+        <filter id="saga-edge" x="-25%" y="-20%" width="150%" height="140%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".13 .25" numOctaves="3" seed="17" result="tooth"/>
+          <feDisplacementMap in="SourceGraphic" in2="tooth" scale="2.1" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+        <filter id="saga-wet" x="-35%" y="-35%" width="170%" height="170%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".035 .07" numOctaves="4" seed="35" result="wet"/>
+          <feDisplacementMap in="SourceGraphic" in2="wet" scale="19" xChannelSelector="B" yChannelSelector="G"/>
+          <feGaussianBlur stdDeviation="1.2"/>
+        </filter>
+        
+      
+        <filter id="saga-cut" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency=".38" numOctaves="3" seed="22" result="paper"/>
+          <feDisplacementMap in="SourceGraphic" in2="paper" xChannelSelector="R" yChannelSelector="G" scale="2.8" result="seal"/>
+          <feComponentTransfer in="paper"><feFuncA type="linear" slope="5" intercept="-1.18"/></feComponentTransfer>
+          <feComposite in="seal" operator="in"/>
+        </filter>
+      <g id="chop"><g filter="url(#saga-cut)">
+        <path fill="var(--seal)" d="M3 2L30 1 48 2 63 1 65 20 64 54 65 65 45 67 33 66 4 66 2 59 1 18Z"/>
+        <g stroke="var(--paper)" fill="none" stroke-width="2.9" stroke-linecap="square">
+          <path d="M38 8L56 7 56 14 38 14Z M36 18H59M47 19V22M38 23L57 22 57 27 38 27 38 31 58 31"/>
+          <path d="M9 9H28M18 10Q18 16 8 21M18 13L29 21M19 21V29M7 30L30 29"/>
+          <path d="M42 39L36 40 36 55 42 54M49 39H44V55L49 54M53 36V60M53 47H59M59 36L58 60"/>
+          <path d="M16 37Q16 44 8 49M15 41L22 49M21 42L28 41M28 36V52M11 52V60H29"/>
+        </g>
+      </g>
+</g>
+<g id="jib" fill="var(--mid)" opacity=".67" filter="url(#saga-distance)">
+        <!-- 1호 부두의 지브. 부두·선상 크레인의 크기와 피치를 달리한다. -->
+        <path d="M-64-43L-64-74-38-76-38-86 4-86 11-79 37-76 48-55 47-44Z M-7-84L-42-165-31-170 7-92 19-156 28-158 18-75Z"/>
+        <path d="M-40-46H20L23-27H-44Z M-29-34L-60 103H-44L-12-21 13 107H32L2-38Z M-48 16H17L23 24H-51Z"/>
+        <path fill="none" stroke="var(--mid)" stroke-width="4" d="M24-74L188-277 38-64M38-89L57-90 54-109 76-115 75-135 98-145 99-164 115-171 116-185 137-200 139-218 162-235 165-248M-66-39H54"/>
+        <path fill="none" stroke="var(--mid)" stroke-width="1.8" d="M-44-74L-38-167 188-277 18-157 31-79M-31-164L188-273 190-147H184L185-271M-16-96L-6-113 10-113M-66-54H53V-44M-32 0L10 70M11 0L-45 66"/>
+        <path d="M182-151H193L191-140 188-136 184-141Z M181-273L187-281 195-279 192-269Z M-72-81H-43V-59H-72Z"/></g><g id="birds" fill="var(--mid)" opacity=".87">
+        <path d="M954 241Q961 235 970 239 976 230 991 227 978 233 972 244 964 239 954 241Z"/>
+        <path d="M1012 200Q1021 201 1029 208 1038 204 1047 209 1038 207 1029 212Z"/>
+        <path d="M984 223Q988 218 997 219L1007 215Q1000 218 998 222Z M1063 190L1071 187Q1078 180 1086 181 1075 184 1072 189Z"/>
+        <path d="M902 236Q908 232 916 234L925 232 916 237Z M1058 220L1066 222Q1071 217 1078 218L1065 225Z" opacity=".72"/></g><g id="man0" fill="var(--ink)">
+          <path d="M-7-80L-8-86-4-91 3-92 9-88 11-82 14-79 8-77 5-70 10-66 17-62 21-49 18-42 15-39 12-51 11-35 8-27 10-12 9-4 15 0 13 4 1 4-2-28-6-15-11 2-21 1-20-3-16-6-13-32-14-43-16-34-20-34-19-53-15-65-5-70-6-77-11-78Z"/>
+          <path fill="var(--silver)" d="M-8-83L-3-89 3-89 7-86-4-86Z M-7-80L9-82 6-79Z M-4-69L9-67 16-62 7-64Z M-13-58L-10-49-12-35Z M5-33L11-39 7-40Z"/>
+        </g>
+<g id="man1" fill="var(--ink)">
+          <path d="M-13-87L-10-90-8-97 0-101 8-98 11-91 13-90 12-88 7-87 6-78 10-74 23-68 24-55 28-49 25-43 18-42 14-60 13-44 15-38 11-31 7-13 9-4 14-2 15 2 1 3-3-30-9-18-9 2-22 1-22-3-17-6-18-26-15-45-18-42-23-41-24-47-19-69-7-75-6-80-9-85Z"/>
+          <path fill="var(--mist)" d="M-8-91L-4-98 1-98 8-94 0-95Z M-10-88L11-91 4-88Z M-11-74L7-77 1-74Z M-11-66L-13-48-19-43Z M-7-46L12-50 13-47Z M7-30L12-37 9-15Z"/>
+          <path d="M18-43L26-49 32-38 27-25 17-28Z" fill="var(--iron18)"/>
+          <path d="M20-39L29-39 28-35 21-36Z" fill="var(--mist)"/>
+        </g>
+<g id="man2" fill="var(--ink)">
+          <path d="M-9-74L-9-81-4-85 3-84 7-79 6-76 10-73 5-72 5-65 9-61 17-59 23-41 21-35 17-36 11-52 12-34 8-27 12-4 19-1 17 2 5 2-2-28-4-22-8-2-5 2-17 3-17 0-13-4-12-30-11-45-14-37-19-39-18-51-13-61-5-64-5-70-12-73Z"/>
+          <path fill="var(--mist)" d="M-9-78L-6-82 2-81-4-80Z M-9-75L7-76 4-74Z M-9-61L0-64 6-62Z M10-58L16-57 20-43Z M9-38L11-32 2-29Z"/>
+        </g>
+
+<linearGradient id="haze" x2="0" y2="1"><stop stop-color="var(--mist)" stop-opacity=".68"/><stop offset=".84" stop-color="var(--paper)" stop-opacity="0"/></linearGradient>
+<linearGradient id="metal" x1="0" x2=".9" y1="0" y2=".4"><stop stop-color="var(--ink)"/><stop offset=".25" stop-color="var(--mid)"/><stop offset=".54" stop-color="var(--soot)"/><stop offset=".94" stop-color="var(--ink)"/></linearGradient>
+<radialGradient id="pool"><stop stop-color="var(--paper)"/><stop offset=".33" stop-color="var(--silver)" stop-opacity=".6"/><stop offset="1" stop-color="var(--mid)" stop-opacity="0"/></radialGradient>
+<pattern id="hatch" width="10" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(21)"><path d="M1 0V12" stroke="var(--ink)" stroke-width="1.5"/></pattern>
+<pattern id="check" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 40V0H40" fill="none" stroke="var(--mist)" stroke-width="1.6"/></pattern>
+<pattern id="wall" width="24" height="70" patternUnits="userSpaceOnUse"><path d="M0 0H3V70H0ZM9 2H10V62H9Z" fill="var(--paper)" opacity=".24"/></pattern>
+<pattern id="rail" width="39" height="32" patternUnits="userSpaceOnUse"><path d="M0 3H39M0 14H39M5 3V32" fill="none" stroke="var(--ink)" stroke-width="2.5"/></pattern>
+<pattern id="tacks" width="46" height="12" patternUnits="userSpaceOnUse"><circle cx="5" cy="6" r="4" fill="var(--ink)"/><path fill="var(--silver)" d="M1 6Q4 0 9 4L5 3Z"/></pattern>
+<g id="coast">
+ <g filter="url(#saga-rock)">
+ <path fill="url(#haze)" d="M-180 210L-60 226 68 125 155 194 203 172 249 203 298 163 413 277 569 346 756 319 913 420 1154 354 1210 374 1403 226 1510 260 1620 148 1790 185V740H-180Z"/>
+ <path fill="url(#saga-valley)" opacity=".66" d="M-180 289L68 243 97 278 168 265 345 392 446 355 619 402 747 509 930 531 1121 437 1237 488 1390 381 1567 333 1810 251V704H-180Z"/>
+ <path fill="url(#saga-peak)" opacity=".56" d="M-170 353L40 418 119 405 196 446 289 425 372 503 481 472 617 551 867 558 997 573 1206 529 1283 515 1441 394 1520 421 1713 340V705H-170Z"/>
+ </g>
+ <path fill="var(--paper)" filter="url(#saga-air)" opacity=".82" d="M-129 400Q302 575 619 492T1390 458L1720 399 1660 650H-150Z"/>
+</g>
+<g id="loft">
+ <path d="M-80 0V-115L81-178 205-115V0Z"/>
+ <path d="M-80 0V-112L78-171 209-110V0Z" fill="url(#wall)"/>
+ <path d="M-82-104H193V-80H-82Z" fill="var(--paper)" opacity=".72"/>
+ <path d="M-86-92H198M-21-108V-79M9-104V-78M43-105V-77M78-109V-79M112-105V-78M134-105V-78M168-105V-78" fill="none" stroke="var(--ink)" stroke-width="4"/>
+ <path d="M-100-109L84-185 220-116 218-109 82-174 -97-102Z M-28 0V-59H71V0Z M112 0V-56H177V0Z" fill="var(--ink)"/>
+</g>
+<g id="gantry">
+ <path d="M4-10L35-300H78L89-10H70L54-234 34-8ZM513-5L541-290H581L624-6H589L565-230 538-4Z"/>
+ <path d="M-24-337H662V-288H-24Z M206-374H302L319-338H201Z M368-288H453V-273H368Z M209-294H249V-262H209Z"/>
+ <path d="M-15-329H653V-301H-15Z" fill="url(#wall)"/>
+ <path d="M-28-355H655V-340H-21ZM231-269V-135M239-269V-135M218-269V-135M16-7L68-289M560-278L607-11M53-241L68-9M564-233L542-15M358-338V-383H367V-340M410-278V-210H416V-281" fill="none" stroke="currentColor" stroke-width="4"/>
+ <path d="M226-145H245L237-126H225Z M-15-12H107V0H-15Z M493-14H653V0H493Z"/>
+ <path d="M10-294H615M24-340H192M287-340H603M45-285L20-19M550-282L522-17" fill="none" stroke="var(--paper)" stroke-width="3" opacity=".6"/>
+</g>
+<g id="shipTop">
+ <path d="M0-401Q-100-320-108-168L-110 313Q-109 371-82 389L75 388Q107 359 109 311L108-183Q100-309 0-401Z"/>
+ <path fill="var(--mist)" d="M0-384Q-94-303-100-170L-99 327  -80 372H71L98 331 98-177Q91-312 0-384Z"/>
+ <path fill="var(--mid)" d="M0-366L-84-249 -88 358H40L93 305V-172Q85-299 0-366Z"/>
+ <path fill="none" stroke="var(--paper)" stroke-width="3" d="M-91-225L-93 342 88 345 90-218M-80-237H84M-74-249H79M-86 325H91M-87 318H88M-83 352H84"/>
+ <path d="M-80-215H79V-38H-80ZM-80-11H79V151H-80Z M-64 207V311H71V201Z"/>
+ <path fill="url(#wall)" d="M-72-207H70V-48H-72ZM-72-2H72V144H-72Z"/>
+ <path stroke="var(--silver)" fill="none" stroke-width="4" d="M-67-122H67M-65 75H65M-67-192H67M-65 14H65M-67-60H67M-65 135H65"/>
+ <path fill="var(--paper)" d="M-88 174L-53 164H64L92 173V199H60V247H-59V198H-88Z"/>
+ <path d="M-73 178H73V189H-73ZM-45 200H10V234H-45ZM22 206H49V232H22Z"/>
+ <path fill="var(--mist)" d="M-34 256H34V304H-34Z M-49 200V252H44V243H-37V200Z"/>
+ <path d="M-21 258H22V288H-21ZM-56-270V-292H-23V-270ZM23-270V-292H56V-270ZM-5-349H5V-238H-5Z"/>
+ <g fill="none" stroke="var(--paper)" stroke-width="4"><path d="M-84-26H80M-62-32L47-145M-50-21L48 118M0 220V134M-72 218V300M73 220V302"/><circle cx="0" cy="-28" r="11"/><circle cx="0" cy="-313" r="10"/></g>
+ <g fill="none" stroke="var(--ink)" stroke-width="2"><path d="M-71-28L48-147 64-25 48 120Z M-78 196L0 134 80 196M-47-244L0-343 49-241"/></g>
+</g>
+<g id="smith">
+<!-- 어깨 → 가죽 두건 → 차광창 → 장갑 → 홀더와 용접봉. 불꽃은 국소 좌표 0,0에서 시작한다. -->
+<path d="M274-258Q370-438 499-420L578-454 664-398 762-377 897-142 953 239H255L204 99 231-109Z"/>
+<path class="steel" d="M473-409Q543-429 641-362L597-371 698-264 628-307 598-279 659-157 613-171 694 50 579-44 553 28 491-180 341-309Z"/>
+<path class="grey" d="M496-417L596-398 639-380 585-384 611-364 529-383 571-350 487-389ZM583-282L622-324 647-309 591-305ZM608-207L637-194 688-87ZM671-278L751-145 689-191Z"/>
+<path fill="var(--soot)" d="M-8 19Q53-101 167-118L319-176 331-59 233-17 180 63 63 92Z"/>
+<path d="M156-281L172-429 274-552 386-598Q522-572 546-475L531-354 500-277 454-195 423-117 281-84Z"/>
+<path class="steel" d="M168-345L198-455 278-540 356-566 404-544 329-400 283-315 319-183 279-171ZM413-533L471-529 519-480 478-494 509-432 462-445Z"/>
+<path class="grey" d="M171-356L199-462 277-559 384-579 304-542 216-448 202-388Z"/>
+<path d="M119-269L172-415 312-365 387-267 364-204 395-170 285-77 153-184Z"/>
+<path class="steel" d="M130-274L171-407 283-357 230-230 292-118 163-193Z"/>
+<path class="pale" d="M117-267L161-395 170-402 129-267 156-221 213-169 282-93 261-101 139-212Z M295-91L378-161 360-133 297-80Z"/>
+<path d="M107-326L165-395 264-344 211-251 126-277Z"/>
+<path class="grey" d="M111-319L159-395 241-344 207-263 125-278Z"/>
+<path d="M123-315L162-382 229-338 201-277 136-288Z"/>
+<path class="pale" d="M137-310L158-354 168-368 148-307 200-285Z M158-310L202-342 184-318Z"/>
+<path class="steel" d="M321-345L347-381 511-405 505-366 352-332Z"/>
+<circle cx="344" cy="-349" r="30"/><circle class="grey" cx="344" cy="-349" r="21"/><circle cx="344" cy="-349" r="12"/>
+<path class="chalk" stroke-width="3" opacity=".67" d="M350-314L452-342M380-291L416-315 491-337M419-232L493-293M335-351L352-346M195-203L267-132M273-170L335-141"/>
+<path d="M280-26L475-217 542-206 594-100 569 39 506 110 363 105 258 59Z"/>
+<path class="steel" d="M326-44L472-187 543-191 478-166 440-110 562-153 436-65 490-62 393 7Z"/>
+<path class="grey" d="M289-47L453-195 484-207 388-124 429-134 324-60ZM382 3L520-36 476-10Z"/>
+<path d="M121-82L145-117 240-108 347-151 396-98 413-38 334 51 215-5 142-25Z"/>
+<path class="steel" d="M129-81L159-112 240-96 292-127 262-89 346-129 378-83 342-107 302-39 326-12 260-17 226-80 166-84Z"/>
+<path d="M102-129L245-95 269-55 223-41 93-94 79-123Z"/>
+<path class="grey" d="M90-124L226-92 246-68 213-82 90-107Z"/>
+<path class="pale" d="M-3 3L98-111 103-107 4 3ZM77-101L136-89 86-94ZM142-72L223-41 240-17 206-38Z"/>
+<path class="steel" stroke="var(--ink)" stroke-width="5" d="M144-99L155-137 178-135 189-78 170-72Z M180-106L183-133 210-123 221-79 203-63Z M214-103L216-125 241-112 253-71 229-58Z M244-98L253-108 276-88 278-52 254-50Z"/>
+<path d="M272-77Q408-52 426 24T627 140" fill="none" stroke="var(--ink)" stroke-width="22"/>
+</g>
+<g id="rib">
+ <path fill="var(--paper)" stroke="var(--ink)" stroke-width="3" d="M-140-163L142-163Q139-49 91-15 62 0 2 2T-90-15Q-131-38-140-163Z"/>
+ <path fill="url(#hatch)" d="M-131-154H132Q128-57 85-22L11-9 -72-17Q-125-34-131-154Z"/>
+ <path fill="var(--ink)" d="M-129-151H131L121-110H-122ZM-118-103H119L103-57H-103ZM-93-49H-9V-12L-69-20ZM-1-49H99L62-20 0-12Z"/>
+ <path class="chalk" opacity=".6" stroke-width="3" d="M-105-144V-110M-60-147V-112M-2-147V-108M49-145V-110M94-143V-110M-76-103V-60M-19-105V-55M39-103V-53M85-102V-53"/>
+</g>
+<g id="blade">
+ <path d="M-41-59C-171-128-217-240-178-385-132-514 152-595 219-503 250-453 182-299 159-211L72-38Z"/>
+ <path fill="url(#metal)" d="M-44-60C-165-128-195-256-170-368-122-511 161-575 208-495 219-444 174-339 157-269Q145-179 72-49Z"/>
+ <path class="grey" d="M-144-410Q-56-528 126-537C181-539 213-522 224-481 189-520 159-510 101-501Q-72-486-144-410Z M213-457L178-322 188-405Z"/>
+ <path class="steel" d="M-72-119C-13-217 26-362 152-436L90-373Q26-279-72-119Z"/>
+ <path class="chalk" opacity=".42" stroke-width="2" d="M-135-405Q-75-494 66-515M-126-393Q-23-491 128-491M-94-111Q-241-306-95-447M-122-120Q-143-159-152-242M-12-101Q42-304 162-378M121-181L171-328"/>
+</g>
+<g id="screw">
+ <use href="#blade" transform="translate(0 0) rotate(0) scale(1)" /><use href="#blade" transform="translate(0 0) rotate(90) scale(1)" /><use href="#blade" transform="translate(0 0) rotate(180) scale(1)" /><use href="#blade" transform="translate(0 0) rotate(270) scale(1)" />
+ <circle r="145"/><circle r="139" class="steel"/><circle r="123" fill="url(#metal)" stroke="var(--mist)" stroke-width="3"/>
+ <use href="#saga-nut" transform="translate(112 0) rotate(0) scale(2.1)" /><use href="#saga-nut" transform="translate(97 56) rotate(30) scale(2.1)" /><use href="#saga-nut" transform="translate(56 97) rotate(60) scale(2.1)" /><use href="#saga-nut" transform="translate(0 112) rotate(90) scale(2.1)" /><use href="#saga-nut" transform="translate(-56 97) rotate(120) scale(2.1)" /><use href="#saga-nut" transform="translate(-97 56) rotate(150) scale(2.1)" /><use href="#saga-nut" transform="translate(-112 0) rotate(180) scale(2.1)" /><use href="#saga-nut" transform="translate(-97 -56) rotate(210) scale(2.1)" /><use href="#saga-nut" transform="translate(-56 -97) rotate(240) scale(2.1)" /><use href="#saga-nut" transform="translate(0 -112) rotate(270) scale(2.1)" /><use href="#saga-nut" transform="translate(56 -97) rotate(300) scale(2.1)" /><use href="#saga-nut" transform="translate(97 -56) rotate(330) scale(2.1)" />
+ <ellipse rx="93" ry="98" cx="-3" cy="0" class="grey"/><ellipse rx="87" ry="92" cx="2" cy="2" fill="url(#metal)"/>
+ <ellipse rx="47" ry="51" cx="6" cy="3"/><path class="steel" d="M-27-26Q-43 29-13 49L-28 23Z"/>
+</g>
+<g id="tape">
+ <path d="M3 1L401 0 407 6 408 250 402 258H5L0 253V7Z"/>
+ <path fill="none" stroke="var(--mist)" stroke-width="2" d="M5 5L397 4 402 10V244L397 252H8Z M52 253L66 205H339L354 251"/>
+ <path fill="var(--paper)" d="M24 22H382L387 176 19 182Z"/>
+ <path fill="var(--mid)" d="M19 129L389 131 389 184 19 183Z"/>
+ <path d="M75 73H330Q357 75 356 114T321 151H77Q50 149 51 110T75 73Z"/>
+ <path fill="var(--mist)" d="M142 91H266V135H142Z"/>
+ <path fill="var(--ink)" d="M140 93H198Q204 115 195 134H144ZM264 91V132H251Q246 108 252 91Z"/>
+ <path fill="none" stroke="var(--paper)" stroke-width="2" d="M147 123H261M165 122V111M183 122V102M203 122V110M222 122V101M241 123V113"/>
+ <g transform="translate(102 111)"><circle r="27" fill="var(--silver)"/><circle r="20"/><circle r="16" stroke="var(--paper)" stroke-width="8" stroke-dasharray="7 9.75" fill="none"/></g><g transform="translate(305 111)"><circle r="27" fill="var(--silver)"/><circle r="20"/><circle r="16" stroke="var(--paper)" stroke-width="8" stroke-dasharray="7 9.75" fill="none"/></g>
+ <path fill="none" stroke="var(--mid)" stroke-width="2" d="M34 61H372M32 55H241M40 29L40 49 60 49 60 29Z"/>
+ <path fill="url(#wall)" d="M62 258L70 210H336L349 258Z"/>
+ <use href="#saga-nut" transform="translate(12 12) rotate(0) scale(1.15)" /><use href="#saga-nut" transform="translate(395 12) rotate(0) scale(1.15)" /><use href="#saga-nut" transform="translate(12 245) rotate(0) scale(1.15)" /><use href="#saga-nut" transform="translate(395 245) rotate(0) scale(1.15)" /><use href="#saga-nut" transform="translate(204 194) rotate(0) scale(1.15)" />
+ <path fill="var(--silver)" d="M131 217H150V236H131ZM257 217H275V236H257Z"/>
+ <circle cx="100" cy="232" r="9" fill="var(--mist)"/><circle cx="313" cy="232" r="9" fill="var(--mist)"/>
+</g>
+<!-- 11 · 한쪽 작업자를 작업대 중심에서 반사한다. 목과 골반이 각각 회전축이다. -->
+<symbol id="desk" overflow="visible">
+ <path fill="var(--mist)" d="M-42-47L-34-55H36L42-47Z"/>
+ <path fill="var(--mid)" d="M-42-47H42V-43H-42ZM-31-43H-27L-28 0H-32ZM27-43H31L32 0H28Z"/>
+ <path stroke="var(--mid)" fill="none" stroke-width="1.8" d="M-29-18H29M-29-29L-17-44M29-29L17-44"/>
+ <path fill="var(--paper)" d="M-18-49L-11-54H17L13-49Z"/>
+ <path fill="var(--mid)" d="M-4-54H-2L-6-49H-8Z"/>
+</symbol>
+<symbol id="trainee-head" overflow="visible">
+ <!-- 오른쪽을 향한 얼굴 옆선과 턱끈, 챙, 안전모의 보강 돌기 -->
+ <path fill="var(--ink)" d="M-14-6L12-7 12-1 16 5 12 6 12 10 10 11 9 15 2 15 0 22-13 18-9 9-13 5Z"/>
+ <path fill="var(--mist)" d="M-6 1Q-4-3-2 1L-3 5-5 4Z M-2 6L7 14 3 13Z"/>
+ <path fill="var(--ink)" d="M-18-4L-16-7Q-15-17-6-20L-5-22H3L5-20Q13-17 15-7L22-5 23-2-17-1Z"/>
+ <path fill="var(--paper)" d="M-16-5L13-7 18-5 1-4Z M-13-9Q-12-16-5-17L-9-13-10-9Z"/>
+ <path fill="var(--mist)" d="M-4-20L0-20 5-10 2-10Z M-13-1L11-2 6 0-9 1Z"/>
+</symbol>
+<symbol id="trainee-seat" overflow="visible">
+ <path fill="var(--mid)" d="M-81-34H-45L-43-30H-82ZM-77-30H-73L-76 0H-79ZM-53-30H-49L-46 0H-50Z"/>
+ <path fill="var(--mist)" d="M-76-15H-49V-13H-76Z"/>
+ <path fill="var(--ink)" d="M-71-48L-48-45-37-41-29-35-31-23-37-9-32-6-26-6-23-2-24 0H-46L-47-6-46-10-43-26-64-30-73-34Z"/>
+ <path fill="var(--mid)" d="M-45-34L-29-32-34-23-40-9-46-8Z"/>
+ <path fill="var(--ink)" d="M-71-49L-48-52-39-45-20-41-15-36-15-26-11-14-13-9-5-6-2-2-3 0H-25L-26-7-24-10-30-27-51-33-68-34-74-37Z"/>
+ <path fill="var(--mist)" d="M-55-41L-31-39-23-35-40-38ZM-28-29L-20-33-23-29-20-24Z M-24-10L-13-13-14-10Z M-66-47L-57-46-64-43Z"/>
+</symbol>
+<symbol id="trainee-coat" overflow="visible">
+ <path fill="var(--ink)" d="M-15 4L-18-1-16-14-18-18-15-32-10-39-3-43-4-48 12-45 14-40 19-34 19-22 16-13 19-4 16 1 7 4Z"/>
+ <path fill="var(--mid)" d="M-14-28L-7-38 0-40-8-29-12-15-8-11-14-6Z M-7-7L14-12 7-4Z"/>
+ <path fill="var(--silver)" d="M-4-45L12-42 15-38 2-41Z M-13-33L-6-40-2-40-11-31Z M-15-9L-6-15-2-15Z M-14-5L1-8-9-4Z M-13 0L2-2 10-1Z"/>
+</symbol>
+<symbol id="sleeve-rest" overflow="visible">
+ <path fill="var(--ink)" d="M-66-74Q-62-83-54-78L-49-70-45-60-27-59-23-61-17-58-9-58-5-54-8-51-20-51-22-49-43-48-53-50-62-62Z"/>
+ <path fill="var(--mist)" d="M-63-74Q-60-80-54-75L-59-75-61-68Z M-61-65L-54-60-57-65-50-58-51-53Z M-49-56L-36-57-41-54Z"/>
+ <path fill="var(--paper)" d="M-26-59L-23-59-21-51-24-52Z M-54-49L-31-48-44-46Z"/>
+</symbol>
+<symbol id="sleeve-point" overflow="visible">
+ <path fill="var(--ink)" d="M-64-76Q-60-82-53-78L-43-62-23-67-19-66-13-69-5-67 5-61 4-59-8-62-10-59-16-59-19-57-43-50-52-51-62-64Z"/>
+ <path fill="var(--mist)" d="M-61-74L-59-78-54-76-58-74-59-69Z M-58-67L-49-61-52-67-46-60-50-54Z M-43-60L-28-63-38-59Z"/>
+ <path fill="var(--paper)" d="M-23-66L-20-68-17-58-20-57Z M-55-52L-43-50-30-54-44-48Z"/>
+</symbol>
+<symbol id="sleeve-note" overflow="visible">
+ <path fill="var(--ink)" d="M-64-77Q-57-83-51-76L-44-65-39-63-39-60-31-62-18-74-11-70-9-64-16-61-19-56-37-49-48-50-60-62Z"/>
+ <path stroke="var(--ink)" stroke-width="2.6" d="M-20-78L-6-51"/>
+ <path fill="var(--silver)" d="M-62-73L-58-78-53-76-58-74-59-69ZM-58-65L-47-60-51-65-42-60-46-56ZM-33-58L-22-64-29-58Z"/>
+ <path fill="var(--paper)" d="M-24-69L-22-71-17-62-19-60Z M-53-53L-41-49-31-50-43-47Z"/>
+</symbol>
+<g id="dockside">
+ <path class="grey" d="M0-112H266V1080H0Z"/>
+ <path fill="url(#wall)" d="M0-112H239V1080H0Z"/>
+ <path d="M143-124H168V1100H143Z M209-106H258V1100H209ZM27-117H35V1099H27Z"/>
+ <path fill="url(#tacks)" transform="rotate(90)" d="M-104-233H1200V-221H-104Z M-81-159H1211V-147H-81Z"/>
+ <path d="M161 -90h50v30h-50zM249 -77h52v16h-52z"/><path d="M161 14h50v30h-50zM249 27h52v16h-52z"/><path d="M161 118h50v30h-50zM249 131h52v16h-52z"/><path d="M161 222h50v30h-50zM249 235h52v16h-52z"/><path d="M161 326h50v30h-50zM249 339h52v16h-52z"/><path d="M161 430h50v30h-50zM249 443h52v16h-52z"/><path d="M161 534h50v30h-50zM249 547h52v16h-52z"/><path d="M161 638h50v30h-50zM249 651h52v16h-52z"/><path d="M161 742h50v30h-50zM249 755h52v16h-52z"/><path d="M161 846h50v30h-50zM249 859h52v16h-52z"/><path d="M161 950h50v30h-50zM249 963h52v16h-52z"/>
+ <path class="chalk" stroke-width="4" d="M236-120V1150M198-120V1110M50-120V1099"/>
+ <path class="line" stroke-width="4" stroke-dasharray="34 16" d="M107-120V1100"/>
+</g>
+</defs></svg>
+<div class="deck">
+<!-- 01 · 배를 짓던 손 -->
+<section class="slide cover" data-title="배를 짓던 손" data-theme="paper" data-ink="launch" data-steps="1">
+<div class="stage" role="group" aria-label="물때조선 50년사, 제1장. 새벽비 내리는 제1도크에서 첫 배를 올려다보는 용접공들">
+    <!-- 원경. 능선의 여백을 따라 안개가 내려오고, 레일 아래부터 항구가 지워진다. -->
+    <svg data-bleed class="plane hills" viewBox="-120 0 1840 900" aria-hidden="true">
+      
+      <path fill="url(#saga-dawn)" d="M-120 0H1720V900H-120Z"/>
+      <g filter="url(#saga-rock)">
+        <path fill="var(--mist)" opacity=".13" d="M-212-98H1252L1111-45 988 4 845 17 804 59 703 64 641 146 505 148 434 187 249 214 34 297-218 259Z"/>
+        <path fill="var(--mid)" opacity=".12" d="M-247-80H994L751 41 633 61 618 95 513 77 453 120 290 145 216 118 106 176-232 217Z"/>
+        <path fill="var(--mist)" opacity=".09" d="M275 217Q453 193 889 90L948 120 1092 91 1028 136 877 150 856 165 704 187 567 193 474 226Z"/>
+        <path fill="url(#saga-peak)" opacity=".54" d="M-182 416L40 341 147 327 212 353 360 356 462 316 535 340 565 317 636 337 691 324 780 359 813 355 926 425 999 440 1079 493 1282 553 1432 524 1560 436 1657 426 1764 386V796H-182Z"/>
+        <path fill="var(--mist)" opacity=".14" d="M627 391L785 326 828 368 886 353 942 396 953 453 1038 483 828 441 951 469Z"/>
+        <path fill="url(#saga-valley)" opacity=".76" d="M-167 286L-10 299 37 283 162 350 244 327 304 363 342 357 450 413 492 397 543 429 575 427 709 469 750 469 815 491 1005 540 1165 632 1360 611 1520 555 1580 510 1724 485V766H-167Z"/>
+        <path fill="url(#saga-valley)" opacity=".6" d="M-198 403L-5 385 110 401 187 472 254 482 306 467 443 481 620 534 679 580 1129 758 1202 714 1451 666 1578 602 1772 564V888H-198Z"/>
+        <path fill="var(--mid)" opacity=".17" d="M-132 199L118 327 107 332 174 374 83 352 22 308-13 333-35 319-114 381Z"/>
+      </g>
+      <g fill="var(--mid)" opacity=".52" filter="url(#saga-distance)">
+        <!-- 용접동 너머의 문형 크레인 -->
+        <path d="M-78 344L476 319 478 346-78 374Z M5 356L46 355 17 650H-26Z M397 340L432 338 482 640H447Z M399 349L418 347 373 623H343Z"/>
+        <path d="M224 330L225 304 273 302 279 309 302 308 303 328Z M331 350H362V368H331Z M368 345H393V373H368Z"/>
+        <path fill="none" stroke="var(--mid)" stroke-width="2.3" d="M-36 333L473 310M-51 340L475 315M39 330V350M70 329V350M135 325V344M185 322V340M324 316V335M357 315V333M422 312V326M457 310V333 M243 343V427H265V345M250 348V425M431 349L461 545 449 552 417 345"/>
+        <path d="M240 420H269L262 438H244Z"/>
+        <path d="M-80 600L60 558 123 575 212 530 248 550 299 526 392 581 545 556V752H-80Z"/>
+      </g>
+      <path d="M-120 190H1720V858H-120Z" fill="var(--paper)" mask="url(#saga-bank)" opacity=".82"/>
+      <g transform="translate(685 523)" fill="var(--mid)" opacity=".67" filter="url(#saga-distance)">
+        <!-- 1호 부두의 지브. 부두·선상 크레인의 크기와 피치를 달리한다. -->
+        <path d="M-64-43L-64-74-38-76-38-86 4-86 11-79 37-76 48-55 47-44Z M-7-84L-42-165-31-170 7-92 19-156 28-158 18-75Z"/>
+        <path d="M-40-46H20L23-27H-44Z M-29-34L-60 103H-44L-12-21 13 107H32L2-38Z M-48 16H17L23 24H-51Z"/>
+        <path fill="none" stroke="var(--mid)" stroke-width="4" d="M24-74L188-277 38-64M38-89L57-90 54-109 76-115 75-135 98-145 99-164 115-171 116-185 137-200 139-218 162-235 165-248M-66-39H54"/>
+        <path fill="none" stroke="var(--mid)" stroke-width="1.8" d="M-44-74L-38-167 188-277 18-157 31-79M-31-164L188-273 190-147H184L185-271M-16-96L-6-113 10-113M-66-54H53V-44M-32 0L10 70M11 0L-45 66"/>
+        <path d="M182-151H193L191-140 188-136 184-141Z M181-273L187-281 195-279 192-269Z M-72-81H-43V-59H-72Z"/>
+      </g>
+      <g opacity=".43" fill="var(--mid)" filter="url(#saga-distance)">
+        <path d="M-136 597L259 600 579 557 640 591 742 548 902 590 1202 735 1730 704V810H-136Z"/>
+        <use href="#saga-shed" x="1118" y="758"/>
+<use href="#saga-shed" x="1183" y="756"/>
+        <use href="#saga-shed" x="1455" y="731"/>
+<use href="#saga-shed" x="1519" y="731"/>
+<use href="#saga-shed" x="1584" y="733"/>
+        <path d="M1464 726L1467 645H1475L1477 728 M1492 718L1494 681H1500V721 M1548 716L1552 598H1561L1566 715 M1568 719L1572 627H1579L1581 708"/>
+        <path fill="none" stroke="var(--mid)" stroke-width="2" d="M1135 720V662M1161 740V645M1122 684L1176 676 M1544 609H1567M1569 641H1584M1498 738V658M1433 697L1504 681 1548 671M1375 716L1468 670"/>
+      </g>
+      <g fill="var(--paper)" filter="url(#saga-air)">
+        <path opacity=".72" d="M-193 442Q240 511 390 495T921 546L988 641 142 625Z"/>
+        <path opacity=".83" d="M864 815L1020 602Q1236 739 1488 717L1795 699V896H1026Z"/>
+        <path opacity=".52" d="M1086 541L1309 488 1522 650 1357 723 1243 681Z"/>
+      </g>
+      <g fill="var(--mid)" opacity=".87">
+        <path d="M954 241Q961 235 970 239 976 230 991 227 978 233 972 244 964 239 954 241Z"/>
+        <path d="M1012 200Q1021 201 1029 208 1038 204 1047 209 1038 207 1029 212Z"/>
+        <path d="M984 223Q988 218 997 219L1007 215Q1000 218 998 222Z M1063 190L1071 187Q1078 180 1086 181 1075 184 1072 189Z"/>
+        <path d="M902 236Q908 232 916 234L925 232 916 237Z M1058 220L1066 222Q1071 217 1078 218L1065 225Z" opacity=".72"/>
+      </g>
+    </svg>
+    <!-- 중경. 선미를 프레임 밖에 두고 선수재, 갑판 현호와 빌지의 곡률을 각각 그렸다. -->
+    <svg data-bleed class="plane yard" viewBox="-120 0 1840 900" aria-hidden="true">
+      <defs><mask id="saga-launch" maskUnits="userSpaceOnUse" x="405" y="454" width="1030" height="480" style="mask-type:alpha">
+          <g fill="var(--mask)" filter="url(#saga-capillary)">
+            <g class="run">
+              <path d="M-141 21C-175-77-72-184 51-136S210-10 130 96Q65 167-22 109C-84 131-135 97-141 21Z"/>
+              <path d="M2 15Q-182 12-190 43T-124 82L-226 103-123 99-68 67 14 102Z"/>
+              <ellipse cx="-103" cy="-53" rx="80" ry="70" opacity=".62"/>
+              <ellipse cx="125" cy="55" rx="74" ry="68" opacity=".45"/>
+            </g>
+          </g>
+        </mask></defs>
+      <g opacity=".65" fill="var(--mid)">
+        <path d="M-152 792L544 803 931 789 1159 800 1198 793 1337 794 1422 788 1467 790 1427 794 1378 795 1347 800 1515 795 1400 804 1366 803 1125 820 1014 851-152 889Z"/>
+        <path d="M1075 837L1322 817 1247 827 1327 824 1235 831 1197 830Z M1393 811L1525 803 1482 811 1598 809 1486 815Z M1576 799L1698 786 1665 795Z M1242 844L1415 826 1364 834 1382 835 1320 837Z M1462 824L1654 815 1608 820Z" opacity=".62"/>
+      </g>
+      <g filter="url(#saga-ink)">
+        <!-- 거주구와 조타실, 연돌, 구명정과 대빗 -->
+        <path fill="var(--soot)" d="M-156 582L-82 580-77 552 117 543 126 561 301 557 310 597 353 593 354 655-146 676Z"/>
+        <path fill="var(--iron19)" d="M17 537L6 454 66 448 81 532 76 539Z M0 447L66 441 72 452 3 460Z M64 492L78 490 87 542 75 541Z"/>
+        <path fill="var(--mist)" d="M11 469L69 464 73 487 14 493Z M12 461L22 460 27 504 24 494 23 518 18 517Z"/>
+        <path fill="var(--mid)" d="M75 576L78 502 113 496 111 469 203 463 231 478 236 512 280 523 287 573Z"/>
+        <path fill="var(--iron20)" d="M143 496L203 492 227 501 231 533 238 538 240 575 282 577 289 618 131 626Z"/>
+        <path fill="var(--mist)" d="M196 502L226 498 253 512 267 567 216 575Z M291 582L328 595 328 622 290 616Z"/>
+        <path fill="var(--iron15)" d="M57 505L210 495 271 514 270 520 210 503 59 514Z M94 463L208 454 250 471 248 477 206 465 94 472Z M53 545L223 535 291 548 292 555 222 544 51 554Z M-39 586L247 571 332 587 337 594 246 579-30 598Z M-59 624L257 610 357 622 358 629 255 618-57 633Z"/>
+        <path fill="var(--salt)" d="M123 472L203 466 206 490 129 495Z"/>
+        <g fill="var(--ink)">
+          <use href="#saga-pane" x="128" y="475"/>
+<use href="#saga-pane" x="147" y="474"/>
+<use href="#saga-pane" x="166" y="472"/>
+<use href="#saga-pane" x="185" y="471"/>
+          <use href="#saga-pane" x="152" y="515"/>
+<use href="#saga-pane" x="181" y="514"/>
+<use href="#saga-pane" x="206" y="512"/>
+          <use href="#saga-pane" x="173" y="552"/>
+<use href="#saga-pane" x="194" y="551"/>
+<use href="#saga-pane" x="218" y="550"/>
+          <path d="M211 468L221 472 222 487 213 484Z M226 474L236 478 237 493 228 489Z M161 453V438L171 436 175 456Z M107 465L104 447 112 447 115 463Z M119 501L113 566 130 570 145 502Z M239 515L249 518 253 544 241 540Z"/>
+          <path d="M-32 568L112 562 95 579 70 584 3 588-19 583Z M-19 564Q4 538 73 546L97 562Z M-8 540L-10 534 4 530 20 538 37 567 30 571 9 542Z M81 543L77 532 84 528 98 535 110 561 104 566Z"/>
+          <path d="M142 461L137 393 144 392 150 460Z M130 404H159V409H131Z M115 418L178 415 179 420 117 422Z M98 433L185 429 187 434 97 437Z M274 547L269 482 274 483 280 547Z"/>
+        </g>
+        <path fill="none" stroke="var(--iron21)" stroke-width="1.9" d="M139 398L136 357M145 389L173 456M140 398L77 490M103 456L102 419M191 452L188 405M136 368L165 426 175 436M143 394L278 520M109 444L187 440M145 425L265 497 307 596M258 519L278 616M221 530L289 542 312 584M-20 533H112M64 503L61 489 201 481 265 500V515M52 543L52 532 225 522 291 535 291 550M277 529L267 549M222 536L221 523M84 545V532M123 531V544M158 527L159 539M182 524L181 537M251 529V539M241 511L219 546M244 515L224 547M290 551L267 578 276 578 297 554Z"/>
+        <path fill="none" stroke="var(--paper)" stroke-width="1.7" opacity=".61" d="M0 594L237 581 314 594M51 553L202 543M60 506L202 497M98 465L205 457 237 470M320 599L329 623M112 586L94 619M118 586L100 617M110 590L115 590M106 597L111 597M103 603L107 603M99 610L104 610"/>
+        <!-- 데릭 붐과 짐줄, 개방된 화물창 -->
+        <g fill="var(--iron22)">
+          <path d="M297 636L343 622 378 617 448 615 462 633 483 632 495 612 639 605 651 618 661 622 675 610 733 606 741 612 779 604 823 628 315 669Z"/>
+          <path d="M395 637L392 487 400 478 411 617 443 628 446 649Z M386 489L387 482 406 480 407 486Z M398 591L526 528 531 536 411 605Z M394 600L270 524 276 516 397 584Z M383 512L408 511 409 517 382 519Z"/>
+          <path d="M757 628L760 466 769 465 777 612Z M750 467V461L778 459 782 464Z M738 496L787 494 785 500 739 503Z M768 590L891 512 897 518 778 604Z M760 605L618 558 623 549 773 591Z"/>
+          <path d="M1100 547L1096 484 1100 481 1106 544Z M1084 505L1117 499 1116 503 1085 509Z M1071 555L1067 534 1074 532 1081 554Z"/>
+          <use href="#saga-bitt" x="1126" y="532"/>
+<use href="#saga-bitt" x="974" y="570"/>
+          <use href="#saga-bitt" x="805" y="598"/>
+<use href="#saga-bitt" x="557" y="648"/>
+        </g>
+        <g fill="none" stroke="var(--iron23)">
+          <path stroke-width="2" d="M397 449V483M399 493L531 528 398 482 278 516 389 509M525 532L525 595M530 532V573L525 579 M391 482L321 635M394 492L344 639M403 498L489 633M401 484L416 628M395 490L213 463 140 395M397 482L764 465M404 493Q565 520 758 478 M761 461L616 551 765 492 892 510 765 462 699 629M620 552V582L627 583 627 554M761 483L720 627M770 478L846 592M779 499L916 581M895 518V575M887 521V573L895 573M765 466L764 438M1097 486L1164 524M1097 486L1036 556M1101 492Q937 502 768 467"/>
+          <path stroke-width="1.2" d="M391 500L216 488M404 507L540 634M396 487Q540 548 768 481M397 476L763 453M402 506L334 530M413 490L422 624 M414 498L403 498M416 508L405 508M416 519L406 519M417 532L407 532M417 545L408 545M419 558L409 558M420 570L411 570 M760 481L632 633M750 503L747 626M746 505L741 626M763 479L871 585M621 555L741 625M770 497L896 518M765 468Q911 526 1099 497M1099 493L988 565"/>
+          <path stroke-width="3" d="M-169 638Q384 637 777 608M-152 652Q362 649 778 619 M783 577Q955 560 1176 499L1173 521 M781 586Q946 573 1176 510"/>
+          <path stroke-width="2.4" d="M-4 639V663M34 638V662M71 638V664M114 637V662M155 636V661M189 636V661M224 635V660M261 634V659M292 633V658M328 632V658M357 631V657M390 630V655M420 629V654M454 628V653M484 627V651M517 625V650M547 624V649M581 623V647M615 621V645M648 619V644M681 617V642M716 614V639M751 611V636M787 577V600M818 573V597M853 569V592M889 563V589M925 557V582M962 550V574M999 543V565M1037 535V559M1074 526V551M1111 517V540M1148 507V532"/>
+        </g>
+        <path fill="var(--ink)" d="M1089 487L1088 481 1107 478 1108 483Z M1098 480L1094 462 1098 461 1102 480Z M1101 470Q1112 462 1125 465L1154 451Q1147 458 1131 466L1146 467 1114 470 1100 478Z"/>
+        <!-- 선체 외판. 그림자는 용골 쪽으로 모이고 녹물은 수직으로 흐른다. -->
+        <use href="#saga-keel" fill="url(#saga-steel)"/>
+        <g clip-path="url(#saga-plate)">
+          <path fill="url(#saga-stem)" d="M318 656L1193 476 1173 867 288 890Z"/>
+          <path fill="var(--ink)" opacity=".65" d="M-197 679L748 654 790 621 1179 536Q1132 627 1094 788L562 821Q891 800 942 729L496 741 169 729-132 730Z"/>
+          <path fill="var(--iron24)" opacity=".35" d="M-157 690L375 673 554 664 533 671 780 650 810 622 1110 569 920 625 1009 610 792 653 687 695 509 705 409 694 301 715 8 727Z"/>
+          <path fill="var(--ink)" opacity=".74" d="M1168 518L1199 692 1036 862 748 844Q1079 813 1089 687C1091 630 1114 596 1168 518Z"/>
+          <path fill="url(#saga-salt)" opacity=".66" d="M907 579L924 574 912 598 909 649 906 624 892 696 880 696Z M979 549L1018 539 992 591 986 669 981 635 966 713 968 609 960 605Z M1110 527L1157 521 1114 582 1090 660 1094 624 1064 707 1081 594 1093 594Z M840 602L865 595 855 661 844 642 834 677 830 623Z"/>
+          <path fill="var(--ink)" opacity=".68" d="M1002 612L1015 611 1002 699 996 688 986 742 993 645Z M1098 568L1123 554 1086 628 1078 623Z M770 649L771 710 749 680 731 721 736 647Z"/>
+          <g stroke="var(--paper)" fill="none" stroke-linecap="square">
+            <path opacity=".39" stroke-width="3" d="M-120 668Q316 667 762 635L783 629 791 605Q986 585 1171 527"/>
+            <path opacity=".38" stroke-width="1.8" d="M-70 684Q390 676 715 650M784 644Q918 627 1076 583M1078 581L1157 553M876 667Q1030 643 1116 606 M142 738Q561 721 730 699M911 722Q1021 702 1091 670M1075 678L1051 701 M73 776L353 764 M791 779Q1016 753 1091 721"/>
+            <path opacity=".25" stroke-width="1.1" d="M50 670L84 831M194 668L213 831M340 666L358 816M491 661L502 809M625 653L628 814M762 648L753 817M862 616L844 770M943 604L921 693 903 755M1022 589Q1001 653 982 730M1115 560L1090 603M-34 704L348 694 625 676 759 664M-87 740L265 728 393 720M443 729Q746 708 869 682M371 769L518 759 719 741 917 712 M236 796Q500 792 783 769"/>
+            <path opacity=".47" stroke-width="2.7" d="M547 794Q996 763 1100 728M1071 766Q1116 757 1123 780"/>
+          </g>
+          <path fill="var(--ink)" d="M-23 680L5 678 7 687-22 688Z M74 679L105 678 106 685 73 686Z M169 678L204 676 204 684 170 685Z M266 673L303 673 304 681 265 682Z M395 670L428 667 429 675 396 677Z M526 660L556 659 555 665 525 669Z M674 650L700 647 700 654 674 657Z M804 611L832 608 830 616 804 619Z M864 605L894 601 892 609 864 613Z M959 585L991 578 989 585 957 593Z M1080 555L1108 547 1103 554 1079 563Z"/>
+          <path fill="var(--paper)" opacity=".44" d="M747 636L741 671 738 655 722 670 741 641Z M423 663L502 654 479 659Z M841 597L833 625 837 600Z M826 622L823 643 820 625Z M528 671L525 701 521 687Z M1061 704L1072 700 1071 704 1061 707Z M1058 713L1070 709 1069 714 1057 717Z M1056 722L1067 719 1066 723 1056 726Z M1055 732L1065 729 1064 733 1054 736Z M1055 741L1066 739 1066 743 1054 745Z"/>
+          <g transform="translate(1044 613) rotate(-18)">
+            <path fill="var(--ink)" stroke="var(--iron25)" stroke-width="3" d="M-30 1Q-28-21-5-22C28-25 37-7 26 8L17 14-11 14Z"/>
+            <path fill="var(--mid)" d="M-12-6L6-10 2 29 18 25 28 13 38 8 33 32 16 44-12 44-32 33-36 13-29 18-18 32-12 30Z"/>
+            <path fill="var(--iron16)" d="M-8-6L5-7 2 29 17 29 32 14 24 34 6 42-18 40-28 29-33 19-20 27-6 31Z"/>
+            <path fill="var(--paper)" opacity=".56" d="M-16-7L-7-8-11 25-17 28Z M-40 4L-32 13-24 30-33 26Z M7 29L33 12 21 26 8 32Z"/>
+          </g>
+          <text transform="translate(859 657) rotate(-10)" style="font-family:var(--body)" font-size="24" font-weight="700" letter-spacing="3" fill="var(--paper)" opacity=".84" data-bind="ship"></text>
+        </g>
+        <path fill="var(--iron26)" d="M-130 657Q389 655 767 626L779 622 784 595Q947 579 1178 515L1172 524Q976 582 788 601L779 632Q385 663-127 668Z"/>
+        <path d="M1172 523C1131 589 1089 708 1095 737" stroke="var(--ink)" stroke-width="5" fill="none"/>
+      </g>
+      <path fill="var(--paper)" opacity=".89" mask="url(#saga-spray)" d="M-120 427H1720V902H-120Z"/>
+      <!-- 진수대와 당김줄 -->
+      <g class="slip" fill="var(--mid)">
+        <path d="M195 830L1054 800 1138 813 1110 828 274 867Z M898 857L1165 821 1192 827 961 873Z"/>
+        <path stroke="var(--paper)" stroke-width="3.2" fill="none" opacity=".65" d="M398 839L1075 809M771 847L1108 818M877 865L1165 825"/>
+        <use href="#saga-beam" x="493" y="823"/>
+<use href="#saga-beam" x="585" y="820"/>
+        <use href="#saga-beam" x="675" y="818"/>
+<use href="#saga-beam" x="767" y="813"/>
+        <use href="#saga-beam" x="858" y="810"/>
+<use href="#saga-beam" x="952" y="807"/>
+        <use href="#saga-beam" x="1048" y="804"/>
+        <path fill="none" stroke="var(--mid)" stroke-width="2.5" d="M1104 552Q1155 749 1345 797M1100 553Q1126 747 1297 803M1088 554Q1133 771 1285 807M1096 552Q1131 775 1363 808"/>
+        <path fill="none" stroke="var(--ink)" stroke-width="1.1" d="M1102 555Q1124 673 1288 802M1104 551Q1241 781 1341 797M1100 555Q1197 741 1350 792M1097 553Q1134 728 1299 801"/>
+        <use href="#saga-bitt" x="1280" y="806"/>
+<use href="#saga-bitt" x="1331" y="800"/>
+      </g>
+    </svg>
+    <!-- 전경. 앞뒤 트러스 사이로 보이는 보행로와 매달린 운전실 -->
+    <svg data-bleed class="plane tackle" viewBox="-120 0 1840 900" aria-hidden="true">
+      
+      <g filter="url(#saga-ink)" fill="var(--ink)">
+        <g transform="translate(-86 150) rotate(-14)">
+          <g fill="var(--soot)">
+            <path d="M-168-116H818L874 30 805 56H-161V33L-15 29-112-106-88-101 7 24 109-108 136-106 38 31 211 31 115-104 145-104 241 25 338-103 367-100 271 31 440 31 345-105 375-105 468 24 578-109 607-106 499 30 675 30 573-111 599-109 706 25 801-102H-168Z" fill-rule="evenodd"/>
+            <path d="M-127 42H812V62H-127Z M-113 48L-63 104H-39L-90 46 M123 48L182 107 202 109 144 48 M357 57L415 108H434L379 49 M565 49L638 111H655L593 50 M785 45L856 100H875L808 42Z"/>
+          </g>
+          <g stroke="var(--ink)" fill="none">
+            <path d="M-128-14H865M-107 9H862M-128 24H866" stroke-width="3.7"/>
+            <path d="M-26-16V42M33-16V46M92-12V50M159-12V40M227-14V50M291-16V48M354-17V40M419-17V48M485-16V53M558-17V40M638-12V52M715-10V45M787-14V64" stroke-width="4.5"/>
+            <path d="M-112 95L22-50 141 97 251-48 366 99 477-46 588 100 705-41 826 94M24-58V95M251-58V101M478-55V100M705-67V95" stroke-width="24"/>
+            <path d="M-89 93L18-30 124 102M257-18L170 96 244-35M374 104L476-21 567 105M591 76L708-56 839 83" stroke-width="5"/>
+            <path d="M-55-17L104 102M142 99L312-47M366 98L530-49M583 103L733-21" stroke-width="4"/>
+          </g>
+          <path d="M-135-75L903-59 916-22-125-32Z M-131 80L873 82 882 129-139 135Z"/>
+          <path d="M-142 92L844 91 872 97 531 102 488 105 263 101-111 112Z" fill="var(--iron27)"/>
+          <path d="M-130 83L777 81 324 86 11 87Z M67 126L203 121 503 121 315 125Z M594 88L826 85 803 89Z" fill="var(--mist)"/>
+          <path d="M-121 128H875V137H-121Z M54-33H63V87H54Z M318-42H328V83H318Z M505-84H519V88H505Z M790-89H814V88H790Z M835-51L894-36 895 123 854 148 812 91Z"/>
+          <use href="#saga-gusset" x="139" y="105"/>
+<use href="#saga-gusset" x="365" y="104"/>
+          <use href="#saga-gusset" x="587" y="105"/>
+<use href="#saga-gusset" x="817" y="108"/>
+          <path stroke="var(--ink)" stroke-width="4" fill="none" d="M-93 36H872M-88 57H879 M35 37V93M112 35V88M183 35V95M253 36V86M326 34V84M404 36V89M480 37V96M553 36V84M632 33V92M711 36V83M788 32V88M862 30V89"/>
+          <path fill="var(--ink)" d="M16 128L49 130-51 655-94 641Z M30 126H96L-7 566-43 555Z M-45 126L-5 130 33 292 6 299Z M87 125H219L202 160 114 216 89 314 41 391Z"/>
+          <path d="M101 163L180 150 119 179 61 320Z M-47 535L38 199 5 368Z" fill="var(--mid)"/>
+          <path fill="none" stroke="var(--ink)" stroke-width="4.5" d="M185-64V143M211-64V143 M180-50H216M177-22V81M220-25V81 M180-27H217M175 3H222M176 29H221M178 56H221"/>
+          <use href="#saga-tread" x="185" y="-34"/>
+<use href="#saga-tread" x="185" y="18"/>
+<use href="#saga-tread" x="185" y="70"/>
+          <g fill="none" stroke="var(--ink)">
+            <path stroke-width="4" d="M0 121Q119 252 232 116 321 196 432 116 544 217 610 114M323 125Q492 213 599 129M200 131Q405 235 564 124"/>
+            <path stroke-width="1.9" d="M0 121Q117 275 230 115 326 212 430 121 545 190 610 117M-83 121Q125 260 241 137M290 116Q476 255 615 117M613 108Q733 246 844 97"/>
+            <path stroke-width="7" d="M291 118Q344 153 392 124T522 123Q578 155 599 109"/>
+          </g>
+          <path d="M513 104L574 104 590 122 760 116 771 150 698 176 553 170 531 154Z"/>
+          <use href="#saga-sheave" transform="translate(573 130) scale(.76)"/>
+          <use href="#saga-sheave" transform="translate(705 129) scale(.83)"/>
+          <path d="M520 129L759 126 777 141 771 156 742 165 710 161 700 171 586 171 581 161 543 160 524 150Z"/>
+          <path d="M545 138L720 134 738 141 668 139 558 145Z M587 161L695 155 707 171 605 170Z" fill="var(--mid)"/>
+          <use href="#saga-nut" x="561" y="151"/>
+<use href="#saga-nut" x="680" y="143"/>
+<use href="#saga-nut" x="736" y="151"/>
+        </g>
+        <!-- 운전실 매달림 기둥, 유리의 반사와 바깥 사다리 -->
+        <path d="M137 226L157 216 174 244 232 226 238 180 254 177 255 223 281 225 283 239 271 241 273 294 235 311 166 308 149 287 142 247 130 248Z"/>
+        <path fill="var(--iron28)" d="M147 249L210 234 220 277 166 289Z M222 231L239 229 247 272 231 276Z M244 228L264 231 266 267 253 271Z"/>
+        <path fill="var(--iron29)" d="M153 249L173 246 161 266Z M183 243L208 237 213 249 202 272 182 281 194 253Z M231 235L239 233 241 249Z M252 235L264 232 263 249 257 262Z"/>
+        <path d="M171 239L176 237 187 284 180 285Z M215 229L221 225 232 294 222 295Z M258 270L267 261 266 278Z M213 305L243 298 241 324 223 328Z"/>
+        <path stroke="var(--ink)" fill="none" stroke-width="4.2" d="M109 220L129 318 322 297 316 258 274 267M130 291L161 285 M298 184L320 297M277 188L296 301M279 200L300 197M283 212L302 209M285 226L306 222M288 239L307 236M291 253L311 249M293 268L315 263M294 279L317 275M297 292L319 288 M136 246L127 207 266 176 310 186"/>
+        <path fill="var(--iron30)" d="M165 297L221 283 224 290Z M235 289L268 278 268 285 237 297Z"/>
+        <g transform="translate(0 -18)">
+        <!-- 다줄 권상 장치. 바깥 가닥부터 안쪽으로 차례로 감긴다. -->
+        <g fill="none" stroke="var(--ink)">
+          <path stroke-width="5.5" d="M512 154L544 300 M532 144L556 319M560 130L574 292M588 141L591 309M615 125L617 296M643 117L640 293M660 113L650 313"/>
+          <path stroke-width="2" d="M506 146L540 303M519 149L548 296M539 140L561 324M556 139L569 310M570 141L579 304M584 139L586 294M597 125L599 292M611 122L611 307M622 119L624 311M635 114L635 300M649 109L645 309M668 111L656 306"/>
+          <path stroke-width="1.3" d="M525 154L552 324M543 140L565 310M548 146L568 323M580 147L589 335M607 128V280M630 110L628 318M664 111L651 311"/>
+        </g>
+        <path d="M547 277L563 271 575 277 600 281 618 273 650 278 661 303 657 334 636 353 614 367 581 370 546 339 535 305Z"/>
+        <use href="#saga-sheave" transform="translate(572 301) rotate(-13)"/>
+        <use href="#saga-sheave" transform="translate(629 298) rotate(18) scale(.95)"/>
+        <path d="M531 307L543 302 579 306 614 298 657 300 666 308 661 337 629 365 580 369 545 351Z" fill="url(#saga-casting)"/>
+        <path fill="var(--iron31)" d="M539 314L551 312 546 329Z M566 312L579 310 560 343 551 336Z M596 308L608 307 586 351 573 349Z M625 306L638 306 614 347 601 349Z M651 307L660 310 657 325 639 345 628 347Z"/>
+        <path fill="var(--ink)" d="M534 305L652 297 665 302 541 309Z M540 328L554 342 594 353 653 338 620 368 578 370Z M582 361L620 356 621 381 585 389Z"/>
+        <path d="M572 359L624 356 626 366 574 370Z M578 374L626 370 626 379 580 385Z"/>
+        <path fill="var(--iron32)" d="M574 358L622 354 624 357 584 362Z M581 374L622 370 616 374 593 377Z"/>
+        <use href="#saga-nut" x="550" y="320"/>
+<use href="#saga-nut" x="620" y="323"/>
+<use href="#saga-nut" x="591" y="348"/>
+        <!-- 단조 갈고리의 목과 등, 안쪽 턱, 걸쇠 -->
+        <path d="M590 378L613 376C613 390 609 393 597 402 586 410 584 422 592 430 602 440 619 436 626 424L634 406 639 400 644 402 645 417 642 424C642 437 630 451 614 454 591 460 568 449 563 432 555 408 568 399 582 389Z"/>
+        <path fill="var(--mid)" d="M593 382L601 381 595 392Q561 416 581 439L593 449Q562 441 567 416 569 407 584 395Z M623 443L638 419 638 430 631 438Z"/>
+        <path fill="var(--mist)" d="M600 396Q579 411 588 426L595 434Q577 430 582 413Z M630 427L638 406 635 424Z"/>
+        <path d="M606 389L610 384 641 407 638 414 617 400 617 396Z"/>
+        <circle cx="610" cy="391" r="5.5"/><circle cx="610" cy="391" r="2" fill="var(--mist)"/>
+      </g>
+      </g>
+      <!-- 비에 젖은 앞 부두. 사람과 배 사이에 종이가 비쳐 보이는 안개를 남긴다. -->
+      <g filter="url(#saga-ink)">
+        <path fill="url(#saga-shadow)" d="M-142 756L36 771 120 775 196 792 337 799 382 796 502 810 571 830 678 833 782 854 923 852 980 858 1065 856 1094 868 1211 863 1242 876 1376 891 1484 906 1510 945H-180Z"/>
+        <path fill="var(--ink)" d="M-152 823L184 812 316 821 608 838 723 870 862 867 941 873 1070 869 1158 889 1379 893 1500 941H-152Z"/>
+        <path fill="var(--mist)" opacity=".73" d="M-103 783L96 785 187 795-38 792Z M144 800L247 798 297 808 236 804Z M321 807L379 802 461 815 399 811Z M425 822L520 819 602 836 565 833Z M593 845L682 840 753 858 715 853Z M711 868L866 859 849 866 817 864Z M1099 876L1201 870 1222 878 1179 876Z"/>
+        <g fill="var(--ink)">
+          <path d="M-38 779L-4 747-13 721-27 717-32 699-17 691 37 693 51 701 46 719 31 723 33 749 115 775 124 793Z M435 815L457 795 454 765 443 758 448 748 488 749 498 755 496 765 482 768 484 798 511 817Z"/>
+          <path fill="none" stroke="var(--ink)" stroke-width="7" d="M3 733Q240 843 472 779 620 838 734 845M-33 717L114 746Q256 775 465 782"/>
+          <path fill="none" stroke="var(--ink)" stroke-width="3" d="M3 722Q151 791 339 782T477 773Q594 829 789 842M451 775Q266 841 11 740"/>
+        </g>
+      </g>
+      <g opacity=".76" filter="url(#saga-air)" fill="var(--paper)">
+        <path d="M593 809Q784 748 933 749L1220 697 1354 755 1138 768 963 824 744 808Z"/>
+        <path opacity=".78" d="M666 774L1005 714 1069 728 880 759 803 777Z"/>
+      </g>
+      <g class="crew" fill="var(--ink)">
+        <!-- 헬멧을 쓴 용접공 세 명. 각기 다른 방향을 바라보는 뒷모습 -->
+        <g transform="translate(856 861) rotate(-3)">
+          <path d="M-7-80L-8-86-4-91 3-92 9-88 11-82 14-79 8-77 5-70 10-66 17-62 21-49 18-42 15-39 12-51 11-35 8-27 10-12 9-4 15 0 13 4 1 4-2-28-6-15-11 2-21 1-20-3-16-6-13-32-14-43-16-34-20-34-19-53-15-65-5-70-6-77-11-78Z"/>
+          <path fill="var(--silver)" d="M-8-83L-3-89 3-89 7-86-4-86Z M-7-80L9-82 6-79Z M-4-69L9-67 16-62 7-64Z M-13-58L-10-49-12-35Z M5-33L11-39 7-40Z"/>
+        </g>
+        <g transform="translate(951 864)">
+          <path d="M-13-87L-10-90-8-97 0-101 8-98 11-91 13-90 12-88 7-87 6-78 10-74 23-68 24-55 28-49 25-43 18-42 14-60 13-44 15-38 11-31 7-13 9-4 14-2 15 2 1 3-3-30-9-18-9 2-22 1-22-3-17-6-18-26-15-45-18-42-23-41-24-47-19-69-7-75-6-80-9-85Z"/>
+          <path fill="var(--mist)" d="M-8-91L-4-98 1-98 8-94 0-95Z M-10-88L11-91 4-88Z M-11-74L7-77 1-74Z M-11-66L-13-48-19-43Z M-7-46L12-50 13-47Z M7-30L12-37 9-15Z"/>
+          <path d="M18-43L26-49 32-38 27-25 17-28Z" fill="var(--iron18)"/>
+          <path d="M20-39L29-39 28-35 21-36Z" fill="var(--mist)"/>
+        </g>
+        <g transform="translate(1008 866)">
+          <path d="M-9-74L-9-81-4-85 3-84 7-79 6-76 10-73 5-72 5-65 9-61 17-59 23-41 21-35 17-36 11-52 12-34 8-27 12-4 19-1 17 2 5 2-2-28-4-22-8-2-5 2-17 3-17 0-13-4-12-30-11-45-14-37-19-39-18-51-13-61-5-64-5-70-12-73Z"/>
+          <path fill="var(--mist)" d="M-9-78L-6-82 2-81-4-80Z M-9-75L7-76 4-74Z M-9-61L0-64 6-62Z M10-58L16-57 20-43Z M9-38L11-32 2-29Z"/>
+        </g>
+      </g>
+    </svg>
+    <canvas class="sheet tide" aria-hidden="true"></canvas>
+    <canvas class="sheet rain" aria-hidden="true"></canvas>
+    <svg class="date" viewBox="0 0 360 192" role="img" aria-label="첫 진수 연도">
+      <defs><mask id="saga-stain" maskUnits="userSpaceOnUse" x="-40" y="-20" width="440" height="232" style="mask-type:alpha">
+          <g filter="url(#saga-fiber)" fill="var(--mask)">
+            <ellipse class="dab" cx="274" cy="126" rx="10" ry="10"/>
+          </g>
+        </mask></defs>
+      <text class="year" transform="rotate(-6 180 96)" x="180" y="137" text-anchor="middle" font-size="128" letter-spacing="-3" fill="var(--ink)" filter="url(#saga-edge)" data-bind="start"></text>
+    </svg>
+    <h3 class="chapter" aria-label="배를 짓던 손"><span>배</span><span>를</span> <span>짓</span><span>던</span> <span>손</span></h3>
+    <p class="voice">용접공 <span data-bind="countWord"></span> 명이 첫 배를 띄웠다</p>
+    <svg class="imprint" viewBox="0 0 66 68" aria-hidden="true">
+      
+      <use href="#chop"/>
+    </svg>
+    <div class="archive"><b data-bind="book"></b><i></i><span>제<span data-bind="dock"></span>도크 진수 기록</span></div>
+    <canvas class="sheet paper" aria-hidden="true"></canvas>
+</div>
+<aside class="notes">이른 아침, 제1도크에서 올려다본 첫 배입니다. 선체에 적힌 이름은 <span data-bind="ship"></span>입니다. 작업자들은 비를 맞으며 자기가 붙인 철판이 물에 뜨는 걸 지켜봤습니다.</aside>
+</section>
+
+<!-- 02 · 세 번의 물때 -->
+<section class="slide" data-title="세 번의 물때" data-theme="paper"  >
+<svg class="scene" viewBox="0 0 1600 900" data-bleed aria-hidden="true" >
+<path fill="url(#haze)" opacity=".66" d="M-20 0H845L479 639H-20Z"/>
+<g class="wash">
+<path class="grey" opacity=".34" d="M-125 957V-63H487L73 477 261 902Z M336 932L287 160 514 220 735 924Z"/>
+<path fill="url(#saga-valley)" d="M-97 901L270 139 311 428 127 860Z M261 914L311 248 374 379 574 909Z"/>
+<path class="pale" d="M95 964L264 195 202 945Z M435 933L312 244 526 926Z"/></g>
+<g transform="translate(375 320) rotate(17)">
+<g data-swell></g>
+<use href="#shipTop" transform="translate(0 0) rotate(0) scale(0.59)" class="dry"/></g>
+<g class="rubbing">
+<path d="M644 98L646 752H641Z M686 300H1511L932 303 686 301Z M688 531L1502 528 1490 531 1109 532Z"/>
+<path fill="none" stroke="var(--mid)" stroke-width="2" d="M652 125V723M632 183H670M633 407H670M632 635H670"/></g></svg>
+<p class="txt hand etched " style="left:707px;top:118px;font-size:92px" ><span data-bind="start"></span></p>
+<h2 class="txt " style="left:967px;top:129px;font-size:52px" >첫 배를 띄우다</h2>
+<p class="txt sub" style="left:971px;top:214px;font-size:26px" >제1도크의 용접공들</p>
+<p class="txt hand etched " style="left:707px;top:341px;font-size:92px" ><span data-bind="school"></span></p>
+<h2 class="txt " style="left:967px;top:352px;font-size:52px" >용접을 가르치다</h2>
+<p class="txt sub" style="left:971px;top:437px;font-size:26px" >철판 한 장으로 시작한 수업</p>
+<p class="txt hand etched " style="left:707px;top:564px;font-size:92px" ><span data-bind="end"></span></p>
+<h2 class="txt " style="left:967px;top:575px;font-size:52px" >이름을 새기다</h2>
+<p class="txt sub" style="left:971px;top:660px;font-size:26px" >오십 년 만에 다시 부른 이름</p>
+<svg class="mark" viewBox="0 0 66 68" style="left:1420px;top:708px;width:46px;height:47.38px" aria-hidden="true">
+<use href="#chop"/></svg>
+<div class="folio"><b data-bind="book"></b><i></i>기록을 읽는 순서</div>
+<aside class="notes">세 번의 물때를 따라가겠습니다. 처음 배를 띄운 아침, 첫 수업을 연 날, 그리고 올해 진수식입니다. 세 날을 잇는 사람은 용접공 한 명입니다.</aside>
+</section>
+
+<!-- 03 · 첫 배를 만든 사람들 -->
+<section class="slide light-foot light-page" data-title="첫 배를 만든 사람들" data-theme="paper" data-ink="assembly" >
+<svg class="scene" viewBox="0 0 1600 900" data-bleed aria-hidden="true" >
+<g class="" transform="translate(0 177) rotate(0) scale(1)" data-shift="6">
+<use href="#coast" transform="translate(0 0) rotate(0) scale(1)" /></g>
+<g class="distant" transform="translate(0 0) rotate(0) scale(1)" data-shift="19">
+<use href="#gantry" transform="translate(980 676) rotate(0) scale(1.13)" opacity=".48"/>
+<use href="#jib" transform="translate(881 565) rotate(0) scale(0.73)" />
+<use href="#loft" transform="translate(30 708) rotate(0) scale(1.35)" />
+<use href="#loft" transform="translate(357 719) rotate(0) scale(1.1)" /></g>
+<path class="vapor pale" d="M-120 510L692 625 1703 454V770H-120Z"/>
+<g class="dry" transform="translate(0 0) rotate(0) scale(1)" data-shift="33">
+<path d="M-70 813L102 794 457 817 861 799 1116 811 1597 779 1720 791V954H-72Z"/>
+<path class="steel" d="M-100 682H1670V717H-100ZM-94 741H1651V761H-94Z"/>
+<g data-workers></g>
+<path class="grey" d="M-100 815L382 837 482 829 1021 835 1719 806 1272 833 450 844Z"/></g></svg>
+<p class="txt hand etched " style="left:116px;top:37px;font-size:352px" ><span data-bind="workers"></span></p>
+<h2 class="txt etched" style="left:462px;top:236px;font-size:90px" >명의 용접공</h2>
+<p class="txt " style="left:470px;top:381px;font-size:30px" >첫 배의 이음매마다 이들의 손이 닿았다.</p>
+<svg class="mark" viewBox="0 0 66 68" style="left:1359px;top:100px;width:61px;height:62.83px" aria-hidden="true">
+<use href="#chop"/></svg>
+<p class="txt small" style="left:1340px;top:194px;font-size:24px" ><span data-bind="start"></span>년</p>
+<div class="folio"><b data-bind="book"></b><i></i>제1도크 용접반 명부</div>
+<aside class="notes">진수식 사진에는 몇 사람만 보입니다. 명부의 인원을 한 명씩 이 자리에 세워 보았습니다. 그 가운데 한 사람이 <span data-bind="mentor"></span>입니다.</aside>
+</section>
+
+<!-- 04 · 흰 동그라미 -->
+<section class="slide light-page" data-title="흰 동그라미" data-theme="paper"  >
+<svg class="scene" viewBox="0 0 1600 900" data-bleed aria-hidden="true" >
+<g transform="rotate(-16 1270 443)">
+<path class="dry" fill="url(#metal)" d="M1018-310H1831V1221H928L936 864 944 434Z"/>
+<path class="dry steel" d="M972-197L1046-220 951 1084 871 1069Z"/>
+<path fill="url(#tacks)" d="M1051 139H1780V151H1051ZM983 755H1841V767H983Z"/>
+<path class="chalk" stroke-width="3" opacity=".47" d="M985 127H1691M930 740H1682M1049-270L931 1194M1009-270L902 1082"/>
+<path d="M1210-280H1298L1248 1019H1162Z"/>
+<g transform="translate(1226 -175) rotate(2.2)" data-weld></g>
+<g filter="url(#saga-cut)" class="chalk">
+<path stroke-width="13" d="M1391 352Q1316 244 1166 309C925 410 1082 727 1320 604 1433 546 1468 359 1324 296"/>
+<path stroke-width="4" d="M1386 328C1193 181 965 450 1129 584S1547 432 1357 321M1420 577L1508 640 1476 630M1514 650L1489 601"/></g>
+</g></svg>
+<blockquote class="txt etched" style="left:94px;top:195px;font-size:74px" >“내가 붙인 자리엔<br>동그라미를 쳤어요.”</blockquote>
+<p class="txt " style="left:139px;top:462px;font-size:31px" >내일 다른 사람이 와도<br>누가 붙였는지 알 수 있게요.</p>
+<svg class="mark" viewBox="0 0 66 68" style="left:140px;top:656px;width:49px;height:50.47px" aria-hidden="true">
+<use href="#chop"/></svg>
+<p class="txt sub" style="left:213px;top:659px;font-size:25px" ><span data-bind="mentor"></span>　초대 용접반장</p>
+<div class="folio"><b data-bind="book"></b><i></i>용접반 구술 기록</div>
+<aside class="notes">반장은 자기 용접 자리를 흰 분필로 표시했습니다. 다음 조가 그 자리를 확인하고, 물어볼 일이 있으면 작업자를 찾았습니다.</aside>
+</section>
+
+<!-- 05 · 밤의 용접 -->
+<section class="slide night" data-title="밤의 용접" data-theme="night" data-ink="spark" >
+<svg class="scene" viewBox="0 0 1600 900" data-bleed aria-hidden="true" >
+<g class="" transform="translate(0 0) rotate(0) scale(1)" data-shift="-8">
+<path fill="url(#metal)" d="M-140 68L1821-55V954H-200Z"/>
+<g class="steel" opacity=".6">
+<path d="M-14-35H1804V80L-73 245Z M523-65L659 3 220 940H176Z M218-10L300-6 957 913H863Z"/></g>
+<ellipse cx="810" cy="511" rx="814" ry="707" fill="url(#pool)" opacity=".72"/></g>
+<g class="dry" transform="translate(0 0) rotate(0) scale(1)" data-shift="-19">
+<path class="vapor pale" opacity=".64" d="M845 611Q500 276 776 268T638-80L935-157Q1086 48 846 200T894 451Z"/>
+<use href="#smith" transform="translate(810 644) rotate(0) scale(1.17)" /></g>
+<g class="dry" transform="translate(0 0) rotate(0) scale(1)" data-shift="-31">
+<path d="M-200 740L820 640 1733 726V949H-200Z"/>
+<path class="steel" d="M-191 768L826 644 1665 725 512 812Z"/>
+<path class="pale" d="M-40 735L805 639 1064 668 837 654 292 708 761 653Z M832 658L1363 705 871 669Z"/>
+<path fill="url(#wall)" opacity=".4" d="M440 832L1739 730V941H436Z"/>
+<path class="chalk" stroke-width="2" opacity=".58" d="M7 765L720 686M90 775L722 691M940 753L1368 726M648 740L821 653"/>
+<g transform="translate(809 644)" data-sparks></g></g></svg>
+<h2 class="txt v etched" style="left:100px;top:111px;font-size:92px" >불꽃이 진 뒤</h2>
+<p class="txt v" style="left:262px;top:143px;font-size:30px" >다음 조가 이음매를 살폈다.</p>
+<svg class="mark" viewBox="0 0 66 68" style="left:128px;top:706px;width:59px;height:60.77px" aria-hidden="true">
+<use href="#chop"/></svg>
+<div class="folio"><b data-bind="book"></b><i></i>제1도크 야간 작업</div>
+<aside class="notes">밤에 붙인 철판을 아침 조가 다시 살폈습니다. 동그라미는 여기까지 마쳤으니 한 번 더 봐 달라는 부탁이기도 했습니다.</aside>
+</section>
+
+<!-- 06 · 철판에서 선체까지 -->
+<section class="slide" data-title="철판에서 선체까지" data-theme="paper"  >
+<svg class="scene" viewBox="0 0 1600 900" data-bleed aria-hidden="true" >
+<path opacity=".34" fill="url(#check)" d="M48 184H1550V784H48Z"/>
+<path class="hair" stroke-dasharray="16 9 3 9" opacity=".48" d="M39 629L1553 351M63 416L1402 239"/>
+<path fill="url(#hatch)" opacity=".46" d="M69 635L394 572 477 582 132 652Z M559 565L874 501 939 518 637 598Z M971 482L1441 391 1502 401 1047 519Z"/>
+<g class="dry">
+<g transform="translate(103 558)">
+<path class="steel" d="M0 0L241-50 351 7 350 16 80 67 0 9Z"/>
+<path class="grey" d="M1-2L244-51 351 7 88 58Z"/>
+<path class="chalk" d="M0 0L88 58 347 6" stroke-width="2.4"/></g>
+<g transform="translate(103 536)">
+<path class="steel" d="M0 0L241-50 351 7 350 16 80 67 0 9Z"/>
+<path class="grey" d="M1-2L244-51 351 7 88 58Z"/>
+<path class="chalk" d="M0 0L88 58 347 6" stroke-width="2.4"/></g>
+<g transform="translate(103 514)">
+<path class="steel" d="M0 0L241-50 351 7 350 16 80 67 0 9Z"/>
+<path class="grey" d="M1-2L244-51 351 7 88 58Z"/>
+<path class="chalk" d="M0 0L88 58 347 6" stroke-width="2.4"/></g>
+<g transform="translate(103 492)">
+<path class="steel" d="M0 0L241-50 351 7 350 16 80 67 0 9Z"/>
+<path class="grey" d="M1-2L244-51 351 7 88 58Z"/>
+<path class="chalk" d="M0 0L88 58 347 6" stroke-width="2.4"/></g></g>
+<path d="M158 497L332 462 375 485 198 519Z" class="chalk" stroke-width="3"/>
+<g data-step="1">
+<g class="dry">
+<use href="#rib" transform="translate(653 493) rotate(0) scale(0.85)" />
+<use href="#rib" transform="translate(689 504) rotate(0) scale(0.85)" />
+<use href="#rib" transform="translate(725 515) rotate(0) scale(0.85)" />
+<use href="#rib" transform="translate(761 526) rotate(0) scale(0.85)" />
+<use href="#rib" transform="translate(797 537) rotate(0) scale(0.85)" />
+<use href="#rib" transform="translate(833 548) rotate(0) scale(0.85)" /></g>
+<path class="line" stroke-width="3" d="M544 362L720 418M542 371L714 425M565 444L741 498M754 363L942 417M591 486L768 540"/></g>
+<g data-step="2" class="dry">
+<path d="M970 358L1034 330 1398 260 1528 276 1432 428Q1339 470 1056 508L974 467Z"/>
+<path class="steel" d="M975 360L1065 407 1060 493 989 462Z"/>
+<path class="grey" d="M970 358L1021 322 1416 245 1529 275 1063 397Z"/>
+<path d="M1028 338l58-14 47 20-65 17Z"/>
+<path d="M1108 321l58-14 47 20-65 17Z"/>
+<path d="M1188 304l58-14 47 20-65 17Z"/>
+<path d="M1268 287l58-14 47 20-65 17Z"/>
+<path d="M1348 270l58-14 47 20-65 17Z"/>
+<path class="chalk" stroke-width="2.4" d="M982 363L1062 402 1519 280 M1065 408V500M1137 390L1131 483M1210 372L1204 468M1305 348L1287 451M1397 326L1364 441M1477 304L1423 423M1062 451L1476 349" opacity=".73"/></g></svg>
+<h2 class="txt etched" style="left:90px;top:65px;font-size:60px" >철판을 붙여 배 한 척을 짓기까지</h2>
+<svg class="mark" viewBox="0 0 66 68" style="left:1452px;top:73px;width:52px;height:53.56px" aria-hidden="true">
+<use href="#chop"/></svg>
+<p class="txt serif" style="left:108px;top:665px;font-size:38px" >철판을 자른다</p>
+<p class="txt sub" style="left:108px;top:729px;font-size:26px" >도면을 따라 선을 긋는다.</p>
+<p class="txt serif" style="left:581px;top:665px;font-size:38px" data-step="1">블록을 만든다</p>
+<p class="txt sub" style="left:581px;top:729px;font-size:26px" data-step="1">뼈대에 외판을 붙인다.</p>
+<p class="txt serif" style="left:1057px;top:665px;font-size:38px" data-step="2">선체를 잇는다</p>
+<p class="txt sub" style="left:1057px;top:729px;font-size:26px" data-step="2">도크에서 블록을 맞춘다.</p>
+<div class="folio"><b data-bind="book"></b><i></i>공정도　·　선체 조립</div>
+<aside class="notes">먼저 평평한 철판에서 시작합니다. 골조를 세우면 배의 단면이 보입니다. 조립한 블록을 도크에 모아 하나로 잇습니다.</aside>
+</section>
+
+<!-- 07 · 반세기 진수 대장 -->
+<section class="slide" data-title="반세기 진수 대장" data-theme="paper"  >
+<svg class="scene" viewBox="0 0 1600 900" data-bleed aria-hidden="true" >
+<g class="" transform="translate(0 349) rotate(0) scale(1)" opacity=".49">
+<use href="#coast" transform="translate(0 0) rotate(0) scale(1)" /></g>
+<g class="distant" transform="translate(0 0) rotate(0) scale(1)" opacity=".24">
+<use href="#jib" transform="translate(1334 710) rotate(0) scale(0.89)" />
+<use href="#loft" transform="translate(1505 813) rotate(0) scale(0.8)" /></g>
+<path fill="url(#check)" opacity=".24" d="M327 204H1460V731H327Z"/></svg>
+<h2 class="txt etched" style="left:93px;top:60px;font-size:59px" ><span data-bind="years"></span>년 동안 배 <span data-bind="total"></span>척을 띄웠다</h2>
+<p class="txt sub" style="left:107px;top:157px;font-size:24px" ><span data-bind="start"></span>–<span data-bind="last"></span>년　·　10년 단위 진수 실적</p>
+<svg class="scene chart" viewBox="0 0 1600 900" role="img" data-chart></svg>
+<svg class="mark" viewBox="0 0 66 68" style="left:1422px;top:84px;width:56px;height:57.68px" aria-hidden="true">
+<use href="#chop"/></svg>
+<p class="txt sub" style="left:113px;top:768px;font-size:23px" >기준일은 배가 처음 물에 뜬 날이다. 수리한 배는 세지 않았다.</p>
+<div class="folio"><b data-bind="book"></b><i></i>진수 대장　·　연도별 집계</div>
+<aside class="notes">첫해의 <span data-bind="ship"></span>부터 지난해 마지막 배까지 모두 <span data-bind="total"></span>척입니다. 처음 스무 해와 그 뒤 서른 해를 나눠 보겠습니다. 올해 배는 아직 이 수에 들어 있지 않습니다.</aside>
+</section>
+
+<!-- 08 · 선생이 된 손 -->
+<section class="slide night" data-title="선생이 된 손" data-theme="night" data-ink="blade" >
+<svg class="scene" viewBox="0 0 1600 900" data-bleed aria-hidden="true" >
+<g class="" transform="translate(0 0) rotate(0) scale(1)" data-shift="5">
+<path class="grey" opacity=".18" d="M0 0H1720V900H0Z"/><ellipse fill="url(#pool)" cx="633" cy="441" rx="886" ry="745"/>
+<path fill="url(#wall)" opacity=".54" d="M-50-10H970V940H-50Z"/>
+<path class="vapor pale" opacity=".61" d="M-127 707L421 505 1029 711 1172 874H-135Z"/></g>
+<g class="dry" transform="translate(0 0) rotate(0) scale(1)" data-shift="22">
+<use href="#screw" transform="translate(453 331) rotate(18) scale(1.17)" /></g>
+<g class="dry" transform="translate(0 0) rotate(0) scale(1)" data-shift="45">
+<path d="M-120 813L130 808 454 820 599 810 741 812 922 799 1099 806 1619 819 1709 927H-170Z"/>
+<path class="grey" d="M-108 827L681 825 1029 807 726 828Z M18 854L542 839 391 855Z"/>
+<use href="#man2" transform="translate(769 814) rotate(0) scale(1.46)" />
+<use href="#man0" transform="translate(863 810) rotate(0) scale(1.13)" /></g></svg>
+<p class="txt hand etched " style="left:957px;top:126px;font-size:116px" ><span data-bind="school"></span></p>
+<h2 class="txt v etched" style="left:1287px;top:78px;font-size:98px" >선생이 된 손</h2>
+<p class="txt v" style="left:1193px;top:162px;font-size:28px" >반장이 첫 제자를 받았다.</p>
+<svg class="mark" viewBox="0 0 66 68" style="left:1321px;top:695px;width:61px;height:62.83px" aria-hidden="true">
+<use href="#chop"/></svg>
+<div class="folio"><b data-bind="book"></b><i></i>용접 교육장 개설</div>
+<aside class="notes">첫 진수에서 스무 해가 흘렀습니다. <span data-bind="mentor"></span> 반장은 교대 근무를 마친 뒤 같은 공장 안에서 신입 용접공들을 가르치기 시작했습니다.</aside>
+</section>
+
+<!-- 09 · 첫 수업의 두 사람 -->
+<section class="slide" data-title="첫 수업의 두 사람" data-theme="paper"  >
+<svg class="scene" viewBox="0 0 1600 900" data-bleed aria-hidden="true" >
+<path fill="url(#haze)" opacity=".47" d="M0 0H1080L497 900H0Z"/>
+<path class="wash steel" opacity=".23" d="M-110-130L739-106 470 276 109 525 -105 860Z"/></svg>
+<figure class="portrait">
+<svg viewBox="0 0 860 640" preserveAspectRatio="xMidYMid slice" role="img" aria-label="작업대에 놓인 철판 옆에 나란히 선 반장과 수습공">
+<g data-bleed>
+<path class="pale" fill="var(--paper)" d="M0 0H860V640H0Z"/>
+<g class="" transform="translate(-550 -139) rotate(0) scale(1)" >
+<use href="#coast" transform="translate(0 0) rotate(0) scale(1)" /></g>
+<g class="distant" opacity=".61">
+<use href="#gantry" transform="translate(78 390) rotate(0) scale(1.1)" />
+<use href="#loft" transform="translate(13 428) rotate(0) scale(1.1)" />
+<use href="#loft" transform="translate(612 435) rotate(0) scale(1.3)" /></g>
+<path fill="var(--ink)" d="M-10-70H896V-9L558 56 100 82 71 560H-17Z M750-2H824L865 586H794Z M-10 420L926 380V567H0Z"/>
+<path fill="url(#wall)" d="M0 422L883 393V542H0Z"/>
+<path fill="none" stroke="var(--ink)" stroke-width="5" d="M53 73Q447 310 812 4M191 50Q198 244 812 4M30 189L132 71M407 36V149"/>
+<path fill="var(--ink)" d="M381 152L402 121 418 127 442 155Z"/>
+<g filter="url(#saga-ink)">
+<use href="#man1" transform="translate(309 741) rotate(0) scale(5.7)" />
+<use href="#man0" transform="translate(571 724) rotate(0) scale(5.15)" />
+<path fill="var(--soot)" d="M-90 506L721 445 948 537 846 580 54 636Z"/>
+<path fill="var(--mist)" d="M-40 503L719 443 870 507 97 558Z"/>
+<path stroke="var(--paper)" stroke-width="3" fill="none" d="M200 520L715 470 737 482 266 528Z"/>
+<path fill="var(--ink)" d="M-18 569L908 511V716H-10Z M638 498L792 461 805 480 661 507Z"/></g>
+</g></svg></figure><p class="txt sub" style="left:101px;top:770px;font-size:18px" >이미지 교체 · 4:3</p>
+<h2 class="txt etched" style="left:1016px;top:125px;font-size:55px" >첫날의 짝</h2>
+<svg class="mark" viewBox="0 0 66 68" style="left:1412px;top:136px;width:49px;height:50.47px" aria-hidden="true">
+<use href="#chop"/></svg>
+<p class="txt sub" style="left:1019px;top:245px;font-size:22px" ><span data-bind="school"></span>년　·　제1도크 실습동</p>
+<p class="txt serif" style="left:1019px;top:340px;font-size:39px" ><span data-bind="mentor"></span>　<span class="small">초대 용접반장</span></p>
+<p class="txt serif" style="left:1019px;top:433px;font-size:39px" ><span data-bind="student"></span>　<span class="small">첫 기수 수습공</span></p>
+<p class="txt " style="left:1019px;top:591px;font-size:28px" >두 사람은 철판 한 장을 사이에 두고<br>서로의 이음매에 표시를 남겼다.</p>
+<div class="folio"><b data-bind="book"></b><i></i>교육장 소장 사진　·　첫 실습</div>
+<aside class="notes">왼쪽이 <span data-bind="mentor"></span> 반장, 오른쪽이 <span data-bind="student"></span> 수습공입니다. 수업 첫날에는 수습공도 반장의 이음매를 확인했습니다.</aside>
+</section>
+
+<!-- 10 · 실습 수첩 -->
+<section class="slide night ledger" data-title="실습 수첩" data-theme="night"  >
+<svg class="scene" viewBox="0 0 1600 900" data-bleed aria-hidden="true" >
+<path fill="url(#metal)" d="M-30 0H1680V900H-30Z"/>
+<g class="dry" transform="translate(102 78)">
+<path d="M-32 45L666-17 733-25 1400 5 1440 698 728 752 676 747-23 715Z"/>
+<path class="grey" d="M-22 36L681-21 1389 12 1427 686 705 743-15 700Z"/>
+<path class="pale" d="M-10 18L562-12Q668-7 694 14L687 721Q610 696 522 700L-2 677Z M700 17Q767-5 885-15L1377-1 1407 658 793 701 700 723Z"/>
+<path class="grey" opacity=".6" d="M647 1Q679 118 650 706L694 722 692 12Z M699 20L738 1 709 87 718 705 698 720Z"/>
+<path class="line" opacity=".34" stroke-width="1.6" d="M29 160l589 10M769 158l568-11M29 216l589 10M769 214l568-11M29 272l589 10M769 270l568-11M29 328l589 10M769 326l568-11M29 384l589 10M769 382l568-11M29 440l589 10M769 438l568-11M29 496l589 10M769 494l568-11M29 552l589 10M769 550l568-11M29 608l589 10M769 606l568-11"/>
+<path fill="none" stroke="var(--mid)" stroke-width="6" d="M672 61q27-21 48-2M672 109q27-21 48-2M672 157q27-21 48-2M672 205q27-21 48-2M672 253q27-21 48-2M672 301q27-21 48-2M672 349q27-21 48-2M672 397q27-21 48-2M672 445q27-21 48-2M672 493q27-21 48-2M672 541q27-21 48-2M672 589q27-21 48-2M672 637q27-21 48-2"/>
+<g transform="translate(87 216) rotate(-5)">
+<path fill="url(#hatch)" d="M9 62H225L238 145 227 213H12ZM273 58H514L522 227 258 217Z" opacity=".54"/>
+<path class="line" stroke-width="4" d="M11 64L221 60 233 143 227 217 13 214Z M265 57L516 62 520 225 258 217Z M9 68L-3 43 193 35 222 61 M261 56L227 32 482 38 516 65 M193 35L211 86 M242 64L243 214"/>
+<path class="line" stroke-width="2" d="M9 237V288M513 234V290M9 271H510L501 261M9 270L19 260M242 41Q197 3 259-7L340-11"/>
+<path fill="none" stroke="var(--seal)" stroke-width="5" d="M295 162C319 31 156 14 174 143S316 248 302 130M297 171L397 107 372 132"/></g>
+<path fill="var(--mid)" d="M108 681L487 603 528 608 503 629 113 714Z"/>
+<path d="M113 685L473 602 490 623 118 705Z"/>
+<path class="grey" d="M132 685L461 607 465 612Z M477 605L513 607 496 620Z"/>
+</g></svg>
+<h2 class="txt etched" style="left:177px;top:140px;font-size:50px" >한 줄씩 번갈아</h2>
+<p class="txt sub" style="left:912px;top:136px;font-size:27px" ><span data-bind="student"></span>의 첫 실습　·　<span data-bind="school"></span>년</p>
+<p class="txt hand etched " style="left:462px;top:278px;font-size:50px" >이음매</p>
+<p class="txt hand etched " style="left:267px;top:595px;font-size:48px" >두 판을 맞댄 자리</p>
+<p class="txt hand etched " style="left:912px;top:280px;font-size:47px" >내가 먼저 한 줄을 붙였다.</p>
+<p class="txt hand etched " style="left:919px;top:405px;font-size:44px" data-step="1">반장님도 한 줄을 붙였다.</p>
+<p class="txt hand etched " style="left:913px;top:537px;font-size:44px" data-step="2">오늘은 내가 원을 그렸다.</p>
+<svg class="mark" viewBox="0 0 66 68" style="left:1342px;top:646px;width:59px;height:60.77px" aria-hidden="true">
+<use href="#chop"/></svg>
+<div class="folio"><b data-bind="book"></b><i></i>첫 기수 실습 수첩</div>
+<aside class="notes">수첩 한쪽에 그날 맞댄 철판을 그려 두었습니다. 오른쪽에는 누가 먼저 용접했는지 적었습니다. 마지막 줄을 읽고 잠시 멈춥니다.</aside>
+</section>
+
+<!-- 11 · 한 기수의 크기 -->
+<section class="slide" data-title="한 기수의 크기" data-theme="paper"  >
+<svg class="scene" viewBox="0 0 1600 900" data-bleed aria-hidden="true" >
+<path fill="url(#haze)" opacity=".35" d="M-100-60H1700V500H-100Z"/>
+<path class="wash grey" opacity=".26" d="M-160 345L490 376 880 300 925 394 1712 254 1720 433 -111 450Z"/>
+<path class="hair" stroke-width="2" d="M75 437L1519 433M316 186V787M95 764L1498 758" opacity=".53"/>
+<g data-desks class="rubbing"></g></svg>
+<h2 class="txt" style="left:81px;top:54px;font-size:55px"><span style="letter-spacing:.075em">수습공을</span> 두 명씩 짝지었다</h2>
+<p class="txt sub" style="left:1097px;top:83px;font-size:24px" >작업대 하나에 두 명씩 앉았다.</p>
+<p class="txt hand etched  " style="left:99px;top:228px;font-size:78px" ><span data-bind="school"></span></p>
+<p class="txt serif" style="left:103px;top:334px;font-size:28px" ><span data-bind="oldGroup"></span>명</p>
+<p class="txt hand etched  " style="left:99px;top:520px;font-size:78px" data-step="1"><span data-bind="last"></span></p>
+<p class="txt serif" style="left:103px;top:626px;font-size:28px" data-step="1"><span data-bind="newGroup"></span>명</p>
+<p class="txt sub" style="left:1027px;top:787px;font-size:23px" data-step="1">한 기수 정원　·　<span data-bind="oldGroup"></span>명에서 <span data-bind="newGroup"></span>명으로</p>
+<svg class="mark" viewBox="0 0 66 68" style="left:1442px;top:777px;width:50px;height:51.5px" aria-hidden="true">
+<use href="#chop"/></svg>
+<div class="folio"><b data-bind="book"></b><i></i>교육장 출석부　·　기수별 정원</div>
+<aside class="notes">첫 기수에는 <span data-bind="oldGroup"></span>명이 들어왔습니다. 지난해에는 <span data-bind="newGroup"></span>명을 받았습니다. 작업대 앞에 두 명씩 앉혀 서로의 자국을 살피게 한 방식은 그대로입니다.</aside>
+</section>
+
+<!-- 12 · 수습공이 반장이 되다 -->
+<section class="slide night" data-title="수습공이 반장이 되다" data-theme="night"  >
+<svg class="scene" viewBox="0 0 1600 900" data-bleed aria-hidden="true" >
+<g class="" transform="translate(0 0) rotate(0) scale(1)" opacity=".75">
+<use href="#coast" transform="translate(0 0) rotate(0) scale(1)" /><ellipse fill="url(#pool)" cx="1104" cy="484" rx="785" ry="490"/>
+<circle cx="1251" cy="182" r="107" class="pale" opacity=".88"/>
+<path class="vapor steel" d="M995 251L1436 180 1593 204 1215 269Z" opacity=".54"/></g>
+<g class="distant" transform="translate(0 0) rotate(0) scale(1)" opacity=".7">
+<use href="#jib" transform="translate(1012 646) rotate(0) scale(1.16)" />
+<use href="#gantry" transform="translate(1454 637) rotate(0) scale(1.11)" />
+<use href="#gantry" transform="translate(-68 642) rotate(0) scale(0.68)" /></g>
+<g class="dry" transform="translate(0 0) rotate(0) scale(1)" >
+<path d="M-240 688L1688 621V1090H-240Z"/>
+<use href="#loft" transform="translate(-103 685) rotate(0) scale(1)" />
+<use href="#loft" transform="translate(180 675) rotate(0) scale(1)" />
+<use href="#loft" transform="translate(463 654) rotate(0) scale(1.16)" />
+<use href="#loft" transform="translate(746 673) rotate(0) scale(0.92)" />
+<use href="#loft" transform="translate(1029 650) rotate(0) scale(1.05)" />
+<use href="#loft" transform="translate(1312 639) rotate(0) scale(0.83)" />
+<use href="#loft" transform="translate(1595 657) rotate(0) scale(1.36)" />
+<path d="M1041 631L1054 322H1074L1085 642ZM1100 644L1117 418H1134L1141 648Z"/>
+<path class="chalk" stroke-width="3" opacity=".8" d="M1044 339H1080M1044 347H1080M1123 426L1113 552"/>
+<path class="pale" d="M465 654V584H536V655ZM1169 672V565H1216V665Z"/>
+<use href="#man2" transform="translate(492 658) rotate(0) scale(0.64)" />
+<use href="#man0" transform="translate(1182 666) rotate(0) scale(0.65)" />
+<path class="chalk" stroke-width="2" opacity=".56" d="M75 713H1522"/>
+<path class="pale" d="M106 703l7 11-10 8-8-10Z"/>
+<path class="pale" d="M589 703l7 11-10 8-8-10Z"/>
+<path class="pale" d="M1072 703l7 11-10 8-8-10Z"/></g></svg>
+<svg class="scene" data-bleed aria-hidden="true">
+<path class="vapor" fill="var(--ink)" opacity=".94" d="M-99-86H764L926 213 654 352 10 426-78 452Z"/></svg><h2 class="txt etched" style="left:86px;top:77px;font-size:63px" >수습공이 반장이 되었다</h2>
+<p class="txt " style="left:92px;top:193px;font-size:29px" ><span data-bind="student"></span>은 첫 수업에서 배운 대로<br>새로 온 사람에게 분필을 건넸다.</p>
+<p class="txt hand etched " style="left:82px;top:733px;font-size:65px" ><span data-bind="school"></span></p>
+<p class="txt " style="left:244px;top:757px;font-size:25px" >용접반에 들어오다</p>
+<p class="txt hand etched " style="left:565px;top:733px;font-size:65px" ><span data-bind="leader"></span></p>
+<p class="txt " style="left:727px;top:757px;font-size:25px" >첫 수업을 맡다</p>
+<p class="txt hand etched " style="left:1048px;top:733px;font-size:65px" ><span data-bind="last"></span></p>
+<p class="txt " style="left:1210px;top:757px;font-size:25px" >반장으로 임명되다</p>
+<div class="folio"><b data-bind="book"></b><i></i>교육장 일지</div>
+<aside class="notes">첫 기수였던 <span data-bind="student"></span>은 <span data-bind="leader"></span>년에 처음 후배를 가르쳤습니다. 지난해에는 교육장 용접반을 맡았습니다. 첫 수업 때 받은 분필 이야기를 지금도 들려준다고 합니다.</aside>
+</section>
+
+<!-- 13 · 다시 제1도크 -->
+<section class="slide" data-title="다시 제1도크" data-theme="paper" data-ink="dock" >
+<svg class="scene" viewBox="0 0 1600 900" data-bleed aria-hidden="true" >
+<g class="" transform="translate(0 0) rotate(0) scale(1)" data-shift="5">
+<path fill="url(#haze)" d="M-100-80H1733V970H-100Z"/>
+<path class="wash grey" opacity=".54" d="M324-80L646-107 1279 943H12Z"/>
+<path class="steel" d="M417-90H1192V1060H417Z"/>
+<path fill="url(#metal)" d="M531-70H1068V1050H531Z"/>
+<g class="chalk" stroke-width="3" opacity=".46">
+<path d="M401 0h222M932 0h313M401 43h222M932 43h313M401 86h222M932 86h313M401 129h222M932 129h313M401 172h222M932 172h313M401 215h222M932 215h313M401 258h222M932 258h313M401 301h222M932 301h313M401 344h222M932 344h313M401 387h222M932 387h313M401 430h222M932 430h313M401 473h222M932 473h313M401 516h222M932 516h313M401 559h222M932 559h313M401 602h222M932 602h313M401 645h222M932 645h313M401 688h222M932 688h313M401 731h222M932 731h313M401 774h222M932 774h313M401 817h222M932 817h313M401 860h222M932 860h313M401 903h222M932 903h313"/></g></g>
+<g class="dry" transform="translate(0 0) rotate(0) scale(1)" data-shift="17">
+<use href="#shipTop" transform="translate(797 756) rotate(0) scale(1.79)" /></g>
+<g class="dry" transform="translate(0 0) rotate(0) scale(1)" data-shift="28">
+<use href="#dockside" transform="translate(298 0) rotate(0) scale(1)" />
+<use href="#dockside" transform="translate(1288 0) scale(-1 1)"/>
+<path class="line" stroke-width="6" d="M825 121L554-41M854 233L1098 45M682 291L514 106M672 326L491 128M973 445L1106 236M960 436L1106 225M609 778L533 716"/>
+<path class="chalk" stroke-width="1.8" d="M820 119L541-66M854 231L1101 33M680 282L504 92M655 318L490 134M977 457L1108 236"/></g></svg>
+<h2 class="txt v etched" style="left:1288px;top:84px;font-size:86px" >다시 제1도크</h2>
+<p class="txt v" style="left:1449px;top:117px;font-size:30px" ><span data-bind="end"></span>년　진수 전날</p>
+<p class="txt hand etched " style="left:57px;top:200px;font-size:125px" ><span data-bind="next"></span></p>
+<p class="txt serif" style="left:90px;top:377px;font-size:32px" >번째 배가<br>물을 기다린다.</p>
+<svg class="mark" viewBox="0 0 66 68" style="left:113px;top:603px;width:61px;height:62.83px" aria-hidden="true">
+<use href="#chop"/></svg>
+<div class="folio"><b data-bind="book"></b><i></i>진수식 전날　·　상공에서 본 제1도크</div>
+<aside class="notes">지난해까지 진수한 <span data-bind="total"></span>척에 이어 올해 첫 배가 나갑니다. 예전과 같은 도크입니다. 이번에는 배에 적을 이름을 정하기 전에 한 가지 할 일이 있었습니다.</aside>
+</section>
+
+<!-- 14 · 명부에 남은 목소리 -->
+<section class="slide" data-title="명부에 남은 목소리" data-theme="paper"  >
+<svg class="scene" viewBox="0 0 1600 900" data-bleed aria-hidden="true" >
+<path fill="url(#haze)" d="M-10 0H910V900H-10Z" opacity=".42"/>
+<g transform="translate(67 120) rotate(-3 400 300)" class="dry">
+<path fill="var(--soot)" d="M-40-34H806V650L-33 656Z"/>
+<path class="grey" d="M-17-13H789V632H-17Z"/>
+<path d="M0 0H771V620H0Z"/>
+<g data-records></g>
+<path fill="url(#wall)" d="M-20 302H790V321H-20Z"/>
+<path class="chalk" opacity=".69" stroke-width="2" d="M-7-8H782V624H-8ZM-3 303H783M-4 318H782"/>
+</g></svg>
+<h2 class="txt etched" style="left:970px;top:103px;font-size:56px" >이름을 따라<br>목소리를 찾았다</h2>
+<p class="txt " style="left:974px;top:299px;font-size:27px" >첫 명부에 적힌 용접공 <span data-bind="workers"></span>명</p>
+<p class="txt serif" style="left:975px;top:419px;font-size:41px" >본인 구술　<span data-bind="oral"></span>명</p>
+<p class="txt sub" style="left:976px;top:492px;font-size:26px" >직접 들려준 첫 배 이야기</p>
+<p class="txt serif" style="left:975px;top:572px;font-size:41px" data-step="1">가족 구술　<span data-bind="family"></span>명</p>
+<p class="txt sub" style="left:976px;top:646px;font-size:26px" data-step="1">가족이 대신 전한 작업자의 기억</p>
+<svg class="mark" viewBox="0 0 66 68" style="left:1416px;top:741px;width:52px;height:53.56px" aria-hidden="true">
+<use href="#chop"/></svg>
+<p class="txt sub" style="left:973px;top:752px;font-size:21px" >녹음 한 건에 한 사람의 기억을 담았다.</p>
+<div class="folio"><b data-bind="book"></b><i></i>구술 채록부　·　용접공 한 사람당 한 건</div>
+<aside class="notes">창립 당시 명부를 들고 한 분씩 연락했습니다. 본인에게서 <span data-bind="oral"></span>건, 가족에게서 <span data-bind="family"></span>건을 들었습니다. 합해서 첫 용접반 전원의 이야기입니다.</aside>
+</section>
+
+<!-- 15 · 아버지의 주머니 -->
+<section class="slide night" data-title="아버지의 주머니" data-theme="night"  >
+<svg class="scene" viewBox="0 0 1600 900" data-bleed aria-hidden="true" ><ellipse fill="url(#pool)" opacity=".65" cx="1422" cy="428" rx="810" ry="710"/>
+<g class="dry" transform="translate(979 96) rotate(13)">
+<use href="#tape" transform="translate(0 0) rotate(0) scale(2.43)" />
+<path class="line" stroke-width="12" d="M537 609Q576 705 391 704C-59 703-129 474-256 611S251 852 380 738"/>
+<path class="chalk" stroke-width="1.8" opacity=".64" d="M537 602Q578 698 391 698C-59 697-131 468-260 607S251 861 381 744"/></g></svg>
+<blockquote class="txt etched" style="left:84px;top:127px;font-size:63px" >“아버지 작업복을 빨면<br>주머니에서 늘<br>분필 토막이 나왔어요.”</blockquote>
+<svg class="mark" viewBox="0 0 66 68" style="left:119px;top:479px;width:51px;height:52.53px" aria-hidden="true">
+<use href="#chop"/></svg>
+<p class="txt dim" style="left:193px;top:485px;font-size:25px" ><span data-bind="daughter"></span>　용접공 <span data-bind="father"></span>의 딸</p>
+<p class="txt hand etched " style="left:99px;top:691px;font-size:54px" ><span data-bind="end"></span>년 봄　가족 구술 중에서</p>
+<div class="folio"><b data-bind="book"></b><i></i>구술 채록부　·　가족의 목소리</div>
+<aside class="notes">이번에는 용접공의 딸이 기억하는 아버지 이야기입니다. 도크에서 하얀 원을 그리던 분필이 집까지 따라갔습니다.</aside>
+</section>
+
+<!-- 16 · 새 배의 이름 -->
+<section class="slide light-foot light-page" data-title="새 배의 이름" data-theme="paper" data-ink="bow" >
+<svg class="scene" viewBox="0 0 1600 900" data-bleed aria-hidden="true" >
+<g class="distant" transform="translate(0 0) rotate(0) scale(1)" data-shift="5">
+<use href="#coast" transform="translate(0 0) rotate(0) scale(1)" />
+<use href="#jib" transform="translate(1331 692) rotate(0) scale(1.3)" />
+<use href="#loft" transform="translate(1560 742) rotate(0) scale(1.14)" /></g>
+<g class="dry" transform="translate(0 0) rotate(0) scale(1)" data-shift="14">
+<path fill="url(#metal)" d="M-148 226Q431 294 1315 25C1174 194 1198 557 1012 808L-149 980Z"/>
+<path d="M-141 254Q610 260 1319 31L1225 227 1107 617 1007 806-160 953Z"/>
+<path class="steel" opacity=".75" d="M-138 337L978 163 850 269 427 320 231 597 -142 700Z M1171 285L1062 671 991 730Z"/>
+<path fill="url(#saga-salt)" d="M871 159L1059 104 945 326 934 274 905 390 907 269 802 622ZM273 224L343 211 251 518 234 453 182 584Z M98 245L154 229 52 591 47 410 1 532Z"/>
+<path class="chalk" stroke-width="4" opacity=".71" d="M-145 249Q631 249 1292 45M-89 281Q524 285 1211 89M-131 711Q516 687 1110 548M-170 766Q560 735 1039 619M-103 872L937 733"/>
+<path class="chalk" opacity=".4" stroke-width="2" d="M68 246L53 902M294 221L249 889M539 195L491 839M814 149L694 841M1024 106L894 817M1212 62L1014 788"/>
+<path class="line" stroke-width="6" d="M-130 197Q543 203 1310-32M-120 161Q553 167 1334-72M-92 113Q521 135 1367-111"/>
+<path class="line" stroke-width="6" d="M0 110l19 127M110 108l19 127M220 103l19 127M330 94l19 127M440 81l19 127M550 64l19 127M660 44l19 127M770 20l19 127M880 -7l19 127M990 -38l19 127M1100 -73l19 127M1210 -111l19 127"/>
+<path class="pale" d="M963 517L1041 503 1038 516 958 536ZM953 561L1029 546 1025 561 950 577ZM937 611L1013 591 1009 607 934 623ZM917 653L992 636 989 649 914 666Z"/></g>
+<g class="dry" transform="translate(0 0) rotate(0) scale(1)" data-shift="28">
+<path d="M-103 772L82 803 536 790 1096 808 1705 751V954H-103Z"/>
+<path class="grey" d="M-90 813L931 812 1054 820 1430 788 1703 784 1067 835Z"/>
+<use href="#man0" transform="translate(1135 809) rotate(0) scale(1.26)" />
+<use href="#man2" transform="translate(1205 806) rotate(0) scale(1.39)" />
+<path d="M1319 819V761H1304V742H1373V760H1362V830Z"/>
+<path class="line" stroke-width="6" d="M1162 275Q1193 676 1341 772M1165 284Q1183 686 1345 781T1755 755"/></g></svg>
+<div style="position:absolute;left:97px;top:329px;transform:rotate(-9deg);color:var(--paper)"><h2 class="etched" style="font-size:129px;letter-spacing:.04em;white-space:nowrap" data-bind="second"></h2></div><p class="txt v" style="left:1381px;top:102px;font-size:32px" >첫 배의 이름을 다시 썼다.</p>
+<svg class="mark" viewBox="0 0 66 68" style="left:1372px;top:625px;width:58px;height:59.74px" aria-hidden="true">
+<use href="#chop"/></svg>
+<div class="folio"><b data-bind="book"></b><i></i>선명 기록　·　제1도크</div>
+<aside class="notes">새 배의 이름은 <span data-bind="second"></span>입니다. <span data-bind="ship"></span>를 만든 분들의 이름은 어디에 두면 좋을까요. 첫 수업을 열었던 작업대 곁을 골랐습니다.</aside>
+</section>
+
+<!-- 17 · 기록을 더 받습니다 -->
+<section class="slide night" data-title="기록을 더 받습니다" data-theme="night"  >
+<svg class="scene" viewBox="0 0 1600 900" data-bleed aria-hidden="true" ><ellipse cx="451" cy="464" rx="651" ry="643" fill="url(#pool)"/>
+<g class="dry">
+<path d="M408-79H421V137H408Z M353 140L373 89 400 75 402 45 432 45 434 80 462 93 483 144 630 246Q545 277 196 248Z"/>
+<path class="grey" d="M226 239L356 149 386 148 348 172 371 160Z M379 98L402 91 367 134Z M223 250L538 253 511 263Z"/>
+<ellipse class="pale" cx="416" cy="252" rx="205" ry="10"/><circle class="pale" cx="416" cy="258" r="34"/>
+<path class="pale" opacity=".23" d="M217 253L602 245 915 766-132 779Z"/>
+<path d="M-65 692L690 661 944 770 858 901H-163Z"/>
+<path class="steel" d="M-76 696L679 661 943 771 109 819Z"/>
+<path class="grey" d="M-62 810L941 771 884 792 31 830Z"/>
+<g transform="translate(136 411) rotate(-4)">
+<path d="M0 0H530V316H0Z"/>
+<path fill="var(--silver)" d="M11 12H520V304H11Z"/>
+<path class="steel" d="M22 21H508V294H22Z"/>
+<use href="#saga-nut" transform="translate(32 31) rotate(0) scale(1.5)" />
+<use href="#saga-nut" transform="translate(497 31) rotate(0) scale(1.5)" />
+<use href="#saga-nut" transform="translate(32 281) rotate(0) scale(1.5)" />
+<use href="#saga-nut" transform="translate(497 281) rotate(0) scale(1.5)" />
+<g data-names></g></g>
+<path class="pale" d="M579 734L668 714 675 728 585 747Z M551 743L567 739 574 750 557 754Z"/></g></svg>
+<h2 class="txt etched" style="left:920px;top:140px;font-size:58px" >명부 옆에 이야기를<br>더 남겨 주세요</h2>
+<p class="txt " style="left:923px;top:365px;font-size:29px" >첫 수업을 열었던 작업대에<br>용접공 <span data-bind="workers"></span>명의 이름을 새겼습니다.</p>
+<p class="txt dim" style="left:924px;top:553px;font-size:27px" >작업 사진 한 장이나 기억나는 말을<br>제1도크 기록실로 가져와 주세요.</p>
+<svg class="mark" viewBox="0 0 66 68" style="left:922px;top:720px;width:49px;height:50.47px" aria-hidden="true">
+<use href="#chop"/></svg>
+<p class="txt " style="left:992px;top:724px;font-size:24px" ><span data-bind="end"></span>년 가을　매주 토요일 오전</p>
+<div class="folio"><b data-bind="book"></b><i></i>물때조선 기록실　·　공개 채록</div>
+<aside class="notes">작업대 위 명판에 이름을 새겼습니다. 가족이나 동료가 들려주실 이야기가 더 있다면 가을 토요일 오전에 기록실에서 뵙겠습니다. 원본 사진은 복사한 뒤 돌려드립니다.</aside>
+</section>
+
+<!-- 18 · 손을 떠난 배 -->
+<section class="slide light-foot" data-title="손을 떠난 배" data-theme="paper" data-ink="out" >
+<svg class="scene" viewBox="0 0 1600 900" data-bleed aria-hidden="true" >
+<g class="" transform="translate(0 0) rotate(0) scale(1)" data-shift="6">
+<g class="" transform="translate(-48 4) rotate(0) scale(1)" >
+<use href="#coast" transform="translate(0 0) rotate(0) scale(1)" /></g>
+<g class="" transform="translate(204 118) rotate(0) scale(0.87)" >
+<use href="#birds" transform="translate(0 0) rotate(0) scale(1)" /></g></g>
+<g class="" transform="translate(0 0) rotate(0) scale(1)" data-shift="18">
+<path fill="url(#saga-peak)" opacity=".49" d="M-161 587L1702 562V975H-165Z"/>
+<g data-water></g>
+<g transform="translate(1104 462) scale(.6)">
+<path d="M-178 116Q52 140 303 77L269 161 179 196-129 196Z"/>
+<path class="steel" d="M-181 121L-113 132 302 79 237 93-121 145Z"/>
+<path d="M-141 128V33H-42V58H-11V121ZM-124 32V-5H-105V36ZM-69 32V-39H-64V54ZM40 130V4H48V121ZM160 112V-8H169V112ZM263 92V33H267V88Z"/>
+<path class="line" stroke-width="3" d="M-174 117L-131 18 -68-24 43 16 162 2 268 49 295 84M41 36L-6 100 46 28 149 76 166 24 228 88M102 119V93H228V95M-161 22H-21M-62-7H-89"/>
+<path class="chalk" stroke-width="8" d="M-138 50H-45M-142 68H-31M-139 91H-58"/>
+<path class="chalk" stroke-width="2" d="M-158 159Q81 162 276 111M17 189L267 148"/>
+<path class="pale" d="M233 137L247 132 245 140 236 142Z"/></g>
+<path class="pale vapor" opacity=".59" d="M475 574L1061 571 1383 590 1614 542 1783 632 1268 611 439 618Z"/></g>
+<g class="dry" transform="translate(0 0) rotate(0) scale(1)" data-shift="43">
+<path d="M-141 556L-17 622 250 710 608 778 912 872 973 914H-131Z"/>
+<path class="grey" d="M-126 622L513 769 883 879 157 742Z"/>
+<path class="line" stroke-width="10" d="M-114 514Q47 694 251 644 344 775 649 787M-114 533Q72 741 261 652 397 805 685 818"/>
+<path d="M207 720L239 686 237 628 218 619 222 600 304 601 308 620 287 630 287 683 334 723Z"/>
+<path class="grey" d="M223 600H302L286 606 228 608Z"/>
+<use href="#man1" transform="translate(520 777) rotate(0) scale(1.47)" />
+<use href="#man0" transform="translate(618 795) rotate(0) scale(1.38)" /></g></svg>
+<h2 class="txt v etched" style="left:634px;top:69px;font-size:77px" >배는 떠나고</h2>
+<h2 class="txt v etched" style="left:502px;top:132px;font-size:72px" >손은 남았다</h2>
+<svg class="mark" viewBox="0 0 66 68" style="left:413px;top:510px;width:61px;height:62.83px" aria-hidden="true">
+<use href="#chop"/></svg>
+<p class="txt hand etched " style="left:896px;top:249px;font-size:91px" ><span data-bind="end"></span></p>
+<p class="txt sub" style="left:925px;top:376px;font-size:26px" ><span data-bind="second"></span> 진수</p>
+<div class="folio"><b data-bind="book"></b><i></i>제1도크에서　·　<span data-bind="end"></span>년</div>
+<aside class="notes">첫 배를 띄운 손에서 그 일을 배운 손으로, 다시 그다음 사람에게로 이어진 오십 년입니다. 함께 배를 지은 모든 분께 감사드립니다.</aside>
+</section>
+</div>
+<script id="deck-engine">
+/*! deck_engine.js v1.0 · design-diversity 'HTML 발표' 공통 엔진 · 2026-11-28
+ * 팩은 이 파일을 <script id="deck-engine">에, deck_base.css를 <style id="deck-base">에 그대로 인라인한다.
+ * (python3 check_deck.py <slug> --sync 가 넣어 준다.) 수정 금지. 확장은 팩 스크립트에서 이벤트·API로 한다.
+ *
+ * 마크업  <div class="deck"><section class="slide" data-title="시장 규모" [data-theme="dark"] [data-steps="n"] [data-num="off"]>
+ *           … <aside class="notes">발표자 노트</aside></section> …</div>
+ * 캔버스  논리 1600×900px. 뷰포트에 맞춰 scale하고 남는 쪽은 --deck-letterbox로 채운다.
+ * 빌드    [data-step="1..n"]: 현재 단계 ≥ n이면 .on. 슬라이드에는 data-at="현재 단계".
+ *         기본 연출은 페이드(특이성 0). data-build="custom"이면 .on만 붙고 연출은 팩 CSS 몫. JS 전용 단계 수는 slide[data-steps].
+ * 조작    → Space PageDown ↓ 클릭 스와이프: 다음 빌드, 끝나면 다음 장 / ← PageUp ↑: 이전(앞 장은 빌드 완료 상태로)
+ *         Home End · 숫자+Enter 그 장 · F 전체화면 · S 발표자 보기(노트·다음 장·경과 시간·'새 창으로')
+ *         G 전체 장 그리드(화살표·Enter·클릭) · B 또는 . 화면 가림 · Esc 닫기
+ *         글쇠는 e.code 기준이라 한글 입력 상태에서도 동작한다.
+ *         input·select·textarea·contenteditable·[data-keys="own"]에 포커스가 있으면 키·스와이프를 가로채지 않는다.
+ *         a·button·label·input·[data-no-advance] 클릭은 넘기지 않는다.
+ * 주소    #/7(1부터) 동기화, 딥링크로 열 수 있다.
+ * 모드    ?export: 전 장을 최종 빌드로 세로 적층, 전환·애니메이션 없음(렌더·PDF용). 인쇄(@page 1600×900)도 같은 상태로 바꾼다.
+ *         prefers-reduced-motion: 전환 없음, 장에 들어가면 빌드가 끝난 상태.
+ * 이벤트  슬라이드 요소에서 발생하고 버블링된다. e.detail =
+ *         slidechange {index, from, prev, slide, step, steps, total, dir, instant}
+ *         stepchange  {index, from(직전 단계, -1=장 진입), slide, step, steps, total, dir, instant}
+ *         instant=true면 애니메이션·타이머 없이 그 단계의 최종 상태를 그린다(export·인쇄·그리드·뒤로 가기·reduced-motion).
+ *         핸들러는 (slide, step)만으로 상태를 다시 그릴 수 있어야 한다(멱등). 엔진 시작은 DOMContentLoaded라
+ *         팩 스크립트가 엔진 뒤에 있어도 첫 이벤트를 받는다.
+ * API     Deck.go(i[,step]) next() prev() · index step total steps(i) slides exporting reduced
+ *         Deck.on(type, fn(detail, e)) · grid([bool]) presenter([bool]) fullscreen()
+ * CSS 훅  .slide.is-active|is-past|is-future · .deck[data-theme=현재 장 data-theme] · .deck.is-grid
+ *         html.deck-export · html.deck-presenting · html[data-deck-ready]
+ */
+(() => {
+'use strict';
+const D = document, H = D.documentElement, W = window;
+const EXP = new URLSearchParams(location.search).has('export');
+const RMQ = W.matchMedia('(prefers-reduced-motion: reduce)'), RM = () => RMQ.matches;
+const OWN = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-keys="own"]';
+const pad = n => String(n).padStart(2, '0');
+const mk = (tag, cls, html) => { const e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fire = (type, sl, d) => sl.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: d }));
+const PANEL = '<header><b class="dp-pos"></b><button type="button" class="dp-time" title="눌러서 0부터 다시">00:00</button></header>' +
+  '<p class="dp-step"></p><div class="dp-notes"></div><p class="dp-next"></p>' +
+  '<footer><button type="button" class="dp-pop">새 창으로</button><button type="button" class="dp-close">닫기 · S</button></footer>';
+let deck, slides = [], STEPS = [], N = 0, cur = -1, step = 0;
+let isGrid = false, gsel = 0, gcols = 5, pres = false, pw = null, t0 = 0, timer = 0;
+let buf = '', bufT = 0, swiped = 0, tx = 0, ty = 0, panel, live, gotoEl, bar, gl;
+
+const stepsOf = sl => Math.max(+sl.dataset.steps || 0, ...[...sl.querySelectorAll('[data-step]')].map(e => +e.dataset.step || 0));
+function paint(i, s) {
+  const sl = slides[i]; sl.dataset.at = s;
+  sl.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
+}
+function finalize(i) {
+  const sl = slides[i], d = { index: i, slide: sl, step: STEPS[i], steps: STEPS[i], total: N, dir: 0, instant: true };
+  paint(i, STEPS[i]);
+  fire('slidechange', sl, Object.assign({ from: -1, prev: null }, d));
+  fire('stepchange', sl, Object.assign({}, d, { from: -1 }));
+}
+function go(i, s = 0, o = {}) {
+  if (!N || EXP) return;
+  i = Math.max(0, Math.min(N - 1, i | 0));
+  const max = STEPS[i], inst = !!o.instant || EXP || RM();
+  s = RM() ? max : Math.max(0, Math.min(max, s | 0));
+  const base = { index: i, slide: slides[i], step: s, steps: max, total: N, instant: inst };
+  if (i !== cur) {
+    const from = cur, dir = o.dir != null ? o.dir : Math.sign(i - from);
+    slides.forEach((sl, k) => {
+      const a = k === i;
+      sl.classList.toggle('is-active', a); sl.classList.toggle('is-past', k < i); sl.classList.toggle('is-future', k > i);
+      sl.inert = !a && !isGrid; sl.setAttribute('aria-hidden', String(!a));
+    });
+    cur = i; step = s; paint(i, s);
+    deck.dataset.theme = slides[i].dataset.theme || '';
+    fire('slidechange', slides[i], Object.assign({ from, prev: slides[from] || null, dir }, base));
+    fire('stepchange', slides[i], Object.assign({ from: -1, dir }, base));
+    live.textContent = `${i + 1} / ${N} · ${slides[i].dataset.title || ''}`;
+    if (location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+  } else if (s !== step) {
+    const from = step; step = s; paint(i, s);
+    fire('stepchange', slides[i], Object.assign({ from, dir: Math.sign(s - from) }, base));
+  }
+  if (bar) bar.style.width = ((cur + 1) / N * 100) + '%';
+  fillPanel();
+}
+function next() { if (step < STEPS[cur] && !RM()) go(cur, step + 1); else if (cur < N - 1) go(cur + 1, 0, { dir: 1 }); }
+function prev() { if (step > 0 && !RM()) go(cur, step - 1); else if (cur > 0) go(cur - 1, STEPS[cur - 1], { dir: -1, instant: true }); }
+const hashIdx = () => { const m = /^#\/(\d+)/.exec(location.hash); return m ? Math.max(0, Math.min(N - 1, m[1] - 1)) : null; };
+
+function fit() {
+  if (EXP || !deck) return;
+  const aw = innerWidth - (pres ? panel.offsetWidth : 0);
+  deck.style.setProperty('--deck-scale', Math.min(aw / 1600, innerHeight / 900));
+  deck.style.setProperty('--deck-cx', aw / 2 + 'px');
+}
+
+/* G — 슬라이드 자체를 축소 배치한다(복제 없음). 다른 장은 최종 빌드 상태로 보인다. */
+function grid(v = !isGrid) {
+  if (EXP || v === isGrid) return;
+  isGrid = v; deck.classList.toggle('is-grid', v);
+  if (v) {
+    slides.forEach((sl, i) => { sl.inert = false; if (i !== cur) finalize(i); });
+    gsel = cur; layout();
+  } else {
+    slides.forEach((sl, i) => { sl.style.transform = ''; sl.inert = i !== cur; sl.classList.remove('is-sel'); });
+    gl.textContent = '';
+  }
+}
+function layout() {
+  gcols = N <= 12 ? 4 : N <= 20 ? 5 : 6;
+  const gap = 20, lab = 30, mx = 60, tw = (1600 - mx * 2 - gap * (gcols - 1)) / gcols, sc = tw / 1600, th = 900 * sc;
+  const rows = Math.ceil(N / gcols), top = Math.max(20, (900 - rows * (th + lab) - (rows - 1) * gap / 2) / 2);
+  deck.style.setProperty('--deck-gsc', sc); gl.textContent = '';
+  slides.forEach((sl, i) => {
+    const x = mx + (i % gcols) * (tw + gap), y = top + Math.floor(i / gcols) * (th + lab + gap / 2);
+    sl.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
+    const l = gl.appendChild(mk('span', '', `${pad(i + 1)}  ${sl.dataset.title || ''}`));
+    l.style.cssText = `left:${x}px;top:${y + th + 7}px;width:${tw}px`;
+  });
+  select(gsel);
+}
+const select = i => { gsel = Math.max(0, Math.min(N - 1, i)); slides.forEach((sl, k) => sl.classList.toggle('is-sel', k === gsel)); };
+function pick(i) { grid(false); if (i !== cur) go(i, 0); }
+
+/* S — 발표자 보기: 화면 오른쪽 패널, '새 창으로'를 누르면 별도 창(듀얼 모니터용) */
+const panels = () => [pres && panel, pw && !pw.closed && pw.document.querySelector('.deck-panel')].filter(Boolean);
+function fillPanel() {
+  const ps = panels(); if (!ps.length) return;
+  const sl = slides[cur], nx = slides[cur + 1], n = sl.querySelector('.notes');
+  ps.forEach(p => {
+    p.querySelector('.dp-pos').textContent = `${pad(cur + 1)} / ${pad(N)} · ${sl.dataset.title || ''}`;
+    p.querySelector('.dp-step').textContent = STEPS[cur] ? `빌드 ${step} / ${STEPS[cur]}` : '빌드 없음';
+    p.querySelector('.dp-notes').innerHTML = n ? n.innerHTML : '<p>노트 없음</p>';
+    p.querySelector('.dp-next').textContent = nx ? `다음 → ${pad(cur + 2)} · ${nx.dataset.title || ''}` : '마지막 장';
+  });
+  clock();
+}
+function clock() {
+  const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  panels().forEach(p => { p.querySelector('.dp-time').textContent = `${pad(s / 60 | 0)}:${pad(s % 60)}`; });
+}
+function startClock() { if (!t0) t0 = Date.now(); clearInterval(timer); timer = setInterval(clock, 1000); }
+function presenter(v = !pres) {
+  if (EXP) return;
+  pres = v; panel.hidden = !v; H.classList.toggle('deck-presenting', v);
+  if (v) startClock(); else if (!pw || pw.closed) clearInterval(timer);
+  fit(); fillPanel();
+}
+function wire(p, win) {
+  p.querySelector('.dp-time').onclick = () => { t0 = Date.now(); clock(); };
+  p.querySelector('.dp-pop').onclick = popout;
+  p.querySelector('.dp-close').onclick = () => (win === W ? presenter(false) : win.close());
+}
+function popout() {
+  try {
+    const w = W.open('', 'deck-presenter', 'width=960,height=680');
+    if (!w) return;
+    const css = (D.getElementById('deck-base') || {}).textContent || '';
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 보기 · ${D.title}</title><style>${css}</style></head><body class="deck-pw"><aside class="deck-panel" aria-label="발표자 보기">${PANEL}</aside></body></html>`);
+    w.document.close();
+    pw = w; wire(w.document.querySelector('.deck-panel'), w);
+    w.addEventListener('keydown', onKey);
+    w.addEventListener('pagehide', () => { if (pw === w) pw = null; });
+    presenter(false); startClock(); fillPanel();
+  } catch (e) { pw = null; }
+}
+function fullscreen() {
+  if (D.fullscreenElement || D.webkitFullscreenElement) (D.exitFullscreen || D.webkitExitFullscreen).call(D);
+  else { const f = H.requestFullscreen || H.webkitRequestFullscreen, r = f && f.call(H); if (r && r.catch) r.catch(() => {}); }
+}
+function setBuf(v) {
+  buf = v.slice(-3); gotoEl.textContent = buf ? '→ ' + buf : ''; gotoEl.classList.toggle('on', !!buf);
+  clearTimeout(bufT); if (buf) bufT = setTimeout(() => setBuf(''), 2500);
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target && e.target.closest ? e.target : null, c = e.code, k = e.key;
+  if (t && t.closest(OWN)) return;
+  if (t && t.closest('button,a[href],summary') && (k === 'Enter' || c === 'Space')) return;
+  if (isGrid) {
+    const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: gcols, ArrowUp: -gcols }[c];
+    if (mv) select(gsel + mv);
+    else if (k === 'Enter' || c === 'Space') pick(gsel);
+    else if (c === 'Escape' || c === 'KeyG') grid(false);
+    else return;
+    return e.preventDefault();
+  }
+  const dg = /^(?:Digit|Numpad)(\d)$/.exec(c);
+  if (dg) { setBuf(buf + dg[1]); return e.preventDefault(); }
+  if (k === 'Enter' && buf) { go(+buf - 1, 0); setBuf(''); return e.preventDefault(); }
+  if (k === 'Backspace' && buf) { setBuf(buf.slice(0, -1)); return e.preventDefault(); }
+  switch (c) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': case 'Space': next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': prev(); break;
+    case 'Home': go(0); break;
+    case 'End': go(N - 1); break;
+    case 'KeyF': fullscreen(); break;
+    case 'KeyS': if (pw && !pw.closed) { pw.close(); pw = null; } else presenter(); break;
+    case 'KeyG': grid(); break;
+    case 'KeyB': case 'Period': H.classList.toggle('deck-black'); break;
+    case 'Escape': if (buf) setBuf(''); else if (H.classList.contains('deck-black')) H.classList.remove('deck-black'); else if (pres) presenter(false); else return; break;
+    default: return;
+  }
+  e.preventDefault();
+}
+
+function init() {
+  deck = D.querySelector('.deck'); if (!deck) return;
+  slides = [...deck.children].filter(e => e.classList.contains('slide')); N = slides.length; STEPS = slides.map(stepsOf);
+  deck.setAttribute('role', 'region'); deck.setAttribute('aria-roledescription', '프레젠테이션'); deck.setAttribute('aria-label', D.title);
+  slides.forEach((sl, i) => {
+    sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', '슬라이드');
+    sl.setAttribute('aria-label', `${i + 1} / ${N} · ${sl.dataset.title || ''}`);
+    if (sl.dataset.num !== 'off') sl.appendChild(mk('span', 'deck-num', `${pad(i + 1)} / ${pad(N)}`)).setAttribute('aria-hidden', 'true');
+  });
+  live = D.body.appendChild(mk('div', 'deck-sr')); live.setAttribute('aria-live', 'polite');
+  if (EXP) { H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); H.dataset.deckReady = '1'; return; }
+  const ui = deck.appendChild(mk('div', 'deck-ui', '<div class="deck-progress"><i></i></div><div class="deck-goto" aria-hidden="true"></div>'));
+  bar = ui.querySelector('i'); gotoEl = ui.querySelector('.deck-goto');
+  gl = deck.appendChild(mk('div', 'deck-gl')); gl.setAttribute('aria-hidden', 'true');
+  panel = D.body.appendChild(mk('aside', 'deck-panel', PANEL)); panel.hidden = true; panel.setAttribute('aria-label', '발표자 보기'); wire(panel, W);
+  W.addEventListener('resize', fit); D.addEventListener('fullscreenchange', fit);
+  D.addEventListener('keydown', onKey);
+  D.addEventListener('click', e => {
+    const t = e.target; if (!t.closest || Date.now() - swiped < 500) return;
+    if (isGrid) { const sl = t.closest('.slide'); if (sl) pick(slides.indexOf(sl)); return; }
+    if (t.closest('.deck-panel,a,button,input,select,textarea,label,summary,[data-no-advance],[data-keys="own"]')) return;
+    if (String(W.getSelection ? W.getSelection() : '')) return;
+    next();
+  });
+  D.addEventListener('touchstart', e => { const p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  D.addEventListener('touchend', e => {
+    if (isGrid || (e.target.closest && e.target.closest(OWN + ',.deck-panel'))) return;
+    const p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = Date.now(); dx < 0 ? next() : prev(); }
+  }, { passive: true });
+  W.addEventListener('hashchange', () => { const h = hashIdx(); if (h != null && h !== cur) go(h, 0); });
+  W.addEventListener('beforeprint', () => { if (isGrid) grid(false); H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); });
+  W.addEventListener('afterprint', () => { H.classList.remove('deck-export'); const i = cur, s = step; cur = -1; go(i, s, { instant: true, dir: 0 }); });
+  fit();
+  const h = hashIdx(); go(h == null ? 0 : h, 0, { dir: 0 });
+  H.dataset.deckReady = '1';
+}
+
+W.Deck = {
+  go: (i, s) => go(i, s || 0), next, prev,
+  get index() { return cur; }, get step() { return step; }, get total() { return N; },
+  steps: i => STEPS[i == null ? cur : i] || 0, get slides() { return slides; },
+  exporting: EXP, get reduced() { return RM(); },
+  on: (type, fn) => D.addEventListener(type, e => fn(e.detail, e)),
+  grid: v => grid(v), presenter: v => presenter(v), fullscreen
+};
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+})();
+</script>
+<script>
+(() => {
+'use strict';
+// 표지의 원본 명부, 교육장 출석부, 10년 단위 진수 대장. 마지막 해의 새 배는 별도로 센다.
+const DATA = {
+ company:'물때조선', start:1975, name:'갯벌', dock:1,
+ launches:[12,28,46,68,86], school:1995, leader:2008, classes:[8,24],
+ mentor:'한무겸',student:'서은재',father:'문해창',daughter:'문여울',
+ crew:'강윤석 고미선 고철수 권해일 김건하 김성기 김영준 김태연 남경준 노수남 도미영 류창우 박수겸 박영채 박희준 배달호 변규환 서명수 손용환 송경재 신이경 안영범 양성원 오기준 오미정 위동수 유해석 윤병선 이규석 이한철 임경욱 장영호 전만식 정기웅 조성두 차우석 최두환 하준명 홍선호',
+ oral:29
+};
+const crew=[...DATA.crew.split(/\s+/),DATA.mentor,DATA.father].sort((a,b)=>a.localeCompare(b,'ko'));
+const years=DATA.launches.length*10, end=DATA.start+years, total=DATA.launches.reduce((a,v)=>a+v,0);
+const values={...DATA,workers:crew.length,years,end,last:end-1,total,next:total+1,
+  family:crew.length-DATA.oral,oldGroup:DATA.classes[0],newGroup:DATA.classes[1],
+  book:DATA.company+' '+years+'년사',ship:DATA.name+' 1호',second:DATA.name+' 2호',
+  countWord:crew.length===41?'마흔한':String(crew.length)};
+const all=(selector,root=document)=>[...root.querySelectorAll(selector)];
+all('[data-bind]').forEach(node=>node.textContent=values[node.dataset.bind]);
+// 세로 제목은 띄어쓰기와 글자 피치를 분리해 조판한다.
+for(const heading of all('h2.v')){
+ const title=heading.textContent.trim();
+ heading.setAttribute('aria-label',title);
+ heading.replaceChildren(...[...title].map(ch=>{
+   const piece=document.createElement('span');
+   piece.setAttribute('aria-hidden','true');
+   if(ch===' ')piece.className='pause';else piece.textContent=ch;
+   return piece;
+ }));
+}
+const tone=getComputedStyle(document.documentElement);
+const token=name=>tone.getPropertyValue('--'+name).trim();
+const INK=token('ink'), STOCK=token('paper'), MID=token('mid');
+const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+const paperRGB=rgb(STOCK),inkRGB=rgb(INK);
+const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const each=(name,fn)=>all('[data-'+name+']').forEach(fn);
+const put=(id,x,y,s=1,a=0)=>`<use href="#${id}" transform="translate(${x} ${y}) rotate(${a}) scale(${s})"/>`;
+const clip=x=>x<0?0:x>1?1:x;
+const ramp=(x,a,b)=>clip((x-a)/(b-a));
+const smooth=x=>x*x*(3-2*x);
+const mix=(a,b,t)=>a+(b-a)*t;
+function stream(seed){return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)}
+const random=stream(128);
+each('workers',el=>{
+ let html='',i=0;
+ for(let r=0;r<3;r++){
+   const n=Math.floor((crew.length+r)/3), width=1410/n;
+   for(let j=0;j<n;j++,i++){
+     const x=75+width*(j+(r===1?.74:.38)),y=676+r*67+random()*8;
+     const s=(1.48+r*.19)*(.86+random()*.18);
+     html+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${j%4===1?-1:1} 1)" opacity="${[.68,.85,1][r]}">${put('man'+(i*2+r+Math.floor(j/4))%3,0,0,s.toFixed(2),random()*7-4)}</g>`;
+   }
+ }
+ el.innerHTML=html;
+});
+each('weld',el=>el.innerHTML=repeat(48,i=>`<path transform="translate(0 ${24*i})" fill="url(#metal)" stroke="var(--mist)" stroke-width="${1+random()*3}" d="M-6 3Q21 ${24+random()*19} 71 4L63 31Q22 57 -1 28Z"/>`));
+each('sparks',el=>{
+ el.innerHTML='<ellipse fill="url(#pool)" rx="178" ry="142"/>'+repeat(194,i=>{
+   const angle=random()*Math.PI*2,r=(random()**2)*345+9;
+   const x=Math.round(r*Math.cos(angle)),y=Math.round(.84*r*Math.sin(angle)+r*r*.00044);
+   return `<path fill="var(--paper)" opacity="${.32+random()*.67}" d="M${x} ${y}l${1+random()*6} 2L${x*(i%4?.88:.42)} ${y*(i%4?.91:.47)}Z"/>`;
+ })+'<path class="pale" d="M-107-18L-17-10 -12-77 11-11 64-58 22-3 128 18 18 12 7 74-8 11-39 39-18 0Z"/>';
+});
+each('swell',el=>el.innerHTML=repeat(194,i=>{
+  const y=random()*709-123,side=i%2?-1:1,x=side*(random()*Math.max(y+379,20)*.4+61);
+  return `<path d="M${x} ${y}l${side*random()*21} ${random()*138} -3 -11Z" fill="var(--${i%3?'paper':'mid'})" opacity="${.18+random()*.63}"/>`;
+}));
+each('water',el=>el.innerHTML=repeat(285,i=>{
+  const y=574+random()*346,x=-170+random()*1895,w=random()**2*299+9;
+  return `<path d="M${x} ${y}l${w} ${-1-random()*5} -${.63*w} ${2+random()*5}Z" fill="var(--${i%4?'paper':'mid'})" opacity="${random()*.77}"/>`;
+}));
+each('chart',el=>{
+ const start=332,limit=Math.ceil(Math.max(...DATA.launches)/10)*10,unit=1020/limit;
+ const range=i=>(DATA.start+10*i)+'–'+(DATA.start+10*i+9);
+ const rows=DATA.launches.map((v,i)=>{
+   const y=273+i*101, w=v*unit, last=i===DATA.launches.length-1;
+   const edge=last?'seal':'ink';
+   return `<text x="107" y="${y+8}">${range(i)}</text>
+   <g class="group" ${i?'data-step="'+(i<2?1:2)+'"':''} style="--delay:${i<2?0:(i-2)*92}ms">
+   <svg x="${start}" y="${y-32}" width="${w}" height="64" overflow="hidden">
+   <path fill="var(--${edge})" d="M0 14L${w*.64} 8 ${w} 12V54L${w*.68} 51 0 56Z"/>
+   <path fill="var(--paper)" opacity=".42" filter="url(#saga-edge)" d="M7 18L${w*.77} 11 42 21Z M${w*.28} 45L${w-4} 47 ${w-8} 50Z"/>
+   <path fill="url(#wall)" opacity=".62" d="M0 19H${w}V50H0Z"/></svg>
+   <text x="${start+w+22}" y="${y+12}" class="amount ${last?'end':''}">${v}척</text></g>`;
+ });
+ el.setAttribute('aria-label',DATA.launches.map((v,i)=>range(i)+'년 '+v+'척').join(', '));
+ el.innerHTML=repeat(4,i=>{
+   const x=start+340*i;
+   return `<path stroke="var(--mid)" opacity=".47" stroke-dasharray="${i?'3 6':'none'}" d="M${x} 226V719"/><text x="${x}" y="207" text-anchor="middle">${Math.round(i*limit/3*10)/10}척</text>`;
+ })+rows.join('');
+});
+// 한 작업대에 두 사람. 손을 뻗는 쪽과 기다리는 쪽이 매번 같이 바뀐다.
+const traineePoses=[
+ {lean:-4, nod:4, arm:'rest'},
+ {lean:10, nod:12, arm:'point'},
+ {lean:17, nod:21, arm:'note'}
+];
+const trainee=(pose,side)=>{
+ const {lean,nod,arm}=traineePoses[pose];
+ return `<g transform="scale(${side} 1)">${put('trainee-seat',0,0)}
+  <g transform="translate(-59 -44) rotate(${lean})">
+   ${put('trainee-coat',0,0)}${put('trainee-head',7,-55,1,nod-lean)}
+  </g>${put('sleeve-'+arm,0,0)}</g>`;
+};
+each('desks',el=>el.innerHTML=DATA.classes.map((count,row)=>{
+ const cols=6,w=1116/cols;
+ return `<g ${row?'data-step="1"':''}>`+repeat(count/2,i=>{
+   const r=Math.floor(i/cols),x=372+w*(i%cols+.5),y=(row?576:366)+r*153;
+   const k=(i+row+r)%4,active=k<2?1:2;
+   return `<g transform="translate(${x} ${y})">${put('desk',0,0)}
+    ${trainee(k%2?0:active,1)}${trainee(k%2?active:0,-1)}</g>`;
+ })+'</g>';
+}).join(''));
+each('records',el=>{
+ const per=Math.ceil(crew.length/2),w=754/per;
+ el.innerHTML=repeat(crew.length,i=>{
+  const family=i>=DATA.oral;
+  return `<g transform="translate(${8+i%per*w} ${(i<per?10:327)+random()*8}) rotate(${random()*.8-.35})" ${family?'data-step="1"':''}>
+  <rect width="${w-3}" height="275" fill="var(--${family?'soot':i%3?'silver':'mist'})" stroke="var(--silver)"/>
+  <path d="M2 12H${w-5}V235H2Z" fill="var(--${family?'mid':'paper'})"/>
+  <path d="M2 22H${w-4}V30H2Z M2 208H${w-3}V213H2Z" fill="var(--${family?'paper':'ink'})"/>
+  <text x="${w/2-2}" y="47" style="writing-mode:vertical-rl;font:26px var(--hand)" fill="var(--${family?'paper':'ink'})">${crew[i]}</text>
+  <path d="M3 232H${w-6}V251H3Z" fill="var(--${family?'seal':'ink'})"/></g>`;
+ });
+});
+each('names',el=>el.innerHTML=repeat(crew.length,i=>`<text x="${51+i%7*62}" y="${73+Math.floor(i/7)*37}" fill="var(--paper)" style="font:16px var(--head)">${crew[i]}</text>`));
+    const root=document.querySelector('.cover'), st=root?.querySelector('.stage')||document.createElement('div');
+    const get=selector=>st.querySelector(selector);
+    const planes=[get('.hills'),get('.yard'),get('.tackle')], travel=[6,18,45];
+    const slip=get('.slip'), run=get('.run'), year=get('.year'), dab=get('.dab');
+    const letters=[...st.querySelectorAll('.chapter span')], seal=get('.imprint'), voice=get('.voice'), archive=get('.archive');
+    const canvas=cls=>get(cls)||document.createElement('canvas');
+    const paper=canvas('.paper'), tide=canvas('.tide'), rain=canvas('.rain'), wash=document.createElement('canvas');
+    const fiber=paper.getContext('2d'), wet=tide.getContext('2d'), drops=rain.getContext('2d'), pool=wash.getContext('2d');
+    const rng=stream(1975), table=Float32Array.from({length:65536},()=>rng()*2-1);
+    function noise(x,y){
+      const a=Math.floor(x),b=Math.floor(y), u=smooth(x-a),v=smooth(y-b);
+      const i=(b&255)<<8,j=((b+1)&255)<<8,k=a&255,n=(a+1)&255;
+      return mix(mix(table[i+k],table[i+n],u),mix(table[j+k],table[j+n],u),v);
+    }
+
+    // 종이의 결, 먹이 닿는 시각과 물이 스미는 폭을 한 번만 뽑아 둔다.
+    let field,arrival,feather,stock;
+    function prepare(){
+      const w=wash.width=Math.min(800,tide.width),h=wash.height=Math.min(450,tide.height);
+      field=pool.createImageData(w,h);
+      arrival=new Float32Array(w*h);
+      feather=new Float32Array(w*h);
+      stock=new Float32Array(w*h);
+      const rnd=stream(512);
+      for(let j=0,i=0;j<h;j++){
+        const y=j*900/h;
+        for(let l=0;l<w;l++,i++){
+          const x=l*1600/w;
+          const a=noise(x*.005,y*.008), b=noise(x*.011+71,y*.019);
+          const c=noise(x*.027,y*.044+17), d=noise(x*.075+55,y*.085);
+          const f=noise(x*.185,y*.29),g=rnd()-.5;
+          const bloom=a*.46+b*.38+c*.23+d*.14+f*.08+g*.09;
+          const dx=1116-x,dy=555-y;
+          const reach=Math.sqrt((.72*dx+.31*dy)**2+(.47*dx-.99*dy)**2);
+          const wick=Math.sqrt((.86*(x-587))**2+(y-382)**2);
+          const delay=Math.min(189+.96*reach,594+.96*wick);
+          arrival[i]=Math.max(38,Math.min(1190,delay+bloom*(145+Math.min(120,reach*.28))+g*16));
+          feather[i]=Math.max(12,28+27*(1+b)+18*c+8*f);
+          stock[i]=clip(.78+a*.09+b*.08+c*.047+g*.05);
+        }
+      }
+      stockPaper();
+    }
+    function stockPaper(){
+      const w=paper.width,h=paper.height, data=fiber.createImageData(w,h), rgba=data.data;
+      const sx=w/1600,sy=h/900, rnd=stream(4175);
+      // 큰 얼룩은 종이 좌표에서 만들고, 섬유 사이의 미세한 입자만 표시 해상도로 올린다.
+      const cols=wash.width, rows=wash.height, tint=new Float32Array((cols+1)*(rows+1));
+      for(let j=0,i=0;j<=rows;j++){
+        const y=j*900/rows;
+        for(let l=0;l<=cols;l++,i++){
+          const x=l*1600/cols;
+          const a=noise(x*.007+45,y*.011),b=noise(x*.019,y*.04+35);
+          const c=noise(x*.07+26,y*.116),d=noise(x*.23+83,y*.28);
+          const n=a*.49+b*.29+c*.16+d*.09;
+          const density=(1-.56*smooth(ramp(x,750,1280)));
+          const tideLine=Math.max(0,1-Math.abs(n+.17)*32);
+          tint[i]=d*11+c*8+b*5+density*(n*35-tideLine*14-3);
+        }
+      }
+      const row=new Float32Array(cols+1);
+      let seed=8119;
+      for(let j=0,i=0;j<h;j++){
+        const y=j*rows/h,k=(y|0)*(cols+1);
+        for(let l=0;l<=cols;l++)row[l]=mix(tint[k+l],tint[k+l+cols+1],y-(y|0));
+        for(let l=0;l<w;l++,i+=4){
+          const x=l*cols/w, a=x|0;
+          seed=Math.imul(1664525,seed)+1013904223|0;
+          const grain=((seed>>>24)+((seed>>>11)&255)-255)*.12;
+          const v=grain+mix(row[a],row[a+1],x-a);
+          rgba[i]=v>0?239:29;
+          rgba[i+1]=v>0?235:26;
+          rgba[i+2]=v>0?223:21;
+          rgba[i+3]=Math.min(70,Math.abs(v));
+        }
+      }
+      fiber.putImageData(data,0,0);
+      fiber.setTransform(sx,0,0,sy,0,0);
+      // 한지 섬유와 마른 붓의 끊어진 자국. 아래쪽에는 물이 흐른 세로 흔적을 섞는다.
+      for(let i=0;i<2800;i++){
+        const x=rnd()*1600,y=rnd()*900;
+        const length=1+17*rnd()**3,angle=(rnd()-.5)*3.9, ex=length*Math.cos(angle),ey=length*Math.sin(angle);
+        fiber.lineWidth=.24+rnd()*.9;
+        fiber.globalAlpha=.055+rnd()*.16;
+        fiber.strokeStyle=rnd()>.52?INK:STOCK;
+        fiber.beginPath();fiber.moveTo(x,y);
+        fiber.quadraticCurveTo(x+ex*.33+1,y+ey*.66,x+ex,y+ey);fiber.stroke();
+      }
+      for(let i=0;i<560;i++){
+        const x=rnd()*1060;
+        const y=656-.000033*x*x-71*ramp(x,740,1030)+rnd()*59;
+        const length=(4+99*rnd()**3)*(1-ramp(x,992,1080)*.55);
+        const w=.5+3*rnd()**4;
+        fiber.fillStyle=rnd()>.64?STOCK:INK;
+        fiber.globalAlpha=.025+.12*rnd();
+        fiber.beginPath();fiber.moveTo(x,y);fiber.lineTo(x+w,y);
+        fiber.lineTo(x+w*.55-2,y+length);fiber.lineTo(x-1,y+length*.3);fiber.fill();
+      }
+      // 큰 방울이 마르며 남긴 가장자리와 같은 방향으로 튄 작은 방울들
+      for(const [x,y,rx,ry,slope,total] of [[32,285,210,147,-.56,108],[408,213,245,76,-.36,73],
+        [594,309,102,121,-.21,41],[782,33,176,79,-.54,84],[1097,577,117,68,-.45,62],
+        [1008,833,213,88,-.19,117],[212,674,270,128,-.31,129],[198,825,413,106,.1,78]]){
+        for(let i=0;i<total;i++){
+          const u=rnd()*2-1,v=rnd()*2-1;
+          const r=.38+4.9*rnd()**6*(1-.66*Math.abs(u));
+          const px=x+u*rx,py=y+v*ry*(1-u*u)+u*rx*slope;
+          const ink=rnd()<.61;
+          fiber.globalAlpha=(.17+.58*rnd())*(1-.64*Math.abs(v));
+          fiber.fillStyle=ink?INK:STOCK;
+          fiber.beginPath();
+          for(let k=0;k<11;k++){
+            const t=k*Math.PI*2/11,dr=r*(.7+.5*rnd());
+            fiber.lineTo(px+Math.cos(t)*dr,py+Math.sin(t)*dr*.94);
+          }
+          fiber.closePath();fiber.fill();
+        }
+      }
+      fiber.globalAlpha=1;
+    }
+    let priorWash=-1;
+    function spread(ms,ctx=wet,base=paperRGB,rimColor=inkRGB){
+      if(ms===priorWash)return;
+      priorWash=ms;
+      ctx.clearRect(0,0,1600,900);
+      if(ms>=1280)return;
+      const data=field.data;
+      const bloom=smooth(ramp(ms,0,245))*(1-smooth(ramp(ms,1120,1280)));
+      const settle=1-smooth(ramp(ms,1190,1280));
+      for(let p=0,i=0;p<arrival.length;p++,i+=4){
+        const d=(arrival[p]-ms)/feather[p];
+        if(d<=-2){data[i]=data[i+1]=data[i+2]=data[i+3]=0;continue}
+        const milk=stock[p]*smooth(clip((d+.12)*.66));
+        const rim=clip(1-Math.abs(d-.17)*2.7);
+        const water=(.24*clip(1-Math.abs(d)*.5)+rim*.24)*bloom;
+        const alpha=water+milk*(1-water);
+        const k=alpha>0?water/alpha:0;
+        data[i]=mix(base[0],rimColor[0],k);data[i+1]=mix(base[1],rimColor[1],k);data[i+2]=mix(base[2],rimColor[2],k);data[i+3]=alpha*255*settle;
+      }
+      pool.putImageData(field,0,0);
+      ctx.drawImage(wash,0,0,1600,900);
+    }
+
+    // 서로 다른 빗줄기의 위상은 경과 시간으로부터 직접 구한다. 프레임 간 적분은 하지 않는다.
+    const shower=Array.from({length:327},(_,i)=>{
+      const depth=i<206?0:i<298?1:2;
+      const speed=[.48,.81,1.23][depth]*(.85+.55*rng());
+      return {x:rng()*2100,y:rng()*1050,v:speed,s:.29+rng()*.105,
+        len:[13,21,37][depth]*(.55+rng()),width:[1,1.6,2.5][depth]+rng()*[.2,.6,1.5][depth],
+        a:(.45+rng()*.65)*[.17,.24,.3][depth],depth};
+    });
+    function weather(ms){
+      drops.setTransform(rain.width/1600,0,0,rain.height/900,0,0);
+      drops.clearRect(0,0,1600,900);
+      const power=.42+.58*smooth(ramp(ms,130,1340))-.26*smooth(ramp(ms,1920,3780));
+      for(const d of shower){
+        const t=d.v*ms;
+        const y=(d.y+t)%1050-70;
+        const x=(d.x+6300-t*d.s)%2100-240;
+        if(x< -35||x>1600||y<0||y>980)continue;
+        const dark=(x<798 && y<262-x*.27)||(x<1116 && y>660-.000088*x*x)||(x<663 && x>525 && y>258 && y<366);
+        drops.fillStyle=dark?STOCK:MID;
+        drops.globalAlpha=d.a*power*(dark?1.43:.82)*(1-.69*ramp(x,1080,1320));
+        const w=d.width;
+        drops.beginPath();drops.moveTo(x,y);drops.lineTo(x+d.s*d.len,y-d.len);
+        drops.lineTo(x+w+d.len*d.s*.22,y-d.len*.22);drops.lineTo(x+w*.58,y);drops.fill();
+      }
+      drops.globalAlpha=1;
+    }
+
+    const set=(node,k,v)=>{if(node.getAttribute(k)!==v)node.setAttribute(k,v)};
+    function inkText(ms){
+      const u=ramp(ms,275,820);
+      set(dab,'rx',String(2+335*(1-(1-u)**1.55)));
+      set(dab,'ry',String(1+210*u));
+      year.style.opacity=String(smooth(clip(u*3.5)));
+      set(year,'mask',u===1?'none':'url(#saga-stain)');
+      const start=[780,909,1060,1192,1340];
+      letters.forEach((el,i)=>{
+        const p=ramp(ms,start[i],start[i]+260);
+        el.style.opacity=String(smooth(clip(p*1.45)));
+        const y=p*161-31;
+        el.style.maskImage=p===1?'none':'linear-gradient(169deg,#000 '+(y-31)+'%,rgba(0,0,0,.67) '+y+'%,transparent '+(y+29)+'%)';
+        el.style.filter=p<.72?'url(#saga-wet)':'url(#saga-edge)';
+      });
+      voice.style.opacity=String(smooth(ramp(ms,1060,1520)));
+      archive.style.opacity=String(smooth(ramp(ms,1230,1540)));
+      const imprint=ramp(ms,1600,1720);
+      seal.style.opacity=String(smooth(clip(imprint*1.65)));
+      seal.style.transform='rotate(-3.4deg) scale('+(1+.16*(1-imprint)**3)+')';
+    }
+
+    // 장면의 시간은 읽기 상태에서 멈춘다. 화살표로 정점과 읽기 상태를 나눈다.
+    const HOLD=4200;
+    let time=0, painted=-1;
+    function scene(ms){
+      time=Math.max(0,Math.min(HOLD,ms));
+      if(time===painted||!field)return;
+      painted=time;
+      const shift=smooth(ramp(time,1720,HOLD));
+      planes.forEach((el,i)=>{el.style.transform='translate3d('+(-travel[i]*shift)+'px,0,0)'});
+      const launch=ramp(time,1190,1600);
+      const expansion=.015+4.9*smooth(launch);
+      set(run,'transform','translate(1098 562) scale('+expansion+' '+expansion*.77+')');
+      set(slip,'mask',launch===1?'none':'url(#saga-launch)');
+      slip.style.opacity=String(smooth(clip(launch*2.3)));
+      spread(Math.min(1280,time));
+      inkText(time);
+      weather(time);
+    }
+
+// 한지의 원판과 먹 도달 지도를 공유한다. 매 프레임 새 난수를 만들지 않는다.
+const surface=cls=>{
+ const e=document.createElement('canvas');
+ e.className='sheet '+cls;e.width=1600;e.height=900;e.setAttribute('aria-hidden','true');return e;
+};
+for(const c of [paper,tide,rain]){c.width=1600;c.height=900}
+prepare();
+const sheets=all('.deck > .slide');
+for(const [i,sl] of sheets.entries()){
+ if(sl===root)continue;
+ const grain=surface('grain'),ctx=grain.getContext('2d');
+ const scale=1+(i%5)*.048;
+ ctx.translate(i%2?1600:0,i%3?0:900);
+ ctx.scale(i%2?-scale:scale,i%3?scale:-scale);
+ ctx.globalAlpha=.87;ctx.drawImage(paper,-(i%5)*32,-(i%5)*17);
+ sl.appendChild(grain);
+}
+const variants={
+ // 펼침 방향, 번짐 시간, 정지 시각, 입자, 먹 시작점의 이동
+ assembly:[-1,1,1110,2640,'rain',-232,0],
+ spark:[1,1,940,2170,'spark',-306,89],
+ blade:[-1,-1,1290,2870,'soot',-32,-15],
+ dock:[1,-1,1330,2950,'rain',-315,-205],
+ bow:[-1,1,1060,2510,'rain',58,-153],
+ out:[1,1,1390,3290,'mist',0,0]
+};
+const mist=surface('bloom'),fog=mist.getContext('2d');
+const dropsheet=surface('drizzle'),air=dropsheet.getContext('2d');
+const objects=new WeakMap();
+for(const sl of sheets.filter(s=>s.dataset.ink&&s!==root)){
+ objects.set(sl,{planes:all('[data-shift]',sl), words:all('.txt,h2:not(.txt),.folio',sl), stamp:sl.querySelector('.mark')});
+}
+function attach(sl){
+ if(mist.parentNode===sl)return;
+ sl.insertBefore(mist,sl.querySelector('.scene').nextSibling);
+ sl.insertBefore(dropsheet,mist.nextSibling);
+}
+function particles(kind,ms,night){
+ air.clearRect(0,0,1600,900);
+ air.fillStyle=night?STOCK:MID;
+ for(const [i,d] of shower.entries()){
+  if(kind==='spark'){
+   if(i%2)continue;
+   const age=(ms+d.y*2)%840;
+   const x=810+age*(d.x-1060)*.00049,y=644-age*d.v*.75+.00083*age*age;
+   air.globalAlpha=d.a*2*(1-age/840);
+   air.fillRect(x,y,d.width*1.85,d.width);
+  }else if(kind==='rain'){
+   const y=(d.y+d.v*ms)%1050-40,x=(d.x+4200-d.v*ms*d.s)%2100-130;
+   air.globalAlpha=d.a*.68;
+   air.beginPath();air.moveTo(x,y);air.lineTo(x+d.len*d.s,y-d.len);air.lineTo(x+d.width,y);air.fill();
+  }else{
+   if(i%3)continue;
+   const x=(d.x+ms*d.v*.088)%1720,y=(d.y+1080-ms*.08*d.v)%1080;
+   air.globalAlpha=d.a*(kind==='mist'?.5:.93);
+   air.fillRect(x,y,d.width*1.3,d.width);
+  }
+ }
+ air.globalAlpha=1;
+}
+function view(sl,ms){
+ if(sl===root){scene(ms);return}
+ const {planes,words,stamp}=objects.get(sl);
+ const [sx,sy,open,hold,climate,dx,dy]=variants[sl.dataset.ink];
+ const night=sl.dataset.theme==='night',drift=smooth(ramp(ms,open*.78,hold));
+ planes.forEach(p=>p.style.transform='translateX('+(-Number(p.dataset.shift)*drift)+'px)');
+ for(const word of words){
+  const title=word.tagName==='H2', q=smooth(ramp(ms,title?open*.26:open*.5,open*(title?.96:1.13)));
+  word.style.opacity=String(.16+.84*q);
+  word.style.maskImage=q===1?'none':'linear-gradient('+(word.classList.contains('v')?'175deg':'100deg')+',var(--ink) '+(q*132-31)+'%,transparent '+(q*132+9)+'%)';
+ }
+ const m=ramp(ms,open*1.12,open*1.12+120);
+ stamp.style.opacity=String(smooth(m));
+ stamp.style.transform='rotate(-4deg) scale('+(1+.16*(1-m)**3)+')';
+ if(ms>=hold){
+  if(mist.parentNode===sl){mist.remove();dropsheet.remove()}
+  return;
+ }
+ attach(sl);
+ // 확대 후 중심을 맞춰 마스크의 사각 테두리가 드러나지 않게 한다.
+ const x0=sx>0?1116:484,y0=sy>0?555:345;
+ const zoomX=1+Math.abs(dx)/(dx<0?1600-x0:x0),zoomY=1+Math.abs(dy)/(dy<0?900-y0:y0);
+ const tx=x0+dx-zoomX*x0,ty=y0+dy-zoomY*y0;
+ fog.resetTransform();fog.clearRect(0,0,1600,900);
+ fog.setTransform(sx*zoomX,0,0,sy*zoomY,tx+(sx<0?1600*zoomX:0),ty+(sy<0?900*zoomY:0));
+ priorWash=-1;
+ spread(1280*clip(ms/open),fog,night?inkRGB:paperRGB,night?paperRGB:inkRGB);
+ particles(climate,ms,night);
+ dropsheet.style.opacity=1-smooth(ramp(ms,hold-520,hold));
+}
+const running=new Map();
+function stop(sl){cancelAnimationFrame(running.get(sl));running.delete(sl)}
+function paint(sl,from,to,instant=false){
+ stop(sl);priorWash=-1;
+ if(instant||to<=from){view(sl,to);return}
+ const start=performance.now();
+ function frame(now){
+  const time=Math.min(to,from+Math.max(0,now-start));
+  view(sl,time);
+  if(time<to)running.set(sl,requestAnimationFrame(frame));else running.delete(sl);
+ }
+ frame(start);
+}
+for(const sl of sheets.filter(s=>s.dataset.ink)){
+ sl.renderAt=ms=>paint(sl,0,Math.max(0,Number(ms)||0),true);
+}
+Deck.on('slidechange',({prev,slide,step,instant})=>{
+ if(prev)stop(prev);
+ slide.classList.toggle('instant',instant);
+ if(!slide.dataset.ink)return;
+ const to=slide===root?(step?HOLD:1720):variants[slide.dataset.ink][3];
+ paint(slide,0,to,instant);
+});
+Deck.on('stepchange',({slide,step,from,instant})=>{
+ if(from<0)return;
+ slide.classList.toggle('instant',instant||step<from);
+ if(slide===root)paint(slide,time,step?HOLD:1720,instant||step<from);
+});
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',e=>{
+ if(!e.matches||Deck.exporting)return;
+ const sl=Deck.slides[Deck.index];
+ if(!sl)return;
+ Deck.go(Deck.index,Deck.steps());
+ if(sl.dataset.ink)sl.renderAt(sl===root?HOLD:variants[sl.dataset.ink][3]);
+});
+})();
+</script>
+</body>
+</html>

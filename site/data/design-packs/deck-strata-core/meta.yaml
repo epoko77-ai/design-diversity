@@ -1,0 +1,25 @@
+slug: deck-strata-core
+display_name: Strata Core
+track: deck
+family: geological-section
+summary: 가상 결제사의 47분 장애를 다룬 16장 발표 덱으로, 시추 날이 지표에서 12m 아래까지 내려가며 승인 지연의 증상과 원인을 네 지층에서 찾고 채취한 코어로 복구 과정과 다음 행사 전 시험 조건을 설명한다.
+axes: { color: earth, type: sans-mono, layout: depth-axis, space: immersive, motion: vertical-descent }
+use_case: 장애 사후 분석 · 근본 원인 분석 · 리스크 보고
+sources:
+  - { title: "The Deep Sea — Neal Agarwal — 깊이 눈금에 따라 내려가며 환경색이 바뀌는 움직임 문법만 참고", url: "https://neal.fun/deep-sea/", type: motion-reference }
+  - { title: "The Deep Sea — Neal Agarwal", url: "https://neal.fun/deep-sea/", type: interactive }
+license: "명세·토큰·템플릿은 이 저장소의 라이선스를 따른다. 회사·인물·일정·인용·측정값은 모두 가상이며 지층과 장비는 코드로 그린다."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 16
+preview_slide: 4
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [2, 3, 4, 5, 6, 9, 13, 16]
+fonts:
+  - { name: IBM Plex Sans KR, role: "한글 제목·본문·지층명 700", license: OFL-1.1, url: "https://fonts.google.com/specimen/IBM+Plex+Sans+KR" }
+  - { name: IBM Plex Mono, role: "깊이·시각·계측값·장 번호 600", license: OFL-1.1, url: "https://fonts.google.com/specimen/IBM+Plex+Mono" }
+  - { name: Pretendard, role: "한글 대체 서체 700", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+qa: {check_deck: pass, render: pass, visual_review: pass}

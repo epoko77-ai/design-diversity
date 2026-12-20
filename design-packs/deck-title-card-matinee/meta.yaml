@@ -1,0 +1,24 @@
+slug: deck-title-card-matinee
+display_name: Title Card Matinee
+track: deck
+family: cel-animation
+summary: 사내 워크숍에서 25분 동안 첫 수업 날짜를 정하고 한 장에 기록하는 16장짜리 발표 덱으로, 자명종 바늘이 보름달을 그리면 연필이 다음 교시의 제목 밑에 선을 긋는다.
+axes: { color: warm-retro, type: heavy-display, layout: illustrated-poster, space: balanced, motion: iris-wipe }
+use_case: 사내 워크숍 · 교육 오프닝과 교시 간지 · 소그룹 실습
+sources:
+  - { title: "Toon Titles — Andy Clarke — 움직임 문법만 참고", url: "https://stuffandnonsense.co.uk/blog/toon-titles-series-1/", type: motion-reference }
+  - { title: "Toon Titles — Andy Clarke", url: "https://stuffandnonsense.co.uk/blog/toon-titles-series-1/", type: article }
+license: "명세·토큰·템플릿은 이 저장소 라이선스를 따른다. 승인된 카드 08의 원화와 이 팩용 SVG를 사용했다. 인물과 일정은 가상이다."
+reference_mode: style_synthesis
+source_depth: partial
+status: pass
+spec_version: v5
+template: template/index.html
+slide_count: 16
+preview_slide: 1
+engine: { js: _engine/deck_engine.js, css: _engine/deck_base.css, version: "1.0" }
+signature_slides: [1, 4, 6, 9, 12, 14, 16]
+fonts:
+  - { name: Bagel Fat One, role: "한글 포스터 제목과 강조 숫자, 400", license: OFL-1.1, url: "https://fonts.google.com/specimen/Bagel+Fat+One" }
+  - { name: Pretendard Variable, role: "본문·자막·시각·차트 라벨, 650~900", license: OFL-1.1, url: "https://github.com/orioncactus/pretendard" }
+qa: {check_deck: pass, render: pass, visual_review: pass}
